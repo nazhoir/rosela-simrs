@@ -1,6 +1,7 @@
-# ADR 0002: Satu biner API modular, bukan microservice
+# ADR 0002: One modular API binary, not microservices
 
-Status: diterima (23 Des 2026)
+Status: accepted (23 Dec 2026)
 
-API dan worker adalah satu biner Rust (`rosela-api serve` dan `rosela-api worker`) dengan modul
-yang batasnya jelas. Mudah dipasang di RS kecil, dan bisa dipecah nanti bila perlu.
+The API and the worker are one Rust binary (`rosela-api serve` and `rosela-api worker`) with
+clearly bounded modules. It is easy to install at a small hospital, and can be split later if
+needed.

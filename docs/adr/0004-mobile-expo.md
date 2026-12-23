@@ -1,7 +1,7 @@
-# ADR 0004: Mobile dengan Expo, desktop dan kiosk dengan Tauri 2
+# ADR 0004: Mobile with Expo, desktop and kiosk with Tauri 2
 
-Status: diterima (23 Des 2026)
+Status: accepted (23 Dec 2026)
 
-Aplikasi mobile memakai Expo (React Native) karena modul perangkatnya matang. Desktop dan kiosk
-memakai Tauri 2 yang membungkus build statis web. Lapisan di bawah UI (klien API, validasi, teks,
-token desain) dibagi ke semua klien; komponen UI mobile ditulis terpisah.
+The mobile app uses Expo (React Native) because its device modules are mature. Desktop and kiosk
+use Tauri 2 wrapping the static web build. The layers below the UI (API client, validation, text,
+design tokens) are shared by every client; the mobile UI components are written separately.

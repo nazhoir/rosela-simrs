@@ -1,7 +1,8 @@
-# ADR 0001: Monorepo dengan Cargo, Bun dan Turborepo
+# ADR 0001: Monorepo with Cargo, Bun and Turborepo
 
-Status: diterima (23 Des 2026)
+Status: accepted (23 Dec 2026)
 
-Satu repo berisi Cargo workspace untuk Rust dan Bun workspaces untuk frontend. Turborepo hanya
-menjalankan tugas yang terkena perubahan dan menyimpan cache. Alasan: perubahan kontrak API, tipe
-TypeScript dan UI masuk dalam satu pull request; untuk tim kecil ini lebih cepat dari polyrepo.
+One repository holds a Cargo workspace for Rust and Bun workspaces for the frontend. Turborepo only
+runs the tasks affected by a change and caches their results. Reason: a change to the API contract,
+the TypeScript types and the UI lands in one pull request; for a small team this is faster than a
+polyrepo.

@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
-//! Registry and statistics settings per facility (Pengaturan > Registri dan
-//! statistik). Phase 0 stores the choices and previews the payloads; the
+//! Registry and statistics settings per facility (the "Pengaturan >
+//! Registri dan statistik" page). Phase 0 stores the choices and previews the payloads; the
 //! worker starts sending in phase 1.
 
 use super::{audit, validate};

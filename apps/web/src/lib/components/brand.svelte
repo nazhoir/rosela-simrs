@@ -4,15 +4,9 @@
 </script>
 
 <span class="inline-flex items-center gap-2 font-semibold tracking-tight">
+	<img src="/brand/rosela-symbol-light.svg" alt="" width={size} height={size} class="dark:hidden" />
 	<img
-		src="/brand/rosela-simbol-terang.svg"
-		alt=""
-		width={size}
-		height={size}
-		class="dark:hidden"
-	/>
-	<img
-		src="/brand/rosela-simbol-gelap.svg"
+		src="/brand/rosela-symbol-dark.svg"
 		alt=""
 		width={size}
 		height={size}

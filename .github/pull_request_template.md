@@ -1,14 +1,14 @@
-## Ringkasan
+## Summary
 
-Apa yang berubah dan kenapa.
+What changed and why.
 
-## Cara menguji
+## How to test
 
-- [ ] `just check` lulus di mesin saya
+- [ ] `just check` passes on my machine
 
-## Daftar periksa
+## Checklist
 
-- [ ] Setiap commit punya `Signed-off-by` (`git commit -s`), lihat CONTRIBUTING.md
-- [ ] Bila kontrak API berubah: `just gen-api` sudah dijalankan
-- [ ] Bila query SQL berubah: `just sqlx-prepare` sudah dijalankan
-- [ ] Teks yang dibaca pengguna berbahasa Indonesia dan ada di `packages/i18n`
+- [ ] Every commit has a `Signed-off-by` line (`git commit -s`), see CONTRIBUTING.md
+- [ ] If the API contract changed: `just gen-api` has been run
+- [ ] If SQL queries changed: `just sqlx-prepare` has been run
+- [ ] Text that users read is in Indonesian and lives in `packages/i18n`; code, comments, errors and docs are in English

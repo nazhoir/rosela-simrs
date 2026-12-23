@@ -1,50 +1,50 @@
-# Arsitektur
+# Architecture
 
-Ringkasan dari rancangan arsitektur proyek. Keputusan yang mengikat dicatat di [adr/](adr/).
+A summary of the project's architecture design. Binding decisions are recorded in [adr/](adr/).
 
-## Gambaran besar
+## Overview
 
-Empat klien memanggil satu API. Hanya API yang menyentuh PostgreSQL.
+Four clients call one API. Only the API touches PostgreSQL.
 
 ```
 web (SvelteKit) ─┐
-desktop (Tauri) ─┤                    ┌─ PostgreSQL (sumber kebenaran)
+desktop (Tauri) ─┤                    ┌─ PostgreSQL (source of truth)
 kiosk (SvelteKit)┼─► Caddy ─► rosela-api ─┤
-mobile (Expo) ───┘                    └─ Redis/Valkey (sesi, batas percobaan, antrean job)
-                                  rosela-api worker ─► SATUSEHAT, BPJS (lewat outbox, fase 1+)
+mobile (Expo) ───┘                    └─ Redis/Valkey (sessions, rate limits, job queue)
+                                  rosela-api worker ─► SATUSEHAT, BPJS (through an outbox, phase 1+)
 ```
 
-## Lapisan backend
+## Backend layers
 
-| Lapisan | Crate | Isi | Tidak boleh |
+| Layer | Crate | Contents | Must not |
 | --- | --- | --- | --- |
-| HTTP | `rosela-api` | Rute, ekstraktor, middleware, galat ke JSON | Aturan bisnis atau SQL |
-| Use case | `rosela-app` | Satu fungsi per aksi, cek izin, transaksi, audit | Tahu soal HTTP |
-| Domain | `rosela-domain` | Entitas, value object (NIK, kode) | Bergantung pada database atau jaringan |
-| Data | `rosela-db` | Repository SQLx, migrasi | Dipanggil langsung dari handler |
-| Integrasi | `rosela-integrations` | SATUSEHAT, BPJS, retry, circuit breaker | Bergantung pada crate AGPL |
-| Latar | `rosela-worker` | Konsumen Redis Streams | Menulis tanpa lewat `rosela-app` |
+| HTTP | `rosela-api` | Routes, extractors, middleware, errors to JSON | Hold business rules or SQL |
+| Use case | `rosela-app` | One function per action, permission checks, transactions, audit | Know about HTTP |
+| Domain | `rosela-domain` | Entities, value objects (NIK, codes) | Depend on the database or the network |
+| Data | `rosela-db` | SQLx repositories, migrations | Be called directly from handlers |
+| Integration | `rosela-integrations` | SATUSEHAT, BPJS, retries, circuit breaker | Depend on AGPL crates |
+| Background | `rosela-worker` | Redis Streams consumers | Write without going through `rosela-app` |
 
-Aturan ini diperiksa `scripts/check-boundaries.ts` di CI.
+`scripts/check-boundaries.ts` checks these rules in CI.
 
-## Klien
+## Clients
 
-Web, desktop dan kiosk memakai SvelteKit 5 dan `@rosela/ui`. Desktop memuat build statis web
-(`ROSELA_BUILD=static`). Mobile memakai Expo dan berbagi `@rosela/api-client`, `@rosela/forms`,
-`@rosela/i18n` dan `@rosela/tokens`. Paket bersama hanya TypeScript murni.
+Web, desktop and kiosk use SvelteKit 5 and `@rosela/ui`. Desktop loads the static web build
+(`ROSELA_BUILD=static`). Mobile uses Expo and shares `@rosela/api-client`, `@rosela/forms`,
+`@rosela/i18n` and `@rosela/tokens`. Shared packages are plain TypeScript.
 
-## Autentikasi
+## Authentication
 
-- Browser: cookie sesi HttpOnly `__Host-rosela_session` (SameSite=Lax, Secure) dan header
-  `X-CSRF-Token` untuk setiap request yang mengubah data.
-- Native: header `X-Rosela-Client: native` saat login, token dikirim sebagai `Authorization: Bearer`.
-- Sesi disimpan di Redis sebagai SHA-256 dari token; idle 8 jam, maksimum 12 jam.
-- Setelah MFA berhasil, token sesi diganti (mencegah session fixation). Mengaktifkan MFA
-  mengeluarkan semua sesi lain.
+- Browser: HttpOnly session cookie `__Host-rosela_session` (SameSite=Lax, Secure) and an
+  `X-CSRF-Token` header on every request that changes data.
+- Native: header `X-Rosela-Client: native` at login; the token is sent as `Authorization: Bearer`.
+- Sessions are stored in Redis as the SHA-256 of the token; 8 hours idle, 12 hours at most.
+- After a successful MFA step the session token is replaced (prevents session fixation).
+  Enabling MFA signs out every other session.
 
-## Konvensi
+## Conventions
 
-- Jalur, field JSON, kode galat berbahasa Inggris; teks pengguna berbahasa Indonesia dari `@rosela/i18n`.
-- Waktu ISO 8601 dengan zona, disimpan `timestamptz`.
-- Uang `numeric(18,2)`, string desimal di JSON.
-- Kunci utama UUIDv7; nomor yang dibaca manusia (No. RM dan lainnya) kolom terpisah.
+- Paths, JSON fields and error codes are in English; user-facing text is Indonesian, from `@rosela/i18n`.
+- Times are ISO 8601 with a time zone, stored as `timestamptz`.
+- Money is `numeric(18,2)`, a decimal string in JSON.
+- Primary keys are UUIDv7; human-readable numbers (medical record number and others) are separate columns.

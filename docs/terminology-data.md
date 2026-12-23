@@ -1,18 +1,18 @@
-# Data terminologi
+# Terminology data
 
-Kode ICD-10, ICD-9-CM, LOINC dan KFA diterbitkan pihak lain dengan ketentuan pemakaiannya sendiri.
-Berkasnya tidak disimpan di repo ini dan tidak ikut lisensi kode.
+ICD-10, ICD-9-CM, LOINC and KFA codes are published by others under their own terms of use. The
+files are not stored in this repository and are not covered by the code licence.
 
 ## ICD-10
 
-Siapkan CSV dengan baris judul `code,display` dari sumber resmi yang berlaku untuk fasyankes Anda,
-lalu impor:
+Prepare a CSV with a `code,display` header row from the official source that applies to your
+facility, then import it:
 
 ```sh
 roselactl import-icd10 --file icd10.csv --version 2019
 ```
 
-Impor berjalan dalam satu transaksi: bila ada baris yang tidak valid, tidak ada yang tersimpan.
-Versi yang diimpor terakhir menjadi versi aktif untuk pencarian.
+The import runs in one transaction: if any row is invalid, nothing is saved. The most recently
+imported version becomes the active version for search.
 
-ICD-9-CM, LOINC dan KFA menyusul bersama modul yang membutuhkannya.
+ICD-9-CM, LOINC and KFA follow with the modules that need them.

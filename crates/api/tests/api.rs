@@ -25,7 +25,7 @@ async fn setup_runs_once_and_needs_the_token(pool: PgPool) {
     assert_eq!(res.body["error"]["code"], "setup.token_invalid");
 
     let mut weak = setup_body(SETUP_TOKEN);
-    weak["admin"]["password"] = json!("pendek");
+    weak["admin"]["password"] = json!("short");
     let res = c.send("POST", "/api/v1/setup", Some(weak), false).await;
     assert_eq!(res.status, StatusCode::UNPROCESSABLE_ENTITY);
     assert_eq!(res.body["error"]["code"], "auth.password_too_short");
@@ -61,7 +61,7 @@ async fn login_csrf_master_data_and_audit(pool: PgPool) {
     let facility = setup_and_login(&mut c).await;
 
     let mut stranger = Client::new(c.router.clone());
-    let res = stranger.login("admin", "kata-sandi-yang-salah").await;
+    let res = stranger.login("admin", "wrong-password").await;
     assert_eq!(res.status, StatusCode::UNAUTHORIZED);
     assert_eq!(res.body["error"]["code"], "auth.invalid_credentials");
     assert_eq!(
@@ -106,9 +106,9 @@ async fn login_csrf_master_data_and_audit(pool: PgPool) {
     assert_eq!(res.status, StatusCode::UNPROCESSABLE_ENTITY);
 
     let employees = format!("/api/v1/facilities/{facility}/employees");
-    let res = c.post(&employees, json!({ "employee_number": "P-001", "full_name": "dr. Contoh", "profession": "doctor" })).await;
+    let res = c.post(&employees, json!({ "employee_number": "P-001", "full_name": "dr. Example", "profession": "doctor" })).await;
     assert_eq!(res.status, StatusCode::CREATED);
-    let res = c.get(&format!("{employees}?q=contoh")).await;
+    let res = c.get(&format!("{employees}?q=example")).await;
     assert_eq!(res.body["items"].as_array().unwrap().len(), 1);
 
     rosela_app::usecase::terminology::import_icd10(

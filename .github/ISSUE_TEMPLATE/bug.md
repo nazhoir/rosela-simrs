@@ -1,15 +1,15 @@
 ---
-name: Laporan masalah
-about: Sesuatu tidak berjalan sebagaimana mestinya
+name: Bug report
+about: Something does not work as it should
 ---
 
-**Versi Rosela-SIMRS:**
+**Rosela-SIMRS version:**
 
-**Langkah untuk memunculkan masalah:**
+**Steps to reproduce:**
 
-**Yang diharapkan:**
+**Expected behaviour:**
 
-**Yang terjadi:**
+**Actual behaviour:**
 
-> Jangan lampirkan data pasien, NIK, atau tangkapan layar berisi data pasien.
-> Celah keamanan dilaporkan secara pribadi, lihat SECURITY.md.
+> Do not attach patient data, NIK numbers, or screenshots that show patient data.
+> Report security vulnerabilities privately, see SECURITY.md.

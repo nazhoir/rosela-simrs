@@ -1,29 +1,29 @@
-# Berkontribusi ke Rosela-SIMRS
+# Contributing to Rosela-SIMRS
 
-Terima kasih sudah mau ikut membangun Rosela-SIMRS. Dokumen ini menjelaskan cara menjalankan proyek,
-aturan kode, lisensi tiap folder, dan cara menandatangani kontribusi dengan DCO.
+Thank you for helping build Rosela-SIMRS. This document explains how to run the project, the
+code rules, the licence of each folder, and how to sign off your contributions with the DCO.
 
 ## Developer Certificate of Origin (DCO)
 
-Rosela-SIMRS memakai DCO, tanpa CLA. Anda tidak perlu menandatangani perjanjian apa pun. Cukup
-tambahkan baris `Signed-off-by` di setiap commit, sebagai pernyataan bahwa Anda berhak
-menyumbangkan kode itu dengan lisensi folder tempat kode itu berada.
+Rosela-SIMRS uses the DCO, with no CLA. You do not need to sign any agreement. Add a
+`Signed-off-by` line to every commit, as a statement that you have the right to contribute that
+code under the licence of the folder it is in.
 
 ```sh
-git commit -s -m "Tambah validasi kode unit"
+git commit -s -m "Add unit code validation"
 ```
 
-Baris yang ditambahkan Git:
+The line Git adds:
 
 ```
-Signed-off-by: Nama Anda <email@anda.example>
+Signed-off-by: Your Name <you@example.com>
 ```
 
-Nama dan email harus sama dengan identitas penulis commit (`git config user.name` dan
-`git config user.email`). CI menolak pull request yang punya commit tanpa sign-off. Untuk
-memperbaiki commit lama: `git rebase --signoff main`, lalu push ulang.
+The name and email must match the commit author (`git config user.name` and
+`git config user.email`). CI rejects pull requests that contain commits without a sign-off. To
+fix older commits: `git rebase --signoff main`, then push again.
 
-Dengan menambahkan sign-off, Anda menyatakan teks DCO 1.1 berikut (teks resmi, berbahasa Inggris):
+By adding a sign-off, you certify the following DCO 1.1 text:
 
 ```
 Developer's Certificate of Origin 1.1
@@ -53,60 +53,63 @@ By making a contribution to this project, I certify that:
     this project or the open source license(s) involved.
 ```
 
-## Lisensi tiap folder
+## Licence of each folder
 
-| Folder | Lisensi |
+| Folder | Licence |
 | --- | --- |
-| `apps/*`, crate inti di `crates/*`, `packages/ui`, `forms`, `i18n`, `tokens`, `config`, `docs/` | AGPL-3.0-or-later |
-| `crates/integrations`, `crates/payments-core` (dan adaptor `payments-*` nanti), `packages/api-client` | Apache-2.0 |
+| `apps/*`, the core crates in `crates/*`, `packages/ui`, `forms`, `i18n`, `tokens`, `config`, `docs/` | AGPL-3.0-or-later |
+| `crates/integrations`, `crates/payments-core` (and future `payments-*` adapters), `packages/api-client` | Apache-2.0 |
 
-Aturannya:
+The rules:
 
-- Setiap file sumber diawali `SPDX-License-Identifier` yang sesuai foldernya.
-- Paket Apache-2.0 tidak boleh bergantung pada paket AGPL. `bun run check:licenses` memeriksanya.
+- Every source file starts with the `SPDX-License-Identifier` that matches its folder.
+- Apache-2.0 packages must not depend on AGPL packages. `bun run check:licenses` checks this.
 
-## Menjalankan proyek
+## Running the project
 
-Kebutuhan: Rust stabil, Bun 1.4 atau lebih baru, Docker (untuk PostgreSQL dan Redis), dan
-[just](https://just.systems). Desktop dan kiosk butuh prasyarat Tauri 2 untuk sistem operasi Anda.
+Requirements: stable Rust, Bun 1.4 or newer, Docker (for PostgreSQL and Redis), and
+[just](https://just.systems). The desktop and kiosk apps need the Tauri 2 prerequisites for your
+operating system.
 
 ```sh
-cp .env.example .env              # isi ROSELA__SECURITY__DATA_KEY dengan: cargo run -p rosela-cli -- gen-key
-just services                     # PostgreSQL 17 + Valkey di Docker
+cp .env.example .env              # set ROSELA__SECURITY__DATA_KEY with: cargo run -p rosela-cli -- gen-key
+just services                     # PostgreSQL 17 + Valkey in Docker
 just install                      # bun install
 just migrate
-just api                          # API di http://localhost:8080
-just web                          # web di http://localhost:5173
+just api                          # API at http://localhost:8080
+just web                          # web at http://localhost:5173
 ```
 
-Buka http://localhost:5173. Wizard pemasangan meminta token; di mode pengembangan nilainya
-`dev-setup-token` dari `.env`.
+Open http://localhost:5173. The setup wizard asks for a token; in development it is
+`dev-setup-token` from `.env`.
 
-Aplikasi lain:
+Other apps:
 
 - Kiosk: `bun run --cwd apps/kiosk dev` (http://localhost:5174)
 - Desktop: `bun run --cwd apps/desktop dev`
-- Mobile: `bun run --cwd apps/mobile start` lalu buka di Expo Go atau development build. Isi
-  `EXPO_PUBLIC_ROSELA_API_URL` dengan alamat API yang bisa dijangkau ponsel.
+- Mobile: `bun run --cwd apps/mobile start`, then open it in Expo Go or a development build. Set
+  `EXPO_PUBLIC_ROSELA_API_URL` to an API address the phone can reach.
 
-## Aturan kode
+## Code rules
 
-- Kode, nama tabel, kunci JSON, jalur API, variabel lingkungan dan komentar berbahasa Inggris.
-- Semua teks yang dibaca pengguna berbahasa Indonesia. API mengirim kode galat
-  (`auth.invalid_credentials`); teksnya ada di `packages/i18n`. `scripts/check-i18n.ts` gagal bila
-  ada kode tanpa teks.
-- Lapisan backend: `api` (HTTP) memanggil `app` (use case), `app` memanggil `db`. Handler tidak
-  menyentuh database. `domain` tidak bergantung pada apa pun. `scripts/check-boundaries.ts`
-  memeriksanya.
-- Setiap use case yang mengubah data menulis log audit dalam transaksi yang sama.
-- Uang selalu `numeric(18,2)` di database dan string desimal di JSON, tidak pernah float.
-- Setelah mengubah query SQL: `just sqlx-prepare`. Setelah mengubah kontrak API: `just gen-api`.
-  Keduanya di-commit; CI gagal bila tertinggal.
-- Paket bersama (`api-client`, `forms`, `i18n`, `tokens`) hanya TypeScript murni, tanpa Svelte,
-  React atau API browser, supaya bisa dipakai aplikasi Expo.
+- Language: code, file and folder names, table names, JSON keys, API paths, environment
+  variables, comments, error and log messages, commit messages, pull requests and docs are in
+  English.
+- All text that users read is in Indonesian; clinical, technical and medical terms that are
+  usually written in English may stay in English. The API sends error codes
+  (`auth.invalid_credentials`); their text lives in `packages/i18n`. `scripts/check-i18n.ts` fails
+  when a code has no text.
+- Backend layers: `api` (HTTP) calls `app` (use cases), `app` calls `db`. Handlers do not touch
+  the database. `domain` depends on nothing. `scripts/check-boundaries.ts` checks this.
+- Every use case that changes data writes the audit log in the same transaction.
+- Money is always `numeric(18,2)` in the database and a decimal string in JSON, never a float.
+- After changing SQL queries: `just sqlx-prepare`. After changing the API contract: `just gen-api`.
+  Both are committed; CI fails when they are out of date.
+- Shared packages (`api-client`, `forms`, `i18n`, `tokens`) are plain TypeScript, with no Svelte,
+  React or browser APIs, so the Expo app can use them.
 
-Sebelum membuka pull request jalankan `just check`.
+Run `just check` before opening a pull request.
 
-## Data uji
+## Test data
 
-Jangan pernah memakai data pasien sungguhan di kode, tes, issue atau tangkapan layar.
+Never use real patient data in code, tests, issues or screenshots.

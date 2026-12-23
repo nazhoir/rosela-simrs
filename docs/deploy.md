@@ -1,38 +1,40 @@
-# Pemasangan di server
+# Server installation
 
-Bentuk bawaan: Docker Compose di satu server rumah sakit. Hanya Caddy (port 80/443) yang terbuka;
-API, PostgreSQL dan Redis ada di jaringan internal Docker.
+The default shape is Docker Compose on one hospital server. Only Caddy (ports 80/443) is exposed;
+the API, PostgreSQL and Redis sit on Docker's internal network.
 
 ```sh
 cp infra/.env.example infra/.env
-# Isi POSTGRES_PASSWORD (acak, panjang) dan ROSELA_DATA_KEY:
+# Set POSTGRES_PASSWORD (random, long) and ROSELA_DATA_KEY:
 docker run --rm --entrypoint roselactl ghcr.io/OWNER/rosela-api gen-key
 docker compose -f infra/compose.yaml --env-file infra/.env up -d
 docker compose -f infra/compose.yaml logs api | grep setup_token
 ```
 
-Buka `https://ROSELA_DOMAIN/setup`, masukkan token pemasangan dari log, lalu buat fasyankes
-pertama dan akun admin. Setelah masuk, aktifkan verifikasi dua langkah di **Keamanan akun**.
+Open `https://ROSELA_DOMAIN/setup`, enter the setup token from the log, then create the first
+facility and the admin account. After signing in, turn on two-step verification under
+**Keamanan akun** (account security).
 
-Sebelum image dirilis ke GHCR, bangun dari sumber:
+Until images are published to GHCR, build from source:
 
 ```sh
 docker compose -f infra/compose.yaml --env-file infra/.env build
 ```
 
-## Kunci data
+## Data key
 
-`ROSELA_DATA_KEY` mengenkripsi rahasia di database (saat ini rahasia TOTP). Simpan salinannya di
-tempat aman di luar server. Tanpa kunci ini, MFA semua pengguna harus diatur ulang.
+`ROSELA_DATA_KEY` encrypts secrets in the database (currently TOTP secrets). Keep a copy somewhere
+safe outside the server. Without this key, every user's MFA has to be set up again.
 
-## Impor ICD-10
+## ICD-10 import
 
 ```sh
 docker compose -f infra/compose.yaml run --rm -v "$PWD/icd10.csv:/icd10.csv:ro" \
   --entrypoint roselactl api import-icd10 --file /icd10.csv --version 2019
 ```
 
-## Belum tersedia
+## Not available yet
 
-Backup otomatis (pgBackRest/WAL-G ke lokasi lain, sesuai Permenkes 24/2022 Pasal 20) dan
-`roselactl upgrade` masuk sebelum pilot. Sampai saat itu, lakukan `pg_dump` terjadwal secara manual.
+Automatic backups (pgBackRest/WAL-G to another location, as required by Permenkes 24/2022
+Article 20) and `roselactl upgrade` arrive before the pilot. Until then, run scheduled `pg_dump`
+backups by hand.
