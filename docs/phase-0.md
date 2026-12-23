@@ -13,7 +13,7 @@ installation.
 | Database | PostgreSQL, one schema per module (`core`, `iam`, `audit`, `terminology`, `telemetry`), UUIDv7, SQLx with compile-time checked queries (`.sqlx/`) |
 | Login | Argon2id, 12-character password policy, sessions in Redis (hashed tokens), HttpOnly `__Host-` cookie + CSRF token, 15-minute access tokens with rotating refresh tokens (reuse detection) for native clients, progressive account lockout, limit per IP |
 | Devices | List of signed-in devices with sign-out per device or all others, notices for sign-ins from a new device, a copied refresh token or a locked account |
-| MFA | TOTP with a QR code, 10 single-use recovery codes, secrets encrypted with AES-256-GCM using a key kept outside the database |
+| MFA | Passkeys (WebAuthn) as the main second factor, TOTP with a QR code as a fallback, 10 single-use recovery codes, TOTP secrets encrypted with AES-256-GCM using a key kept outside the database |
 | Permissions | Roles per facility, `module.resource.action` permissions, checked in every use case |
 | Audit | Append-only `audit.event` (triggers reject UPDATE/DELETE/TRUNCATE on every partition), SHA-256 hash chain, monthly partitions, `roselactl audit-verify` |
 | Database roles | Per-module roles; the API and worker run as a runtime role without DDL rights and with insert-only access to the audit log; row level security on facility-owned tables as a second guard on `facility_id` |
@@ -29,7 +29,6 @@ installation.
 
 ## Not done yet (rest of phase 0 and later)
 
-- Passkeys/WebAuthn as the main second factor; TOTP already exists as a fallback.
 - `Idempotency-Key` header, SSE, outbox.
 - User and role management from the UI (today: the first admin comes from the wizard).
 - OIDC login (SSO) and kiosk device accounts.

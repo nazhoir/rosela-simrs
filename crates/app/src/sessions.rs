@@ -486,6 +486,33 @@ impl SessionStore {
         Ok(ended)
     }
 
+    /// Keeps the state of a passkey ceremony between its two requests.
+    pub async fn stash(
+        &self,
+        name: &str,
+        session_id: Uuid,
+        value: &str,
+        ttl_secs: u64,
+    ) -> redis::RedisResult<()> {
+        let mut conn = self.redis.clone();
+        redis::cmd("SET")
+            .arg(format!("{}ceremony:{name}:{session_id}", self.prefix))
+            .arg(value)
+            .arg("EX")
+            .arg(ttl_secs)
+            .query_async(&mut conn)
+            .await
+    }
+
+    /// Takes a stashed ceremony state; it can be used once.
+    pub async fn take(&self, name: &str, session_id: Uuid) -> redis::RedisResult<Option<String>> {
+        let mut conn = self.redis.clone();
+        redis::cmd("GETDEL")
+            .arg(format!("{}ceremony:{name}:{session_id}", self.prefix))
+            .query_async(&mut conn)
+            .await
+    }
+
     /// Like `list`, but includes sessions still waiting for a second factor.
     async fn list_all(&self, user_id: Uuid) -> redis::RedisResult<Vec<Session>> {
         let mut conn = self.redis.clone();

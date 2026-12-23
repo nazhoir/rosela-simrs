@@ -34,6 +34,13 @@ export const messages = {
 	'auth.locked':
 		'Terlalu banyak kata sandi salah. Akun dikunci sementara, coba lagi dalam {minutes} menit.',
 	'auth.session_not_found': 'Sesi itu sudah berakhir.',
+	'auth.passkey_unavailable': 'Passkey belum diaktifkan di instalasi ini. Hubungi admin.',
+	'auth.passkey_invalid': 'Passkey tidak dapat diverifikasi. Coba lagi.',
+	'auth.passkey_ceremony_expired': 'Waktu untuk passkey sudah habis. Ulangi dari awal.',
+	'auth.passkey_last_factor':
+		'Passkey ini satu-satunya cara verifikasi dua langkah Anda. Tambahkan passkey lain atau aplikasi autentikator dulu.',
+	'auth.passkey_not_found': 'Passkey tidak ditemukan.',
+	'auth.passkey_none': 'Akun ini belum punya passkey.',
 	// Errors: setup
 	'setup.token_invalid': 'Token pemasangan salah. Lihat log API saat pertama kali dijalankan.',
 	'setup.already_done': 'Pemasangan awal sudah selesai.',
@@ -81,6 +88,24 @@ export const messages = {
 	'unit.kind.administration': 'Administrasi',
 	'unit.kind.other': 'Lainnya',
 	'form.password_mismatch': 'Kata sandi tidak sama.',
+
+	// Account security: passkeys
+	'security.passkeys.title': 'Passkey',
+	'security.passkeys.help':
+		'Cara paling aman untuk verifikasi dua langkah: sidik jari, wajah atau PIN perangkat, tanpa kode untuk diketik.',
+	'security.passkeys.empty': 'Belum ada passkey.',
+	'security.passkeys.name': 'Nama passkey',
+	'security.passkeys.name_hint': 'Misalnya Laptop poli atau Ponsel pribadi.',
+	'security.passkeys.add': 'Tambah passkey',
+	'security.passkeys.added': 'Passkey {name} sudah ditambahkan.',
+	'security.passkeys.remove': 'Hapus',
+	'security.passkeys.created': 'Ditambahkan {time}',
+	'security.passkeys.last_used': 'terakhir dipakai {time}',
+	'security.passkeys.unsupported': 'Peramban ini tidak mendukung passkey.',
+	'security.passkeys.cancelled': 'Passkey dibatalkan atau tidak tersedia di perangkat ini.',
+	'login.passkey': 'Masuk dengan passkey',
+	'login.use_code': 'Pakai kode verifikasi',
+	'login.passkey_help': 'Gunakan passkey di perangkat ini atau kunci keamanan Anda.',
 
 	// Account security: sessions and notices
 	'security.sessions.title': 'Perangkat yang sedang masuk',

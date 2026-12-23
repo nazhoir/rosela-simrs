@@ -2,6 +2,7 @@
 pub mod audit_log;
 pub mod auth;
 pub mod facilities;
+pub mod passkeys;
 pub mod setup;
 pub mod telemetry;
 pub mod terminology;

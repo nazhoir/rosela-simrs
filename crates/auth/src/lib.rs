@@ -4,6 +4,7 @@
 
 pub mod authz;
 pub mod crypto;
+pub mod passkey;
 pub mod password;
 pub mod token;
 pub mod totp;

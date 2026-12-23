@@ -16,8 +16,17 @@ use tower::ServiceExt;
 pub const SETUP_TOKEN: &str = "test-setup-token";
 pub const ADMIN_PASSWORD: &str = "kuda-baterai-staples-benar";
 
+/// Origin that the passkey tests' software authenticator reports.
+pub const PASSKEY_ORIGIN: &str = "http://localhost:5173";
+
 pub async fn app(pool: PgPool) -> (App, Router) {
+    app_with(pool, |_| {}).await
+}
+
+pub async fn app_with(pool: PgPool, adjust: impl FnOnce(&mut Config)) -> (App, Router) {
     let mut config = Config::default();
+    config.passkey.rp_id = Some("localhost".into());
+    config.passkey.origin = Some(PASSKEY_ORIGIN.into());
     config.security.data_key = rosela_auth::crypto::DataCipher::generate_key();
     config.security.cookie_secure = false;
     config.security.setup_token = Some(SETUP_TOKEN.into());
@@ -26,6 +35,7 @@ pub async fn app(pool: PgPool) -> (App, Router) {
     config.redis.url =
         std::env::var("REDIS_URL").unwrap_or_else(|_| "redis://127.0.0.1:6379".into());
     config.redis.key_prefix = format!("test:{}:", uuid::Uuid::now_v7());
+    adjust(&mut config);
     let client = redis::Client::open(config.redis.url.as_str()).unwrap();
     let redis = redis::aio::ConnectionManager::new(client)
         .await
@@ -219,4 +229,24 @@ pub async fn setup_and_login(client: &mut Client) -> String {
         .as_str()
         .unwrap()
         .to_owned()
+}
+
+/// Decodes the base32 TOTP secret shown during set-up.
+pub fn totp_rs_secret(b32: &str) -> Vec<u8> {
+    // RFC 4648 base32 without padding.
+    const ALPHABET: &[u8] = b"ABCDEFGHIJKLMNOPQRSTUVWXYZ234567";
+    let mut bits = 0u64;
+    let mut n = 0;
+    let mut out = Vec::new();
+    for ch in b32.bytes().filter(|b| *b != b'=') {
+        let v = ALPHABET.iter().position(|a| *a == ch).unwrap() as u64;
+        bits = (bits << 5) | v;
+        n += 5;
+        if n >= 8 {
+            n -= 8;
+            out.push((bits >> n) as u8);
+            bits &= (1 << n) - 1;
+        }
+    }
+    out
 }

@@ -70,6 +70,11 @@ Web, desktop and kiosk use SvelteKit 5 and `@rosela/ui`. Desktop loads the stati
   refreshes on its own when given a `tokenStore`.
 - Sessions live in Redis. Clients only hold random tokens; Redis stores their SHA-256. Every user can
   see their signed-in devices (`GET /auth/sessions`) and sign out one or all others.
+- Second factors: passkeys (WebAuthn, preferred), an authenticator app (TOTP) and ten one-time
+  recovery codes. The first second factor a user adds turns two-step verification on and returns
+  the recovery codes. The only remaining second factor cannot be removed. Passkeys need
+  `passkey.rp_id` (the domain users open) and `passkey.origin`; Compose sets both from
+  `ROSELA_DOMAIN`. The mobile app uses TOTP for now.
 - After a successful second factor the session is replaced (prevents session fixation). Enabling
   MFA signs out every session.
 - Every browser gets a random device ID cookie; native apps keep the device ID the API hands out

@@ -14,6 +14,18 @@ pub struct Config {
     pub redis: RedisConfig,
     pub security: SecurityConfig,
     pub session: SessionConfig,
+    /// Passkeys. Off until `rp_id` and `origin` are set.
+    pub passkey: PasskeyConfig,
+}
+
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct PasskeyConfig {
+    /// The domain users open, for example `simrs.rs.example` or `localhost`.
+    pub rp_id: Option<String>,
+    /// The exact origin, for example `https://simrs.rs.example`.
+    pub origin: Option<String>,
+    /// More origins on the same domain (kiosk on another port).
+    pub extra_origins: Vec<String>,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -111,6 +123,7 @@ impl Default for Config {
                 native_idle_days: 14,
                 native_absolute_days: 30,
             },
+            passkey: PasskeyConfig::default(),
         }
     }
 }

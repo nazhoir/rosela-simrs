@@ -14,6 +14,9 @@ x-rosela-env: &rosela-env
   ROSELA__SECURITY__DATA_KEY: ${ROSELA_DATA_KEY:?set ROSELA_DATA_KEY (roselactl gen-key)}
   ROSELA__SECURITY__SETUP_TOKEN: ${ROSELA_SETUP_TOKEN:-}
   ROSELA__SERVER__TRUST_PROXY_HEADERS: 'true'
+  # Passkeys work on the domain users open, over HTTPS.
+  ROSELA__PASSKEY__RP_ID: ${ROSELA_DOMAIN:-localhost}
+  ROSELA__PASSKEY__ORIGIN: https://${ROSELA_DOMAIN:-localhost}
   ROSELA_TELEMETRY: ${ROSELA_TELEMETRY:-}
   RUST_LOG: ${RUST_LOG:-info}
 

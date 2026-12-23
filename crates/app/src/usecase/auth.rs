@@ -4,8 +4,8 @@
 
 use super::{audit, audit_alone, facilities::facility_dto};
 use crate::dto::{
-    ClientKind, LoginStatus, Me, MyFacility, NotificationKind, RecoveryCodes, RevokedSessions,
-    SecurityNotification, SessionInfo, TotpSetupResponse,
+    ClientKind, LoginStatus, Me, MfaMethod, MyFacility, NotificationKind, RecoveryCodes,
+    RevokedSessions, SecurityNotification, SessionInfo, TotpSetupResponse,
 };
 use crate::sessions::{DeviceInfo, IssuedTokens, RefreshError, Session, SessionKind};
 use crate::{App, AppError, AppResult, RequestMeta};
@@ -33,6 +33,8 @@ pub struct LoginOutcome {
     pub session: Session,
     /// A device ID issued with this sign-in, for the client to keep.
     pub new_device_id: Option<String>,
+    /// The second factors the user can use, when one is required.
+    pub mfa_methods: Vec<MfaMethod>,
 }
 
 fn now_unix() -> u64 {
@@ -189,6 +191,11 @@ pub async fn login(
         "new_device": new_device,
     });
     rosela_db::repo::audit::append(&mut tx, &r).await?;
+    let mfa_methods = if user.mfa_enabled {
+        mfa_methods(app, &mut tx, user.id, user.totp_enabled).await?
+    } else {
+        Vec::new()
+    };
     tx.commit().await?;
     Ok(LoginOutcome {
         status: if user.mfa_enabled {
@@ -199,7 +206,104 @@ pub async fn login(
         tokens,
         session,
         new_device_id: issued.then_some(device),
+        mfa_methods,
     })
+}
+
+/// Second factors of a user, the preferred one first.
+async fn mfa_methods(
+    app: &App,
+    c: &mut PgConnection,
+    user_id: Uuid,
+    totp_enabled: bool,
+) -> AppResult<Vec<MfaMethod>> {
+    let mut methods = Vec::new();
+    if app.passkeys.is_some() && !iam::list_passkeys(c, user_id).await?.is_empty() {
+        methods.push(MfaMethod::Passkey);
+    }
+    if totp_enabled {
+        methods.push(MfaMethod::Totp);
+    }
+    methods.push(MfaMethod::RecoveryCode);
+    Ok(methods)
+}
+
+/// Counts one second-factor attempt for a pending session.
+pub(crate) async fn limit_mfa(app: &App, session: &Session) -> AppResult<()> {
+    if app
+        .limiter
+        .hit(
+            &format!("mfa:{}", session.user_id),
+            MFA_LIMIT,
+            LOGIN_WINDOW_SECS,
+        )
+        .await?
+    {
+        Ok(())
+    } else {
+        Err(AppError::RateLimited)
+    }
+}
+
+/// Finishes a sign-in after a second factor was checked inside `tx`:
+/// records the device and the audit event, then replaces the pending
+/// session with a full one.
+pub(crate) async fn complete_second_factor(
+    app: &App,
+    meta: &RequestMeta,
+    mut tx: crate::state::Tx,
+    pending_token: &str,
+    pending: &Session,
+    method: &str,
+) -> AppResult<LoginOutcome> {
+    let (device, issued) = device_id(meta);
+    let new_device = note_device(&mut tx, meta, pending.user_id, &device).await?;
+    let mut r = audit(
+        meta,
+        Some(pending.user_id),
+        None,
+        "auth.mfa.verify",
+        "user_account",
+    );
+    r.resource_id = Some(pending.user_id.to_string());
+    r.details = serde_json::json!({ "method": method, "new_device": new_device });
+    rosela_db::repo::audit::append(&mut tx, &r).await?;
+    tx.commit().await?;
+    app.sessions.delete(pending_token).await?;
+    let (tokens, session) = app
+        .sessions
+        .create(pending.user_id, pending.kind, false, &device_info(meta))
+        .await?;
+    Ok(LoginOutcome {
+        status: LoginStatus::Ok,
+        tokens,
+        session,
+        new_device_id: issued.then_some(device),
+        mfa_methods: Vec::new(),
+    })
+}
+
+/// Records a failed second factor and returns the error for it.
+pub(crate) async fn second_factor_failed(
+    app: &App,
+    meta: &RequestMeta,
+    pending: &Session,
+    method: &str,
+) -> AppError {
+    let mut r = audit(
+        meta,
+        Some(pending.user_id),
+        None,
+        "auth.mfa.verify",
+        "user_account",
+    );
+    r.resource_id = Some(pending.user_id.to_string());
+    r.outcome = Outcome::Failure;
+    r.details = serde_json::json!({ "method": method });
+    match audit_alone(app, r).await {
+        Ok(()) => AppError::Unauthenticated("auth.mfa_invalid"),
+        Err(e) => e,
+    }
 }
 
 /// Completes a pending login with a TOTP or recovery code. The session is
@@ -211,57 +315,33 @@ pub async fn verify_mfa(
     code: &str,
 ) -> AppResult<LoginOutcome> {
     let session = pending_session(app, token_in).await?;
-    if !app
-        .limiter
-        .hit(
-            &format!("mfa:{}", session.user_id),
-            MFA_LIMIT,
-            LOGIN_WINDOW_SECS,
-        )
-        .await?
-    {
-        return Err(AppError::RateLimited);
-    }
+    limit_mfa(app, &session).await?;
     let mut tx = app.db.begin().await.map_err(AppError::from)?;
     let user = iam::find_user(&mut tx, session.user_id)
         .await?
         .filter(|u| u.is_active)
         .ok_or(AppError::Unauthenticated("auth.session_invalid"))?;
     let code = code.trim();
-    let ok = if code.contains('-') {
-        iam::consume_recovery_code(&mut tx, user.id, &token::digest(&code.to_lowercase())).await?
+    let (ok, method) = if code.contains('-') {
+        let used =
+            iam::consume_recovery_code(&mut tx, user.id, &token::digest(&code.to_lowercase()))
+                .await?;
+        (used, "recovery_code")
     } else {
-        let secret = user
-            .totp_secret_enc
-            .as_deref()
-            .and_then(|enc| app.cipher.decrypt(enc, user.id.as_bytes()).ok())
-            .ok_or(AppError::Unauthenticated("auth.mfa_invalid"))?;
-        totp::verify(&secret, &user.username, code, now_unix())
+        // Only a confirmed TOTP secret counts, not one still being set up.
+        let ok = user.totp_enabled
+            && user
+                .totp_secret_enc
+                .as_deref()
+                .and_then(|enc| app.cipher.decrypt(enc, user.id.as_bytes()).ok())
+                .is_some_and(|secret| totp::verify(&secret, &user.username, code, now_unix()));
+        (ok, "totp")
     };
-    let mut r = audit(meta, Some(user.id), None, "auth.mfa.verify", "user_account");
-    r.resource_id = Some(user.id.to_string());
     if !ok {
-        r.outcome = Outcome::Failure;
-        rosela_db::repo::audit::append(&mut tx, &r).await?;
-        tx.commit().await?;
-        return Err(AppError::Unauthenticated("auth.mfa_invalid"));
+        drop(tx);
+        return Err(second_factor_failed(app, meta, &session, method).await);
     }
-    let (device, issued) = device_id(meta);
-    let new_device = note_device(&mut tx, meta, user.id, &device).await?;
-    r.details = serde_json::json!({ "new_device": new_device });
-    rosela_db::repo::audit::append(&mut tx, &r).await?;
-    tx.commit().await?;
-    app.sessions.delete(token_in).await?;
-    let (tokens, session) = app
-        .sessions
-        .create(user.id, session.kind, false, &device_info(meta))
-        .await?;
-    Ok(LoginOutcome {
-        status: LoginStatus::Ok,
-        tokens,
-        session,
-        new_device_id: issued.then_some(device),
-    })
+    complete_second_factor(app, meta, tx, token_in, &session, method).await
 }
 
 /// Native clients: exchanges a refresh token for a new access and refresh
@@ -489,6 +569,8 @@ pub async fn me(app: &App, session: &Session, principal: &Principal) -> AppResul
         username: user.username,
         display_name: user.display_name,
         mfa_enabled: user.mfa_enabled,
+        totp_enabled: user.totp_enabled,
+        passkeys_available: app.passkeys.is_some(),
         csrf_token: session.csrf_token.clone(),
         facilities,
     })
@@ -500,7 +582,7 @@ pub async fn start_totp(app: &App, principal: &Principal) -> AppResult<TotpSetup
     let user = iam::find_user(&mut conn, principal.user_id.0)
         .await?
         .ok_or(AppError::NotFound("auth.user_not_found"))?;
-    if user.mfa_enabled {
+    if user.totp_enabled {
         return Err(AppError::Conflict("auth.mfa_already_enabled"));
     }
     let enrollment =
@@ -517,13 +599,14 @@ pub async fn confirm_totp(
     app: &App,
     meta: &RequestMeta,
     principal: &Principal,
+    current_session: Uuid,
     code: &str,
 ) -> AppResult<RecoveryCodes> {
     let mut tx = app.db.begin().await.map_err(AppError::from)?;
     let user = iam::find_user(&mut tx, principal.user_id.0)
         .await?
         .ok_or(AppError::NotFound("auth.user_not_found"))?;
-    if user.mfa_enabled {
+    if user.totp_enabled {
         return Err(AppError::Conflict("auth.mfa_already_enabled"));
     }
     let secret = user
@@ -534,16 +617,36 @@ pub async fn confirm_totp(
     if !totp::verify(&secret, &user.username, code, now_unix()) {
         return Err(AppError::invalid("code", "auth.mfa_invalid"));
     }
-    let codes: Vec<String> = (0..10).map(|_| token::recovery_code()).collect();
-    let hashes: Vec<String> = codes.iter().map(|c| token::digest(c)).collect();
-    iam::enable_mfa(&mut tx, user.id).await?;
-    iam::replace_recovery_codes(&mut tx, user.id, &hashes).await?;
+    iam::enable_mfa(&mut tx, user.id, true).await?;
+    // Recovery codes come with the first second factor only; adding TOTP
+    // next to a passkey keeps the codes the user already saved.
+    let codes = if user.mfa_enabled {
+        Vec::new()
+    } else {
+        new_recovery_codes(&mut tx, user.id).await?
+    };
     let mut r = audit(meta, Some(user.id), None, "iam.mfa.enable", "user_account");
     r.resource_id = Some(user.id.to_string());
-    r.details = serde_json::json!({ "method": "totp" });
+    r.details = serde_json::json!({ "method": "totp", "first_factor": !user.mfa_enabled });
     rosela_db::repo::audit::append(&mut tx, &r).await?;
     tx.commit().await?;
-    // Other sessions were created before MFA; end them.
-    app.sessions.revoke_all(user.id, None).await?;
+    if !user.mfa_enabled {
+        // Other sessions were created before MFA; end them. This one stays:
+        // it just proved the authenticator, and it shows the recovery codes.
+        app.sessions
+            .revoke_all(user.id, Some(current_session))
+            .await?;
+    }
     Ok(RecoveryCodes { codes })
+}
+
+/// Replaces the recovery codes of a user and returns the new ones.
+pub(crate) async fn new_recovery_codes(
+    c: &mut PgConnection,
+    user_id: Uuid,
+) -> AppResult<Vec<String>> {
+    let codes: Vec<String> = (0..10).map(|_| token::recovery_code()).collect();
+    let hashes: Vec<String> = codes.iter().map(|c| token::digest(c)).collect();
+    iam::replace_recovery_codes(c, user_id, &hashes).await?;
+    Ok(codes)
 }

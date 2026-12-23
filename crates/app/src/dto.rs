@@ -87,6 +87,58 @@ pub struct LoginResponse {
     /// header: a new device ID to store and send from now on.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub device_id: Option<String>,
+    /// While `status` is `mfa_required`: the second factors this account
+    /// can use, the preferred one first.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub mfa_methods: Option<Vec<MfaMethod>>,
+}
+
+#[derive(Debug, Clone, Copy, Serialize, ToSchema, PartialEq, Eq)]
+#[serde(rename_all = "snake_case")]
+pub enum MfaMethod {
+    Passkey,
+    Totp,
+    RecoveryCode,
+}
+
+/// Options for `navigator.credentials.create()` or `.get()`, in the WebAuthn
+/// JSON form (binary values as base64url).
+#[derive(Debug, Serialize, ToSchema)]
+pub struct PasskeyOptions {
+    pub options: serde_json::Value,
+}
+
+#[derive(Debug, Deserialize, ToSchema)]
+pub struct PasskeyRegisterRequest {
+    /// A name the user recognises, for example "Laptop poli".
+    pub name: String,
+    /// The `PublicKeyCredential` from `navigator.credentials.create()`, as JSON.
+    pub credential: serde_json::Value,
+}
+
+#[derive(Debug, Deserialize, ToSchema)]
+pub struct PasskeyLoginRequest {
+    /// The `PublicKeyCredential` from `navigator.credentials.get()`, as JSON.
+    pub credential: serde_json::Value,
+}
+
+#[derive(Debug, Serialize, ToSchema)]
+pub struct PasskeyInfo {
+    pub id: Uuid,
+    pub name: String,
+    #[serde(with = "time::serde::rfc3339")]
+    pub created_at: OffsetDateTime,
+    #[serde(with = "time::serde::rfc3339::option")]
+    pub last_used_at: Option<OffsetDateTime>,
+}
+
+#[derive(Debug, Serialize, ToSchema)]
+pub struct PasskeyAdded {
+    pub passkey: PasskeyInfo,
+    /// Present when this passkey turned two-step verification on: ten
+    /// one-time recovery codes, shown once.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub recovery_codes: Option<Vec<String>>,
 }
 
 #[derive(Debug, Deserialize, ToSchema)]
@@ -193,6 +245,10 @@ pub struct Me {
     pub username: String,
     pub display_name: String,
     pub mfa_enabled: bool,
+    /// An authenticator app is set up (as the only or a fallback factor).
+    pub totp_enabled: bool,
+    /// Passkeys are configured on this installation.
+    pub passkeys_available: bool,
     pub csrf_token: String,
     pub facilities: Vec<MyFacility>,
 }

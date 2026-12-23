@@ -14,6 +14,7 @@ pub struct UserRow {
     pub is_active: bool,
     pub totp_secret_enc: Option<Vec<u8>>,
     pub mfa_enabled: bool,
+    pub totp_enabled: bool,
 }
 
 pub async fn count_users(c: &mut PgConnection) -> sqlx::Result<i64> {
@@ -49,7 +50,8 @@ pub async fn find_user_by_username(
 ) -> sqlx::Result<Option<UserRow>> {
     sqlx::query_as!(
         UserRow,
-        "SELECT id, username, display_name, password_hash, is_active, totp_secret_enc, mfa_enabled
+        "SELECT id, username, display_name, password_hash, is_active, totp_secret_enc, mfa_enabled,
+                totp_enabled
          FROM iam.user_account WHERE username = $1",
         username
     )
@@ -60,7 +62,8 @@ pub async fn find_user_by_username(
 pub async fn find_user(c: &mut PgConnection, id: Uuid) -> sqlx::Result<Option<UserRow>> {
     sqlx::query_as!(
         UserRow,
-        "SELECT id, username, display_name, password_hash, is_active, totp_secret_enc, mfa_enabled
+        "SELECT id, username, display_name, password_hash, is_active, totp_secret_enc, mfa_enabled,
+                totp_enabled
          FROM iam.user_account WHERE id = $1",
         id
     )
@@ -71,7 +74,7 @@ pub async fn find_user(c: &mut PgConnection, id: Uuid) -> sqlx::Result<Option<Us
 /// Stores a pending TOTP secret (MFA stays off until confirmed).
 pub async fn set_pending_totp(c: &mut PgConnection, user_id: Uuid, enc: &[u8]) -> sqlx::Result<()> {
     sqlx::query!(
-        "UPDATE iam.user_account SET totp_secret_enc = $2 WHERE id = $1 AND NOT mfa_enabled",
+        "UPDATE iam.user_account SET totp_secret_enc = $2 WHERE id = $1 AND NOT totp_enabled",
         user_id,
         enc
     )
@@ -80,10 +83,13 @@ pub async fn set_pending_totp(c: &mut PgConnection, user_id: Uuid, enc: &[u8]) -
     Ok(())
 }
 
-pub async fn enable_mfa(c: &mut PgConnection, user_id: Uuid) -> sqlx::Result<()> {
+/// Turns MFA on; with `totp` also marks the pending TOTP secret confirmed.
+pub async fn enable_mfa(c: &mut PgConnection, user_id: Uuid, totp: bool) -> sqlx::Result<()> {
     sqlx::query!(
-        "UPDATE iam.user_account SET mfa_enabled = true WHERE id = $1",
-        user_id
+        "UPDATE iam.user_account SET mfa_enabled = true, totp_enabled = totp_enabled OR $2
+         WHERE id = $1",
+        user_id,
+        totp
     )
     .execute(c)
     .await?;
@@ -266,4 +272,79 @@ pub async fn mark_notifications_read(
     .execute(c)
     .await?
     .rows_affected())
+}
+
+#[derive(Debug, Clone)]
+pub struct PasskeyRow {
+    pub id: Uuid,
+    pub credential_id: Vec<u8>,
+    pub name: String,
+    pub passkey: serde_json::Value,
+    pub created_at: OffsetDateTime,
+    pub last_used_at: Option<OffsetDateTime>,
+}
+
+pub async fn list_passkeys(c: &mut PgConnection, user_id: Uuid) -> sqlx::Result<Vec<PasskeyRow>> {
+    sqlx::query_as!(
+        PasskeyRow,
+        "SELECT id, credential_id, name, passkey, created_at, last_used_at
+         FROM iam.passkey WHERE user_id = $1 ORDER BY created_at",
+        user_id
+    )
+    .fetch_all(c)
+    .await
+}
+
+pub async fn insert_passkey(
+    c: &mut PgConnection,
+    user_id: Uuid,
+    credential_id: &[u8],
+    name: &str,
+    passkey: &serde_json::Value,
+) -> sqlx::Result<PasskeyRow> {
+    sqlx::query_as!(
+        PasskeyRow,
+        "INSERT INTO iam.passkey (id, user_id, credential_id, name, passkey)
+         VALUES ($1, $2, $3, $4, $5)
+         RETURNING id, credential_id, name, passkey, created_at, last_used_at",
+        Uuid::now_v7(),
+        user_id,
+        credential_id,
+        name,
+        passkey
+    )
+    .fetch_one(c)
+    .await
+}
+
+/// Records a sign-in with a passkey, and its new counter when it changed.
+pub async fn touch_passkey(
+    c: &mut PgConnection,
+    user_id: Uuid,
+    credential_id: &[u8],
+    passkey: Option<&serde_json::Value>,
+) -> sqlx::Result<()> {
+    sqlx::query!(
+        "UPDATE iam.passkey SET last_used_at = now(), passkey = coalesce($3, passkey)
+         WHERE user_id = $1 AND credential_id = $2",
+        user_id,
+        credential_id,
+        passkey
+    )
+    .execute(c)
+    .await?;
+    Ok(())
+}
+
+/// Deletes one passkey of a user. Returns false when it does not exist.
+pub async fn delete_passkey(c: &mut PgConnection, user_id: Uuid, id: Uuid) -> sqlx::Result<bool> {
+    Ok(sqlx::query!(
+        "DELETE FROM iam.passkey WHERE user_id = $1 AND id = $2",
+        user_id,
+        id
+    )
+    .execute(c)
+    .await?
+    .rows_affected()
+        == 1)
 }
