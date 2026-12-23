@@ -6,7 +6,8 @@ use axum::extract::{Path, Query, State};
 use http::StatusCode;
 use rosela_app::App;
 use rosela_app::dto::{
-    Employee, Facility, List, NewEmployee, NewFacility, NewTariff, NewUnit, Tariff, Unit,
+    Employee, EmployeeUpdate, Facility, List, NewEmployee, NewFacility, NewSchedule, NewTariff,
+    NewUnit, Schedule, ScheduleActive, ScheduleQuery, Tariff, Unit,
 };
 use rosela_app::usecase::facilities as uc;
 use serde::Deserialize;
@@ -67,6 +68,9 @@ pub async fn create_unit(
 pub struct EmployeeQuery {
     /// Name fragment or exact employee number.
     pub q: Option<String>,
+    /// Only employees who serve patients (doctors, nurses, pharmacists).
+    #[serde(default)]
+    pub practitioners: bool,
 }
 
 #[utoipa::path(get, path = "/api/v1/facilities/{facility_id}/employees", operation_id = "listEmployees", tag = "facilities",
@@ -78,7 +82,14 @@ pub async fn list_employees(
     Query(q): Query<EmployeeQuery>,
 ) -> ApiResult<Json<List<Employee>>> {
     Ok(Json(List {
-        items: uc::list_employees(&app, &a.principal, facility_id, q.q.as_deref()).await?,
+        items: uc::list_employees(
+            &app,
+            &a.principal,
+            facility_id,
+            q.q.as_deref(),
+            q.practitioners,
+        )
+        .await?,
     }))
 }
 
@@ -124,4 +135,72 @@ pub async fn create_tariff(
         StatusCode::CREATED,
         Json(uc::create_tariff(&app, &meta, &a.principal, facility_id, &req).await?),
     ))
+}
+
+#[utoipa::path(put, path = "/api/v1/facilities/{facility_id}/employees/{employee_id}", operation_id = "updateEmployee", tag = "facilities",
+    params(("facility_id" = Uuid, Path), ("employee_id" = Uuid, Path)), request_body = EmployeeUpdate,
+    responses((status = 200, body = Employee), (status = 404, body = ErrorBody), (status = 422, body = ErrorBody)))]
+pub async fn update_employee(
+    State(app): State<App>,
+    Meta(meta): Meta,
+    a: Auth,
+    Path((facility_id, employee_id)): Path<(Uuid, Uuid)>,
+    Json(req): Json<EmployeeUpdate>,
+) -> ApiResult<Json<Employee>> {
+    Ok(Json(
+        uc::update_employee(&app, &meta, &a.principal, facility_id, employee_id, &req).await?,
+    ))
+}
+
+/// Practice schedules of practitioners per outpatient unit
+#[utoipa::path(get, path = "/api/v1/facilities/{facility_id}/schedules", operation_id = "listSchedules", tag = "facilities",
+    params(("facility_id" = Uuid, Path), ScheduleQuery), responses((status = 200, body = List<Schedule>), (status = 403, body = ErrorBody)))]
+pub async fn list_schedules(
+    State(app): State<App>,
+    a: Auth,
+    Path(facility_id): Path<Uuid>,
+    Query(q): Query<ScheduleQuery>,
+) -> ApiResult<Json<List<Schedule>>> {
+    Ok(Json(List {
+        items: uc::list_schedules(&app, &a.principal, facility_id, q.today).await?,
+    }))
+}
+
+#[utoipa::path(post, path = "/api/v1/facilities/{facility_id}/schedules", operation_id = "createSchedule", tag = "facilities",
+    params(("facility_id" = Uuid, Path)), request_body = NewSchedule,
+    responses((status = 201, body = Schedule), (status = 404, body = ErrorBody), (status = 422, body = ErrorBody)))]
+pub async fn create_schedule(
+    State(app): State<App>,
+    Meta(meta): Meta,
+    a: Auth,
+    Path(facility_id): Path<Uuid>,
+    Json(req): Json<NewSchedule>,
+) -> ApiResult<(StatusCode, Json<Schedule>)> {
+    Ok((
+        StatusCode::CREATED,
+        Json(uc::create_schedule(&app, &meta, &a.principal, facility_id, &req).await?),
+    ))
+}
+
+/// Turns a practice schedule on or off
+#[utoipa::path(put, path = "/api/v1/facilities/{facility_id}/schedules/{schedule_id}/active", operation_id = "setScheduleActive", tag = "facilities",
+    params(("facility_id" = Uuid, Path), ("schedule_id" = Uuid, Path)), request_body = ScheduleActive,
+    responses((status = 204), (status = 404, body = ErrorBody)))]
+pub async fn set_schedule_active(
+    State(app): State<App>,
+    Meta(meta): Meta,
+    a: Auth,
+    Path((facility_id, schedule_id)): Path<(Uuid, Uuid)>,
+    Json(req): Json<ScheduleActive>,
+) -> ApiResult<StatusCode> {
+    uc::set_schedule_active(
+        &app,
+        &meta,
+        &a.principal,
+        facility_id,
+        schedule_id,
+        req.is_active,
+    )
+    .await?;
+    Ok(StatusCode::NO_CONTENT)
 }

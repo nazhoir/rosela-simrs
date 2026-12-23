@@ -5,7 +5,7 @@
 
 use crate::error::{ErrorBody, ErrorDetail};
 use crate::routes;
-use rosela_domain::facility::{FacilityKind, UnitKind};
+use rosela_domain::facility::{FacilityKind, PractitionerKind, UnitKind};
 use utoipa::OpenApi;
 use utoipa::openapi::security::{ApiKey, ApiKeyValue, HttpAuthScheme, HttpBuilder, SecurityScheme};
 
@@ -48,6 +48,19 @@ use utoipa::openapi::security::{ApiKey, ApiKeyValue, HttpAuthScheme, HttpBuilder
         routes::facilities::create_employee,
         routes::facilities::list_tariffs,
         routes::facilities::create_tariff,
+        routes::facilities::update_employee,
+        routes::facilities::list_schedules,
+        routes::facilities::create_schedule,
+        routes::facilities::set_schedule_active,
+        routes::patients::search,
+        routes::patients::create,
+        routes::patients::get,
+        routes::patients::update,
+        routes::patients::visits,
+        routes::visits::list,
+        routes::visits::create,
+        routes::visits::get,
+        routes::visits::cancel,
         routes::audit::list,
         routes::telemetry::get_settings,
         routes::telemetry::update_settings,
@@ -80,7 +93,7 @@ use utoipa::openapi::security::{ApiKey, ApiKeyValue, HttpAuthScheme, HttpBuilder
         routes::devices::pair,
         routes::devices::me,
     ),
-    components(schemas(ErrorBody, ErrorDetail, FacilityKind, UnitKind)),
+    components(schemas(ErrorBody, ErrorDetail, FacilityKind, UnitKind, PractitionerKind)),
     modifiers(&SecurityAddon),
     security(("session_cookie" = []), ("bearer" = []))
 )]

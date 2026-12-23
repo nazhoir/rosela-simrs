@@ -11,7 +11,8 @@ An open source hospital management information system (SIMRS) for every kind of 
 (fasyankes) in Indonesia, from clinics to type A hospitals. Self-host it with a single Docker
 Compose file, or use it as a managed service.
 
-> Status: **phase 0, foundations**. There are no patient care features yet. See [docs/phase-0.md](docs/phase-0.md).
+> Status: **phase 1, outpatient MVP** (in progress). See [docs/phase-1.md](docs/phase-1.md) and
+> [docs/phase-0.md](docs/phase-0.md).
 
 ## Repository layout
 

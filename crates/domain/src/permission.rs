@@ -2,9 +2,9 @@
 //! Permissions use the form `module.resource.action` (for example
 //! `core.unit.manage`). The full catalogue is seeded by the database
 //! migrations; this module only validates the shape and lists the codes the
-//! server checks in phase 0.
+//! server checks.
 
-/// Permission codes checked by phase 0 use cases.
+/// Permission codes checked by use cases.
 pub mod codes {
     pub const FACILITY_READ: &str = "core.facility.read";
     pub const FACILITY_CREATE: &str = "core.facility.create";
@@ -21,6 +21,11 @@ pub mod codes {
     pub const AUDIT_READ: &str = "audit.event.read";
     pub const TERMINOLOGY_READ: &str = "terminology.code.read";
     pub const TELEMETRY_MANAGE: &str = "telemetry.setting.manage";
+    pub const SCHEDULE_MANAGE: &str = "core.schedule.manage";
+    pub const PATIENT_READ: &str = "patient.patient.read";
+    pub const PATIENT_MANAGE: &str = "patient.patient.manage";
+    pub const VISIT_READ: &str = "visit.visit.read";
+    pub const VISIT_MANAGE: &str = "visit.visit.manage";
 
     /// Every code above, used by tests that compare against the seed data.
     pub const ALL: &[&str] = &[
@@ -39,6 +44,11 @@ pub mod codes {
         AUDIT_READ,
         TERMINOLOGY_READ,
         TELEMETRY_MANAGE,
+        SCHEDULE_MANAGE,
+        PATIENT_READ,
+        PATIENT_MANAGE,
+        VISIT_READ,
+        VISIT_MANAGE,
     ];
 }
 

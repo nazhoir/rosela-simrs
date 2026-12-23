@@ -2,13 +2,17 @@
 //! Facilities and their master data: units, employees and tariffs.
 
 use super::{audit, validate};
-use crate::dto::{Employee, Facility, NewEmployee, NewFacility, NewTariff, NewUnit, Tariff, Unit};
+use crate::dto::{
+    Employee, EmployeeUpdate, Facility, NewEmployee, NewFacility, NewSchedule, NewTariff, NewUnit,
+    Schedule, Tariff, Unit,
+};
 use crate::{App, AppError, AppResult, RequestMeta};
 use rosela_auth::authz::Principal;
 use rosela_db::PgConnection;
-use rosela_db::repo::core::{self, EmployeeRow, FacilityRow, TariffRow, UnitRow};
-use rosela_domain::facility::{FacilityKind, UnitKind, validate_code};
+use rosela_db::repo::core::{self, EmployeeRow, FacilityRow, ScheduleRow, TariffRow, UnitRow};
+use rosela_domain::facility::{FacilityKind, PractitionerKind, UnitKind, validate_code};
 use rosela_domain::ids::FacilityId;
+use rosela_domain::nik::Nik;
 use rosela_domain::permission::codes;
 use uuid::Uuid;
 
@@ -98,9 +102,27 @@ pub async fn list_units(app: &App, p: &Principal, facility: Uuid) -> AppResult<V
             code: u.code,
             name: u.name,
             kind: UnitKind::parse(&u.kind).unwrap_or(UnitKind::Other),
+            queue_prefix: u.queue_prefix,
             is_active: u.is_active,
         })
         .collect())
+}
+
+fn queue_prefix(value: Option<&str>) -> AppResult<Option<String>> {
+    match value.map(str::trim).filter(|v| !v.is_empty()) {
+        None => Ok(None),
+        Some(v) => {
+            let v = v.to_uppercase();
+            if (1..=4).contains(&v.len()) && v.bytes().all(|b| b.is_ascii_uppercase()) {
+                Ok(Some(v))
+            } else {
+                Err(AppError::invalid(
+                    "queue_prefix",
+                    "visit.queue_prefix_invalid",
+                ))
+            }
+        }
+    }
 }
 
 pub async fn create_unit(
@@ -119,6 +141,7 @@ pub async fn create_unit(
         code,
         name: validate::required("name", &input.name, 200)?,
         kind: input.kind.as_str().to_owned(),
+        queue_prefix: queue_prefix(input.queue_prefix.as_deref())?,
         is_active: true,
     };
     let mut tx = app.facility_tx(facility).await?;
@@ -140,6 +163,7 @@ pub async fn create_unit(
         code: row.code,
         name: row.name,
         kind: input.kind,
+        queue_prefix: row.queue_prefix,
         is_active: row.is_active,
     })
 }
@@ -151,7 +175,20 @@ fn employee_dto(e: EmployeeRow) -> Employee {
         employee_number: e.employee_number,
         full_name: e.full_name,
         profession: e.profession,
+        practitioner_kind: e
+            .practitioner_kind
+            .as_deref()
+            .and_then(PractitionerKind::parse),
+        nik: e.nik,
+        ihs_number: e.ihs_number,
         is_active: e.is_active,
+    }
+}
+
+fn optional_nik(value: Option<&str>) -> AppResult<Option<String>> {
+    match value.map(str::trim).filter(|v| !v.is_empty()) {
+        None => Ok(None),
+        Some(v) => Ok(Some(Nik::parse(v)?.as_str().to_owned())),
     }
 }
 
@@ -160,15 +197,18 @@ pub async fn list_employees(
     p: &Principal,
     facility: Uuid,
     query: Option<&str>,
+    practitioners_only: bool,
 ) -> AppResult<Vec<Employee>> {
     p.require(FacilityId(facility), codes::EMPLOYEE_READ)?;
     let query = query.map(str::trim).filter(|q| !q.is_empty());
     let mut conn = app.facility_tx(facility).await?;
-    Ok(core::list_employees(&mut conn, facility, query, 200)
-        .await?
-        .into_iter()
-        .map(employee_dto)
-        .collect())
+    Ok(
+        core::list_employees(&mut conn, facility, query, practitioners_only, 200)
+            .await?
+            .into_iter()
+            .map(employee_dto)
+            .collect(),
+    )
 }
 
 pub async fn create_employee(
@@ -185,6 +225,9 @@ pub async fn create_employee(
         employee_number: validate::required("employee_number", &input.employee_number, 40)?,
         full_name: validate::required("full_name", &input.full_name, 200)?,
         profession: validate::required("profession", &input.profession, 100)?,
+        practitioner_kind: input.practitioner_kind.map(|k| k.as_str().to_owned()),
+        nik: optional_nik(input.nik.as_deref())?,
+        ihs_number: None,
         is_active: true,
     };
     let mut tx = app.facility_tx(facility).await?;
@@ -201,6 +244,178 @@ pub async fn create_employee(
     rosela_db::repo::audit::append(&mut tx, &r).await?;
     tx.commit().await?;
     Ok(employee_dto(row))
+}
+
+pub async fn update_employee(
+    app: &App,
+    meta: &RequestMeta,
+    p: &Principal,
+    facility: Uuid,
+    id: Uuid,
+    input: &EmployeeUpdate,
+) -> AppResult<Employee> {
+    p.require(FacilityId(facility), codes::EMPLOYEE_MANAGE)?;
+    let mut tx = app.facility_tx(facility).await?;
+    let current = core::get_employee(&mut tx, facility, id)
+        .await?
+        .ok_or(AppError::NotFound("core.employee_not_found"))?;
+    let row = EmployeeRow {
+        full_name: validate::required("full_name", &input.full_name, 200)?,
+        profession: validate::required("profession", &input.profession, 100)?,
+        practitioner_kind: input.practitioner_kind.map(|k| k.as_str().to_owned()),
+        nik: optional_nik(input.nik.as_deref())?,
+        ihs_number: validate::optional("ihs_number", input.ihs_number.as_deref(), 64)?,
+        is_active: input.is_active,
+        ..current
+    };
+    core::update_employee(&mut tx, &row).await?;
+    let mut r = audit(
+        meta,
+        Some(p.user_id.0),
+        Some(facility),
+        "core.employee.update",
+        "employee",
+    );
+    r.resource_id = Some(id.to_string());
+    rosela_db::repo::audit::append(&mut tx, &r).await?;
+    tx.commit().await?;
+    Ok(employee_dto(row))
+}
+
+fn schedule_dto(s: core::ScheduleView) -> Schedule {
+    Schedule {
+        id: s.id,
+        unit_id: s.unit_id,
+        unit_name: s.unit_name,
+        employee_id: s.employee_id,
+        employee_name: s.employee_name,
+        weekday: s.weekday,
+        starts_at: s.starts_at,
+        ends_at: s.ends_at,
+        quota: s.quota,
+        is_active: s.is_active,
+        booked: s.booked,
+    }
+}
+
+/// Practice schedules; with `today` only those of today's weekday.
+pub async fn list_schedules(
+    app: &App,
+    p: &Principal,
+    facility: Uuid,
+    today_only: bool,
+) -> AppResult<Vec<Schedule>> {
+    let f = FacilityId(facility);
+    if !p.can(f, codes::VISIT_READ) {
+        p.require(f, codes::EMPLOYEE_READ)?;
+    }
+    let mut tx = app.facility_tx(facility).await?;
+    let (day, weekday) = core::facility_today(&mut tx, facility).await?;
+    Ok(
+        core::list_schedules(&mut tx, facility, today_only.then_some(weekday), day)
+            .await?
+            .into_iter()
+            .filter(|s| !today_only || s.is_active)
+            .map(schedule_dto)
+            .collect(),
+    )
+}
+
+pub async fn create_schedule(
+    app: &App,
+    meta: &RequestMeta,
+    p: &Principal,
+    facility: Uuid,
+    input: &NewSchedule,
+) -> AppResult<Schedule> {
+    p.require(FacilityId(facility), codes::SCHEDULE_MANAGE)?;
+    if !(1..=7).contains(&input.weekday) {
+        return Err(AppError::invalid("weekday", "schedule.weekday_invalid"));
+    }
+    if input.ends_at <= input.starts_at {
+        return Err(AppError::invalid("ends_at", "schedule.time_invalid"));
+    }
+    if input.quota.is_some_and(|q| q <= 0) {
+        return Err(AppError::invalid("quota", "schedule.quota_invalid"));
+    }
+    let mut tx = app.facility_tx(facility).await?;
+    let unit = core::get_unit(&mut tx, facility, input.unit_id)
+        .await?
+        .ok_or(AppError::NotFound("core.unit_not_found"))?;
+    if unit.kind != UnitKind::Outpatient.as_str() {
+        return Err(AppError::invalid("unit_id", "schedule.unit_not_outpatient"));
+    }
+    let employee = core::get_employee(&mut tx, facility, input.employee_id)
+        .await?
+        .ok_or(AppError::NotFound("core.employee_not_found"))?;
+    if employee.practitioner_kind.is_none() {
+        return Err(AppError::invalid(
+            "employee_id",
+            "schedule.employee_not_practitioner",
+        ));
+    }
+    let row = ScheduleRow {
+        id: Uuid::now_v7(),
+        facility_id: facility,
+        unit_id: unit.id,
+        employee_id: employee.id,
+        weekday: input.weekday,
+        starts_at: input.starts_at,
+        ends_at: input.ends_at,
+        quota: input.quota,
+        is_active: true,
+    };
+    core::insert_schedule(&mut tx, &row).await?;
+    let mut r = audit(
+        meta,
+        Some(p.user_id.0),
+        Some(facility),
+        "core.schedule.create",
+        "practice_schedule",
+    );
+    r.resource_id = Some(row.id.to_string());
+    rosela_db::repo::audit::append(&mut tx, &r).await?;
+    tx.commit().await?;
+    Ok(Schedule {
+        id: row.id,
+        unit_id: unit.id,
+        unit_name: unit.name,
+        employee_id: employee.id,
+        employee_name: employee.full_name,
+        weekday: row.weekday,
+        starts_at: row.starts_at,
+        ends_at: row.ends_at,
+        quota: row.quota,
+        is_active: true,
+        booked: 0,
+    })
+}
+
+pub async fn set_schedule_active(
+    app: &App,
+    meta: &RequestMeta,
+    p: &Principal,
+    facility: Uuid,
+    id: Uuid,
+    active: bool,
+) -> AppResult<()> {
+    p.require(FacilityId(facility), codes::SCHEDULE_MANAGE)?;
+    let mut tx = app.facility_tx(facility).await?;
+    if !core::set_schedule_active(&mut tx, facility, id, active).await? {
+        return Err(AppError::NotFound("schedule.not_found"));
+    }
+    let mut r = audit(
+        meta,
+        Some(p.user_id.0),
+        Some(facility),
+        "core.schedule.update",
+        "practice_schedule",
+    );
+    r.resource_id = Some(id.to_string());
+    r.details = serde_json::json!({ "is_active": active });
+    rosela_db::repo::audit::append(&mut tx, &r).await?;
+    tx.commit().await?;
+    Ok(())
 }
 
 fn tariff_dto(t: TariffRow) -> Tariff {

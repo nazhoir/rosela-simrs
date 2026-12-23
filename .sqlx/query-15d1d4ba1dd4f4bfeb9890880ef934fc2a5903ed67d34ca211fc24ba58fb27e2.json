@@ -1,0 +1,18 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE visit.visit SET\n            status = $4,\n            called_at = CASE WHEN $4 = 'called' THEN now() ELSE called_at END,\n            call_count = call_count + CASE WHEN $4 = 'called' THEN 1 ELSE 0 END,\n            exam_started_at = CASE WHEN $4 = 'in_exam' THEN coalesce(exam_started_at, now()) ELSE exam_started_at END,\n            finished_at = CASE WHEN $4 = 'finished' THEN now() ELSE finished_at END,\n            cancelled_reason = CASE WHEN $4 = 'cancelled' THEN $5 ELSE cancelled_reason END\n         WHERE facility_id = $1 AND id = $2 AND status = $3",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid",
+        "Text",
+        "Text",
+        "Text"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "15d1d4ba1dd4f4bfeb9890880ef934fc2a5903ed67d34ca211fc24ba58fb27e2"
+}

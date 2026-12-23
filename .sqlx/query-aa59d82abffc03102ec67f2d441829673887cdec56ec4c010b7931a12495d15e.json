@@ -1,6 +1,6 @@
 {
   "db_name": "PostgreSQL",
-  "query": "SELECT id, facility_id, employee_number, full_name, profession, is_active\n         FROM core.employee\n         WHERE facility_id = $1\n           AND ($2::text IS NULL OR full_name ILIKE '%' || $2 || '%' OR employee_number = $2)\n         ORDER BY full_name\n         LIMIT $3",
+  "query": "SELECT id, facility_id, employee_number, full_name, profession, practitioner_kind,\n                nik, ihs_number, is_active\n         FROM core.employee WHERE facility_id = $1 AND id = $2",
   "describe": {
     "columns": [
       {
@@ -30,6 +30,21 @@
       },
       {
         "ordinal": 5,
+        "name": "practitioner_kind",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 6,
+        "name": "nik",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 7,
+        "name": "ihs_number",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 8,
         "name": "is_active",
         "type_info": "Bool"
       }
@@ -37,8 +52,7 @@
     "parameters": {
       "Left": [
         "Uuid",
-        "Text",
-        "Int8"
+        "Uuid"
       ]
     },
     "nullable": [
@@ -47,8 +61,11 @@
       false,
       false,
       false,
+      true,
+      true,
+      true,
       false
     ]
   },
-  "hash": "e3cbe718348b0489b1ca38f88685ffba009a877ca987482eda57e4a08b9d69c3"
+  "hash": "aa59d82abffc03102ec67f2d441829673887cdec56ec4c010b7931a12495d15e"
 }

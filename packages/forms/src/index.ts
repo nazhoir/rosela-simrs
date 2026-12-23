@@ -76,13 +76,153 @@ export const adminForm = z
 		path: ['password_confirm']
 	});
 
-export const unitForm = z.object({ code, name: required(200), kind: unitKind });
+const optionalText = (max: number) =>
+	z
+		.string()
+		.trim()
+		.max(max, { message: 'common.too_long' })
+		.optional()
+		.transform((v) => (v ? v : undefined));
+
+export const unitForm = z.object({
+	code,
+	name: required(200),
+	kind: unitKind,
+	queue_prefix: z
+		.string()
+		.trim()
+		.transform((v) => v.toUpperCase())
+		.pipe(
+			z.union([
+				z.literal(''),
+				z.string().regex(/^[A-Z]{1,4}$/, { message: 'visit.queue_prefix_invalid' })
+			])
+		)
+		.optional()
+		.transform((v) => (v ? v : undefined))
+});
+
+export const practitionerKind = z.enum([
+	'doctor',
+	'specialist',
+	'dentist',
+	'nurse',
+	'midwife',
+	'pharmacist',
+	'other'
+]);
+
+/** A 16-digit NIK, or empty. */
+export const optionalNik = z
+	.string()
+	.trim()
+	.transform((v) => v.replace(/\s/g, ''))
+	.pipe(z.union([z.literal(''), z.string().regex(/^\d{16}$/, { message: 'patient.nik_invalid' })]))
+	.optional()
+	.transform((v) => (v ? v : undefined));
 
 export const employeeForm = z.object({
 	employee_number: required(40),
 	full_name: required(200),
-	profession: required(100)
+	profession: required(100),
+	practitioner_kind: z
+		.union([z.literal(''), practitionerKind])
+		.optional()
+		.transform((v) => (v ? v : undefined)),
+	nik: optionalNik
 });
+
+export const scheduleForm = z
+	.object({
+		unit_id: z.string().min(1, { message: 'common.required' }),
+		employee_id: z.string().min(1, { message: 'common.required' }),
+		weekday: z.coerce.number().int().min(1).max(7),
+		starts_at: z.string().regex(/^\d{2}:\d{2}$/, { message: 'common.required' }),
+		ends_at: z.string().regex(/^\d{2}:\d{2}$/, { message: 'common.required' }),
+		quota: z
+			.union([
+				z.literal(''),
+				z.coerce.number().int().positive({ message: 'schedule.quota_invalid' })
+			])
+			.optional()
+			.transform((v) => (v === '' || v === undefined ? undefined : v))
+	})
+	.refine((v) => v.ends_at > v.starts_at, {
+		message: 'schedule.time_invalid',
+		path: ['ends_at']
+	});
+
+const optionalEnum = <T extends readonly [string, ...string[]]>(values: T) =>
+	z
+		.union([z.literal(''), z.enum(values)])
+		.optional()
+		.transform((v) => (v ? v : undefined));
+
+const phone = z
+	.string()
+	.trim()
+	.pipe(
+		z.union([
+			z.literal(''),
+			z.string().regex(/^\+?[\d\s()-]{8,20}$/, { message: 'patient.phone_invalid' })
+		])
+	)
+	.optional()
+	.transform((v) => (v ? v : undefined));
+
+/** Patient identity (Permenkes 24/2022 article 14). */
+export const patientForm = z
+	.object({
+		nik: optionalNik,
+		nik_absent_reason: optionalEnum(['newborn', 'foreign_national', 'unidentified'] as const),
+		other_identifier: optionalText(64),
+		full_name: required(200),
+		birth_place: optionalText(100),
+		birth_date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, { message: 'patient.birth_date_invalid' }),
+		sex: z.enum(['male', 'female', 'unknown'], { message: 'common.required' }),
+		religion: optionalEnum([
+			'islam',
+			'protestant',
+			'catholic',
+			'hindu',
+			'buddhist',
+			'confucian',
+			'other'
+		] as const),
+		occupation: optionalText(100),
+		education: optionalEnum([
+			'none',
+			'primary',
+			'junior_high',
+			'senior_high',
+			'diploma',
+			'bachelor',
+			'master',
+			'doctorate'
+		] as const),
+		marital_status: optionalEnum(['single', 'married', 'divorced', 'widowed'] as const),
+		phone,
+		address: optionalText(300),
+		village: optionalText(100),
+		district: optionalText(100),
+		regency: optionalText(100),
+		province: optionalText(100),
+		mother_name: optionalText(200),
+		emergency_name: optionalText(200),
+		emergency_phone: phone
+	})
+	.refine((v) => v.nik || v.nik_absent_reason, {
+		message: 'patient.nik_required',
+		path: ['nik']
+	})
+	.refine((v) => !(v.nik && v.nik_absent_reason), {
+		message: 'patient.nik_reason_with_nik',
+		path: ['nik_absent_reason']
+	})
+	.refine((v) => v.nik_absent_reason !== 'foreign_national' || v.other_identifier, {
+		message: 'patient.passport_required',
+		path: ['other_identifier']
+	});
 
 /** Rupiah with up to two decimals, kept as a string (never a float). */
 export const rupiahAmount = z

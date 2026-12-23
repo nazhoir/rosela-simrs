@@ -3,5 +3,7 @@ pub mod audit;
 pub mod core;
 pub mod iam;
 pub mod outbox;
+pub mod patient;
 pub mod telemetry;
 pub mod terminology;
+pub mod visit;

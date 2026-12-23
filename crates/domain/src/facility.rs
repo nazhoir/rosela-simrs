@@ -90,6 +90,19 @@ impl UnitKind {
     }
 }
 
+crate::code_enum! {
+    /// Clinical role of an employee who serves patients, if any.
+    pub enum PractitionerKind {
+        Doctor => "doctor",
+        Specialist => "specialist",
+        Dentist => "dentist",
+        Nurse => "nurse",
+        Midwife => "midwife",
+        Pharmacist => "pharmacist",
+        Other => "other",
+    }
+}
+
 /// A short code used by people and reports (for example `POLI-UMUM`).
 /// Upper-case letters, digits and dashes, 2 to 32 characters.
 pub fn validate_code(field: &'static str, value: &str) -> Result<(), crate::DomainError> {

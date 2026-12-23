@@ -2,7 +2,7 @@
 //! Request and response shapes shared with the API's OpenAPI schema. Field
 //! names are English; user-facing text lives in `@rosela/i18n`.
 
-use rosela_domain::facility::{FacilityKind, UnitKind};
+use rosela_domain::facility::{FacilityKind, PractitionerKind, UnitKind};
 use rust_decimal::Decimal;
 use serde::{Deserialize, Serialize};
 use time::OffsetDateTime;
@@ -305,6 +305,8 @@ pub struct Unit {
     pub code: String,
     pub name: String,
     pub kind: UnitKind,
+    /// Prefix of queue numbers (PD gives PD-001). Empty: the letters of the code.
+    pub queue_prefix: Option<String>,
     pub is_active: bool,
 }
 
@@ -313,6 +315,9 @@ pub struct NewUnit {
     pub code: String,
     pub name: String,
     pub kind: UnitKind,
+    /// One to four capital letters.
+    #[serde(default)]
+    pub queue_prefix: Option<String>,
 }
 
 #[derive(Debug, Serialize, ToSchema)]
@@ -322,6 +327,11 @@ pub struct Employee {
     pub employee_number: String,
     pub full_name: String,
     pub profession: String,
+    /// Set for employees who serve patients (doctors, nurses, pharmacists).
+    pub practitioner_kind: Option<PractitionerKind>,
+    pub nik: Option<String>,
+    /// SATUSEHAT practitioner ID.
+    pub ihs_number: Option<String>,
     pub is_active: bool,
 }
 
@@ -330,6 +340,20 @@ pub struct NewEmployee {
     pub employee_number: String,
     pub full_name: String,
     pub profession: String,
+    #[serde(default)]
+    pub practitioner_kind: Option<PractitionerKind>,
+    #[serde(default)]
+    pub nik: Option<String>,
+}
+
+#[derive(Debug, Deserialize, ToSchema)]
+pub struct EmployeeUpdate {
+    pub full_name: String,
+    pub profession: String,
+    pub practitioner_kind: Option<PractitionerKind>,
+    pub nik: Option<String>,
+    pub ihs_number: Option<String>,
+    pub is_active: bool,
 }
 
 #[derive(Debug, Serialize, ToSchema)]
@@ -603,3 +627,6 @@ pub struct MfaMethods {
     /// a browser that arrived by a redirect (single sign-on).
     pub csrf_token: String,
 }
+
+mod outpatient;
+pub use outpatient::*;

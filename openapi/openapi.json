@@ -1340,6 +1340,15 @@
             "schema": {
               "type": "string"
             }
+          },
+          {
+            "name": "practitioners",
+            "in": "query",
+            "description": "Only employees who serve patients (doctors, nurses, pharmacists).",
+            "required": false,
+            "schema": {
+              "type": "boolean"
+            }
           }
         ],
         "responses": {
@@ -1393,6 +1402,388 @@
             }
           },
           "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/facilities/{facility_id}/employees/{employee_id}": {
+      "put": {
+        "tags": [
+          "facilities"
+        ],
+        "operationId": "updateEmployee",
+        "parameters": [
+          {
+            "name": "facility_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "employee_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EmployeeUpdate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Employee"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/facilities/{facility_id}/patients": {
+      "get": {
+        "tags": [
+          "patients"
+        ],
+        "summary": "Finds patients by medical record number, NIK or name",
+        "operationId": "searchPatients",
+        "parameters": [
+          {
+            "name": "facility_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "q",
+            "in": "query",
+            "description": "Medical record number, NIK or at least three letters of the name.",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "birth_date",
+            "in": "query",
+            "description": "Narrows a name search to one birth date (`YYYY-MM-DD`).",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/List_PatientSummary"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "patients"
+        ],
+        "summary": "Registers a new patient with the next medical record number",
+        "operationId": "createPatient",
+        "parameters": [
+          {
+            "name": "facility_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PatientInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Patient"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/facilities/{facility_id}/patients/{patient_id}": {
+      "get": {
+        "tags": [
+          "patients"
+        ],
+        "summary": "Opens a patient's identity (recorded in the audit log)",
+        "operationId": "getPatient",
+        "parameters": [
+          {
+            "name": "facility_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "patient_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Patient"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "patients"
+        ],
+        "summary": "Corrects a patient's identity; the medical record number stays",
+        "operationId": "updatePatient",
+        "parameters": [
+          {
+            "name": "facility_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "patient_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PatientInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Patient"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/facilities/{facility_id}/patients/{patient_id}/visits": {
+      "get": {
+        "tags": [
+          "patients"
+        ],
+        "summary": "The patient's latest visits",
+        "operationId": "listPatientVisits",
+        "parameters": [
+          {
+            "name": "facility_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "patient_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/List_Visit"
+                }
+              }
+            }
+          },
+          "403": {
             "description": "",
             "content": {
               "application/json": {
@@ -1644,6 +2035,170 @@
             }
           },
           "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/facilities/{facility_id}/schedules": {
+      "get": {
+        "tags": [
+          "facilities"
+        ],
+        "summary": "Practice schedules of practitioners per outpatient unit",
+        "operationId": "listSchedules",
+        "parameters": [
+          {
+            "name": "facility_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "today",
+            "in": "query",
+            "description": "Only schedules of today's weekday, counting today's visits.",
+            "required": false,
+            "schema": {
+              "type": "boolean"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/List_Schedule"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "facilities"
+        ],
+        "operationId": "createSchedule",
+        "parameters": [
+          {
+            "name": "facility_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NewSchedule"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Schedule"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/facilities/{facility_id}/schedules/{schedule_id}/active": {
+      "put": {
+        "tags": [
+          "facilities"
+        ],
+        "summary": "Turns a practice schedule on or off",
+        "operationId": "setScheduleActive",
+        "parameters": [
+          {
+            "name": "facility_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "schedule_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ScheduleActive"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": ""
+          },
+          "404": {
             "description": "",
             "content": {
               "application/json": {
@@ -2370,6 +2925,276 @@
         }
       }
     },
+    "/api/v1/facilities/{facility_id}/visits": {
+      "get": {
+        "tags": [
+          "visits"
+        ],
+        "operationId": "listVisits",
+        "parameters": [
+          {
+            "name": "facility_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "date",
+            "in": "query",
+            "description": "Day to list (`YYYY-MM-DD`); today in the facility's time zone by default.",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          },
+          {
+            "name": "unit_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "practitioner_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/List_Visit"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "visits"
+        ],
+        "summary": "Registers today's visit and gives out a queue number",
+        "operationId": "createVisit",
+        "parameters": [
+          {
+            "name": "facility_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NewVisit"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Visit"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/facilities/{facility_id}/visits/{visit_id}": {
+      "get": {
+        "tags": [
+          "visits"
+        ],
+        "operationId": "getVisit",
+        "parameters": [
+          {
+            "name": "facility_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "visit_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Visit"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/facilities/{facility_id}/visits/{visit_id}/cancel": {
+      "post": {
+        "tags": [
+          "visits"
+        ],
+        "summary": "Cancels a visit that has not reached the doctor yet",
+        "operationId": "cancelVisit",
+        "parameters": [
+          {
+            "name": "facility_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "visit_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/VisitCancel"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Visit"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/health": {
       "get": {
         "tags": [
@@ -2833,6 +3658,19 @@
           }
         }
       },
+      "Education": {
+        "type": "string",
+        "enum": [
+          "none",
+          "primary",
+          "junior_high",
+          "senior_high",
+          "diploma",
+          "bachelor",
+          "master",
+          "doctorate"
+        ]
+      },
       "Employee": {
         "type": "object",
         "required": [
@@ -2858,8 +3696,73 @@
             "type": "string",
             "format": "uuid"
           },
+          "ihs_number": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "SATUSEHAT practitioner ID."
+          },
           "is_active": {
             "type": "boolean"
+          },
+          "nik": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "practitioner_kind": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/PractitionerKind",
+                "description": "Set for employees who serve patients (doctors, nurses, pharmacists)."
+              }
+            ]
+          },
+          "profession": {
+            "type": "string"
+          }
+        }
+      },
+      "EmployeeUpdate": {
+        "type": "object",
+        "required": [
+          "full_name",
+          "profession",
+          "is_active"
+        ],
+        "properties": {
+          "full_name": {
+            "type": "string"
+          },
+          "ihs_number": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "is_active": {
+            "type": "boolean"
+          },
+          "nik": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "practitioner_kind": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/PractitionerKind"
+              }
+            ]
           },
           "profession": {
             "type": "string"
@@ -3274,8 +4177,32 @@
                   "type": "string",
                   "format": "uuid"
                 },
+                "ihs_number": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "description": "SATUSEHAT practitioner ID."
+                },
                 "is_active": {
                   "type": "boolean"
+                },
+                "nik": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "practitioner_kind": {
+                  "oneOf": [
+                    {
+                      "type": "null"
+                    },
+                    {
+                      "$ref": "#/components/schemas/PractitionerKind",
+                      "description": "Set for employees who serve patients (doctors, nurses, pharmacists)."
+                    }
+                  ]
                 },
                 "profession": {
                   "type": "string"
@@ -3474,6 +4401,61 @@
           }
         }
       },
+      "List_PatientSummary": {
+        "type": "object",
+        "description": "Wrapper for list responses, leaving room for a cursor later.",
+        "required": [
+          "items"
+        ],
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "description": "A search result. The NIK is masked to its last four digits; open the\npatient for the full record (that view is recorded in the audit log).",
+              "required": [
+                "id",
+                "mrn",
+                "full_name",
+                "birth_date",
+                "sex"
+              ],
+              "properties": {
+                "address": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "birth_date": {
+                  "type": "string",
+                  "format": "date"
+                },
+                "full_name": {
+                  "type": "string"
+                },
+                "id": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "mrn": {
+                  "type": "string"
+                },
+                "nik_masked": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "example": "************0001"
+                },
+                "sex": {
+                  "$ref": "#/components/schemas/Sex"
+                }
+              }
+            }
+          }
+        }
+      },
       "List_Permission": {
         "type": "object",
         "description": "Wrapper for list responses, leaving room for a cursor later.",
@@ -3547,6 +4529,82 @@
                   "type": "integer",
                   "format": "int64",
                   "description": "Users holding this role in the facility."
+                }
+              }
+            }
+          }
+        }
+      },
+      "List_Schedule": {
+        "type": "object",
+        "description": "Wrapper for list responses, leaving room for a cursor later.",
+        "required": [
+          "items"
+        ],
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "id",
+                "unit_id",
+                "unit_name",
+                "employee_id",
+                "employee_name",
+                "weekday",
+                "starts_at",
+                "ends_at",
+                "is_active",
+                "booked"
+              ],
+              "properties": {
+                "booked": {
+                  "type": "integer",
+                  "format": "int64",
+                  "description": "Visits already registered on this schedule for the day asked about\n(today by default)."
+                },
+                "employee_id": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "employee_name": {
+                  "type": "string"
+                },
+                "ends_at": {
+                  "type": "string",
+                  "example": "12:00"
+                },
+                "id": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "is_active": {
+                  "type": "boolean"
+                },
+                "quota": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ],
+                  "format": "int32",
+                  "description": "Patients per session; absent means no limit."
+                },
+                "starts_at": {
+                  "type": "string",
+                  "example": "08:00"
+                },
+                "unit_id": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "unit_name": {
+                  "type": "string"
+                },
+                "weekday": {
+                  "type": "integer",
+                  "format": "int32",
+                  "description": "ISO weekday: 1 is Monday, 7 is Sunday."
                 }
               }
             }
@@ -3782,6 +4840,153 @@
                 },
                 "name": {
                   "type": "string"
+                },
+                "queue_prefix": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "description": "Prefix of queue numbers (PD gives PD-001). Empty: the letters of the code."
+                }
+              }
+            }
+          }
+        }
+      },
+      "List_Visit": {
+        "type": "object",
+        "description": "Wrapper for list responses, leaving room for a cursor later.",
+        "required": [
+          "items"
+        ],
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "id",
+                "patient_id",
+                "mrn",
+                "patient_name",
+                "sex",
+                "age_years",
+                "unit_id",
+                "unit_name",
+                "visit_date",
+                "payer",
+                "queue_number",
+                "queue_code",
+                "status",
+                "source",
+                "registered_at",
+                "call_count"
+              ],
+              "properties": {
+                "age_years": {
+                  "type": "integer",
+                  "format": "int32",
+                  "description": "Age in whole years on the visit date."
+                },
+                "call_count": {
+                  "type": "integer",
+                  "format": "int32"
+                },
+                "called_at": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "format": "date-time"
+                },
+                "cancelled_reason": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "exam_started_at": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "format": "date-time"
+                },
+                "finished_at": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "format": "date-time"
+                },
+                "id": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "mrn": {
+                  "type": "string"
+                },
+                "patient_id": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "patient_name": {
+                  "type": "string"
+                },
+                "payer": {
+                  "$ref": "#/components/schemas/Payer"
+                },
+                "practitioner_id": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "format": "uuid"
+                },
+                "practitioner_name": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "queue_code": {
+                  "type": "string",
+                  "description": "For example PD-015."
+                },
+                "queue_number": {
+                  "type": "integer",
+                  "format": "int32"
+                },
+                "registered_at": {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                "schedule_id": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "format": "uuid"
+                },
+                "sex": {
+                  "$ref": "#/components/schemas/Sex"
+                },
+                "source": {
+                  "$ref": "#/components/schemas/VisitSource"
+                },
+                "status": {
+                  "$ref": "#/components/schemas/VisitStatus"
+                },
+                "unit_id": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "unit_name": {
+                  "type": "string"
+                },
+                "visit_date": {
+                  "type": "string",
+                  "format": "date"
                 }
               }
             }
@@ -3863,6 +5068,15 @@
         "enum": [
           "ok",
           "mfa_required"
+        ]
+      },
+      "MaritalStatus": {
+        "type": "string",
+        "enum": [
+          "single",
+          "married",
+          "divorced",
+          "widowed"
         ]
       },
       "Me": {
@@ -4035,6 +5249,22 @@
           "full_name": {
             "type": "string"
           },
+          "nik": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "practitioner_kind": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/PractitionerKind"
+              }
+            ]
+          },
           "profession": {
             "type": "string"
           }
@@ -4068,6 +5298,45 @@
               "string",
               "null"
             ]
+          }
+        }
+      },
+      "NewSchedule": {
+        "type": "object",
+        "required": [
+          "unit_id",
+          "employee_id",
+          "weekday",
+          "starts_at",
+          "ends_at"
+        ],
+        "properties": {
+          "employee_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "ends_at": {
+            "type": "string",
+            "example": "12:00"
+          },
+          "quota": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int32"
+          },
+          "starts_at": {
+            "type": "string",
+            "example": "08:00"
+          },
+          "unit_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "weekday": {
+            "type": "integer",
+            "format": "int32"
           }
         }
       },
@@ -4107,6 +5376,13 @@
           },
           "name": {
             "type": "string"
+          },
+          "queue_prefix": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "One to four capital letters."
           }
         }
       },
@@ -4137,6 +5413,52 @@
             "type": "string"
           }
         }
+      },
+      "NewVisit": {
+        "type": "object",
+        "required": [
+          "patient_id",
+          "unit_id"
+        ],
+        "properties": {
+          "patient_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "payer": {
+            "$ref": "#/components/schemas/Payer"
+          },
+          "practitioner_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid",
+            "description": "A practitioner without a schedule (walk-in clinics)."
+          },
+          "schedule_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid",
+            "description": "The practice schedule chosen; sets the practitioner and counts\nagainst its quota."
+          },
+          "unit_id": {
+            "type": "string",
+            "format": "uuid",
+            "description": "An outpatient unit (polyclinic)."
+          }
+        }
+      },
+      "NikAbsentReason": {
+        "type": "string",
+        "description": "Why a patient has no NIK on record.",
+        "enum": [
+          "newborn",
+          "foreign_national",
+          "unidentified"
+        ]
       },
       "NotificationKind": {
         "type": "string",
@@ -4271,6 +5593,361 @@
           }
         }
       },
+      "Patient": {
+        "type": "object",
+        "required": [
+          "id",
+          "mrn",
+          "full_name",
+          "birth_date",
+          "sex",
+          "created_at",
+          "updated_at"
+        ],
+        "properties": {
+          "address": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "birth_date": {
+            "type": "string",
+            "format": "date"
+          },
+          "birth_place": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "district": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "education": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/Education"
+              }
+            ]
+          },
+          "emergency_name": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "emergency_phone": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "full_name": {
+            "type": "string"
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "ihs_number": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "SATUSEHAT patient ID, once found."
+          },
+          "marital_status": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/MaritalStatus"
+              }
+            ]
+          },
+          "mother_name": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "mrn": {
+            "type": "string"
+          },
+          "nik": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "nik_absent_reason": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/NikAbsentReason"
+              }
+            ]
+          },
+          "occupation": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "other_identifier": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "phone": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "province": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "regency": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "religion": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/Religion"
+              }
+            ]
+          },
+          "sex": {
+            "$ref": "#/components/schemas/Sex"
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "village": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        }
+      },
+      "PatientInput": {
+        "type": "object",
+        "description": "What registration staff fill in. Identity follows Permenkes 24/2022\narticle 14: a NIK, or the reason there is none.",
+        "required": [
+          "full_name",
+          "birth_date",
+          "sex"
+        ],
+        "properties": {
+          "address": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "birth_date": {
+            "type": "string",
+            "format": "date",
+            "example": "1972-03-14"
+          },
+          "birth_place": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "district": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "education": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/Education"
+              }
+            ]
+          },
+          "emergency_name": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "emergency_phone": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "full_name": {
+            "type": "string"
+          },
+          "marital_status": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/MaritalStatus"
+              }
+            ]
+          },
+          "mother_name": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "nik": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "nik_absent_reason": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/NikAbsentReason"
+              }
+            ]
+          },
+          "occupation": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "other_identifier": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Passport number of a foreign national."
+          },
+          "phone": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "province": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "regency": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "religion": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/Religion"
+              }
+            ]
+          },
+          "sex": {
+            "$ref": "#/components/schemas/Sex"
+          },
+          "village": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        }
+      },
+      "PatientSummary": {
+        "type": "object",
+        "description": "A search result. The NIK is masked to its last four digits; open the\npatient for the full record (that view is recorded in the audit log).",
+        "required": [
+          "id",
+          "mrn",
+          "full_name",
+          "birth_date",
+          "sex"
+        ],
+        "properties": {
+          "address": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "birth_date": {
+            "type": "string",
+            "format": "date"
+          },
+          "full_name": {
+            "type": "string"
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "mrn": {
+            "type": "string"
+          },
+          "nik_masked": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "example": "************0001"
+          },
+          "sex": {
+            "$ref": "#/components/schemas/Sex"
+          }
+        }
+      },
+      "Payer": {
+        "type": "string",
+        "description": "Who pays. Phase 1 serves self-paying patients; BPJS and insurers\narrive with their integrations.",
+        "enum": [
+          "self_pay"
+        ]
+      },
       "Permission": {
         "type": "object",
         "required": [
@@ -4286,6 +5963,19 @@
             "description": "English description from the catalogue; clients show their own text."
           }
         }
+      },
+      "PractitionerKind": {
+        "type": "string",
+        "description": "Clinical role of an employee who serves patients, if any.",
+        "enum": [
+          "doctor",
+          "specialist",
+          "dentist",
+          "nurse",
+          "midwife",
+          "pharmacist",
+          "other"
+        ]
       },
       "RecoveryCodes": {
         "type": "object",
@@ -4312,6 +6002,18 @@
             "type": "string"
           }
         }
+      },
+      "Religion": {
+        "type": "string",
+        "enum": [
+          "islam",
+          "protestant",
+          "catholic",
+          "hindu",
+          "buddhist",
+          "confucian",
+          "other"
+        ]
       },
       "RevokedSessions": {
         "type": "object",
@@ -4380,6 +6082,81 @@
             "items": {
               "type": "string"
             }
+          }
+        }
+      },
+      "Schedule": {
+        "type": "object",
+        "required": [
+          "id",
+          "unit_id",
+          "unit_name",
+          "employee_id",
+          "employee_name",
+          "weekday",
+          "starts_at",
+          "ends_at",
+          "is_active",
+          "booked"
+        ],
+        "properties": {
+          "booked": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Visits already registered on this schedule for the day asked about\n(today by default)."
+          },
+          "employee_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "employee_name": {
+            "type": "string"
+          },
+          "ends_at": {
+            "type": "string",
+            "example": "12:00"
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "is_active": {
+            "type": "boolean"
+          },
+          "quota": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int32",
+            "description": "Patients per session; absent means no limit."
+          },
+          "starts_at": {
+            "type": "string",
+            "example": "08:00"
+          },
+          "unit_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "unit_name": {
+            "type": "string"
+          },
+          "weekday": {
+            "type": "integer",
+            "format": "int32",
+            "description": "ISO weekday: 1 is Monday, 7 is Sunday."
+          }
+        }
+      },
+      "ScheduleActive": {
+        "type": "object",
+        "required": [
+          "is_active"
+        ],
+        "properties": {
+          "is_active": {
+            "type": "boolean"
           }
         }
       },
@@ -4495,6 +6272,14 @@
             "description": "True until the first administrator exists."
           }
         }
+      },
+      "Sex": {
+        "type": "string",
+        "enum": [
+          "male",
+          "female",
+          "unknown"
+        ]
       },
       "SsoIdentity": {
         "type": "object",
@@ -4778,6 +6563,13 @@
           },
           "name": {
             "type": "string"
+          },
+          "queue_prefix": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Prefix of queue numbers (PD gives PD-001). Empty: the letters of the code."
           }
         }
       },
@@ -4843,6 +6635,165 @@
             "description": "The user's roles in this facility. Empty removes the user from it."
           }
         }
+      },
+      "Visit": {
+        "type": "object",
+        "required": [
+          "id",
+          "patient_id",
+          "mrn",
+          "patient_name",
+          "sex",
+          "age_years",
+          "unit_id",
+          "unit_name",
+          "visit_date",
+          "payer",
+          "queue_number",
+          "queue_code",
+          "status",
+          "source",
+          "registered_at",
+          "call_count"
+        ],
+        "properties": {
+          "age_years": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Age in whole years on the visit date."
+          },
+          "call_count": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "called_at": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
+          "cancelled_reason": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "exam_started_at": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
+          "finished_at": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "mrn": {
+            "type": "string"
+          },
+          "patient_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "patient_name": {
+            "type": "string"
+          },
+          "payer": {
+            "$ref": "#/components/schemas/Payer"
+          },
+          "practitioner_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
+          },
+          "practitioner_name": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "queue_code": {
+            "type": "string",
+            "description": "For example PD-015."
+          },
+          "queue_number": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "registered_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "schedule_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
+          },
+          "sex": {
+            "$ref": "#/components/schemas/Sex"
+          },
+          "source": {
+            "$ref": "#/components/schemas/VisitSource"
+          },
+          "status": {
+            "$ref": "#/components/schemas/VisitStatus"
+          },
+          "unit_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "unit_name": {
+            "type": "string"
+          },
+          "visit_date": {
+            "type": "string",
+            "format": "date"
+          }
+        }
+      },
+      "VisitCancel": {
+        "type": "object",
+        "required": [
+          "reason"
+        ],
+        "properties": {
+          "reason": {
+            "type": "string"
+          }
+        }
+      },
+      "VisitSource": {
+        "type": "string",
+        "enum": [
+          "desk",
+          "kiosk"
+        ]
+      },
+      "VisitStatus": {
+        "type": "string",
+        "description": "Where a visit stands in the polyclinic queue.",
+        "enum": [
+          "waiting",
+          "ready",
+          "called",
+          "in_exam",
+          "finished",
+          "skipped",
+          "cancelled"
+        ]
       }
     },
     "securitySchemes": {

@@ -1,0 +1,22 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO core.practice_schedule\n            (id, facility_id, unit_id, employee_id, weekday, starts_at, ends_at, quota, is_active)\n         VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid",
+        "Uuid",
+        "Uuid",
+        "Int2",
+        "Time",
+        "Time",
+        "Int4",
+        "Bool"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "86c0cff6c0e61c0f99ca4c9c46fd00f0721366ff6902bfebea16005a916459d2"
+}

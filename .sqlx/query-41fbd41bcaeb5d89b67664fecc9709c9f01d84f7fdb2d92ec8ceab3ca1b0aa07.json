@@ -1,6 +1,6 @@
 {
   "db_name": "PostgreSQL",
-  "query": "INSERT INTO core.employee (id, facility_id, employee_number, full_name, profession, is_active)\n         VALUES ($1, $2, $3, $4, $5, $6)",
+  "query": "INSERT INTO core.unit (id, facility_id, code, name, kind, queue_prefix, is_active)\n         VALUES ($1, $2, $3, $4, $5, $6, $7)",
   "describe": {
     "columns": [],
     "parameters": {
@@ -10,10 +10,11 @@
         "Text",
         "Text",
         "Text",
+        "Text",
         "Bool"
       ]
     },
     "nullable": []
   },
-  "hash": "563dfdc0a1b61e886fb977f58f6be17d04b039cfce0660222e3daa61dd1cb811"
+  "hash": "41fbd41bcaeb5d89b67664fecc9709c9f01d84f7fdb2d92ec8ceab3ca1b0aa07"
 }

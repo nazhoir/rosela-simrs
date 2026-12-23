@@ -1,0 +1,84 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT s.id, s.unit_id, u.name AS unit_name, s.employee_id, e.full_name AS employee_name,\n                  s.weekday, s.starts_at, s.ends_at, s.quota, s.is_active,\n                  (SELECT count(*) FROM visit.visit v\n                   WHERE v.schedule_id = s.id AND v.visit_date = $3\n                     AND v.status NOT IN ('cancelled'))::bigint AS \"booked!\"\n           FROM core.practice_schedule s\n           JOIN core.unit u ON u.id = s.unit_id\n           JOIN core.employee e ON e.id = s.employee_id\n           WHERE s.facility_id = $1 AND ($2::smallint IS NULL OR s.weekday = $2)\n           ORDER BY s.weekday, u.name, s.starts_at",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 1,
+        "name": "unit_id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 2,
+        "name": "unit_name",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 3,
+        "name": "employee_id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 4,
+        "name": "employee_name",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 5,
+        "name": "weekday",
+        "type_info": "Int2"
+      },
+      {
+        "ordinal": 6,
+        "name": "starts_at",
+        "type_info": "Time"
+      },
+      {
+        "ordinal": 7,
+        "name": "ends_at",
+        "type_info": "Time"
+      },
+      {
+        "ordinal": 8,
+        "name": "quota",
+        "type_info": "Int4"
+      },
+      {
+        "ordinal": 9,
+        "name": "is_active",
+        "type_info": "Bool"
+      },
+      {
+        "ordinal": 10,
+        "name": "booked!",
+        "type_info": "Int8"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Int2",
+        "Date"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      true,
+      false,
+      null
+    ]
+  },
+  "hash": "360b081fcf124f0464f43d1508e9c6675ceb6ef4d737e1de09012687882b62c7"
+}

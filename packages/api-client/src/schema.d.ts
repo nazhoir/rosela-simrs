@@ -620,6 +620,75 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/facilities/{facility_id}/employees/{employee_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: operations["updateEmployee"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/facilities/{facility_id}/patients": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Finds patients by medical record number, NIK or name */
+        get: operations["searchPatients"];
+        put?: never;
+        /** Registers a new patient with the next medical record number */
+        post: operations["createPatient"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/facilities/{facility_id}/patients/{patient_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Opens a patient's identity (recorded in the audit log) */
+        get: operations["getPatient"];
+        /** Corrects a patient's identity; the medical record number stays */
+        put: operations["updatePatient"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/facilities/{facility_id}/patients/{patient_id}/visits": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The patient's latest visits */
+        get: operations["listPatientVisits"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/facilities/{facility_id}/roles": {
         parameters: {
             query?: never;
@@ -647,6 +716,40 @@ export interface paths {
         put: operations["updateRole"];
         post?: never;
         delete: operations["deleteRole"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/facilities/{facility_id}/schedules": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Practice schedules of practitioners per outpatient unit */
+        get: operations["listSchedules"];
+        put?: never;
+        post: operations["createSchedule"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/facilities/{facility_id}/schedules/{schedule_id}/active": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Turns a practice schedule on or off */
+        put: operations["setScheduleActive"];
+        post?: never;
+        delete?: never;
         options?: never;
         head?: never;
         patch?: never;
@@ -800,6 +903,56 @@ export interface paths {
         put?: never;
         /** Sets a temporary password and ends every session of the account */
         post: operations["resetUserPassword"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/facilities/{facility_id}/visits": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["listVisits"];
+        put?: never;
+        /** Registers today's visit and gives out a queue number */
+        post: operations["createVisit"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/facilities/{facility_id}/visits/{visit_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["getVisit"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/facilities/{facility_id}/visits/{visit_id}/cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Cancels a visit that has not reached the doctor yet */
+        post: operations["cancelVisit"];
         delete?: never;
         options?: never;
         head?: never;
@@ -987,6 +1140,8 @@ export interface components {
             kind: components["schemas"]["DeviceKind"];
             name: string;
         };
+        /** @enum {string} */
+        Education: "none" | "primary" | "junior_high" | "senior_high" | "diploma" | "bachelor" | "master" | "doctorate";
         Employee: {
             employee_number: string;
             /** Format: uuid */
@@ -994,7 +1149,19 @@ export interface components {
             full_name: string;
             /** Format: uuid */
             id: string;
+            /** @description SATUSEHAT practitioner ID. */
+            ihs_number?: string | null;
             is_active: boolean;
+            nik?: string | null;
+            practitioner_kind?: null | components["schemas"]["PractitionerKind"];
+            profession: string;
+        };
+        EmployeeUpdate: {
+            full_name: string;
+            ihs_number?: string | null;
+            is_active: boolean;
+            nik?: string | null;
+            practitioner_kind?: null | components["schemas"]["PractitionerKind"];
             profession: string;
         };
         ErrorBody: {
@@ -1110,7 +1277,11 @@ export interface components {
                 full_name: string;
                 /** Format: uuid */
                 id: string;
+                /** @description SATUSEHAT practitioner ID. */
+                ihs_number?: string | null;
                 is_active: boolean;
+                nik?: string | null;
+                practitioner_kind?: null | components["schemas"]["PractitionerKind"];
                 profession: string;
             }[];
         };
@@ -1167,6 +1338,21 @@ export interface components {
             }[];
         };
         /** @description Wrapper for list responses, leaving room for a cursor later. */
+        List_PatientSummary: {
+            items: {
+                address?: string | null;
+                /** Format: date */
+                birth_date: string;
+                full_name: string;
+                /** Format: uuid */
+                id: string;
+                mrn: string;
+                /** @example ************0001 */
+                nik_masked?: string | null;
+                sex: components["schemas"]["Sex"];
+            }[];
+        };
+        /** @description Wrapper for list responses, leaving room for a cursor later. */
         List_Permission: {
             items: {
                 code: string;
@@ -1193,6 +1379,40 @@ export interface components {
                  * @description Users holding this role in the facility.
                  */
                 user_count: number;
+            }[];
+        };
+        /** @description Wrapper for list responses, leaving room for a cursor later. */
+        List_Schedule: {
+            items: {
+                /**
+                 * Format: int64
+                 * @description Visits already registered on this schedule for the day asked about
+                 *     (today by default).
+                 */
+                booked: number;
+                /** Format: uuid */
+                employee_id: string;
+                employee_name: string;
+                /** @example 12:00 */
+                ends_at: string;
+                /** Format: uuid */
+                id: string;
+                is_active: boolean;
+                /**
+                 * Format: int32
+                 * @description Patients per session; absent means no limit.
+                 */
+                quota?: number | null;
+                /** @example 08:00 */
+                starts_at: string;
+                /** Format: uuid */
+                unit_id: string;
+                unit_name: string;
+                /**
+                 * Format: int32
+                 * @description ISO weekday: 1 is Monday, 7 is Sunday.
+                 */
+                weekday: number;
             }[];
         };
         /** @description Wrapper for list responses, leaving room for a cursor later. */
@@ -1265,6 +1485,53 @@ export interface components {
                 is_active: boolean;
                 kind: components["schemas"]["UnitKind"];
                 name: string;
+                /** @description Prefix of queue numbers (PD gives PD-001). Empty: the letters of the code. */
+                queue_prefix?: string | null;
+            }[];
+        };
+        /** @description Wrapper for list responses, leaving room for a cursor later. */
+        List_Visit: {
+            items: {
+                /**
+                 * Format: int32
+                 * @description Age in whole years on the visit date.
+                 */
+                age_years: number;
+                /** Format: int32 */
+                call_count: number;
+                /** Format: date-time */
+                called_at?: string | null;
+                cancelled_reason?: string | null;
+                /** Format: date-time */
+                exam_started_at?: string | null;
+                /** Format: date-time */
+                finished_at?: string | null;
+                /** Format: uuid */
+                id: string;
+                mrn: string;
+                /** Format: uuid */
+                patient_id: string;
+                patient_name: string;
+                payer: components["schemas"]["Payer"];
+                /** Format: uuid */
+                practitioner_id?: string | null;
+                practitioner_name?: string | null;
+                /** @description For example PD-015. */
+                queue_code: string;
+                /** Format: int32 */
+                queue_number: number;
+                /** Format: date-time */
+                registered_at: string;
+                /** Format: uuid */
+                schedule_id?: string | null;
+                sex: components["schemas"]["Sex"];
+                source: components["schemas"]["VisitSource"];
+                status: components["schemas"]["VisitStatus"];
+                /** Format: uuid */
+                unit_id: string;
+                unit_name: string;
+                /** Format: date */
+                visit_date: string;
             }[];
         };
         LoginRequest: {
@@ -1309,6 +1576,8 @@ export interface components {
         };
         /** @enum {string} */
         LoginStatus: "ok" | "mfa_required";
+        /** @enum {string} */
+        MaritalStatus: "single" | "married" | "divorced" | "widowed";
         Me: {
             csrf_token: string;
             display_name: string;
@@ -1365,6 +1634,8 @@ export interface components {
         NewEmployee: {
             employee_number: string;
             full_name: string;
+            nik?: string | null;
+            practitioner_kind?: null | components["schemas"]["PractitionerKind"];
             profession: string;
         };
         NewFacility: {
@@ -1373,6 +1644,20 @@ export interface components {
             name: string;
             province?: string | null;
             regency?: string | null;
+        };
+        NewSchedule: {
+            /** Format: uuid */
+            employee_id: string;
+            /** @example 12:00 */
+            ends_at: string;
+            /** Format: int32 */
+            quota?: number | null;
+            /** @example 08:00 */
+            starts_at: string;
+            /** Format: uuid */
+            unit_id: string;
+            /** Format: int32 */
+            weekday: number;
         };
         NewTariff: {
             /** @example 150000.00 */
@@ -1384,6 +1669,8 @@ export interface components {
             code: string;
             kind: components["schemas"]["UnitKind"];
             name: string;
+            /** @description One to four capital letters. */
+            queue_prefix?: string | null;
         };
         NewUser: {
             display_name: string;
@@ -1392,6 +1679,32 @@ export interface components {
             temporary_password: string;
             username: string;
         };
+        NewVisit: {
+            /** Format: uuid */
+            patient_id: string;
+            payer?: components["schemas"]["Payer"];
+            /**
+             * Format: uuid
+             * @description A practitioner without a schedule (walk-in clinics).
+             */
+            practitioner_id?: string | null;
+            /**
+             * Format: uuid
+             * @description The practice schedule chosen; sets the practitioner and counts
+             *     against its quota.
+             */
+            schedule_id?: string | null;
+            /**
+             * Format: uuid
+             * @description An outpatient unit (polyclinic).
+             */
+            unit_id: string;
+        };
+        /**
+         * @description Why a patient has no NIK on record.
+         * @enum {string}
+         */
+        NikAbsentReason: "newborn" | "foreign_national" | "unidentified";
         /** @enum {string} */
         NotificationKind: "new_device_login" | "refresh_token_reused" | "account_locked" | "password_changed" | "password_reset";
         PairRequest: {
@@ -1438,11 +1751,101 @@ export interface components {
         PasswordReset: {
             temporary_password: string;
         };
+        Patient: {
+            address?: string | null;
+            /** Format: date */
+            birth_date: string;
+            birth_place?: string | null;
+            /** Format: date-time */
+            created_at: string;
+            district?: string | null;
+            education?: null | components["schemas"]["Education"];
+            emergency_name?: string | null;
+            emergency_phone?: string | null;
+            full_name: string;
+            /** Format: uuid */
+            id: string;
+            /** @description SATUSEHAT patient ID, once found. */
+            ihs_number?: string | null;
+            marital_status?: null | components["schemas"]["MaritalStatus"];
+            mother_name?: string | null;
+            mrn: string;
+            nik?: string | null;
+            nik_absent_reason?: null | components["schemas"]["NikAbsentReason"];
+            occupation?: string | null;
+            other_identifier?: string | null;
+            phone?: string | null;
+            province?: string | null;
+            regency?: string | null;
+            religion?: null | components["schemas"]["Religion"];
+            sex: components["schemas"]["Sex"];
+            /** Format: date-time */
+            updated_at: string;
+            village?: string | null;
+        };
+        /**
+         * @description What registration staff fill in. Identity follows Permenkes 24/2022
+         *     article 14: a NIK, or the reason there is none.
+         */
+        PatientInput: {
+            address?: string | null;
+            /**
+             * Format: date
+             * @example 1972-03-14
+             */
+            birth_date: string;
+            birth_place?: string | null;
+            district?: string | null;
+            education?: null | components["schemas"]["Education"];
+            emergency_name?: string | null;
+            emergency_phone?: string | null;
+            full_name: string;
+            marital_status?: null | components["schemas"]["MaritalStatus"];
+            mother_name?: string | null;
+            nik?: string | null;
+            nik_absent_reason?: null | components["schemas"]["NikAbsentReason"];
+            occupation?: string | null;
+            /** @description Passport number of a foreign national. */
+            other_identifier?: string | null;
+            phone?: string | null;
+            province?: string | null;
+            regency?: string | null;
+            religion?: null | components["schemas"]["Religion"];
+            sex: components["schemas"]["Sex"];
+            village?: string | null;
+        };
+        /**
+         * @description A search result. The NIK is masked to its last four digits; open the
+         *     patient for the full record (that view is recorded in the audit log).
+         */
+        PatientSummary: {
+            address?: string | null;
+            /** Format: date */
+            birth_date: string;
+            full_name: string;
+            /** Format: uuid */
+            id: string;
+            mrn: string;
+            /** @example ************0001 */
+            nik_masked?: string | null;
+            sex: components["schemas"]["Sex"];
+        };
+        /**
+         * @description Who pays. Phase 1 serves self-paying patients; BPJS and insurers
+         *     arrive with their integrations.
+         * @enum {string}
+         */
+        Payer: "self_pay";
         Permission: {
             code: string;
             /** @description English description from the catalogue; clients show their own text. */
             description: string;
         };
+        /**
+         * @description Clinical role of an employee who serves patients, if any.
+         * @enum {string}
+         */
+        PractitionerKind: "doctor" | "specialist" | "dentist" | "nurse" | "midwife" | "pharmacist" | "other";
         RecoveryCodes: {
             /** @description Shown once. Each code works one time. */
             codes: string[];
@@ -1450,6 +1853,8 @@ export interface components {
         RefreshRequest: {
             refresh_token: string;
         };
+        /** @enum {string} */
+        Religion: "islam" | "protestant" | "catholic" | "hindu" | "buddhist" | "confucian" | "other";
         RevokedSessions: {
             /** Format: int32 */
             ended: number;
@@ -1475,6 +1880,40 @@ export interface components {
         RoleInput: {
             name: string;
             permissions: string[];
+        };
+        Schedule: {
+            /**
+             * Format: int64
+             * @description Visits already registered on this schedule for the day asked about
+             *     (today by default).
+             */
+            booked: number;
+            /** Format: uuid */
+            employee_id: string;
+            employee_name: string;
+            /** @example 12:00 */
+            ends_at: string;
+            /** Format: uuid */
+            id: string;
+            is_active: boolean;
+            /**
+             * Format: int32
+             * @description Patients per session; absent means no limit.
+             */
+            quota?: number | null;
+            /** @example 08:00 */
+            starts_at: string;
+            /** Format: uuid */
+            unit_id: string;
+            unit_name: string;
+            /**
+             * Format: int32
+             * @description ISO weekday: 1 is Monday, 7 is Sunday.
+             */
+            weekday: number;
+        };
+        ScheduleActive: {
+            is_active: boolean;
         };
         /** @description A security notice for the signed-in user. */
         SecurityNotification: {
@@ -1513,6 +1952,8 @@ export interface components {
             /** @description True until the first administrator exists. */
             needs_setup: boolean;
         };
+        /** @enum {string} */
+        Sex: "male" | "female" | "unknown";
         SsoIdentity: {
             /** @description Verified e-mail address from the provider, if it gave one. */
             email?: string | null;
@@ -1594,6 +2035,8 @@ export interface components {
             is_active: boolean;
             kind: components["schemas"]["UnitKind"];
             name: string;
+            /** @description Prefix of queue numbers (PD gives PD-001). Empty: the letters of the code. */
+            queue_prefix?: string | null;
         };
         /**
          * @description Kind of service unit inside a facility.
@@ -1613,6 +2056,58 @@ export interface components {
             /** @description The user's roles in this facility. Empty removes the user from it. */
             role_ids: string[];
         };
+        Visit: {
+            /**
+             * Format: int32
+             * @description Age in whole years on the visit date.
+             */
+            age_years: number;
+            /** Format: int32 */
+            call_count: number;
+            /** Format: date-time */
+            called_at?: string | null;
+            cancelled_reason?: string | null;
+            /** Format: date-time */
+            exam_started_at?: string | null;
+            /** Format: date-time */
+            finished_at?: string | null;
+            /** Format: uuid */
+            id: string;
+            mrn: string;
+            /** Format: uuid */
+            patient_id: string;
+            patient_name: string;
+            payer: components["schemas"]["Payer"];
+            /** Format: uuid */
+            practitioner_id?: string | null;
+            practitioner_name?: string | null;
+            /** @description For example PD-015. */
+            queue_code: string;
+            /** Format: int32 */
+            queue_number: number;
+            /** Format: date-time */
+            registered_at: string;
+            /** Format: uuid */
+            schedule_id?: string | null;
+            sex: components["schemas"]["Sex"];
+            source: components["schemas"]["VisitSource"];
+            status: components["schemas"]["VisitStatus"];
+            /** Format: uuid */
+            unit_id: string;
+            unit_name: string;
+            /** Format: date */
+            visit_date: string;
+        };
+        VisitCancel: {
+            reason: string;
+        };
+        /** @enum {string} */
+        VisitSource: "desk" | "kiosk";
+        /**
+         * @description Where a visit stands in the polyclinic queue.
+         * @enum {string}
+         */
+        VisitStatus: "waiting" | "ready" | "called" | "in_exam" | "finished" | "skipped" | "cancelled";
     };
     responses: never;
     parameters: never;
@@ -2667,6 +3162,8 @@ export interface operations {
     listEmployees: {
         parameters: {
             query?: {
+                /** @description Only employees who serve patients (doctors, nurses, pharmacists). */
+                practitioners?: boolean;
                 /** @description Name fragment or exact employee number. */
                 q?: string;
             };
@@ -2712,6 +3209,241 @@ export interface operations {
                 };
             };
             409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    updateEmployee: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                employee_id: string;
+                facility_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["EmployeeUpdate"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Employee"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    searchPatients: {
+        parameters: {
+            query: {
+                /** @description Narrows a name search to one birth date (`YYYY-MM-DD`). */
+                birth_date?: string;
+                /** @description Medical record number, NIK or at least three letters of the name. */
+                q: string;
+            };
+            header?: never;
+            path: {
+                facility_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["List_PatientSummary"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    createPatient: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                facility_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PatientInput"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Patient"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    getPatient: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                facility_id: string;
+                patient_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Patient"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    updatePatient: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                facility_id: string;
+                patient_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PatientInput"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Patient"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    listPatientVisits: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                facility_id: string;
+                patient_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["List_Visit"];
+                };
+            };
+            403: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -2884,6 +3616,111 @@ export interface operations {
                 };
             };
             409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    listSchedules: {
+        parameters: {
+            query?: {
+                /** @description Only schedules of today's weekday, counting today's visits. */
+                today?: boolean;
+            };
+            header?: never;
+            path: {
+                facility_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["List_Schedule"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    createSchedule: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                facility_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["NewSchedule"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Schedule"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    setScheduleActive: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                facility_id: string;
+                schedule_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ScheduleActive"];
+            };
+        };
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            404: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -3357,6 +4194,169 @@ export interface operations {
                 };
             };
             404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    listVisits: {
+        parameters: {
+            query?: {
+                /** @description Day to list (`YYYY-MM-DD`); today in the facility's time zone by default. */
+                date?: string;
+                practitioner_id?: string;
+                unit_id?: string;
+            };
+            header?: never;
+            path: {
+                facility_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["List_Visit"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    createVisit: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                facility_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["NewVisit"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Visit"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    getVisit: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                facility_id: string;
+                visit_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Visit"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    cancelVisit: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                facility_id: string;
+                visit_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["VisitCancel"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Visit"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            409: {
                 headers: {
                     [name: string]: unknown;
                 };

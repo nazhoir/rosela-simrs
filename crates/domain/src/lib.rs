@@ -5,10 +5,13 @@
 //! depend on the database, HTTP or any network client; the CI layer check in
 //! `scripts/check-boundaries.ts` enforces that.
 
+mod code_enum;
 pub mod error;
 pub mod facility;
 pub mod ids;
 pub mod nik;
+pub mod patient;
 pub mod permission;
+pub mod visit;
 
 pub use error::DomainError;
