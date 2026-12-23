@@ -1,0 +1,22 @@
+{
+	"name": "@rosela/api-client",
+	"version": "0.1.0",
+	"description": "Typed client for the Rosela-SIMRS API, generated from openapi/openapi.json",
+	"license": "Apache-2.0",
+	"type": "module",
+	"exports": {
+		".": "./src/index.ts"
+	},
+	"scripts": {
+		"gen": "bun scripts/gen.ts",
+		"check": "tsc --noEmit && bun scripts/gen.ts --check",
+		"lint": "eslint .",
+		"test": "bun test"
+	},
+	"dependencies": {
+		"openapi-fetch": "^0.17.0"
+	},
+	"devDependencies": {
+		"openapi-typescript": "^7.13.0"
+	}
+}

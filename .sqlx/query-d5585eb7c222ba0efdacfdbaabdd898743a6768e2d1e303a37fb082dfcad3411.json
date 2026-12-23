@@ -1,0 +1,16 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO terminology.icd10 (version, code, display)\n         SELECT $1, * FROM UNNEST($2::text[], $3::text[])\n         ON CONFLICT (version, code) DO UPDATE SET display = EXCLUDED.display",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Text",
+        "TextArray",
+        "TextArray"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "d5585eb7c222ba0efdacfdbaabdd898743a6768e2d1e303a37fb082dfcad3411"
+}

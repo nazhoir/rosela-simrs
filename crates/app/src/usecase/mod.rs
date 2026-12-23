@@ -1,0 +1,38 @@
+// SPDX-License-Identifier: AGPL-3.0-or-later
+pub mod audit_log;
+pub mod auth;
+pub mod facilities;
+pub mod setup;
+pub mod telemetry;
+pub mod terminology;
+
+mod validate;
+
+use crate::{App, AppError, AppResult, RequestMeta};
+use rosela_audit::AuditRecord;
+use uuid::Uuid;
+
+/// Starts an audit record filled with request facts.
+pub(crate) fn audit(
+    meta: &RequestMeta,
+    actor: Option<Uuid>,
+    facility: Option<Uuid>,
+    action: &str,
+    resource_type: &str,
+) -> AuditRecord {
+    let mut r = AuditRecord::now(action, resource_type);
+    r.actor_user_id = actor;
+    r.facility_id = facility;
+    r.ip = meta.ip.clone();
+    r.request_id = meta.request_id.clone();
+    r
+}
+
+/// Writes a single audit event in its own transaction (for events that
+/// have no other database change, such as a failed login).
+pub(crate) async fn audit_alone(app: &App, record: AuditRecord) -> AppResult<()> {
+    let mut tx = app.db.begin().await.map_err(AppError::from)?;
+    rosela_db::repo::audit::append(&mut tx, &record).await?;
+    tx.commit().await?;
+    Ok(())
+}

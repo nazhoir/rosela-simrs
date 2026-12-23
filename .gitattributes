@@ -1,0 +1,9 @@
+* text=auto eol=lf
+*.png binary
+*.ico binary
+*.icns binary
+.sqlx/*.json linguist-generated=true
+openapi/openapi.json linguist-generated=true
+packages/api-client/src/schema.d.ts linguist-generated=true
+packages/tokens/theme.css linguist-generated=true
+bun.lock linguist-generated=true

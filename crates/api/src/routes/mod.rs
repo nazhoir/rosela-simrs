@@ -1,0 +1,52 @@
+// SPDX-License-Identifier: AGPL-3.0-or-later
+pub mod audit;
+pub mod auth;
+pub mod facilities;
+pub mod health;
+pub mod setup;
+pub mod telemetry;
+pub mod terminology;
+
+use axum::Router;
+use axum::routing::{get, post};
+use rosela_app::App;
+
+pub fn v1() -> Router<App> {
+    Router::new()
+        .route("/health", get(health::health))
+        .route("/setup/status", get(setup::status))
+        .route("/setup", post(setup::initialize))
+        .route("/setup/telemetry-preview", post(setup::telemetry_preview))
+        .route("/auth/login", post(auth::login))
+        .route("/auth/mfa/verify", post(auth::verify_mfa))
+        .route("/auth/logout", post(auth::logout))
+        .route("/auth/me", get(auth::me))
+        .route("/auth/mfa/totp/setup", post(auth::totp_setup))
+        .route("/auth/mfa/totp/confirm", post(auth::totp_confirm))
+        .route(
+            "/facilities",
+            get(facilities::list).post(facilities::create),
+        )
+        .route(
+            "/facilities/{facility_id}/units",
+            get(facilities::list_units).post(facilities::create_unit),
+        )
+        .route(
+            "/facilities/{facility_id}/employees",
+            get(facilities::list_employees).post(facilities::create_employee),
+        )
+        .route(
+            "/facilities/{facility_id}/tariffs",
+            get(facilities::list_tariffs).post(facilities::create_tariff),
+        )
+        .route("/facilities/{facility_id}/audit-events", get(audit::list))
+        .route(
+            "/facilities/{facility_id}/telemetry",
+            get(telemetry::get_settings).put(telemetry::update_settings),
+        )
+        .route(
+            "/facilities/{facility_id}/telemetry/preview",
+            get(telemetry::preview),
+        )
+        .route("/terminology/icd10", get(terminology::search_icd10))
+}

@@ -1,0 +1,16 @@
+{
+	"name": "@rosela/desktop",
+	"version": "0.1.0",
+	"private": true,
+	"license": "AGPL-3.0-or-later",
+	"type": "module",
+	"scripts": {
+		"dev": "tauri dev",
+		"build": "tauri build",
+		"icons": "tauri icon ../web/static/favicon.svg"
+	},
+	"devDependencies": {
+		"@rosela/web": "workspace:*",
+		"@tauri-apps/cli": "^2.13.1"
+	}
+}

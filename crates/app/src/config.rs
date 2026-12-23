@@ -1,0 +1,123 @@
+// SPDX-License-Identifier: AGPL-3.0-or-later
+//! Configuration from `rosela.toml` (optional) and `ROSELA__*` environment
+//! variables, for example `ROSELA__DATABASE__URL`. Secrets come from the
+//! environment or a secret file, never from the repository.
+
+use figment::Figment;
+use figment::providers::{Env, Format, Serialized, Toml};
+use serde::{Deserialize, Serialize};
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct Config {
+    pub server: ServerConfig,
+    pub database: DatabaseConfig,
+    pub redis: RedisConfig,
+    pub security: SecurityConfig,
+    pub session: SessionConfig,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct ServerConfig {
+    pub bind: String,
+    /// Trust `X-Forwarded-For` from the reverse proxy (Caddy). Only enable
+    /// when the API is not reachable except through that proxy.
+    pub trust_proxy_headers: bool,
+    /// Browser origins allowed to call the API with credentials (web and
+    /// kiosk on another origin, Tauri). Same-origin needs no entry.
+    pub allowed_origins: Vec<String>,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct DatabaseConfig {
+    pub url: String,
+    pub max_connections: u32,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct RedisConfig {
+    pub url: String,
+    /// Key prefix, so several installations or tests can share one Redis.
+    pub key_prefix: String,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct SecurityConfig {
+    /// Base64 of 32 random bytes; encrypts secrets stored in the database.
+    /// Generate with `roselactl gen-key`.
+    pub data_key: String,
+    /// Mark cookies `Secure` and use the `__Host-` prefix. Only turn off
+    /// for local development over plain HTTP.
+    pub cookie_secure: bool,
+    /// Token required by the first-run setup wizard. When empty, a random
+    /// one is generated and written to the log at start-up.
+    pub setup_token: Option<String>,
+    pub argon2_memory_kib: u32,
+    pub argon2_iterations: u32,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct SessionConfig {
+    pub idle_minutes: u64,
+    pub absolute_minutes: u64,
+}
+
+impl Default for Config {
+    fn default() -> Self {
+        Self {
+            server: ServerConfig {
+                bind: "0.0.0.0:8080".into(),
+                trust_proxy_headers: false,
+                allowed_origins: Vec::new(),
+            },
+            database: DatabaseConfig {
+                url: "postgres://rosela:rosela@localhost:5432/rosela".into(),
+                max_connections: 20,
+            },
+            redis: RedisConfig {
+                url: "redis://localhost:6379".into(),
+                key_prefix: "rosela:".into(),
+            },
+            security: SecurityConfig {
+                data_key: String::new(),
+                cookie_secure: true,
+                setup_token: None,
+                argon2_memory_kib: 64 * 1024,
+                argon2_iterations: 3,
+            },
+            session: SessionConfig {
+                idle_minutes: 8 * 60,
+                absolute_minutes: 12 * 60,
+            },
+        }
+    }
+}
+
+impl Config {
+    /// Loads defaults, then `ROSELA_CONFIG` (or `rosela.toml`), then env.
+    pub fn load() -> Result<Self, Box<figment::Error>> {
+        let file = std::env::var("ROSELA_CONFIG").unwrap_or_else(|_| "rosela.toml".into());
+        Figment::from(Serialized::defaults(Config::default()))
+            .merge(Toml::file(file))
+            .merge(Env::prefixed("ROSELA__").split("__"))
+            .extract()
+            .map_err(Box::new)
+    }
+
+    /// Name of the session cookie.
+    pub fn cookie_name(&self) -> &'static str {
+        if self.security.cookie_secure {
+            "__Host-rosela_session"
+        } else {
+            "rosela_session"
+        }
+    }
+}
+
+/// True when the kill switch `ROSELA_TELEMETRY=off` is set.
+pub fn telemetry_kill_switch() -> bool {
+    rosela_telemetry::kill_switch_active(
+        std::env::var(rosela_telemetry::KILL_SWITCH_ENV)
+            .ok()
+            .as_deref(),
+    )
+}

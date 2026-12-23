@@ -1,0 +1,95 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# One-server installation for clinics and small hospitals:
+#   cp infra/.env.example infra/.env   # then fill in the secrets
+#   docker compose -f infra/compose.yaml --env-file infra/.env up -d
+# Only Caddy is published; the API, database and Redis stay on the
+# internal network.
+name: rosela
+
+x-rosela-env: &rosela-env
+  ROSELA__DATABASE__URL: postgres://rosela:${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD}@postgres:5432/rosela
+  ROSELA__REDIS__URL: redis://redis:6379
+  ROSELA__SECURITY__DATA_KEY: ${ROSELA_DATA_KEY:?set ROSELA_DATA_KEY (roselactl gen-key)}
+  ROSELA__SECURITY__SETUP_TOKEN: ${ROSELA_SETUP_TOKEN:-}
+  ROSELA__SERVER__TRUST_PROXY_HEADERS: 'true'
+  ROSELA_TELEMETRY: ${ROSELA_TELEMETRY:-}
+  RUST_LOG: ${RUST_LOG:-info}
+
+services:
+  postgres:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: rosela
+      POSTGRES_DB: rosela
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U rosela -d rosela']
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  redis:
+    image: valkey/valkey:8-alpine
+    restart: unless-stopped
+    command: ['valkey-server', '--appendonly', 'yes']
+    volumes:
+      - redisdata:/data
+    healthcheck:
+      test: ['CMD', 'valkey-cli', 'ping']
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  migrate:
+    image: ${ROSELA_REGISTRY:-ghcr.io/OWNER}/rosela-api:${ROSELA_VERSION:-latest}
+    build: { context: .., dockerfile: infra/docker/api.Dockerfile }
+    command: ['migrate']
+    environment: *rosela-env
+    depends_on:
+      postgres: { condition: service_healthy }
+
+  api:
+    image: ${ROSELA_REGISTRY:-ghcr.io/OWNER}/rosela-api:${ROSELA_VERSION:-latest}
+    restart: unless-stopped
+    command: ['serve']
+    environment: *rosela-env
+    depends_on:
+      migrate: { condition: service_completed_successfully }
+      redis: { condition: service_healthy }
+
+  worker:
+    image: ${ROSELA_REGISTRY:-ghcr.io/OWNER}/rosela-api:${ROSELA_VERSION:-latest}
+    restart: unless-stopped
+    command: ['worker']
+    environment: *rosela-env
+    depends_on:
+      migrate: { condition: service_completed_successfully }
+      redis: { condition: service_healthy }
+
+  web:
+    image: ${ROSELA_REGISTRY:-ghcr.io/OWNER}/rosela-web:${ROSELA_VERSION:-latest}
+    build: { context: .., dockerfile: infra/docker/web.Dockerfile }
+    restart: unless-stopped
+    environment:
+      ORIGIN: https://${ROSELA_DOMAIN:-localhost}
+
+  caddy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    ports:
+      - '80:80'
+      - '443:443'
+    environment:
+      ROSELA_DOMAIN: ${ROSELA_DOMAIN:-localhost}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddydata:/data
+    depends_on: [api, web]
+
+volumes:
+  pgdata:
+  redisdata:
+  caddydata:

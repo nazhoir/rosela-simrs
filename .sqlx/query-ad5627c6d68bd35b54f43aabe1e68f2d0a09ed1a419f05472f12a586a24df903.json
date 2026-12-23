@@ -1,0 +1,15 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO telemetry.installation (installation_id, signing_key) VALUES ($1, $2)\n         ON CONFLICT (singleton) DO NOTHING",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Bytea"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "ad5627c6d68bd35b54f43aabe1e68f2d0a09ed1a419f05472f12a586a24df903"
+}

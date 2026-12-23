@@ -1,0 +1,23 @@
+/* SPDX-License-Identifier: AGPL-3.0-or-later */
+/* Base styles for every Svelte client. Import after `tailwindcss`. */
+@import '@rosela/tokens/theme.css';
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+@layer base {
+	* {
+		border-color: var(--border);
+	}
+	html {
+		font-family: var(--font-sans);
+		-webkit-font-smoothing: antialiased;
+	}
+	body {
+		background: var(--background);
+		color: var(--foreground);
+	}
+	:focus-visible {
+		outline: 2px solid var(--ring);
+		outline-offset: 2px;
+	}
+}

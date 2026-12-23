@@ -1,0 +1,54 @@
+# Daily commands. Install just: https://just.systems
+set dotenv-load := true
+
+default:
+    @just --list
+
+# Start PostgreSQL and Redis in Docker.
+services:
+    docker compose -f infra/compose.dev.yaml up -d
+
+# Install frontend dependencies.
+install:
+    bun install
+
+# Apply migrations to the development database.
+migrate:
+    cargo run -p rosela-api -- migrate
+
+# Drop and recreate the development database.
+db-reset:
+    sqlx database drop -y && sqlx database create && just migrate
+
+# Run the API and the web app (two terminals are easier: `just api`, `just web`).
+dev:
+    just api & just web
+
+api:
+    cargo run -p rosela-api -- serve
+
+worker:
+    cargo run -p rosela-api -- worker
+
+web:
+    bun run --cwd apps/web dev
+
+# Regenerate the OpenAPI document and the TypeScript client.
+gen-api:
+    cargo run -q -p rosela-cli -- openapi --output openapi/openapi.json
+    bun run gen:api
+
+# Refresh SQLx offline query data after changing a query.
+sqlx-prepare:
+    cargo sqlx prepare --workspace
+
+# Everything CI checks, locally.
+check:
+    cargo fmt --all --check
+    cargo clippy --workspace --all-targets -- -D warnings
+    cargo test --workspace
+    bun run check
+    bun run test
+    bun run check:licenses
+    bun run check:boundaries
+    bun scripts/check-i18n.ts

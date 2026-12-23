@@ -1,0 +1,29 @@
+[package]
+name = "rosela-cli"
+description = "roselactl: Rosela-SIMRS administration tool"
+license = "AGPL-3.0-or-later"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+repository.workspace = true
+authors.workspace = true
+publish = false
+
+[lints]
+workspace = true
+
+[[bin]]
+name = "roselactl"
+path = "src/main.rs"
+
+[dependencies]
+rosela-api.workspace = true
+rosela-app.workspace = true
+rosela-audit.workspace = true
+rosela-auth.workspace = true
+rosela-db.workspace = true
+rosela-migrate-khanza.workspace = true
+rosela-terminology.workspace = true
+anyhow.workspace = true
+clap.workspace = true
+tokio.workspace = true

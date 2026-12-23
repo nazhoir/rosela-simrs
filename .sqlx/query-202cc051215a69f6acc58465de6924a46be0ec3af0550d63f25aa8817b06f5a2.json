@@ -1,0 +1,15 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO terminology.active_version (system, version) VALUES ($1, $2)\n         ON CONFLICT (system) DO UPDATE SET version = EXCLUDED.version",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Text",
+        "Text"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "202cc051215a69f6acc58465de6924a46be0ec3af0550d63f25aa8817b06f5a2"
+}

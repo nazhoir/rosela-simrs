@@ -1,0 +1,16 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO iam.user_role (user_id, role_id, facility_id)\n         SELECT $1, r.id, $3 FROM iam.role r WHERE r.code = $2\n         ON CONFLICT DO NOTHING",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Text",
+        "Uuid"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "cd664018d84fbae960fbcaa3acd259cff4ded818f0bbf505aa66bf2b0180793b"
+}

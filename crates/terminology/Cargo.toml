@@ -1,0 +1,18 @@
+[package]
+name = "rosela-terminology"
+description = "Rosela-SIMRS clinical code systems (ICD-10, ICD-9-CM, LOINC, KFA) parsing and validation"
+license = "AGPL-3.0-or-later"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+repository.workspace = true
+authors.workspace = true
+publish = false
+
+[lints]
+workspace = true
+
+[dependencies]
+csv.workspace = true
+serde.workspace = true
+thiserror.workspace = true

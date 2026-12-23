@@ -1,0 +1,10 @@
+target/
+**/node_modules/
+**/build/
+**/build-static/
+**/.svelte-kit/
+**/dist/
+apps/*/src-tauri/target/
+.env
+infra/.env
+.git/

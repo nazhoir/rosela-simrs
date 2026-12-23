@@ -1,0 +1,44 @@
+[package]
+name = "rosela-api"
+description = "Rosela-SIMRS HTTP API (Axum) and server binary"
+license = "AGPL-3.0-or-later"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+repository.workspace = true
+authors.workspace = true
+publish = false
+
+[lints]
+workspace = true
+
+[[bin]]
+name = "rosela-api"
+path = "src/main.rs"
+
+[dependencies]
+rosela-app.workspace = true
+rosela-db.workspace = true
+rosela-auth.workspace = true
+rosela-domain.workspace = true
+rosela-worker.workspace = true
+anyhow.workspace = true
+axum.workspace = true
+clap.workspace = true
+http.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+tokio.workspace = true
+tower.workspace = true
+tower-http.workspace = true
+tracing.workspace = true
+tracing-subscriber.workspace = true
+utoipa.workspace = true
+uuid.workspace = true
+
+[dev-dependencies]
+rosela-audit.workspace = true
+http-body-util = "0.1"
+time.workspace = true
+redis.workspace = true
+sqlx.workspace = true

@@ -1,0 +1,113 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT e.seq, e.id, e.occurred_at, e.actor_user_id, NULL::text AS \"actor_username?\",\n                  e.facility_id, e.action, e.resource_type, e.resource_id, e.outcome, e.ip,\n                  e.request_id, e.reason, e.details, e.prev_hash, e.hash\n           FROM audit.event e\n           WHERE e.seq > $1\n           ORDER BY e.seq\n           LIMIT $2",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "seq",
+        "type_info": "Int8"
+      },
+      {
+        "ordinal": 1,
+        "name": "id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 2,
+        "name": "occurred_at",
+        "type_info": "Timestamptz"
+      },
+      {
+        "ordinal": 3,
+        "name": "actor_user_id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 4,
+        "name": "actor_username?",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 5,
+        "name": "facility_id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 6,
+        "name": "action",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 7,
+        "name": "resource_type",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 8,
+        "name": "resource_id",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 9,
+        "name": "outcome",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 10,
+        "name": "ip",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 11,
+        "name": "request_id",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 12,
+        "name": "reason",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 13,
+        "name": "details",
+        "type_info": "Jsonb"
+      },
+      {
+        "ordinal": 14,
+        "name": "prev_hash",
+        "type_info": "Bytea"
+      },
+      {
+        "ordinal": 15,
+        "name": "hash",
+        "type_info": "Bytea"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Int8",
+        "Int8"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      true,
+      null,
+      true,
+      false,
+      false,
+      true,
+      false,
+      true,
+      true,
+      true,
+      false,
+      false,
+      false
+    ]
+  },
+  "hash": "f8dc4e880c1a53bd5c5c8b7e0e553563eaa87f255da4ed1a698ba625b335866a"
+}

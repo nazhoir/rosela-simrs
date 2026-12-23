@@ -1,0 +1,83 @@
+// SPDX-License-Identifier: AGPL-3.0-or-later
+/**
+ * Indonesian text for every API error code and shared UI label. The API
+ * sends codes (`auth.invalid_credentials`); clients show the text here.
+ * `scripts/check-i18n.ts` fails CI when the Rust code uses an error code
+ * that has no entry.
+ */
+export const messages = {
+	// Errors: common
+	'common.internal': 'Terjadi kesalahan di server. Coba lagi sebentar lagi.',
+	'common.required': 'Kolom ini wajib diisi.',
+	'common.too_long': 'Isian terlalu panjang.',
+	'common.duplicate': 'Data dengan kode yang sama sudah ada.',
+	'common.code_invalid':
+		'Kode hanya boleh huruf besar, angka dan tanda hubung, 2 sampai 32 karakter.',
+	'common.email_invalid': 'Alamat email tidak valid.',
+	'common.network': 'Tidak dapat terhubung ke server Rosela. Periksa jaringan.',
+	// Errors: auth
+	'auth.invalid_credentials': 'Nama pengguna atau kata sandi salah.',
+	'auth.rate_limited': 'Terlalu banyak percobaan. Tunggu 15 menit lalu coba lagi.',
+	'auth.session_missing': 'Silakan masuk terlebih dahulu.',
+	'auth.session_invalid': 'Sesi Anda sudah berakhir. Silakan masuk lagi.',
+	'auth.forbidden': 'Anda tidak punya izin untuk tindakan ini.',
+	'auth.mfa_invalid': 'Kode verifikasi salah atau sudah kedaluwarsa.',
+	'auth.mfa_already_enabled': 'Verifikasi dua langkah sudah aktif.',
+	'auth.mfa_not_started': 'Mulai pengaturan verifikasi dua langkah terlebih dahulu.',
+	'auth.user_not_found': 'Akun tidak ditemukan.',
+	'auth.username_invalid':
+		'Nama pengguna 3 sampai 64 karakter: huruf kecil, angka, titik, garis bawah atau tanda hubung.',
+	'auth.password_too_short': 'Kata sandi minimal 12 karakter.',
+	'auth.password_too_long': 'Kata sandi maksimal 128 karakter.',
+	'auth.password_breached': 'Kata sandi ini terlalu umum dan mudah ditebak. Pilih yang lain.',
+	'auth.password_is_username': 'Kata sandi tidak boleh sama dengan nama pengguna.',
+	// Errors: setup
+	'setup.token_invalid': 'Token pemasangan salah. Lihat log API saat pertama kali dijalankan.',
+	'setup.already_done': 'Pemasangan awal sudah selesai.',
+	// Errors: modules
+	'core.facility_not_found': 'Fasyankes tidak ditemukan.',
+	'terminology.query_too_short': 'Ketik minimal 2 karakter untuk mencari.',
+	'billing.amount_invalid': 'Nominal harus angka positif dengan paling banyak 2 angka desimal.',
+	'patient.nik_invalid': 'NIK harus 16 digit angka.',
+
+	// Labels
+	'app.name': 'Rosela-SIMRS',
+	'nav.home': 'Beranda',
+	'nav.units': 'Unit',
+	'nav.employees': 'Pegawai',
+	'nav.tariffs': 'Tarif',
+	'nav.icd10': 'ICD-10',
+	'nav.audit': 'Log audit',
+	'nav.settings': 'Pengaturan',
+	'nav.registry': 'Registri dan statistik',
+	'nav.security': 'Keamanan akun',
+	'action.save': 'Simpan',
+	'action.add': 'Tambah',
+	'action.cancel': 'Batal',
+	'action.next': 'Lanjut',
+	'action.back': 'Kembali',
+	'action.login': 'Masuk',
+	'action.logout': 'Keluar',
+	'action.search': 'Cari',
+	'action.preview': 'Lihat contoh data',
+	'facility.switch': 'Fasyankes aktif',
+	'facility.kind.clinic': 'Klinik',
+	'facility.kind.hospital_a': 'RS tipe A',
+	'facility.kind.hospital_b': 'RS tipe B',
+	'facility.kind.hospital_c': 'RS tipe C',
+	'facility.kind.hospital_d': 'RS tipe D',
+	'facility.kind.other': 'Lainnya',
+	'unit.kind.registration': 'Pendaftaran',
+	'unit.kind.outpatient': 'Rawat jalan',
+	'unit.kind.inpatient': 'Rawat inap',
+	'unit.kind.emergency': 'IGD',
+	'unit.kind.pharmacy': 'Farmasi',
+	'unit.kind.laboratory': 'Laboratorium',
+	'unit.kind.radiology': 'Radiologi',
+	'unit.kind.cashier': 'Kasir',
+	'unit.kind.administration': 'Administrasi',
+	'unit.kind.other': 'Lainnya',
+	'form.password_mismatch': 'Kata sandi tidak sama.'
+} as const;
+
+export type MessageCode = keyof typeof messages;

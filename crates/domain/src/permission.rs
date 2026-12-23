@@ -1,0 +1,62 @@
+// SPDX-License-Identifier: AGPL-3.0-or-later
+//! Permissions use the form `module.resource.action` (for example
+//! `core.unit.manage`). The full catalogue is seeded by the database
+//! migrations; this module only validates the shape and lists the codes the
+//! server checks in phase 0.
+
+/// Permission codes checked by phase 0 use cases.
+pub mod codes {
+    pub const FACILITY_READ: &str = "core.facility.read";
+    pub const FACILITY_CREATE: &str = "core.facility.create";
+    pub const UNIT_READ: &str = "core.unit.read";
+    pub const UNIT_MANAGE: &str = "core.unit.manage";
+    pub const EMPLOYEE_READ: &str = "core.employee.read";
+    pub const EMPLOYEE_MANAGE: &str = "core.employee.manage";
+    pub const TARIFF_READ: &str = "core.tariff.read";
+    pub const TARIFF_MANAGE: &str = "core.tariff.manage";
+    pub const USER_READ: &str = "iam.user.read";
+    pub const USER_MANAGE: &str = "iam.user.manage";
+    pub const AUDIT_READ: &str = "audit.event.read";
+    pub const TERMINOLOGY_READ: &str = "terminology.code.read";
+    pub const TELEMETRY_MANAGE: &str = "telemetry.setting.manage";
+
+    /// Every code above, used by tests that compare against the seed data.
+    pub const ALL: &[&str] = &[
+        FACILITY_READ,
+        FACILITY_CREATE,
+        UNIT_READ,
+        UNIT_MANAGE,
+        EMPLOYEE_READ,
+        EMPLOYEE_MANAGE,
+        TARIFF_READ,
+        TARIFF_MANAGE,
+        USER_READ,
+        USER_MANAGE,
+        AUDIT_READ,
+        TERMINOLOGY_READ,
+        TELEMETRY_MANAGE,
+    ];
+}
+
+/// Returns true when `code` has three lower-case dot-separated segments.
+pub fn is_valid_code(code: &str) -> bool {
+    let parts: Vec<&str> = code.split('.').collect();
+    parts.len() == 3
+        && parts
+            .iter()
+            .all(|p| !p.is_empty() && p.bytes().all(|b| b.is_ascii_lowercase() || b == b'_'))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn catalogue_codes_are_well_formed() {
+        for code in codes::ALL {
+            assert!(is_valid_code(code), "{code}");
+        }
+        assert!(!is_valid_code("emr.read"));
+        assert!(!is_valid_code("Core.unit.read"));
+    }
+}

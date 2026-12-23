@@ -1,0 +1,42 @@
+# cargo-deny: third-party licences, advisories and sources.
+# The internal AGPL/Apache boundary is checked by scripts/check-licenses.ts.
+[graph]
+all-features = true
+
+[advisories]
+version = 2
+yanked = "deny"
+
+[licenses]
+version = 2
+confidence-threshold = 0.9
+# Licences compatible with distribution under AGPL-3.0 and Apache-2.0.
+allow = [
+    "MIT",
+    "MIT-0",
+    "Apache-2.0",
+    "Apache-2.0 WITH LLVM-exception",
+    "BSD-2-Clause",
+    "BSD-3-Clause",
+    "ISC",
+    "Zlib",
+    "Unicode-3.0",
+    "Unicode-DFS-2016",
+    "CDLA-Permissive-2.0",
+    "MPL-2.0",
+    "0BSD",
+]
+
+# Rosela's own crates (publish = false) are AGPL/Apache by design and are
+# checked by scripts/check-licenses.ts instead.
+[licenses.private]
+ignore = true
+
+[bans]
+multiple-versions = "warn"
+wildcards = "deny"
+allow-wildcard-paths = true
+
+[sources]
+unknown-registry = "deny"
+unknown-git = "deny"
