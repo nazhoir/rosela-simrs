@@ -599,6 +599,7 @@ pub async fn confirm_totp(
     app: &App,
     meta: &RequestMeta,
     principal: &Principal,
+    current_session: Uuid,
     code: &str,
 ) -> AppResult<RecoveryCodes> {
     let mut tx = app.db.begin().await.map_err(AppError::from)?;
@@ -630,8 +631,11 @@ pub async fn confirm_totp(
     rosela_db::repo::audit::append(&mut tx, &r).await?;
     tx.commit().await?;
     if !user.mfa_enabled {
-        // Other sessions were created before MFA; end them.
-        app.sessions.revoke_all(user.id, None).await?;
+        // Other sessions were created before MFA; end them. This one stays:
+        // it just proved the authenticator, and it shows the recovery codes.
+        app.sessions
+            .revoke_all(user.id, Some(current_session))
+            .await?;
     }
     Ok(RecoveryCodes { codes })
 }
