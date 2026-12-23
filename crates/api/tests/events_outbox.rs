@@ -66,6 +66,44 @@ async fn a_repeated_request_with_the_same_key_is_answered_once(pool: PgPool) {
 }
 
 #[sqlx::test(migrator = "rosela_db::MIGRATOR")]
+async fn a_request_cut_off_while_running_is_never_run_again_with_its_key(pool: PgPool) {
+    let (app, router) = app(pool).await;
+    let mut c = Client::new(router);
+    let facility = setup_and_login(&mut c).await;
+    let user_id: uuid::Uuid = c.get("/api/v1/auth/me").await.body["user_id"]
+        .as_str()
+        .unwrap()
+        .parse()
+        .unwrap();
+    let units = format!("/api/v1/facilities/{facility}/units");
+    let body = json!({ "code": "igd", "name": "IGD", "kind": "emergency" });
+    // What the middleware records when the request timeout or a dropped
+    // connection cancels the handler.
+    let fp =
+        rosela_app::usecase::idempotency::fingerprint("POST", &units, body.to_string().as_bytes());
+    rosela_app::usecase::idempotency::mark_unknown(&app, user_id, "cut-1", &fp)
+        .await
+        .unwrap();
+    let res = c
+        .send_with(
+            "POST",
+            &units,
+            Some(body),
+            true,
+            &[("idempotency-key", "cut-1")],
+        )
+        .await;
+    assert_eq!(res.status, StatusCode::CONFLICT, "{}", res.body);
+    assert_eq!(res.body["error"]["code"], "common.idempotency_unknown");
+    assert!(
+        c.get(&units).await.body["items"]
+            .as_array()
+            .unwrap()
+            .is_empty()
+    );
+}
+
+#[sqlx::test(migrator = "rosela_db::MIGRATOR")]
 async fn outbox_messages_are_sent_after_commit_and_retried_with_backoff(pool: PgPool) {
     let (app, _router) = app(pool.clone()).await;
     use rosela_app::usecase::outbox;

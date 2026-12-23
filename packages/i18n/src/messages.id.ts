@@ -20,6 +20,8 @@ export const messages = {
 		'Permintaan yang sama masih diproses. Tunggu sebentar lalu muat ulang halaman.',
 	'common.idempotency_key_reused':
 		'Permintaan ini bertabrakan dengan permintaan sebelumnya. Muat ulang halaman lalu coba lagi.',
+	'common.idempotency_unknown':
+		'Permintaan sebelumnya terputus sebelum selesai. Muat ulang halaman untuk melihat apakah datanya sudah tersimpan.',
 	'common.idempotency_key_invalid': 'Permintaan tidak valid. Muat ulang halaman lalu coba lagi.',
 	// Errors: auth
 	'auth.invalid_credentials': 'Nama pengguna atau kata sandi salah.',

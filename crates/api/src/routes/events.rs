@@ -13,13 +13,15 @@ use std::convert::Infallible;
 use std::time::Duration;
 use uuid::Uuid;
 
-/// How often the stream checks that its session still exists, so an
-/// expired session stops receiving events.
+/// How often the stream checks that its session is still valid (not ended,
+/// not past its idle or absolute lifetime), so it stops with the session.
 const SESSION_CHECK: Duration = Duration::from_secs(60);
 
 struct StreamState {
     app: App,
     session_id: Uuid,
+    /// The session's absolute end (unix seconds); the stream closes then.
+    deadline: i64,
     subscription: Subscription,
     ended: bool,
 }
@@ -45,9 +47,11 @@ pub async fn stream(
     auth: Auth,
 ) -> Result<Sse<impl Stream<Item = Result<Event, Infallible>>>, ApiError> {
     let subscription = events::subscribe(&app, &auth.session).await?;
+    let deadline = app.sessions.hard_deadline(&auth.session);
     let state = StreamState {
         app,
         session_id: auth.session.id,
+        deadline,
         subscription,
         ended: false,
     };
@@ -64,8 +68,9 @@ pub async fn stream(
                     }
                     return Some((Ok(to_sse(&event)), st));
                 }
-                () = tokio::time::sleep(SESSION_CHECK) => {
-                    if !st.app.sessions.exists(st.session_id).await.unwrap_or(true) {
+                () = tokio::time::sleep(until_check(st.deadline)) => {
+                    let past_deadline = time::OffsetDateTime::now_utc().unix_timestamp() >= st.deadline;
+                    if past_deadline || !st.app.sessions.alive(st.session_id).await.unwrap_or(true) {
                         st.ended = true;
                         let event = rosela_app::events::Event::sessions_ended(&[st.session_id]);
                         return Some((Ok(to_sse(&event)), st));
@@ -75,6 +80,12 @@ pub async fn stream(
         }
     });
     Ok(Sse::new(stream).keep_alive(KeepAlive::new().interval(Duration::from_secs(25))))
+}
+
+/// The next check: in a minute, or at the session's absolute end if sooner.
+fn until_check(deadline: i64) -> Duration {
+    let left = deadline - time::OffsetDateTime::now_utc().unix_timestamp();
+    SESSION_CHECK.min(Duration::from_secs(left.max(0) as u64))
 }
 
 fn ends(data: &serde_json::Value, session_id: Uuid) -> bool {

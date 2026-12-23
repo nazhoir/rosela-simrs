@@ -255,6 +255,11 @@ async fn totp_mfa_and_recovery_codes(pool: PgPool) {
     let secret = totp_rs_secret(&secret_b32);
     let now = time::OffsetDateTime::now_utc().unix_timestamp() as u64;
     let code = rosela_auth::totp::current_code(&secret, "admin", now).unwrap();
+    let mut other = Client::new(router.clone());
+    assert_eq!(
+        other.login("admin", ADMIN_PASSWORD).await.status,
+        StatusCode::OK
+    );
     assert_eq!(
         c.post("/api/v1/auth/mfa/totp/confirm", json!({ "code": "000000" }))
             .await
@@ -266,11 +271,13 @@ async fn totp_mfa_and_recovery_codes(pool: PgPool) {
         .await;
     assert_eq!(res.status, StatusCode::OK, "{}", res.body);
     let recovery = res.body["codes"][0].as_str().unwrap().to_owned();
-    // Enabling MFA ends the existing sessions.
+    // Enabling MFA ends the other sessions; this one stays to show the
+    // recovery codes.
     assert_eq!(
-        c.get("/api/v1/auth/me").await.status,
+        other.get("/api/v1/auth/me").await.status,
         StatusCode::UNAUTHORIZED
     );
+    assert_eq!(c.get("/api/v1/auth/me").await.status, StatusCode::OK);
 
     let mut c2 = Client::new(router.clone());
     let res = c2.login("admin", ADMIN_PASSWORD).await;

@@ -21,6 +21,10 @@ pub const MAX_STORED_BYTES: usize = 1024 * 1024;
 struct Stored {
     fingerprint: String,
     done: bool,
+    /// The request was cut off (timeout, dropped connection) while it ran:
+    /// whether it changed anything is unknown, so it is never run again.
+    #[serde(default)]
+    unknown: bool,
     status: u16,
     content_type: Option<String>,
     body: String,
@@ -72,6 +76,7 @@ pub async fn begin(app: &App, user_id: Uuid, key: &str, fingerprint: &str) -> Ap
     let pending = serde_json::to_string(&Stored {
         fingerprint: fingerprint.to_owned(),
         done: false,
+        unknown: false,
         status: 0,
         content_type: None,
         body: String::new(),
@@ -103,6 +108,9 @@ pub async fn begin(app: &App, user_id: Uuid, key: &str, fingerprint: &str) -> Ap
             "common.idempotency_key_reused",
         ));
     }
+    if stored.unknown {
+        return Err(AppError::Conflict("common.idempotency_unknown"));
+    }
     if !stored.done {
         return Err(AppError::Conflict("common.idempotency_in_progress"));
     }
@@ -124,9 +132,34 @@ pub async fn finish(
     let value = serde_json::to_string(&Stored {
         fingerprint: fingerprint.to_owned(),
         done: true,
+        unknown: false,
         status: response.status,
         content_type: response.content_type.clone(),
         body: STANDARD.encode(&response.body),
+    })
+    .map_err(|e| AppError::Internal(e.into()))?;
+    let mut conn = app.sessions_redis();
+    redis::cmd("SET")
+        .arg(redis_key(app, user_id, key))
+        .arg(value)
+        .arg("EX")
+        .arg(KEEP_SECS)
+        .query_async::<()>(&mut conn)
+        .await?;
+    Ok(())
+}
+
+/// Records that the request was cut off while it ran. A repeat with the key
+/// is then refused for 24 hours instead of possibly running twice; the
+/// client reloads to see what happened.
+pub async fn mark_unknown(app: &App, user_id: Uuid, key: &str, fingerprint: &str) -> AppResult<()> {
+    let value = serde_json::to_string(&Stored {
+        fingerprint: fingerprint.to_owned(),
+        done: false,
+        unknown: true,
+        status: 0,
+        content_type: None,
+        body: String::new(),
     })
     .map_err(|e| AppError::Internal(e.into()))?;
     let mut conn = app.sessions_redis();
