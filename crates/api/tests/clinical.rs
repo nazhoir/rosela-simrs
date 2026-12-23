@@ -384,3 +384,37 @@ async fn finishing_needs_a_primary_diagnosis_and_closed_records_stay_closed(pool
         .await;
     assert_eq!(res.body["history"][0]["primary_code"], "J06.9");
 }
+
+#[sqlx::test(migrator = "rosela_db::MIGRATOR")]
+async fn finishing_from_the_queue_sends_the_prescription_too(pool: PgPool) {
+    let Fixture {
+        mut admin,
+        mut doctor,
+        f,
+        visit,
+        ..
+    } = fixture(&pool).await;
+    let v = |path: &str| format!("/api/v1/facilities/{f}/visits/{visit}/{path}");
+    let amlo = drug(&mut admin, &f, "AMLO-10", "Amlodipine").await;
+    doctor
+        .post(&v("diagnoses"), json!({ "code": "I10", "kind": "primary" }))
+        .await;
+    let res = doctor
+        .send(
+            "PUT",
+            &v("prescription"),
+            Some(
+                json!({ "items": [{ "drug_id": amlo, "dose": "1 tablet", "frequency": "1 x 1",
+                                     "route": "oral", "quantity": "30" }] }),
+            ),
+            true,
+        )
+        .await;
+    assert_eq!(res.status, StatusCode::OK, "{}", res.body);
+    let res = doctor.post(&v("start"), json!({})).await;
+    assert_eq!(res.status, StatusCode::OK, "{}", res.body);
+    let res = doctor.post(&v("finish"), json!({})).await;
+    assert_eq!(res.body["status"], "finished", "{}", res.body);
+    let r = doctor.get(&v("record")).await.body;
+    assert_eq!(r["prescription"]["status"], "submitted");
+}

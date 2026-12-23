@@ -291,6 +291,9 @@ pub async fn step(
     {
         return Err(AppError::Conflict("visit.changed"));
     }
+    if step == Step::Finish {
+        crate::usecase::clinical::on_finish(&mut tx, facility, visit_id).await?;
+    }
     let mut r = audit(
         meta,
         Some(p.user_id.0),
