@@ -1,0 +1,105 @@
+// SPDX-License-Identifier: AGPL-3.0-or-later
+// The phase 0 path through the web app, in order: first-run setup, sign-in,
+// master data, a new user with a temporary password, and a session ended
+// from another device.
+import { expect, test, type Page } from '@playwright/test';
+import { SETUP_TOKEN } from '../playwright.config';
+
+const ADMIN = { username: 'admin', password: 'kuda-baterai-staples-benar' };
+const NURSE = {
+	username: 'sari.perawat',
+	temporary: 'sementara-kopi-hangat-77',
+	new: 'teh-manis-pagi-hari-99'
+};
+
+async function signIn(page: Page, username: string, password: string) {
+	await page.goto('/login');
+	await page.getByLabel('Nama pengguna').fill(username);
+	await page.getByLabel('Kata sandi').fill(password);
+	await page.getByRole('button', { name: 'Masuk', exact: true }).click();
+}
+
+test.describe.configure({ mode: 'serial' });
+
+test('the setup wizard creates the first facility and admin', async ({ page }) => {
+	await page.goto('/setup');
+	await page.getByLabel('Token pemasangan').fill(SETUP_TOKEN);
+	await page.getByLabel('Kode fasyankes').fill('klinik-e2e');
+	await page.getByLabel('Nama fasyankes').fill('Klinik Uji Coba');
+	await page.getByRole('button', { name: 'Lanjut' }).click();
+	await page.getByLabel('Nama pengguna').fill(ADMIN.username);
+	await page.getByLabel('Nama tampilan').fill('Admin Uji');
+	await page.getByLabel('Kata sandi', { exact: true }).fill(ADMIN.password);
+	await page.getByLabel('Ulangi kata sandi').fill(ADMIN.password);
+	await page.getByRole('button', { name: 'Lanjut' }).click();
+	await page.getByRole('button', { name: 'Selesaikan pemasangan' }).click();
+	await expect(page).toHaveURL(/\/login$/);
+});
+
+test('the admin signs in and sees the grouped side menu', async ({ page }) => {
+	await signIn(page, ADMIN.username, ADMIN.password);
+	await expect(page.getByRole('heading', { name: 'Selamat datang, Admin Uji' })).toBeVisible();
+	const nav = page.getByRole('navigation', { name: 'Navigasi utama' });
+	await expect(nav.getByText('Pelayanan')).toBeVisible();
+	await expect(nav.getByText('Administrasi')).toBeVisible();
+	await expect(nav.getByRole('link', { name: 'Pengguna' })).toBeVisible();
+	await expect(nav.getByRole('link', { name: 'Peran' })).toBeVisible();
+});
+
+test('a wrong password is refused with an Indonesian message', async ({ page }) => {
+	await signIn(page, ADMIN.username, 'salah-salah-salah-1');
+	await expect(page.getByText('Nama pengguna atau kata sandi salah.')).toBeVisible();
+});
+
+test('a unit is added and listed', async ({ page }) => {
+	await signIn(page, ADMIN.username, ADMIN.password);
+	await page.getByRole('link', { name: 'Unit' }).click();
+	await page.getByLabel('Kode').fill('poli-umum');
+	await page.getByLabel('Nama', { exact: true }).fill('Poli Umum');
+	await page.getByRole('button', { name: 'Tambah' }).click();
+	await expect(page.getByRole('cell', { name: 'POLI-UMUM' })).toBeVisible();
+});
+
+test('a new user must replace the temporary password first', async ({ page }) => {
+	await signIn(page, ADMIN.username, ADMIN.password);
+	await page.getByRole('link', { name: 'Pengguna' }).click();
+	await page.getByRole('button', { name: 'Tambah pengguna' }).click();
+	await page.getByLabel('Nama pengguna').fill(NURSE.username);
+	await page.getByLabel('Nama tampilan').fill('Sari Perawat');
+	await page.getByLabel('Kata sandi sementara').fill(NURSE.temporary);
+	await page.getByLabel('Petugas').check();
+	await page.getByRole('button', { name: 'Simpan' }).click();
+	await expect(page.getByText('Pengguna Sari Perawat dibuat.')).toBeVisible();
+	await expect(page.getByText('Belum ganti kata sandi')).toBeVisible();
+
+	await page.getByRole('button', { name: 'Keluar' }).click();
+	await signIn(page, NURSE.username, NURSE.temporary);
+	await expect(page.getByRole('heading', { name: 'Ganti kata sandi sementara' })).toBeVisible();
+	await page.getByLabel('Kata sandi saat ini').fill(NURSE.temporary);
+	await page.getByLabel('Kata sandi baru', { exact: true }).fill(NURSE.new);
+	await page.getByLabel('Ulangi kata sandi baru').fill(NURSE.new);
+	await page.getByRole('button', { name: 'Simpan' }).click();
+	await expect(page.getByRole('heading', { name: 'Selamat datang, Sari Perawat' })).toBeVisible();
+	// Staff do not manage users.
+	await expect(page.getByRole('link', { name: 'Pengguna' })).toHaveCount(0);
+});
+
+test('a session ended from another device returns to the sign-in page', async ({ browser }) => {
+	const office = await browser.newContext();
+	const ward = await browser.newContext();
+	const a = await office.newPage();
+	const b = await ward.newPage();
+	await signIn(a, NURSE.username, NURSE.new);
+	await signIn(b, NURSE.username, NURSE.new);
+	await expect(b.getByRole('heading', { name: /Selamat datang/ })).toBeVisible();
+
+	await a.getByRole('link', { name: 'Keamanan akun' }).click();
+	await a.getByRole('button', { name: 'Keluarkan semua perangkat lain' }).click();
+	// The ward's open tab hears it over the event stream.
+	await expect(b).toHaveURL(/\/login$/, { timeout: 15_000 });
+	await expect(
+		b.getByText('Sesi Anda diakhiri dari perangkat lain atau sudah habis. Silakan masuk lagi.')
+	).toBeVisible();
+	await office.close();
+	await ward.close();
+});
