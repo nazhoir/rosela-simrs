@@ -1,10 +1,12 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 pub mod audit;
 pub mod auth;
+pub mod devices;
 pub mod events;
 pub mod facilities;
 pub mod health;
 pub mod setup;
+pub mod sso;
 pub mod telemetry;
 pub mod terminology;
 pub mod users;
@@ -84,6 +86,29 @@ pub fn v1() -> Router<App> {
         .route("/terminology/icd10", get(terminology::search_icd10))
         .route("/events", get(events::stream))
         .route("/permissions", get(users::permissions))
+        .route("/auth/oidc", get(sso::status))
+        .route("/auth/oidc/start", get(sso::start))
+        .route("/auth/oidc/callback", get(sso::callback))
+        .route("/auth/oidc/link", post(sso::link))
+        .route(
+            "/auth/oidc/identities",
+            get(sso::identities).delete(sso::unlink),
+        )
+        .route("/auth/mfa/methods", get(sso::mfa_methods))
+        .route(
+            "/facilities/{facility_id}/devices",
+            get(devices::list).post(devices::create),
+        )
+        .route(
+            "/facilities/{facility_id}/devices/{device_id}",
+            delete(devices::revoke),
+        )
+        .route(
+            "/facilities/{facility_id}/devices/{device_id}/pairing-code",
+            post(devices::renew),
+        )
+        .route("/devices/pair", post(devices::pair))
+        .route("/devices/me", get(devices::me))
         .route("/auth/password", post(users::change_password))
         .route(
             "/facilities/{facility_id}/users",

@@ -680,3 +680,206 @@ pub async fn user_role_names(
     .fetch_all(c)
     .await
 }
+
+// ----- single sign-on identities --------------------------------------------
+
+pub struct IdentityRow {
+    pub issuer: String,
+    pub subject: String,
+    pub email: Option<String>,
+    pub linked_at: OffsetDateTime,
+    pub last_used_at: Option<OffsetDateTime>,
+}
+
+/// The account linked to a provider identity; marks the identity as used.
+pub async fn use_identity(
+    c: &mut PgConnection,
+    issuer: &str,
+    subject: &str,
+) -> sqlx::Result<Option<Uuid>> {
+    sqlx::query_scalar!(
+        "UPDATE iam.user_identity SET last_used_at = now()
+         WHERE issuer = $1 AND subject = $2 RETURNING user_id",
+        issuer,
+        subject
+    )
+    .fetch_optional(c)
+    .await
+}
+
+/// Links an identity to an account. Returns false when it already belongs
+/// to another account.
+pub async fn link_identity(
+    c: &mut PgConnection,
+    user_id: Uuid,
+    issuer: &str,
+    subject: &str,
+    email: Option<&str>,
+) -> sqlx::Result<bool> {
+    let owner = sqlx::query_scalar!(
+        "INSERT INTO iam.user_identity (user_id, issuer, subject, email) VALUES ($1, $2, $3, $4)
+         ON CONFLICT (issuer, subject) DO UPDATE SET email = excluded.email
+         RETURNING user_id",
+        user_id,
+        issuer,
+        subject,
+        email
+    )
+    .fetch_one(c)
+    .await?;
+    Ok(owner == user_id)
+}
+
+pub async fn list_identities(
+    c: &mut PgConnection,
+    user_id: Uuid,
+) -> sqlx::Result<Vec<IdentityRow>> {
+    sqlx::query_as!(
+        IdentityRow,
+        "SELECT issuer, subject, email, linked_at, last_used_at FROM iam.user_identity
+         WHERE user_id = $1 ORDER BY linked_at",
+        user_id
+    )
+    .fetch_all(c)
+    .await
+}
+
+pub async fn unlink_identities(c: &mut PgConnection, user_id: Uuid) -> sqlx::Result<u64> {
+    Ok(
+        sqlx::query!("DELETE FROM iam.user_identity WHERE user_id = $1", user_id)
+            .execute(c)
+            .await?
+            .rows_affected(),
+    )
+}
+
+// ----- devices ----------------------------------------------------------------
+
+#[derive(Debug, Clone)]
+pub struct DeviceRow {
+    pub id: Uuid,
+    pub facility_id: Uuid,
+    pub name: String,
+    pub kind: String,
+    pub pairing_expires_at: Option<OffsetDateTime>,
+    pub paired_at: Option<OffsetDateTime>,
+    pub last_seen_at: Option<OffsetDateTime>,
+    pub revoked_at: Option<OffsetDateTime>,
+    pub created_at: OffsetDateTime,
+}
+
+pub async fn insert_device(
+    c: &mut PgConnection,
+    id: Uuid,
+    facility_id: Uuid,
+    name: &str,
+    kind: &str,
+    pairing_code_hash: &str,
+    pairing_expires_at: OffsetDateTime,
+) -> sqlx::Result<()> {
+    sqlx::query!(
+        "INSERT INTO iam.device (id, facility_id, name, kind, pairing_code_hash, pairing_expires_at)
+         VALUES ($1, $2, $3, $4, $5, $6)",
+        id,
+        facility_id,
+        name,
+        kind,
+        pairing_code_hash,
+        pairing_expires_at
+    )
+    .execute(c)
+    .await?;
+    Ok(())
+}
+
+pub async fn list_devices(c: &mut PgConnection, facility_id: Uuid) -> sqlx::Result<Vec<DeviceRow>> {
+    sqlx::query_as!(
+        DeviceRow,
+        "SELECT id, facility_id, name, kind, pairing_expires_at, paired_at, last_seen_at, revoked_at,
+                created_at
+         FROM iam.device WHERE facility_id = $1 ORDER BY created_at DESC",
+        facility_id
+    )
+    .fetch_all(c)
+    .await
+}
+
+/// Gives a new pairing code to a device that is not revoked, and ends its
+/// current token (pairing again replaces the old device).
+pub async fn renew_pairing(
+    c: &mut PgConnection,
+    facility_id: Uuid,
+    id: Uuid,
+    pairing_code_hash: &str,
+    pairing_expires_at: OffsetDateTime,
+) -> sqlx::Result<bool> {
+    Ok(sqlx::query!(
+        "UPDATE iam.device
+         SET pairing_code_hash = $3, pairing_expires_at = $4, token_hash = NULL, paired_at = NULL
+         WHERE id = $2 AND facility_id = $1 AND revoked_at IS NULL",
+        facility_id,
+        id,
+        pairing_code_hash,
+        pairing_expires_at
+    )
+    .execute(c)
+    .await?
+    .rows_affected()
+        == 1)
+}
+
+/// Exchanges a valid pairing code for a device token. Returns the device.
+pub async fn pair_device(
+    c: &mut PgConnection,
+    pairing_code_hash: &str,
+    token_hash: &str,
+) -> sqlx::Result<Option<DeviceRow>> {
+    sqlx::query_as!(
+        DeviceRow,
+        "UPDATE iam.device
+         SET token_hash = $2, paired_at = now(), last_seen_at = now(),
+             pairing_code_hash = NULL, pairing_expires_at = NULL
+         WHERE pairing_code_hash = $1 AND pairing_expires_at > now() AND revoked_at IS NULL
+         RETURNING id, facility_id, name, kind, pairing_expires_at, paired_at, last_seen_at,
+                   revoked_at, created_at",
+        pairing_code_hash,
+        token_hash
+    )
+    .fetch_optional(c)
+    .await
+}
+
+/// The device of a token, if it is paired and not revoked.
+pub async fn device_by_token(
+    c: &mut PgConnection,
+    token_hash: &str,
+) -> sqlx::Result<Option<DeviceRow>> {
+    sqlx::query_as!(
+        DeviceRow,
+        "UPDATE iam.device SET last_seen_at = now()
+         WHERE token_hash = $1 AND revoked_at IS NULL
+         RETURNING id, facility_id, name, kind, pairing_expires_at, paired_at, last_seen_at,
+                   revoked_at, created_at",
+        token_hash
+    )
+    .fetch_optional(c)
+    .await
+}
+
+pub async fn revoke_device(
+    c: &mut PgConnection,
+    facility_id: Uuid,
+    id: Uuid,
+) -> sqlx::Result<bool> {
+    Ok(sqlx::query!(
+        "UPDATE iam.device
+         SET revoked_at = now(), token_hash = NULL, pairing_code_hash = NULL, pairing_expires_at = NULL
+         WHERE id = $2 AND facility_id = $1 AND revoked_at IS NULL",
+        facility_id,
+        id
+    )
+    .execute(c)
+    .await?
+    .rows_affected()
+        == 1)
+}

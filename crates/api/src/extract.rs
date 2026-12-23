@@ -160,3 +160,24 @@ impl FromRequestParts<App> for PendingAuth {
 pub fn is_native_client(headers: &HeaderMap) -> bool {
     headers.get(CLIENT_HEADER).and_then(|v| v.to_str().ok()) == Some("native")
 }
+
+/// A paired kiosk or queue display (`Authorization: Device <token>`).
+pub struct DeviceAuth(pub rosela_app::dto::DeviceSelf);
+
+impl FromRequestParts<App> for DeviceAuth {
+    type Rejection = ApiError;
+
+    async fn from_request_parts(parts: &mut Parts, app: &App) -> Result<Self, Self::Rejection> {
+        let token = parts
+            .headers
+            .get(header::AUTHORIZATION)
+            .and_then(|v| v.to_str().ok())
+            .and_then(|v| v.strip_prefix("Device "))
+            .map(str::trim)
+            .filter(|t| !t.is_empty())
+            .ok_or(AppError::Unauthenticated("device.invalid"))?;
+        Ok(DeviceAuth(
+            rosela_app::usecase::devices::authenticate(app, token).await?,
+        ))
+    }
+}

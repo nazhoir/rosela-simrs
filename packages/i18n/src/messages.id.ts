@@ -254,6 +254,54 @@ export const messages = {
 	'password.mismatch': 'Kedua kata sandi baru tidak sama.',
 	'password.help': 'Minimal 12 karakter. Perangkat lain akan dikeluarkan.',
 	'password.changed': 'Kata sandi diganti. Perangkat lain sudah dikeluarkan.',
+
+	// Single sign-on
+	'auth.sso_cancelled': 'Masuk lewat SSO dibatalkan.',
+	'auth.sso_failed': 'Masuk lewat SSO gagal atau sudah kedaluwarsa. Coba lagi.',
+	'auth.sso_not_configured': 'SSO belum diatur di instalasi ini.',
+	'auth.sso_not_linked':
+		'Akun SSO ini belum terhubung ke akun Rosela. Masuk dengan kata sandi, lalu hubungkan di Keamanan akun.',
+	'auth.sso_taken': 'Akun SSO ini sudah terhubung ke akun Rosela lain.',
+	'login.sso': 'Masuk dengan {label}',
+	'login.or': 'atau',
+	'security.sso.title': 'Masuk dengan SSO',
+	'security.sso.help':
+		'Hubungkan akun {label} agar bisa masuk tanpa kata sandi Rosela. Verifikasi dua langkah tetap diminta.',
+	'security.sso.link': 'Hubungkan akun {label}',
+	'security.sso.unlink': 'Putuskan',
+	'security.sso.linked': 'Akun {label} sudah terhubung.',
+	'security.sso.none': 'Belum ada akun SSO yang terhubung.',
+
+	// Devices (kiosk and queue display)
+	'device.invalid': 'Perangkat ini belum dihubungkan atau sudah dicabut.',
+	'device.pairing_code_invalid':
+		'Kode tidak cocok atau sudah kedaluwarsa. Minta kode baru ke admin.',
+	'iam.device_not_found': 'Perangkat tidak ditemukan.',
+	'nav.devices': 'Perangkat',
+	'devices.title': 'Perangkat kiosk dan layar antrean',
+	'devices.help':
+		'Anjungan mandiri dan layar panggil masuk sebagai perangkat, bukan memakai akun petugas. Tambahkan perangkat, lalu ketik kodenya di perangkat itu dalam 15 menit.',
+	'devices.add': 'Tambah perangkat',
+	'devices.name': 'Nama perangkat',
+	'devices.kind': 'Jenis',
+	'devices.kind.kiosk': 'Anjungan mandiri (APM)',
+	'devices.kind.queue_display': 'Layar panggil antrean',
+	'devices.status.waiting': 'Menunggu kode',
+	'devices.status.paired': 'Terhubung',
+	'devices.status.revoked': 'Dicabut',
+	'devices.code': 'Kode untuk perangkat {name}',
+	'devices.code_help': 'Ketik kode ini di perangkat sebelum {time}. Kode hanya tampil sekali.',
+	'devices.new_code': 'Buat kode baru',
+	'devices.revoke': 'Cabut',
+	'devices.confirm_revoke': 'Cabut {name}? Perangkat langsung tidak bisa dipakai.',
+	'devices.last_seen': 'Terakhir aktif',
+	'devices.empty': 'Belum ada perangkat.',
+	'permission.iam.device.manage': 'Menghubungkan dan mencabut perangkat kiosk',
+	'kiosk.pair.title': 'Hubungkan perangkat',
+	'kiosk.pair.help':
+		'Minta admin menambahkan perangkat ini di Rosela (Administrasi, Perangkat), lalu ketik kode yang muncul.',
+	'kiosk.pair.code': 'Kode perangkat',
+	'kiosk.pair.submit': 'Hubungkan',
 	'password.change_on_web':
 		'Akun Anda memakai kata sandi sementara. Ganti dulu lewat Rosela di peramban, lalu masuk lagi di sini.'
 } as const;

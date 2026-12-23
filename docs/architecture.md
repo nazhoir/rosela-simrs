@@ -114,6 +114,25 @@ Web, desktop and kiosk use SvelteKit 5 and `@rosela/ui`. Desktop loads the stati
   fifth failure within a day, doubling with each further failure, at most an hour. The owner gets a
   notice the first time. Each IP address is also limited to 50 attempts per 15 minutes.
 
+## Single sign-on and devices
+
+Single sign-on uses OpenID Connect with the authorization code flow and PKCE. The browser goes to
+`/api/v1/auth/oidc/start`, which keeps the flow's state, nonce and PKCE verifier in Redis for ten
+minutes under a random key that is also set as a short-lived cookie, so the callback only works in
+the browser that started it and only once. The ID token is checked for signature, issuer,
+audience, expiry and nonce. An account is found by the provider's issuer and subject, linked
+earlier by the user while signed in (Keamanan akun); e-mail addresses are never used to find or
+create accounts. With `ROSELA__OIDC__REQUIRE_LOCAL_MFA` (on by default) the account's own passkey
+or code is still asked. The desktop shell signs in with a password, because it runs on another
+origin.
+
+Kiosks and queue displays sign in as devices of one facility. An admin adds a device under
+Perangkat and gets an eight-character code valid for 15 minutes; the device exchanges it once at
+`POST /api/v1/devices/pair` (limited per IP address) for a random device token, sent as
+`Authorization: Device <token>`. Only the SHA-256 of the code and the token is stored. A device
+token is not a session: it reaches only `/api/v1/devices/*`. Revoking or re-pairing a device ends
+its token at once.
+
 ## Users and roles
 
 Accounts belong to the installation; roles are granted per facility. System roles

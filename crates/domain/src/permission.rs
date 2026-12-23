@@ -17,6 +17,7 @@ pub mod codes {
     pub const USER_READ: &str = "iam.user.read";
     pub const USER_MANAGE: &str = "iam.user.manage";
     pub const ROLE_MANAGE: &str = "iam.role.manage";
+    pub const DEVICE_MANAGE: &str = "iam.device.manage";
     pub const AUDIT_READ: &str = "audit.event.read";
     pub const TERMINOLOGY_READ: &str = "terminology.code.read";
     pub const TELEMETRY_MANAGE: &str = "telemetry.setting.manage";
@@ -34,6 +35,7 @@ pub mod codes {
         USER_READ,
         USER_MANAGE,
         ROLE_MANAGE,
+        DEVICE_MANAGE,
         AUDIT_READ,
         TERMINOLOGY_READ,
         TELEMETRY_MANAGE,

@@ -1,0 +1,25 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO iam.user_identity (user_id, issuer, subject, email) VALUES ($1, $2, $3, $4)\n         ON CONFLICT (issuer, subject) DO UPDATE SET email = excluded.email\n         RETURNING user_id",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "user_id",
+        "type_info": "Uuid"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Text",
+        "Text",
+        "Text"
+      ]
+    },
+    "nullable": [
+      false
+    ]
+  },
+  "hash": "86f4aa4a68d7c6f4ca0458e6489cecd30011ed0b6fc150729de50b4f5640419b"
+}

@@ -177,13 +177,26 @@ pub async fn login(
     };
 
     app.limiter.clear_failures(&user_key).await?;
+    begin_session(app, meta, &user, kind, user.mfa_enabled, "password").await
+}
+
+/// Starts a session after the first factor (password or single sign-on).
+/// With `mfa_required` the session waits for the second factor.
+pub(crate) async fn begin_session(
+    app: &App,
+    meta: &RequestMeta,
+    user: &iam::UserRow,
+    kind: SessionKind,
+    mfa_required: bool,
+    method: &str,
+) -> AppResult<LoginOutcome> {
     let (tokens, session) = app
         .sessions
-        .create(user.id, kind, user.mfa_enabled, &device_info(meta))
+        .create(user.id, kind, mfa_required, &device_info(meta))
         .await?;
     let mut tx = app.db.begin().await.map_err(AppError::from)?;
     let (device, issued) = device_id(meta);
-    let new_device = if user.mfa_enabled {
+    let new_device = if mfa_required {
         false
     } else {
         note_device(&mut tx, meta, user.id, &device).await?
@@ -191,12 +204,13 @@ pub async fn login(
     let mut r = audit(meta, Some(user.id), None, "auth.login", "user_account");
     r.resource_id = Some(user.id.to_string());
     r.details = serde_json::json!({
-        "mfa_required": user.mfa_enabled,
+        "mfa_required": mfa_required,
         "client": kind.as_str(),
         "new_device": new_device,
+        "method": method,
     });
     rosela_db::repo::audit::append(&mut tx, &r).await?;
-    let mfa_methods = if user.mfa_enabled {
+    let mfa_methods = if mfa_required {
         mfa_methods(app, &mut tx, user.id, user.totp_enabled).await?
     } else {
         Vec::new()
@@ -206,7 +220,7 @@ pub async fn login(
         app.events.to_user(user.id, Event::notification()).await;
     }
     Ok(LoginOutcome {
-        status: if user.mfa_enabled {
+        status: if mfa_required {
             LoginStatus::MfaRequired
         } else {
             LoginStatus::Ok
@@ -216,6 +230,16 @@ pub async fn login(
         new_device_id: issued.then_some(device),
         mfa_methods,
     })
+}
+
+/// Second factors of a pending session's user, for a sign-in page that was
+/// reached by a redirect (single sign-on).
+pub async fn pending_mfa_methods(app: &App, session: &Session) -> AppResult<Vec<MfaMethod>> {
+    let mut conn = app.db.acquire().await.map_err(AppError::from)?;
+    let user = iam::find_user(&mut conn, session.user_id)
+        .await?
+        .ok_or(AppError::Unauthenticated("auth.session_invalid"))?;
+    mfa_methods(app, &mut conn, user.id, user.totp_enabled).await
 }
 
 /// Second factors of a user, the preferred one first.

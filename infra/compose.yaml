@@ -17,6 +17,12 @@ x-rosela-env: &rosela-env
   # Passkeys work on the domain users open, over HTTPS.
   ROSELA__PASSKEY__RP_ID: ${ROSELA_DOMAIN:-localhost}
   ROSELA__PASSKEY__ORIGIN: https://${ROSELA_DOMAIN:-localhost}
+  # Single sign-on stays off while ROSELA_OIDC_ISSUER is empty.
+  ROSELA__OIDC__ISSUER: ${ROSELA_OIDC_ISSUER:-}
+  ROSELA__OIDC__CLIENT_ID: ${ROSELA_OIDC_CLIENT_ID:-}
+  ROSELA__OIDC__CLIENT_SECRET: ${ROSELA_OIDC_CLIENT_SECRET:-}
+  ROSELA__OIDC__REDIRECT_URL: https://${ROSELA_DOMAIN:-localhost}/api/v1/auth/oidc/callback
+  ROSELA__OIDC__LABEL: ${ROSELA_OIDC_LABEL:-SSO}
   ROSELA_TELEMETRY: ${ROSELA_TELEMETRY:-}
   RUST_LOG: ${RUST_LOG:-info}
 

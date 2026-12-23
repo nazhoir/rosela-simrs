@@ -90,6 +90,30 @@
 	}
 
 	onMount(loadSecurity);
+
+	// Single sign-on: link a provider account to this account.
+	let ssoLabel = $state<string | null>(null);
+	let identities = $state<Schemas['SsoIdentity'][]>([]);
+	let ssoNote = $state<string | null>(null);
+	async function loadSso() {
+		const status = await api.GET('/api/v1/auth/oidc');
+		if (!status.data?.enabled) return;
+		ssoLabel = status.data.label ?? 'SSO';
+		identities = (await api.GET('/api/v1/auth/oidc/identities')).data?.items ?? [];
+		if (new URLSearchParams(window.location.search).has('sso'))
+			ssoNote = t('security.sso.linked', { label: ssoLabel });
+	}
+	onMount(loadSso);
+	async function linkSso() {
+		const { data, error } = await api.POST('/api/v1/auth/oidc/link');
+		if (data) window.location.assign(data.authorization_url);
+		else ssoNote = errorText(error);
+	}
+	async function unlinkSso() {
+		const { error } = await api.DELETE('/api/v1/auth/oidc/identities');
+		ssoNote = error ? errorText(error) : null;
+		await loadSso();
+	}
 	// A new notice arrived on the event stream (for example a sign-in
 	// elsewhere): show it and the new session without a reload.
 	let seenNotices = session.noticeVersion;
@@ -372,3 +396,28 @@
 </Card>
 
 <PasswordForm />
+
+{#if ssoLabel}
+	<Card title={t('security.sso.title')} description={t('security.sso.help', { label: ssoLabel })}>
+		<div class="grid gap-3">
+			{#if ssoNote}<p class="text-sm text-muted-foreground" role="status">{ssoNote}</p>{/if}
+			{#each identities as id (id.issuer)}
+				<p class="text-sm">
+					<span class="font-medium">{id.email ?? id.issuer}</span>
+					<span class="text-muted-foreground">· {id.issuer}</span>
+				</p>
+			{:else}
+				<p class="text-sm text-muted-foreground">{t('security.sso.none')}</p>
+			{/each}
+			<div>
+				{#if identities.length > 0}
+					<Button variant="outline" onclick={unlinkSso}>{t('security.sso.unlink')}</Button>
+				{:else}
+					<Button variant="outline" onclick={linkSso}>
+						{t('security.sso.link', { label: ssoLabel })}
+					</Button>
+				{/if}
+			</div>
+		</div>
+	</Card>
+{/if}

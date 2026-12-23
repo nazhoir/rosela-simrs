@@ -63,6 +63,12 @@
 				},
 				{ href: '/(app)/users', label: t('nav.users'), icon: 'users', perm: 'iam.user.read' },
 				{ href: '/(app)/roles', label: t('nav.roles'), icon: 'roles', perm: 'iam.user.read' },
+				{
+					href: '/(app)/devices',
+					label: t('nav.devices'),
+					icon: 'devices',
+					perm: 'iam.device.manage'
+				},
 				{ href: '/(app)/audit', label: t('nav.audit'), icon: 'audit', perm: 'audit.event.read' },
 				{
 					href: '/(app)/settings/registry',
