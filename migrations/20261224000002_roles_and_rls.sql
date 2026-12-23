@@ -22,9 +22,15 @@ BEGIN
         'rosela_readonly',      -- every schema, read only (reports, checks)
         'rosela_runtime'        -- what the API and worker log in as
     ] LOOP
-        IF NOT EXISTS (SELECT FROM pg_roles WHERE rolname = r) THEN
-            EXECUTE format('CREATE ROLE %I NOLOGIN', r);
-        END IF;
+        -- Another database on the same cluster may create the role at the
+        -- same moment (parallel test databases, two installations).
+        BEGIN
+            IF NOT EXISTS (SELECT FROM pg_roles WHERE rolname = r) THEN
+                EXECUTE format('CREATE ROLE %I NOLOGIN', r);
+            END IF;
+        EXCEPTION WHEN duplicate_object OR unique_violation THEN
+            NULL;
+        END;
     END LOOP;
 END;
 $$;

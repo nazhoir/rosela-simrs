@@ -71,11 +71,48 @@ async fn handle(app: &App, req: Request, next: Next) -> Result<Response, ApiErro
     match idempotency::begin(app, user_id, &key, &fingerprint).await? {
         idempotency::Begin::Replay(stored) => Ok(replay(stored)),
         idempotency::Begin::Proceed => {
+            let mut guard = CutOff {
+                app: app.clone(),
+                user_id,
+                key: key.clone(),
+                fingerprint: fingerprint.clone(),
+                armed: true,
+            };
             let res = next
                 .run(Request::from_parts(parts, Body::from(bytes)))
                 .await;
+            guard.armed = false;
             settle(app, user_id, &key, &fingerprint, res).await
         }
+    }
+}
+
+/// Marks the key when the request is dropped before it answers (the
+/// request timeout, or the client went away). Whether the change was made
+/// is then unknown, so the key must never run the request again.
+struct CutOff {
+    app: App,
+    user_id: uuid::Uuid,
+    key: String,
+    fingerprint: String,
+    armed: bool,
+}
+
+impl Drop for CutOff {
+    fn drop(&mut self) {
+        if !self.armed {
+            return;
+        }
+        let (app, user_id) = (self.app.clone(), self.user_id);
+        let (key, fingerprint) = (
+            std::mem::take(&mut self.key),
+            std::mem::take(&mut self.fingerprint),
+        );
+        tokio::spawn(async move {
+            if let Err(err) = idempotency::mark_unknown(&app, user_id, &key, &fingerprint).await {
+                tracing::warn!(error = ?err, "idempotency key of a cut-off request not marked");
+            }
+        });
     }
 }
 
