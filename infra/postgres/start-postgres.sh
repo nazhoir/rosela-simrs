@@ -6,6 +6,12 @@
 # filling the disk with unusable WAL.
 set -eu
 
+# The image's own ENTRYPOINT clears the base image's CMD, but a Compose
+# `command: postgres ...` would still arrive here; keep only the options.
+if [ "${1:-}" = postgres ]; then
+	shift
+fi
+
 if [ -n "${ROSELA_BACKUP_PASSPHRASE:-}" ]; then
 	rosela-pgbackrest write-config
 	set -- -c wal_level=replica \
