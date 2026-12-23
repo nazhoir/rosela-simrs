@@ -2922,6 +2922,7 @@ dependencies = [
 name = "rosela-domain"
 version = "0.1.0"
 dependencies = [
+ "rust_decimal",
  "serde",
  "thiserror 2.0.24",
  "utoipa",

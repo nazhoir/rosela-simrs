@@ -1,0 +1,17 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO billing.unit_tariff (unit_id, facility_id, registration_tariff_id,\n                consultation_tariff_id)\n         VALUES ($2, $1, $3, $4)\n         ON CONFLICT (unit_id) DO UPDATE SET registration_tariff_id = $3,\n                consultation_tariff_id = $4, updated_at = now()",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid",
+        "Uuid",
+        "Uuid"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "d50bb0fba7983209e1ab1c0222a7bf69f952a18628327442566aa0349c5440e4"
+}

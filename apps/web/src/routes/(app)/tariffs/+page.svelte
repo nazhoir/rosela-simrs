@@ -3,7 +3,7 @@
 	import type { Schemas } from '@rosela/api-client';
 	import { tariffForm } from '@rosela/forms';
 	import { errorText, formatRupiah, t } from '@rosela/i18n';
-	import { Button, Card, DataTable, Field, Input } from '@rosela/ui';
+	import { Button, Card, DataTable, Field, Input, Select } from '@rosela/ui';
 	import { onMount } from 'svelte';
 	import { api } from '#lib/api.js';
 	import FormError from '#lib/components/form-error.svelte';
@@ -16,6 +16,9 @@
 	let errors = $state<Record<string, string>>({});
 	let failure = $state<string | null>(null);
 	let busy = $state(false);
+	let unitTariffs = $state<Schemas['UnitTariff'][]>([]);
+	let saved = $state<string | null>(null);
+	const canAssign = session.can('billing.tariff.assign');
 
 	async function load() {
 		const { data, error } = await api.GET('/api/v1/facilities/{facility_id}/tariffs', {
@@ -24,7 +27,33 @@
 		if (data) items = data.items;
 		else failure = errorText(error);
 	}
-	onMount(load);
+	async function loadUnits() {
+		const { data } = await api.GET('/api/v1/facilities/{facility_id}/billing/unit-tariffs', {
+			params: { path: { facility_id } }
+		});
+		unitTariffs = data?.items ?? [];
+	}
+	onMount(() => {
+		void load();
+		void loadUnits();
+	});
+
+	async function assign(u: Schemas['UnitTariff']) {
+		failure = null;
+		saved = null;
+		const { error } = await api.PUT(
+			'/api/v1/facilities/{facility_id}/billing/unit-tariffs/{unit_id}',
+			{
+				params: { path: { facility_id, unit_id: u.unit_id } },
+				body: {
+					registration_tariff_id: u.registration_tariff_id || undefined,
+					consultation_tariff_id: u.consultation_tariff_id || undefined
+				}
+			}
+		);
+		if (error) failure = errorText(error);
+		else saved = u.unit_id;
+	}
 
 	async function add(e: SubmitEvent) {
 		e.preventDefault();
@@ -83,3 +112,47 @@
 		{/snippet}
 	</DataTable>
 </Card>
+
+{#if unitTariffs.length}
+	<Card
+		title="Tarif otomatis per poli"
+		description="Ditagihkan kasir untuk setiap kunjungan: pendaftaran sejak terdaftar, jasa medis setelah pemeriksaan dimulai. Tindakan dan obat ditagih dari pemeriksaan dan farmasi."
+	>
+		<div class="grid gap-3">
+			{#each unitTariffs as u (u.unit_id)}
+				<div class="grid gap-3 sm:grid-cols-[12rem_1fr_1fr_auto] sm:items-end">
+					<p class="font-medium">{u.unit_name}</p>
+					<Field label="Pendaftaran" id="reg_{u.unit_id}">
+						<Select
+							id="reg_{u.unit_id}"
+							bind:value={u.registration_tariff_id}
+							disabled={!canAssign}
+						>
+							<option value={null}>Tidak ditagih</option>
+							{#each items.filter((x) => x.is_active) as x (x.id)}
+								<option value={x.id}>{x.name} · {formatRupiah(x.amount)}</option>
+							{/each}
+						</Select>
+					</Field>
+					<Field label="Jasa medis" id="kons_{u.unit_id}">
+						<Select
+							id="kons_{u.unit_id}"
+							bind:value={u.consultation_tariff_id}
+							disabled={!canAssign}
+						>
+							<option value={null}>Tidak ditagih</option>
+							{#each items.filter((x) => x.is_active) as x (x.id)}
+								<option value={x.id}>{x.name} · {formatRupiah(x.amount)}</option>
+							{/each}
+						</Select>
+					</Field>
+					{#if canAssign}
+						<Button variant="outline" onclick={() => assign(u)}>
+							{saved === u.unit_id ? 'Tersimpan' : t('action.save')}
+						</Button>
+					{/if}
+				</div>
+			{/each}
+		</div>
+	</Card>
+{/if}

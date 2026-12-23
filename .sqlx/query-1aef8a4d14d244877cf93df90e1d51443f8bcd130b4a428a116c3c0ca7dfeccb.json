@@ -1,0 +1,41 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT p.id AS source_id, t.name AS description,\n                  p.quantity::numeric AS \"quantity!\", t.amount AS unit_price\n           FROM emr.procedure p\n           JOIN core.tariff t ON t.id = p.tariff_id\n           WHERE p.facility_id = $1 AND p.visit_id = $2 AND p.removed_at IS NULL\n           ORDER BY p.recorded_at",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "source_id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 1,
+        "name": "description",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 2,
+        "name": "quantity!",
+        "type_info": "Numeric"
+      },
+      {
+        "ordinal": 3,
+        "name": "unit_price",
+        "type_info": "Numeric"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      null,
+      false
+    ]
+  },
+  "hash": "1aef8a4d14d244877cf93df90e1d51443f8bcd130b4a428a116c3c0ca7dfeccb"
+}

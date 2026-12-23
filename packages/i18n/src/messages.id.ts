@@ -262,6 +262,10 @@ export const messages = {
 	'permission.pharmacy.drug.manage': 'Mengubah daftar obat dan harga',
 	'permission.pharmacy.prescription.read': 'Melihat resep di farmasi',
 	'permission.pharmacy.prescription.dispense': 'Menelaah dan menyerahkan resep',
+	'permission.billing.invoice.read': 'Melihat tagihan dan pembayaran',
+	'permission.billing.invoice.manage': 'Membuat tagihan dan menerima pembayaran',
+	'permission.billing.invoice.void': 'Membatalkan tagihan yang sudah dibayar',
+	'permission.billing.tariff.assign': 'Mengatur tarif otomatis tiap poli',
 
 	// Password change
 	'password.title': 'Ganti kata sandi',
@@ -445,6 +449,18 @@ export const messages = {
 	'emr.prescription_not_draft': 'Resep sudah dikirim ke farmasi dan tidak bisa diubah lagi.',
 	'pharmacy.drug_not_found': 'Obat tidak ditemukan atau tidak aktif.',
 	'pharmacy.prescription_not_found': 'Resep tidak ditemukan.',
+	'billing.examination_open': 'Pemeriksaan pasien belum selesai.',
+	'billing.pharmacy_pending': 'Obat pasien belum diserahkan farmasi.',
+	'billing.invoice_not_found': 'Tagihan tidak ditemukan.',
+	'billing.invoice_paid': 'Tagihan ini sudah dibayar.',
+	'billing.invoice_void': 'Tagihan ini sudah dibatalkan.',
+	'billing.total_changed':
+		'Total tagihan berubah sejak ditampilkan. Periksa rincian baru dan sampaikan ke pasien.',
+	'billing.edc_reference_invalid':
+		'Kode approval EDC terdiri dari 4 sampai 20 huruf atau angka, tanpa spasi.',
+	'billing.card_number_refused':
+		'Itu tampak seperti nomor kartu. Isi kode approval dari struk EDC, bukan nomor kartu.',
+	'billing.tendered_too_little': 'Uang yang diterima kurang dari total tagihan.',
 	'pharmacy.review_incomplete':
 		'Semua telaah (administratif, farmasetik, klinis) harus dinyatakan sesuai. Bila ada masalah, konfirmasikan dulu ke dokter penulis resep.',
 	'pharmacy.status_changed': 'Status resep sudah berubah. Muat ulang halaman.',
@@ -458,6 +474,18 @@ export const messages = {
 	// Navigation: examination and pharmacy
 	'nav.drugs': 'Daftar obat',
 	'nav.pharmacy': 'Farmasi rawat jalan',
+	'nav.cashier': 'Kasir',
+	'invoice.status.open': 'Belum dibayar',
+	'invoice.status.paid': 'Lunas',
+	'invoice.status.void': 'Dibatalkan',
+	'line.kind.registration': 'Administrasi',
+	'line.kind.consultation': 'Jasa medis',
+	'line.kind.procedure': 'Tindakan',
+	'line.kind.drug': 'Farmasi',
+	'payment.method.cash': 'Tunai',
+	'payment.method.edc': 'Kartu debit/kredit (EDC)',
+	'billing.wait.examination': 'Masih diperiksa',
+	'billing.wait.pharmacy': 'Menunggu obat',
 
 	// Examination values
 	'diagnosis.kind.primary': 'Primer',

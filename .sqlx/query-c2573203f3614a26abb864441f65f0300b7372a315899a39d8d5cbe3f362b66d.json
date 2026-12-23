@@ -1,0 +1,17 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE billing.invoice SET status = 'void', voided_at = now(), voided_by = $3,\n                void_reason = $4, updated_at = now()\n         WHERE facility_id = $1 AND id = $2 AND status <> 'void'",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid",
+        "Uuid",
+        "Text"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "c2573203f3614a26abb864441f65f0300b7372a315899a39d8d5cbe3f362b66d"
+}

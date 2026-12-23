@@ -16,12 +16,13 @@ pub struct Event {
 }
 
 impl Event {
-    pub const NAMES: [&'static str; 5] = [
+    pub const NAMES: [&'static str; 6] = [
         "notification",
         "session.ended",
         "queue.changed",
         "queue.called",
         "pharmacy.changed",
+        "billing.changed",
     ];
 
     /// A new security notice for the user.
@@ -76,11 +77,23 @@ impl Event {
     }
 }
 
+impl Event {
+    /// What the cashier can charge for a visit changed: it finished, its
+    /// drugs were handed over, or it was paid or voided.
+    pub fn billing_changed(visit_id: Uuid) -> Self {
+        Self {
+            name: "billing.changed",
+            data: serde_json::json!({ "visit_id": visit_id }),
+        }
+    }
+}
+
 /// A facility-wide channel. Queue displays only ever hear [`Topic::Queue`].
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Topic {
     Queue,
     Pharmacy,
+    Billing,
 }
 
 impl Topic {
@@ -88,6 +101,7 @@ impl Topic {
         match self {
             Topic::Queue => "queue",
             Topic::Pharmacy => "pharmacy",
+            Topic::Billing => "billing",
         }
     }
 }

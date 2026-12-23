@@ -1,0 +1,40 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT u.id AS unit_id, u.name AS unit_name,\n                  t.registration_tariff_id AS \"registration_tariff_id?\",\n                  t.consultation_tariff_id AS \"consultation_tariff_id?\"\n           FROM core.unit u\n           LEFT JOIN billing.unit_tariff t ON t.unit_id = u.id\n           WHERE u.facility_id = $1 AND u.kind = 'outpatient'\n           ORDER BY u.code",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "unit_id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 1,
+        "name": "unit_name",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 2,
+        "name": "registration_tariff_id?",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 3,
+        "name": "consultation_tariff_id?",
+        "type_info": "Uuid"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      true,
+      true
+    ]
+  },
+  "hash": "a554c27a61c0efe0b0182af9ef0b358aae992dbaa6385154b47193ddd08268a1"
+}

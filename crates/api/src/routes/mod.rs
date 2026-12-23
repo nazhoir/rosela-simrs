@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 pub mod audit;
 pub mod auth;
+pub mod billing;
 pub mod clinical;
 pub mod devices;
 pub mod events;
@@ -232,6 +233,35 @@ pub fn v1() -> Router<App> {
         .route(
             "/facilities/{facility_id}/pharmacy/events",
             get(pharmacy::events),
+        )
+        .route(
+            "/facilities/{facility_id}/billing/unit-tariffs",
+            get(billing::unit_tariffs),
+        )
+        .route(
+            "/facilities/{facility_id}/billing/unit-tariffs/{unit_id}",
+            put(billing::set_unit_tariff),
+        )
+        .route("/facilities/{facility_id}/billing/day", get(billing::day))
+        .route(
+            "/facilities/{facility_id}/billing/events",
+            get(billing::events),
+        )
+        .route(
+            "/facilities/{facility_id}/visits/{visit_id}/invoice",
+            post(billing::prepare),
+        )
+        .route(
+            "/facilities/{facility_id}/invoices/{invoice_id}",
+            get(billing::get_one),
+        )
+        .route(
+            "/facilities/{facility_id}/invoices/{invoice_id}/pay",
+            post(billing::pay),
+        )
+        .route(
+            "/facilities/{facility_id}/invoices/{invoice_id}/void",
+            post(billing::void),
         )
         .route("/events", get(events::stream))
         .route("/permissions", get(users::permissions))

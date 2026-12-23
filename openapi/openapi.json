@@ -1357,6 +1357,210 @@
         }
       }
     },
+    "/api/v1/facilities/{facility_id}/billing/day": {
+      "get": {
+        "tags": [
+          "billing"
+        ],
+        "summary": "The cashier's day: visits with what they owe, and money received",
+        "operationId": "cashierDay",
+        "parameters": [
+          {
+            "name": "facility_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "date",
+            "in": "query",
+            "description": "Day of the visits (`YYYY-MM-DD`); today in the facility's time zone by default.",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CashierDay"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/facilities/{facility_id}/billing/events": {
+      "get": {
+        "tags": [
+          "billing"
+        ],
+        "summary": "Live changes of what the cashier can charge",
+        "description": "`billing.changed` carries `visit_id`: reload the day. Events missed\nwhile disconnected are not repeated.",
+        "operationId": "billingEvents",
+        "parameters": [
+          {
+            "name": "facility_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Event stream",
+            "content": {
+              "text/event-stream": {}
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/facilities/{facility_id}/billing/unit-tariffs": {
+      "get": {
+        "tags": [
+          "billing"
+        ],
+        "summary": "The tariffs each outpatient polyclinic charges by itself",
+        "operationId": "listUnitTariffs",
+        "parameters": [
+          {
+            "name": "facility_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/List_UnitTariff"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/facilities/{facility_id}/billing/unit-tariffs/{unit_id}": {
+      "put": {
+        "tags": [
+          "billing"
+        ],
+        "summary": "Chooses the registration and consultation tariffs of a polyclinic",
+        "operationId": "setUnitTariff",
+        "parameters": [
+          {
+            "name": "facility_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "unit_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UnitTariffInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UnitTariff"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/facilities/{facility_id}/devices": {
       "get": {
         "tags": [
@@ -1906,6 +2110,209 @@
             }
           },
           "422": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/facilities/{facility_id}/invoices/{invoice_id}": {
+      "get": {
+        "tags": [
+          "billing"
+        ],
+        "summary": "One invoice with its payment, as printed on the receipt",
+        "operationId": "getInvoice",
+        "parameters": [
+          {
+            "name": "facility_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "invoice_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Invoice"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/facilities/{facility_id}/invoices/{invoice_id}/pay": {
+      "post": {
+        "tags": [
+          "billing"
+        ],
+        "summary": "Takes payment in full, in cash or by card on the EDC terminal",
+        "operationId": "payInvoice",
+        "parameters": [
+          {
+            "name": "facility_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "invoice_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PaymentInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Invoice"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/facilities/{facility_id}/invoices/{invoice_id}/void": {
+      "post": {
+        "tags": [
+          "billing"
+        ],
+        "summary": "Voids an invoice with a reason; money is given back outside the system",
+        "operationId": "voidInvoice",
+        "parameters": [
+          {
+            "name": "facility_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "invoice_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/VoidInvoice"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Invoice"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "409": {
             "description": "",
             "content": {
               "application/json": {
@@ -4692,6 +5099,67 @@
         }
       }
     },
+    "/api/v1/facilities/{facility_id}/visits/{visit_id}/invoice": {
+      "post": {
+        "tags": [
+          "billing"
+        ],
+        "summary": "Prepares the invoice of a finished visit, or brings an open one up to date",
+        "operationId": "prepareInvoice",
+        "parameters": [
+          {
+            "name": "facility_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "visit_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Invoice"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/facilities/{facility_id}/visits/{visit_id}/note": {
       "put": {
         "tags": [
@@ -5818,6 +6286,14 @@
         },
         "additionalProperties": false
       },
+      "BillingWait": {
+        "type": "string",
+        "description": "What a visit still waits for before the cashier can take payment.",
+        "enum": [
+          "examination",
+          "pharmacy"
+        ]
+      },
       "BoardTicket": {
         "type": "object",
         "required": [
@@ -5901,6 +6377,126 @@
           "new",
           "old"
         ]
+      },
+      "CashierDay": {
+        "type": "object",
+        "required": [
+          "date",
+          "entries",
+          "received"
+        ],
+        "properties": {
+          "date": {
+            "type": "string",
+            "format": "date"
+          },
+          "entries": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CashierEntry"
+            }
+          },
+          "received": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Received"
+            },
+            "description": "Money received that day, by method (paid invoices only)."
+          }
+        }
+      },
+      "CashierEntry": {
+        "type": "object",
+        "description": "A visit of the day as the cashier sees it.",
+        "required": [
+          "visit_id",
+          "patient_id",
+          "mrn",
+          "patient_name",
+          "payer",
+          "unit_name",
+          "queue_code",
+          "visit_status"
+        ],
+        "properties": {
+          "invoice_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
+          },
+          "invoice_number": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "invoice_status": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/InvoiceStatus"
+              }
+            ]
+          },
+          "mrn": {
+            "type": "string"
+          },
+          "patient_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "patient_name": {
+            "type": "string"
+          },
+          "payer": {
+            "$ref": "#/components/schemas/Payer"
+          },
+          "prescription_status": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/PrescriptionStatus"
+              }
+            ]
+          },
+          "queue_code": {
+            "type": "string"
+          },
+          "total": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "example": "409000.00"
+          },
+          "unit_name": {
+            "type": "string"
+          },
+          "visit_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "visit_status": {
+            "$ref": "#/components/schemas/VisitStatus"
+          },
+          "waiting_for": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/BillingWait",
+                "description": "What the visit still waits for before payment; none when it is ready."
+              }
+            ]
+          }
+        }
       },
       "ClientKind": {
         "type": "string",
@@ -6862,6 +7458,123 @@
           }
         }
       },
+      "Invoice": {
+        "type": "object",
+        "required": [
+          "id",
+          "number",
+          "status",
+          "facility_name",
+          "patient",
+          "visit",
+          "lines",
+          "total",
+          "created_at"
+        ],
+        "properties": {
+          "created_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "facility_name": {
+            "type": "string"
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "lines": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/InvoiceLine"
+            }
+          },
+          "number": {
+            "type": "string"
+          },
+          "paid_at": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
+          "patient": {
+            "$ref": "#/components/schemas/PatientSummary"
+          },
+          "payment": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/Payment"
+              }
+            ]
+          },
+          "status": {
+            "$ref": "#/components/schemas/InvoiceStatus"
+          },
+          "total": {
+            "type": "string",
+            "example": "409000.00"
+          },
+          "visit": {
+            "$ref": "#/components/schemas/Visit"
+          },
+          "void_reason": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "voided_at": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          }
+        }
+      },
+      "InvoiceLine": {
+        "type": "object",
+        "required": [
+          "kind",
+          "description",
+          "quantity",
+          "unit_price",
+          "amount"
+        ],
+        "properties": {
+          "amount": {
+            "type": "string",
+            "example": "25000.00"
+          },
+          "description": {
+            "type": "string"
+          },
+          "kind": {
+            "$ref": "#/components/schemas/LineKind"
+          },
+          "quantity": {
+            "type": "string",
+            "example": "1"
+          },
+          "unit_price": {
+            "type": "string",
+            "example": "25000.00"
+          }
+        }
+      },
+      "InvoiceStatus": {
+        "type": "string",
+        "enum": [
+          "open",
+          "paid",
+          "void"
+        ]
+      },
       "KioskIdentify": {
         "type": "object",
         "description": "A returning patient identifies with their record number or NIK and\ntheir birth date; both must match.",
@@ -7022,6 +7735,15 @@
             "format": "uuid"
           }
         }
+      },
+      "LineKind": {
+        "type": "string",
+        "enum": [
+          "registration",
+          "consultation",
+          "procedure",
+          "drug"
+        ]
       },
       "List_Allergy": {
         "type": "object",
@@ -8217,6 +8939,49 @@
                     "null"
                   ],
                   "description": "Prefix of queue numbers (PD gives PD-001). Empty: the letters of the code."
+                }
+              }
+            }
+          }
+        }
+      },
+      "List_UnitTariff": {
+        "type": "object",
+        "description": "Wrapper for list responses, leaving room for a cursor later.",
+        "required": [
+          "items"
+        ],
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "description": "The tariffs a polyclinic charges by itself for every visit.",
+              "required": [
+                "unit_id",
+                "unit_name"
+              ],
+              "properties": {
+                "consultation_tariff_id": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "format": "uuid"
+                },
+                "registration_tariff_id": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "format": "uuid"
+                },
+                "unit_id": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "unit_name": {
+                  "type": "string"
                 }
               }
             }
@@ -9601,6 +10366,89 @@
           "self_pay"
         ]
       },
+      "Payment": {
+        "type": "object",
+        "required": [
+          "method",
+          "amount",
+          "receiver_name",
+          "received_at"
+        ],
+        "properties": {
+          "amount": {
+            "type": "string",
+            "example": "409000.00"
+          },
+          "change": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "example": "91000.00"
+          },
+          "edc_reference": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "method": {
+            "$ref": "#/components/schemas/PaymentMethod"
+          },
+          "received_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "receiver_name": {
+            "type": "string"
+          },
+          "tendered": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "example": "500000.00"
+          }
+        }
+      },
+      "PaymentInput": {
+        "type": "object",
+        "description": "Payment in full. Cash needs what the patient handed over; a card needs\nthe approval code the EDC terminal printed (never the card number).",
+        "required": [
+          "method",
+          "expected_total"
+        ],
+        "properties": {
+          "edc_reference": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "expected_total": {
+            "type": "string",
+            "description": "The total the cashier showed the patient; payment stops if the\ninvoice changed since.",
+            "example": "409000.00"
+          },
+          "method": {
+            "$ref": "#/components/schemas/PaymentMethod"
+          },
+          "tendered": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "example": "500000"
+          }
+        }
+      },
+      "PaymentMethod": {
+        "type": "string",
+        "enum": [
+          "cash",
+          "edc"
+        ]
+      },
       "Permission": {
         "type": "object",
         "required": [
@@ -10065,6 +10913,27 @@
                 "$ref": "#/components/schemas/VitalSigns"
               }
             ]
+          }
+        }
+      },
+      "Received": {
+        "type": "object",
+        "required": [
+          "method",
+          "count",
+          "amount"
+        ],
+        "properties": {
+          "amount": {
+            "type": "string",
+            "example": "8415000.00"
+          },
+          "count": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "method": {
+            "$ref": "#/components/schemas/PaymentMethod"
           }
         }
       },
@@ -10759,6 +11628,57 @@
           "other"
         ]
       },
+      "UnitTariff": {
+        "type": "object",
+        "description": "The tariffs a polyclinic charges by itself for every visit.",
+        "required": [
+          "unit_id",
+          "unit_name"
+        ],
+        "properties": {
+          "consultation_tariff_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
+          },
+          "registration_tariff_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
+          },
+          "unit_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "unit_name": {
+            "type": "string"
+          }
+        }
+      },
+      "UnitTariffInput": {
+        "type": "object",
+        "properties": {
+          "consultation_tariff_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid",
+            "description": "Charged once the examination has started."
+          },
+          "registration_tariff_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
+          }
+        }
+      },
       "UpdateCheckPayload": {
         "type": "object",
         "required": [
@@ -11151,6 +12071,17 @@
             ],
             "description": "Kilograms, one decimal.",
             "example": "62.5"
+          }
+        }
+      },
+      "VoidInvoice": {
+        "type": "object",
+        "required": [
+          "reason"
+        ],
+        "properties": {
+          "reason": {
+            "type": "string"
           }
         }
       }

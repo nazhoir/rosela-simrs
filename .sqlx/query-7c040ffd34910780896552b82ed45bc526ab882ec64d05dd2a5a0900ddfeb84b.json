@@ -1,0 +1,83 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT p.id, p.facility_id, p.invoice_id, p.method, p.amount, p.tendered, p.change,\n                p.edc_reference, p.received_by, a.display_name AS receiver_name, p.received_at\n         FROM billing.payment p JOIN iam.user_account a ON a.id = p.received_by\n         WHERE p.facility_id = $1 AND p.invoice_id = $2",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 1,
+        "name": "facility_id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 2,
+        "name": "invoice_id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 3,
+        "name": "method",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 4,
+        "name": "amount",
+        "type_info": "Numeric"
+      },
+      {
+        "ordinal": 5,
+        "name": "tendered",
+        "type_info": "Numeric"
+      },
+      {
+        "ordinal": 6,
+        "name": "change",
+        "type_info": "Numeric"
+      },
+      {
+        "ordinal": 7,
+        "name": "edc_reference",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 8,
+        "name": "received_by",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 9,
+        "name": "receiver_name",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 10,
+        "name": "received_at",
+        "type_info": "Timestamptz"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      true,
+      true,
+      true,
+      false,
+      false,
+      false
+    ]
+  },
+  "hash": "7c040ffd34910780896552b82ed45bc526ab882ec64d05dd2a5a0900ddfeb84b"
+}

@@ -65,6 +65,12 @@
 		{
 			label: t('nav.group.admin'),
 			items: [
+				{
+					href: '/(app)/cashier',
+					label: t('nav.cashier'),
+					icon: 'cashier',
+					perm: 'billing.invoice.read'
+				},
 				{ href: '/(app)/units', label: t('nav.units'), icon: 'units', perm: 'core.unit.read' },
 				{
 					href: '/(app)/employees',

@@ -37,6 +37,10 @@ pub mod codes {
     pub const DRUG_MANAGE: &str = "pharmacy.drug.manage";
     pub const PHARMACY_READ: &str = "pharmacy.prescription.read";
     pub const DISPENSE: &str = "pharmacy.prescription.dispense";
+    pub const INVOICE_READ: &str = "billing.invoice.read";
+    pub const INVOICE_MANAGE: &str = "billing.invoice.manage";
+    pub const INVOICE_VOID: &str = "billing.invoice.void";
+    pub const TARIFF_ASSIGN: &str = "billing.tariff.assign";
 
     /// Every code above, used by tests that compare against the seed data.
     pub const ALL: &[&str] = &[
@@ -71,6 +75,10 @@ pub mod codes {
         DRUG_MANAGE,
         PHARMACY_READ,
         DISPENSE,
+        INVOICE_READ,
+        INVOICE_MANAGE,
+        INVOICE_VOID,
+        TARIFF_ASSIGN,
     ];
 }
 

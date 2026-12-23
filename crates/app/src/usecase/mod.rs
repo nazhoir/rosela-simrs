@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 pub mod audit_log;
 pub mod auth;
+pub mod billing;
 pub mod clinical;
 pub mod devices;
 pub mod events;
