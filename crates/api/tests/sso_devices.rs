@@ -246,6 +246,71 @@ async fn single_sign_on_works_only_for_a_linked_account(pool: PgPool) {
 }
 
 #[sqlx::test(migrator = "rosela_db::MIGRATOR")]
+async fn single_sign_on_still_asks_for_the_account_s_own_second_factor(pool: PgPool) {
+    let p = provider().await;
+    let issuer = p.issuer.clone();
+    let (_app, router) = app_with(pool, |c| {
+        c.oidc.issuer = Some(issuer);
+        c.oidc.client_id = Some(CLIENT_ID.into());
+        c.oidc.redirect_url = Some("http://localhost:5173/api/v1/auth/oidc/callback".into());
+    })
+    .await;
+    let mut admin = Client::new(router.clone());
+    setup_and_login(&mut admin).await;
+    // Turn on TOTP, then link the provider account.
+    let res = admin.post("/api/v1/auth/mfa/totp/setup", json!({})).await;
+    let secret = totp_rs_secret(res.body["secret_base32"].as_str().unwrap());
+    let code = || {
+        let now = time::OffsetDateTime::now_utc().unix_timestamp() as u64;
+        rosela_auth::totp::current_code(&secret, "admin", now).unwrap()
+    };
+    let res = admin
+        .post("/api/v1/auth/mfa/totp/confirm", json!({ "code": code() }))
+        .await;
+    assert_eq!(res.status, StatusCode::OK, "{}", res.body);
+    let res = admin.post("/api/v1/auth/oidc/link", json!({})).await;
+    let callback = approve(
+        &p,
+        res.body["authorization_url"].as_str().unwrap(),
+        "sub-9",
+        "a@rs.example",
+    );
+    assert_eq!(
+        location(&admin.get(&callback).await),
+        "/settings/security?sso=linked"
+    );
+
+    // The provider sign-in leaves a session waiting for the second factor.
+    let mut browser = Client::new(router.clone());
+    let to = location(&browser.get("/api/v1/auth/oidc/start").await);
+    let callback = approve(&p, &to, "sub-9", "a@rs.example");
+    assert_eq!(location(&browser.get(&callback).await), "/login?sso=mfa");
+    assert_eq!(
+        browser.get("/api/v1/auth/me").await.status,
+        StatusCode::UNAUTHORIZED
+    );
+    let pending = browser.get("/api/v1/auth/mfa/methods").await;
+    assert_eq!(pending.status, StatusCode::OK, "{}", pending.body);
+    assert!(
+        pending.body["mfa_methods"]
+            .as_array()
+            .unwrap()
+            .contains(&json!("totp"))
+    );
+    // The page keeps this CSRF token for the second-factor request.
+    browser.csrf = pending.body["csrf_token"].as_str().map(str::to_owned);
+    let res = browser
+        .post("/api/v1/auth/mfa/verify", json!({ "code": code() }))
+        .await;
+    assert_eq!(res.status, StatusCode::OK, "{}", res.body);
+    browser.take_tokens(&res);
+    assert_eq!(
+        browser.get("/api/v1/auth/me").await.body["username"],
+        "admin"
+    );
+}
+
+#[sqlx::test(migrator = "rosela_db::MIGRATOR")]
 async fn a_kiosk_pairs_once_and_stops_working_when_revoked(pool: PgPool) {
     let (_app, router) = app(pool).await;
     let mut admin = Client::new(router.clone());

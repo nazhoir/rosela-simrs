@@ -31,6 +31,9 @@ BEGIN
     IF NOT EXISTS (SELECT FROM pg_roles WHERE rolname = 'rosela_integration') THEN
         CREATE ROLE rosela_integration NOLOGIN;
     END IF;
+-- Another database on the same cluster may create it at the same moment.
+EXCEPTION WHEN duplicate_object OR unique_violation THEN
+    NULL;
 END;
 $$;
 GRANT USAGE ON SCHEMA integration TO rosela_integration, rosela_readonly;

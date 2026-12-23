@@ -137,7 +137,7 @@ pub async fn totp_confirm(
     Json(req): Json<TotpConfirmRequest>,
 ) -> ApiResult<Json<RecoveryCodes>> {
     Ok(Json(
-        auth::confirm_totp(&app, &meta, &a.principal, &req.code).await?,
+        auth::confirm_totp(&app, &meta, &a.principal, a.session.id, &req.code).await?,
     ))
 }
 

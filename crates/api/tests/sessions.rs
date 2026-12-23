@@ -63,7 +63,21 @@ async fn native_tokens_rotate_and_a_reused_refresh_token_ends_the_session(pool: 
         StatusCode::UNAUTHORIZED
     );
 
-    // A copy of the retired refresh token signs the device out.
+    // The response of a refresh can be lost: the same refresh token works
+    // once more right after it was retired.
+    let res = phone
+        .send(
+            "POST",
+            "/api/v1/auth/refresh",
+            Some(json!({ "refresh_token": first_refresh })),
+            false,
+        )
+        .await;
+    assert_eq!(res.status, StatusCode::OK, "{}", res.body);
+    phone.take_tokens(&res);
+    assert_eq!(phone.get("/api/v1/auth/me").await.status, StatusCode::OK);
+
+    // A copy of a refresh token from two rotations ago signs the device out.
     let res = old
         .send(
             "POST",
