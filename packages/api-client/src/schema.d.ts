@@ -338,6 +338,30 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/events": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Live events for the signed-in user
+         * @description `notification` means a new security notice (reload the list);
+         *     `session.ended` lists sessions that were ended. When the stream's own
+         *     session ends, it sends that event and closes. Events published while
+         *     the client was disconnected are not repeated: reload state after a
+         *     reconnect.
+         */
+        get: operations["stream"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/facilities": {
         parameters: {
             query?: never;
@@ -813,6 +837,11 @@ export interface components {
             mfa_enabled: boolean;
             /** @description Passkeys are configured on this installation. */
             passkeys_available: boolean;
+            /**
+             * Format: uuid
+             * @description The session of this request; `session.ended` events name it.
+             */
+            session_id: string;
             /** @description An authenticator app is set up (as the only or a fallback factor). */
             totp_enabled: boolean;
             /** Format: uuid */
@@ -1548,6 +1577,35 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["RevokedSessions"];
+                };
+            };
+        };
+    };
+    stream: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Event stream */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "text/event-stream": unknown;
+                };
+            };
+            /** @description Not signed in */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
                 };
             };
         };

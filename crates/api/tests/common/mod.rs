@@ -105,6 +105,11 @@ impl Client {
     }
 
     pub async fn send(&mut self, method: &str, path: &str, body: Option<Value>, csrf: bool) -> Res {
+        self.send_with(method, path, body, csrf, &[]).await
+    }
+
+    /// The request headers this client would send (cookies, bearer, CSRF).
+    pub fn request(&self, method: &str, path: &str, csrf: bool) -> http::request::Builder {
         let mut req = Request::builder()
             .method(method)
             .uri(path)
@@ -128,6 +133,21 @@ impl Client {
         }
         if csrf && let Some(t) = &self.csrf {
             req = req.header("x-csrf-token", t);
+        }
+        req
+    }
+
+    pub async fn send_with(
+        &mut self,
+        method: &str,
+        path: &str,
+        body: Option<Value>,
+        csrf: bool,
+        headers: &[(&str, &str)],
+    ) -> Res {
+        let mut req = self.request(method, path, csrf);
+        for (k, v) in headers {
+            req = req.header(*k, *v);
         }
         let req = match body {
             Some(b) => req

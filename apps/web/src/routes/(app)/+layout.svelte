@@ -36,6 +36,11 @@
 		{ href: '/(app)/settings/security', label: t('nav.security'), perm: null }
 	] as const;
 
+	// Signed out from another device or the session expired: back to sign-in.
+	$effect(() => {
+		if (session.ended) goto(resolve('/login'));
+	});
+
 	async function logout() {
 		await session.logout();
 		goto(resolve('/login'));

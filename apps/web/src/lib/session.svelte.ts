@@ -3,6 +3,7 @@
 // reads `session.facilityId`; switching facility changes what is shown.
 import type { Schemas } from '@rosela/api-client';
 import { api, forgetLogin, setCsrfToken } from './api.js';
+import { connectEvents } from './events.js';
 
 const FACILITY_KEY = 'rosela-facility';
 
@@ -12,6 +13,11 @@ class Session {
 	loaded = $state(false);
 	/** Unread security notices (new-device sign-ins and the like). */
 	unreadNotices = $state(0);
+	/** Set when this session was ended elsewhere (another device, expiry). */
+	ended = $state(false);
+	/** Bumped on each new security notice, so open pages reload their list. */
+	noticeVersion = $state(0);
+	#stopEvents: (() => void) | null = null;
 
 	get facility() {
 		return this.me?.facilities.find((f) => f.facility.id === this.facilityId) ?? null;
@@ -37,7 +43,33 @@ class Session {
 		const ids = data.facilities.map((f) => f.facility.id);
 		this.facilityId = saved && ids.includes(saved) ? saved : (ids[0] ?? null);
 		await this.loadNotices();
+		this.#listen();
 		return true;
+	}
+
+	#listen() {
+		this.#stopEvents?.();
+		this.ended = false;
+		this.#stopEvents = connectEvents({
+			onEvent: (event) => {
+				if (event.name === 'notification') {
+					void this.loadNotices();
+					this.noticeVersion++;
+				} else if (event.name === 'session.ended') {
+					const ids = (event.data as { session_ids?: string[] }).session_ids ?? [];
+					if (this.me && ids.includes(this.me.session_id)) this.#end();
+				}
+			},
+			onReconnect: () => void this.loadNotices()
+		});
+	}
+
+	#end() {
+		this.#stopEvents?.();
+		this.#stopEvents = null;
+		this.me = null;
+		this.ended = true;
+		forgetLogin();
 	}
 
 	async loadNotices() {
@@ -51,6 +83,8 @@ class Session {
 	}
 
 	async logout() {
+		this.#stopEvents?.();
+		this.#stopEvents = null;
 		await api.POST('/api/v1/auth/logout');
 		this.me = null;
 		forgetLogin();

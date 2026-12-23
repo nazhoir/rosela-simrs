@@ -1,0 +1,16 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE integration.outbox\n         SET status = CASE WHEN $3::timestamptz IS NULL THEN 'dead' ELSE 'pending' END,\n             next_attempt_at = coalesce($3, next_attempt_at),\n             locked_until = NULL,\n             last_error = left($2, 2000)\n         WHERE id = $1",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Text",
+        "Timestamptz"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "014826cb09b13c265b98d80f39f11c5d63c6ce4bf481f9de3ebd51eabd7d5bdb"
+}

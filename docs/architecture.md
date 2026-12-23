@@ -10,8 +10,8 @@ Four clients call one API. Only the API touches PostgreSQL.
 web (SvelteKit) ─┐
 desktop (Tauri) ─┤                    ┌─ PostgreSQL (source of truth)
 kiosk (SvelteKit)┼─► Caddy ─► rosela-api ─┤
-mobile (Expo) ───┘                    └─ Redis/Valkey (sessions, rate limits, job queue)
-                                  rosela-api worker ─► SATUSEHAT, BPJS (through an outbox, phase 1+)
+mobile (Expo) ───┘                    └─ Redis/Valkey (sessions, rate limits, job queue, live events)
+                                  rosela-api worker ─► SATUSEHAT, BPJS (through the outbox)
 ```
 
 ## Backend layers
@@ -23,7 +23,7 @@ mobile (Expo) ───┘                    └─ Redis/Valkey (sessions, rat
 | Domain | `rosela-domain` | Entities, value objects (NIK, codes) | Depend on the database or the network |
 | Data | `rosela-db` | SQLx repositories, migrations | Be called directly from handlers |
 | Integration | `rosela-integrations` | SATUSEHAT, BPJS, retries, circuit breaker | Depend on AGPL crates |
-| Background | `rosela-worker` | Redis Streams consumers | Write without going through `rosela-app` |
+| Background | `rosela-worker` | Redis Streams consumers, outbox sender, housekeeping | Write without going through `rosela-app` |
 
 `scripts/check-boundaries.ts` checks these rules in CI.
 
@@ -35,14 +35,14 @@ read and write data but cannot change the schema, and it can only append to `aud
 
 | Role | Can |
 | --- | --- |
-| `rosela_core`, `rosela_iam`, `rosela_terminology`, `rosela_telemetry` | Read and write their own schema |
+| `rosela_core`, `rosela_iam`, `rosela_terminology`, `rosela_telemetry`, `rosela_integration` | Read and write their own schema |
 | `rosela_audit_writer` | Append to and read `audit.event`, add partitions through `audit.ensure_partition` |
 | `rosela_audit_reader` | Read `audit.event` |
 | `rosela_readonly` | Read every schema (reports, checks) |
 | `rosela_runtime` | All module roles plus `rosela_audit_writer`: what the API and worker use |
 
 Row level security is a second guard behind the permission checks: rows of `core.unit`,
-`core.employee`, `core.tariff`, `telemetry.facility_setting` and `audit.event` are only visible to
+`core.employee`, `core.tariff`, `telemetry.facility_setting`, `integration.outbox` and `audit.event` are only visible to
 a transaction that names their facility (`rosela.facility_id`, set by `App::facility_tx`). Work
 that spans facilities (setup, registry counts, audit verification) uses `App::system_tx`, which
 sets `rosela.scope = 'system'`. A transaction that sets neither sees no facility rows. Superusers
@@ -51,6 +51,36 @@ and the schema owner bypass row level security, which is why the API must not ru
 `audit.event` is partitioned by month (`audit.event_YYYY_MM`). A partition is created before the
 first event of a month, and the worker creates next month's partition ahead of time. Every
 partition refuses UPDATE, DELETE and TRUNCATE.
+
+## Retries, the outbox and live events
+
+**Idempotency-Key.** A signed-in client may send `Idempotency-Key` (1 to 255 visible ASCII
+characters, a UUID in practice) on POST, PUT, PATCH and DELETE. The API keeps the response for 24
+hours per user; the same request with the same key gets that response again, marked
+`Idempotent-Replayed: true`, without running twice. The same key with a different method, path or
+body is refused (`common.idempotency_key_reused`, 422), and so is a repeat while the first request
+still runs (`common.idempotency_in_progress`, 409). Server errors are not kept, so the client may
+retry them. Sign-in and setup requests are never kept. `@rosela/api-client` adds a key to every
+other unsafe request and repeats it once when the connection drops.
+
+**Outbox.** A use case that has to tell another system (SATUSEHAT, BPJS, a bank) inserts a row
+into `integration.outbox` in its own transaction (`usecase::outbox::enqueue`). Nothing is sent
+for a change that was rolled back, and nothing is lost while the other system is down. The worker
+is woken by `LISTEN rosela_outbox`, takes due messages with `FOR UPDATE SKIP LOCKED` (several
+workers never take the same one), and hands each to the handler for its kind. A failure is
+retried after 30 s, 1 min, 2 min and so on up to 6 hours; after 12 attempts the message is given
+up (`dead`). A message held by a worker that crashed becomes due again after 5 minutes, so
+handlers must be safe to run twice and pass the message id to the other system as its idempotency
+key where it has one. Kinds this version does not know stay pending for a newer worker.
+`roselactl outbox` shows counts per kind and status; `--retry-dead` queues given-up messages
+again.
+
+**Live events.** `GET /api/v1/events` streams the signed-in user's events as server-sent events
+over Redis publish/subscribe: `notification` (a new security notice) and `session.ended` (the
+sessions that were ended; a stream whose own session ends sends it and closes). Delivery is best
+effort: events published while a client is disconnected are not repeated, so clients reload state
+after they reconnect. The web app uses it to show new notices at once and to return to the
+sign-in page when the session is ended from another device.
 
 ## Clients
 

@@ -53,6 +53,7 @@ use utoipa::openapi::security::{ApiKey, ApiKeyValue, HttpAuthScheme, HttpBuilder
         routes::telemetry::update_settings,
         routes::telemetry::preview,
         routes::terminology::search_icd10,
+        routes::events::stream,
     ),
     components(schemas(ErrorBody, ErrorDetail, FacilityKind, UnitKind)),
     modifiers(&SecurityAddon),

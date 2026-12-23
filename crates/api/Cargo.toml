@@ -24,6 +24,7 @@ rosela-domain.workspace = true
 rosela-worker.workspace = true
 anyhow.workspace = true
 axum.workspace = true
+futures-util.workspace = true
 clap.workspace = true
 http.workspace = true
 serde.workspace = true

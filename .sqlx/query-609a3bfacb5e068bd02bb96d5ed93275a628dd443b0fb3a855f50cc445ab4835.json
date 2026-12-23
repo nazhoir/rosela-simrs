@@ -1,0 +1,12 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE integration.outbox\n         SET status = 'pending', attempts = 0, next_attempt_at = now(), last_error = NULL\n         WHERE status = 'dead'",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": []
+    },
+    "nullable": []
+  },
+  "hash": "609a3bfacb5e068bd02bb96d5ed93275a628dd443b0fb3a855f50cc445ab4835"
+}

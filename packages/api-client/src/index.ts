@@ -51,6 +51,8 @@ const UNSAFE = new Set(['POST', 'PUT', 'PATCH', 'DELETE']);
 const REFRESH_EARLY_MS = 60_000;
 /** Requests that must never trigger a refresh. */
 const NO_REFRESH = /\/api\/v1\/auth\/(login|refresh|mfa\/verify)$/;
+/** Sign-in and setup requests are never replayed (they hand out tokens). */
+const NO_IDEMPOTENCY = /\/api\/v1\/(auth|setup)(\/|$)/;
 
 /** Native tokens from a login, second-factor or refresh response. */
 export function tokensFromLogin(
@@ -75,6 +77,9 @@ export function createRoselaClient(options: RoselaClientOptions = {}) {
 	});
 	const store = options.tokenStore;
 	const retries = new Map<string, Request>();
+	// Unsafe requests with an Idempotency-Key, kept to repeat once when the
+	// connection drops: the server answers a repeat with the first response.
+	const resend = new Map<string, Request>();
 	let refreshing: Promise<boolean> | null = null;
 
 	/** Runs one refresh at a time; a second caller waits for the first. */
@@ -118,6 +123,13 @@ export function createRoselaClient(options: RoselaClientOptions = {}) {
 
 	const auth: Middleware = {
 		async onRequest({ request, id }) {
+			if (
+				UNSAFE.has(request.method) &&
+				!NO_IDEMPOTENCY.test(new URL(request.url).pathname) &&
+				!request.headers.has('Idempotency-Key')
+			) {
+				request.headers.set('Idempotency-Key', crypto.randomUUID());
+			}
 			if (options.native) {
 				request.headers.set('X-Rosela-Client', 'native');
 				const device = options.getDeviceId?.();
@@ -139,9 +151,11 @@ export function createRoselaClient(options: RoselaClientOptions = {}) {
 				const csrf = options.getCsrfToken?.();
 				if (csrf) request.headers.set('X-CSRF-Token', csrf);
 			}
+			if (request.headers.has('Idempotency-Key')) resend.set(id, request.clone());
 			return request;
 		},
 		async onResponse({ response, id }) {
+			resend.delete(id);
 			const original = retries.get(id);
 			retries.delete(id);
 			if (response.status !== 401 || !original) return response;
@@ -152,8 +166,14 @@ export function createRoselaClient(options: RoselaClientOptions = {}) {
 			if (token) original.headers.set('Authorization', `Bearer ${token}`);
 			return doFetch(original);
 		},
-		onError({ id }) {
+		async onError({ id, error }) {
 			retries.delete(id);
+			const again = resend.get(id);
+			resend.delete(id);
+			// A dropped connection may have reached the server or not; the
+			// same key makes the repeat safe either way.
+			if (!again) return error instanceof Error ? error : undefined;
+			return doFetch(again);
 		}
 	};
 	client.use(auth);

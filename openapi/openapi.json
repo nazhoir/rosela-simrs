@@ -646,6 +646,34 @@
         }
       }
     },
+    "/api/v1/events": {
+      "get": {
+        "tags": [
+          "events"
+        ],
+        "summary": "Live events for the signed-in user",
+        "description": "`notification` means a new security notice (reload the list);\n`session.ended` lists sessions that were ended. When the stream's own\nsession ends, it sends that event and closes. Events published while\nthe client was disconnected are not repeated: reload state after a\nreconnect.",
+        "operationId": "stream",
+        "responses": {
+          "200": {
+            "description": "Event stream",
+            "content": {
+              "text/event-stream": {}
+            }
+          },
+          "401": {
+            "description": "Not signed in",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/facilities": {
       "get": {
         "tags": [
@@ -2228,6 +2256,7 @@
         "type": "object",
         "required": [
           "user_id",
+          "session_id",
           "username",
           "display_name",
           "mfa_enabled",
@@ -2255,6 +2284,11 @@
           "passkeys_available": {
             "type": "boolean",
             "description": "Passkeys are configured on this installation."
+          },
+          "session_id": {
+            "type": "string",
+            "format": "uuid",
+            "description": "The session of this request; `session.ended` events name it."
           },
           "totp_enabled": {
             "type": "boolean",

@@ -2,7 +2,9 @@
 # TLS is automatic for a public domain; for an internal name Caddy issues a
 # certificate from its own local CA (install that CA on hospital PCs).
 {$ROSELA_DOMAIN} {
-	encode zstd gzip
+	# The live event stream must not be compressed (that buffers it).
+	@compress not path /api/v1/events
+	encode @compress zstd gzip
 
 	header {
 		Strict-Transport-Security "max-age=31536000"
@@ -14,6 +16,11 @@
 		-Server
 	}
 
+	handle /api/v1/events {
+		reverse_proxy api:8080 {
+			flush_interval -1
+		}
+	}
 	handle /api/* {
 		reverse_proxy api:8080
 	}

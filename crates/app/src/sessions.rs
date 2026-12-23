@@ -286,6 +286,15 @@ impl SessionStore {
         Ok(Some(session))
     }
 
+    /// Whether the session still exists, without counting as activity.
+    pub async fn exists(&self, id: Uuid) -> redis::RedisResult<bool> {
+        let mut conn = self.redis.clone();
+        redis::cmd("EXISTS")
+            .arg(self.session_key(id))
+            .query_async(&mut conn)
+            .await
+    }
+
     /// Exchanges a native refresh token for a new access and refresh token.
     pub async fn refresh(
         &self,
@@ -435,12 +444,16 @@ impl SessionStore {
 
     /// Ends every session of a user except `keep` (password change, MFA
     /// turned on, account disabled).
-    pub async fn revoke_all(&self, user_id: Uuid, keep: Option<Uuid>) -> redis::RedisResult<u32> {
-        let mut ended = 0;
+    pub async fn revoke_all(
+        &self,
+        user_id: Uuid,
+        keep: Option<Uuid>,
+    ) -> redis::RedisResult<Vec<Uuid>> {
+        let mut ended = Vec::new();
         for s in self.list_all(user_id).await? {
             if Some(s.id) != keep {
                 self.end(&s).await?;
-                ended += 1;
+                ended.push(s.id);
             }
         }
         Ok(ended)

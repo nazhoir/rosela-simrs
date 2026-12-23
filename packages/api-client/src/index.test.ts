@@ -154,3 +154,40 @@ test('tokensFromLogin turns a login response into stored tokens', () => {
 	).toEqual({ accessToken: 'a', refreshToken: 'r', expiresAt: 901_000 });
 	expect(tokensFromLogin({ status: 'ok', csrf_token: 'c' })).toBeNull();
 });
+
+test('unsafe requests get an Idempotency-Key and are repeated once after a dropped connection', async () => {
+	const seen: Request[] = [];
+	let drop = true;
+	const fakeFetch = (async (input: Request) => {
+		seen.push(input);
+		if (drop && input.method === 'POST') {
+			drop = false;
+			throw new TypeError('network connection lost');
+		}
+		return new Response('{"id":"u1"}', {
+			status: 201,
+			headers: { 'content-type': 'application/json' }
+		});
+	}) as unknown as typeof fetch;
+	const api = createRoselaClient({
+		baseUrl: 'http://api.test',
+		getCsrfToken: () => 'csrf-1',
+		fetch: fakeFetch
+	});
+	const facility = '00000000-0000-0000-0000-000000000001';
+	const res = await api.POST('/api/v1/facilities/{facility_id}/units', {
+		params: { path: { facility_id: facility } },
+		body: { code: 'POLI-GIGI', name: 'Poli Gigi', kind: 'outpatient' }
+	});
+	expect(res.response.status).toBe(201);
+	expect(seen).toHaveLength(2);
+	const key = seen[0]?.headers.get('idempotency-key');
+	expect(key).toMatch(/^[0-9a-f-]{36}$/);
+	expect(seen[1]?.headers.get('idempotency-key')).toBe(key);
+
+	// Reads and sign-in requests get no key.
+	await api.GET('/api/v1/facilities');
+	await api.POST('/api/v1/auth/logout');
+	expect(seen[2]?.headers.get('idempotency-key')).toBeNull();
+	expect(seen[3]?.headers.get('idempotency-key')).toBeNull();
+});

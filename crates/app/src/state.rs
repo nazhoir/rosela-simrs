@@ -15,7 +15,9 @@ use std::sync::Arc;
 #[derive(Clone)]
 pub struct App {
     pub db: PgPool,
+    redis: redis::aio::ConnectionManager,
     pub sessions: SessionStore,
+    pub events: crate::events::EventBus,
     pub limiter: RateLimiter,
     pub hasher: Arc<PasswordHasherService>,
     pub breached: Arc<dyn BreachedPasswordCheck>,
@@ -41,6 +43,11 @@ pub struct RequestMeta {
 pub type Tx = rosela_db::Transaction<'static, rosela_db::Postgres>;
 
 impl App {
+    /// A Redis connection for small use-case state (idempotency keys).
+    pub(crate) fn sessions_redis(&self) -> redis::aio::ConnectionManager {
+        self.redis.clone()
+    }
+
     /// Starts a transaction that may see one facility's rows (row level
     /// security). Use after the permission check for that facility.
     pub async fn facility_tx(&self, facility_id: uuid::Uuid) -> crate::AppResult<Tx> {
@@ -101,7 +108,11 @@ impl App {
             _ => None,
         };
         let prefix = config.redis.key_prefix.clone();
+        let redis_client =
+            redis::Client::open(config.redis.url.as_str()).context("parsing Redis URL")?;
         Ok(Self {
+            redis: redis.clone(),
+            events: crate::events::EventBus::new(redis_client, redis.clone(), prefix.clone()),
             db,
             sessions: SessionStore::new(redis.clone(), prefix.clone(), &config.session),
             limiter: RateLimiter::new(redis, prefix),

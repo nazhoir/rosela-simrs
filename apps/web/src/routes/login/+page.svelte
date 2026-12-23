@@ -12,6 +12,7 @@
 	import ThemeToggle from '#lib/components/theme-toggle.svelte';
 	import { validate } from '#lib/forms.js';
 	import { passkeysSupported, usePasskey } from '#lib/passkey.js';
+	import { session } from '#lib/session.svelte.js';
 
 	let step = $state<'password' | 'mfa'>('password');
 	/** Second factors of this account, the preferred one first. */
@@ -21,7 +22,7 @@
 	let password = $state('');
 	let code = $state('');
 	let errors = $state<Record<string, string>>({});
-	let failure = $state<string | null>(null);
+	let failure = $state<string | null>(session.ended ? t('login.session_ended') : null);
 	let busy = $state(false);
 
 	onMount(async () => {
