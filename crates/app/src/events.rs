@@ -16,11 +16,12 @@ pub struct Event {
 }
 
 impl Event {
-    pub const NAMES: [&'static str; 4] = [
+    pub const NAMES: [&'static str; 5] = [
         "notification",
         "session.ended",
         "queue.changed",
         "queue.called",
+        "pharmacy.changed",
     ];
 
     /// A new security notice for the user.
@@ -65,6 +66,32 @@ impl Event {
     }
 }
 
+impl Event {
+    /// A prescription arrived at, or moved through, the pharmacy.
+    pub fn pharmacy_changed(prescription_id: Uuid, status: &str) -> Self {
+        Self {
+            name: "pharmacy.changed",
+            data: serde_json::json!({ "prescription_id": prescription_id, "status": status }),
+        }
+    }
+}
+
+/// A facility-wide channel. Queue displays only ever hear [`Topic::Queue`].
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Topic {
+    Queue,
+    Pharmacy,
+}
+
+impl Topic {
+    fn as_str(self) -> &'static str {
+        match self {
+            Topic::Queue => "queue",
+            Topic::Pharmacy => "pharmacy",
+        }
+    }
+}
+
 #[derive(Clone)]
 pub struct EventBus {
     client: redis::Client,
@@ -102,25 +129,48 @@ impl EventBus {
         }
     }
 
-    fn queue_channel(&self, facility_id: Uuid) -> String {
-        format!("{}events:facility:{facility_id}:queue", self.prefix)
+    fn facility_channel(&self, facility_id: Uuid, topic: Topic) -> String {
+        format!(
+            "{}events:facility:{facility_id}:{}",
+            self.prefix,
+            topic.as_str()
+        )
     }
 
-    /// Sends a queue event to every staff screen and queue display of a
-    /// facility. Best effort, like [`EventBus::to_user`].
-    pub async fn to_facility_queue(&self, facility_id: Uuid, event: Event) {
+    /// Sends an event to every screen of a facility that follows `topic`.
+    /// Best effort, like [`EventBus::to_user`].
+    pub async fn to_facility(&self, facility_id: Uuid, topic: Topic, event: Event) {
         let Ok(payload) = serde_json::to_string(&event) else {
             return;
         };
         let mut conn = self.redis.clone();
         let res: redis::RedisResult<()> = redis::cmd("PUBLISH")
-            .arg(self.queue_channel(facility_id))
+            .arg(self.facility_channel(facility_id, topic))
             .arg(payload)
             .query_async(&mut conn)
             .await;
         if let Err(err) = res {
-            tracing::warn!(error = ?err, "queue event not published");
+            tracing::warn!(error = ?err, "facility event not published");
         }
+    }
+
+    /// Sends a queue event to every staff screen and queue display of a
+    /// facility.
+    pub async fn to_facility_queue(&self, facility_id: Uuid, event: Event) {
+        self.to_facility(facility_id, Topic::Queue, event).await;
+    }
+
+    /// Opens a subscription to one topic of a facility.
+    pub async fn subscribe_facility(
+        &self,
+        facility_id: Uuid,
+        topic: Topic,
+    ) -> redis::RedisResult<Subscription> {
+        let mut pubsub = self.client.get_async_pubsub().await?;
+        pubsub
+            .subscribe(self.facility_channel(facility_id, topic))
+            .await?;
+        Ok(Subscription(pubsub))
     }
 
     /// Opens a subscription to a facility's queue events.
@@ -128,9 +178,7 @@ impl EventBus {
         &self,
         facility_id: Uuid,
     ) -> redis::RedisResult<Subscription> {
-        let mut pubsub = self.client.get_async_pubsub().await?;
-        pubsub.subscribe(self.queue_channel(facility_id)).await?;
-        Ok(Subscription(pubsub))
+        self.subscribe_facility(facility_id, Topic::Queue).await
     }
 
     /// Opens a subscription to a user's events. Each stream gets its own

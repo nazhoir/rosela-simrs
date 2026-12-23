@@ -1,0 +1,83 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT d.id, d.facility_id, d.prescription_id, d.visit_id, d.dispensed_by,\n                a.display_name AS dispenser_name, d.dispensed_at, d.received_by,\n                d.receiver_relation, d.counselled, d.note\n         FROM pharmacy.dispense d JOIN iam.user_account a ON a.id = d.dispensed_by\n         WHERE d.facility_id = $1 AND d.prescription_id = $2",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 1,
+        "name": "facility_id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 2,
+        "name": "prescription_id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 3,
+        "name": "visit_id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 4,
+        "name": "dispensed_by",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 5,
+        "name": "dispenser_name",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 6,
+        "name": "dispensed_at",
+        "type_info": "Timestamptz"
+      },
+      {
+        "ordinal": 7,
+        "name": "received_by",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 8,
+        "name": "receiver_relation",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 9,
+        "name": "counselled",
+        "type_info": "Bool"
+      },
+      {
+        "ordinal": 10,
+        "name": "note",
+        "type_info": "Text"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      true
+    ]
+  },
+  "hash": "0f6a48801a0d675bc6c55633e39b05c17c2984fb0a764914019875d104878203"
+}

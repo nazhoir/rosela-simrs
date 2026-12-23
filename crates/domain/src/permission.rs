@@ -35,6 +35,8 @@ pub mod codes {
     pub const ALLERGY_WRITE: &str = "emr.allergy.write";
     pub const DRUG_READ: &str = "pharmacy.drug.read";
     pub const DRUG_MANAGE: &str = "pharmacy.drug.manage";
+    pub const PHARMACY_READ: &str = "pharmacy.prescription.read";
+    pub const DISPENSE: &str = "pharmacy.prescription.dispense";
 
     /// Every code above, used by tests that compare against the seed data.
     pub const ALL: &[&str] = &[
@@ -67,6 +69,8 @@ pub mod codes {
         ALLERGY_WRITE,
         DRUG_READ,
         DRUG_MANAGE,
+        PHARMACY_READ,
+        DISPENSE,
     ];
 }
 

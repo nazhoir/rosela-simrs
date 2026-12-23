@@ -12,6 +12,7 @@ use crate::dto::{
     NoteCorrection, NoteInput, PatientSummary, Prescription, PrescriptionInput, PrescriptionItem,
     Procedure, ProcedureInput, Visit,
 };
+use crate::events::{Event, Topic};
 use crate::state::Tx;
 use crate::usecase::patients::mask_nik;
 use crate::usecase::queue::{Step, publish_step, vitals_dto};
@@ -79,7 +80,7 @@ fn note_dto(n: NoteRow, viewer: Uuid) -> Note {
     }
 }
 
-fn diagnosis_dto(d: DiagnosisRow) -> Diagnosis {
+pub(crate) fn diagnosis_dto(d: DiagnosisRow) -> Diagnosis {
     Diagnosis {
         id: d.id,
         code: d.code,
@@ -108,7 +109,7 @@ fn procedure_dto(p: ProcedureRow) -> Procedure {
     }
 }
 
-fn allergy_dto(a: AllergyRow) -> Allergy {
+pub(crate) fn allergy_dto(a: AllergyRow) -> Allergy {
     Allergy {
         id: a.id,
         substance: a.substance,
@@ -311,7 +312,13 @@ pub async fn save_draft(
 
 /// What happens when the examination finishes: the draft prescription goes
 /// to the pharmacy, or is cancelled when it has no items.
-pub(crate) async fn on_finish(tx: &mut Tx, facility: Uuid, visit_id: Uuid) -> AppResult<()> {
+/// Returns the prescription that went to the pharmacy, if any; the caller
+/// tells the pharmacy after committing.
+pub(crate) async fn on_finish(
+    tx: &mut Tx,
+    facility: Uuid,
+    visit_id: Uuid,
+) -> AppResult<Option<Uuid>> {
     if let Some(rx) = emr::prescription_of_visit(tx, facility, visit_id).await?
         && rx.status == PrescriptionStatus::Draft.as_str()
     {
@@ -322,8 +329,24 @@ pub(crate) async fn on_finish(tx: &mut Tx, facility: Uuid, visit_id: Uuid) -> Ap
             PrescriptionStatus::Submitted
         };
         emr::set_prescription_status(tx, facility, rx.id, &rx.status, next.as_str()).await?;
+        if next == PrescriptionStatus::Submitted {
+            return Ok(Some(rx.id));
+        }
     }
-    Ok(())
+    Ok(None)
+}
+
+/// Tells pharmacy screens about a prescription that arrived.
+pub(crate) async fn tell_pharmacy(app: &App, facility: Uuid, submitted: Option<Uuid>) {
+    if let Some(id) = submitted {
+        app.events
+            .to_facility(
+                facility,
+                Topic::Pharmacy,
+                Event::pharmacy_changed(id, PrescriptionStatus::Submitted.as_str()),
+            )
+            .await;
+    }
 }
 
 /// Checks what a finished examination needs: a primary diagnosis.
@@ -372,6 +395,7 @@ pub async fn sign(
     r.resource_id = Some(visit_id.to_string());
     rosela_db::repo::audit::append(&mut tx, &r).await?;
     let mut finished = false;
+    let mut submitted = None;
     if finish {
         let status = VisitStatus::parse(&v.status).unwrap_or(VisitStatus::Waiting);
         if !status.is_open() {
@@ -404,7 +428,7 @@ pub async fn sign(
         {
             return Err(AppError::Conflict("visit.changed"));
         }
-        on_finish(&mut tx, facility, visit_id).await?;
+        submitted = on_finish(&mut tx, facility, visit_id).await?;
         let mut r = audit(
             meta,
             Some(me),
@@ -422,6 +446,7 @@ pub async fn sign(
     tx.commit().await?;
     if finished {
         publish_step(app, facility, &v, Step::Finish).await;
+        tell_pharmacy(app, facility, submitted).await;
     }
     Ok(visit_dto(v))
 }

@@ -82,6 +82,15 @@ code_enum! {
     }
 }
 
+code_enum! {
+    /// Who took the drugs at the pharmacy counter.
+    pub enum ReceiverRelation {
+        Patient => "patient",
+        Family => "family",
+        Other => "other",
+    }
+}
+
 /// How long the author of a signed entry may still correct it
 /// (Permenkes 24/2022 article 30: corrections within 2 x 24 hours).
 pub const CORRECTION_WINDOW_HOURS: i64 = 48;

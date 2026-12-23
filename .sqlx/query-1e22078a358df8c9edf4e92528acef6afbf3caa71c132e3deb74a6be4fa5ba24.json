@@ -1,0 +1,114 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT rx.id AS prescription_id, rx.visit_id, rx.patient_id, rx.status, rx.submitted_at,\n                p.mrn, p.full_name AS patient_name, p.sex, p.birth_date, v.visit_date, v.queue_code,\n                u.name AS unit_name, a.display_name AS prescriber_name,\n                (SELECT count(*) FROM emr.prescription_item i\n                 WHERE i.prescription_id = rx.id AND i.removed_at IS NULL) AS \"item_count!\",\n                r.reviewed_at AS \"reviewed_at?\", d.dispensed_at AS \"dispensed_at?\"\n         FROM emr.prescription rx\n         JOIN visit.visit v ON v.id = rx.visit_id\n         JOIN patient.patient p ON p.id = rx.patient_id\n         JOIN core.unit u ON u.id = v.unit_id\n         JOIN iam.user_account a ON a.id = rx.prescriber_id\n         LEFT JOIN pharmacy.review r ON r.prescription_id = rx.id\n         LEFT JOIN pharmacy.dispense d ON d.prescription_id = rx.id\n         WHERE rx.facility_id = $1 AND v.visit_date = $2\n           AND rx.status IN ('submitted', 'reviewed', 'dispensed')\n           AND ($3::text IS NULL OR rx.status = $3)\n         ORDER BY rx.submitted_at, v.queue_code",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "prescription_id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 1,
+        "name": "visit_id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 2,
+        "name": "patient_id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 3,
+        "name": "status",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 4,
+        "name": "submitted_at",
+        "type_info": "Timestamptz"
+      },
+      {
+        "ordinal": 5,
+        "name": "mrn",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 6,
+        "name": "patient_name",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 7,
+        "name": "sex",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 8,
+        "name": "birth_date",
+        "type_info": "Date"
+      },
+      {
+        "ordinal": 9,
+        "name": "visit_date",
+        "type_info": "Date"
+      },
+      {
+        "ordinal": 10,
+        "name": "queue_code",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 11,
+        "name": "unit_name",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 12,
+        "name": "prescriber_name",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 13,
+        "name": "item_count!",
+        "type_info": "Int8"
+      },
+      {
+        "ordinal": 14,
+        "name": "reviewed_at?",
+        "type_info": "Timestamptz"
+      },
+      {
+        "ordinal": 15,
+        "name": "dispensed_at?",
+        "type_info": "Timestamptz"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Date",
+        "Text"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false,
+      true,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      null,
+      false,
+      false
+    ]
+  },
+  "hash": "1e22078a358df8c9edf4e92528acef6afbf3caa71c132e3deb74a6be4fa5ba24"
+}

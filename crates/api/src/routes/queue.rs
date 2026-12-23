@@ -24,15 +24,15 @@ use uuid::Uuid;
 const CHECK_EVERY: Duration = Duration::from_secs(60);
 
 /// What keeps a stream open: a staff session or a device token.
-enum Holder {
+pub(crate) enum Holder {
     Session(Uuid),
     Device(String),
 }
 
-struct StreamState {
-    app: App,
-    holder: Holder,
-    subscription: Subscription,
+pub(crate) struct StreamState {
+    pub(crate) app: App,
+    pub(crate) holder: Holder,
+    pub(crate) subscription: Subscription,
 }
 
 async fn still_valid(app: &App, holder: &Holder) -> bool {
@@ -44,7 +44,7 @@ async fn still_valid(app: &App, holder: &Holder) -> bool {
     }
 }
 
-fn event_stream(state: StreamState) -> impl Stream<Item = Result<Event, Infallible>> {
+pub(crate) fn event_stream(state: StreamState) -> impl Stream<Item = Result<Event, Infallible>> {
     futures_util::stream::unfold(Some(state), |st| async move {
         let mut st = st?;
         loop {

@@ -528,6 +528,23 @@ pub async fn prescription_of_visit(
     .await
 }
 
+pub async fn get_prescription(
+    c: &mut PgConnection,
+    facility_id: Uuid,
+    id: Uuid,
+) -> sqlx::Result<Option<PrescriptionRow>> {
+    sqlx::query_as!(
+        PrescriptionRow,
+        "SELECT id, facility_id, visit_id, patient_id, prescriber_id, status, note, created_at,
+                submitted_at
+         FROM emr.prescription WHERE facility_id = $1 AND id = $2",
+        facility_id,
+        id
+    )
+    .fetch_optional(c)
+    .await
+}
+
 pub async fn insert_prescription(c: &mut PgConnection, p: &PrescriptionRow) -> sqlx::Result<()> {
     sqlx::query!(
         "INSERT INTO emr.prescription (id, facility_id, visit_id, patient_id, prescriber_id, note)

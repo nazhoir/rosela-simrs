@@ -7,6 +7,7 @@ pub mod events;
 pub mod facilities;
 pub mod health;
 pub mod patients;
+pub mod pharmacy;
 pub mod queue;
 pub mod setup;
 pub mod sso;
@@ -211,6 +212,26 @@ pub fn v1() -> Router<App> {
         .route(
             "/facilities/{facility_id}/drugs/{drug_id}",
             put(clinical::update_drug),
+        )
+        .route(
+            "/facilities/{facility_id}/pharmacy/prescriptions",
+            get(pharmacy::list),
+        )
+        .route(
+            "/facilities/{facility_id}/pharmacy/prescriptions/{prescription_id}",
+            get(pharmacy::get_one),
+        )
+        .route(
+            "/facilities/{facility_id}/pharmacy/prescriptions/{prescription_id}/review",
+            post(pharmacy::review),
+        )
+        .route(
+            "/facilities/{facility_id}/pharmacy/prescriptions/{prescription_id}/dispense",
+            post(pharmacy::dispense),
+        )
+        .route(
+            "/facilities/{facility_id}/pharmacy/events",
+            get(pharmacy::events),
         )
         .route("/events", get(events::stream))
         .route("/permissions", get(users::permissions))

@@ -639,5 +639,7 @@ pub struct MfaMethods {
 
 mod clinical;
 mod outpatient;
+mod pharmacy;
 pub use clinical::*;
 pub use outpatient::*;
+pub use pharmacy::*;

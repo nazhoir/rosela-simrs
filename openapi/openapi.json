@@ -2482,6 +2482,318 @@
         }
       }
     },
+    "/api/v1/facilities/{facility_id}/pharmacy/events": {
+      "get": {
+        "tags": [
+          "pharmacy"
+        ],
+        "summary": "Live changes of the pharmacy's work list",
+        "description": "`pharmacy.changed` carries `prescription_id` and `status`: reload the\nlist. Events missed while disconnected are not repeated.",
+        "operationId": "pharmacyEvents",
+        "parameters": [
+          {
+            "name": "facility_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Event stream",
+            "content": {
+              "text/event-stream": {}
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/facilities/{facility_id}/pharmacy/prescriptions": {
+      "get": {
+        "tags": [
+          "pharmacy"
+        ],
+        "summary": "Prescriptions sent to the pharmacy from the visits of a day, oldest first",
+        "operationId": "listPharmacyPrescriptions",
+        "parameters": [
+          {
+            "name": "facility_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "date",
+            "in": "query",
+            "description": "Day of the visits (`YYYY-MM-DD`); today in the facility's time zone by default.",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          },
+          {
+            "name": "status",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "$ref": "#/components/schemas/PrescriptionStatus"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/List_PharmacyEntry"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/facilities/{facility_id}/pharmacy/prescriptions/{prescription_id}": {
+      "get": {
+        "tags": [
+          "pharmacy"
+        ],
+        "summary": "One prescription with the patient's allergies and diagnoses",
+        "operationId": "getPharmacyPrescription",
+        "parameters": [
+          {
+            "name": "facility_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "prescription_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PharmacyPrescription"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/facilities/{facility_id}/pharmacy/prescriptions/{prescription_id}/dispense": {
+      "post": {
+        "tags": [
+          "pharmacy"
+        ],
+        "summary": "Hands a reviewed prescription over, with what was given of each item",
+        "operationId": "dispensePrescription",
+        "parameters": [
+          {
+            "name": "facility_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "prescription_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DispenseInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PharmacyPrescription"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/facilities/{facility_id}/pharmacy/prescriptions/{prescription_id}/review": {
+      "post": {
+        "tags": [
+          "pharmacy"
+        ],
+        "summary": "Records the pharmacist's review (telaah resep); every check must pass",
+        "operationId": "reviewPrescription",
+        "parameters": [
+          {
+            "name": "facility_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "prescription_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReviewInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PharmacyPrescription"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/facilities/{facility_id}/queue": {
       "get": {
         "tags": [
@@ -5872,6 +6184,141 @@
           "secondary"
         ]
       },
+      "Dispense": {
+        "type": "object",
+        "required": [
+          "dispenser_name",
+          "dispensed_at",
+          "received_by",
+          "receiver_relation",
+          "counselled",
+          "items"
+        ],
+        "properties": {
+          "counselled": {
+            "type": "boolean"
+          },
+          "dispensed_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "dispenser_name": {
+            "type": "string"
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DispensedItem"
+            }
+          },
+          "note": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "received_by": {
+            "type": "string"
+          },
+          "receiver_relation": {
+            "$ref": "#/components/schemas/ReceiverRelation"
+          }
+        }
+      },
+      "DispenseInput": {
+        "type": "object",
+        "required": [
+          "items",
+          "received_by",
+          "receiver_relation",
+          "counselled"
+        ],
+        "properties": {
+          "counselled": {
+            "type": "boolean",
+            "description": "Drug information (PIO) was given; required."
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DispenseItemInput"
+            },
+            "description": "Every item of the prescription, once."
+          },
+          "note": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "received_by": {
+            "type": "string"
+          },
+          "receiver_relation": {
+            "$ref": "#/components/schemas/ReceiverRelation"
+          }
+        }
+      },
+      "DispenseItemInput": {
+        "type": "object",
+        "description": "One item handed over. Less than prescribed needs a reason.",
+        "required": [
+          "prescription_item_id",
+          "quantity"
+        ],
+        "properties": {
+          "prescription_item_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "quantity": {
+            "type": "string",
+            "example": "10"
+          },
+          "short_reason": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        }
+      },
+      "DispensedItem": {
+        "type": "object",
+        "required": [
+          "prescription_item_id",
+          "drug_name",
+          "unit",
+          "quantity",
+          "unit_price"
+        ],
+        "properties": {
+          "drug_name": {
+            "type": "string"
+          },
+          "prescription_item_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "quantity": {
+            "type": "string",
+            "example": "10"
+          },
+          "short_reason": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "unit": {
+            "type": "string"
+          },
+          "unit_price": {
+            "type": "string",
+            "example": "350.00"
+          }
+        }
+      },
       "Drug": {
         "type": "object",
         "required": [
@@ -5988,6 +6435,27 @@
               "string",
               "null"
             ]
+          },
+          "unit": {
+            "type": "string"
+          }
+        }
+      },
+      "DrugPrice": {
+        "type": "object",
+        "required": [
+          "drug_id",
+          "unit",
+          "price"
+        ],
+        "properties": {
+          "drug_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "price": {
+            "type": "string",
+            "example": "350.00"
           },
           "unit": {
             "type": "string"
@@ -7247,6 +7715,100 @@
                 "description": {
                   "type": "string",
                   "description": "English description from the catalogue; clients show their own text."
+                }
+              }
+            }
+          }
+        }
+      },
+      "List_PharmacyEntry": {
+        "type": "object",
+        "description": "Wrapper for list responses, leaving room for a cursor later.",
+        "required": [
+          "items"
+        ],
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "description": "A prescription in the pharmacy's work list.",
+              "required": [
+                "prescription_id",
+                "visit_id",
+                "patient_id",
+                "status",
+                "mrn",
+                "patient_name",
+                "sex",
+                "age_years",
+                "queue_code",
+                "unit_name",
+                "prescriber_name",
+                "item_count"
+              ],
+              "properties": {
+                "age_years": {
+                  "type": "integer",
+                  "format": "int32"
+                },
+                "dispensed_at": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "format": "date-time"
+                },
+                "item_count": {
+                  "type": "integer",
+                  "format": "int64"
+                },
+                "mrn": {
+                  "type": "string"
+                },
+                "patient_id": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "patient_name": {
+                  "type": "string"
+                },
+                "prescriber_name": {
+                  "type": "string"
+                },
+                "prescription_id": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "queue_code": {
+                  "type": "string"
+                },
+                "reviewed_at": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "format": "date-time"
+                },
+                "sex": {
+                  "$ref": "#/components/schemas/Sex"
+                },
+                "status": {
+                  "$ref": "#/components/schemas/PrescriptionStatus"
+                },
+                "submitted_at": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "format": "date-time"
+                },
+                "unit_name": {
+                  "type": "string"
+                },
+                "visit_id": {
+                  "type": "string",
+                  "format": "uuid"
                 }
               }
             }
@@ -9055,6 +9617,151 @@
           }
         }
       },
+      "PharmacyEntry": {
+        "type": "object",
+        "description": "A prescription in the pharmacy's work list.",
+        "required": [
+          "prescription_id",
+          "visit_id",
+          "patient_id",
+          "status",
+          "mrn",
+          "patient_name",
+          "sex",
+          "age_years",
+          "queue_code",
+          "unit_name",
+          "prescriber_name",
+          "item_count"
+        ],
+        "properties": {
+          "age_years": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "dispensed_at": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
+          "item_count": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "mrn": {
+            "type": "string"
+          },
+          "patient_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "patient_name": {
+            "type": "string"
+          },
+          "prescriber_name": {
+            "type": "string"
+          },
+          "prescription_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "queue_code": {
+            "type": "string"
+          },
+          "reviewed_at": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
+          "sex": {
+            "$ref": "#/components/schemas/Sex"
+          },
+          "status": {
+            "$ref": "#/components/schemas/PrescriptionStatus"
+          },
+          "submitted_at": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
+          "unit_name": {
+            "type": "string"
+          },
+          "visit_id": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      },
+      "PharmacyPrescription": {
+        "type": "object",
+        "description": "What the pharmacist sees of a prescription.",
+        "required": [
+          "entry",
+          "patient",
+          "allergies",
+          "diagnoses",
+          "prescription",
+          "prices"
+        ],
+        "properties": {
+          "allergies": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Allergy"
+            }
+          },
+          "diagnoses": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Diagnosis"
+            },
+            "description": "Diagnoses still in force, for the clinical check."
+          },
+          "dispense": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/Dispense"
+              }
+            ]
+          },
+          "entry": {
+            "$ref": "#/components/schemas/PharmacyEntry"
+          },
+          "patient": {
+            "$ref": "#/components/schemas/PatientSummary"
+          },
+          "prescription": {
+            "$ref": "#/components/schemas/Prescription"
+          },
+          "prices": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DrugPrice"
+            },
+            "description": "Current price of each drug, by drug id, for the handover total."
+          },
+          "review": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/PrescriptionReview"
+              }
+            ]
+          }
+        }
+      },
       "PractitionerKind": {
         "type": "string",
         "description": "Clinical role of an employee who serves patients, if any.",
@@ -9216,6 +9923,28 @@
           }
         }
       },
+      "PrescriptionReview": {
+        "type": "object",
+        "required": [
+          "reviewer_name",
+          "reviewed_at"
+        ],
+        "properties": {
+          "note": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "reviewed_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "reviewer_name": {
+            "type": "string"
+          }
+        }
+      },
       "PrescriptionStatus": {
         "type": "string",
         "description": "Where a prescription stands between the doctor and the pharmacy.",
@@ -9339,6 +10068,15 @@
           }
         }
       },
+      "ReceiverRelation": {
+        "type": "string",
+        "description": "Who took the drugs at the pharmacy counter.",
+        "enum": [
+          "patient",
+          "family",
+          "other"
+        ]
+      },
       "RecoveryCodes": {
         "type": "object",
         "required": [
@@ -9386,6 +10124,35 @@
         "properties": {
           "reason": {
             "type": "string"
+          }
+        }
+      },
+      "ReviewInput": {
+        "type": "object",
+        "description": "The pharmacist's checks (telaah resep). Each must be confirmed.",
+        "required": [
+          "administrative",
+          "pharmaceutical",
+          "clinical"
+        ],
+        "properties": {
+          "administrative": {
+            "type": "boolean",
+            "description": "Patient, prescriber, date and signature are complete."
+          },
+          "clinical": {
+            "type": "boolean",
+            "description": "Dose, duplication, interactions, allergies and contraindications."
+          },
+          "note": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "pharmaceutical": {
+            "type": "boolean",
+            "description": "Dosage form, strength, stability and compatibility fit."
           }
         }
       },

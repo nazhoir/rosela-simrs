@@ -260,6 +260,8 @@ export const messages = {
 	'permission.emr.allergy.write': 'Mencatat alergi pasien',
 	'permission.pharmacy.drug.read': 'Melihat daftar obat',
 	'permission.pharmacy.drug.manage': 'Mengubah daftar obat dan harga',
+	'permission.pharmacy.prescription.read': 'Melihat resep di farmasi',
+	'permission.pharmacy.prescription.dispense': 'Menelaah dan menyerahkan resep',
 
 	// Password change
 	'password.title': 'Ganti kata sandi',
@@ -442,10 +444,20 @@ export const messages = {
 	'emr.prescription_too_long': 'Satu resep paling banyak 30 obat.',
 	'emr.prescription_not_draft': 'Resep sudah dikirim ke farmasi dan tidak bisa diubah lagi.',
 	'pharmacy.drug_not_found': 'Obat tidak ditemukan atau tidak aktif.',
+	'pharmacy.prescription_not_found': 'Resep tidak ditemukan.',
+	'pharmacy.review_incomplete':
+		'Semua telaah (administratif, farmasetik, klinis) harus dinyatakan sesuai. Bila ada masalah, konfirmasikan dulu ke dokter penulis resep.',
+	'pharmacy.status_changed': 'Status resep sudah berubah. Muat ulang halaman.',
+	'pharmacy.not_reviewed': 'Resep harus ditelaah sebelum diserahkan.',
+	'pharmacy.items_mismatch': 'Setiap obat dalam resep harus dicatat tepat satu kali.',
+	'pharmacy.quantity_invalid': 'Jumlah yang diserahkan tidak boleh negatif atau melebihi resep.',
+	'pharmacy.short_reason_required': 'Tulis alasan bila jumlah yang diserahkan kurang dari resep.',
+	'pharmacy.counselling_required': 'Pastikan informasi obat sudah diberikan kepada penerima.',
 	'billing.tariff_not_found': 'Tarif tidak ditemukan atau tidak aktif.',
 
 	// Navigation: examination and pharmacy
 	'nav.drugs': 'Daftar obat',
+	'nav.pharmacy': 'Farmasi rawat jalan',
 
 	// Examination values
 	'diagnosis.kind.primary': 'Primer',
@@ -462,6 +474,9 @@ export const messages = {
 	'prescription.status.reviewed': 'Ditelaah',
 	'prescription.status.dispensed': 'Diserahkan',
 	'prescription.status.cancelled': 'Batal',
+	'receiver.patient': 'Pasien sendiri',
+	'receiver.family': 'Keluarga',
+	'receiver.other': 'Lainnya',
 	'drug.form.tablet': 'Tablet',
 	'drug.form.capsule': 'Kapsul',
 	'drug.form.syrup': 'Sirup',
