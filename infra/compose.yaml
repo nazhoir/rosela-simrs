@@ -30,6 +30,9 @@ x-rosela-env: &rosela-env
   ROSELA__SECURITY__DATA_KEY: ${ROSELA_DATA_KEY:?set ROSELA_DATA_KEY (roselactl gen-key)}
   ROSELA__SECURITY__SETUP_TOKEN: ${ROSELA_SETUP_TOKEN:-}
   ROSELA__SERVER__TRUST_PROXY_HEADERS: 'true'
+  # Origins of the desktop and kiosk apps (Tauri: tauri://localhost on macOS
+  # and Linux, http://tauri.localhost on Windows). The web app is same-origin.
+  ROSELA__SERVER__ALLOWED_ORIGINS: ${ROSELA_ALLOWED_ORIGINS:-[tauri://localhost, http://tauri.localhost, https://tauri.localhost]}
   # Passkeys work on the domain users open, over HTTPS.
   ROSELA__PASSKEY__RP_ID: ${ROSELA_DOMAIN:-localhost}
   ROSELA__PASSKEY__ORIGIN: https://${ROSELA_DOMAIN:-localhost}

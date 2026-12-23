@@ -205,3 +205,24 @@ pub fn telemetry_kill_switch() -> bool {
             .as_deref(),
     )
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn allowed_origins_parse_from_a_list_in_the_environment() {
+        figment::Jail::expect_with(|jail| {
+            jail.set_env(
+                "ROSELA__SERVER__ALLOWED_ORIGINS",
+                "[tauri://localhost, http://tauri.localhost]",
+            );
+            let config = Config::load().expect("config");
+            assert_eq!(
+                config.server.allowed_origins,
+                ["tauri://localhost", "http://tauri.localhost"]
+            );
+            Ok(())
+        });
+    }
+}
