@@ -70,5 +70,3 @@ server ada di [docs/deploy.md](docs/deploy.md).
 Lisensi campuran: AGPL-3.0-or-later untuk aplikasi, inti server dan UI; Apache-2.0 untuk klien
 integrasi SATUSEHAT/BPJS, pustaka pembayaran, dan klien API. Rincian di [docs/licensing.md](docs/licensing.md)
 dan [NOTICE](NOTICE). Kontribusi memakai DCO, tanpa CLA.
-
-Rosela-SIMRS tidak memuat kode SIMRS-Khanza. Khanza hanya dipakai sebagai referensi alur kerja.
