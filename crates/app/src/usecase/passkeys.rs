@@ -59,6 +59,7 @@ pub async fn start_registration(app: &App, session: &Session) -> AppResult<Passk
     let user = iam::find_user(&mut conn, session.user_id)
         .await?
         .ok_or(AppError::NotFound("auth.user_not_found"))?;
+    super::auth::require_own_password(&user)?;
     let existing: Vec<_> = iam::list_passkeys(&mut conn, user.id)
         .await?
         .into_iter()
@@ -99,6 +100,7 @@ pub async fn finish_registration(
     let user = iam::find_user(&mut tx, session.user_id)
         .await?
         .ok_or(AppError::NotFound("auth.user_not_found"))?;
+    super::auth::require_own_password(&user)?;
     let row = iam::insert_passkey(&mut tx, user.id, &credential_id, &name, &passkey).await?;
     let first = !user.mfa_enabled;
     let recovery_codes = if first {
