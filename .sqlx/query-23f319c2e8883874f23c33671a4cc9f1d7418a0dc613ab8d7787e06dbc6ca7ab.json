@@ -1,0 +1,17 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE emr.prescription SET status = $4,\n                submitted_at = CASE WHEN $4 = 'submitted' THEN now() ELSE submitted_at END\n         WHERE facility_id = $1 AND id = $2 AND status = $3",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid",
+        "Text",
+        "Text"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "23f319c2e8883874f23c33671a4cc9f1d7418a0dc613ab8d7787e06dbc6ca7ab"
+}

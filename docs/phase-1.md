@@ -19,10 +19,16 @@ QRIS, virtual accounts and bank reconciliation are phase 3.
 | Queue and triage | Vital signs at triage (blood pressure, pulse, respiration, temperature, SpO2, weight, height, BMI, pain) checked against plausible ranges, corrections kept as new entries; a patient becomes ready for the doctor after triage; call, call again, skip, call back, start and finish the examination; "call next" takes the first patient who is ready, otherwise the first waiting; live queue events over SSE (`/facilities/{id}/queue/events`) |
 | Queue display | `GET /devices/display/board` and live calls over SSE for paired queue displays, numbers and initials only; the call is spoken on the device in Indonesian (Web Speech), the last numbers stay on screen while offline |
 | Kiosk (APM) | Returning patients type their record number or NIK with their birth date (both must match; a wrong pair looks like an unknown patient; 20 tries a minute per kiosk), choose the polyclinic and the doctor of today, and print the queue ticket; new and BPJS patients go to the desk |
-| Web | Pendaftaran (returning and new patients, polyclinic and today's schedules, queue ticket), patient record with corrections and visit history, today's visits, Antrean poli with triage and calls (live), practice schedules, practitioner fields on employees, queue prefix on units |
+| Examination | CPPT in SOAP form, saved as a draft while the doctor types and signed with the author's name and profession; a signed note is never edited, only corrected by its author within 48 hours as a new note that names the reason, the old one stays visible as replaced; nurses and doctors write their own notes |
+| Diagnoses and procedures | ICD-10 diagnoses (one primary, any secondary, new or old case) and ICD-9-CM procedures with an optional tariff, both searched from the imported code sets; a wrong entry is taken out with a reason, never deleted; a visit can only finish with a primary diagnosis |
+| Allergies | Per patient, shown at the top of every examination |
+| Formulary | Drugs of the facility with dosage form, strength, unit, price and KFA code (Daftar obat); stock is phase 2 |
+| E-prescription | One prescription per visit, items with dose, frequency, route and quantity; it goes to the outpatient pharmacy when the examination finishes, an empty draft is dropped |
+| ICD-9-CM | `roselactl import-icd9cm` loads the WHO/Kemenkes ICD-9-CM file the facility holds, as for ICD-10 |
+| Web | Pemeriksaan (`/exam/{visit}`: SOAP with the triage vital signs, diagnoses, procedures, prescription, allergies, signed notes and corrections, visit history), opened from Antrean poli with "Mulai periksa"; Daftar obat |
+| Web (earlier) | Pendaftaran (returning and new patients, polyclinic and today's schedules, queue ticket), patient record with corrections and visit history, today's visits, Antrean poli with triage and calls (live), practice schedules, practitioner fields on employees, queue prefix on units |
 
 ## Not done yet
 
-- Examination: assessment, CPPT/SOAP, ICD-10 diagnoses, ICD-9-CM procedures, e-prescriptions.
 - Outpatient pharmacy, cashier (cash and EDC reference), SATUSEHAT submission.
 - Registry submissions and the `apps/registry` service.

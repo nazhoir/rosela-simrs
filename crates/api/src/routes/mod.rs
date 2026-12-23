@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 pub mod audit;
 pub mod auth;
+pub mod clinical;
 pub mod devices;
 pub mod events;
 pub mod facilities;
@@ -158,6 +159,59 @@ pub fn v1() -> Router<App> {
             get(telemetry::preview),
         )
         .route("/terminology/icd10", get(terminology::search_icd10))
+        .route("/terminology/icd9cm", get(terminology::search_icd9cm))
+        .route(
+            "/facilities/{facility_id}/visits/{visit_id}/record",
+            get(clinical::record),
+        )
+        .route(
+            "/facilities/{facility_id}/visits/{visit_id}/note",
+            put(clinical::save_note),
+        )
+        .route(
+            "/facilities/{facility_id}/visits/{visit_id}/note/sign",
+            post(clinical::sign_note),
+        )
+        .route(
+            "/facilities/{facility_id}/notes/{note_id}/correct",
+            post(clinical::correct_note),
+        )
+        .route(
+            "/facilities/{facility_id}/visits/{visit_id}/diagnoses",
+            post(clinical::add_diagnosis),
+        )
+        .route(
+            "/facilities/{facility_id}/visits/{visit_id}/diagnoses/{diagnosis_id}/remove",
+            post(clinical::remove_diagnosis),
+        )
+        .route(
+            "/facilities/{facility_id}/visits/{visit_id}/procedures",
+            post(clinical::add_procedure),
+        )
+        .route(
+            "/facilities/{facility_id}/visits/{visit_id}/procedures/{procedure_id}/remove",
+            post(clinical::remove_procedure),
+        )
+        .route(
+            "/facilities/{facility_id}/visits/{visit_id}/prescription",
+            put(clinical::save_prescription),
+        )
+        .route(
+            "/facilities/{facility_id}/patients/{patient_id}/allergies",
+            get(clinical::list_allergies).post(clinical::add_allergy),
+        )
+        .route(
+            "/facilities/{facility_id}/patients/{patient_id}/allergies/{allergy_id}/remove",
+            post(clinical::remove_allergy),
+        )
+        .route(
+            "/facilities/{facility_id}/drugs",
+            get(clinical::list_drugs).post(clinical::create_drug),
+        )
+        .route(
+            "/facilities/{facility_id}/drugs/{drug_id}",
+            put(clinical::update_drug),
+        )
         .route("/events", get(events::stream))
         .route("/permissions", get(users::permissions))
         .route("/auth/oidc", get(sso::status))

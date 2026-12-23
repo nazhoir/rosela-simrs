@@ -28,3 +28,16 @@ pub async fn search_icd10(
         items: terminology::search_icd10(&app, &a.principal, &q.q, q.limit).await?,
     }))
 }
+
+/// Searches ICD-9-CM procedure codes
+#[utoipa::path(get, path = "/api/v1/terminology/icd9cm", operation_id = "searchIcd9cm", tag = "terminology", params(SearchQuery),
+    responses((status = 200, body = List<Icd10Code>), (status = 422, body = ErrorBody)))]
+pub async fn search_icd9cm(
+    State(app): State<App>,
+    a: Auth,
+    Query(q): Query<SearchQuery>,
+) -> ApiResult<Json<List<Icd10Code>>> {
+    Ok(Json(List {
+        items: terminology::search_icd9cm(&app, &a.principal, &q.q, q.limit).await?,
+    }))
+}

@@ -1,0 +1,28 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT i.version, i.display FROM terminology.icd9cm i\n         JOIN terminology.active_version v ON v.system = 'icd9cm' AND v.version = i.version\n         WHERE i.code = $1",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "version",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 1,
+        "name": "display",
+        "type_info": "Text"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Text"
+      ]
+    },
+    "nullable": [
+      false,
+      false
+    ]
+  },
+  "hash": "a3980d0faa78d514babc63353196cd74d1568da80e4b77b402ee8cc14e108835"
+}

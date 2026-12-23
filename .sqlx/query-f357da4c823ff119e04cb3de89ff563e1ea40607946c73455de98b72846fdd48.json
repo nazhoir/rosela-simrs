@@ -1,0 +1,16 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE emr.progress_note SET replaced_by = $3\n         WHERE facility_id = $1 AND id = $2 AND status = 'signed' AND replaced_by IS NULL",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid",
+        "Uuid"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "f357da4c823ff119e04cb3de89ff563e1ea40607946c73455de98b72846fdd48"
+}

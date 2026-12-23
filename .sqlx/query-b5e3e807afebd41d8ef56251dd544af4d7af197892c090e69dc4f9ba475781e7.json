@@ -1,0 +1,71 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT id, position, drug_id, drug_name, dose, frequency, route, quantity, instructions\n         FROM emr.prescription_item\n         WHERE facility_id = $1 AND prescription_id = $2 AND removed_at IS NULL\n         ORDER BY position",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 1,
+        "name": "position",
+        "type_info": "Int2"
+      },
+      {
+        "ordinal": 2,
+        "name": "drug_id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 3,
+        "name": "drug_name",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 4,
+        "name": "dose",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 5,
+        "name": "frequency",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 6,
+        "name": "route",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 7,
+        "name": "quantity",
+        "type_info": "Numeric"
+      },
+      {
+        "ordinal": 8,
+        "name": "instructions",
+        "type_info": "Text"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      true
+    ]
+  },
+  "hash": "b5e3e807afebd41d8ef56251dd544af4d7af197892c090e69dc4f9ba475781e7"
+}

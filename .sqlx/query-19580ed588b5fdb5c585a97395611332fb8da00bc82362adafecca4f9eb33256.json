@@ -1,0 +1,55 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT v.id AS visit_id, v.visit_date, u.name AS unit_name,\n                  e.full_name AS \"practitioner_name?\",\n                  d.code AS \"primary_code?\", d.display AS \"primary_display?\"\n           FROM visit.visit v\n           JOIN core.unit u ON u.id = v.unit_id\n           LEFT JOIN core.employee e ON e.id = v.practitioner_id\n           LEFT JOIN emr.diagnosis d ON d.visit_id = v.id AND d.kind = 'primary' AND d.removed_at IS NULL\n           WHERE v.facility_id = $1 AND v.patient_id = $2 AND v.id <> $3 AND v.status = 'finished'\n           ORDER BY v.visit_date DESC, v.registered_at DESC\n           LIMIT $4",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "visit_id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 1,
+        "name": "visit_date",
+        "type_info": "Date"
+      },
+      {
+        "ordinal": 2,
+        "name": "unit_name",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 3,
+        "name": "practitioner_name?",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 4,
+        "name": "primary_code?",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 5,
+        "name": "primary_display?",
+        "type_info": "Text"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid",
+        "Uuid",
+        "Int8"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      false
+    ]
+  },
+  "hash": "19580ed588b5fdb5c585a97395611332fb8da00bc82362adafecca4f9eb33256"
+}

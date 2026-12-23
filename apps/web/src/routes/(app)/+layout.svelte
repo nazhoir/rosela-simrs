@@ -52,7 +52,8 @@
 					label: t('nav.icd10'),
 					icon: 'icd10',
 					perm: 'terminology.code.read'
-				}
+				},
+				{ href: '/(app)/drugs', label: t('nav.drugs'), icon: 'drugs', perm: 'pharmacy.drug.read' }
 			]
 		},
 		{

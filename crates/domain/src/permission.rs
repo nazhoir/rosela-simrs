@@ -29,6 +29,12 @@ pub mod codes {
     pub const QUEUE_MANAGE: &str = "visit.queue.manage";
     pub const EMR_READ: &str = "emr.record.read";
     pub const VITAL_RECORD: &str = "emr.vital.record";
+    pub const NOTE_WRITE: &str = "emr.note.write";
+    pub const DIAGNOSIS_WRITE: &str = "emr.diagnosis.write";
+    pub const PRESCRIPTION_WRITE: &str = "emr.prescription.write";
+    pub const ALLERGY_WRITE: &str = "emr.allergy.write";
+    pub const DRUG_READ: &str = "pharmacy.drug.read";
+    pub const DRUG_MANAGE: &str = "pharmacy.drug.manage";
 
     /// Every code above, used by tests that compare against the seed data.
     pub const ALL: &[&str] = &[
@@ -55,6 +61,12 @@ pub mod codes {
         QUEUE_MANAGE,
         EMR_READ,
         VITAL_RECORD,
+        NOTE_WRITE,
+        DIAGNOSIS_WRITE,
+        PRESCRIPTION_WRITE,
+        ALLERGY_WRITE,
+        DRUG_READ,
+        DRUG_MANAGE,
     ];
 }
 

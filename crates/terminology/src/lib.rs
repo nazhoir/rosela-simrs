@@ -5,3 +5,4 @@
 //! (see `docs/terminology-data.md`).
 
 pub mod icd10;
+pub mod icd9cm;

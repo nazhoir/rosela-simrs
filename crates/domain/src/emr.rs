@@ -2,6 +2,89 @@
 //! Rules for the electronic medical record (rekam medis elektronik).
 
 use crate::DomainError;
+use crate::code_enum;
+
+code_enum! {
+    pub enum DiagnosisKind {
+        Primary => "primary",
+        Secondary => "secondary",
+    }
+}
+
+code_enum! {
+    /// A new case, or a control visit for a case already known.
+    pub enum CaseStatus {
+        New => "new",
+        Old => "old",
+    }
+}
+
+code_enum! {
+    pub enum AllergySeverity {
+        Mild => "mild",
+        Moderate => "moderate",
+        Severe => "severe",
+    }
+}
+
+code_enum! {
+    pub enum NoteStatus {
+        Draft => "draft",
+        Signed => "signed",
+    }
+}
+
+code_enum! {
+    pub enum DrugForm {
+        Tablet => "tablet",
+        Capsule => "capsule",
+        Syrup => "syrup",
+        Suspension => "suspension",
+        Injection => "injection",
+        Infusion => "infusion",
+        Cream => "cream",
+        Ointment => "ointment",
+        Drops => "drops",
+        Inhaler => "inhaler",
+        Suppository => "suppository",
+        Powder => "powder",
+        Other => "other",
+    }
+}
+
+code_enum! {
+    pub enum Route {
+        Oral => "oral",
+        Topical => "topical",
+        Inhalation => "inhalation",
+        Ophthalmic => "ophthalmic",
+        Otic => "otic",
+        Nasal => "nasal",
+        Rectal => "rectal",
+        Vaginal => "vaginal",
+        Injection => "injection",
+        Other => "other",
+    }
+}
+
+code_enum! {
+    /// Where a prescription stands between the doctor and the pharmacy.
+    pub enum PrescriptionStatus {
+        /// Still being written during the examination.
+        Draft => "draft",
+        /// Sent to the pharmacy when the examination was signed.
+        Submitted => "submitted",
+        /// Checked by the pharmacist (telaah resep).
+        Reviewed => "reviewed",
+        /// Handed to the patient.
+        Dispensed => "dispensed",
+        Cancelled => "cancelled",
+    }
+}
+
+/// How long the author of a signed entry may still correct it
+/// (Permenkes 24/2022 article 30: corrections within 2 x 24 hours).
+pub const CORRECTION_WINDOW_HOURS: i64 = 48;
 
 /// Plausible ranges for vital signs. Values outside are typing mistakes,
 /// not clinical findings, so they are refused.

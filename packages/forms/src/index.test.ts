@@ -2,6 +2,7 @@
 import { expect, test } from 'bun:test';
 import {
 	adminForm,
+	drugForm,
 	fieldErrors,
 	passwordChangeForm,
 	tariffForm,
@@ -94,4 +95,21 @@ test('scheduleForm checks the hours', () => {
 	const s = { unit_id: 'u', employee_id: 'e', weekday: '1', starts_at: '12:00', ends_at: '08:00' };
 	expect(scheduleForm.safeParse(s).success).toBe(false);
 	expect(scheduleForm.parse({ ...s, ends_at: '14:00', quota: '' }).quota).toBeUndefined();
+});
+
+test('drug forms drop empty optional text and keep the price exact', () => {
+	const r = drugForm.parse({
+		code: 'para500',
+		name: 'Paracetamol',
+		generic_name: ' ',
+		form: 'tablet',
+		strength: '500 mg',
+		unit: 'tablet',
+		price: '350.00',
+		kfa_code: ''
+	});
+	expect(r.code).toBe('PARA500');
+	expect(r.generic_name).toBeUndefined();
+	expect(r.kfa_code).toBeUndefined();
+	expect(r.price).toBe('350.00');
 });

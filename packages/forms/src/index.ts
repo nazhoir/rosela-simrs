@@ -235,6 +235,34 @@ export const rupiahAmount = z
 
 export const tariffForm = z.object({ code, name: required(200), amount: rupiahAmount });
 
+export const drugFormKind = z.enum([
+	'tablet',
+	'capsule',
+	'syrup',
+	'suspension',
+	'injection',
+	'infusion',
+	'cream',
+	'ointment',
+	'drops',
+	'inhaler',
+	'suppository',
+	'powder',
+	'other'
+]);
+
+/** A drug of the facility's formulary; stock comes in phase 2. */
+export const drugForm = z.object({
+	code,
+	name: required(200),
+	generic_name: optionalText(200),
+	form: drugFormKind,
+	strength: optionalText(60),
+	unit: required(30),
+	price: rupiahAmount,
+	kfa_code: optionalText(30)
+});
+
 export const telemetryForm = z.object({
 	update_check: z.boolean(),
 	register_facility: z.boolean(),
