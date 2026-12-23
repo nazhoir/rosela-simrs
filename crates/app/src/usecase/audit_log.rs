@@ -54,11 +54,19 @@ pub async fn prepare_partitions(app: &App) -> AppResult<()> {
 pub async fn verify_chain(app: &App) -> AppResult<ChainCheck> {
     // Runs from roselactl on the server; it must see every facility's events.
     let mut conn = app.system_tx().await?;
+    Ok(check_chain(&mut conn).await?)
+}
+
+/// The chain check on a connection that sees every event (system scope or
+/// the schema owner).
+pub async fn check_chain(
+    conn: &mut rosela_db::PgConnection,
+) -> rosela_db::sqlx::Result<ChainCheck> {
     let mut after = 0;
     let mut prev = GENESIS_HASH.to_vec();
     let mut total = 0;
     loop {
-        let rows = audit::list_chain(&mut conn, after, 1_000).await?;
+        let rows = audit::list_chain(conn, after, 1_000).await?;
         if rows.is_empty() {
             return Ok(ChainCheck::Intact { events: total });
         }

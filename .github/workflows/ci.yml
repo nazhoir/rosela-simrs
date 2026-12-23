@@ -19,6 +19,7 @@ jobs:
     outputs:
       rust: ${{ steps.filter.outputs.rust }}
       frontend: ${{ steps.filter.outputs.frontend }}
+      infra: ${{ steps.filter.outputs.infra }}
     steps:
       - uses: actions/checkout@v4
       - uses: dorny/paths-filter@v3
@@ -33,6 +34,9 @@ jobs:
               - 'Cargo.lock'
               - 'deny.toml'
               - 'openapi/**'
+            infra:
+              - 'infra/**'
+              - 'scripts/backup-smoke-test.sh'
             frontend:
               - 'apps/**'
               - 'packages/**'
@@ -134,6 +138,19 @@ jobs:
         with: { workspaces: 'apps/desktop/src-tauri -> target' }
       - run: cargo check --manifest-path apps/desktop/src-tauri/Cargo.toml --locked
       - run: cargo check --manifest-path apps/kiosk/src-tauri/Cargo.toml
+
+  backup:
+    needs: changes
+    if: needs.changes.outputs.infra == 'true' || github.event_name == 'push'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Compose file is valid
+        run: |
+          printf 'POSTGRES_PASSWORD=x\nROSELA_DB_RUNTIME_PASSWORD=x\nROSELA_DATA_KEY=x\nROSELA_BACKUP_PASSPHRASE=x\n' > /tmp/ci.env
+          docker compose -f infra/compose.yaml --env-file /tmp/ci.env config -q
+      - name: Backup and point-in-time restore
+        run: sh scripts/backup-smoke-test.sh
 
   secrets:
     runs-on: ubuntu-latest

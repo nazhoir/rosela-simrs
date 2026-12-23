@@ -8,6 +8,22 @@ name: rosela
 
 # The API and worker log in as rosela_api, which can read and write data
 # but cannot change the schema; only `migrate` uses the owner account.
+# Backups: pgBackRest in the postgres image archives every WAL segment and
+# the backup service takes a full backup on Sundays and a differential one
+# on other days. Restores: infra/restore.sh. See docs/deploy.md.
+x-backup-env: &backup-env
+  POSTGRES_USER: rosela
+  POSTGRES_DB: rosela
+  TZ: ${ROSELA_TZ:-Asia/Jakarta}
+  ROSELA_BACKUP_PASSPHRASE: ${ROSELA_BACKUP_PASSPHRASE:?set ROSELA_BACKUP_PASSPHRASE (openssl rand -base64 48)}
+  ROSELA_BACKUP_HOUR: ${ROSELA_BACKUP_HOUR:-1}
+  ROSELA_BACKUP_KEEP_FULL: ${ROSELA_BACKUP_KEEP_FULL:-4}
+  ROSELA_BACKUP_S3_BUCKET: ${ROSELA_BACKUP_S3_BUCKET:-}
+  ROSELA_BACKUP_S3_ENDPOINT: ${ROSELA_BACKUP_S3_ENDPOINT:-}
+  ROSELA_BACKUP_S3_REGION: ${ROSELA_BACKUP_S3_REGION:-}
+  ROSELA_BACKUP_S3_KEY: ${ROSELA_BACKUP_S3_KEY:-}
+  ROSELA_BACKUP_S3_SECRET: ${ROSELA_BACKUP_S3_SECRET:-}
+
 x-rosela-env: &rosela-env
   ROSELA__DATABASE__URL: postgres://rosela_api:${ROSELA_DB_RUNTIME_PASSWORD:?set ROSELA_DB_RUNTIME_PASSWORD}@postgres:5432/rosela
   ROSELA__REDIS__URL: redis://redis:6379
@@ -28,19 +44,42 @@ x-rosela-env: &rosela-env
 
 services:
   postgres:
-    image: postgres:17-alpine
+    image: ${ROSELA_REGISTRY:-ghcr.io/OWNER}/rosela-postgres:${ROSELA_VERSION:-latest}
+    build: { context: .., dockerfile: infra/docker/postgres.Dockerfile }
     restart: unless-stopped
     environment:
-      POSTGRES_USER: rosela
-      POSTGRES_DB: rosela
+      <<: *backup-env
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD}
     volumes:
       - pgdata:/var/lib/postgresql/data
+      - pgsocket:/var/run/postgresql
+      # Put this on another disk or a NAS share: `ROSELA_BACKUP_DIR=/mnt/backup`.
+      - ${ROSELA_BACKUP_DIR:-backups}:/backups
     healthcheck:
       test: ['CMD-SHELL', 'pg_isready -U rosela -d rosela']
       interval: 5s
       timeout: 5s
       retries: 20
+
+  backup:
+    image: ${ROSELA_REGISTRY:-ghcr.io/OWNER}/rosela-postgres:${ROSELA_VERSION:-latest}
+    restart: unless-stopped
+    user: postgres
+    entrypoint: ['rosela-backup-loop']
+    environment: *backup-env
+    volumes:
+      - pgdata:/var/lib/postgresql/data:ro
+      - pgsocket:/var/run/postgresql
+      - ${ROSELA_BACKUP_DIR:-backups}:/backups
+      - backupstate:/var/lib/pgbackrest
+    depends_on:
+      postgres: { condition: service_healthy }
+    healthcheck:
+      # Unhealthy when the last good backup is older than two days.
+      test:
+        ['CMD-SHELL', 'test -n "$$(find /var/lib/pgbackrest/last-success -mmin -2880 2>/dev/null)"']
+      interval: 1h
+      start_period: 6h
 
   redis:
     image: valkey/valkey:8-alpine
@@ -106,5 +145,8 @@ services:
 
 volumes:
   pgdata:
+  pgsocket:
+  backups:
+  backupstate:
   redisdata:
   caddydata:

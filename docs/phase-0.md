@@ -29,10 +29,10 @@ installation.
 | Desktop | Tauri 2 shell that loads the static web build, `print_receipt` command (no printer driver yet) |
 | Mobile | Expo + Expo Router: login (including MFA), token in `expo-secure-store`, facility home |
 | Infra | Docker Compose (PostgreSQL 17, Valkey, migrate, api, worker, web, Caddy), distroless Dockerfiles |
+| Backups and upgrades | pgBackRest in the PostgreSQL image: continuous WAL archiving, weekly full and daily differential backups, AES-256 encryption, a second disk or S3-compatible storage, point-in-time restore (`infra/restore.sh`); `roselactl upgrade` and `infra/upgrade.sh` (backup first, checks, migrations recorded in the audit log); CI builds the image and restores to a point in time |
 | CI | fmt, clippy, tests with PostgreSQL and Redis, OpenAPI and `.sqlx` checks, cargo-deny, licence and SPDX checks, layer rules, i18n, DCO, gitleaks, web/kiosk builds, Expo bundle, Tauri check |
 
 ## Not done yet (rest of phase 0 and later)
 
-- pgBackRest/WAL-G backups in Compose and `roselactl upgrade`.
 - Playwright end-to-end tests.
 - Registry submissions (phase 1) and the `apps/registry` service.
