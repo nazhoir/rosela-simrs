@@ -1,0 +1,12 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "DELETE FROM telemetry.installation",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": []
+    },
+    "nullable": []
+  },
+  "hash": "9d1047ac294ee43e6a7805200b1bc72686317e643d81941f9dbdad511a6accf6"
+}

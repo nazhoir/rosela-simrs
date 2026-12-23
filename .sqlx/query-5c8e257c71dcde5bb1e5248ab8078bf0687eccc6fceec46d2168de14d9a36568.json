@@ -1,0 +1,29 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT i.code, i.display\n         FROM terminology.icd10 i\n         JOIN terminology.active_version v ON v.system = 'icd10' AND v.version = i.version\n         WHERE i.code LIKE upper($1) || '%' OR i.display ILIKE '%' || $1 || '%'\n         ORDER BY (i.code LIKE upper($1) || '%') DESC, i.code\n         LIMIT $2",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "code",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 1,
+        "name": "display",
+        "type_info": "Text"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Text",
+        "Int8"
+      ]
+    },
+    "nullable": [
+      false,
+      false
+    ]
+  },
+  "hash": "5c8e257c71dcde5bb1e5248ab8078bf0687eccc6fceec46d2168de14d9a36568"
+}

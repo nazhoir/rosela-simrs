@@ -1,0 +1,16 @@
+[package]
+name = "rosela-migrate-khanza"
+description = "Import data from an existing SIMRS-Khanza database into Rosela-SIMRS (phase 2)"
+license = "AGPL-3.0-or-later"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+repository.workspace = true
+authors.workspace = true
+publish = false
+
+[lints]
+workspace = true
+
+[dependencies]
+serde.workspace = true

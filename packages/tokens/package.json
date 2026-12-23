@@ -1,0 +1,20 @@
+{
+	"name": "@rosela/tokens",
+	"version": "0.1.0",
+	"private": true,
+	"license": "AGPL-3.0-or-later",
+	"type": "module",
+	"exports": {
+		".": "./src/index.ts",
+		"./theme.css": "./theme.css"
+	},
+	"scripts": {
+		"gen": "bun scripts/gen-css.ts",
+		"check": "tsc --noEmit && bun scripts/gen-css.ts --check",
+		"lint": "eslint .",
+		"test": "bun test"
+	},
+	"devDependencies": {
+		"@rosela/config": "workspace:*"
+	}
+}

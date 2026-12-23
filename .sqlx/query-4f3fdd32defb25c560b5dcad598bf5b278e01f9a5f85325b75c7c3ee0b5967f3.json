@@ -1,0 +1,52 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT update_check, register_facility, public_listing, basic_stats, contact_email, updated_at\n         FROM telemetry.facility_setting WHERE facility_id = $1",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "update_check",
+        "type_info": "Bool"
+      },
+      {
+        "ordinal": 1,
+        "name": "register_facility",
+        "type_info": "Bool"
+      },
+      {
+        "ordinal": 2,
+        "name": "public_listing",
+        "type_info": "Bool"
+      },
+      {
+        "ordinal": 3,
+        "name": "basic_stats",
+        "type_info": "Bool"
+      },
+      {
+        "ordinal": 4,
+        "name": "contact_email",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 5,
+        "name": "updated_at",
+        "type_info": "Timestamptz"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false,
+      true,
+      false
+    ]
+  },
+  "hash": "4f3fdd32defb25c560b5dcad598bf5b278e01f9a5f85325b75c7c3ee0b5967f3"
+}

@@ -1,0 +1,72 @@
+[workspace]
+resolver = "3"
+members = ["crates/*"]
+# Tauri shells are built by the Tauri CLI and need native WebView libraries,
+# so they are not part of the server workspace.
+exclude = ["apps/desktop/src-tauri", "apps/kiosk/src-tauri"]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.88"
+repository = "https://github.com/OWNER/rosela-simrs"
+homepage = "https://github.com/OWNER/rosela-simrs"
+authors = ["Rosela-SIMRS contributors"]
+
+[workspace.dependencies]
+# Internal crates
+rosela-api = { path = "crates/api" }
+rosela-app = { path = "crates/app" }
+rosela-audit = { path = "crates/audit" }
+rosela-auth = { path = "crates/auth" }
+rosela-db = { path = "crates/db" }
+rosela-domain = { path = "crates/domain" }
+rosela-integrations = { path = "crates/integrations" }
+rosela-migrate-khanza = { path = "crates/migrate-khanza" }
+rosela-payments-core = { path = "crates/payments-core" }
+rosela-telemetry = { path = "crates/telemetry" }
+rosela-terminology = { path = "crates/terminology" }
+rosela-worker = { path = "crates/worker" }
+
+# Third-party
+aes-gcm = "0.10"
+anyhow = "1"
+argon2 = { version = "0.5", features = ["std"] }
+axum = { version = "0.8", features = ["macros"] }
+base64 = "0.22"
+clap = { version = "4", features = ["derive", "env"] }
+csv = "1"
+figment = { version = "0.10", features = ["toml", "env"] }
+hex = "0.4"
+http = "1"
+rand = "0.9"
+redis = { version = "0.32", default-features = false, features = ["tokio-comp", "connection-manager", "streams", "aio"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+sha2 = "0.10"
+sqlx = { version = "0.8", default-features = false, features = ["runtime-tokio", "tls-rustls", "postgres", "macros", "migrate", "uuid", "time", "json", "rust_decimal", "ipnetwork"] }
+rust_decimal = { version = "1", features = ["serde-str"] }
+subtle = "2"
+thiserror = "2"
+time = { version = "0.3", features = ["serde", "formatting", "parsing", "macros"] }
+tokio = { version = "1", features = ["macros", "rt-multi-thread", "signal", "net", "time"] }
+totp-rs = { version = "5", features = ["otpauth", "gen_secret"] }
+tower = { version = "0.5", features = ["util", "timeout"] }
+tower-http = { version = "0.6", features = ["trace", "request-id", "cors", "timeout", "compression-gzip", "limit", "set-header", "util"] }
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", features = ["env-filter", "json"] }
+utoipa = { version = "5", features = ["uuid", "time", "decimal"] }
+uuid = { version = "1", features = ["v4", "v7", "serde"] }
+
+[workspace.lints.rust]
+unsafe_code = "forbid"
+
+[workspace.lints.clippy]
+dbg_macro = "warn"
+todo = "warn"
+unwrap_used = "warn"
+
+[profile.release]
+lto = "thin"
+codegen-units = 1
+strip = "symbols"

@@ -1,0 +1,4 @@
+/* SPDX-License-Identifier: AGPL-3.0-or-later */
+@import 'tailwindcss';
+@import '@rosela/ui/styles.css';
+@source '../../../../packages/ui/src';

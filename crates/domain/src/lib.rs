@@ -1,0 +1,14 @@
+// SPDX-License-Identifier: AGPL-3.0-or-later
+//! Domain types for Rosela-SIMRS.
+//!
+//! This crate holds entities, value objects and business rules. It must not
+//! depend on the database, HTTP or any network client; the CI layer check in
+//! `scripts/check-boundaries.ts` enforces that.
+
+pub mod error;
+pub mod facility;
+pub mod ids;
+pub mod nik;
+pub mod permission;
+
+pub use error::DomainError;

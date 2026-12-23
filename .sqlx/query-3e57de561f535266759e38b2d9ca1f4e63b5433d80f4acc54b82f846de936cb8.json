@@ -1,0 +1,28 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT DISTINCT ur.facility_id, rp.permission_code\n         FROM iam.user_role ur\n         JOIN iam.role_permission rp ON rp.role_id = ur.role_id\n         JOIN core.facility f ON f.id = ur.facility_id AND f.is_active\n         WHERE ur.user_id = $1",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "facility_id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 1,
+        "name": "permission_code",
+        "type_info": "Text"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false,
+      false
+    ]
+  },
+  "hash": "3e57de561f535266759e38b2d9ca1f4e63b5433d80f4acc54b82f846de936cb8"
+}

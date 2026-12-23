@@ -1,0 +1,14 @@
+target/
+node_modules/
+build/
+build-static/
+dist/
+.svelte-kit/
+.expo/
+.sqlx/
+openapi/
+packages/api-client/src/schema.d.ts
+packages/tokens/theme.css
+apps/mobile/expo-env.d.ts
+bun.lock
+*.md

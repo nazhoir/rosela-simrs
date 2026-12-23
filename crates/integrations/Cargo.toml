@@ -1,0 +1,17 @@
+[package]
+name = "rosela-integrations"
+description = "Clients for Indonesian health integrations (SATUSEHAT, BPJS); usable by any SIMRS"
+license = "Apache-2.0"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+repository.workspace = true
+authors.workspace = true
+publish = false
+
+[lints]
+workspace = true
+
+[dependencies]
+serde.workspace = true
+thiserror.workspace = true

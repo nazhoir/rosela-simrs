@@ -1,0 +1,37 @@
+{
+	"name": "@rosela/kiosk",
+	"version": "0.1.0",
+	"private": true,
+	"license": "AGPL-3.0-or-later",
+	"type": "module",
+	"imports": {
+		"#lib/*": "./src/lib/*"
+	},
+	"scripts": {
+		"dev": "vite dev --port 5174",
+		"build": "vite build",
+		"prepare": "svelte-kit sync || echo ''",
+		"check": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json",
+		"lint": "eslint .",
+		"tauri": "tauri"
+	},
+	"dependencies": {
+		"@rosela/api-client": "workspace:*",
+		"@rosela/i18n": "workspace:*",
+		"@rosela/tokens": "workspace:*",
+		"@rosela/ui": "workspace:*"
+	},
+	"devDependencies": {
+		"@rosela/config": "workspace:*",
+		"@sveltejs/adapter-static": "^4.0.2",
+		"@sveltejs/kit": "^3.7.0",
+		"@sveltejs/vite-plugin-svelte": "^7.4.0",
+		"@tailwindcss/vite": "^4.3.5",
+		"@tauri-apps/cli": "^2.13.1",
+		"svelte": "^5.63.0",
+		"svelte-check": "^4.8.2",
+		"tailwindcss": "^4.3.5",
+		"typescript": "^6.0.3",
+		"vite": "^8.4.5"
+	}
+}

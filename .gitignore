@@ -1,0 +1,33 @@
+# Rust
+/target/
+apps/*/src-tauri/target/
+apps/*/src-tauri/gen/schemas/
+
+# Bun / Node
+node_modules/
+.turbo/
+
+# SvelteKit
+.svelte-kit/
+build/
+build-static/
+
+# Expo
+.expo/
+dist/
+apps/mobile/android/
+apps/mobile/ios/
+apps/mobile/expo-env.d.ts
+
+# Local configuration and secrets
+.env
+.env.*
+!.env.example
+infra/.env
+rosela.toml
+
+# Editors and OS
+.DS_Store
+Thumbs.db
+.idea/
+*.swp

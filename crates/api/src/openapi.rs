@@ -1,0 +1,74 @@
+// SPDX-License-Identifier: AGPL-3.0-or-later
+//! OpenAPI 3.1 document generated from the handlers. `roselactl openapi`
+//! writes it to `openapi/openapi.json`, which is committed; CI fails when
+//! the committed file and the code disagree.
+
+use crate::error::{ErrorBody, ErrorDetail};
+use crate::routes;
+use rosela_domain::facility::{FacilityKind, UnitKind};
+use utoipa::OpenApi;
+use utoipa::openapi::security::{ApiKey, ApiKeyValue, HttpAuthScheme, HttpBuilder, SecurityScheme};
+
+#[derive(OpenApi)]
+#[openapi(
+    info(
+        title = "Rosela-SIMRS API",
+        description = "API internal Rosela-SIMRS. Field names and codes are English; user-facing text comes from @rosela/i18n.",
+        license(name = "AGPL-3.0-or-later", identifier = "AGPL-3.0-or-later")
+    ),
+    paths(
+        routes::health::health,
+        routes::setup::status,
+        routes::setup::initialize,
+        routes::setup::telemetry_preview,
+        routes::auth::login,
+        routes::auth::verify_mfa,
+        routes::auth::logout,
+        routes::auth::me,
+        routes::auth::totp_setup,
+        routes::auth::totp_confirm,
+        routes::facilities::list,
+        routes::facilities::create,
+        routes::facilities::list_units,
+        routes::facilities::create_unit,
+        routes::facilities::list_employees,
+        routes::facilities::create_employee,
+        routes::facilities::list_tariffs,
+        routes::facilities::create_tariff,
+        routes::audit::list,
+        routes::telemetry::get_settings,
+        routes::telemetry::update_settings,
+        routes::telemetry::preview,
+        routes::terminology::search_icd10,
+    ),
+    components(schemas(ErrorBody, ErrorDetail, FacilityKind, UnitKind)),
+    modifiers(&SecurityAddon),
+    security(("session_cookie" = []), ("bearer" = []))
+)]
+pub struct ApiDoc;
+
+struct SecurityAddon;
+
+impl utoipa::Modify for SecurityAddon {
+    fn modify(&self, openapi: &mut utoipa::openapi::OpenApi) {
+        let components = openapi.components.get_or_insert_with(Default::default);
+        components.add_security_scheme(
+            "session_cookie",
+            SecurityScheme::ApiKey(ApiKey::Cookie(ApiKeyValue::with_description(
+                "__Host-rosela_session",
+                "Browser session. Requests that change data also need the X-CSRF-Token header.",
+            ))),
+        );
+        components.add_security_scheme(
+            "bearer",
+            SecurityScheme::Http(HttpBuilder::new().scheme(HttpAuthScheme::Bearer).build()),
+        );
+    }
+}
+
+/// The document as pretty JSON with a trailing newline.
+pub fn json() -> String {
+    let mut s = ApiDoc::openapi().to_pretty_json().unwrap_or_default();
+    s.push('\n');
+    s
+}

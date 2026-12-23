@@ -1,0 +1,103 @@
+// SPDX-License-Identifier: AGPL-3.0-or-later
+//! Background worker. Runs as `rosela-api worker`, from the same binary as
+//! the API, so business rules exist only once (in `rosela-app`).
+//!
+//! Phase 0 sets up the job loop on a Redis Stream with a consumer group.
+//! Jobs arrive in later phases: the SATUSEHAT/BPJS outbox (phase 1/2) and
+//! the opt-in telemetry sender (phase 1), which always checks the
+//! `ROSELA_TELEMETRY=off` kill switch first.
+
+use anyhow::Context;
+use redis::aio::ConnectionManager;
+use rosela_app::App;
+use std::time::Duration;
+
+pub const STREAM: &str = "jobs";
+pub const GROUP: &str = "rosela-worker";
+
+/// Job kinds known to this version. Unknown kinds are left pending so that a
+/// newer worker can pick them up during a rolling upgrade.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum JobKind {
+    /// Liveness check used by tests and monitoring.
+    Ping,
+}
+
+impl JobKind {
+    pub fn parse(value: &str) -> Option<Self> {
+        match value {
+            "ping" => Some(JobKind::Ping),
+            _ => None,
+        }
+    }
+}
+
+pub async fn run(app: App, shutdown: impl std::future::Future<Output = ()>) -> anyhow::Result<()> {
+    let client = redis::Client::open(app.config.redis.url.as_str()).context("parsing Redis URL")?;
+    let mut redis = ConnectionManager::new(client)
+        .await
+        .context("connecting to Redis")?;
+    let stream = format!("{}{STREAM}", app.config.redis.key_prefix);
+    ensure_group(&mut redis, &stream).await?;
+    let consumer = format!("worker-{}", std::process::id());
+    tracing::info!(%stream, %consumer, telemetry_off = rosela_app::config::telemetry_kill_switch(), "worker started");
+    tokio::pin!(shutdown);
+    loop {
+        tokio::select! {
+            _ = &mut shutdown => {
+                tracing::info!("worker stopping");
+                return Ok(());
+            }
+            res = read_batch(&mut redis, &stream, &consumer) => {
+                if let Err(err) = res {
+                    tracing::warn!(error = ?err, "worker read failed; retrying");
+                    tokio::time::sleep(Duration::from_secs(2)).await;
+                }
+            }
+        }
+    }
+}
+
+async fn ensure_group(redis: &mut ConnectionManager, stream: &str) -> anyhow::Result<()> {
+    let res: redis::RedisResult<()> = redis::cmd("XGROUP")
+        .arg("CREATE")
+        .arg(stream)
+        .arg(GROUP)
+        .arg("$")
+        .arg("MKSTREAM")
+        .query_async(redis)
+        .await;
+    match res {
+        Ok(()) => Ok(()),
+        Err(e) if e.code() == Some("BUSYGROUP") => Ok(()),
+        Err(e) => Err(e.into()),
+    }
+}
+
+async fn read_batch(
+    redis: &mut ConnectionManager,
+    stream: &str,
+    consumer: &str,
+) -> anyhow::Result<()> {
+    let opts = redis::streams::StreamReadOptions::default()
+        .group(GROUP, consumer)
+        .count(16)
+        .block(5_000);
+    let reply: Option<redis::streams::StreamReadReply> =
+        redis::AsyncCommands::xread_options(redis, &[stream], &[">"], &opts).await?;
+    let Some(reply) = reply else { return Ok(()) };
+    for key in reply.keys {
+        for entry in key.ids {
+            let kind: Option<String> = entry.get("kind");
+            match kind.as_deref().and_then(JobKind::parse) {
+                Some(JobKind::Ping) => {
+                    tracing::debug!(id = %entry.id, "ping job");
+                    redis::AsyncCommands::xack::<_, _, _, ()>(redis, stream, GROUP, &[&entry.id])
+                        .await?;
+                }
+                None => tracing::warn!(id = %entry.id, ?kind, "unknown job kind left pending"),
+            }
+        }
+    }
+    Ok(())
+}

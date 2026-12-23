@@ -1,0 +1,13 @@
+{
+	"$schema": "https://shadcn-svelte.com/schema.json",
+	"tailwind": { "css": "src/styles.css", "baseColor": "neutral" },
+	"aliases": {
+		"components": "@rosela/ui/components",
+		"utils": "@rosela/ui/utils",
+		"ui": "@rosela/ui/components",
+		"hooks": "@rosela/ui/hooks",
+		"lib": "@rosela/ui"
+	},
+	"typescript": true,
+	"registry": "https://shadcn-svelte.com/registry"
+}

@@ -1,0 +1,32 @@
+{
+	"name": "rosela-simrs",
+	"private": true,
+	"license": "AGPL-3.0-or-later",
+	"type": "module",
+	"packageManager": "bun@1.4.5",
+	"workspaces": [
+		"apps/*",
+		"packages/*"
+	],
+	"scripts": {
+		"dev": "turbo run dev --filter=@rosela/web",
+		"build": "turbo run build",
+		"check": "turbo run check",
+		"lint": "turbo run lint",
+		"test": "turbo run test",
+		"format": "prettier --write .",
+		"format:check": "prettier --check .",
+		"gen:api": "bun run --cwd packages/api-client gen",
+		"gen:tokens": "bun run --cwd packages/tokens gen",
+		"check:licenses": "bun scripts/check-licenses.ts",
+		"check:boundaries": "bun scripts/check-boundaries.ts"
+	},
+	"devDependencies": {
+		"@rosela/config": "workspace:*",
+		"@types/bun": "^1.5.0",
+		"prettier": "^3.10.3",
+		"prettier-plugin-svelte": "^4.2.0",
+		"turbo": "^2.11.17",
+		"typescript": "^6.0.3"
+	}
+}

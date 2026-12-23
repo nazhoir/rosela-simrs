@@ -1,0 +1,35 @@
+[package]
+name = "rosela-app"
+description = "Rosela-SIMRS use cases: one function per action, with permission checks and audit"
+license = "AGPL-3.0-or-later"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+repository.workspace = true
+authors.workspace = true
+publish = false
+
+[lints]
+workspace = true
+
+[dependencies]
+rosela-audit.workspace = true
+rosela-auth.workspace = true
+rosela-db.workspace = true
+rosela-domain.workspace = true
+rosela-telemetry.workspace = true
+anyhow.workspace = true
+figment.workspace = true
+redis.workspace = true
+rust_decimal.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+thiserror.workspace = true
+time.workspace = true
+tokio.workspace = true
+tracing.workspace = true
+utoipa.workspace = true
+uuid.workspace = true
+
+[dev-dependencies]
+sqlx.workspace = true

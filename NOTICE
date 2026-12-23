@@ -1,0 +1,14 @@
+Rosela-SIMRS
+Copyright 2026 Rosela-SIMRS contributors
+
+Sebagian besar kode berlisensi GNU Affero General Public License v3.0 atau
+versi sesudahnya (lihat LICENSE). Folder berikut berlisensi Apache License 2.0
+(lihat LICENSE di masing-masing folder):
+  - crates/integrations
+  - crates/payments-core
+  - packages/api-client
+
+Komponen UI di packages/ui mengikuti pola shadcn-svelte (MIT License,
+Copyright (c) 2023 Hunter Johnston, CokaKoala, shadcn).
+
+Rosela-SIMRS tidak memuat kode, skema SQL, maupun template dari SIMRS-Khanza.

@@ -1,0 +1,78 @@
+// SPDX-License-Identifier: AGPL-3.0-or-later
+use crate::config::Config;
+use crate::ratelimit::RateLimiter;
+use crate::sessions::SessionStore;
+use anyhow::Context;
+use rosela_auth::crypto::DataCipher;
+use rosela_auth::password::{
+    BreachedPasswordCheck, BuiltinBreachedList, HashCost, PasswordHasherService,
+};
+use rosela_db::sqlx::PgPool;
+use std::sync::Arc;
+
+/// Shared state for every use case. Cheap to clone.
+#[derive(Clone)]
+pub struct App {
+    pub db: PgPool,
+    pub sessions: SessionStore,
+    pub limiter: RateLimiter,
+    pub hasher: Arc<PasswordHasherService>,
+    pub breached: Arc<dyn BreachedPasswordCheck>,
+    pub cipher: DataCipher,
+    pub config: Arc<Config>,
+    /// Token the first-run wizard must present.
+    pub setup_token: Arc<String>,
+}
+
+/// Facts about the request that go into audit events.
+#[derive(Debug, Clone, Default)]
+pub struct RequestMeta {
+    pub ip: Option<String>,
+    pub request_id: Option<String>,
+}
+
+impl App {
+    pub async fn from_config(config: Config) -> anyhow::Result<Self> {
+        let db = rosela_db::connect(&config.database.url, config.database.max_connections)
+            .await
+            .context("connecting to PostgreSQL")?;
+        let redis = redis::Client::open(config.redis.url.as_str()).context("parsing Redis URL")?;
+        let manager = redis::aio::ConnectionManager::new(redis)
+            .await
+            .context("connecting to Redis")?;
+        Self::new(config, db, manager)
+    }
+
+    pub fn new(
+        config: Config,
+        db: PgPool,
+        redis: redis::aio::ConnectionManager,
+    ) -> anyhow::Result<Self> {
+        let cipher = DataCipher::from_base64(&config.security.data_key).context(
+            "ROSELA__SECURITY__DATA_KEY must be 32 bytes in base64 (run `roselactl gen-key`)",
+        )?;
+        let hasher = PasswordHasherService::new(HashCost {
+            memory_kib: config.security.argon2_memory_kib,
+            iterations: config.security.argon2_iterations,
+            parallelism: 1,
+        })
+        .map_err(|e| anyhow::anyhow!("invalid Argon2 settings: {e}"))?;
+        let setup_token = config
+            .security
+            .setup_token
+            .clone()
+            .filter(|t| !t.trim().is_empty())
+            .unwrap_or_else(|| rosela_auth::token::random_token(18));
+        let prefix = config.redis.key_prefix.clone();
+        Ok(Self {
+            db,
+            sessions: SessionStore::new(redis.clone(), prefix.clone(), &config.session),
+            limiter: RateLimiter::new(redis, prefix),
+            hasher: Arc::new(hasher),
+            breached: Arc::new(BuiltinBreachedList),
+            cipher,
+            config: Arc::new(config),
+            setup_token: Arc::new(setup_token),
+        })
+    }
+}
