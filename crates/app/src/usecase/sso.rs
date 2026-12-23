@@ -49,6 +49,13 @@ fn provider_error(err: crate::sso::SsoError) -> AppError {
 /// the short-lived browser cookie that ties the callback to this browser.
 pub async fn start(app: &App, link: Option<&Session>) -> AppResult<(String, String)> {
     let sso = service(app)?;
+    if let Some(session) = link {
+        let mut conn = app.db.acquire().await.map_err(AppError::from)?;
+        let user = iam::find_user(&mut conn, session.user_id)
+            .await?
+            .ok_or(AppError::Unauthenticated("auth.session_invalid"))?;
+        super::auth::require_own_password(&user)?;
+    }
     let (url, pending) = sso.start().await.map_err(provider_error)?;
     let binding = Uuid::new_v4();
     let flow = Flow {

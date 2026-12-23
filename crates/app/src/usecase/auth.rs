@@ -638,11 +638,22 @@ pub async fn me(app: &App, session: &Session, principal: &Principal) -> AppResul
 }
 
 /// Starts TOTP enrolment. MFA stays off until `confirm_totp` succeeds.
+/// Refuses new sign-in methods while a temporary password from an admin is
+/// still in place: the account must first be taken over by its user.
+pub(crate) fn require_own_password(user: &iam::UserRow) -> AppResult<()> {
+    if user.must_change_password {
+        Err(AppError::Conflict("auth.password_change_required"))
+    } else {
+        Ok(())
+    }
+}
+
 pub async fn start_totp(app: &App, principal: &Principal) -> AppResult<TotpSetupResponse> {
     let mut conn = app.db.acquire().await.map_err(AppError::from)?;
     let user = iam::find_user(&mut conn, principal.user_id.0)
         .await?
         .ok_or(AppError::NotFound("auth.user_not_found"))?;
+    require_own_password(&user)?;
     if user.totp_enabled {
         return Err(AppError::Conflict("auth.mfa_already_enabled"));
     }
@@ -667,6 +678,7 @@ pub async fn confirm_totp(
     let user = iam::find_user(&mut tx, principal.user_id.0)
         .await?
         .ok_or(AppError::NotFound("auth.user_not_found"))?;
+    require_own_password(&user)?;
     if user.totp_enabled {
         return Err(AppError::Conflict("auth.mfa_already_enabled"));
     }

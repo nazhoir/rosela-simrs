@@ -216,6 +216,16 @@ async fn single_sign_on_works_only_for_a_linked_account(pool: PgPool) {
         .await;
     let mut sari = Client::new(router.clone());
     sari.login("sari", "sementara-kopi-hangat-77").await;
+    // Not before the temporary password is replaced.
+    let res = sari.post("/api/v1/auth/oidc/link", json!({})).await;
+    assert_eq!(res.body["error"]["code"], "auth.password_change_required");
+    let res = sari
+        .post(
+            "/api/v1/auth/password",
+            json!({ "current_password": "sementara-kopi-hangat-77", "new_password": "teh-manis-hangat-pagi-9" }),
+        )
+        .await;
+    assert_eq!(res.status, StatusCode::NO_CONTENT, "{}", res.body);
     let res = sari.post("/api/v1/auth/oidc/link", json!({})).await;
     let callback = approve(
         &p,
