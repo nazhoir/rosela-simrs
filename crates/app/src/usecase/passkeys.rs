@@ -114,7 +114,10 @@ pub async fn finish_registration(
     tx.commit().await?;
     if first {
         // Keep this session: it just proved possession of the passkey.
-        app.sessions.revoke_all(user.id, Some(session.id)).await?;
+        let ended = app.sessions.revoke_all(user.id, Some(session.id)).await?;
+        app.events
+            .to_user(user.id, crate::events::Event::sessions_ended(&ended))
+            .await;
     }
     Ok(PasskeyAdded {
         passkey: info(row),

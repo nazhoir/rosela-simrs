@@ -1,0 +1,48 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE integration.outbox o\n         SET locked_until = now() + make_interval(secs => $3), attempts = o.attempts + 1\n         WHERE o.id IN (\n             SELECT id FROM integration.outbox\n             WHERE status = 'pending' AND next_attempt_at <= now()\n               AND (locked_until IS NULL OR locked_until < now())\n               AND kind = ANY($1)\n             ORDER BY next_attempt_at\n             LIMIT $2\n             FOR UPDATE SKIP LOCKED)\n         RETURNING o.id, o.facility_id, o.kind, o.payload, o.attempts",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 1,
+        "name": "facility_id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 2,
+        "name": "kind",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 3,
+        "name": "payload",
+        "type_info": "Jsonb"
+      },
+      {
+        "ordinal": 4,
+        "name": "attempts",
+        "type_info": "Int4"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "TextArray",
+        "Int8",
+        "Float8"
+      ]
+    },
+    "nullable": [
+      false,
+      true,
+      false,
+      false,
+      false
+    ]
+  },
+  "hash": "601385fd97317fb537d00eed282bee219805349eeb63b65a4b1acfb9b24f8ae7"
+}

@@ -7,6 +7,7 @@ use crate::dto::{
     ClientKind, LoginStatus, Me, MfaMethod, MyFacility, NotificationKind, RecoveryCodes,
     RevokedSessions, SecurityNotification, SessionInfo, TotpSetupResponse,
 };
+use crate::events::Event;
 use crate::sessions::{DeviceInfo, IssuedTokens, RefreshError, Session, SessionKind};
 use crate::{App, AppError, AppResult, RequestMeta};
 use rosela_audit::Outcome;
@@ -163,6 +164,9 @@ pub async fn login(
             .await?;
         }
         tx.commit().await?;
+        if let (true, Some(user_id)) = (lock.is_some_and(|l| l.first), known_user) {
+            app.events.to_user(user_id, Event::notification()).await;
+        }
         return match lock {
             Some(l) => Err(AppError::Locked {
                 retry_after: l.seconds,
@@ -197,6 +201,9 @@ pub async fn login(
         Vec::new()
     };
     tx.commit().await?;
+    if new_device {
+        app.events.to_user(user.id, Event::notification()).await;
+    }
     Ok(LoginOutcome {
         status: if user.mfa_enabled {
             LoginStatus::MfaRequired
@@ -269,6 +276,11 @@ pub(crate) async fn complete_second_factor(
     r.details = serde_json::json!({ "method": method, "new_device": new_device });
     rosela_db::repo::audit::append(&mut tx, &r).await?;
     tx.commit().await?;
+    if new_device {
+        app.events
+            .to_user(pending.user_id, Event::notification())
+            .await;
+    }
     app.sessions.delete(pending_token).await?;
     let (tokens, session) = app
         .sessions
@@ -393,6 +405,10 @@ pub async fn refresh(
             )
             .await?;
             tx.commit().await?;
+            app.events.to_user(user_id, Event::notification()).await;
+            app.events
+                .to_user(user_id, Event::sessions_ended(&[session_id]))
+                .await;
             Err(AppError::Unauthenticated("auth.session_invalid"))
         }
     }
@@ -483,6 +499,9 @@ pub async fn revoke_session(
     if !app.sessions.revoke(current.user_id, session_id).await? {
         return Err(AppError::NotFound("auth.session_not_found"));
     }
+    app.events
+        .to_user(current.user_id, Event::sessions_ended(&[session_id]))
+        .await;
     let mut r = audit(
         meta,
         Some(current.user_id),
@@ -504,6 +523,10 @@ pub async fn revoke_other_sessions(
         .sessions
         .revoke_all(current.user_id, Some(current.id))
         .await?;
+    app.events
+        .to_user(current.user_id, Event::sessions_ended(&ended))
+        .await;
+    let ended = ended.len() as u32;
     let mut r = audit(
         meta,
         Some(current.user_id),
@@ -566,6 +589,7 @@ pub async fn me(app: &App, session: &Session, principal: &Principal) -> AppResul
         .collect();
     Ok(Me {
         user_id: user.id,
+        session_id: session.id,
         username: user.username,
         display_name: user.display_name,
         mfa_enabled: user.mfa_enabled,
@@ -633,9 +657,13 @@ pub async fn confirm_totp(
     if !user.mfa_enabled {
         // Other sessions were created before MFA; end them. This one stays:
         // it just proved the authenticator, and it shows the recovery codes.
-        app.sessions
+        let ended = app
+            .sessions
             .revoke_all(user.id, Some(current_session))
             .await?;
+        app.events
+            .to_user(user.id, Event::sessions_ended(&ended))
+            .await;
     }
     Ok(RecoveryCodes { codes })
 }

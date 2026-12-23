@@ -1957,6 +1957,7 @@ dependencies = [
  "anyhow",
  "axum",
  "clap",
+ "futures-util",
  "http",
  "http-body-util",
  "redis",
@@ -1987,7 +1988,9 @@ name = "rosela-app"
 version = "0.1.0"
 dependencies = [
  "anyhow",
+ "base64 0.22.1",
  "figment",
+ "futures-util",
  "redis",
  "rosela-audit",
  "rosela-auth",
@@ -1997,6 +2000,7 @@ dependencies = [
  "rust_decimal",
  "serde",
  "serde_json",
+ "sha2",
  "sqlx",
  "thiserror 2.0.24",
  "time",
@@ -2125,6 +2129,7 @@ dependencies = [
  "anyhow",
  "redis",
  "rosela-app",
+ "serde_json",
  "tokio",
  "tracing",
 ]

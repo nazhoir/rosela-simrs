@@ -157,6 +157,11 @@ impl SessionStore {
         }
     }
 
+    /// When the session ends at the latest (unix seconds), whatever its use.
+    pub fn hard_deadline(&self, session: &Session) -> i64 {
+        session.created_at + self.absolute(session.kind)
+    }
+
     /// Lifetime of the cookie (browser) or access token (native).
     pub fn token_lifetime(&self, kind: SessionKind) -> i64 {
         match kind {
@@ -292,6 +297,12 @@ impl SessionStore {
             session.last_seen_at = at;
         }
         Ok(Some(session))
+    }
+
+    /// Whether the session is still valid (not ended, not past its idle or
+    /// absolute lifetime), without counting as activity.
+    pub async fn alive(&self, id: Uuid) -> redis::RedisResult<bool> {
+        Ok(self.load(id).await?.is_some())
     }
 
     /// The user and session a refresh token belongs to, without using it.
@@ -475,12 +486,16 @@ impl SessionStore {
 
     /// Ends every session of a user except `keep` (password change, MFA
     /// turned on, account disabled).
-    pub async fn revoke_all(&self, user_id: Uuid, keep: Option<Uuid>) -> redis::RedisResult<u32> {
-        let mut ended = 0;
+    pub async fn revoke_all(
+        &self,
+        user_id: Uuid,
+        keep: Option<Uuid>,
+    ) -> redis::RedisResult<Vec<Uuid>> {
+        let mut ended = Vec::new();
         for s in self.list_all(user_id).await? {
             if Some(s.id) != keep {
                 self.end(&s).await?;
-                ended += 1;
+                ended.push(s.id);
             }
         }
         Ok(ended)

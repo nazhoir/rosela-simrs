@@ -1,7 +1,10 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 pub mod audit_log;
 pub mod auth;
+pub mod events;
 pub mod facilities;
+pub mod idempotency;
+pub mod outbox;
 pub mod passkeys;
 pub mod setup;
 pub mod telemetry;

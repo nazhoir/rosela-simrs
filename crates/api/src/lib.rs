@@ -4,6 +4,7 @@
 
 pub mod error;
 pub mod extract;
+pub mod idempotency;
 pub mod openapi;
 pub mod routes;
 
@@ -45,6 +46,10 @@ pub fn router(app: App) -> Router {
         .layer(cors);
     Router::new()
         .nest("/api/v1", routes::v1())
+        .layer(axum::middleware::from_fn_with_state(
+            app.clone(),
+            idempotency::layer,
+        ))
         .layer(axum::extract::DefaultBodyLimit::max(1024 * 1024))
         .layer(middleware)
         .with_state(app)
@@ -73,6 +78,8 @@ fn cors(origins: &[String]) -> CorsLayer {
             CSRF_HEADER,
             CLIENT_HEADER,
             DEVICE_HEADER,
+            idempotency::KEY_HEADER,
         ])
+        .expose_headers([idempotency::REPLAYED_HEADER, header::RETRY_AFTER])
         .max_age(Duration::from_secs(600))
 }

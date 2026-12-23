@@ -36,6 +36,7 @@ axum = { version = "0.8", features = ["macros"] }
 base64 = "0.22"
 clap = { version = "4", features = ["derive", "env"] }
 csv = "1"
+futures-util = { version = "0.3", default-features = false, features = ["std"] }
 figment = { version = "0.10", features = ["toml", "env"] }
 hex = "0.4"
 http = "1"

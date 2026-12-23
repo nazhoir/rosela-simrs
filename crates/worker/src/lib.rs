@@ -2,10 +2,13 @@
 //! Background worker. Runs as `rosela-api worker`, from the same binary as
 //! the API, so business rules exist only once (in `rosela-app`).
 //!
-//! Phase 0 sets up the job loop on a Redis Stream with a consumer group.
-//! Jobs arrive in later phases: the SATUSEHAT/BPJS outbox (phase 1/2) and
-//! the opt-in telemetry sender (phase 1), which always checks the
-//! `ROSELA_TELEMETRY=off` kill switch first.
+//! It runs three loops: jobs from a Redis Stream with a consumer group,
+//! the transactional outbox in PostgreSQL (messages to SATUSEHAT, BPJS and
+//! other systems; handlers arrive with those integrations), and hourly
+//! housekeeping. The opt-in telemetry sender (phase 1) will always check
+//! the `ROSELA_TELEMETRY=off` kill switch first.
+
+pub mod outbox;
 
 use anyhow::Context;
 use redis::aio::ConnectionManager;
@@ -44,10 +47,12 @@ pub async fn run(app: App, shutdown: impl std::future::Future<Output = ()>) -> a
     tokio::pin!(shutdown);
     // Housekeeping runs in its own task so it never interrupts a stream read.
     let housekeeping = tokio::spawn(housekeeping(app.clone()));
+    let outbox = tokio::spawn(outbox::run(app.clone(), outbox::Handlers::builtin()));
     loop {
         tokio::select! {
             _ = &mut shutdown => {
                 housekeeping.abort();
+                outbox.abort();
                 tracing::info!("worker stopping");
                 return Ok(());
             }

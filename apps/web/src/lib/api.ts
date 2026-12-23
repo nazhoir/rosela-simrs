@@ -32,6 +32,18 @@ export function rememberLogin(body: Schemas['LoginResponse']) {
 	if (body.device_id) localStorage.setItem(DEVICE_KEY, body.device_id);
 }
 
+/** Headers that sign a request made outside the API client (event stream). */
+export function authHeaders(): Record<string, string> {
+	if (!desktop) return {};
+	const headers: Record<string, string> = { 'X-Rosela-Client': 'native' };
+	const device = localStorage.getItem(DEVICE_KEY);
+	if (device) headers['X-Rosela-Device'] = device;
+	if (tokens) headers.Authorization = `Bearer ${tokens.accessToken}`;
+	return headers;
+}
+
+export const apiBase = import.meta.env.VITE_ROSELA_API_URL ?? '';
+
 export function forgetLogin() {
 	setCsrfToken(null);
 	tokens = null;
@@ -43,7 +55,7 @@ export function forgetLogin() {
  * time (VITE_ROSELA_API_URL).
  */
 export const api = createRoselaClient({
-	baseUrl: import.meta.env.VITE_ROSELA_API_URL ?? '',
+	baseUrl: apiBase,
 	native: desktop,
 	tokenStore: desktop
 		? {

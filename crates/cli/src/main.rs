@@ -39,6 +39,12 @@ enum Command {
     },
     /// Check the audit log hash chain from the first event to the last.
     AuditVerify,
+    /// Show outbox messages per kind and status.
+    Outbox {
+        /// Put messages that were given up back in the queue.
+        #[arg(long)]
+        retry_dead: bool,
+    },
     /// Import data from a SIMRS-Khanza database (planned for phase 2).
     ImportKhanza,
 }
@@ -87,6 +93,25 @@ async fn main() -> anyhow::Result<()> {
                     eprintln!("Audit log BROKEN from event number {at_seq}.");
                     std::process::exit(2);
                 }
+            }
+        }
+        Command::Outbox { retry_dead } => {
+            let app = App::from_config(Config::load()?).await?;
+            let err = |e: rosela_app::AppError| anyhow::anyhow!("{e}");
+            if retry_dead {
+                let n = rosela_app::usecase::outbox::retry_dead(&app)
+                    .await
+                    .map_err(err)?;
+                println!("{n} messages queued again.");
+            }
+            let counts = rosela_app::usecase::outbox::counts(&app)
+                .await
+                .map_err(err)?;
+            if counts.is_empty() {
+                println!("The outbox is empty.");
+            }
+            for c in counts {
+                println!("{:<32} {:<8} {}", c.kind, c.status, c.count);
             }
         }
         Command::ImportKhanza => {

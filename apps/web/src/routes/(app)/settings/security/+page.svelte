@@ -89,6 +89,15 @@
 	}
 
 	onMount(loadSecurity);
+	// A new notice arrived on the event stream (for example a sign-in
+	// elsewhere): show it and the new session without a reload.
+	let seenNotices = session.noticeVersion;
+	$effect(() => {
+		if (session.noticeVersion !== seenNotices) {
+			seenNotices = session.noticeVersion;
+			void loadSecurity();
+		}
+	});
 
 	/** A short, readable name for a device from its User-Agent. */
 	function deviceName(s: Schemas['SessionInfo']): string {

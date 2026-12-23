@@ -1,0 +1,14 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE integration.outbox\n         SET status = 'sent', sent_at = now(), locked_until = NULL, last_error = NULL\n         WHERE id = $1",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "414edb1fb2a5ef885a8379adb933e5a9cbdb41e9f1aee61bf6681bcf8d4d3125"
+}

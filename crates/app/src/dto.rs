@@ -242,6 +242,8 @@ pub struct RecoveryCodes {
 #[derive(Debug, Serialize, ToSchema)]
 pub struct Me {
     pub user_id: Uuid,
+    /// The session of this request; `session.ended` events name it.
+    pub session_id: Uuid,
     pub username: String,
     pub display_name: String,
     pub mfa_enabled: bool,

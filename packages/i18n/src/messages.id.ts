@@ -15,6 +15,14 @@ export const messages = {
 		'Kode hanya boleh huruf besar, angka dan tanda hubung, 2 sampai 32 karakter.',
 	'common.email_invalid': 'Alamat email tidak valid.',
 	'common.network': 'Tidak dapat terhubung ke server Rosela. Periksa jaringan.',
+	'common.body_too_large': 'Data yang dikirim terlalu besar.',
+	'common.idempotency_in_progress':
+		'Permintaan yang sama masih diproses. Tunggu sebentar lalu muat ulang halaman.',
+	'common.idempotency_key_reused':
+		'Permintaan ini bertabrakan dengan permintaan sebelumnya. Muat ulang halaman lalu coba lagi.',
+	'common.idempotency_unknown':
+		'Permintaan sebelumnya terputus sebelum selesai. Muat ulang halaman untuk melihat apakah datanya sudah tersimpan.',
+	'common.idempotency_key_invalid': 'Permintaan tidak valid. Muat ulang halaman lalu coba lagi.',
 	// Errors: auth
 	'auth.invalid_credentials': 'Nama pengguna atau kata sandi salah.',
 	'auth.rate_limited': 'Terlalu banyak percobaan. Tunggu 15 menit lalu coba lagi.',
@@ -104,6 +112,8 @@ export const messages = {
 	'security.passkeys.unsupported': 'Peramban ini tidak mendukung passkey.',
 	'security.passkeys.cancelled': 'Passkey dibatalkan atau tidak tersedia di perangkat ini.',
 	'login.passkey': 'Masuk dengan passkey',
+	'login.session_ended':
+		'Sesi Anda diakhiri dari perangkat lain atau sudah habis. Silakan masuk lagi.',
 	'login.use_code': 'Pakai kode verifikasi',
 	'login.passkey_help': 'Gunakan passkey di perangkat ini atau kunci keamanan Anda.',
 

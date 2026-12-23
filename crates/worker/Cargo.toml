@@ -18,3 +18,6 @@ anyhow.workspace = true
 redis.workspace = true
 tokio.workspace = true
 tracing.workspace = true
+
+[dev-dependencies]
+serde_json.workspace = true

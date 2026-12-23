@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 pub mod audit;
 pub mod auth;
+pub mod events;
 pub mod facilities;
 pub mod health;
 pub mod setup;
@@ -80,4 +81,5 @@ pub fn v1() -> Router<App> {
             get(telemetry::preview),
         )
         .route("/terminology/icd10", get(terminology::search_icd10))
+        .route("/events", get(events::stream))
 }
