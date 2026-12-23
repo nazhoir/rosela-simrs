@@ -70,6 +70,7 @@ async fn note_device(
     user_id: Uuid,
     device: &str,
 ) -> AppResult<bool> {
+    iam::touch_last_login(c, user_id).await?;
     let new = iam::note_device(
         c,
         user_id,
@@ -443,8 +444,12 @@ pub async fn authenticate(app: &App, token: &str) -> AppResult<(Session, Princip
         .filter(|u| u.is_active)
         .ok_or(AppError::Unauthenticated("auth.session_invalid"))?;
     let mut principal = Principal::new(UserId(user.id), user.username);
-    for g in iam::load_grants(&mut conn, user.id).await? {
-        principal.grant(FacilityId(g.facility_id), g.permission_code);
+    // Until a temporary password is replaced the account can only change
+    // its password, see itself and sign out.
+    if !user.must_change_password {
+        for g in iam::load_grants(&mut conn, user.id).await? {
+            principal.grant(FacilityId(g.facility_id), g.permission_code);
+        }
     }
     Ok((session, principal))
 }
@@ -570,15 +575,22 @@ pub async fn me(app: &App, session: &Session, principal: &Principal) -> AppResul
     let user = iam::find_user(&mut conn, session.user_id)
         .await?
         .ok_or(AppError::Unauthenticated("auth.session_invalid"))?;
+    let role_names = iam::user_role_names(&mut conn, user.id).await?;
     let facilities = core::list_facilities_for_user(&mut conn, user.id)
         .await?
         .into_iter()
         .filter(|f| f.is_active)
         .map(|f| {
             let permissions = principal.permissions_in(FacilityId(f.id));
+            let roles = role_names
+                .iter()
+                .filter(|r| r.facility_id == f.id)
+                .map(|r| r.name.clone())
+                .collect();
             MyFacility {
                 facility: facility_dto(f),
                 permissions,
+                roles,
             }
         })
         .collect();
@@ -589,6 +601,7 @@ pub async fn me(app: &App, session: &Session, principal: &Principal) -> AppResul
         display_name: user.display_name,
         mfa_enabled: user.mfa_enabled,
         totp_enabled: user.totp_enabled,
+        must_change_password: user.must_change_password,
         passkeys_available: app.passkeys.is_some(),
         csrf_token: session.csrf_token.clone(),
         facilities,

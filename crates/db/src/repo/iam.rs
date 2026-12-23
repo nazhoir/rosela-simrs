@@ -15,6 +15,7 @@ pub struct UserRow {
     pub totp_secret_enc: Option<Vec<u8>>,
     pub mfa_enabled: bool,
     pub totp_enabled: bool,
+    pub must_change_password: bool,
 }
 
 pub async fn count_users(c: &mut PgConnection) -> sqlx::Result<i64> {
@@ -51,7 +52,7 @@ pub async fn find_user_by_username(
     sqlx::query_as!(
         UserRow,
         "SELECT id, username, display_name, password_hash, is_active, totp_secret_enc, mfa_enabled,
-                totp_enabled
+                totp_enabled, must_change_password
          FROM iam.user_account WHERE username = $1",
         username
     )
@@ -63,7 +64,7 @@ pub async fn find_user(c: &mut PgConnection, id: Uuid) -> sqlx::Result<Option<Us
     sqlx::query_as!(
         UserRow,
         "SELECT id, username, display_name, password_hash, is_active, totp_secret_enc, mfa_enabled,
-                totp_enabled
+                totp_enabled, must_change_password
          FROM iam.user_account WHERE id = $1",
         id
     )
@@ -347,4 +348,335 @@ pub async fn delete_passkey(c: &mut PgConnection, user_id: Uuid, id: Uuid) -> sq
     .await?
     .rows_affected()
         == 1)
+}
+
+// ----- user and role management --------------------------------------------
+
+#[derive(Debug, Clone)]
+pub struct FacilityUserRow {
+    pub id: Uuid,
+    pub username: String,
+    pub display_name: String,
+    pub is_active: bool,
+    pub mfa_enabled: bool,
+    pub must_change_password: bool,
+    pub last_login_at: Option<OffsetDateTime>,
+    pub created_at: OffsetDateTime,
+}
+
+/// Users holding at least one role in the facility.
+pub async fn list_facility_users(
+    c: &mut PgConnection,
+    facility_id: Uuid,
+) -> sqlx::Result<Vec<FacilityUserRow>> {
+    sqlx::query_as!(
+        FacilityUserRow,
+        "SELECT u.id, u.username, u.display_name, u.is_active, u.mfa_enabled,
+                u.must_change_password, u.last_login_at, u.created_at
+         FROM iam.user_account u
+         WHERE EXISTS (SELECT 1 FROM iam.user_role ur WHERE ur.user_id = u.id AND ur.facility_id = $1)
+         ORDER BY u.display_name, u.username",
+        facility_id
+    )
+    .fetch_all(c)
+    .await
+}
+
+pub async fn find_facility_user(
+    c: &mut PgConnection,
+    facility_id: Uuid,
+    user_id: Uuid,
+) -> sqlx::Result<Option<FacilityUserRow>> {
+    sqlx::query_as!(
+        FacilityUserRow,
+        "SELECT u.id, u.username, u.display_name, u.is_active, u.mfa_enabled,
+                u.must_change_password, u.last_login_at, u.created_at
+         FROM iam.user_account u
+         WHERE u.id = $2
+           AND EXISTS (SELECT 1 FROM iam.user_role ur WHERE ur.user_id = u.id AND ur.facility_id = $1)",
+        facility_id,
+        user_id
+    )
+    .fetch_optional(c)
+    .await
+}
+
+pub struct UserRoleRow {
+    pub user_id: Uuid,
+    pub role_id: Uuid,
+}
+
+/// Role grants in a facility, for every user.
+pub async fn list_user_roles(
+    c: &mut PgConnection,
+    facility_id: Uuid,
+) -> sqlx::Result<Vec<UserRoleRow>> {
+    sqlx::query_as!(
+        UserRoleRow,
+        "SELECT user_id, role_id FROM iam.user_role WHERE facility_id = $1",
+        facility_id
+    )
+    .fetch_all(c)
+    .await
+}
+
+/// Facilities in which the user holds any role.
+pub async fn user_facilities(c: &mut PgConnection, user_id: Uuid) -> sqlx::Result<Vec<Uuid>> {
+    sqlx::query_scalar!(
+        "SELECT DISTINCT facility_id FROM iam.user_role WHERE user_id = $1",
+        user_id
+    )
+    .fetch_all(c)
+    .await
+}
+
+/// Replaces the user's roles in one facility.
+pub async fn set_user_roles(
+    c: &mut PgConnection,
+    user_id: Uuid,
+    facility_id: Uuid,
+    role_ids: &[Uuid],
+) -> sqlx::Result<()> {
+    sqlx::query!(
+        "DELETE FROM iam.user_role WHERE user_id = $1 AND facility_id = $2",
+        user_id,
+        facility_id
+    )
+    .execute(&mut *c)
+    .await?;
+    sqlx::query!(
+        "INSERT INTO iam.user_role (user_id, role_id, facility_id)
+         SELECT $1, unnest($3::uuid[]), $2",
+        user_id,
+        facility_id,
+        role_ids
+    )
+    .execute(c)
+    .await?;
+    Ok(())
+}
+
+/// Active users other than `except` who hold `permission` in the facility.
+pub async fn count_holders(
+    c: &mut PgConnection,
+    facility_id: Uuid,
+    permission: &str,
+    except: Uuid,
+) -> sqlx::Result<i64> {
+    sqlx::query_scalar!(
+        r#"SELECT count(DISTINCT u.id) AS "n!"
+           FROM iam.user_account u
+           JOIN iam.user_role ur ON ur.user_id = u.id AND ur.facility_id = $1
+           JOIN iam.role_permission rp ON rp.role_id = ur.role_id AND rp.permission_code = $2
+           WHERE u.is_active AND u.id <> $3"#,
+        facility_id,
+        permission,
+        except
+    )
+    .fetch_one(c)
+    .await
+}
+
+/// Sets a new password hash. `must_change` makes the next sign-in ask for
+/// a new one (after an admin reset).
+pub async fn set_password(
+    c: &mut PgConnection,
+    user_id: Uuid,
+    hash: &str,
+    must_change: bool,
+) -> sqlx::Result<()> {
+    sqlx::query!(
+        "UPDATE iam.user_account
+         SET password_hash = $2, password_changed_at = now(), must_change_password = $3
+         WHERE id = $1",
+        user_id,
+        hash,
+        must_change
+    )
+    .execute(c)
+    .await?;
+    Ok(())
+}
+
+pub async fn set_user_active(
+    c: &mut PgConnection,
+    user_id: Uuid,
+    active: bool,
+) -> sqlx::Result<()> {
+    sqlx::query!(
+        "UPDATE iam.user_account SET is_active = $2 WHERE id = $1",
+        user_id,
+        active
+    )
+    .execute(c)
+    .await?;
+    Ok(())
+}
+
+pub async fn set_display_name(c: &mut PgConnection, user_id: Uuid, name: &str) -> sqlx::Result<()> {
+    sqlx::query!(
+        "UPDATE iam.user_account SET display_name = $2 WHERE id = $1",
+        user_id,
+        name
+    )
+    .execute(c)
+    .await?;
+    Ok(())
+}
+
+pub async fn touch_last_login(c: &mut PgConnection, user_id: Uuid) -> sqlx::Result<()> {
+    sqlx::query!(
+        "UPDATE iam.user_account SET last_login_at = now() WHERE id = $1",
+        user_id
+    )
+    .execute(c)
+    .await?;
+    Ok(())
+}
+
+#[derive(Debug, Clone)]
+pub struct RoleRow {
+    pub id: Uuid,
+    pub code: String,
+    pub name: String,
+    pub is_system: bool,
+    pub facility_id: Option<Uuid>,
+}
+
+/// System roles and the facility's own roles.
+pub async fn list_roles(c: &mut PgConnection, facility_id: Uuid) -> sqlx::Result<Vec<RoleRow>> {
+    sqlx::query_as!(
+        RoleRow,
+        "SELECT id, code, name, is_system, facility_id FROM iam.role
+         WHERE facility_id IS NULL OR facility_id = $1
+         ORDER BY is_system DESC, name",
+        facility_id
+    )
+    .fetch_all(c)
+    .await
+}
+
+pub struct RolePermissionRow {
+    pub role_id: Uuid,
+    pub permission_code: String,
+}
+
+pub async fn list_role_permissions(
+    c: &mut PgConnection,
+    facility_id: Uuid,
+) -> sqlx::Result<Vec<RolePermissionRow>> {
+    sqlx::query_as!(
+        RolePermissionRow,
+        "SELECT rp.role_id, rp.permission_code
+         FROM iam.role_permission rp JOIN iam.role r ON r.id = rp.role_id
+         WHERE r.facility_id IS NULL OR r.facility_id = $1
+         ORDER BY rp.permission_code",
+        facility_id
+    )
+    .fetch_all(c)
+    .await
+}
+
+pub async fn insert_role(
+    c: &mut PgConnection,
+    id: Uuid,
+    code: &str,
+    name: &str,
+    facility_id: Uuid,
+) -> sqlx::Result<()> {
+    sqlx::query!(
+        "INSERT INTO iam.role (id, code, name, is_system, facility_id) VALUES ($1, $2, $3, false, $4)",
+        id,
+        code,
+        name,
+        facility_id
+    )
+    .execute(c)
+    .await?;
+    Ok(())
+}
+
+pub async fn rename_role(c: &mut PgConnection, id: Uuid, name: &str) -> sqlx::Result<()> {
+    sqlx::query!("UPDATE iam.role SET name = $2 WHERE id = $1", id, name)
+        .execute(c)
+        .await?;
+    Ok(())
+}
+
+pub async fn set_role_permissions(
+    c: &mut PgConnection,
+    role_id: Uuid,
+    codes: &[String],
+) -> sqlx::Result<()> {
+    sqlx::query!(
+        "DELETE FROM iam.role_permission WHERE role_id = $1",
+        role_id
+    )
+    .execute(&mut *c)
+    .await?;
+    sqlx::query!(
+        "INSERT INTO iam.role_permission (role_id, permission_code)
+         SELECT $1, unnest($2::text[])",
+        role_id,
+        codes
+    )
+    .execute(c)
+    .await?;
+    Ok(())
+}
+
+pub async fn count_role_grants(c: &mut PgConnection, role_id: Uuid) -> sqlx::Result<i64> {
+    sqlx::query_scalar!(
+        r#"SELECT count(*) AS "n!" FROM iam.user_role WHERE role_id = $1"#,
+        role_id
+    )
+    .fetch_one(c)
+    .await
+}
+
+pub async fn delete_role(c: &mut PgConnection, role_id: Uuid) -> sqlx::Result<()> {
+    sqlx::query!(
+        "DELETE FROM iam.role_permission WHERE role_id = $1",
+        role_id
+    )
+    .execute(&mut *c)
+    .await?;
+    sqlx::query!("DELETE FROM iam.role WHERE id = $1", role_id)
+        .execute(c)
+        .await?;
+    Ok(())
+}
+
+pub struct PermissionRow {
+    pub code: String,
+    pub description: String,
+}
+
+pub async fn list_permissions(c: &mut PgConnection) -> sqlx::Result<Vec<PermissionRow>> {
+    sqlx::query_as!(
+        PermissionRow,
+        "SELECT code, description FROM iam.permission ORDER BY code"
+    )
+    .fetch_all(c)
+    .await
+}
+
+pub struct UserRoleName {
+    pub facility_id: Uuid,
+    pub name: String,
+}
+
+/// Names of the user's roles in every facility.
+pub async fn user_role_names(
+    c: &mut PgConnection,
+    user_id: Uuid,
+) -> sqlx::Result<Vec<UserRoleName>> {
+    sqlx::query_as!(
+        UserRoleName,
+        "SELECT ur.facility_id, r.name FROM iam.user_role ur JOIN iam.role r ON r.id = ur.role_id
+         WHERE ur.user_id = $1 ORDER BY r.is_system DESC, r.name",
+        user_id
+    )
+    .fetch_all(c)
+    .await
 }

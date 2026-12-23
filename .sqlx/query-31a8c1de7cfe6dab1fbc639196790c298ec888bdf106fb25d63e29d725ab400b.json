@@ -1,6 +1,6 @@
 {
   "db_name": "PostgreSQL",
-  "query": "SELECT id, username, display_name, password_hash, is_active, totp_secret_enc, mfa_enabled,\n                totp_enabled\n         FROM iam.user_account WHERE username = $1",
+  "query": "SELECT u.id, u.username, u.display_name, u.is_active, u.mfa_enabled,\n                u.must_change_password, u.last_login_at, u.created_at\n         FROM iam.user_account u\n         WHERE EXISTS (SELECT 1 FROM iam.user_role ur WHERE ur.user_id = u.id AND ur.facility_id = $1)\n         ORDER BY u.display_name, u.username",
   "describe": {
     "columns": [
       {
@@ -20,33 +20,33 @@
       },
       {
         "ordinal": 3,
-        "name": "password_hash",
-        "type_info": "Text"
-      },
-      {
-        "ordinal": 4,
         "name": "is_active",
         "type_info": "Bool"
       },
       {
-        "ordinal": 5,
-        "name": "totp_secret_enc",
-        "type_info": "Bytea"
-      },
-      {
-        "ordinal": 6,
+        "ordinal": 4,
         "name": "mfa_enabled",
         "type_info": "Bool"
       },
       {
-        "ordinal": 7,
-        "name": "totp_enabled",
+        "ordinal": 5,
+        "name": "must_change_password",
         "type_info": "Bool"
+      },
+      {
+        "ordinal": 6,
+        "name": "last_login_at",
+        "type_info": "Timestamptz"
+      },
+      {
+        "ordinal": 7,
+        "name": "created_at",
+        "type_info": "Timestamptz"
       }
     ],
     "parameters": {
       "Left": [
-        "Text"
+        "Uuid"
       ]
     },
     "nullable": [
@@ -55,10 +55,10 @@
       false,
       false,
       false,
-      true,
       false,
+      true,
       false
     ]
   },
-  "hash": "89283b63faee68ced6ed1082223e2bfb41540c66493cb2ed01868615868731f3"
+  "hash": "31a8c1de7cfe6dab1fbc639196790c298ec888bdf106fb25d63e29d725ab400b"
 }

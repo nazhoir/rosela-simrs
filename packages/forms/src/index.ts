@@ -100,6 +100,38 @@ export const telemetryForm = z.object({
 	contact_email: z.union([z.literal(''), z.email({ message: 'common.email_invalid' })]).optional()
 });
 
+export const userForm = z.object({
+	username,
+	display_name: required(200),
+	temporary_password: password,
+	role_ids: z.array(z.string()).min(1, { message: 'iam.roles_required' })
+});
+
+export const userUpdateForm = z.object({
+	display_name: required(200),
+	role_ids: z.array(z.string())
+});
+
+export const roleForm = z.object({
+	name: required(100),
+	permissions: z.array(z.string()).min(1, { message: 'iam.permissions_required' })
+});
+
+export const passwordChangeForm = z
+	.object({
+		current_password: z.string().min(1, { message: 'common.required' }),
+		new_password: password,
+		new_password_confirm: z.string()
+	})
+	.refine((v) => v.new_password === v.new_password_confirm, {
+		message: 'password.mismatch',
+		path: ['new_password_confirm']
+	})
+	.refine((v) => v.new_password !== v.current_password, {
+		message: 'auth.password_unchanged',
+		path: ['new_password']
+	});
+
 /** First issue per field, as i18n codes: `{ code: 'common.required' }`. */
 export function fieldErrors(error: z.ZodError): Record<string, string> {
 	const out: Record<string, string> = {};

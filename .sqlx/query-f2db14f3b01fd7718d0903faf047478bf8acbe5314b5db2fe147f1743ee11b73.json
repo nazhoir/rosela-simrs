@@ -1,0 +1,16 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO iam.user_role (user_id, role_id, facility_id)\n         SELECT $1, unnest($3::uuid[]), $2",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid",
+        "UuidArray"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "f2db14f3b01fd7718d0903faf047478bf8acbe5314b5db2fe147f1743ee11b73"
+}

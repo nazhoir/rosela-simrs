@@ -1,6 +1,13 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 import { expect, test } from 'bun:test';
-import { adminForm, fieldErrors, tariffForm, unitForm } from './index';
+import {
+	adminForm,
+	fieldErrors,
+	passwordChangeForm,
+	tariffForm,
+	unitForm,
+	userForm
+} from './index';
 
 test('unit codes are upper-cased and validated', () => {
 	expect(unitForm.parse({ code: 'poli-umum', name: 'Poli Umum', kind: 'outpatient' }).code).toBe(
@@ -31,4 +38,38 @@ test('admin passwords must match', () => {
 	});
 	expect(r.success).toBe(false);
 	if (!r.success) expect(fieldErrors(r.error).password_confirm).toBe('form.password_mismatch');
+});
+
+test('a new user needs a role and a long enough temporary password', () => {
+	const bad = userForm.safeParse({
+		username: 'Sari.P',
+		display_name: 'Sari',
+		temporary_password: 'pendek',
+		role_ids: []
+	});
+	expect(bad.success).toBe(false);
+	if (!bad.success)
+		expect(fieldErrors(bad.error)).toEqual({
+			temporary_password: 'auth.password_too_short',
+			role_ids: 'iam.roles_required'
+		});
+});
+
+test('a new password must be repeated and differ from the current one', () => {
+	const same = passwordChangeForm.safeParse({
+		current_password: 'kopi-hangat-pagi-1',
+		new_password: 'kopi-hangat-pagi-1',
+		new_password_confirm: 'kopi-hangat-pagi-1'
+	});
+	expect(same.success).toBe(false);
+	if (!same.success)
+		expect(fieldErrors(same.error)).toEqual({ new_password: 'auth.password_unchanged' });
+	const typo = passwordChangeForm.safeParse({
+		current_password: 'lama',
+		new_password: 'teh-manis-hangat-9',
+		new_password_confirm: 'teh-manis-hangat-8'
+	});
+	if (!typo.success)
+		expect(fieldErrors(typo.error)).toEqual({ new_password_confirm: 'password.mismatch' });
+	else throw new Error('a typo must fail');
 });

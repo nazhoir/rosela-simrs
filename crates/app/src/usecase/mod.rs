@@ -9,6 +9,7 @@ pub mod passkeys;
 pub mod setup;
 pub mod telemetry;
 pub mod terminology;
+pub mod users;
 
 mod validate;
 

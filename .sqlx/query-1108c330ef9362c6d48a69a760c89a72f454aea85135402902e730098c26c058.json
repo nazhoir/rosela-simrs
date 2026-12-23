@@ -1,0 +1,17 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO iam.role (id, code, name, is_system, facility_id) VALUES ($1, $2, $3, false, $4)",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Text",
+        "Text",
+        "Uuid"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "1108c330ef9362c6d48a69a760c89a72f454aea85135402902e730098c26c058"
+}

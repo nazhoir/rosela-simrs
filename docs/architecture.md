@@ -114,6 +114,22 @@ Web, desktop and kiosk use SvelteKit 5 and `@rosela/ui`. Desktop loads the stati
   fifth failure within a day, doubling with each further failure, at most an hour. The owner gets a
   notice the first time. Each IP address is also limited to 50 attempts per 15 minutes.
 
+## Users and roles
+
+Accounts belong to the installation; roles are granted per facility. System roles
+(`system_admin`, `facility_admin`, `staff`) exist in every facility and cannot be changed; a
+facility can add its own roles. Rules that hold in every use case:
+
+- Nobody grants, or takes away, a permission they do not hold in that facility, either through a
+  user's roles or by changing a role.
+- A change to the account itself (display name, password reset, deactivation) needs
+  `iam.user.manage` in every facility where the account has a role.
+- Admins do not change their own roles, deactivate themselves or reset their own password here;
+  they use the account security page.
+- A facility always keeps at least one active user who can manage users and roles.
+- An account made by an admin, or after a password reset, has no permissions until its
+  temporary password is changed. Deactivation and a reset end every session of the account at once.
+
 ## Conventions
 
 - Paths, JSON fields and error codes are in English; user-facing text is Indonesian, from `@rosela/i18n`.

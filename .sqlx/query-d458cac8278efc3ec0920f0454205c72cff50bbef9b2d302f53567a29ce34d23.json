@@ -1,0 +1,28 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT rp.role_id, rp.permission_code\n         FROM iam.role_permission rp JOIN iam.role r ON r.id = rp.role_id\n         WHERE r.facility_id IS NULL OR r.facility_id = $1\n         ORDER BY rp.permission_code",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "role_id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 1,
+        "name": "permission_code",
+        "type_info": "Text"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false,
+      false
+    ]
+  },
+  "hash": "d458cac8278efc3ec0920f0454205c72cff50bbef9b2d302f53567a29ce34d23"
+}

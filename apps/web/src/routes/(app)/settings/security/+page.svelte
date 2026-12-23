@@ -11,6 +11,7 @@
 	import FormError from '#lib/components/form-error.svelte';
 	import { validate } from '#lib/forms.js';
 	import { createPasskey, passkeysSupported } from '#lib/passkey.js';
+	import PasswordForm from '#lib/components/password-form.svelte';
 	import { session } from '#lib/session.svelte.js';
 	import { onMount } from 'svelte';
 
@@ -210,7 +211,7 @@
 	}
 </script>
 
-<h1 class="text-2xl font-semibold">{t('nav.security')}</h1>
+<h1 class="text-2xl font-extrabold">{t('nav.security')}</h1>
 
 {#if session.me?.passkeys_available}
 	<Card title={t('security.passkeys.title')} description={t('security.passkeys.help')}>
@@ -385,3 +386,5 @@
 	</ul>
 	{#if sessionsNote}<p class="mt-3 text-sm text-muted-foreground">{sessionsNote}</p>{/if}
 </Card>
+
+<PasswordForm />
