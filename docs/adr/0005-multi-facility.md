@@ -1,7 +1,7 @@
-# ADR 0005: Multi-fasyankes sejak fase 0
+# ADR 0005: Multiple facilities from phase 0
 
-Status: diterima (23 Des 2026)
+Status: accepted (23 Dec 2026)
 
-Satu instalasi bisa melayani beberapa RS atau klinik. Semua data milik fasyankes membawa
-`facility_id`, peran diberikan per fasyankes, dan setiap pemeriksaan izin menyebut fasyankesnya.
-UI menampilkan pemilih fasyankes aktif sejak awal.
+One installation can serve several hospitals or clinics. All facility-owned data carries
+`facility_id`, roles are granted per facility, and every permission check names its facility.
+The UI shows an active facility picker from the start.

@@ -155,10 +155,10 @@ mod tests {
     #[test]
     fn hash_and_verify() {
         let svc = fast();
-        let hash = svc.hash("kata sandi yang panjang").unwrap();
+        let hash = svc.hash("a long passphrase").unwrap();
         assert!(hash.starts_with("$argon2id$"));
-        assert!(svc.verify("kata sandi yang panjang", &hash));
-        assert!(!svc.verify("salah", &hash));
+        assert!(svc.verify("a long passphrase", &hash));
+        assert!(!svc.verify("wrong", &hash));
         assert!(!svc.verify("x", "not-a-hash"));
     }
 

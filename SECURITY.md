@@ -1,14 +1,14 @@
-# Kebijakan keamanan
+# Security policy
 
-Rosela-SIMRS mengolah data kesehatan, yang termasuk data pribadi spesifik menurut UU 27/2022.
-Laporkan celah keamanan secara pribadi, jangan lewat issue publik.
+Rosela-SIMRS processes health data, which is specific personal data under UU 27/2022 (Indonesia's
+personal data protection law). Report vulnerabilities privately, not through a public issue.
 
-- Kirim laporan lewat fitur **Report a vulnerability** (GitHub Security Advisories) di repositori ini.
-- Sertakan versi, langkah untuk memunculkan masalah, dan dampaknya.
-- Jangan sertakan data pasien sungguhan. Pakai data contoh.
+- Send your report through **Report a vulnerability** (GitHub Security Advisories) in this repository.
+- Include the version, the steps to reproduce the problem, and its impact.
+- Do not include real patient data. Use sample data.
 
-Kami menanggapi dalam 3 hari kerja dan memberi tahu jadwal perbaikan.
+We respond within 3 working days and tell you when a fix is planned.
 
-## Versi yang didukung
+## Supported versions
 
-Selama fase 0 sampai 1, hanya rilis terbaru yang menerima perbaikan keamanan.
+During phases 0 and 1, only the latest release receives security fixes.

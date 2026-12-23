@@ -1,10 +1,10 @@
-# Dokumentasi Rosela-SIMRS
+# Rosela-SIMRS documentation
 
-- [Fase 0: yang sudah dan belum ada](phase-0.md)
-- [Arsitektur](architecture.md)
-- [Pemasangan di server](deploy.md)
-- [Lisensi](licensing.md)
-- [Registri dan statistik](telemetry.md)
-- [Data terminologi (ICD-10 dan lainnya)](terminology-data.md)
-- [Catatan keputusan arsitektur (ADR)](adr/)
-- Pengembangan lokal: [CONTRIBUTING.md](../CONTRIBUTING.md)
+- [Phase 0: what exists and what does not yet](phase-0.md)
+- [Architecture](architecture.md)
+- [Server installation](deploy.md)
+- [Licensing](licensing.md)
+- [Registry and statistics](telemetry.md)
+- [Terminology data (ICD-10 and others)](terminology-data.md)
+- [Architecture decision records (ADRs)](adr/)
+- Local development: [CONTRIBUTING.md](../CONTRIBUTING.md)

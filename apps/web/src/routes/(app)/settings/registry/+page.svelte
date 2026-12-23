@@ -1,5 +1,5 @@
 <!-- SPDX-License-Identifier: AGPL-3.0-or-later -->
-<!-- Pengaturan > Registri dan statistik: opt-in per facility. -->
+<!-- Settings > Registry and statistics: opt-in per facility. -->
 <script lang="ts">
 	import type { Schemas } from '@rosela/api-client';
 	import { telemetryForm } from '@rosela/forms';

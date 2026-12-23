@@ -13,17 +13,17 @@ const here = path.dirname(new URL(import.meta.url).pathname);
 
 export const W = {
 	rosela: '#A3123F',
-	roselaMalam: '#F0547F',
-	merahTua: '#5C0A24',
-	intiMalam: '#3A1621',
-	sari: '#F2B233',
-	daun: '#1D7A46',
-	tinta: '#1F1416',
-	tintaMalam: '#F5EEEF',
-	kertas: '#FBF8F7',
-	malam: '#141012',
-	putih: '#FFFFFF',
-	hitam: '#000000'
+	roselaDark: '#F0547F',
+	deepRed: '#5C0A24',
+	coreDark: '#3A1621',
+	pollen: '#F2B233',
+	leaf: '#1D7A46',
+	ink: '#1F1416',
+	inkDark: '#F5EEEF',
+	paper: '#FBF8F7',
+	night: '#141012',
+	white: '#FFFFFF',
+	black: '#000000'
 };
 
 const S = 100; // clipper integer scale
@@ -79,7 +79,7 @@ const toD = (paths) =>
 
 // geometry ---------------------------------------------------------------
 const STD = { R: 170, tw: 42, gap: 15, round: 7, rCore: 46, coreGap: 16, dot: 15, dotOff: 13 };
-const KECIL = { R: 170, tw: 42, gap: 26, round: 12, rCore: 56, coreGap: 22, dot: 21, dotOff: 15 };
+const SMALL = { R: 170, tw: 42, gap: 26, round: 12, rCore: 56, coreGap: 22, dot: 21, dotOff: 15 };
 
 export function geometry(g = STD) {
 	const N = 5,
@@ -111,7 +111,7 @@ export function geometry(g = STD) {
 	}
 	return { petals, g };
 }
-const GEO = { std: geometry(STD), kecil: geometry(KECIL) };
+const GEO = { std: geometry(STD), small: geometry(SMALL) };
 
 export function bbox(paths) {
 	let x0 = 1e9,
@@ -129,26 +129,26 @@ export function bbox(paths) {
 }
 
 // symbol body (in 512 space, centre 256,256)
-// mode: 'warna' (petals, core, dot) | 'mono' (one colour, dot knocked out)
-export function simbol({
-	kelopak = W.rosela,
-	inti = W.merahTua,
-	sari = W.sari,
-	mode = 'warna',
-	ukuran = 'std',
-	kelas = false
+// mode: 'color' (petals, core, dot) | 'mono' (one colour, dot knocked out)
+export function symbol({
+	petal = W.rosela,
+	core = W.deepRed,
+	pollen = W.pollen,
+	mode = 'color',
+	variant = 'std',
+	classes = false
 } = {}) {
-	const { petals, g } = GEO[ukuran];
+	const { petals, g } = GEO[variant];
 	const pd = toD(petals);
 	const dx = 256 + g.dotOff,
 		dy = 256 - g.dotOff;
-	const cls = (c) => (kelas ? ` class="${c}"` : '');
+	const cls = (c) => (classes ? ` class="${c}"` : '');
 	if (mode === 'mono') {
 		const coreD = `M${256 - g.rCore} 256a${g.rCore} ${g.rCore} 0 1 0 ${2 * g.rCore} 0a${g.rCore} ${g.rCore} 0 1 0 ${-2 * g.rCore} 0Z`;
 		const holeD = `M${dx - g.dot} ${dy}a${g.dot} ${g.dot} 0 1 1 ${2 * g.dot} 0a${g.dot} ${g.dot} 0 1 1 ${-2 * g.dot} 0Z`;
-		return `<path${cls('p')} fill="${kelopak}" d="${pd}"/><path${cls('p')} fill="${kelopak}" fill-rule="evenodd" d="${coreD}${holeD}"/>`;
+		return `<path${cls('p')} fill="${petal}" d="${pd}"/><path${cls('p')} fill="${petal}" fill-rule="evenodd" d="${coreD}${holeD}"/>`;
 	}
-	return `<path${cls('p')} fill="${kelopak}" d="${pd}"/><circle${cls('k')} cx="256" cy="256" r="${g.rCore}" fill="${inti}"/><circle${cls('s')} cx="${dx}" cy="${dy}" r="${g.dot}" fill="${sari}"/>`;
+	return `<path${cls('p')} fill="${petal}" d="${pd}"/><circle${cls('k')} cx="256" cy="256" r="${g.rCore}" fill="${core}"/><circle${cls('s')} cx="${dx}" cy="${dy}" r="${g.dot}" fill="${pollen}"/>`;
 }
 const BB = bbox(GEO.std.petals); // visual extent of the symbol
 
@@ -158,7 +158,7 @@ const load = (w) => {
 	return opentype.parse(b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength));
 };
 const F = { bold: load('Bold'), semi: load('SemiBold') };
-function teks(font, str, x, y, size, track = 0) {
+function textPath(font, str, x, y, size, track = 0) {
 	const gl = font.stringToGlyphs(str);
 	let d = '',
 		cx = x;
@@ -179,29 +179,29 @@ function teks(font, str, x, y, size, track = 0) {
 	return { d, box, adv: cx - x - track * size };
 }
 
-function wordmark(x, base, size, { tinta, aksen }, susun = false) {
-	const a = teks(F.bold, 'Rosela', x, base, size, -0.015);
-	if (!susun) {
-		const b = teks(F.semi, 'SIMRS', x + a.adv + size * 0.16, base, size * 0.46, 0.05);
+function wordmark(x, base, size, { ink, accent }, stacked = false) {
+	const a = textPath(F.bold, 'Rosela', x, base, size, -0.015);
+	if (!stacked) {
+		const b = textPath(F.semi, 'SIMRS', x + a.adv + size * 0.16, base, size * 0.46, 0.05);
 		return {
-			body: `<path fill="${tinta}" d="${a.d}"/><path fill="${aksen}" d="${b.d}"/>`,
+			body: `<path fill="${ink}" d="${a.d}"/><path fill="${accent}" d="${b.d}"/>`,
 			box: { x0: a.box.x0, y0: a.box.y0, x1: b.box.x1, y1: Math.max(a.box.y1, b.box.y1) }
 		};
 	}
 	return { a, size };
 }
 
-const tema = {
-	terang: { kelopak: W.rosela, inti: W.merahTua, sari: W.sari, tinta: W.tinta, aksen: W.rosela },
-	gelap: {
-		kelopak: W.roselaMalam,
-		inti: W.intiMalam,
-		sari: W.sari,
-		tinta: W.tintaMalam,
-		aksen: W.roselaMalam
+const themes = {
+	light: { petal: W.rosela, core: W.deepRed, pollen: W.pollen, ink: W.ink, accent: W.rosela },
+	dark: {
+		petal: W.roselaDark,
+		core: W.coreDark,
+		pollen: W.pollen,
+		ink: W.inkDark,
+		accent: W.roselaDark
 	},
-	hitam: { mode: 'mono', kelopak: W.hitam, tinta: W.hitam, aksen: W.hitam },
-	putih: { mode: 'mono', kelopak: W.putih, tinta: W.putih, aksen: W.putih }
+	black: { mode: 'mono', petal: W.black, ink: W.black, accent: W.black },
+	white: { mode: 'mono', petal: W.white, ink: W.white, accent: W.white }
 };
 
 const svgDoc = (vb, body, title, extra = '') =>
@@ -209,36 +209,36 @@ const svgDoc = (vb, body, title, extra = '') =>
 const vbOf = (b, pad) =>
 	`${+(b.x0 - pad).toFixed(1)} ${+(b.y0 - pad).toFixed(1)} ${+(b.x1 - b.x0 + 2 * pad).toFixed(1)} ${+(b.y1 - b.y0 + 2 * pad).toFixed(1)}`;
 
-export function svgSimbol(t) {
+export function svgSymbol(t) {
 	const side = Math.max(BB.x1 - BB.x0, BB.y1 - BB.y0),
 		cx = (BB.x0 + BB.x1) / 2,
 		cy = (BB.y0 + BB.y1) / 2;
 	const b = { x0: cx - side / 2, y0: cy - side / 2, x1: cx + side / 2, y1: cy + side / 2 };
-	return svgDoc(vbOf(b, 0), simbol(tema[t]), 'Rosela-SIMRS');
+	return svgDoc(vbOf(b, 0), symbol(themes[t]), 'Rosela-SIMRS');
 }
 export function svgHorizontal(t) {
-	const th = tema[t];
+	const th = themes[t];
 	const h = BB.y1 - BB.y0,
 		x = BB.x1 + h * 0.2;
 	const size = h * 0.44,
 		base = 256 + size * 0.36;
 	const wm = wordmark(x, base, size, th);
 	const b = { x0: BB.x0, y0: BB.y0, x1: wm.box.x1, y1: BB.y1 };
-	return svgDoc(vbOf(b, 0), simbol(th) + wm.body, 'Rosela-SIMRS');
+	return svgDoc(vbOf(b, 0), symbol(th) + wm.body, 'Rosela-SIMRS');
 }
-export function svgTumpuk(t) {
-	const th = tema[t];
+export function svgStacked(t) {
+	const th = themes[t];
 	const h = BB.y1 - BB.y0;
 	const size = h * 0.36,
 		base = BB.y1 + h * 0.14 + size * 0.73;
-	const a = teks(F.bold, 'Rosela', 0, base, size, -0.015);
+	const a = textPath(F.bold, 'Rosela', 0, base, size, -0.015);
 	const ax = 256 - (a.box.x0 + a.box.x1) / 2;
-	const a2 = teks(F.bold, 'Rosela', ax, base, size, -0.015);
+	const a2 = textPath(F.bold, 'Rosela', ax, base, size, -0.015);
 	const s2 = size * 0.42,
 		base2 = a2.box.y1 + s2 * 1.15;
-	const bb = teks(F.semi, 'SIMRS', 0, base2, s2, 0.12);
+	const bb = textPath(F.semi, 'SIMRS', 0, base2, s2, 0.12);
 	const bx = 256 - (bb.box.x0 + bb.box.x1) / 2;
-	const b2 = teks(F.semi, 'SIMRS', bx, base2, s2, 0.12);
+	const b2 = textPath(F.semi, 'SIMRS', bx, base2, s2, 0.12);
 	const box = {
 		x0: Math.min(BB.x0, a2.box.x0),
 		y0: BB.y0,
@@ -247,48 +247,48 @@ export function svgTumpuk(t) {
 	};
 	return svgDoc(
 		vbOf(box, 0),
-		simbol(th) + `<path fill="${th.tinta}" d="${a2.d}"/><path fill="${th.aksen}" d="${b2.d}"/>`,
+		symbol(th) + `<path fill="${th.ink}" d="${a2.d}"/><path fill="${th.accent}" d="${b2.d}"/>`,
 		'Rosela-SIMRS'
 	);
 }
-export function svgTulisan(t) {
-	const th = tema[t];
+export function svgWordmark(t) {
+	const th = themes[t];
 	const wm = wordmark(0, 200, 200, th);
 	return svgDoc(vbOf(wm.box, 0), wm.body, 'Rosela-SIMRS');
 }
 // app icons: tile (rounded, transparent corners) or full-bleed square
-export function svgIkon({
-	bentuk = 'bulat',
-	skala = 0.74,
-	ukuran = 'std',
-	latar = W.rosela,
-	kelopak = W.putih,
-	inti = W.merahTua,
-	sari = W.sari
+export function svgIcon({
+	shape = 'rounded',
+	scale = 0.74,
+	variant = 'std',
+	background = W.rosela,
+	petal = W.white,
+	core = W.deepRed,
+	pollen = W.pollen
 } = {}) {
-	const geo = GEO[ukuran];
+	const geo = GEO[variant];
 	const b = bbox(geo.petals);
 	const side = Math.max(b.x1 - b.x0, b.y1 - b.y0);
-	const sc = (512 * skala) / side,
+	const sc = (512 * scale) / side,
 		cx = (b.x0 + b.x1) / 2,
 		cy = (b.y0 + b.y1) / 2;
 	const tr = `translate(${+(256 - cx * sc).toFixed(2)} ${+(256 - cy * sc).toFixed(2)}) scale(${+sc.toFixed(4)})`;
-	const bg = latar
-		? bentuk === 'bulat'
-			? `<rect width="512" height="512" rx="115" fill="${latar}"/>`
-			: `<rect width="512" height="512" fill="${latar}"/>`
+	const bg = background
+		? shape === 'rounded'
+			? `<rect width="512" height="512" rx="115" fill="${background}"/>`
+			: `<rect width="512" height="512" fill="${background}"/>`
 		: '';
 	return svgDoc(
 		'0 0 512 512',
-		`${bg}<g transform="${tr}">${simbol({ kelopak, inti, sari, ukuran, mode: inti ? 'warna' : 'mono' })}</g>`,
+		`${bg}<g transform="${tr}">${symbol({ petal, core, pollen, variant, mode: core ? 'color' : 'mono' })}</g>`,
 		'Rosela-SIMRS'
 	);
 }
 export function svgFavicon() {
-	const geo = GEO.kecil;
+	const geo = GEO.small;
 	const b = bbox(geo.petals);
 	const side = Math.max(b.x1 - b.x0, b.y1 - b.y0);
-	const style = `<style>.p{fill:${W.rosela}}.k{fill:${W.merahTua}}.s{fill:${W.sari}}@media (prefers-color-scheme:dark){.p{fill:${W.roselaMalam}}.k{fill:${W.intiMalam}}}</style>`;
+	const style = `<style>.p{fill:${W.rosela}}.k{fill:${W.deepRed}}.s{fill:${W.pollen}}@media (prefers-color-scheme:dark){.p{fill:${W.roselaDark}}.k{fill:${W.coreDark}}}</style>`;
 	return svgDoc(
 		vbOf(
 			{
@@ -299,12 +299,12 @@ export function svgFavicon() {
 			},
 			2
 		),
-		simbol({ ukuran: 'kecil', kelas: true }),
+		symbol({ variant: 'small', classes: true }),
 		'Rosela-SIMRS',
 		style
 	);
 }
-function svgLayar(w, h, latar, t, judul) {
+function svgSplash(w, h, background, t, title) {
 	// splash / social image: horizontal lockup centred
 	const lk = svgHorizontal(t);
 	const vb = lk
@@ -317,8 +317,8 @@ function svgLayar(w, h, latar, t, judul) {
 		th = vb[3] * sc;
 	return svgDoc(
 		`0 0 ${w} ${h}`,
-		`<rect width="${w}" height="${h}" fill="${latar}"/><g transform="translate(${(w - tw) / 2} ${(h - th) / 2}) scale(${sc}) translate(${-vb[0]} ${-vb[1]})">${inner}</g>`,
-		judul
+		`<rect width="${w}" height="${h}" fill="${background}"/><g transform="translate(${(w - tw) / 2} ${(h - th) / 2}) scale(${sc}) translate(${-vb[0]} ${-vb[1]})">${inner}</g>`,
+		title
 	);
 }
 
@@ -373,61 +373,60 @@ if (process.argv[1] === new URL(import.meta.url).pathname) {
 		fs.mkdirSync(path.dirname(p), { recursive: true });
 		fs.writeFileSync(p, data);
 	};
-	const T = ['terang', 'gelap', 'hitam', 'putih'];
+	const T = ['light', 'dark', 'black', 'white'];
 	const S_ = {};
 	for (const t of T) {
-		S_[`simbol-${t}`] = svgSimbol(t);
+		S_[`symbol-${t}`] = svgSymbol(t);
 		S_[`logo-horizontal-${t}`] = svgHorizontal(t);
-		S_[`logo-tumpuk-${t}`] = svgTumpuk(t);
-		S_[`tulisan-${t}`] = svgTulisan(t);
+		S_[`logo-stacked-${t}`] = svgStacked(t);
+		S_[`wordmark-${t}`] = svgWordmark(t);
 	}
-	const ikon = svgIkon(),
-		ikonPenuh = svgIkon({ bentuk: 'penuh', skala: 0.7 }),
-		ikonKecil = svgIkon({ ukuran: 'kecil', skala: 0.8 });
-	const ikonTerang = svgIkon({ latar: W.putih, kelopak: W.rosela, inti: W.merahTua });
+	const icon = svgIcon(),
+		iconFull = svgIcon({ shape: 'full', scale: 0.7 }),
+		iconSmall = svgIcon({ variant: 'small', scale: 0.8 });
+	const iconLight = svgIcon({ background: W.white, petal: W.rosela, core: W.deepRed });
 	Object.assign(S_, {
-		'ikon-aplikasi': ikon,
-		'ikon-aplikasi-penuh': ikonPenuh,
-		'ikon-aplikasi-kecil': ikonKecil,
-		'ikon-aplikasi-terang': ikonTerang
+		'app-icon': icon,
+		'app-icon-full': iconFull,
+		'app-icon-small': iconSmall,
+		'app-icon-light': iconLight
 	});
 	for (const [n, s] of Object.entries(S_)) put(`svg/rosela-${n}.svg`, s);
 
 	// PNG
 	for (const t of T) {
 		for (const w of [256, 512, 1024])
-			put(`png/simbol/rosela-simbol-${t}-${w}.png`, png(S_[`simbol-${t}`], w));
+			put(`png/symbol/rosela-symbol-${t}-${w}.png`, png(S_[`symbol-${t}`], w));
 		for (const w of [600, 1200, 2400])
 			put(
 				`png/logo-horizontal/rosela-logo-horizontal-${t}-${w}.png`,
 				png(S_[`logo-horizontal-${t}`], w)
 			);
 		for (const w of [512, 1024])
-			put(`png/logo-tumpuk/rosela-logo-tumpuk-${t}-${w}.png`, png(S_[`logo-tumpuk-${t}`], w));
+			put(`png/logo-stacked/rosela-logo-stacked-${t}-${w}.png`, png(S_[`logo-stacked-${t}`], w));
 	}
 	for (const s of [64, 128, 256, 512, 1024])
-		put(`png/ikon-aplikasi/rosela-ikon-aplikasi-${s}.png`, png(s <= 64 ? ikonKecil : ikon, s));
-	for (const s of [512, 1024])
-		put(`png/ikon-aplikasi/rosela-ikon-aplikasi-penuh-${s}.png`, png(ikonPenuh, s));
+		put(`png/app-icon/rosela-app-icon-${s}.png`, png(s <= 64 ? iconSmall : icon, s));
+	for (const s of [512, 1024]) put(`png/app-icon/rosela-app-icon-full-${s}.png`, png(iconFull, s));
 
 	// web
 	put('web/favicon.svg', svgFavicon());
-	put('web/favicon.ico', ico([16, 32, 48], ikonKecil));
-	put('web/apple-touch-icon.png', png(ikonPenuh, 180));
-	put('web/icon-192.png', png(ikon, 192));
-	put('web/icon-512.png', png(ikon, 512));
-	put('web/icon-maskable-512.png', png(svgIkon({ bentuk: 'penuh', skala: 0.6 }), 512));
+	put('web/favicon.ico', ico([16, 32, 48], iconSmall));
+	put('web/apple-touch-icon.png', png(iconFull, 180));
+	put('web/icon-192.png', png(icon, 192));
+	put('web/icon-512.png', png(icon, 512));
+	put('web/icon-maskable-512.png', png(svgIcon({ shape: 'full', scale: 0.6 }), 512));
 	put(
 		'web/og-image-1200x630.png',
-		png(svgLayar(1200, 630, W.kertas, 'terang', 'Rosela-SIMRS'), 1200)
+		png(svgSplash(1200, 630, W.paper, 'light', 'Rosela-SIMRS'), 1200)
 	);
 	put(
-		'kiosk/layar-pembuka-1920x1080.png',
-		png(svgLayar(1920, 1080, W.malam, 'gelap', 'Rosela-SIMRS'), 1920)
+		'kiosk/splash-1920x1080.png',
+		png(svgSplash(1920, 1080, W.night, 'dark', 'Rosela-SIMRS'), 1920)
 	);
 	put(
-		'kiosk/layar-pembuka-1080x1920.png',
-		png(svgLayar(1080, 1920, W.malam, 'gelap', 'Rosela-SIMRS'), 1080)
+		'kiosk/splash-1080x1920.png',
+		png(svgSplash(1080, 1920, W.night, 'dark', 'Rosela-SIMRS'), 1080)
 	);
 
 	// Tauri (desktop + kiosk): same file names as src-tauri/icons
@@ -448,34 +447,37 @@ if (process.argv[1] === new URL(import.meta.url).pathname) {
 		'Square310x310Logo.png': 310,
 		'StoreLogo.png': 50
 	};
-	for (const [n, s] of Object.entries(tauri)) put(`tauri/${n}`, png(s <= 64 ? ikonKecil : ikon, s));
-	put('tauri/icon.ico', ico([16, 24, 32, 48, 64, 256], ikonKecil));
+	for (const [n, s] of Object.entries(tauri)) put(`tauri/${n}`, png(s <= 64 ? iconSmall : icon, s));
+	put('tauri/icon.ico', ico([16, 24, 32, 48, 64, 256], iconSmall));
 	put(
 		'tauri/icon.icns',
 		icns([
-			['ic11', png(ikonKecil, 32)],
-			['ic12', png(ikonKecil, 64)],
-			['ic07', png(ikon, 128)],
-			['ic13', png(ikon, 256)],
-			['ic08', png(ikon, 256)],
-			['ic14', png(ikon, 512)],
-			['ic09', png(ikon, 512)],
-			['ic10', png(ikon, 1024)]
+			['ic11', png(iconSmall, 32)],
+			['ic12', png(iconSmall, 64)],
+			['ic07', png(icon, 128)],
+			['ic13', png(icon, 256)],
+			['ic08', png(icon, 256)],
+			['ic14', png(icon, 512)],
+			['ic09', png(icon, 512)],
+			['ic10', png(icon, 1024)]
 		])
 	);
 
 	// Expo (apps/mobile/assets)
-	put('expo/icon.png', png(ikonPenuh, 1024));
+	put('expo/icon.png', png(iconFull, 1024));
 	put(
 		'expo/android-icon-background.png',
 		png(svgDoc('0 0 512 512', `<rect width="512" height="512" fill="${W.rosela}"/>`, 'bg'), 512)
 	);
-	put('expo/android-icon-foreground.png', png(svgIkon({ latar: null, skala: 0.56 }), 512));
+	put('expo/android-icon-foreground.png', png(svgIcon({ background: null, scale: 0.56 }), 512));
 	put(
 		'expo/android-icon-monochrome.png',
-		png(svgIkon({ latar: null, skala: 0.56, inti: null }), 512)
+		png(svgIcon({ background: null, scale: 0.56, core: null }), 512)
 	);
-	put('expo/splash-icon.png', png(svgIkon({ latar: null, skala: 0.9, kelopak: W.rosela }), 1024));
-	put('expo/favicon.png', png(ikonKecil, 48));
-	console.log('selesai', OUT);
+	put(
+		'expo/splash-icon.png',
+		png(svgIcon({ background: null, scale: 0.9, petal: W.rosela }), 1024)
+	);
+	put('expo/favicon.png', png(iconSmall, 48));
+	console.log('done', OUT);
 }

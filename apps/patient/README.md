@@ -1,4 +1,4 @@
-# apps/patient (fase 3)
+# apps/patient (phase 3)
 
-Portal pasien opsional sebagai PWA SvelteKit: pendaftaran online, riwayat kunjungan dan hasil lab.
-Belum dibuat di fase 0. Lisensi: AGPL-3.0-or-later.
+Optional patient portal as a SvelteKit PWA: online registration, visit history and lab results.
+Not built in phase 0. Licence: AGPL-3.0-or-later.

@@ -1,16 +1,16 @@
 Rosela-SIMRS
 Copyright 2026 Rosela-SIMRS contributors
 
-Sebagian besar kode berlisensi GNU Affero General Public License v3.0 atau
-versi sesudahnya (lihat LICENSE). Folder berikut berlisensi Apache License 2.0
-(lihat LICENSE di masing-masing folder):
+Most of the code is licensed under the GNU Affero General Public License v3.0
+or later (see LICENSE). The following folders are licensed under the Apache
+License 2.0 (see the LICENSE file in each folder):
   - crates/integrations
   - crates/payments-core
   - packages/api-client
 
-Komponen UI di packages/ui mengikuti pola shadcn-svelte (MIT License,
+The UI components in packages/ui follow the shadcn-svelte patterns (MIT License,
 Copyright (c) 2023 Hunter Johnston, CokaKoala, shadcn).
 
-Berkas huruf Plus Jakarta Sans di brand/sumber/fonts berlisensi SIL Open Font
-License 1.1 (lihat brand/sumber/fonts/OFL.txt), Copyright 2020 The Plus Jakarta
-Sans Project Authors. Huruf itu hanya dipakai untuk membuat logo.
+The Plus Jakarta Sans font files in brand/source/fonts are licensed under the
+SIL Open Font License 1.1 (see brand/source/fonts/OFL.txt), Copyright 2020 The
+Plus Jakarta Sans Project Authors. The font is only used to build the logo.

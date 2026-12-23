@@ -8,7 +8,11 @@ use rosela_audit::ChainCheck;
 use std::path::PathBuf;
 
 #[derive(Parser)]
-#[command(name = "roselactl", version, about = "Alat administrasi Rosela-SIMRS")]
+#[command(
+    name = "roselactl",
+    version,
+    about = "Rosela-SIMRS administration tool"
+)]
 struct Cli {
     #[command(subcommand)]
     command: Command,
@@ -56,7 +60,7 @@ async fn main() -> anyhow::Result<()> {
             let config = Config::load()?;
             let pool = rosela_db::connect(&config.database.url, 2).await?;
             rosela_db::migrate(&pool).await?;
-            println!("Migrasi selesai.");
+            println!("Migrations applied.");
         }
         Command::ImportIcd10 { file, version } => {
             let reader = std::fs::File::open(&file)
@@ -68,7 +72,9 @@ async fn main() -> anyhow::Result<()> {
             let n = rosela_app::usecase::terminology::import_icd10(&app, &version, &pairs)
                 .await
                 .map_err(|e| anyhow::anyhow!("{e}"))?;
-            println!("{n} kode ICD-10 diimpor sebagai versi {version} dan dijadikan versi aktif.");
+            println!(
+                "Imported {n} ICD-10 codes as version {version} and made it the active version."
+            );
         }
         Command::AuditVerify => {
             let app = App::from_config(Config::load()?).await?;
@@ -77,10 +83,10 @@ async fn main() -> anyhow::Result<()> {
                 .map_err(|e| anyhow::anyhow!("{e}"))?
             {
                 ChainCheck::Intact { events } => {
-                    println!("Log audit utuh: {events} kejadian diperiksa.")
+                    println!("Audit log intact: {events} events checked.")
                 }
                 ChainCheck::Broken { at_seq } => {
-                    eprintln!("Log audit RUSAK mulai kejadian nomor {at_seq}.");
+                    eprintln!("Audit log BROKEN from event number {at_seq}.");
                     std::process::exit(2);
                 }
             }
@@ -91,7 +97,7 @@ async fn main() -> anyhow::Result<()> {
                 .map(|s| format!("{s:?}"))
                 .collect();
             eprintln!(
-                "Impor dari SIMRS-Khanza direncanakan di fase 2 (tahap: {}).",
+                "Importing from SIMRS-Khanza is planned for phase 2 (stages: {}).",
                 stages.join(", ")
             );
             std::process::exit(1);

@@ -1,22 +1,24 @@
-# Registri dan statistik
+# Registry and statistics
 
-Setiap fasyankes memilih sendiri. Semua pilihan mati sampai admin mencentangnya, dan tidak ada yang
-terkirim sebelum itu. Rosela tidak memakai kunci lisensi atau aktivasi wajib.
+Each facility decides for itself. Every option is off until an admin ticks it, and nothing is sent
+before that. Rosela uses no licence key and no mandatory activation.
 
-| Pilihan | Yang dikirim | Kapan |
+| Option | What is sent | When |
 | --- | --- | --- |
-| Cek pembaruan | Versi, sistem operasi, ID instalasi acak | Sekali sehari |
-| Daftarkan fasyankes | Nama, jenis, kabupaten/kota, provinsi, email kontak bila diisi | Saat didaftarkan dan saat berubah |
-| Tampilkan di daftar publik | Izin menampilkan nama dan kota | Terpisah dari pendaftaran |
-| Statistik dasar | Versi, modul aktif, jumlah fasyankes, rentang pengguna aktif, kunjungan per bulan, tempat tidur | Sekali sebulan |
+| Update check | Version, operating system, random installation ID | Once a day |
+| Register the facility | Name, type, regency/city, province, contact email if given | When registered and when it changes |
+| Show in the public list | Permission to show the name and city | Separate from registration |
+| Basic statistics | Version, active modules, number of facilities, active user range, visits per month, beds | Once a month |
 
-Tidak pernah dikirim: data pasien, NIK, nama pegawai, diagnosis, tindakan, resep, tagihan, alamat IP
-pengguna, isi log audit.
+Never sent: patient data, NIK numbers, employee names, diagnoses, procedures, prescriptions, bills,
+users' IP addresses, audit log contents.
 
-- Tipe payload ada di `crates/telemetry` dengan `deny_unknown_fields`, dan tes
-  `payload_fields_are_reviewed` gagal bila ada field baru yang belum ditinjau.
-- `ROSELA_TELEMETRY=off` mematikan semua kiriman apa pun pilihan di UI.
-- ID instalasi dibuat saat fasyankes pertama setuju dan dihapus saat semua pilihan dimatikan.
-- Setiap perubahan pilihan tercatat di log audit.
+- The payload types live in `crates/telemetry` with `deny_unknown_fields`, and the
+  `payload_fields_are_reviewed` test fails when a new field has not been reviewed.
+- `ROSELA_TELEMETRY=off` turns off every submission whatever the UI options say.
+- The installation ID is created when the first facility opts in and deleted when every option is
+  turned off.
+- Every change to the options is recorded in the audit log.
 
-Fase 0 menyimpan pilihan dan menampilkan pratinjau. Pengiriman dan layanan `apps/registry` di fase 1.
+Phase 0 stores the options and shows a preview. Submissions and the `apps/registry` service come in
+phase 1.

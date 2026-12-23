@@ -1,7 +1,7 @@
-# ADR 0003: Lisensi campuran AGPL-3.0 dan Apache-2.0, kontribusi dengan DCO
+# ADR 0003: Mixed AGPL-3.0 and Apache-2.0 licensing, contributions under the DCO
 
-Status: diterima (23 Des 2026)
+Status: accepted (23 Dec 2026)
 
-Aplikasi, inti server dan UI berlisensi AGPL-3.0-or-later. Klien integrasi SATUSEHAT/BPJS, pustaka
-pembayaran dan klien API berlisensi Apache-2.0. Kontribusi memakai DCO tanpa CLA. Lihat
-[../licensing.md](../licensing.md).
+The applications, server core and UI are licensed AGPL-3.0-or-later. The SATUSEHAT/BPJS
+integration clients, the payments library and the API client are licensed Apache-2.0.
+Contributions use the DCO with no CLA. See [../licensing.md](../licensing.md).

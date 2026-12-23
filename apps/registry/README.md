@@ -1,8 +1,9 @@
-# apps/registry (fase 1)
+# apps/registry (phase 1)
 
-Layanan registri milik proyek (Axum + PostgreSQL kecil) yang menerima kiriman opt-in dari instalasi
-Rosela: cek pembaruan, pendaftaran fasyankes, dan statistik dasar. Tidak dipasang di rumah sakit,
-tidak menyimpan alamat IP pengirim, dan menghapus instalasi yang diam selama 12 bulan.
+The project's own registry service (Axum + a small PostgreSQL) that receives opt-in submissions
+from Rosela installations: update checks, facility registration and basic statistics. It is not
+installed at hospitals, does not store the sender's IP address, and deletes installations that
+have been silent for 12 months.
 
-Fase 0 hanya menyiapkan sisi instalasi (crate `rosela-telemetry`, saklar `ROSELA_TELEMETRY=off`,
-langkah wizard dan menu Pengaturan). Lisensi: AGPL-3.0-or-later.
+Phase 0 only prepares the installation side (the `rosela-telemetry` crate, the
+`ROSELA_TELEMETRY=off` switch, the wizard step and the Settings menu). Licence: AGPL-3.0-or-later.

@@ -1,6 +1,7 @@
-# ADR 0006: Registri dan statistik opt-in, tanpa kunci lisensi
+# ADR 0006: Opt-in registry and statistics, no licence key
 
-Status: diterima (23 Des 2026)
+Status: accepted (23 Dec 2026)
 
-Tidak ada kunci lisensi atau aktivasi wajib (AGPL tidak membolehkan batasan tambahan). Registri dan
-statistik semuanya opt-in per fasyankes, tanpa data pasien. Lihat [../telemetry.md](../telemetry.md).
+There is no licence key or mandatory activation (the AGPL does not allow further restrictions).
+Registry and statistics are all opt-in per facility, with no patient data. See
+[../telemetry.md](../telemetry.md).
