@@ -8,7 +8,7 @@
 
 <select
 	class={cn(
-		'flex h-10 w-full rounded-md border border-input bg-card px-3 text-sm disabled:opacity-50',
+		'flex h-11 w-full rounded-md border border-input bg-card px-3 text-sm disabled:opacity-50',
 		className
 	)}
 	bind:value

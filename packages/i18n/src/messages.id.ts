@@ -139,7 +139,123 @@ export const messages = {
 	'security.notice.refresh_token_reused':
 		'Token masuk sebuah aplikasi dipakai dua kali, jadi perangkat itu dikeluarkan. Bila bukan Anda, ganti kata sandi.',
 	'security.notice.account_locked':
-		'Ada beberapa kata sandi salah untuk akun Anda, jadi akun dikunci sementara.'
+		'Ada beberapa kata sandi salah untuk akun Anda, jadi akun dikunci sementara.',
+	'security.notice.password_changed':
+		'Kata sandi akun Anda diganti. Perangkat lain sudah dikeluarkan.',
+	'security.notice.password_reset':
+		'Admin mengatur kata sandi sementara untuk akun Anda. Semua perangkat dikeluarkan.',
+
+	// Errors: users and roles
+	'auth.current_password_invalid': 'Kata sandi saat ini salah.',
+	'auth.password_change_required':
+		'Ganti dulu kata sandi sementara dari admin sebelum menambah cara masuk lain.',
+	'auth.password_unchanged': 'Kata sandi baru harus berbeda dari kata sandi saat ini.',
+	'iam.cannot_change_self':
+		'Anda tidak dapat mengubah peran, menonaktifkan atau mengatur ulang kata sandi akun Anda sendiri dari sini.',
+	'iam.last_admin':
+		'Harus tetap ada setidaknya satu pengguna aktif yang dapat mengelola pengguna dan peran di fasyankes ini.',
+	'iam.permission_unknown': 'Ada izin yang tidak dikenal.',
+	'iam.permissions_required': 'Pilih setidaknya satu izin.',
+	'iam.role_in_use': 'Peran ini masih dipakai pengguna. Lepaskan dulu dari semua pengguna.',
+	'iam.role_is_system': 'Peran bawaan tidak dapat diubah atau dihapus.',
+	'iam.role_not_found': 'Peran tidak ditemukan.',
+	'iam.roles_required': 'Pilih setidaknya satu peran.',
+
+	// Navigation groups and the header
+	'nav.group.services': 'Pelayanan',
+	'nav.group.support': 'Penunjang',
+	'nav.group.admin': 'Administrasi',
+	'nav.users': 'Pengguna',
+	'nav.roles': 'Peran',
+	'nav.menu': 'Menu',
+	'nav.close_menu': 'Tutup menu',
+	'header.notices': 'Pemberitahuan keamanan',
+	'header.notices_new': 'Pemberitahuan keamanan, {count} baru',
+	'header.account': 'Akun',
+	'header.no_facility': 'Akun ini belum punya peran di fasyankes mana pun. Hubungi admin.',
+
+	// Users
+	'users.title': 'Pengguna',
+	'users.help':
+		'Akun pengguna dan perannya di fasyankes ini. Akun baru memakai kata sandi sementara yang wajib diganti saat pertama masuk.',
+	'users.add': 'Tambah pengguna',
+	'users.username': 'Nama pengguna',
+	'users.display_name': 'Nama tampilan',
+	'users.temporary_password': 'Kata sandi sementara',
+	'users.temporary_password_help':
+		'Minimal 12 karakter. Berikan langsung kepada pengguna, jangan lewat pesan.',
+	'users.roles': 'Peran di fasyankes ini',
+	'users.status': 'Status',
+	'users.active': 'Aktif',
+	'users.inactive': 'Nonaktif',
+	'users.must_change': 'Belum ganti kata sandi',
+	'users.mfa_on': 'Verifikasi dua langkah aktif',
+	'users.mfa_off': 'Tanpa verifikasi dua langkah',
+	'users.last_login': 'Terakhir masuk',
+	'users.never': 'Belum pernah',
+	'users.empty': 'Belum ada pengguna lain.',
+	'users.edit': 'Ubah',
+	'users.deactivate': 'Nonaktifkan',
+	'users.activate': 'Aktifkan',
+	'users.reset_password': 'Atur ulang kata sandi',
+	'users.reset_help':
+		'Pengguna dikeluarkan dari semua perangkat dan wajib mengganti kata sandi saat masuk lagi.',
+	'users.remove_help': 'Kosongkan semua peran untuk mengeluarkan pengguna dari fasyankes ini.',
+	'users.created': 'Pengguna {name} dibuat.',
+	'users.saved': 'Perubahan disimpan.',
+	'users.removed': 'Pengguna dikeluarkan dari fasyankes ini.',
+	'users.password_was_reset': 'Kata sandi sementara diatur. Berikan kepada pengguna.',
+	'users.confirm_deactivate':
+		'Nonaktifkan {name}? Pengguna langsung dikeluarkan dari semua perangkat.',
+	'users.you': 'Anda',
+
+	// Roles
+	'roles.title': 'Peran',
+	'roles.help':
+		'Peran mengelompokkan izin. Peran bawaan berlaku di semua fasyankes; peran buatan hanya di fasyankes ini.',
+	'roles.add': 'Tambah peran',
+	'roles.name': 'Nama peran',
+	'roles.permissions': 'Izin',
+	'roles.system': 'Bawaan',
+	'roles.custom': 'Buatan fasyankes',
+	'roles.users': '{count} pengguna',
+	'roles.edit': 'Ubah',
+	'roles.delete': 'Hapus',
+	'roles.confirm_delete': 'Hapus peran {name}?',
+	'roles.created': 'Peran {name} dibuat.',
+	'roles.saved': 'Peran disimpan.',
+	'roles.deleted': 'Peran dihapus.',
+	'roles.not_yours': 'Izin yang tidak Anda miliki tidak dapat diberikan, jadi tidak dapat dipilih.',
+
+	// Permission names (the API's descriptions are English)
+	'permission.core.facility.read': 'Melihat data fasyankes',
+	'permission.core.facility.create': 'Membuat fasyankes baru di instalasi ini',
+	'permission.core.unit.read': 'Melihat unit',
+	'permission.core.unit.manage': 'Membuat dan mengubah unit',
+	'permission.core.employee.read': 'Melihat pegawai',
+	'permission.core.employee.manage': 'Membuat dan mengubah pegawai',
+	'permission.core.tariff.read': 'Melihat tarif',
+	'permission.core.tariff.manage': 'Membuat dan mengubah tarif',
+	'permission.iam.user.read': 'Melihat pengguna dan peran',
+	'permission.iam.user.manage': 'Membuat pengguna dan memberi peran',
+	'permission.iam.role.manage': 'Membuat dan mengubah peran fasyankes',
+	'permission.audit.event.read': 'Melihat log audit',
+	'permission.terminology.code.read': 'Mencari kode klinis (ICD-10)',
+	'permission.telemetry.setting.manage': 'Mengubah pengaturan registri dan statistik',
+
+	// Password change
+	'password.title': 'Ganti kata sandi',
+	'password.required_title': 'Ganti kata sandi sementara',
+	'password.required_help':
+		'Akun Anda memakai kata sandi sementara dari admin. Buat kata sandi baru sebelum melanjutkan.',
+	'password.current': 'Kata sandi saat ini',
+	'password.new': 'Kata sandi baru',
+	'password.confirm': 'Ulangi kata sandi baru',
+	'password.mismatch': 'Kedua kata sandi baru tidak sama.',
+	'password.help': 'Minimal 12 karakter. Perangkat lain akan dikeluarkan.',
+	'password.changed': 'Kata sandi diganti. Perangkat lain sudah dikeluarkan.',
+	'password.change_on_web':
+		'Akun Anda memakai kata sandi sementara. Ganti dulu lewat Rosela di peramban, lalu masuk lagi di sini.'
 } as const;
 
 export type MessageCode = keyof typeof messages;

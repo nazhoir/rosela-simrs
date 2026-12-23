@@ -1,0 +1,24 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT count(DISTINCT u.id) AS \"n!\"\n           FROM iam.user_account u\n           JOIN iam.user_role ur ON ur.user_id = u.id AND ur.facility_id = $1\n           JOIN iam.role_permission rp ON rp.role_id = ur.role_id AND rp.permission_code = $2\n           WHERE u.is_active AND u.id <> $3",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "n!",
+        "type_info": "Int8"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Text",
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      null
+    ]
+  },
+  "hash": "2f20b47086b5947865dc3c0b8cc543dd08c39ad712af309676312f99814e4a58"
+}

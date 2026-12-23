@@ -23,7 +23,7 @@
 	}
 </script>
 
-<h1 class="text-2xl font-semibold">{t('nav.icd10')}</h1>
+<h1 class="text-2xl font-extrabold">{t('nav.icd10')}</h1>
 <p class="text-sm text-muted-foreground">
 	Data ICD-10 tidak ikut di repo. Admin mengimpornya dari sumber resmi dengan
 	<code class="rounded bg-muted px-1">roselactl import-icd10</code>.

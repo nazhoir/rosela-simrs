@@ -1,0 +1,15 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "DELETE FROM iam.user_role WHERE user_id = $1 AND facility_id = $2",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "017fc65ca529f5da90437d89ae5bf2056b25675d3907ad2ceb3e6e39ffd4e421"
+}

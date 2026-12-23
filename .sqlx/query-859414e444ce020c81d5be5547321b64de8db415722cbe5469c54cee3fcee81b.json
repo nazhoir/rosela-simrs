@@ -1,0 +1,28 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT ur.facility_id, r.name FROM iam.user_role ur JOIN iam.role r ON r.id = ur.role_id\n         WHERE ur.user_id = $1 ORDER BY r.is_system DESC, r.name",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "facility_id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 1,
+        "name": "name",
+        "type_info": "Text"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false,
+      false
+    ]
+  },
+  "hash": "859414e444ce020c81d5be5547321b64de8db415722cbe5469c54cee3fcee81b"
+}

@@ -29,7 +29,7 @@
 	const tone = (o: string) => (o === 'success' ? 'success' : o === 'denied' ? 'danger' : 'neutral');
 </script>
 
-<h1 class="text-2xl font-semibold">{t('nav.audit')}</h1>
+<h1 class="text-2xl font-extrabold">{t('nav.audit')}</h1>
 <p class="text-sm text-muted-foreground">
 	Setiap baris terhubung ke baris sebelumnya dengan hash. Periksa keutuhannya dengan
 	<code class="rounded bg-muted px-1">roselactl audit-verify</code>.

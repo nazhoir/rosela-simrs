@@ -7,9 +7,10 @@ pub mod health;
 pub mod setup;
 pub mod telemetry;
 pub mod terminology;
+pub mod users;
 
 use axum::Router;
-use axum::routing::{delete, get, post};
+use axum::routing::{delete, get, post, put};
 use rosela_app::App;
 
 pub fn v1() -> Router<App> {
@@ -82,4 +83,34 @@ pub fn v1() -> Router<App> {
         )
         .route("/terminology/icd10", get(terminology::search_icd10))
         .route("/events", get(events::stream))
+        .route("/permissions", get(users::permissions))
+        .route("/auth/password", post(users::change_password))
+        .route(
+            "/facilities/{facility_id}/users",
+            get(users::list).post(users::create),
+        )
+        .route(
+            "/facilities/{facility_id}/users/{user_id}",
+            put(users::update),
+        )
+        .route(
+            "/facilities/{facility_id}/users/{user_id}/activate",
+            post(users::activate),
+        )
+        .route(
+            "/facilities/{facility_id}/users/{user_id}/deactivate",
+            post(users::deactivate),
+        )
+        .route(
+            "/facilities/{facility_id}/users/{user_id}/reset-password",
+            post(users::reset_password),
+        )
+        .route(
+            "/facilities/{facility_id}/roles",
+            get(users::list_roles).post(users::create_role),
+        )
+        .route(
+            "/facilities/{facility_id}/roles/{role_id}",
+            put(users::update_role).delete(users::delete_role),
+        )
 }

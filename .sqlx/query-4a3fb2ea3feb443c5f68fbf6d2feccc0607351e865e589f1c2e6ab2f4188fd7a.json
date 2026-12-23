@@ -1,0 +1,15 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO iam.role_permission (role_id, permission_code)\n         SELECT $1, unnest($2::text[])",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "TextArray"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "4a3fb2ea3feb443c5f68fbf6d2feccc0607351e865e589f1c2e6ab2f4188fd7a"
+}

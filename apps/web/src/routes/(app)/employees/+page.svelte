@@ -47,7 +47,7 @@
 	}
 </script>
 
-<h1 class="text-2xl font-semibold">{t('nav.employees')}</h1>
+<h1 class="text-2xl font-extrabold">{t('nav.employees')}</h1>
 
 {#if session.can('core.employee.manage')}
 	<Card title="Tambah pegawai">

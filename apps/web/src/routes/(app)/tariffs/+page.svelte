@@ -46,7 +46,7 @@
 	}
 </script>
 
-<h1 class="text-2xl font-semibold">{t('nav.tariffs')}</h1>
+<h1 class="text-2xl font-extrabold">{t('nav.tariffs')}</h1>
 
 {#if session.can('core.tariff.manage')}
 	<Card

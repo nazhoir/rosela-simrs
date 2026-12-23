@@ -9,7 +9,7 @@
 </script>
 
 <div class="space-y-1">
-	<h1 class="text-2xl font-semibold">Selamat datang, {session.me?.display_name}</h1>
+	<h1 class="text-2xl font-extrabold">Selamat datang, {session.me?.display_name}</h1>
 	<p class="text-muted-foreground">
 		Rosela-SIMRS fase 0: fondasi sistem, belum ada fitur pelayanan pasien.
 	</p>

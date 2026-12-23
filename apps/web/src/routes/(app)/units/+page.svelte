@@ -46,7 +46,7 @@
 	}
 </script>
 
-<h1 class="text-2xl font-semibold">{t('nav.units')}</h1>
+<h1 class="text-2xl font-extrabold">{t('nav.units')}</h1>
 
 {#if session.can('core.unit.manage')}
 	<Card title="Tambah unit">

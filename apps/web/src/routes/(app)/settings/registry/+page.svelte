@@ -93,7 +93,7 @@
 	] as const;
 </script>
 
-<h1 class="text-2xl font-semibold">{t('nav.registry')}</h1>
+<h1 class="text-2xl font-extrabold">{t('nav.registry')}</h1>
 
 {#if view?.kill_switch_active}
 	<Alert>

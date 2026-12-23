@@ -1,14 +1,17 @@
 <!-- SPDX-License-Identifier: AGPL-3.0-or-later -->
-<!-- Signed-in shell: header with the facility switcher, navigation by permission. -->
+<!-- Signed-in shell of the approved design: side menu in groups
+     (Pelayanan, Penunjang, Administrasi), header with the facility switcher,
+     security notices and the account. Menu items follow permissions. -->
 <script lang="ts">
 	import { resolve } from '$app/paths';
 	import { goto } from '$app/navigation';
 	import { page } from '$app/state';
 	import { t } from '@rosela/i18n';
-	import { Button, Select } from '@rosela/ui';
 	import { onMount } from 'svelte';
 	import { api } from '#lib/api.js';
 	import Brand from '#lib/components/brand.svelte';
+	import Icon, { type IconName } from '#lib/components/icon.svelte';
+	import PasswordForm from '#lib/components/password-form.svelte';
 	import ThemeToggle from '#lib/components/theme-toggle.svelte';
 	import { session } from '#lib/session.svelte.js';
 
@@ -21,25 +24,72 @@
 		goto(resolve(data?.needs_setup ? '/setup' : '/login'));
 	});
 
-	const nav = [
-		{ href: '/(app)', label: t('nav.home'), perm: null },
-		{ href: '/(app)/units', label: t('nav.units'), perm: 'core.unit.read' },
-		{ href: '/(app)/employees', label: t('nav.employees'), perm: 'core.employee.read' },
-		{ href: '/(app)/tariffs', label: t('nav.tariffs'), perm: 'core.tariff.read' },
-		{ href: '/(app)/icd10', label: t('nav.icd10'), perm: 'terminology.code.read' },
-		{ href: '/(app)/audit', label: t('nav.audit'), perm: 'audit.event.read' },
-		{
-			href: '/(app)/settings/registry',
-			label: t('nav.registry'),
-			perm: 'telemetry.setting.manage'
-		},
-		{ href: '/(app)/settings/security', label: t('nav.security'), perm: null }
-	] as const;
-
 	// Signed out from another device or the session expired: back to sign-in.
 	$effect(() => {
 		if (session.ended) goto(resolve('/login'));
 	});
+
+	const groups = [
+		{
+			label: t('nav.group.services'),
+			items: [{ href: '/(app)', label: t('nav.home'), icon: 'home', perm: null }]
+		},
+		{
+			label: t('nav.group.support'),
+			items: [
+				{
+					href: '/(app)/icd10',
+					label: t('nav.icd10'),
+					icon: 'icd10',
+					perm: 'terminology.code.read'
+				}
+			]
+		},
+		{
+			label: t('nav.group.admin'),
+			items: [
+				{ href: '/(app)/units', label: t('nav.units'), icon: 'units', perm: 'core.unit.read' },
+				{
+					href: '/(app)/employees',
+					label: t('nav.employees'),
+					icon: 'employees',
+					perm: 'core.employee.read'
+				},
+				{
+					href: '/(app)/tariffs',
+					label: t('nav.tariffs'),
+					icon: 'tariffs',
+					perm: 'core.tariff.read'
+				},
+				{ href: '/(app)/users', label: t('nav.users'), icon: 'users', perm: 'iam.user.read' },
+				{ href: '/(app)/roles', label: t('nav.roles'), icon: 'roles', perm: 'iam.user.read' },
+				{ href: '/(app)/audit', label: t('nav.audit'), icon: 'audit', perm: 'audit.event.read' },
+				{
+					href: '/(app)/settings/registry',
+					label: t('nav.registry'),
+					icon: 'registry',
+					perm: 'telemetry.setting.manage'
+				},
+				{ href: '/(app)/settings/security', label: t('nav.security'), icon: 'security', perm: null }
+			]
+		}
+	] as const satisfies readonly {
+		label: string;
+		items: readonly { href: string; label: string; icon: IconName; perm: string | null }[];
+	}[];
+	const visible = $derived(
+		groups
+			.map((g) => ({ ...g, items: g.items.filter((i) => !i.perm || session.can(i.perm)) }))
+			.filter((g) => g.items.length > 0)
+	);
+	const initials = $derived(
+		(session.me?.display_name ?? '')
+			.split(/\s+/)
+			.filter(Boolean)
+			.slice(0, 2)
+			.map((w) => w[0]!.toUpperCase())
+			.join('')
+	);
 
 	async function logout() {
 		await session.logout();
@@ -48,71 +98,127 @@
 </script>
 
 {#if session.me}
-	<div class="min-h-dvh md:grid md:grid-cols-[15rem_1fr]">
-		<aside class="border-b bg-card md:min-h-dvh md:border-r md:border-b-0">
-			<div class="flex h-14 items-center justify-between px-4">
-				<a href={resolve('/(app)')}><Brand size={24} /></a>
-				<Button
-					class="md:hidden"
-					variant="ghost"
-					size="sm"
-					onclick={() => (menuOpen = !menuOpen)}
-					aria-expanded={menuOpen}
-				>
-					Menu
-				</Button>
-			</div>
-			<nav class="{menuOpen ? 'block' : 'hidden'} px-2 pb-4 md:block" aria-label="Navigasi utama">
-				{#each nav.filter((n) => !n.perm || session.can(n.perm)) as item (item.href)}
-					<a
-						href={resolve(item.href)}
-						onclick={() => (menuOpen = false)}
-						class="block rounded-md px-3 py-2 text-sm {page.url.pathname === resolve(item.href)
-							? 'bg-secondary font-medium text-secondary-foreground'
-							: 'text-muted-foreground hover:bg-muted hover:text-foreground'}"
-					>
-						{item.label}
-					</a>
+	<div class="flex min-h-dvh bg-background text-foreground">
+		<!-- Side menu: always visible from 1024 px, a drawer below that. -->
+		{#if menuOpen}
+			<button
+				class="fixed inset-0 z-30 bg-foreground/30 lg:hidden"
+				aria-label={t('nav.close_menu')}
+				onclick={() => (menuOpen = false)}
+			></button>
+		{/if}
+		<aside
+			class="fixed inset-y-0 left-0 z-40 flex w-62 flex-col gap-0.5 border-r bg-card px-3 py-4 transition-transform lg:static lg:translate-x-0 {menuOpen
+				? 'translate-x-0'
+				: '-translate-x-full'}"
+		>
+			<a href={resolve('/(app)')} class="px-3 pt-1 pb-2.5 text-foreground"><Brand size={30} /></a>
+			<nav aria-label="Navigasi utama" class="flex flex-col gap-0.5">
+				{#each visible as group (group.label)}
+					<p class="mx-3 mt-3.5 mb-1 text-xs font-semibold text-muted-foreground">{group.label}</p>
+					{#each group.items as item (item.href)}
+						<a
+							href={resolve(item.href)}
+							aria-current={page.url.pathname === resolve(item.href) ? 'page' : undefined}
+							onclick={() => (menuOpen = false)}
+							class="flex min-h-10 items-center gap-3 rounded-md px-3 text-sm {page.url.pathname ===
+							resolve(item.href)
+								? 'bg-secondary font-semibold text-secondary-foreground'
+								: 'text-muted-foreground hover:bg-muted hover:text-foreground'}"
+						>
+							<Icon name={item.icon} />
+							<span>{item.label}</span>
+						</a>
+					{/each}
 				{/each}
 			</nav>
+			<p class="mx-3 mt-auto pt-5 text-xs text-muted-foreground">Rosela-SIMRS 0.1</p>
 		</aside>
-		<div class="min-w-0">
-			<header class="flex h-14 items-center justify-between gap-3 border-b bg-card px-4">
-				<label class="flex min-w-0 items-center gap-2 text-sm">
-					<span class="hidden text-muted-foreground sm:inline">{t('facility.switch')}</span>
-					<Select
-						class="h-9 max-w-72"
+
+		<div class="flex min-w-0 flex-1 flex-col">
+			<header
+				class="flex min-h-16 flex-wrap items-center gap-x-4 gap-y-3 border-b bg-card px-4 py-2.5 lg:px-6"
+			>
+				<button
+					class="grid size-11 place-items-center rounded-md hover:bg-muted lg:hidden"
+					aria-label={t('nav.menu')}
+					aria-expanded={menuOpen}
+					onclick={() => (menuOpen = !menuOpen)}
+				>
+					<Icon name="menu" />
+				</button>
+				<label
+					class="flex h-11 min-w-0 items-center gap-2.5 rounded-md bg-muted px-3"
+					title={t('facility.switch')}
+				>
+					<Icon name="building" />
+					<span class="sr-only">{t('facility.switch')}</span>
+					<select
+						class="min-w-0 cursor-pointer appearance-none bg-transparent pe-1 font-semibold outline-offset-4"
 						value={session.facilityId ?? ''}
 						onchange={(e) => session.selectFacility(e.currentTarget.value)}
 					>
 						{#each session.me.facilities as f (f.facility.id)}
 							<option value={f.facility.id}>{f.facility.name}</option>
 						{/each}
-					</Select>
+					</select>
+					<svg
+						width="16"
+						height="16"
+						viewBox="0 0 24 24"
+						fill="none"
+						stroke="currentColor"
+						stroke-width="2"
+						aria-hidden="true"
+					>
+						<path d="M6 9l6 6 6-6" />
+					</svg>
 				</label>
-				<div class="flex items-center gap-1">
-					{#if session.unreadNotices > 0}
-						<a
-							href={resolve('/(app)/settings/security')}
-							class="rounded-md bg-secondary px-2 py-1 text-xs font-medium text-secondary-foreground"
-						>
-							{t('security.notices.unread', { count: session.unreadNotices })}
-						</a>
-					{/if}
-					<span class="hidden text-sm text-muted-foreground sm:inline">
-						{session.me.display_name}
-					</span>
+				<div class="ms-auto flex items-center gap-2">
+					<a
+						href={resolve('/(app)/settings/security')}
+						class="relative grid size-11 place-items-center rounded-md hover:bg-muted"
+						aria-label={session.unreadNotices > 0
+							? t('header.notices_new', { count: session.unreadNotices })
+							: t('header.notices')}
+					>
+						<Icon name="bell" />
+						{#if session.unreadNotices > 0}
+							<span class="absolute top-2.5 right-2.5 size-2 rounded-full bg-primary"></span>
+						{/if}
+					</a>
 					<ThemeToggle />
-					<Button variant="ghost" size="sm" onclick={logout}>{t('action.logout')}</Button>
+					<span
+						class="grid size-9 place-items-center rounded-full bg-secondary text-[13px] font-semibold text-secondary-foreground"
+						aria-hidden="true"
+					>
+						{initials}
+					</span>
+					<span class="hidden flex-col leading-tight sm:flex">
+						<span class="font-semibold">{session.me.display_name}</span>
+						<span class="text-xs text-muted-foreground">
+							{session.facility?.roles.join(', ') || session.me.username}
+						</span>
+					</span>
+					<button
+						class="grid size-11 place-items-center rounded-md text-muted-foreground hover:bg-muted hover:text-foreground"
+						aria-label={t('action.logout')}
+						title={t('action.logout')}
+						onclick={logout}
+					>
+						<Icon name="logout" />
+					</button>
 				</div>
 			</header>
-			<main class="mx-auto max-w-6xl space-y-6 p-4 md:p-6">
-				{#if session.facilityId}
+			<main
+				class="mx-auto box-border flex w-full max-w-310 flex-1 flex-col gap-6 px-4 pt-7 pb-10 lg:px-6"
+			>
+				{#if session.me.must_change_password}
+					<PasswordForm required />
+				{:else if session.facilityId}
 					{#key session.facilityId}{@render children()}{/key}
 				{:else}
-					<p class="text-muted-foreground">
-						Akun ini belum punya peran di fasyankes mana pun. Hubungi admin.
-					</p>
+					<p class="text-muted-foreground">{t('header.no_facility')}</p>
 				{/if}
 			</main>
 		</div>

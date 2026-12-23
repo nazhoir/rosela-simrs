@@ -32,6 +32,9 @@ export default function Home() {
 			{me ? (
 				<>
 					<Text style={[styles.title, { color: p.foreground }]}>Halo, {me.display_name}</Text>
+					{me.must_change_password ? (
+						<Text style={{ color: p.warning }}>{t('password.change_on_web')}</Text>
+					) : null}
 					{me.facilities.map((f) => (
 						<View
 							key={f.facility.id}

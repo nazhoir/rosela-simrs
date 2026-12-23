@@ -94,7 +94,10 @@ export const space = {
 export const radius = { sm: 6, md: 8, lg: 12, full: 9999 } as const;
 
 export const typography = {
-	fontSans: 'Inter, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif',
+	fontSans: '"Inter Variable", Inter, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif',
+	/** Headings and the wordmark. */
+	fontHeading:
+		'"Plus Jakarta Sans Variable", "Plus Jakarta Sans", "Inter Variable", Inter, "Segoe UI", sans-serif',
 	fontMono: '"JetBrains Mono", "Cascadia Code", Menlo, Consolas, monospace',
 	size: { xs: 12, sm: 14, base: 16, lg: 18, xl: 20, '2xl': 24, '3xl': 30 }
 } as const;

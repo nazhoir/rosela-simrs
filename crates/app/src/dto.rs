@@ -182,6 +182,10 @@ pub enum NotificationKind {
     RefreshTokenReused,
     /// Too many wrong passwords; sign-in was paused for a while.
     AccountLocked,
+    /// The user changed their password; other sessions were ended.
+    PasswordChanged,
+    /// An admin set a temporary password; every session was ended.
+    PasswordReset,
 }
 
 impl NotificationKind {
@@ -190,12 +194,16 @@ impl NotificationKind {
             NotificationKind::NewDeviceLogin => "new_device_login",
             NotificationKind::RefreshTokenReused => "refresh_token_reused",
             NotificationKind::AccountLocked => "account_locked",
+            NotificationKind::PasswordChanged => "password_changed",
+            NotificationKind::PasswordReset => "password_reset",
         }
     }
 
     pub fn parse(value: &str) -> Option<Self> {
         match value {
             "new_device_login" => Some(NotificationKind::NewDeviceLogin),
+            "password_changed" => Some(NotificationKind::PasswordChanged),
+            "password_reset" => Some(NotificationKind::PasswordReset),
             "refresh_token_reused" => Some(NotificationKind::RefreshTokenReused),
             "account_locked" => Some(NotificationKind::AccountLocked),
             _ => None,
@@ -249,6 +257,9 @@ pub struct Me {
     pub mfa_enabled: bool,
     /// An authenticator app is set up (as the only or a fallback factor).
     pub totp_enabled: bool,
+    /// The password was set by an admin and must be changed before anything
+    /// else; until then the account has no permissions.
+    pub must_change_password: bool,
     /// Passkeys are configured on this installation.
     pub passkeys_available: bool,
     pub csrf_token: String,
@@ -259,6 +270,8 @@ pub struct Me {
 pub struct MyFacility {
     pub facility: Facility,
     pub permissions: Vec<String>,
+    /// Names of the user's roles here, for display.
+    pub roles: Vec<String>,
 }
 
 // ----- core ------------------------------------------------------------------
@@ -399,4 +412,76 @@ pub use rosela_telemetry::TelemetryPreview;
 #[derive(Debug, Serialize, ToSchema)]
 pub struct List<T: utoipa::ToSchema> {
     pub items: Vec<T>,
+}
+
+// ----- users and roles -------------------------------------------------------
+
+#[derive(Debug, Serialize, ToSchema)]
+pub struct Permission {
+    pub code: String,
+    /// English description from the catalogue; clients show their own text.
+    pub description: String,
+}
+
+#[derive(Debug, Serialize, ToSchema)]
+pub struct Role {
+    pub id: Uuid,
+    /// Stable code of a system role (`system_admin`, `facility_admin`,
+    /// `staff`); generated for roles made in a facility.
+    pub code: String,
+    pub name: String,
+    /// System roles exist in every facility and cannot be changed.
+    pub is_system: bool,
+    pub permissions: Vec<String>,
+    /// Users holding this role in the facility.
+    pub user_count: i64,
+}
+
+#[derive(Debug, Deserialize, ToSchema)]
+pub struct RoleInput {
+    pub name: String,
+    pub permissions: Vec<String>,
+}
+
+#[derive(Debug, Serialize, ToSchema)]
+pub struct FacilityUser {
+    pub id: Uuid,
+    pub username: String,
+    pub display_name: String,
+    pub is_active: bool,
+    pub mfa_enabled: bool,
+    pub must_change_password: bool,
+    #[serde(with = "time::serde::rfc3339::option")]
+    pub last_login_at: Option<OffsetDateTime>,
+    #[serde(with = "time::serde::rfc3339")]
+    pub created_at: OffsetDateTime,
+    /// Roles held in this facility.
+    pub role_ids: Vec<Uuid>,
+}
+
+#[derive(Debug, Deserialize, ToSchema)]
+pub struct NewUser {
+    pub username: String,
+    pub display_name: String,
+    /// Given to the user in person; they must change it at first sign-in.
+    pub temporary_password: String,
+    pub role_ids: Vec<Uuid>,
+}
+
+#[derive(Debug, Deserialize, ToSchema)]
+pub struct UserUpdate {
+    pub display_name: String,
+    /// The user's roles in this facility. Empty removes the user from it.
+    pub role_ids: Vec<Uuid>,
+}
+
+#[derive(Debug, Deserialize, ToSchema)]
+pub struct PasswordReset {
+    pub temporary_password: String,
+}
+
+#[derive(Debug, Deserialize, ToSchema)]
+pub struct PasswordChange {
+    pub current_password: String,
+    pub new_password: String,
 }

@@ -20,6 +20,7 @@ lines.push(
 	`\t--radius-md: ${radius.md}px;`,
 	`\t--radius-lg: ${radius.lg}px;`,
 	`\t--font-sans: ${typography.fontSans};`,
+	`\t--font-heading: ${typography.fontHeading};`,
 	`\t--font-mono: ${typography.fontMono};`,
 	'}',
 	''
