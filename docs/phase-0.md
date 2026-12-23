@@ -30,9 +30,9 @@ installation.
 | Mobile | Expo + Expo Router: login (including MFA), token in `expo-secure-store`, facility home |
 | Infra | Docker Compose (PostgreSQL 17, Valkey, migrate, api, worker, web, Caddy), distroless Dockerfiles |
 | Backups and upgrades | pgBackRest in the PostgreSQL image: continuous WAL archiving, weekly full and daily differential backups, AES-256 encryption, a second disk or S3-compatible storage, point-in-time restore (`infra/restore.sh`); `roselactl upgrade` and `infra/upgrade.sh` (backup first, checks, migrations recorded in the audit log); CI builds the image and restores to a point in time |
+| End-to-end | Playwright in Chromium against the real API, PostgreSQL and Redis: setup wizard, sign-in and a wrong password, the grouped menu, adding a unit, a new user replacing the temporary password, and a session ended from another device returning to sign-in (`just e2e`, CI job `e2e`) |
 | CI | fmt, clippy, tests with PostgreSQL and Redis, OpenAPI and `.sqlx` checks, cargo-deny, licence and SPDX checks, layer rules, i18n, DCO, gitleaks, web/kiosk builds, Expo bundle, Tauri check |
 
-## Not done yet (rest of phase 0 and later)
+## Not done yet (phase 1 and later)
 
-- Playwright end-to-end tests.
 - Registry submissions (phase 1) and the `apps/registry` service.

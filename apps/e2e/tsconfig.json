@@ -1,0 +1,5 @@
+{
+	"extends": "@rosela/config/tsconfig.base.json",
+	"compilerOptions": { "types": ["bun"] },
+	"include": ["playwright.config.ts", "tests"]
+}

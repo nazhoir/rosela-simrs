@@ -52,3 +52,11 @@ check:
     bun run check:licenses
     bun run check:boundaries
     bun scripts/check-i18n.ts
+
+# End-to-end tests in a browser against a fresh database `rosela_e2e`
+# (dropped and created again). Needs PostgreSQL, Redis and
+# `bunx playwright install chromium` once.
+e2e:
+    dropdb --if-exists rosela_e2e && createdb rosela_e2e
+    ROSELA__DATABASE__URL=postgres://rosela:rosela@localhost:5432/rosela_e2e cargo run -q -p rosela-api -- migrate
+    E2E_DATABASE_URL=postgres://rosela:rosela@localhost:5432/rosela_e2e bun run --cwd apps/e2e e2e

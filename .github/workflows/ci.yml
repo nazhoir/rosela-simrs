@@ -110,6 +110,48 @@ jobs:
       - run: bun audit
         continue-on-error: true
 
+  e2e:
+    needs: changes
+    if: needs.changes.outputs.rust == 'true' || needs.changes.outputs.frontend == 'true' || github.event_name == 'push'
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env: { POSTGRES_USER: rosela, POSTGRES_PASSWORD: rosela, POSTGRES_DB: rosela }
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U rosela" --health-interval 5s --health-timeout 5s --health-retries 20
+      redis:
+        image: valkey/valkey:8-alpine
+        ports: ['6379:6379']
+    env:
+      SQLX_OFFLINE: 'true'
+      # The API runs as the runtime role, like in production.
+      E2E_DATABASE_URL: postgres://rosela_api:e2e-runtime-password@localhost:5432/rosela
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+      - uses: oven-sh/setup-bun@v2
+      - run: bun install --frozen-lockfile
+      - name: Migrate and create the runtime role
+        run: cargo run -q -p rosela-api -- migrate
+        env:
+          ROSELA__DATABASE__URL: postgres://rosela:rosela@localhost:5432/rosela
+          ROSELA__DATABASE__RUNTIME_ROLE: rosela_api
+          ROSELA__DATABASE__RUNTIME_PASSWORD: e2e-runtime-password
+      - run: cargo build -q -p rosela-api
+      - working-directory: apps/e2e
+        run: bunx playwright install --with-deps chromium
+      - working-directory: apps/e2e
+        run: bun run e2e
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: playwright-report
+          path: apps/e2e/playwright-report
+          retention-days: 7
+
   boundaries:
     runs-on: ubuntu-latest
     steps:
