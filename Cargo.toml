@@ -50,7 +50,7 @@ subtle = "2"
 thiserror = "2"
 time = { version = "0.3", features = ["serde", "formatting", "parsing", "macros"] }
 tokio = { version = "1", features = ["macros", "rt-multi-thread", "signal", "net", "time"] }
-totp-rs = { version = "5", features = ["otpauth", "gen_secret"] }
+totp-rs = { version = "6", features = ["otpauth", "gen_secret"] }
 tower = { version = "0.5", features = ["util", "timeout"] }
 tower-http = { version = "0.6", features = ["trace", "request-id", "cors", "timeout", "compression-gzip", "limit", "set-header", "util"] }
 tracing = "0.1"
