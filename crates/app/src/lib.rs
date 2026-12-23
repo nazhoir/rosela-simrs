@@ -11,6 +11,7 @@ pub mod events;
 pub mod maintenance;
 pub mod ratelimit;
 pub mod sessions;
+pub mod sso;
 pub mod state;
 pub mod usecase;
 

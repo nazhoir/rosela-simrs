@@ -6,7 +6,7 @@ use rosela_domain::facility::{FacilityKind, UnitKind};
 use rust_decimal::Decimal;
 use serde::{Deserialize, Serialize};
 use time::OffsetDateTime;
-use utoipa::ToSchema;
+use utoipa::{IntoParams, ToSchema};
 use uuid::Uuid;
 
 #[derive(Debug, Serialize, ToSchema)]
@@ -484,4 +484,119 @@ pub struct PasswordReset {
 pub struct PasswordChange {
     pub current_password: String,
     pub new_password: String,
+}
+
+// ----- single sign-on ---------------------------------------------------------
+
+#[derive(Debug, Serialize, ToSchema)]
+pub struct SsoStatus {
+    pub enabled: bool,
+    /// Provider name for the sign-in button.
+    pub label: Option<String>,
+}
+
+#[derive(Debug, Serialize, ToSchema)]
+pub struct SsoRedirect {
+    /// Open this address in the browser to continue at the provider.
+    pub authorization_url: String,
+}
+
+#[derive(Debug, Serialize, ToSchema)]
+pub struct SsoIdentity {
+    pub issuer: String,
+    /// Verified e-mail address from the provider, if it gave one.
+    pub email: Option<String>,
+    pub linked_at: OffsetDateTime,
+    pub last_used_at: Option<OffsetDateTime>,
+}
+
+#[derive(Debug, Deserialize, IntoParams)]
+#[into_params(parameter_in = Query)]
+pub struct SsoCallback {
+    pub code: Option<String>,
+    pub state: Option<String>,
+    /// Set by the provider when the user cancelled or it refused.
+    pub error: Option<String>,
+}
+
+// ----- devices ---------------------------------------------------------------
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, ToSchema)]
+#[serde(rename_all = "snake_case")]
+pub enum DeviceKind {
+    /// Self-service kiosk (APM) for registration and queue tickets.
+    Kiosk,
+    /// Screen that calls queue numbers.
+    QueueDisplay,
+}
+
+impl DeviceKind {
+    pub fn as_str(self) -> &'static str {
+        match self {
+            DeviceKind::Kiosk => "kiosk",
+            DeviceKind::QueueDisplay => "queue_display",
+        }
+    }
+
+    pub fn parse(value: &str) -> Option<Self> {
+        match value {
+            "kiosk" => Some(DeviceKind::Kiosk),
+            "queue_display" => Some(DeviceKind::QueueDisplay),
+            _ => None,
+        }
+    }
+}
+
+#[derive(Debug, Serialize, ToSchema)]
+pub struct Device {
+    pub id: Uuid,
+    pub name: String,
+    pub kind: DeviceKind,
+    /// `waiting` for a pairing code to be used, `paired`, or `revoked`.
+    pub status: String,
+    pub pairing_expires_at: Option<OffsetDateTime>,
+    pub paired_at: Option<OffsetDateTime>,
+    pub last_seen_at: Option<OffsetDateTime>,
+    pub created_at: OffsetDateTime,
+}
+
+#[derive(Debug, Deserialize, ToSchema)]
+pub struct NewDevice {
+    pub name: String,
+    pub kind: DeviceKind,
+}
+
+#[derive(Debug, Serialize, ToSchema)]
+pub struct DevicePairing {
+    pub device: Device,
+    /// Type this code on the device within 15 minutes. Shown once.
+    pub pairing_code: String,
+    pub expires_at: OffsetDateTime,
+}
+
+#[derive(Debug, Deserialize, ToSchema)]
+pub struct PairRequest {
+    pub pairing_code: String,
+}
+
+#[derive(Debug, Serialize, ToSchema)]
+pub struct DevicePaired {
+    /// Kept by the device and sent as `Authorization: Device <token>`.
+    pub device_token: String,
+    pub device: DeviceSelf,
+}
+
+#[derive(Debug, Serialize, ToSchema)]
+pub struct DeviceSelf {
+    pub id: Uuid,
+    pub name: String,
+    pub kind: DeviceKind,
+    pub facility_id: Uuid,
+    pub facility_name: String,
+}
+
+#[derive(Debug, Serialize, ToSchema)]
+pub struct MfaMethods {
+    /// The second factors of the account waiting to sign in, preferred first.
+    pub mfa_methods: Vec<MfaMethod>,
 }

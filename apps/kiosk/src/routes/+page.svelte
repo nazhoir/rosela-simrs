@@ -3,6 +3,7 @@
 <script lang="ts">
 	import { resolve } from '$app/paths';
 	import { clock } from '#lib/clock.svelte.js';
+	import { device } from '#lib/device.svelte.js';
 
 	const time = clock();
 </script>
@@ -10,10 +11,13 @@
 <main class="flex min-h-dvh flex-col bg-background p-8">
 	<header class="flex items-center justify-between">
 		<img src="/brand/rosela-logo-horizontal-light.svg" alt="Rosela-SIMRS" class="h-12 w-auto" />
-		<span class="text-xl text-muted-foreground">{time.text}</span>
+		<span class="grid text-right text-xl text-muted-foreground">
+			<span class="font-semibold text-foreground">{device.me?.facility_name}</span>
+			<span>{time.text}</span>
+		</span>
 	</header>
 	<section class="grid flex-1 place-content-center gap-8 text-center">
-		<h1 class="text-4xl font-semibold">Selamat datang</h1>
+		<h1 class="text-4xl font-extrabold">Selamat datang</h1>
 		<p class="text-xl text-muted-foreground">
 			Anjungan pendaftaran mandiri belum aktif. Silakan ke loket pendaftaran.
 		</p>

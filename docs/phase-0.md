@@ -15,6 +15,8 @@ installation.
 | Devices | List of signed-in devices with sign-out per device or all others, notices for sign-ins from a new device, a copied refresh token or a locked account |
 | MFA | Passkeys (WebAuthn) as the main second factor, TOTP with a QR code as a fallback, 10 single-use recovery codes, TOTP secrets encrypted with AES-256-GCM using a key kept outside the database |
 | Permissions | Roles per facility, `module.resource.action` permissions, checked in every use case |
+| Single sign-on | OpenID Connect (authorization code with PKCE, ID token checked for signature, issuer, audience, expiry and nonce); a user links the provider account while signed in, sign-in then finds the account by issuer and subject (never by e-mail, never creating accounts); the account's own second factor is still asked |
+| Devices | Kiosk (APM) and queue display devices added by an admin, paired once with a 15-minute code, signed in with their own token that reaches only device endpoints; revoke and re-pair from the Perangkat page |
 | Users and roles | Admins create accounts with a temporary password that must be changed at first sign-in, change roles per facility, reset passwords and deactivate accounts (sessions end at once); facilities make their own roles; nobody can grant a permission they do not hold; users change their own password |
 | Audit | Append-only `audit.event` (triggers reject UPDATE/DELETE/TRUNCATE on every partition), SHA-256 hash chain, monthly partitions, `roselactl audit-verify` |
 | Database roles | Per-module roles; the API and worker run as a runtime role without DDL rights and with insert-only access to the audit log; row level security on facility-owned tables as a second guard on `facility_id` |
@@ -31,7 +33,6 @@ installation.
 
 ## Not done yet (rest of phase 0 and later)
 
-- OIDC login (SSO) and kiosk device accounts.
 - pgBackRest/WAL-G backups in Compose and `roselactl upgrade`.
 - Playwright end-to-end tests.
 - Registry submissions (phase 1) and the `apps/registry` service.

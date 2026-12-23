@@ -16,6 +16,41 @@ pub struct Config {
     pub session: SessionConfig,
     /// Passkeys. Off until `rp_id` and `origin` are set.
     pub passkey: PasskeyConfig,
+    /// Single sign-on with OpenID Connect. Off until `issuer` is set.
+    pub oidc: OidcConfig,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(default)]
+pub struct OidcConfig {
+    /// Issuer URL of the identity provider, for example
+    /// `https://accounts.google.com` or a Keycloak realm.
+    pub issuer: Option<String>,
+    pub client_id: Option<String>,
+    pub client_secret: Option<String>,
+    /// This API's callback, registered at the provider:
+    /// `https://<domain>/api/v1/auth/oidc/callback`.
+    pub redirect_url: Option<String>,
+    /// Name of the provider on the sign-in button, for example "Google Workspace".
+    pub label: String,
+    /// Ask for the account's own passkey or code after the provider sign-in.
+    pub require_local_mfa: bool,
+    /// Where the browser goes after the callback (the web app).
+    pub app_url: String,
+}
+
+impl Default for OidcConfig {
+    fn default() -> Self {
+        Self {
+            issuer: None,
+            client_id: None,
+            client_secret: None,
+            redirect_url: None,
+            label: "SSO".into(),
+            require_local_mfa: true,
+            app_url: "/".into(),
+        }
+    }
 }
 
 #[derive(Debug, Clone, Default, Serialize, Deserialize)]
@@ -124,6 +159,7 @@ impl Default for Config {
                 native_absolute_days: 30,
             },
             passkey: PasskeyConfig::default(),
+            oidc: OidcConfig::default(),
         }
     }
 }

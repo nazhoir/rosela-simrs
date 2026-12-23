@@ -6,6 +6,16 @@ all-features = true
 [advisories]
 version = 2
 yanked = "deny"
+ignore = [
+    # Marvin timing attack on RSA private-key operations. `rsa` comes in
+    # through `openidconnect`, where Rosela only verifies ID token
+    # signatures with the provider's public key; no private key is used
+    # outside tests. Remove once openidconnect moves to rsa 0.10.
+    { id = "RUSTSEC-2023-0071", reason = "only RSA public-key verification in production" },
+    # chrono is unmaintained; it comes in through openidconnect's types.
+    # Rosela itself uses `time`.
+    { id = "RUSTSEC-2026-0543", reason = "transitive through openidconnect; no own use" },
+]
 
 [licenses]
 version = 2

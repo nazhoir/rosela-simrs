@@ -22,6 +22,8 @@ const desktop =
 	typeof window !== 'undefined' &&
 	(window as unknown as { __TAURI_INTERNALS__?: unknown }).__TAURI_INTERNALS__ !== undefined;
 const DEVICE_KEY = 'rosela-device';
+/** True inside the Tauri desktop shell. */
+export const isDesktop = desktop;
 let tokens: NativeTokens | null = null;
 
 /** Keeps what a login or second-factor response handed out. */

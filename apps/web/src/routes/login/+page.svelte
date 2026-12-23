@@ -6,7 +6,7 @@
 	import { errorText, t } from '@rosela/i18n';
 	import { Button, Card, Field, Input } from '@rosela/ui';
 	import { onMount } from 'svelte';
-	import { api, rememberLogin } from '#lib/api.js';
+	import { api, apiBase, isDesktop, rememberLogin } from '#lib/api.js';
 	import Brand from '#lib/components/brand.svelte';
 	import FormError from '#lib/components/form-error.svelte';
 	import ThemeToggle from '#lib/components/theme-toggle.svelte';
@@ -25,9 +25,30 @@
 	let failure = $state<string | null>(session.ended ? t('login.session_ended') : null);
 	let busy = $state(false);
 
+	/** Name of the single sign-on provider, when one is set up. */
+	let ssoLabel = $state<string | null>(null);
+
 	onMount(async () => {
 		const { data } = await api.GET('/api/v1/setup/status');
 		if (data?.needs_setup) goto(resolve('/setup'));
+		const params = new URLSearchParams(window.location.search);
+		const ssoError = params.get('sso_error');
+		if (ssoError) failure = t(ssoError);
+		// Back from the provider: the account still needs its second factor.
+		if (params.get('sso') === 'mfa') {
+			const pending = await api.GET('/api/v1/auth/mfa/methods');
+			if (pending.data) {
+				methods = pending.data.mfa_methods;
+				showCode = !(methods.includes('passkey') && passkeysSupported());
+				step = 'mfa';
+			}
+		}
+		// The desktop shell talks to another origin and cannot follow the
+		// provider's redirects back; it signs in with a password.
+		if (!isDesktop) {
+			const sso = await api.GET('/api/v1/auth/oidc');
+			if (sso.data?.enabled) ssoLabel = sso.data.label ?? 'SSO';
+		}
 	});
 
 	async function submitPassword(e: SubmitEvent) {
@@ -133,6 +154,12 @@
 						/>
 					</Field>
 					<Button type="submit" loading={busy}>Masuk</Button>
+					{#if ssoLabel}
+						<p class="text-center text-sm text-muted-foreground">{t('login.or')}</p>
+						<Button variant="outline" href={`${apiBase}/api/v1/auth/oidc/start`}>
+							{t('login.sso', { label: ssoLabel })}
+						</Button>
+					{/if}
 				</form>
 			{:else if !showCode}
 				<div class="grid gap-4">

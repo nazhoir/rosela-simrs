@@ -3,6 +3,7 @@
      or diagnoses. Live updates over SSE arrive with the queue module in phase 1. -->
 <script lang="ts">
 	import { clock } from '#lib/clock.svelte.js';
+	import { device } from '#lib/device.svelte.js';
 
 	const time = clock();
 </script>
@@ -17,5 +18,5 @@
 		<p class="text-[10rem] leading-none font-bold tabular-nums">---</p>
 		<p class="text-2xl opacity-80">Belum terhubung ke antrean</p>
 	</section>
-	<footer class="text-center opacity-60">Rosela-SIMRS</footer>
+	<footer class="text-center opacity-60">{device.me?.facility_name} · Rosela-SIMRS</footer>
 </main>

@@ -39,6 +39,8 @@ csv = "1"
 futures-util = { version = "0.3", default-features = false, features = ["std"] }
 figment = { version = "0.10", features = ["toml", "env"] }
 hex = "0.4"
+# Single sign-on (OpenID Connect, authorization code flow with PKCE).
+openidconnect = { version = "4", default-features = false, features = ["reqwest", "rustls-tls"] }
 http = "1"
 rand = "0.9"
 redis = { version = "0.32", default-features = false, features = ["tokio-comp", "connection-manager", "streams", "aio"] }

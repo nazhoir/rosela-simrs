@@ -24,6 +24,8 @@ pub struct App {
     pub cipher: DataCipher,
     /// None when passkeys are not configured.
     pub passkeys: Option<PasskeyService>,
+    /// None when single sign-on is not configured.
+    pub sso: Option<crate::sso::SsoService>,
     pub config: Arc<Config>,
     /// Token the first-run wizard must present.
     pub setup_token: Arc<String>,
@@ -107,6 +109,7 @@ impl App {
             ),
             _ => None,
         };
+        let sso = crate::sso::SsoService::new(&config.oidc).context("oidc settings")?;
         let prefix = config.redis.key_prefix.clone();
         let redis_client =
             redis::Client::open(config.redis.url.as_str()).context("parsing Redis URL")?;
@@ -120,6 +123,7 @@ impl App {
             breached: Arc::new(BuiltinBreachedList),
             cipher,
             passkeys,
+            sso,
             config: Arc::new(config),
             setup_token: Arc::new(setup_token),
         })

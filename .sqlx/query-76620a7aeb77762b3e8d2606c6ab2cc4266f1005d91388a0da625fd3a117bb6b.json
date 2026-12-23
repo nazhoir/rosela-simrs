@@ -1,0 +1,15 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE iam.device\n         SET revoked_at = now(), token_hash = NULL, pairing_code_hash = NULL, pairing_expires_at = NULL\n         WHERE id = $2 AND facility_id = $1 AND revoked_at IS NULL",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "76620a7aeb77762b3e8d2606c6ab2cc4266f1005d91388a0da625fd3a117bb6b"
+}

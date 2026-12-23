@@ -19,7 +19,7 @@ use uuid::Uuid;
 /// Browsers keep the device cookie for 400 days, the most they allow.
 const DEVICE_COOKIE_SECS: u64 = 400 * 86_400;
 
-fn cookie_header(app: &App, name: &str, value: &str, max_age_secs: u64) -> HeaderValue {
+pub(crate) fn cookie_header(app: &App, name: &str, value: &str, max_age_secs: u64) -> HeaderValue {
     let secure = if app.config.security.cookie_secure {
         "; Secure"
     } else {
@@ -57,24 +57,25 @@ fn login_response(app: &App, outcome: LoginOutcome) -> Response {
     if native {
         return res;
     }
-    let max_age = app.config.session.absolute_minutes * 60;
-    let headers = res.headers_mut();
-    headers.append(
-        header::SET_COOKIE,
-        session_cookie(app, &outcome.tokens.token, max_age),
-    );
-    if let Some(device) = &outcome.new_device_id {
-        headers.append(
-            header::SET_COOKIE,
-            cookie_header(
-                app,
-                app.config.device_cookie_name(),
-                device,
-                DEVICE_COOKIE_SECS,
-            ),
-        );
+    for c in browser_cookies(app, &outcome) {
+        res.headers_mut().append(header::SET_COOKIE, c);
     }
     res
+}
+
+/// The session cookie and, for a new browser, the device cookie.
+pub(crate) fn browser_cookies(app: &App, outcome: &LoginOutcome) -> Vec<HeaderValue> {
+    let max_age = app.config.session.absolute_minutes * 60;
+    let mut cookies = vec![session_cookie(app, &outcome.tokens.token, max_age)];
+    if let Some(device) = &outcome.new_device_id {
+        cookies.push(cookie_header(
+            app,
+            app.config.device_cookie_name(),
+            device,
+            DEVICE_COOKIE_SECS,
+        ));
+    }
+    cookies
 }
 
 /// Signs in with username and password. Browsers receive an HttpOnly
