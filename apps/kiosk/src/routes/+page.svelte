@@ -9,9 +9,7 @@
 
 <main class="flex min-h-dvh flex-col bg-background p-8">
 	<header class="flex items-center justify-between">
-		<span class="flex items-center gap-3 text-2xl font-semibold">
-			<img src="/favicon.svg" alt="" width="40" height="40" />Rosela-SIMRS
-		</span>
+		<img src="/brand/rosela-logo-horizontal-terang.svg" alt="Rosela-SIMRS" class="h-12 w-auto" />
 		<span class="text-xl text-muted-foreground">{time.text}</span>
 	</header>
 	<section class="grid flex-1 place-content-center gap-8 text-center">

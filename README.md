@@ -1,3 +1,10 @@
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="brand/svg/rosela-logo-horizontal-gelap.svg" />
+    <img src="brand/svg/rosela-logo-horizontal-terang.svg" alt="Rosela-SIMRS" width="360" />
+  </picture>
+</p>
+
 # Rosela-SIMRS
 
 Sistem informasi manajemen rumah sakit (SIMRS) open source untuk semua jenis fasyankes di
@@ -41,6 +48,7 @@ migrations/    SQL berurutan (sqlx migrate)
 openapi/       openapi.json hasil generate (di-commit)
 infra/         Docker Compose, Dockerfile, Caddy
 docs/          arsitektur, ADR, pengembangan, deploy, lisensi
+brand/         logo, ikon, generatornya, dan panduan pemakaian (brand/DESIGN.md)
 ```
 
 ## Mulai cepat
