@@ -1,0 +1,24 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO iam.known_device (user_id, device_hash, user_agent) VALUES ($1, $2, $3)\n         ON CONFLICT (user_id, device_hash)\n         DO UPDATE SET last_seen_at = now(), user_agent = EXCLUDED.user_agent\n         RETURNING (xmax = 0) AS \"inserted!\"",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "inserted!",
+        "type_info": "Bool"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Text",
+        "Text"
+      ]
+    },
+    "nullable": [
+      null
+    ]
+  },
+  "hash": "a4d0f117826d83f446ee47eb9dab64751958eb0cf02c1ae51f9537702034a799"
+}

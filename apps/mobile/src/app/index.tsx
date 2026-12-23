@@ -6,7 +6,7 @@ import { errorText, t } from '@rosela/i18n';
 import { router } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { ActivityIndicator, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
-import { api, loadToken, saveToken } from '../lib/api';
+import { api, loadSession, saveLogin } from '../lib/api';
 import { radius, space, usePalette } from '../lib/theme';
 
 export default function Login() {
@@ -19,8 +19,8 @@ export default function Login() {
 	const [busy, setBusy] = useState(false);
 
 	useEffect(() => {
-		loadToken().then(async (token) => {
-			if (!token) return;
+		loadSession().then(async (tokens) => {
+			if (!tokens) return;
 			const { data } = await api.GET('/api/v1/auth/me');
 			if (data) router.replace('/home');
 		});
@@ -35,7 +35,7 @@ export default function Login() {
 				if (!v.success) return setError(t(v.error.issues[0]?.message ?? 'common.required'));
 				const { data, error: e } = await api.POST('/api/v1/auth/login', { body: v.data });
 				if (!data?.access_token) return setError(errorText(e));
-				await saveToken(data.access_token);
+				await saveLogin(data);
 				setPassword('');
 				if (data.status === 'mfa_required') setStep('mfa');
 				else router.replace('/home');
@@ -44,7 +44,7 @@ export default function Login() {
 				if (!v.success) return setError(t('auth.mfa_invalid'));
 				const { data, error: e } = await api.POST('/api/v1/auth/mfa/verify', { body: v.data });
 				if (!data?.access_token) return setError(errorText(e));
-				await saveToken(data.access_token);
+				await saveLogin(data);
 				router.replace('/home');
 			}
 		} finally {

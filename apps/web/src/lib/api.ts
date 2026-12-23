@@ -1,5 +1,10 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
-import { createRoselaClient } from '@rosela/api-client';
+import {
+	createRoselaClient,
+	tokensFromLogin,
+	type NativeTokens,
+	type Schemas
+} from '@rosela/api-client';
 
 let csrfToken: string | null = null;
 
@@ -8,11 +13,46 @@ export function setCsrfToken(token: string | null) {
 }
 
 /**
+ * Inside the Tauri desktop shell the web build talks to the hospital's API
+ * on another origin, so it signs in as a native client: a 15-minute access
+ * token and a refresh token, kept in memory only (sign in again after the
+ * app restarts). The device ID is not secret and is kept in local storage.
+ */
+const desktop =
+	typeof window !== 'undefined' &&
+	(window as unknown as { __TAURI_INTERNALS__?: unknown }).__TAURI_INTERNALS__ !== undefined;
+const DEVICE_KEY = 'rosela-device';
+let tokens: NativeTokens | null = null;
+
+/** Keeps what a login or second-factor response handed out. */
+export function rememberLogin(body: Schemas['LoginResponse']) {
+	setCsrfToken(body.csrf_token);
+	if (!desktop) return;
+	tokens = tokensFromLogin(body);
+	if (body.device_id) localStorage.setItem(DEVICE_KEY, body.device_id);
+}
+
+export function forgetLogin() {
+	setCsrfToken(null);
+	tokens = null;
+}
+
+/**
  * The API is same-origin behind Caddy (and behind the Vite proxy during
- * development). The desktop build sets the
- * hospital's API address at build time (VITE_ROSELA_API_URL).
+ * development). The desktop build sets the hospital's API address at build
+ * time (VITE_ROSELA_API_URL).
  */
 export const api = createRoselaClient({
 	baseUrl: import.meta.env.VITE_ROSELA_API_URL ?? '',
+	native: desktop,
+	tokenStore: desktop
+		? {
+				get: () => tokens,
+				set: (t) => {
+					tokens = t;
+				}
+			}
+		: undefined,
+	getDeviceId: () => (desktop ? localStorage.getItem(DEVICE_KEY) : null),
 	getCsrfToken: () => csrfToken
 });

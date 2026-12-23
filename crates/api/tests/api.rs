@@ -284,8 +284,7 @@ async fn totp_mfa_and_recovery_codes(pool: PgPool) {
         .post("/api/v1/auth/mfa/verify", json!({ "code": code }))
         .await;
     assert_eq!(res.status, StatusCode::OK, "{}", res.body);
-    c2.cookie = res.set_cookie.clone();
-    c2.csrf = res.body["csrf_token"].as_str().map(str::to_owned);
+    c2.take_tokens(&res);
     assert_eq!(c2.get("/api/v1/auth/me").await.body["mfa_enabled"], true);
 
     // Recovery codes work exactly once.

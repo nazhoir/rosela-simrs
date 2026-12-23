@@ -2,6 +2,7 @@
 //! User accounts, MFA recovery codes and role grants.
 
 use sqlx::PgConnection;
+use time::OffsetDateTime;
 use uuid::Uuid;
 
 #[derive(Debug, Clone)]
@@ -173,4 +174,96 @@ pub async fn list_permission_codes(c: &mut PgConnection) -> sqlx::Result<Vec<Str
     sqlx::query_scalar!("SELECT code FROM iam.permission ORDER BY code")
         .fetch_all(c)
         .await
+}
+
+/// Records a sign-in from a device. Returns true when the user has signed in
+/// before, but never from this device.
+pub async fn note_device(
+    c: &mut PgConnection,
+    user_id: Uuid,
+    device_hash: &str,
+    user_agent: Option<&str>,
+) -> sqlx::Result<bool> {
+    let known: i64 = sqlx::query_scalar!(
+        "SELECT count(*) FROM iam.known_device WHERE user_id = $1",
+        user_id
+    )
+    .fetch_one(&mut *c)
+    .await?
+    .unwrap_or(0);
+    let inserted = sqlx::query!(
+        "INSERT INTO iam.known_device (user_id, device_hash, user_agent) VALUES ($1, $2, $3)
+         ON CONFLICT (user_id, device_hash)
+         DO UPDATE SET last_seen_at = now(), user_agent = EXCLUDED.user_agent
+         RETURNING (xmax = 0) AS \"inserted!\"",
+        user_id,
+        device_hash,
+        user_agent
+    )
+    .fetch_one(c)
+    .await?
+    .inserted;
+    Ok(inserted && known > 0)
+}
+
+#[derive(Debug, Clone)]
+pub struct NotificationRow {
+    pub id: Uuid,
+    pub kind: String,
+    pub details: serde_json::Value,
+    pub created_at: OffsetDateTime,
+    pub read_at: Option<OffsetDateTime>,
+}
+
+pub async fn insert_notification(
+    c: &mut PgConnection,
+    user_id: Uuid,
+    kind: &str,
+    details: &serde_json::Value,
+) -> sqlx::Result<Uuid> {
+    let id = Uuid::now_v7();
+    sqlx::query!(
+        "INSERT INTO iam.notification (id, user_id, kind, details) VALUES ($1, $2, $3, $4)",
+        id,
+        user_id,
+        kind,
+        details
+    )
+    .execute(c)
+    .await?;
+    Ok(id)
+}
+
+/// The newest notices of a user, unread and read.
+pub async fn list_notifications(
+    c: &mut PgConnection,
+    user_id: Uuid,
+    limit: i64,
+) -> sqlx::Result<Vec<NotificationRow>> {
+    sqlx::query_as!(
+        NotificationRow,
+        "SELECT id, kind, details, created_at, read_at FROM iam.notification
+         WHERE user_id = $1 ORDER BY created_at DESC LIMIT $2",
+        user_id,
+        limit
+    )
+    .fetch_all(c)
+    .await
+}
+
+/// Marks one notice (or, with `None`, every notice) of a user as read.
+pub async fn mark_notifications_read(
+    c: &mut PgConnection,
+    user_id: Uuid,
+    id: Option<Uuid>,
+) -> sqlx::Result<u64> {
+    Ok(sqlx::query!(
+        "UPDATE iam.notification SET read_at = now()
+         WHERE user_id = $1 AND read_at IS NULL AND ($2::uuid IS NULL OR id = $2)",
+        user_id,
+        id
+    )
+    .execute(c)
+    .await?
+    .rows_affected())
 }

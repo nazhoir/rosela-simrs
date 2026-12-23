@@ -21,6 +21,7 @@ use tower_http::trace::TraceLayer;
 pub const REQUEST_ID: HeaderName = HeaderName::from_static("x-request-id");
 pub const CSRF_HEADER: HeaderName = HeaderName::from_static("x-csrf-token");
 pub const CLIENT_HEADER: HeaderName = HeaderName::from_static("x-rosela-client");
+pub const DEVICE_HEADER: HeaderName = HeaderName::from_static("x-rosela-device");
 
 /// Builds the full API router with middleware.
 pub fn router(app: App) -> Router {
@@ -71,6 +72,7 @@ fn cors(origins: &[String]) -> CorsLayer {
             header::AUTHORIZATION,
             CSRF_HEADER,
             CLIENT_HEADER,
+            DEVICE_HEADER,
         ])
         .max_age(Duration::from_secs(600))
 }

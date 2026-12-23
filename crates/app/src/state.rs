@@ -29,6 +29,10 @@ pub struct App {
 pub struct RequestMeta {
     pub ip: Option<String>,
     pub request_id: Option<String>,
+    /// First 200 characters of the User-Agent header.
+    pub user_agent: Option<String>,
+    /// Random device ID from the device cookie or `X-Rosela-Device`.
+    pub device_id: Option<String>,
 }
 
 pub type Tx = rosela_db::Transaction<'static, rosela_db::Postgres>;

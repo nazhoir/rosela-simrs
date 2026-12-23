@@ -8,7 +8,7 @@ pub mod telemetry;
 pub mod terminology;
 
 use axum::Router;
-use axum::routing::{get, post};
+use axum::routing::{delete, get, post};
 use rosela_app::App;
 
 pub fn v1() -> Router<App> {
@@ -23,6 +23,22 @@ pub fn v1() -> Router<App> {
         .route("/auth/me", get(auth::me))
         .route("/auth/mfa/totp/setup", post(auth::totp_setup))
         .route("/auth/mfa/totp/confirm", post(auth::totp_confirm))
+        .route("/auth/refresh", post(auth::refresh))
+        .route("/auth/sessions", get(auth::list_sessions))
+        .route(
+            "/auth/sessions/revoke-others",
+            post(auth::revoke_other_sessions),
+        )
+        .route("/auth/sessions/{session_id}", delete(auth::revoke_session))
+        .route("/auth/notifications", get(auth::list_notifications))
+        .route(
+            "/auth/notifications/read-all",
+            post(auth::mark_all_notifications_read),
+        )
+        .route(
+            "/auth/notifications/{notification_id}/read",
+            post(auth::mark_notification_read),
+        )
         .route(
             "/facilities",
             get(facilities::list).post(facilities::create),

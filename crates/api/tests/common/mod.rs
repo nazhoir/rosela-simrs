@@ -53,31 +53,68 @@ pub async fn runtime_pool(pool: &PgPool) -> PgPool {
         .unwrap()
 }
 
+/// A browser-like client with a cookie jar, or a native client with a
+/// bearer token (`native`).
 pub struct Client {
     pub router: Router,
-    pub cookie: Option<String>,
+    pub cookies: std::collections::BTreeMap<String, String>,
     pub csrf: Option<String>,
+    pub native: bool,
+    pub bearer: Option<String>,
+    pub refresh: Option<String>,
+    pub device: Option<String>,
+    pub user_agent: &'static str,
 }
 
 pub struct Res {
     pub status: StatusCode,
     pub body: Value,
-    pub set_cookie: Option<String>,
+    pub headers: http::HeaderMap,
 }
 
 impl Client {
     pub fn new(router: Router) -> Self {
         Self {
             router,
-            cookie: None,
+            cookies: Default::default(),
             csrf: None,
+            native: false,
+            bearer: None,
+            refresh: None,
+            device: None,
+            user_agent: "Mozilla/5.0 (test browser)",
+        }
+    }
+
+    pub fn native(router: Router) -> Self {
+        Self {
+            native: true,
+            user_agent: "Rosela mobile (test)",
+            ..Self::new(router)
         }
     }
 
     pub async fn send(&mut self, method: &str, path: &str, body: Option<Value>, csrf: bool) -> Res {
-        let mut req = Request::builder().method(method).uri(path);
-        if let Some(c) = &self.cookie {
-            req = req.header(header::COOKIE, c);
+        let mut req = Request::builder()
+            .method(method)
+            .uri(path)
+            .header(header::USER_AGENT, self.user_agent);
+        if !self.cookies.is_empty() {
+            let jar: Vec<String> = self
+                .cookies
+                .iter()
+                .map(|(k, v)| format!("{k}={v}"))
+                .collect();
+            req = req.header(header::COOKIE, jar.join("; "));
+        }
+        if self.native {
+            req = req.header("x-rosela-client", "native");
+            if let Some(d) = &self.device {
+                req = req.header("x-rosela-device", d);
+            }
+            if let Some(t) = &self.bearer {
+                req = req.header(header::AUTHORIZATION, format!("Bearer {t}"));
+            }
         }
         if csrf && let Some(t) = &self.csrf {
             req = req.header("x-csrf-token", t);
@@ -91,10 +128,16 @@ impl Client {
         .unwrap();
         let res: Response<Body> = self.router.clone().oneshot(req).await.unwrap();
         let status = res.status();
-        let set_cookie = res
-            .headers()
-            .get(header::SET_COOKIE)
-            .map(|v| v.to_str().unwrap().split(';').next().unwrap().to_owned());
+        let headers = res.headers().clone();
+        for v in headers.get_all(header::SET_COOKIE) {
+            let v = v.to_str().unwrap();
+            let (name, value) = v.split(';').next().unwrap().split_once('=').unwrap();
+            if v.contains("Max-Age=0") || value.is_empty() {
+                self.cookies.remove(name);
+            } else {
+                self.cookies.insert(name.to_owned(), value.to_owned());
+            }
+        }
         let bytes = res.into_body().collect().await.unwrap().to_bytes();
         let body = if bytes.is_empty() {
             Value::Null
@@ -104,7 +147,7 @@ impl Client {
         Res {
             status,
             body,
-            set_cookie,
+            headers,
         }
     }
 
@@ -125,11 +168,25 @@ impl Client {
                 false,
             )
             .await;
-        if res.status == StatusCode::OK {
-            self.cookie = res.set_cookie.clone();
-            self.csrf = res.body["csrf_token"].as_str().map(str::to_owned);
-        }
+        self.take_tokens(&res);
         res
+    }
+
+    /// Keeps what a login, second factor or refresh response handed out.
+    pub fn take_tokens(&mut self, res: &Res) {
+        if res.status != StatusCode::OK {
+            return;
+        }
+        self.csrf = res.body["csrf_token"].as_str().map(str::to_owned);
+        if let Some(t) = res.body["access_token"].as_str() {
+            self.bearer = Some(t.to_owned());
+        }
+        if let Some(t) = res.body["refresh_token"].as_str() {
+            self.refresh = Some(t.to_owned());
+        }
+        if let Some(d) = res.body["device_id"].as_str() {
+            self.device = Some(d.to_owned());
+        }
     }
 }
 

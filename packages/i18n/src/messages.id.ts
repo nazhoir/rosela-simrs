@@ -31,6 +31,9 @@ export const messages = {
 	'auth.password_too_long': 'Kata sandi maksimal 128 karakter.',
 	'auth.password_breached': 'Kata sandi ini terlalu umum dan mudah ditebak. Pilih yang lain.',
 	'auth.password_is_username': 'Kata sandi tidak boleh sama dengan nama pengguna.',
+	'auth.locked':
+		'Terlalu banyak kata sandi salah. Akun dikunci sementara, coba lagi dalam {minutes} menit.',
+	'auth.session_not_found': 'Sesi itu sudah berakhir.',
 	// Errors: setup
 	'setup.token_invalid': 'Token pemasangan salah. Lihat log API saat pertama kali dijalankan.',
 	'setup.already_done': 'Pemasangan awal sudah selesai.',
@@ -77,7 +80,31 @@ export const messages = {
 	'unit.kind.cashier': 'Kasir',
 	'unit.kind.administration': 'Administrasi',
 	'unit.kind.other': 'Lainnya',
-	'form.password_mismatch': 'Kata sandi tidak sama.'
+	'form.password_mismatch': 'Kata sandi tidak sama.',
+
+	// Account security: sessions and notices
+	'security.sessions.title': 'Perangkat yang sedang masuk',
+	'security.sessions.help':
+		'Keluarkan perangkat yang tidak Anda kenali, lalu ganti kata sandi Anda.',
+	'security.sessions.current': 'Perangkat ini',
+	'security.sessions.browser': 'Peramban',
+	'security.sessions.native': 'Aplikasi',
+	'security.sessions.last_seen': 'Terakhir aktif {time}',
+	'security.sessions.signed_in': 'Masuk {time}',
+	'security.sessions.revoke': 'Keluarkan',
+	'security.sessions.revoke_others': 'Keluarkan semua perangkat lain',
+	'security.sessions.revoked_others': '{count} perangkat lain sudah dikeluarkan.',
+	'security.sessions.unknown_device': 'Perangkat tidak dikenal',
+	'security.notices.title': 'Pemberitahuan keamanan',
+	'security.notices.empty': 'Tidak ada pemberitahuan keamanan.',
+	'security.notices.mark_read': 'Tandai sudah dibaca',
+	'security.notices.mark_all_read': 'Tandai semua sudah dibaca',
+	'security.notices.unread': '{count} pemberitahuan keamanan belum dibaca',
+	'security.notice.new_device_login': 'Akun Anda masuk dari perangkat baru: {device}.',
+	'security.notice.refresh_token_reused':
+		'Token masuk sebuah aplikasi dipakai dua kali, jadi perangkat itu dikeluarkan. Bila bukan Anda, ganti kata sandi.',
+	'security.notice.account_locked':
+		'Ada beberapa kata sandi salah untuk akun Anda, jadi akun dikunci sementara.'
 } as const;
 
 export type MessageCode = keyof typeof messages;
