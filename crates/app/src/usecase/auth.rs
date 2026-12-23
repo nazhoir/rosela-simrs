@@ -22,7 +22,10 @@ use uuid::Uuid;
 const LOGIN_LIMIT_PER_IP: u64 = 50;
 const LOGIN_WINDOW_SECS: i64 = 15 * 60;
 const MFA_LIMIT: u64 = 5;
-const REFRESH_LIMIT_PER_IP: u64 = 120;
+/// Refreshes per IP address and window. Many devices of one hospital share
+/// an address, and each refreshes every 15 minutes; a refresh token is 256
+/// random bits, so this only caps abuse.
+const REFRESH_LIMIT_PER_IP: u64 = 5_000;
 
 pub struct LoginOutcome {
     pub status: LoginStatus,
@@ -356,19 +359,21 @@ pub async fn refresh(
     {
         return Err(AppError::RateLimited);
     }
-    match app.sessions.refresh(refresh_token.trim()).await? {
-        Ok((tokens, session)) => {
-            // An active user only: a disabled account cannot refresh.
-            let mut conn = app.db.acquire().await.map_err(AppError::from)?;
-            let active = iam::find_user(&mut conn, session.user_id)
-                .await?
-                .is_some_and(|u| u.is_active);
-            if !active {
-                app.sessions.revoke(session.user_id, session.id).await?;
-                return Err(AppError::Unauthenticated("auth.session_invalid"));
-            }
-            Ok((tokens, session))
+    // An active user only: a disabled account cannot refresh. Checked
+    // before the rotation, so a database error leaves the client's refresh
+    // token usable.
+    if let Some((user_id, session_id)) = app.sessions.refresh_owner(refresh_token.trim()).await? {
+        let mut conn = app.db.acquire().await.map_err(AppError::from)?;
+        let active = iam::find_user(&mut conn, user_id)
+            .await?
+            .is_some_and(|u| u.is_active);
+        if !active {
+            app.sessions.revoke(user_id, session_id).await?;
+            return Err(AppError::Unauthenticated("auth.session_invalid"));
         }
+    }
+    match app.sessions.refresh(refresh_token.trim()).await? {
+        Ok((tokens, session)) => Ok((tokens, session)),
         Err(RefreshError::Invalid) => Err(AppError::Unauthenticated("auth.session_invalid")),
         Err(RefreshError::Reused {
             user_id,
