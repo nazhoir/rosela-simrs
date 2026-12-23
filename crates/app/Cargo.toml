@@ -37,4 +37,5 @@ utoipa.workspace = true
 uuid.workspace = true
 
 [dev-dependencies]
+figment = { workspace = true, features = ["test"] }
 sqlx.workspace = true

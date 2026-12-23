@@ -268,3 +268,50 @@ async fn migrate_prepares_a_runtime_login_role(pool: PgPool) {
             .is_err()
     );
 }
+
+/// The URL of the per-test database, built from DATABASE_URL.
+fn test_db_url(pool: &PgPool) -> String {
+    let mut url = url::Url::parse(&std::env::var("DATABASE_URL").unwrap()).unwrap();
+    url.set_path(pool.connect_options().get_database().unwrap());
+    url.to_string()
+}
+
+#[sqlx::test(migrator = "rosela_db::MIGRATOR")]
+async fn upgrade_checks_the_installation_and_records_itself(pool: PgPool) {
+    let (_app, router) = app(pool.clone()).await;
+    let mut c = Client::new(router);
+    setup_and_login(&mut c).await;
+    let mut config = rosela_app::Config::default();
+    config.database.url = test_db_url(&pool);
+
+    let report = rosela_app::maintenance::upgrade(&config, true)
+        .await
+        .unwrap();
+    assert!(report.pending.is_empty(), "{:?}", report.pending);
+    assert!(report.audit_events >= 2);
+    assert!(!report.applied);
+
+    let report = rosela_app::maintenance::upgrade(&config, false)
+        .await
+        .unwrap();
+    assert!(report.applied);
+    let n: i64 =
+        sqlx::query_scalar("SELECT count(*) FROM audit.event WHERE action = 'system.upgrade'")
+            .fetch_one(&pool)
+            .await
+            .unwrap();
+    assert_eq!(n, 1);
+
+    // A database that a newer release migrated is refused.
+    sqlx::query(
+        "INSERT INTO _sqlx_migrations (version, description, success, checksum, execution_time)
+         VALUES (29991231000001, 'from the future', true, '\\x00', 0)",
+    )
+    .execute(&pool)
+    .await
+    .unwrap();
+    let err = rosela_app::maintenance::upgrade(&config, true)
+        .await
+        .unwrap_err();
+    assert!(err.to_string().contains("newer Rosela-SIMRS"), "{err}");
+}

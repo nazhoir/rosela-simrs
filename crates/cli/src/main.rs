@@ -29,6 +29,13 @@ enum Command {
     GenKey,
     /// Apply pending database migrations.
     Migrate,
+    /// Check the installation and upgrade the database to this release
+    /// (take a backup first; infra/upgrade.sh does both).
+    Upgrade {
+        /// Only run the checks and list pending migrations.
+        #[arg(long)]
+        dry_run: bool,
+    },
     /// Import ICD-10 codes from a CSV file (columns: code,display).
     ImportIcd10 {
         #[arg(long)]
@@ -62,6 +69,24 @@ async fn main() -> anyhow::Result<()> {
             }
         }
         Command::GenKey => println!("{}", rosela_auth::crypto::DataCipher::generate_key()),
+        Command::Upgrade { dry_run } => {
+            let report = rosela_app::maintenance::upgrade(&Config::load()?, dry_run).await?;
+            println!("Rosela-SIMRS {}.", report.version);
+            println!("Audit log intact: {} events checked.", report.audit_events);
+            if report.pending.is_empty() {
+                println!("The database is up to date.");
+            } else {
+                println!("Pending migrations:");
+                for (version, description) in &report.pending {
+                    println!("  {version}  {description}");
+                }
+            }
+            if report.applied {
+                println!("Upgrade finished and recorded in the audit log.");
+            } else if !report.pending.is_empty() {
+                println!("Dry run: nothing was changed.");
+            }
+        }
         Command::Migrate => {
             rosela_app::maintenance::migrate(&Config::load()?).await?;
             println!("Migrations applied.");

@@ -5,8 +5,8 @@ the API, PostgreSQL and Redis sit on Docker's internal network.
 
 ```sh
 cp infra/.env.example infra/.env
-# Set POSTGRES_PASSWORD and ROSELA_DB_RUNTIME_PASSWORD (openssl rand -hex 24 each)
-# and ROSELA_DATA_KEY:
+# Set POSTGRES_PASSWORD and ROSELA_DB_RUNTIME_PASSWORD (openssl rand -hex 24 each),
+# ROSELA_BACKUP_PASSPHRASE (openssl rand -base64 48) and ROSELA_DATA_KEY:
 docker run --rm --entrypoint roselactl ghcr.io/OWNER/rosela-api gen-key
 docker compose -f infra/compose.yaml --env-file infra/.env up -d
 docker compose -f infra/compose.yaml logs api | grep setup_token
@@ -41,8 +41,55 @@ docker compose -f infra/compose.yaml run --rm -v "$PWD/icd10.csv:/icd10.csv:ro" 
   --entrypoint roselactl api import-icd10 --file /icd10.csv --version 2019
 ```
 
-## Not available yet
+## Backups
 
-Automatic backups (pgBackRest/WAL-G to another location, as required by Permenkes 24/2022
-Article 20) and `roselactl upgrade` arrive before the pilot. Until then, run scheduled `pg_dump`
-backups by hand.
+Permenkes 24/2022 asks that medical records are backed up and can be restored. The `postgres`
+image includes pgBackRest:
+
+- every change (WAL) is archived as it happens, at the latest every five minutes, so a restore
+  can go back to any moment;
+- the `backup` service takes a full backup on Sundays and a differential one on the other days at
+  `ROSELA_BACKUP_HOUR`, and keeps `ROSELA_BACKUP_KEEP_FULL` full backups (four weeks by default);
+- backups are compressed and encrypted with `ROSELA_BACKUP_PASSPHRASE` (AES-256). **Keep the
+  passphrase and `ROSELA_DATA_KEY` outside the server**: without them the backups are useless;
+- backups go to `ROSELA_BACKUP_DIR` (put it on a second disk or a NAS share) or to S3-compatible
+  storage in another building (`ROSELA_BACKUP_S3_*`). A Docker volume on the same disk does not
+  survive a broken disk.
+
+```sh
+# What is there, and whether the last backups worked
+docker compose -f infra/compose.yaml --env-file infra/.env exec backup rosela-pgbackrest info
+# A backup now (for example before maintenance)
+docker compose -f infra/compose.yaml --env-file infra/.env exec backup rosela-pgbackrest backup --type=full
+```
+
+The `backup` service turns unhealthy when the last good backup is older than two days
+(`docker compose ps`).
+
+### Restore
+
+```sh
+infra/restore.sh                                     # the latest state
+infra/restore.sh --target "2026-12-24 09:30:00+07"   # a point in time, for example before a mistake
+```
+
+The script asks for confirmation, stops the services, restores over the database, starts
+everything again and checks the audit log chain. Then take a new full backup. Practise a restore
+on a spare server at least once a quarter, so that you know it works before you need it.
+
+## Upgrades
+
+```sh
+# Set ROSELA_VERSION in infra/.env to the new release, then:
+infra/upgrade.sh            # or: infra/upgrade.sh --build to build from source
+```
+
+`upgrade.sh` pulls the new images, takes a differential backup and stops if that fails, runs
+`roselactl upgrade` (which refuses a database that a newer release already migrated and a broken
+audit log chain, applies the migrations and records the upgrade in the audit log) and restarts
+the services. `roselactl upgrade --dry-run` lists pending migrations without changing anything.
+If something goes wrong after the backup, `infra/restore.sh` brings the database back.
+
+An installation that started on the earlier `postgres:17-alpine` image moves to this Debian based
+image with `docker compose exec postgres psql -U rosela -c 'REINDEX DATABASE rosela'` after the
+first start, because the C library's sorting rules differ.
