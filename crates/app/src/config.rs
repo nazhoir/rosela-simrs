@@ -29,8 +29,17 @@ pub struct ServerConfig {
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct DatabaseConfig {
+    /// What the API and worker connect with: the runtime login role, which
+    /// can read and write data but not change the schema.
     pub url: String,
     pub max_connections: u32,
+    /// What `migrate` connects with: the schema owner. Falls back to `url`.
+    pub migration_url: Option<String>,
+    /// Login role that `migrate` creates or updates for `url`, as a member
+    /// of `rosela_runtime`. Leave empty to manage the role yourself.
+    pub runtime_role: Option<String>,
+    /// Password for `runtime_role`, at least 16 characters.
+    pub runtime_password: Option<String>,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -72,6 +81,9 @@ impl Default for Config {
             database: DatabaseConfig {
                 url: "postgres://rosela:rosela@localhost:5432/rosela".into(),
                 max_connections: 20,
+                migration_url: None,
+                runtime_role: None,
+                runtime_password: None,
             },
             redis: RedisConfig {
                 url: "redis://localhost:6379".into(),

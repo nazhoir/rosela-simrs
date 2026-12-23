@@ -42,9 +42,12 @@ pub async fn run(app: App, shutdown: impl std::future::Future<Output = ()>) -> a
     let consumer = format!("worker-{}", std::process::id());
     tracing::info!(%stream, %consumer, telemetry_off = rosela_app::config::telemetry_kill_switch(), "worker started");
     tokio::pin!(shutdown);
+    // Housekeeping runs in its own task so it never interrupts a stream read.
+    let housekeeping = tokio::spawn(housekeeping(app.clone()));
     loop {
         tokio::select! {
             _ = &mut shutdown => {
+                housekeeping.abort();
                 tracing::info!("worker stopping");
                 return Ok(());
             }
@@ -54,6 +57,17 @@ pub async fn run(app: App, shutdown: impl std::future::Future<Output = ()>) -> a
                     tokio::time::sleep(Duration::from_secs(2)).await;
                 }
             }
+        }
+    }
+}
+
+/// Hourly jobs, starting right away: next month's audit log partition.
+async fn housekeeping(app: App) {
+    let mut every_hour = tokio::time::interval(Duration::from_secs(3600));
+    loop {
+        every_hour.tick().await;
+        if let Err(err) = rosela_app::usecase::audit_log::prepare_partitions(&app).await {
+            tracing::warn!(error = ?err, "could not create next month's audit partition");
         }
     }
 }

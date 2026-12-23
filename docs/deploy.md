@@ -5,7 +5,8 @@ the API, PostgreSQL and Redis sit on Docker's internal network.
 
 ```sh
 cp infra/.env.example infra/.env
-# Set POSTGRES_PASSWORD (random, long) and ROSELA_DATA_KEY:
+# Set POSTGRES_PASSWORD and ROSELA_DB_RUNTIME_PASSWORD (openssl rand -hex 24 each)
+# and ROSELA_DATA_KEY:
 docker run --rm --entrypoint roselactl ghcr.io/OWNER/rosela-api gen-key
 docker compose -f infra/compose.yaml --env-file infra/.env up -d
 docker compose -f infra/compose.yaml logs api | grep setup_token
@@ -20,6 +21,13 @@ Until images are published to GHCR, build from source:
 ```sh
 docker compose -f infra/compose.yaml --env-file infra/.env build
 ```
+
+## Database accounts
+
+`POSTGRES_PASSWORD` belongs to the schema owner, which only the `migrate` service uses. On every
+start, `migrate` creates or updates the `rosela_api` login role with `ROSELA_DB_RUNTIME_PASSWORD`;
+the API and worker connect as that role, which cannot change the schema or the audit log. To
+change the runtime password, change it in `infra/.env` and run `docker compose up -d` again.
 
 ## Data key
 

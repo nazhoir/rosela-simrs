@@ -29,6 +29,94 @@ pub async fn migrate(pool: &PgPool) -> Result<(), sqlx::migrate::MigrateError> {
     MIGRATOR.run(pool).await
 }
 
+/// Lets this transaction see the rows of one facility (row level security).
+/// Must run inside a transaction: the setting ends with it.
+pub async fn scope_to_facility(c: &mut PgConnection, facility_id: uuid::Uuid) -> sqlx::Result<()> {
+    sqlx::query!(
+        "SELECT set_config('rosela.facility_id', $1, true)",
+        facility_id.to_string()
+    )
+    .fetch_one(c)
+    .await?;
+    Ok(())
+}
+
+/// Lets this transaction see the rows of every facility. Only for work that
+/// spans facilities and has already checked who may do it: the first-run
+/// setup, registry counts and audit chain verification.
+pub async fn scope_to_system(c: &mut PgConnection) -> sqlx::Result<()> {
+    sqlx::query!("SELECT set_config('rosela.scope', 'system', true)")
+        .fetch_one(c)
+        .await?;
+    Ok(())
+}
+
+/// Name of the group role that the runtime login role must belong to.
+pub const RUNTIME_GROUP: &str = "rosela_runtime";
+
+/// Creates or updates the login role that the API and worker use, as a
+/// member of `rosela_runtime`. Run by `migrate` as the schema owner.
+pub async fn ensure_runtime_login(
+    pool: &PgPool,
+    role: &str,
+    password: &str,
+) -> Result<(), RoleError> {
+    if !valid_role_name(role) {
+        return Err(RoleError::InvalidRoleName);
+    }
+    if password.len() < 16 {
+        return Err(RoleError::WeakPassword);
+    }
+    let mut tx = pool.begin().await?;
+    let exists: bool = sqlx::query_scalar!(
+        r#"SELECT EXISTS (SELECT FROM pg_roles WHERE rolname = $1) AS "exists!""#,
+        role
+    )
+    .fetch_one(&mut *tx)
+    .await?;
+    // format() quotes the name and the password, so neither can inject SQL.
+    let statements = if exists {
+        vec![
+            "SELECT format('ALTER ROLE %I LOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE NOBYPASSRLS PASSWORD %L', $1::text, $2::text)",
+            "SELECT format('GRANT rosela_runtime TO %I', $1::text, $2::text)",
+        ]
+    } else {
+        vec![
+            "SELECT format('CREATE ROLE %I LOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE NOBYPASSRLS PASSWORD %L IN ROLE rosela_runtime', $1::text, $2::text)",
+        ]
+    };
+    for template in statements {
+        let sql: String = sqlx::query_scalar(template)
+            .bind(role)
+            .bind(password)
+            .fetch_one(&mut *tx)
+            .await?;
+        sqlx::query(&sql).execute(&mut *tx).await?;
+    }
+    tx.commit().await?;
+    Ok(())
+}
+
+fn valid_role_name(role: &str) -> bool {
+    let mut chars = role.chars();
+    matches!(chars.next(), Some('a'..='z' | '_'))
+        && role.len() <= 63
+        && chars.all(|c| matches!(c, 'a'..='z' | '0'..='9' | '_'))
+        && !role.starts_with("pg_")
+        && role != RUNTIME_GROUP
+}
+
+/// Errors of `ensure_runtime_login`.
+#[derive(Debug, thiserror::Error)]
+pub enum RoleError {
+    #[error("runtime role name must be lower-case letters, digits and _, not starting with pg_")]
+    InvalidRoleName,
+    #[error("runtime role password must be at least 16 characters")]
+    WeakPassword,
+    #[error(transparent)]
+    Database(#[from] sqlx::Error),
+}
+
 /// True when the error is a unique constraint violation (duplicate code).
 pub fn is_unique_violation(err: &sqlx::Error) -> bool {
     err.as_database_error()

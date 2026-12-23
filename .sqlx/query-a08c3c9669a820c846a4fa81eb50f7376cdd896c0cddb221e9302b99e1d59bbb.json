@@ -1,0 +1,22 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT audit.ensure_partition($1)",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "ensure_partition",
+        "type_info": "Void"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Timestamptz"
+      ]
+    },
+    "nullable": [
+      null
+    ]
+  },
+  "hash": "a08c3c9669a820c846a4fa81eb50f7376cdd896c0cddb221e9302b99e1d59bbb"
+}

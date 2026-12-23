@@ -30,9 +30,27 @@ pub async fn app(pool: PgPool) -> (App, Router) {
     let redis = redis::aio::ConnectionManager::new(client)
         .await
         .expect("Redis must be running for API tests");
-    let app = App::new(config, pool, redis).unwrap();
+    let app = App::new(config, runtime_pool(&pool).await, redis).unwrap();
     let router = rosela_api::router(app.clone());
     (app, router)
+}
+
+/// The test database is created by a superuser, who bypasses row level
+/// security. The app under test runs as `rosela_runtime` instead, exactly
+/// like the runtime login role in production.
+pub async fn runtime_pool(pool: &PgPool) -> PgPool {
+    let options = (*pool.connect_options()).clone();
+    sqlx::postgres::PgPoolOptions::new()
+        .max_connections(5)
+        .after_connect(|conn, _| {
+            Box::pin(async move {
+                sqlx::query("SET ROLE rosela_runtime").execute(conn).await?;
+                Ok(())
+            })
+        })
+        .connect_with(options)
+        .await
+        .unwrap()
 }
 
 pub struct Client {

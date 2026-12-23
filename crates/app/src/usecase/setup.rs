@@ -72,7 +72,8 @@ pub async fn initialize(app: &App, meta: &RequestMeta, req: &SetupRequest) -> Ap
         .map_err(|e| AppError::Internal(e.into()))?
         .map_err(|e| AppError::Internal(anyhow::anyhow!("{e}")))?;
 
-    let mut tx = app.db.begin().await.map_err(AppError::from)?;
+    // System scope: the wizard creates the first facility and its settings.
+    let mut tx = app.system_tx().await?;
     // Two browsers finishing the wizard at once: only one may win.
     rosela_db::sqlx::query("LOCK TABLE iam.user_account IN EXCLUSIVE MODE")
         .execute(&mut *tx)

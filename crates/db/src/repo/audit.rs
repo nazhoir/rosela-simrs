@@ -8,23 +8,28 @@ use uuid::Uuid;
 
 /// Appends one event. Call inside the use case's transaction so the event is
 /// committed together with the change it describes.
-pub async fn append(c: &mut PgConnection, record: &AuditRecord) -> sqlx::Result<i64> {
+pub async fn append(c: &mut PgConnection, record: &AuditRecord) -> sqlx::Result<()> {
     // Serialise writers so every row links to the one before it.
     sqlx::query!("SELECT pg_advisory_xact_lock(hashtext('audit.event'))")
         .execute(&mut *c)
         .await?;
-    let prev: Vec<u8> =
-        sqlx::query_scalar!("SELECT hash FROM audit.event ORDER BY seq DESC LIMIT 1")
-            .fetch_optional(&mut *c)
-            .await?
-            .unwrap_or_else(|| GENESIS_HASH.to_vec());
+    sqlx::query!("SELECT audit.ensure_partition($1)", record.occurred_at)
+        .execute(&mut *c)
+        .await?;
+    // audit.last_hash() reads past row level security, so the chain never
+    // depends on which facility the transaction may see.
+    let prev: Vec<u8> = sqlx::query_scalar!("SELECT audit.last_hash()")
+        .fetch_one(&mut *c)
+        .await?
+        .unwrap_or_else(|| GENESIS_HASH.to_vec());
     let hash = record.chain_hash(&prev);
-    let seq = sqlx::query_scalar!(
+    // No RETURNING: it would require the new row to pass the SELECT policy,
+    // and sign-in events belong to no facility.
+    sqlx::query!(
         "INSERT INTO audit.event
             (id, occurred_at, actor_user_id, facility_id, action, resource_type, resource_id,
              outcome, ip, request_id, reason, details, prev_hash, hash)
-         VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14)
-         RETURNING seq",
+         VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14)",
         record.id,
         record.occurred_at,
         record.actor_user_id,
@@ -40,9 +45,18 @@ pub async fn append(c: &mut PgConnection, record: &AuditRecord) -> sqlx::Result<
         prev,
         hash.as_slice()
     )
-    .fetch_one(c)
+    .execute(c)
     .await?;
-    Ok(seq)
+    Ok(())
+}
+
+/// Creates next month's partition ahead of time (the worker calls this), so
+/// the first insert of a month does not have to.
+pub async fn prepare_next_partition(c: &mut PgConnection) -> sqlx::Result<()> {
+    sqlx::query!("SELECT audit.ensure_partition(now() + interval '1 month')")
+        .execute(c)
+        .await?;
+    Ok(())
 }
 
 #[derive(Debug, Clone)]

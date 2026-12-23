@@ -14,7 +14,8 @@ installation.
 | Login | Argon2id, 12-character password policy, sessions in Redis (hashed tokens), HttpOnly `__Host-` cookie + CSRF token, bearer tokens for native clients, rate limits per account and IP |
 | MFA | TOTP with a QR code, 10 single-use recovery codes, secrets encrypted with AES-256-GCM using a key kept outside the database |
 | Permissions | Roles per facility, `module.resource.action` permissions, checked in every use case |
-| Audit | Append-only `audit.event` (a trigger rejects UPDATE/DELETE/TRUNCATE), SHA-256 hash chain, `roselactl audit-verify` |
+| Audit | Append-only `audit.event` (triggers reject UPDATE/DELETE/TRUNCATE on every partition), SHA-256 hash chain, monthly partitions, `roselactl audit-verify` |
+| Database roles | Per-module roles; the API and worker run as a runtime role without DDL rights and with insert-only access to the audit log; row level security on facility-owned tables as a second guard on `facility_id` |
 | Multi-facility | `facility_id` on all data, facility picker in the web header, permissions per facility |
 | Master data | Units, employees, tariffs (`numeric(18,2)`), ICD-10 search with CSV import |
 | Registry | `rosela-telemetry`, four options off by default, JSON preview, `ROSELA_TELEMETRY=off` switch, wizard step and Settings menu |
@@ -31,8 +32,6 @@ installation.
 - 15-minute access tokens + rotated refresh tokens for desktop and mobile. Native clients currently
   use a session token with the same lifetime as the cookie.
 - Progressive lockout, new-device login notifications, a revocable device list.
-- Row Level Security as a second guard on `facility_id`, and separate database roles per module.
-- Monthly partitions for `audit.event`.
 - `Idempotency-Key` header, SSE, outbox.
 - User and role management from the UI (today: the first admin comes from the wizard).
 - OIDC login (SSO) and kiosk device accounts.

@@ -31,7 +31,25 @@ pub struct RequestMeta {
     pub request_id: Option<String>,
 }
 
+pub type Tx = rosela_db::Transaction<'static, rosela_db::Postgres>;
+
 impl App {
+    /// Starts a transaction that may see one facility's rows (row level
+    /// security). Use after the permission check for that facility.
+    pub async fn facility_tx(&self, facility_id: uuid::Uuid) -> crate::AppResult<Tx> {
+        let mut tx = self.db.begin().await?;
+        rosela_db::scope_to_facility(&mut tx, facility_id).await?;
+        Ok(tx)
+    }
+
+    /// Starts a transaction that may see every facility's rows. Only for
+    /// work that spans facilities, after its own authorization.
+    pub async fn system_tx(&self) -> crate::AppResult<Tx> {
+        let mut tx = self.db.begin().await?;
+        rosela_db::scope_to_system(&mut tx).await?;
+        Ok(tx)
+    }
+
     pub async fn from_config(config: Config) -> anyhow::Result<Self> {
         let db = rosela_db::connect(&config.database.url, config.database.max_connections)
             .await
