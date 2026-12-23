@@ -79,6 +79,17 @@ async fn an_admin_creates_a_user_who_must_change_the_temporary_password(pool: Pg
     assert_eq!(me.body["facilities"][0]["permissions"], json!([]));
     let units = format!("/api/v1/facilities/{facility}/units");
     assert_eq!(sari.get(&units).await.status, StatusCode::FORBIDDEN);
+    // Nor can it add a sign-in method of its own yet.
+    for path in [
+        "/api/v1/auth/mfa/totp/setup",
+        "/api/v1/auth/passkeys/register/start",
+    ] {
+        let res = sari.post(path, json!({})).await;
+        assert_eq!(
+            res.body["error"]["code"], "auth.password_change_required",
+            "{path}"
+        );
+    }
 
     let res = sari
         .post(
