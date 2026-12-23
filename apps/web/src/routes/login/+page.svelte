@@ -6,7 +6,7 @@
 	import { errorText, t } from '@rosela/i18n';
 	import { Button, Card, Field, Input } from '@rosela/ui';
 	import { onMount } from 'svelte';
-	import { api, apiBase, isDesktop, rememberLogin } from '#lib/api.js';
+	import { api, apiBase, isDesktop, rememberLogin, setCsrfToken } from '#lib/api.js';
 	import Brand from '#lib/components/brand.svelte';
 	import FormError from '#lib/components/form-error.svelte';
 	import ThemeToggle from '#lib/components/theme-toggle.svelte';
@@ -38,6 +38,8 @@
 		if (params.get('sso') === 'mfa') {
 			const pending = await api.GET('/api/v1/auth/mfa/methods');
 			if (pending.data) {
+				// The second-factor requests need the waiting session's CSRF token.
+				setCsrfToken(pending.data.csrf_token);
 				methods = pending.data.mfa_methods;
 				showCode = !(methods.includes('passkey') && passkeysSupported());
 				step = 'mfa';

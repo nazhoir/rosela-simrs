@@ -1335,6 +1335,11 @@ export interface components {
         /** @enum {string} */
         MfaMethod: "passkey" | "totp" | "recovery_code";
         MfaMethods: {
+            /**
+             * @description CSRF token of the waiting session, for the second-factor requests of
+             *     a browser that arrived by a redirect (single sign-on).
+             */
+            csrf_token: string;
             /** @description The second factors of the account waiting to sign in, preferred first. */
             mfa_methods: components["schemas"]["MfaMethod"][];
         };

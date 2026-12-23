@@ -1,7 +1,5 @@
 <!-- SPDX-License-Identifier: AGPL-3.0-or-later -->
 <script lang="ts">
-	import { resolve } from '$app/paths';
-	import { goto } from '$app/navigation';
 	import { mfaCodeForm } from '@rosela/forms';
 	import type { Schemas } from '@rosela/api-client';
 	import { errorText, formatDateTime, t } from '@rosela/i18n';
@@ -19,7 +17,6 @@
 	let code = $state('');
 	let codes = $state<string[] | null>(null);
 	/** TOTP as the first factor ends every session, this one included. */
-	let codesNeedSignIn = $state(false);
 	let failure = $state<string | null>(null);
 	let busy = $state(false);
 
@@ -75,7 +72,6 @@
 			passkeyNote = t('security.passkeys.added', { name: data.passkey.name });
 			if (data.recovery_codes) {
 				codes = data.recovery_codes;
-				codesNeedSignIn = false;
 			}
 			await session.load();
 			await loadSecurity();
@@ -226,12 +222,8 @@
 			return;
 		}
 		enrollment = null;
-		if (data.codes.length > 0) {
-			codes = data.codes;
-			codesNeedSignIn = true;
-		} else {
-			await session.load();
-		}
+		if (data.codes.length > 0) codes = data.codes;
+		await session.load();
 	}
 </script>
 
@@ -290,11 +282,7 @@
 >
 	{#if codes}
 		<div class="grid gap-4">
-			<Alert tone="success">
-				Verifikasi dua langkah aktif. {codesNeedSignIn
-					? 'Semua sesi sudah dikeluarkan.'
-					: 'Semua sesi lain sudah dikeluarkan.'}
-			</Alert>
+			<Alert tone="success">Verifikasi dua langkah aktif. Semua sesi lain sudah dikeluarkan.</Alert>
 			<p class="text-sm">
 				Simpan kode pemulihan ini di tempat aman. Masing-masing hanya bisa dipakai sekali dan tidak
 				akan ditampilkan lagi.
@@ -302,13 +290,9 @@
 			<ul class="grid grid-cols-2 gap-2 font-mono text-sm sm:grid-cols-5">
 				{#each codes as c (c)}<li class="rounded bg-muted px-2 py-1 text-center">{c}</li>{/each}
 			</ul>
-			{#if codesNeedSignIn}
-				<div><Button onclick={() => goto(resolve('/login'))}>Masuk lagi</Button></div>
-			{:else}
-				<div>
-					<Button variant="outline" onclick={() => (codes = null)}>Sudah saya simpan</Button>
-				</div>
-			{/if}
+			<div>
+				<Button variant="outline" onclick={() => (codes = null)}>Sudah saya simpan</Button>
+			</div>
 		</div>
 	{:else if session.me?.totp_enabled}
 		<Badge tone="success">Aktif</Badge>

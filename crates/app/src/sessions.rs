@@ -64,7 +64,14 @@ pub struct Session {
     pub user_agent: Option<String>,
     refresh_gen: u64,
     access_digest: Option<String>,
+    /// When the refresh token last rotated (unix seconds).
+    refreshed_at: Option<i64>,
 }
+
+/// A refresh token retired less than this many seconds ago is accepted
+/// once more: the client may have lost the response of the refresh that
+/// retired it. Older copies count as reuse.
+const REFRESH_RETRY_SECS: i64 = 60;
 
 /// Facts about the device that signs in, kept for the session list.
 #[derive(Debug, Clone, Default)]
@@ -150,6 +157,11 @@ impl SessionStore {
         }
     }
 
+    /// When the session ends at the latest (unix seconds), whatever its use.
+    pub fn hard_deadline(&self, session: &Session) -> i64 {
+        session.created_at + self.absolute(session.kind)
+    }
+
     /// Lifetime of the cookie (browser) or access token (native).
     pub fn token_lifetime(&self, kind: SessionKind) -> i64 {
         match kind {
@@ -179,6 +191,7 @@ impl SessionStore {
             user_agent: device.user_agent.clone(),
             refresh_gen: 0,
             access_digest: None,
+            refreshed_at: None,
         };
         let session_ttl = if mfa_pending {
             PENDING_SECS
@@ -286,13 +299,30 @@ impl SessionStore {
         Ok(Some(session))
     }
 
-    /// Whether the session still exists, without counting as activity.
-    pub async fn exists(&self, id: Uuid) -> redis::RedisResult<bool> {
+    /// Whether the session is still valid (not ended, not past its idle or
+    /// absolute lifetime), without counting as activity.
+    pub async fn alive(&self, id: Uuid) -> redis::RedisResult<bool> {
+        Ok(self.load(id).await?.is_some())
+    }
+
+    /// The user and session a refresh token belongs to, without using it.
+    pub async fn refresh_owner(
+        &self,
+        refresh_token: &str,
+    ) -> redis::RedisResult<Option<(Uuid, Uuid)>> {
         let mut conn = self.redis.clone();
-        redis::cmd("EXISTS")
-            .arg(self.session_key(id))
+        let value: Option<String> = redis::cmd("GET")
+            .arg(self.refresh_key(&token::digest(refresh_token)))
             .query_async(&mut conn)
-            .await
+            .await?;
+        let Some(id) = value
+            .as_deref()
+            .and_then(|v| v.split_once(':'))
+            .and_then(|(id, _)| id.parse::<Uuid>().ok())
+        else {
+            return Ok(None);
+        };
+        Ok(self.load(id).await?.map(|s| (s.user_id, s.id)))
     }
 
     /// Exchanges a native refresh token for a new access and refresh token.
@@ -318,9 +348,20 @@ impl SessionStore {
         if session.kind != SessionKind::Native || session.mfa_pending {
             return Ok(Err(RefreshError::Invalid));
         }
+        // The current token, or the one just retired when the response that
+        // retired it may have been lost on the way to the client.
+        let retry = generation + 1 == session.refresh_gen
+            && session
+                .refreshed_at
+                .is_some_and(|at| now() - at <= REFRESH_RETRY_SECS);
+        let current = if generation == session.refresh_gen || retry {
+            session.refresh_gen
+        } else {
+            u64::MAX
+        };
         // Claim the next generation atomically: of two refreshes with the
         // same token, only one can win; the other counts as reuse.
-        let claimed: u64 = if generation == session.refresh_gen {
+        let claimed: u64 = if current != u64::MAX {
             redis::cmd("HINCRBY")
                 .arg(self.session_key(id))
                 .arg("refresh_gen")
@@ -330,7 +371,7 @@ impl SessionStore {
         } else {
             0
         };
-        if claimed != generation + 1 {
+        if current == u64::MAX || claimed != current + 1 {
             self.end(&session).await?;
             return Ok(Err(RefreshError::Reused {
                 user_id: session.user_id,
@@ -340,7 +381,7 @@ impl SessionStore {
         let access = token::random_token(32);
         let access_digest = token::digest(&access);
         let next = token::random_token(32);
-        let next_gen = generation + 1;
+        let next_gen = current + 1;
         let mut pipe = redis::pipe();
         pipe.atomic();
         if let Some(old) = &session.access_digest {
@@ -365,6 +406,7 @@ impl SessionStore {
             &[
                 ("access_digest", access_digest.clone()),
                 ("last_seen_at", now().to_string()),
+                ("refreshed_at", now().to_string()),
             ],
         )
         .ignore()
@@ -541,5 +583,6 @@ fn parse(id: Uuid, map: &HashMap<String, String>) -> Option<Session> {
         user_agent: map.get("user_agent").cloned(),
         refresh_gen: map.get("refresh_gen")?.parse().ok()?,
         access_digest: map.get("access_digest").cloned(),
+        refreshed_at: map.get("refreshed_at").and_then(|v| v.parse().ok()),
     })
 }

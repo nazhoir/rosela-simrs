@@ -127,6 +127,7 @@ pub async fn mfa_methods(
     let session = auth::pending_session(&app, &pending.token).await?;
     Ok(Json(MfaMethods {
         mfa_methods: auth::pending_mfa_methods(&app, &session).await?,
+        csrf_token: session.csrf_token.clone(),
     }))
 }
 

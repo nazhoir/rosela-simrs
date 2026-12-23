@@ -599,4 +599,7 @@ pub struct DeviceSelf {
 pub struct MfaMethods {
     /// The second factors of the account waiting to sign in, preferred first.
     pub mfa_methods: Vec<MfaMethod>,
+    /// CSRF token of the waiting session, for the second-factor requests of
+    /// a browser that arrived by a redirect (single sign-on).
+    pub csrf_token: String,
 }
