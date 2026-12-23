@@ -40,6 +40,7 @@
 					icon: 'registration',
 					perm: 'patient.patient.read'
 				},
+				{ href: '/(app)/queue', label: t('nav.queue'), icon: 'queue', perm: 'visit.visit.read' },
 				{ href: '/(app)/visits', label: t('nav.visits'), icon: 'visits', perm: 'visit.visit.read' }
 			]
 		},

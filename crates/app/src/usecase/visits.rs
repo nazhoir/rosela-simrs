@@ -4,6 +4,7 @@
 
 use super::{audit, validate};
 use crate::dto::{NewVisit, Visit};
+use crate::events::Event;
 use crate::state::Tx;
 use crate::{App, AppError, AppResult, RequestMeta};
 use rosela_auth::authz::Principal;
@@ -57,6 +58,8 @@ pub(crate) fn visit_dto(v: VisitView) -> Visit {
 /// Who registers a visit.
 pub(crate) enum Registrar {
     Staff(Uuid),
+    /// A paired kiosk (APM).
+    Device(Uuid),
 }
 
 /// Registers a visit for today and gives out its queue number. Shared by
@@ -111,8 +114,9 @@ pub(crate) async fn register_in(
         .queue_prefix
         .clone()
         .unwrap_or_else(|| default_queue_prefix(&unit.code));
-    let (user, device, source): (Option<Uuid>, Option<Uuid>, VisitSource) = match by {
+    let (user, device, source) = match by {
         Registrar::Staff(u) => (Some(*u), None, VisitSource::Desk),
+        Registrar::Device(d) => (None, Some(*d), VisitSource::Kiosk),
     };
     let row = repo::NewVisit {
         id: Uuid::now_v7(),
@@ -156,6 +160,9 @@ pub async fn register(
     r.details = serde_json::json!({ "queue_code": v.queue_code, "unit_id": v.unit_id });
     rosela_db::repo::audit::append(&mut tx, &r).await?;
     tx.commit().await?;
+    app.events
+        .to_facility_queue(facility, Event::queue_changed(v.unit_id, v.id, &v.status))
+        .await;
     Ok(visit_dto(v))
 }
 
@@ -252,6 +259,9 @@ pub async fn cancel(
         .await?
         .ok_or(AppError::NotFound("visit.not_found"))?;
     tx.commit().await?;
+    app.events
+        .to_facility_queue(facility, Event::queue_changed(v.unit_id, v.id, &v.status))
+        .await;
     Ok(visit_dto(v))
 }
 

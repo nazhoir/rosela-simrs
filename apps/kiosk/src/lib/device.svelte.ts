@@ -5,8 +5,8 @@
 import type { Schemas } from '@rosela/api-client';
 import { errorText } from '@rosela/i18n';
 
-const TOKEN_KEY = 'rosela-device-token';
-const base = import.meta.env.VITE_ROSELA_API_URL ?? '';
+export const TOKEN_KEY = 'rosela-device-token';
+export const base = import.meta.env.VITE_ROSELA_API_URL ?? '';
 
 class DeviceState {
 	me = $state<Schemas['DeviceSelf'] | null>(null);

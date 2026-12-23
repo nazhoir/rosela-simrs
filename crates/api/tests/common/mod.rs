@@ -312,3 +312,83 @@ pub async fn user_with_role(
     assert_eq!(res.status, StatusCode::NO_CONTENT, "{}", res.body);
     c
 }
+
+// ----- outpatient fixtures (all data made up) ---------------------------------
+
+/// Today's ISO weekday in the facility's time zone (Asia/Jakarta).
+pub async fn weekday(pool: &PgPool) -> i16 {
+    sqlx::query_scalar::<_, i16>(
+        "SELECT extract(isodow FROM now() AT TIME ZONE 'Asia/Jakarta')::smallint",
+    )
+    .fetch_one(pool)
+    .await
+    .unwrap()
+}
+
+/// An outpatient unit, a doctor and today's schedule with a quota.
+pub async fn clinic(
+    c: &mut Client,
+    pool: &PgPool,
+    f: &str,
+    quota: i32,
+) -> (String, String, String) {
+    let res = c
+        .post(
+            &format!("/api/v1/facilities/{f}/units"),
+            json!({ "code": "POLI-PD", "name": "Poli Penyakit Dalam", "kind": "outpatient", "queue_prefix": "pd" }),
+        )
+        .await;
+    assert_eq!(res.status, StatusCode::CREATED, "{}", res.body);
+    assert_eq!(res.body["queue_prefix"], "PD");
+    let unit = res.body["id"].as_str().unwrap().to_owned();
+    let res = c
+        .post(
+            &format!("/api/v1/facilities/{f}/employees"),
+            json!({ "employee_number": "D-001", "full_name": "dr. Contoh Dokter, Sp.PD",
+                    "profession": "Dokter spesialis penyakit dalam", "practitioner_kind": "specialist" }),
+        )
+        .await;
+    assert_eq!(res.status, StatusCode::CREATED, "{}", res.body);
+    let doctor = res.body["id"].as_str().unwrap().to_owned();
+    let res = c
+        .post(
+            &format!("/api/v1/facilities/{f}/schedules"),
+            json!({ "unit_id": unit, "employee_id": doctor, "weekday": weekday(pool).await,
+                    "starts_at": "08:00", "ends_at": "12:00", "quota": quota }),
+        )
+        .await;
+    assert_eq!(res.status, StatusCode::CREATED, "{}", res.body);
+    (unit, doctor, res.body["id"].as_str().unwrap().to_owned())
+}
+
+pub fn patient_body(nik: &str, name: &str) -> Value {
+    json!({
+        "nik": nik, "full_name": name, "birth_place": "Kota Contoh", "birth_date": "1972-03-14",
+        "sex": "female", "religion": "islam", "occupation": "Wiraswasta", "education": "senior_high",
+        "marital_status": "married", "phone": "0812-0000-0001", "address": "Jl. Contoh No. 1",
+        "regency": "Kabupaten Contoh", "province": "Jawa Tengah"
+    })
+}
+
+/// Pairs a new device of a kind and returns its `Authorization` header value.
+pub async fn paired_device(admin: &mut Client, facility: &str, kind: &str) -> String {
+    let res = admin
+        .post(
+            &format!("/api/v1/facilities/{facility}/devices"),
+            json!({ "name": format!("Perangkat {kind}"), "kind": kind }),
+        )
+        .await;
+    assert_eq!(res.status, StatusCode::CREATED, "{}", res.body);
+    let code = res.body["pairing_code"].as_str().unwrap().to_owned();
+    let mut d = Client::new(admin.router.clone());
+    let res = d
+        .send(
+            "POST",
+            "/api/v1/devices/pair",
+            Some(json!({ "pairing_code": code })),
+            false,
+        )
+        .await;
+    assert_eq!(res.status, StatusCode::OK, "{}", res.body);
+    format!("Device {}", res.body["device_token"].as_str().unwrap())
+}

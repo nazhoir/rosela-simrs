@@ -1,0 +1,119 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT s.id, s.facility_id, s.visit_id, s.patient_id, s.systolic, s.diastolic, s.pulse,\n                s.respiratory_rate, s.temperature, s.oxygen_saturation, s.weight, s.height,\n                s.pain_score, s.note, s.recorded_at, s.recorded_by,\n                u.display_name AS recorded_by_name\n         FROM emr.vital_sign s\n         JOIN visit.visit v ON v.id = s.visit_id\n         JOIN iam.user_account u ON u.id = s.recorded_by\n         WHERE s.facility_id = $1 AND v.visit_date = $2 AND s.replaced_by IS NULL",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 1,
+        "name": "facility_id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 2,
+        "name": "visit_id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 3,
+        "name": "patient_id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 4,
+        "name": "systolic",
+        "type_info": "Int2"
+      },
+      {
+        "ordinal": 5,
+        "name": "diastolic",
+        "type_info": "Int2"
+      },
+      {
+        "ordinal": 6,
+        "name": "pulse",
+        "type_info": "Int2"
+      },
+      {
+        "ordinal": 7,
+        "name": "respiratory_rate",
+        "type_info": "Int2"
+      },
+      {
+        "ordinal": 8,
+        "name": "temperature",
+        "type_info": "Numeric"
+      },
+      {
+        "ordinal": 9,
+        "name": "oxygen_saturation",
+        "type_info": "Int2"
+      },
+      {
+        "ordinal": 10,
+        "name": "weight",
+        "type_info": "Numeric"
+      },
+      {
+        "ordinal": 11,
+        "name": "height",
+        "type_info": "Numeric"
+      },
+      {
+        "ordinal": 12,
+        "name": "pain_score",
+        "type_info": "Int2"
+      },
+      {
+        "ordinal": 13,
+        "name": "note",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 14,
+        "name": "recorded_at",
+        "type_info": "Timestamptz"
+      },
+      {
+        "ordinal": 15,
+        "name": "recorded_by",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 16,
+        "name": "recorded_by_name",
+        "type_info": "Text"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Date"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      false,
+      false,
+      false
+    ]
+  },
+  "hash": "b0c14833ce06baff780ccb1601651a208fd4cdb3ebd7cd65ed8a4a9c5c5b36a0"
+}

@@ -871,6 +871,253 @@
         }
       }
     },
+    "/api/v1/devices/display/board": {
+      "get": {
+        "tags": [
+          "devices"
+        ],
+        "summary": "What the queue display shows now (numbers and initials only)",
+        "operationId": "displayBoard",
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/List_BoardUnit"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "device": []
+          }
+        ]
+      }
+    },
+    "/api/v1/devices/display/events": {
+      "get": {
+        "tags": [
+          "devices"
+        ],
+        "summary": "Live calls for the queue display",
+        "description": "`queue.called` carries `unit_name`, `queue_code` and `initials` (announce\nit); `queue.changed` means the board should be reloaded. The stream\nsends `stream.ended` and closes when the device is revoked.",
+        "operationId": "displayEvents",
+        "responses": {
+          "200": {
+            "description": "Event stream",
+            "content": {
+              "text/event-stream": {}
+            }
+          },
+          "401": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "device": []
+          }
+        ]
+      }
+    },
+    "/api/v1/devices/kiosk/identify": {
+      "post": {
+        "tags": [
+          "devices"
+        ],
+        "summary": "Checks a returning patient's record number or NIK with their birth date",
+        "operationId": "kioskIdentify",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/KioskIdentify"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/KioskPatient"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "device": []
+          }
+        ]
+      }
+    },
+    "/api/v1/devices/kiosk/services": {
+      "get": {
+        "tags": [
+          "devices"
+        ],
+        "summary": "Polyclinics with a doctor's schedule today",
+        "operationId": "kioskServices",
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/List_KioskService"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "device": []
+          }
+        ]
+      }
+    },
+    "/api/v1/devices/kiosk/visits": {
+      "post": {
+        "tags": [
+          "devices"
+        ],
+        "summary": "A returning patient takes a queue number",
+        "operationId": "kioskRegister",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/KioskVisitRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/KioskTicket"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "device": []
+          }
+        ]
+      }
+    },
     "/api/v1/devices/me": {
       "get": {
         "tags": [
@@ -1781,6 +2028,167 @@
                   "$ref": "#/components/schemas/List_Visit"
                 }
               }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/facilities/{facility_id}/queue": {
+      "get": {
+        "tags": [
+          "queue"
+        ],
+        "summary": "Today's queue of one polyclinic, in queue order",
+        "operationId": "listQueue",
+        "parameters": [
+          {
+            "name": "facility_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "unit_id",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "practitioner_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/List_QueueEntry"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/facilities/{facility_id}/queue/call-next": {
+      "post": {
+        "tags": [
+          "queue"
+        ],
+        "summary": "Calls the next patient: the first ready for the doctor, else the first waiting",
+        "operationId": "callNext",
+        "parameters": [
+          {
+            "name": "facility_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CallNext"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Visit"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/facilities/{facility_id}/queue/events": {
+      "get": {
+        "tags": [
+          "queue"
+        ],
+        "summary": "Live queue changes of the facility",
+        "description": "`queue.changed` carries `unit_id`, `visit_id` and `status`: reload that\nunit's queue. `queue.called` carries the number and initials of a call.\nEvents missed while disconnected are not repeated.",
+        "operationId": "queueEvents",
+        "parameters": [
+          {
+            "name": "facility_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Event stream",
+            "content": {
+              "text/event-stream": {}
             }
           },
           "403": {
@@ -3176,6 +3584,77 @@
         }
       }
     },
+    "/api/v1/facilities/{facility_id}/visits/{visit_id}/call": {
+      "post": {
+        "tags": [
+          "queue"
+        ],
+        "summary": "Calls the patient (again)",
+        "operationId": "callVisit",
+        "parameters": [
+          {
+            "name": "facility_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "visit_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Visit"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/facilities/{facility_id}/visits/{visit_id}/cancel": {
       "post": {
         "tags": [
@@ -3230,6 +3709,309 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/facilities/{facility_id}/visits/{visit_id}/finish": {
+      "post": {
+        "tags": [
+          "queue"
+        ],
+        "summary": "The examination is finished",
+        "operationId": "finishVisit",
+        "parameters": [
+          {
+            "name": "facility_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "visit_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Visit"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/facilities/{facility_id}/visits/{visit_id}/skip": {
+      "post": {
+        "tags": [
+          "queue"
+        ],
+        "summary": "Skips a called patient who did not come; they can be called back later",
+        "operationId": "skipVisit",
+        "parameters": [
+          {
+            "name": "facility_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "visit_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Visit"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/facilities/{facility_id}/visits/{visit_id}/start": {
+      "post": {
+        "tags": [
+          "queue"
+        ],
+        "summary": "The patient is with the doctor",
+        "operationId": "startVisit",
+        "parameters": [
+          {
+            "name": "facility_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "visit_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Visit"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/facilities/{facility_id}/visits/{visit_id}/vitals": {
+      "get": {
+        "tags": [
+          "queue"
+        ],
+        "summary": "Vital signs of a visit, newest first",
+        "operationId": "listVitals",
+        "parameters": [
+          {
+            "name": "facility_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "visit_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/List_VitalSigns"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "queue"
+        ],
+        "summary": "Records vital signs at triage; a waiting patient becomes ready",
+        "operationId": "recordVitals",
+        "parameters": [
+          {
+            "name": "facility_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "visit_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/VitalSignsInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VitalSigns"
                 }
               }
             }
@@ -3588,6 +4370,82 @@
           }
         },
         "additionalProperties": false
+      },
+      "BoardTicket": {
+        "type": "object",
+        "required": [
+          "queue_code",
+          "initials"
+        ],
+        "properties": {
+          "initials": {
+            "type": "string",
+            "description": "\"S. A.\" for Siti Aminah."
+          },
+          "queue_code": {
+            "type": "string"
+          }
+        }
+      },
+      "BoardUnit": {
+        "type": "object",
+        "description": "One polyclinic on the queue display: numbers and initials only.",
+        "required": [
+          "unit_id",
+          "unit_name",
+          "next",
+          "waiting"
+        ],
+        "properties": {
+          "calling": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/BoardTicket",
+                "description": "The number called last, if any."
+              }
+            ]
+          },
+          "next": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/BoardTicket"
+            },
+            "description": "The next numbers, at most five."
+          },
+          "unit_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "unit_name": {
+            "type": "string"
+          },
+          "waiting": {
+            "type": "integer",
+            "format": "int64"
+          }
+        }
+      },
+      "CallNext": {
+        "type": "object",
+        "required": [
+          "unit_id"
+        ],
+        "properties": {
+          "practitioner_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
+          },
+          "unit_id": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
       },
       "ClientKind": {
         "type": "string",
@@ -4081,6 +4939,167 @@
           }
         }
       },
+      "KioskIdentify": {
+        "type": "object",
+        "description": "A returning patient identifies with their record number or NIK and\ntheir birth date; both must match.",
+        "required": [
+          "identifier",
+          "birth_date"
+        ],
+        "properties": {
+          "birth_date": {
+            "type": "string",
+            "format": "date"
+          },
+          "identifier": {
+            "type": "string",
+            "description": "Medical record number or NIK."
+          }
+        }
+      },
+      "KioskPatient": {
+        "type": "object",
+        "required": [
+          "initials",
+          "mrn"
+        ],
+        "properties": {
+          "initials": {
+            "type": "string",
+            "description": "Initials and masked name only; the kiosk screen is public."
+          },
+          "mrn": {
+            "type": "string"
+          }
+        }
+      },
+      "KioskSchedule": {
+        "type": "object",
+        "required": [
+          "schedule_id",
+          "practitioner_name",
+          "starts_at",
+          "ends_at"
+        ],
+        "properties": {
+          "ends_at": {
+            "type": "string",
+            "example": "12:00"
+          },
+          "practitioner_name": {
+            "type": "string"
+          },
+          "remaining": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int64",
+            "description": "Places left; absent when the schedule has no quota."
+          },
+          "schedule_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "starts_at": {
+            "type": "string",
+            "example": "08:00"
+          }
+        }
+      },
+      "KioskService": {
+        "type": "object",
+        "description": "A polyclinic open today, as the kiosk offers it.",
+        "required": [
+          "unit_id",
+          "unit_name",
+          "schedules"
+        ],
+        "properties": {
+          "schedules": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/KioskSchedule"
+            }
+          },
+          "unit_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "unit_name": {
+            "type": "string"
+          }
+        }
+      },
+      "KioskTicket": {
+        "type": "object",
+        "description": "What the kiosk prints.",
+        "required": [
+          "queue_code",
+          "unit_name",
+          "initials",
+          "mrn",
+          "visit_date",
+          "ahead"
+        ],
+        "properties": {
+          "ahead": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Patients ahead in the queue at the time of printing."
+          },
+          "initials": {
+            "type": "string"
+          },
+          "mrn": {
+            "type": "string"
+          },
+          "practitioner_name": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "queue_code": {
+            "type": "string"
+          },
+          "unit_name": {
+            "type": "string"
+          },
+          "visit_date": {
+            "type": "string",
+            "format": "date"
+          }
+        }
+      },
+      "KioskVisitRequest": {
+        "type": "object",
+        "required": [
+          "identifier",
+          "birth_date",
+          "unit_id"
+        ],
+        "properties": {
+          "birth_date": {
+            "type": "string",
+            "format": "date"
+          },
+          "identifier": {
+            "type": "string"
+          },
+          "schedule_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
+          },
+          "unit_id": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      },
       "List_AuditEvent": {
         "type": "object",
         "description": "Wrapper for list responses, leaving room for a cursor later.",
@@ -4158,6 +5177,59 @@
                   "type": "string"
                 },
                 "seq": {
+                  "type": "integer",
+                  "format": "int64"
+                }
+              }
+            }
+          }
+        }
+      },
+      "List_BoardUnit": {
+        "type": "object",
+        "description": "Wrapper for list responses, leaving room for a cursor later.",
+        "required": [
+          "items"
+        ],
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "description": "One polyclinic on the queue display: numbers and initials only.",
+              "required": [
+                "unit_id",
+                "unit_name",
+                "next",
+                "waiting"
+              ],
+              "properties": {
+                "calling": {
+                  "oneOf": [
+                    {
+                      "type": "null"
+                    },
+                    {
+                      "$ref": "#/components/schemas/BoardTicket",
+                      "description": "The number called last, if any."
+                    }
+                  ]
+                },
+                "next": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/BoardTicket"
+                  },
+                  "description": "The next numbers, at most five."
+                },
+                "unit_id": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "unit_name": {
+                  "type": "string"
+                },
+                "waiting": {
                   "type": "integer",
                   "format": "int64"
                 }
@@ -4451,6 +5523,42 @@
           }
         }
       },
+      "List_KioskService": {
+        "type": "object",
+        "description": "Wrapper for list responses, leaving room for a cursor later.",
+        "required": [
+          "items"
+        ],
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "description": "A polyclinic open today, as the kiosk offers it.",
+              "required": [
+                "unit_id",
+                "unit_name",
+                "schedules"
+              ],
+              "properties": {
+                "schedules": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/KioskSchedule"
+                  }
+                },
+                "unit_id": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "unit_name": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      },
       "List_PasskeyInfo": {
         "type": "object",
         "description": "Wrapper for list responses, leaving room for a cursor later.",
@@ -4568,6 +5676,40 @@
                 "description": {
                   "type": "string",
                   "description": "English description from the catalogue; clients show their own text."
+                }
+              }
+            }
+          }
+        }
+      },
+      "List_QueueEntry": {
+        "type": "object",
+        "description": "Wrapper for list responses, leaving room for a cursor later.",
+        "required": [
+          "items"
+        ],
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "description": "A visit in the polyclinic queue, with its current vital signs.",
+              "required": [
+                "visit"
+              ],
+              "properties": {
+                "visit": {
+                  "$ref": "#/components/schemas/Visit"
+                },
+                "vitals": {
+                  "oneOf": [
+                    {
+                      "type": "null"
+                    },
+                    {
+                      "$ref": "#/components/schemas/VitalSigns"
+                    }
+                  ]
                 }
               }
             }
@@ -5082,6 +6224,123 @@
                 "visit_date": {
                   "type": "string",
                   "format": "date"
+                }
+              }
+            }
+          }
+        }
+      },
+      "List_VitalSigns": {
+        "type": "object",
+        "description": "Wrapper for list responses, leaving room for a cursor later.",
+        "required": [
+          "items"
+        ],
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "id",
+                "visit_id",
+                "recorded_at",
+                "recorded_by_name",
+                "is_current"
+              ],
+              "properties": {
+                "bmi": {
+                  "type": [
+                    "number",
+                    "null"
+                  ],
+                  "format": "double",
+                  "description": "Body mass index from weight and height, when both are known."
+                },
+                "diastolic": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ],
+                  "format": "int32"
+                },
+                "height": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "id": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "is_current": {
+                  "type": "boolean",
+                  "description": "False when a later entry corrected this one."
+                },
+                "note": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "oxygen_saturation": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ],
+                  "format": "int32"
+                },
+                "pain_score": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ],
+                  "format": "int32"
+                },
+                "pulse": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ],
+                  "format": "int32"
+                },
+                "recorded_at": {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                "recorded_by_name": {
+                  "type": "string"
+                },
+                "respiratory_rate": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ],
+                  "format": "int32"
+                },
+                "systolic": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ],
+                  "format": "int32"
+                },
+                "temperature": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "visit_id": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "weight": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
                 }
               }
             }
@@ -6083,6 +7342,28 @@
           "other"
         ]
       },
+      "QueueEntry": {
+        "type": "object",
+        "description": "A visit in the polyclinic queue, with its current vital signs.",
+        "required": [
+          "visit"
+        ],
+        "properties": {
+          "visit": {
+            "$ref": "#/components/schemas/Visit"
+          },
+          "vitals": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/VitalSigns"
+              }
+            ]
+          }
+        }
+      },
       "RecoveryCodes": {
         "type": "object",
         "required": [
@@ -6905,12 +8186,207 @@
           "skipped",
           "cancelled"
         ]
+      },
+      "VitalSigns": {
+        "type": "object",
+        "required": [
+          "id",
+          "visit_id",
+          "recorded_at",
+          "recorded_by_name",
+          "is_current"
+        ],
+        "properties": {
+          "bmi": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "format": "double",
+            "description": "Body mass index from weight and height, when both are known."
+          },
+          "diastolic": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int32"
+          },
+          "height": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "is_current": {
+            "type": "boolean",
+            "description": "False when a later entry corrected this one."
+          },
+          "note": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "oxygen_saturation": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int32"
+          },
+          "pain_score": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int32"
+          },
+          "pulse": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int32"
+          },
+          "recorded_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "recorded_by_name": {
+            "type": "string"
+          },
+          "respiratory_rate": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int32"
+          },
+          "systolic": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int32"
+          },
+          "temperature": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "visit_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "weight": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        }
+      },
+      "VitalSignsInput": {
+        "type": "object",
+        "description": "Vital signs taken at triage. Every field is optional; send what was measured.",
+        "properties": {
+          "diastolic": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int32",
+            "description": "mmHg"
+          },
+          "height": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Centimetres, one decimal.",
+            "example": "158"
+          },
+          "note": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "oxygen_saturation": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int32",
+            "description": "Percent."
+          },
+          "pain_score": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int32",
+            "description": "0 to 10."
+          },
+          "pulse": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int32",
+            "description": "Beats per minute."
+          },
+          "respiratory_rate": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int32",
+            "description": "Breaths per minute."
+          },
+          "systolic": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int32",
+            "description": "mmHg"
+          },
+          "temperature": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Degrees Celsius, one decimal, as a string such as \"36.8\".",
+            "example": "36.8"
+          },
+          "weight": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Kilograms, one decimal.",
+            "example": "62.5"
+          }
+        }
       }
     },
     "securitySchemes": {
       "bearer": {
         "type": "http",
         "scheme": "bearer"
+      },
+      "device": {
+        "type": "apiKey",
+        "in": "header",
+        "name": "Authorization",
+        "description": "Paired kiosk or queue display: `Authorization: Device <token>`."
       },
       "session_cookie": {
         "type": "apiKey",
