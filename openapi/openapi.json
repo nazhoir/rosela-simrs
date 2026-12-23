@@ -3932,9 +3932,14 @@
       "MfaMethods": {
         "type": "object",
         "required": [
-          "mfa_methods"
+          "mfa_methods",
+          "csrf_token"
         ],
         "properties": {
+          "csrf_token": {
+            "type": "string",
+            "description": "CSRF token of the waiting session, for the second-factor requests of\na browser that arrived by a redirect (single sign-on)."
+          },
           "mfa_methods": {
             "type": "array",
             "items": {
