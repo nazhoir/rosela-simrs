@@ -211,6 +211,8 @@ mod tests {
     use super::*;
 
     #[test]
+    // figment::Jail's closure must return figment::Error, which is large.
+    #[allow(clippy::result_large_err)]
     fn allowed_origins_parse_from_a_list_in_the_environment() {
         figment::Jail::expect_with(|jail| {
             jail.set_env(
