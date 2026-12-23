@@ -24,6 +24,8 @@ pub enum AppError {
     Conflict(&'static str),
     #[error("too many attempts")]
     RateLimited,
+    #[error("account locked for {retry_after} s")]
+    Locked { retry_after: i64 },
     #[error(transparent)]
     Internal(#[from] anyhow::Error),
 }
@@ -37,6 +39,7 @@ impl AppError {
             AppError::NotFound(code) => code,
             AppError::Conflict(code) => code,
             AppError::RateLimited => "auth.rate_limited",
+            AppError::Locked { .. } => "auth.locked",
             AppError::Internal(_) => "common.internal",
         }
     }
@@ -51,6 +54,9 @@ impl AppError {
             }
             AppError::Forbidden { permission } => {
                 p.insert("permission".into(), permission.clone());
+            }
+            AppError::Locked { retry_after } => {
+                p.insert("minutes".into(), ((retry_after + 59) / 60).to_string());
             }
             _ => {}
         }

@@ -6,7 +6,7 @@
 	import { errorText } from '@rosela/i18n';
 	import { Button, Card, Field, Input } from '@rosela/ui';
 	import { onMount } from 'svelte';
-	import { api, setCsrfToken } from '#lib/api.js';
+	import { api, rememberLogin } from '#lib/api.js';
 	import Brand from '#lib/components/brand.svelte';
 	import FormError from '#lib/components/form-error.svelte';
 	import ThemeToggle from '#lib/components/theme-toggle.svelte';
@@ -38,7 +38,7 @@
 			failure = errorText(error);
 			return;
 		}
-		setCsrfToken(data.csrf_token);
+		rememberLogin(data);
 		password = '';
 		if (data.status === 'mfa_required') step = 'mfa';
 		else goto(resolve('/(app)'));
@@ -57,7 +57,7 @@
 			failure = errorText(error);
 			return;
 		}
-		setCsrfToken(data.csrf_token);
+		rememberLogin(data);
 		goto(resolve('/(app)'));
 	}
 </script>

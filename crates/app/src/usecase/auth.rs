@@ -1,31 +1,93 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
-//! Login, second factor, logout and the current user.
+//! Login, second factor, token refresh, sign-out, the session list and
+//! security notices.
 
 use super::{audit, audit_alone, facilities::facility_dto};
-use crate::dto::{LoginStatus, Me, MyFacility, RecoveryCodes, TotpSetupResponse};
-use crate::sessions::Session;
+use crate::dto::{
+    ClientKind, LoginStatus, Me, MyFacility, NotificationKind, RecoveryCodes, RevokedSessions,
+    SecurityNotification, SessionInfo, TotpSetupResponse,
+};
+use crate::sessions::{DeviceInfo, IssuedTokens, RefreshError, Session, SessionKind};
 use crate::{App, AppError, AppResult, RequestMeta};
 use rosela_audit::Outcome;
 use rosela_auth::authz::Principal;
 use rosela_auth::{token, totp};
+use rosela_db::PgConnection;
 use rosela_db::repo::{core, iam};
 use rosela_domain::ids::{FacilityId, UserId};
 use time::OffsetDateTime;
+use uuid::Uuid;
 
-/// Attempts allowed per window before logins are refused.
-const LOGIN_LIMIT_PER_ACCOUNT: u64 = 10;
+/// Sign-in attempts allowed per IP address and window.
 const LOGIN_LIMIT_PER_IP: u64 = 50;
 const LOGIN_WINDOW_SECS: i64 = 15 * 60;
 const MFA_LIMIT: u64 = 5;
+/// Refreshes per IP address and window. Many devices of one hospital share
+/// an address, and each refreshes every 15 minutes; a refresh token is 256
+/// random bits, so this only caps abuse.
+const REFRESH_LIMIT_PER_IP: u64 = 5_000;
 
 pub struct LoginOutcome {
     pub status: LoginStatus,
-    pub token: String,
+    pub tokens: IssuedTokens,
     pub session: Session,
+    /// A device ID issued with this sign-in, for the client to keep.
+    pub new_device_id: Option<String>,
 }
 
 fn now_unix() -> u64 {
     OffsetDateTime::now_utc().unix_timestamp().max(0) as u64
+}
+
+fn device_info(meta: &RequestMeta) -> DeviceInfo {
+    DeviceInfo {
+        ip: meta.ip.clone(),
+        user_agent: meta.user_agent.clone(),
+    }
+}
+
+/// Valid device IDs are what `token::random_token` makes: URL-safe base64.
+pub fn valid_device_id(value: &str) -> bool {
+    (16..=64).contains(&value.len())
+        && value
+            .bytes()
+            .all(|b| b.is_ascii_alphanumeric() || b == b'-' || b == b'_')
+}
+
+/// The device ID of this request, or a new one to hand out.
+fn device_id(meta: &RequestMeta) -> (String, bool) {
+    match meta.device_id.as_deref().filter(|d| valid_device_id(d)) {
+        Some(d) => (d.to_owned(), false),
+        None => (token::random_token(16), true),
+    }
+}
+
+/// Records the device of a completed sign-in. A device the user has not
+/// signed in from before gets a notice and an audit event.
+async fn note_device(
+    c: &mut PgConnection,
+    meta: &RequestMeta,
+    user_id: Uuid,
+    device: &str,
+) -> AppResult<bool> {
+    let new = iam::note_device(
+        c,
+        user_id,
+        &token::digest(device),
+        meta.user_agent.as_deref(),
+    )
+    .await?;
+    if new {
+        let details = serde_json::json!({ "ip": meta.ip, "user_agent": meta.user_agent });
+        iam::insert_notification(
+            c,
+            user_id,
+            NotificationKind::NewDeviceLogin.as_str(),
+            &details,
+        )
+        .await?;
+    }
+    Ok(new)
 }
 
 pub async fn login(
@@ -33,25 +95,31 @@ pub async fn login(
     meta: &RequestMeta,
     username: &str,
     password: &str,
+    kind: SessionKind,
 ) -> AppResult<LoginOutcome> {
     let username = username.trim().to_lowercase();
     let ip_key = format!("login:ip:{}", meta.ip.as_deref().unwrap_or("unknown"));
+    // The lock is per name, whether or not the account exists, so it tells
+    // an attacker nothing about which names are real.
     let user_key = format!("login:user:{username}");
-    let ip_ok = app
-        .limiter
-        .hit(&ip_key, LOGIN_LIMIT_PER_IP, LOGIN_WINDOW_SECS)
-        .await?;
-    let user_ok = app
-        .limiter
-        .hit(&user_key, LOGIN_LIMIT_PER_ACCOUNT, LOGIN_WINDOW_SECS)
-        .await?;
-    if !ip_ok || !user_ok {
+    let denied = |reason: &str| {
         let mut r = audit(meta, None, None, "auth.login", "user_account");
         r.outcome = Outcome::Denied;
-        r.reason = Some("rate_limited".into());
+        r.reason = Some(reason.into());
         r.details = serde_json::json!({ "username": username });
-        audit_alone(app, r).await?;
+        r
+    };
+    if !app
+        .limiter
+        .hit(&ip_key, LOGIN_LIMIT_PER_IP, LOGIN_WINDOW_SECS)
+        .await?
+    {
+        audit_alone(app, denied("rate_limited")).await?;
         return Err(AppError::RateLimited);
+    }
+    if let Some(retry_after) = app.limiter.locked_for(&user_key).await? {
+        audit_alone(app, denied("locked")).await?;
+        return Err(AppError::Locked { retry_after });
     }
 
     let mut conn = app.db.acquire().await.map_err(AppError::from)?;
@@ -72,46 +140,77 @@ pub async fn login(
     .await
     .map_err(|e| AppError::Internal(e.into()))?;
 
+    let known_user = user.as_ref().map(|u| u.id);
     let Some(user) = user.filter(|u| u.is_active && valid) else {
+        let lock = app.limiter.record_failure(&user_key).await?;
+        let mut tx = app.db.begin().await.map_err(AppError::from)?;
         let mut r = audit(meta, None, None, "auth.login", "user_account");
         r.outcome = Outcome::Failure;
         r.reason = Some("invalid_credentials".into());
-        r.details = serde_json::json!({ "username": username });
-        audit_alone(app, r).await?;
-        return Err(AppError::Unauthenticated("auth.invalid_credentials"));
+        r.details =
+            serde_json::json!({ "username": username, "locked_seconds": lock.map(|l| l.seconds) });
+        rosela_db::repo::audit::append(&mut tx, &r).await?;
+        // Tell the real owner the first time their account gets locked.
+        if let (Some(lock), Some(user_id)) = (lock.filter(|l| l.first), known_user) {
+            iam::insert_notification(
+                &mut tx,
+                user_id,
+                NotificationKind::AccountLocked.as_str(),
+                &serde_json::json!({ "ip": meta.ip, "seconds": lock.seconds }),
+            )
+            .await?;
+        }
+        tx.commit().await?;
+        return match lock {
+            Some(l) => Err(AppError::Locked {
+                retry_after: l.seconds,
+            }),
+            None => Err(AppError::Unauthenticated("auth.invalid_credentials")),
+        };
     };
 
-    app.limiter.reset(&user_key).await?;
-    let (token, session) = app.sessions.create(user.id, user.mfa_enabled).await?;
+    app.limiter.clear_failures(&user_key).await?;
+    let (tokens, session) = app
+        .sessions
+        .create(user.id, kind, user.mfa_enabled, &device_info(meta))
+        .await?;
+    let mut tx = app.db.begin().await.map_err(AppError::from)?;
+    let (device, issued) = device_id(meta);
+    let new_device = if user.mfa_enabled {
+        false
+    } else {
+        note_device(&mut tx, meta, user.id, &device).await?
+    };
     let mut r = audit(meta, Some(user.id), None, "auth.login", "user_account");
     r.resource_id = Some(user.id.to_string());
-    r.details = serde_json::json!({ "mfa_required": user.mfa_enabled });
-    audit_alone(app, r).await?;
+    r.details = serde_json::json!({
+        "mfa_required": user.mfa_enabled,
+        "client": kind.as_str(),
+        "new_device": new_device,
+    });
+    rosela_db::repo::audit::append(&mut tx, &r).await?;
+    tx.commit().await?;
     Ok(LoginOutcome {
         status: if user.mfa_enabled {
             LoginStatus::MfaRequired
         } else {
             LoginStatus::Ok
         },
-        token,
+        tokens,
         session,
+        new_device_id: issued.then_some(device),
     })
 }
 
-/// Completes a pending login with a TOTP or recovery code. The session token
-/// is replaced, so a token seen before the second factor is useless after.
+/// Completes a pending login with a TOTP or recovery code. The session is
+/// replaced, so a token seen before the second factor is useless after.
 pub async fn verify_mfa(
     app: &App,
     meta: &RequestMeta,
     token_in: &str,
     code: &str,
 ) -> AppResult<LoginOutcome> {
-    let session = app
-        .sessions
-        .get(token_in)
-        .await?
-        .filter(|s| s.mfa_pending)
-        .ok_or(AppError::Unauthenticated("auth.session_invalid"))?;
+    let session = pending_session(app, token_in).await?;
     if !app
         .limiter
         .hit(
@@ -126,6 +225,7 @@ pub async fn verify_mfa(
     let mut tx = app.db.begin().await.map_err(AppError::from)?;
     let user = iam::find_user(&mut tx, session.user_id)
         .await?
+        .filter(|u| u.is_active)
         .ok_or(AppError::Unauthenticated("auth.session_invalid"))?;
     let code = code.trim();
     let ok = if code.contains('-') {
@@ -146,15 +246,76 @@ pub async fn verify_mfa(
         tx.commit().await?;
         return Err(AppError::Unauthenticated("auth.mfa_invalid"));
     }
+    let (device, issued) = device_id(meta);
+    let new_device = note_device(&mut tx, meta, user.id, &device).await?;
+    r.details = serde_json::json!({ "new_device": new_device });
     rosela_db::repo::audit::append(&mut tx, &r).await?;
     tx.commit().await?;
     app.sessions.delete(token_in).await?;
-    let (token, session) = app.sessions.create(user.id, false).await?;
+    let (tokens, session) = app
+        .sessions
+        .create(user.id, session.kind, false, &device_info(meta))
+        .await?;
     Ok(LoginOutcome {
         status: LoginStatus::Ok,
-        token,
+        tokens,
         session,
+        new_device_id: issued.then_some(device),
     })
+}
+
+/// Native clients: exchanges a refresh token for a new access and refresh
+/// token. A refresh token used twice ends its session and warns the user.
+pub async fn refresh(
+    app: &App,
+    meta: &RequestMeta,
+    refresh_token: &str,
+) -> AppResult<(IssuedTokens, Session)> {
+    let ip_key = format!("refresh:ip:{}", meta.ip.as_deref().unwrap_or("unknown"));
+    if !app
+        .limiter
+        .hit(&ip_key, REFRESH_LIMIT_PER_IP, LOGIN_WINDOW_SECS)
+        .await?
+    {
+        return Err(AppError::RateLimited);
+    }
+    // An active user only: a disabled account cannot refresh. Checked
+    // before the rotation, so a database error leaves the client's refresh
+    // token usable.
+    if let Some((user_id, session_id)) = app.sessions.refresh_owner(refresh_token.trim()).await? {
+        let mut conn = app.db.acquire().await.map_err(AppError::from)?;
+        let active = iam::find_user(&mut conn, user_id)
+            .await?
+            .is_some_and(|u| u.is_active);
+        if !active {
+            app.sessions.revoke(user_id, session_id).await?;
+            return Err(AppError::Unauthenticated("auth.session_invalid"));
+        }
+    }
+    match app.sessions.refresh(refresh_token.trim()).await? {
+        Ok((tokens, session)) => Ok((tokens, session)),
+        Err(RefreshError::Invalid) => Err(AppError::Unauthenticated("auth.session_invalid")),
+        Err(RefreshError::Reused {
+            user_id,
+            session_id,
+        }) => {
+            let mut tx = app.db.begin().await.map_err(AppError::from)?;
+            let mut r = audit(meta, Some(user_id), None, "auth.refresh", "session");
+            r.resource_id = Some(session_id.to_string());
+            r.outcome = Outcome::Denied;
+            r.reason = Some("refresh_token_reused".into());
+            rosela_db::repo::audit::append(&mut tx, &r).await?;
+            iam::insert_notification(
+                &mut tx,
+                user_id,
+                NotificationKind::RefreshTokenReused.as_str(),
+                &serde_json::json!({ "ip": meta.ip, "user_agent": meta.user_agent }),
+            )
+            .await?;
+            tx.commit().await?;
+            Err(AppError::Unauthenticated("auth.session_invalid"))
+        }
+    }
 }
 
 pub async fn logout(
@@ -204,6 +365,106 @@ pub async fn pending_session(app: &App, token: &str) -> AppResult<Session> {
         .await?
         .filter(|s| s.mfa_pending)
         .ok_or(AppError::Unauthenticated("auth.session_invalid"))
+}
+
+fn unix_time(secs: i64) -> OffsetDateTime {
+    OffsetDateTime::from_unix_timestamp(secs).unwrap_or(OffsetDateTime::UNIX_EPOCH)
+}
+
+/// The signed-in devices of the current user.
+pub async fn list_sessions(app: &App, current: &Session) -> AppResult<Vec<SessionInfo>> {
+    Ok(app
+        .sessions
+        .list(current.user_id)
+        .await?
+        .into_iter()
+        .map(|s| SessionInfo {
+            id: s.id,
+            kind: match s.kind {
+                SessionKind::Browser => ClientKind::Browser,
+                SessionKind::Native => ClientKind::Native,
+            },
+            created_at: unix_time(s.created_at),
+            last_seen_at: unix_time(s.last_seen_at),
+            ip: s.ip,
+            user_agent: s.user_agent,
+            current: s.id == current.id,
+        })
+        .collect())
+}
+
+/// Signs out one device of the current user.
+pub async fn revoke_session(
+    app: &App,
+    meta: &RequestMeta,
+    current: &Session,
+    session_id: Uuid,
+) -> AppResult<()> {
+    if !app.sessions.revoke(current.user_id, session_id).await? {
+        return Err(AppError::NotFound("auth.session_not_found"));
+    }
+    let mut r = audit(
+        meta,
+        Some(current.user_id),
+        None,
+        "auth.session.revoke",
+        "session",
+    );
+    r.resource_id = Some(session_id.to_string());
+    audit_alone(app, r).await
+}
+
+/// Signs out every device of the current user except this one.
+pub async fn revoke_other_sessions(
+    app: &App,
+    meta: &RequestMeta,
+    current: &Session,
+) -> AppResult<RevokedSessions> {
+    let ended = app
+        .sessions
+        .revoke_all(current.user_id, Some(current.id))
+        .await?;
+    let mut r = audit(
+        meta,
+        Some(current.user_id),
+        None,
+        "auth.session.revoke_others",
+        "session",
+    );
+    r.details = serde_json::json!({ "ended": ended });
+    audit_alone(app, r).await?;
+    Ok(RevokedSessions { ended })
+}
+
+pub async fn list_notifications(
+    app: &App,
+    current: &Session,
+) -> AppResult<Vec<SecurityNotification>> {
+    let mut conn = app.db.acquire().await.map_err(AppError::from)?;
+    Ok(iam::list_notifications(&mut conn, current.user_id, 50)
+        .await?
+        .into_iter()
+        .filter_map(|n| {
+            Some(SecurityNotification {
+                id: n.id,
+                kind: NotificationKind::parse(&n.kind)?,
+                details: n.details,
+                created_at: n.created_at,
+                read_at: n.read_at,
+            })
+        })
+        .collect())
+}
+
+/// Marks one notice, or all of them with `None`, as read.
+pub async fn mark_notifications_read(
+    app: &App,
+    current: &Session,
+    id: Option<Uuid>,
+) -> AppResult<()> {
+    let mut conn = app.db.acquire().await.map_err(AppError::from)?;
+    iam::mark_notifications_read(&mut conn, current.user_id, id).await?;
+    Ok(())
 }
 
 pub async fn me(app: &App, session: &Session, principal: &Principal) -> AppResult<Me> {
@@ -283,6 +544,6 @@ pub async fn confirm_totp(
     rosela_db::repo::audit::append(&mut tx, &r).await?;
     tx.commit().await?;
     // Other sessions were created before MFA; end them.
-    app.sessions.revoke_all(user.id).await?;
+    app.sessions.revoke_all(user.id, None).await?;
     Ok(RecoveryCodes { codes })
 }

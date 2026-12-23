@@ -66,8 +66,16 @@ pub struct SecurityConfig {
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct SessionConfig {
+    /// Browser sessions end after this much inactivity...
     pub idle_minutes: u64,
+    /// ...and at the latest this long after sign-in.
     pub absolute_minutes: u64,
+    /// Lifetime of a native client's access token.
+    pub native_access_minutes: u64,
+    /// A native session ends when it is not refreshed for this long...
+    pub native_idle_days: u64,
+    /// ...and at the latest this long after sign-in.
+    pub native_absolute_days: u64,
 }
 
 impl Default for Config {
@@ -99,6 +107,9 @@ impl Default for Config {
             session: SessionConfig {
                 idle_minutes: 8 * 60,
                 absolute_minutes: 12 * 60,
+                native_access_minutes: 15,
+                native_idle_days: 14,
+                native_absolute_days: 30,
             },
         }
     }
@@ -121,6 +132,18 @@ impl Config {
             "__Host-rosela_session"
         } else {
             "rosela_session"
+        }
+    }
+}
+
+impl Config {
+    /// Name of the long-lived cookie that identifies a browser (for the
+    /// new-device notice). It holds a random ID, nothing about the user.
+    pub fn device_cookie_name(&self) -> &'static str {
+        if self.security.cookie_secure {
+            "__Host-rosela_device"
+        } else {
+            "rosela_device"
         }
     }
 }

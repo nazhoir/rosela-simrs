@@ -61,11 +61,23 @@ Web, desktop and kiosk use SvelteKit 5 and `@rosela/ui`. Desktop loads the stati
 ## Authentication
 
 - Browser: HttpOnly session cookie `__Host-rosela_session` (SameSite=Lax, Secure) and an
-  `X-CSRF-Token` header on every request that changes data.
-- Native: header `X-Rosela-Client: native` at login; the token is sent as `Authorization: Bearer`.
-- Sessions are stored in Redis as the SHA-256 of the token; 8 hours idle, 12 hours at most.
-- After a successful MFA step the session token is replaced (prevents session fixation).
-  Enabling MFA signs out every other session.
+  `X-CSRF-Token` header on every request that changes data. Idle 8 hours, 12 hours at most.
+- Native (mobile, and the web build inside the desktop shell): header `X-Rosela-Client: native` at
+  login. The response holds a 15-minute access token, sent as `Authorization: Bearer`, and a refresh
+  token. `POST /auth/refresh` returns a new pair and retires the old refresh token; presenting a
+  retired refresh token again ends that session and warns the user, because it means the token was
+  copied. A native session ends after 14 days without a refresh, 30 days at most. `@rosela/api-client`
+  refreshes on its own when given a `tokenStore`.
+- Sessions live in Redis. Clients only hold random tokens; Redis stores their SHA-256. Every user can
+  see their signed-in devices (`GET /auth/sessions`) and sign out one or all others.
+- After a successful second factor the session is replaced (prevents session fixation). Enabling
+  MFA signs out every session.
+- Every browser gets a random device ID cookie; native apps keep the device ID the API hands out
+  and send it as `X-Rosela-Device`. A sign-in from a device the user has not used before creates a
+  security notice for the user and an audit event.
+- Failed sign-ins lock the account name (whether or not it exists) progressively: one minute at the
+  fifth failure within a day, doubling with each further failure, at most an hour. The owner gets a
+  notice the first time. Each IP address is also limited to 50 attempts per 15 minutes.
 
 ## Conventions
 

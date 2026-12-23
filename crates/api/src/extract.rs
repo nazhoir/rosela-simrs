@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 //! Extractors for request facts and the signed-in user.
 
-use crate::{CLIENT_HEADER, CSRF_HEADER, REQUEST_ID, error::ApiError};
+use crate::{CLIENT_HEADER, CSRF_HEADER, DEVICE_HEADER, REQUEST_ID, error::ApiError};
 use axum::extract::{ConnectInfo, FromRequestParts};
 use http::request::Parts;
 use http::{HeaderMap, Method, header};
@@ -41,9 +41,22 @@ impl FromRequestParts<App> for Meta {
             .get(REQUEST_ID)
             .and_then(|v| v.to_str().ok())
             .map(str::to_owned);
+        let user_agent = parts
+            .headers
+            .get(header::USER_AGENT)
+            .and_then(|v| v.to_str().ok())
+            .map(|v| v.chars().take(200).collect());
+        let device_id = parts
+            .headers
+            .get(DEVICE_HEADER)
+            .and_then(|v| v.to_str().ok())
+            .map(str::to_owned)
+            .or_else(|| cookie(&parts.headers, app.config.device_cookie_name()));
         Ok(Meta(RequestMeta {
             ip: forwarded.or(peer),
             request_id,
+            user_agent,
+            device_id,
         }))
     }
 }
@@ -65,14 +78,19 @@ pub fn session_token(headers: &HeaderMap, cookie_name: &str) -> Option<(String, 
     {
         return Some((bearer.trim().to_owned(), TokenSource::Bearer));
     }
+    cookie(headers, cookie_name).map(|value| (value, TokenSource::Cookie))
+}
+
+/// Value of one cookie in the request.
+pub fn cookie(headers: &HeaderMap, name: &str) -> Option<String> {
     headers
         .get_all(header::COOKIE)
         .iter()
         .filter_map(|v| v.to_str().ok())
         .flat_map(|v| v.split(';'))
         .filter_map(|pair| pair.trim().split_once('='))
-        .find(|(name, _)| *name == cookie_name)
-        .map(|(_, value)| (value.to_owned(), TokenSource::Cookie))
+        .find(|(n, _)| *n == name)
+        .map(|(_, value)| value.to_owned())
 }
 
 fn is_safe(method: &Method) -> bool {

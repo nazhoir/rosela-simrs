@@ -2,7 +2,7 @@
 // The signed-in user and the active facility. Every facility-scoped page
 // reads `session.facilityId`; switching facility changes what is shown.
 import type { Schemas } from '@rosela/api-client';
-import { api, setCsrfToken } from './api.js';
+import { api, forgetLogin, setCsrfToken } from './api.js';
 
 const FACILITY_KEY = 'rosela-facility';
 
@@ -10,6 +10,8 @@ class Session {
 	me = $state<Schemas['Me'] | null>(null);
 	facilityId = $state<string | null>(null);
 	loaded = $state(false);
+	/** Unread security notices (new-device sign-ins and the like). */
+	unreadNotices = $state(0);
 
 	get facility() {
 		return this.me?.facilities.find((f) => f.facility.id === this.facilityId) ?? null;
@@ -34,7 +36,13 @@ class Session {
 		const saved = localStorage.getItem(FACILITY_KEY);
 		const ids = data.facilities.map((f) => f.facility.id);
 		this.facilityId = saved && ids.includes(saved) ? saved : (ids[0] ?? null);
+		await this.loadNotices();
 		return true;
+	}
+
+	async loadNotices() {
+		const { data } = await api.GET('/api/v1/auth/notifications');
+		this.unreadNotices = data?.items.filter((n) => !n.read_at).length ?? 0;
 	}
 
 	selectFacility(id: string) {
@@ -45,7 +53,7 @@ class Session {
 	async logout() {
 		await api.POST('/api/v1/auth/logout');
 		this.me = null;
-		setCsrfToken(null);
+		forgetLogin();
 	}
 }
 

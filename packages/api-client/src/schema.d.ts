@@ -108,6 +108,127 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/auth/notifications": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Security notices for the current user, newest first. */
+        get: operations["listNotifications"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/auth/notifications/{notification_id}/read": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["markNotificationRead"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/auth/notifications/read-all": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["markAllNotificationsRead"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/auth/refresh": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Native clients: trades a refresh token for a new access token and a new
+         *     refresh token. The old refresh token stops working; presenting it again
+         *     signs the device out.
+         */
+        post: operations["refreshToken"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/auth/sessions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Devices where the current user is signed in. */
+        get: operations["listSessions"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/auth/sessions/{session_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Signs out one device of the current user. */
+        delete: operations["revokeSession"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/auth/sessions/revoke-others": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Signs out every other device of the current user. */
+        post: operations["revokeOtherSessions"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/facilities": {
         parameters: {
             query?: never;
@@ -345,6 +466,8 @@ export interface components {
             /** Format: int32 */
             schema_version: number;
         };
+        /** @enum {string} */
+        ClientKind: "browser" | "native";
         Employee: {
             employee_number: string;
             /** Format: uuid */
@@ -461,6 +584,36 @@ export interface components {
             }[];
         };
         /** @description Wrapper for list responses, leaving room for a cursor later. */
+        List_SecurityNotification: {
+            items: {
+                /** Format: date-time */
+                created_at: string;
+                /** @description `ip` and `user_agent` of the sign-in, where known. */
+                details: unknown;
+                /** Format: uuid */
+                id: string;
+                kind: components["schemas"]["NotificationKind"];
+                /** Format: date-time */
+                read_at?: string | null;
+            }[];
+        };
+        /** @description Wrapper for list responses, leaving room for a cursor later. */
+        List_SessionInfo: {
+            items: {
+                /** Format: date-time */
+                created_at: string;
+                /** @description The session making this request. */
+                current: boolean;
+                /** Format: uuid */
+                id: string;
+                ip?: string | null;
+                kind: components["schemas"]["ClientKind"];
+                /** Format: date-time */
+                last_seen_at: string;
+                user_agent?: string | null;
+            }[];
+        };
+        /** @description Wrapper for list responses, leaving room for a cursor later. */
         List_Tariff: {
             items: {
                 /**
@@ -496,8 +649,10 @@ export interface components {
         };
         LoginResponse: {
             /**
-             * @description Only for native clients (`X-Rosela-Client: native`); browsers get a
-             *     cookie instead and this field is absent.
+             * @description Native clients only (`X-Rosela-Client: native`); browsers get a
+             *     cookie instead and these fields are absent. Send it as
+             *     `Authorization: Bearer`. While `status` is `mfa_required` it only
+             *     works for `/auth/mfa/verify`.
              */
             access_token?: string | null;
             /**
@@ -505,6 +660,22 @@ export interface components {
              *     changes data while using the session cookie.
              */
             csrf_token: string;
+            /**
+             * @description Native clients only, when the request had no `X-Rosela-Device`
+             *     header: a new device ID to store and send from now on.
+             */
+            device_id?: string | null;
+            /**
+             * Format: int64
+             * @description Native clients only: seconds until the access token expires.
+             */
+            expires_in?: number | null;
+            /**
+             * @description Native clients only, after a completed sign-in. Exchange it at
+             *     `/auth/refresh` for a new pair before the access token expires. Each
+             *     refresh token works once; using one twice ends the session.
+             */
+            refresh_token?: string | null;
             status: components["schemas"]["LoginStatus"];
         };
         /** @enum {string} */
@@ -554,9 +725,44 @@ export interface components {
             kind: components["schemas"]["UnitKind"];
             name: string;
         };
+        /** @enum {string} */
+        NotificationKind: "new_device_login" | "refresh_token_reused" | "account_locked";
         RecoveryCodes: {
             /** @description Shown once. Each code works one time. */
             codes: string[];
+        };
+        RefreshRequest: {
+            refresh_token: string;
+        };
+        RevokedSessions: {
+            /** Format: int32 */
+            ended: number;
+        };
+        /** @description A security notice for the signed-in user. */
+        SecurityNotification: {
+            /** Format: date-time */
+            created_at: string;
+            /** @description `ip` and `user_agent` of the sign-in, where known. */
+            details: unknown;
+            /** Format: uuid */
+            id: string;
+            kind: components["schemas"]["NotificationKind"];
+            /** Format: date-time */
+            read_at?: string | null;
+        };
+        /** @description One signed-in device of the current user. */
+        SessionInfo: {
+            /** Format: date-time */
+            created_at: string;
+            /** @description The session making this request. */
+            current: boolean;
+            /** Format: uuid */
+            id: string;
+            ip?: string | null;
+            kind: components["schemas"]["ClientKind"];
+            /** Format: date-time */
+            last_seen_at: string;
+            user_agent?: string | null;
         };
         SetupRequest: {
             admin: components["schemas"]["NewAdmin"];
@@ -823,6 +1029,165 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    listNotifications: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["List_SecurityNotification"];
+                };
+            };
+        };
+    };
+    markNotificationRead: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                notification_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    markAllNotificationsRead: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    refreshToken: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RefreshRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LoginResponse"];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    listSessions: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["List_SessionInfo"];
+                };
+            };
+        };
+    };
+    revokeSession: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                session_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    revokeOtherSessions: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RevokedSessions"];
                 };
             };
         };

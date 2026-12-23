@@ -40,7 +40,7 @@ impl ApiError {
             AppError::Forbidden { .. } => StatusCode::FORBIDDEN,
             AppError::NotFound(_) => StatusCode::NOT_FOUND,
             AppError::Conflict(_) => StatusCode::CONFLICT,
-            AppError::RateLimited => StatusCode::TOO_MANY_REQUESTS,
+            AppError::RateLimited | AppError::Locked { .. } => StatusCode::TOO_MANY_REQUESTS,
             AppError::Internal(_) => StatusCode::INTERNAL_SERVER_ERROR,
         }
     }
@@ -64,7 +64,13 @@ impl IntoResponse for ApiError {
                 params: self.0.params(),
             },
         };
-        (status, Json(body)).into_response()
+        let mut res = (status, Json(body)).into_response();
+        if let AppError::Locked { retry_after } = &self.0
+            && let Ok(v) = http::HeaderValue::from_str(&retry_after.to_string())
+        {
+            res.headers_mut().insert(http::header::RETRY_AFTER, v);
+        }
+        res
     }
 }
 

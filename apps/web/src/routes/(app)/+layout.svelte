@@ -86,6 +86,14 @@
 					</Select>
 				</label>
 				<div class="flex items-center gap-1">
+					{#if session.unreadNotices > 0}
+						<a
+							href={resolve('/(app)/settings/security')}
+							class="rounded-md bg-secondary px-2 py-1 text-xs font-medium text-secondary-foreground"
+						>
+							{t('security.notices.unread', { count: session.unreadNotices })}
+						</a>
+					{/if}
 					<span class="hidden text-sm text-muted-foreground sm:inline">
 						{session.me.display_name}
 					</span>

@@ -220,6 +220,192 @@
         }
       }
     },
+    "/api/v1/auth/notifications": {
+      "get": {
+        "tags": [
+          "auth"
+        ],
+        "summary": "Security notices for the current user, newest first.",
+        "operationId": "listNotifications",
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/List_SecurityNotification"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/auth/notifications/read-all": {
+      "post": {
+        "tags": [
+          "auth"
+        ],
+        "operationId": "markAllNotificationsRead",
+        "responses": {
+          "204": {
+            "description": ""
+          }
+        }
+      }
+    },
+    "/api/v1/auth/notifications/{notification_id}/read": {
+      "post": {
+        "tags": [
+          "auth"
+        ],
+        "operationId": "markNotificationRead",
+        "parameters": [
+          {
+            "name": "notification_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": ""
+          }
+        }
+      }
+    },
+    "/api/v1/auth/refresh": {
+      "post": {
+        "tags": [
+          "auth"
+        ],
+        "summary": "Native clients: trades a refresh token for a new access token and a new\nrefresh token. The old refresh token stops working; presenting it again\nsigns the device out.",
+        "operationId": "refreshToken",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RefreshRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LoginResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/auth/sessions": {
+      "get": {
+        "tags": [
+          "auth"
+        ],
+        "summary": "Devices where the current user is signed in.",
+        "operationId": "listSessions",
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/List_SessionInfo"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/auth/sessions/revoke-others": {
+      "post": {
+        "tags": [
+          "auth"
+        ],
+        "summary": "Signs out every other device of the current user.",
+        "operationId": "revokeOtherSessions",
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RevokedSessions"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/auth/sessions/{session_id}": {
+      "delete": {
+        "tags": [
+          "auth"
+        ],
+        "summary": "Signs out one device of the current user.",
+        "operationId": "revokeSession",
+        "parameters": [
+          {
+            "name": "session_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": ""
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/facilities": {
       "get": {
         "tags": [
@@ -1061,6 +1247,13 @@
         },
         "additionalProperties": false
       },
+      "ClientKind": {
+        "type": "string",
+        "enum": [
+          "browser",
+          "native"
+        ]
+      },
       "Employee": {
         "type": "object",
         "required": [
@@ -1481,6 +1674,107 @@
           }
         }
       },
+      "List_SecurityNotification": {
+        "type": "object",
+        "description": "Wrapper for list responses, leaving room for a cursor later.",
+        "required": [
+          "items"
+        ],
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "description": "A security notice for the signed-in user.",
+              "required": [
+                "id",
+                "kind",
+                "details",
+                "created_at"
+              ],
+              "properties": {
+                "created_at": {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                "details": {
+                  "description": "`ip` and `user_agent` of the sign-in, where known."
+                },
+                "id": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "kind": {
+                  "$ref": "#/components/schemas/NotificationKind"
+                },
+                "read_at": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "format": "date-time"
+                }
+              }
+            }
+          }
+        }
+      },
+      "List_SessionInfo": {
+        "type": "object",
+        "description": "Wrapper for list responses, leaving room for a cursor later.",
+        "required": [
+          "items"
+        ],
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "description": "One signed-in device of the current user.",
+              "required": [
+                "id",
+                "kind",
+                "created_at",
+                "last_seen_at",
+                "current"
+              ],
+              "properties": {
+                "created_at": {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                "current": {
+                  "type": "boolean",
+                  "description": "The session making this request."
+                },
+                "id": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "ip": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "kind": {
+                  "$ref": "#/components/schemas/ClientKind"
+                },
+                "last_seen_at": {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                "user_agent": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      },
       "List_Tariff": {
         "type": "object",
         "description": "Wrapper for list responses, leaving room for a cursor later.",
@@ -1600,11 +1894,33 @@
               "string",
               "null"
             ],
-            "description": "Only for native clients (`X-Rosela-Client: native`); browsers get a\ncookie instead and this field is absent."
+            "description": "Native clients only (`X-Rosela-Client: native`); browsers get a\ncookie instead and these fields are absent. Send it as\n`Authorization: Bearer`. While `status` is `mfa_required` it only\nworks for `/auth/mfa/verify`."
           },
           "csrf_token": {
             "type": "string",
             "description": "Send this value in the `X-CSRF-Token` header on every request that\nchanges data while using the session cookie."
+          },
+          "device_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Native clients only, when the request had no `X-Rosela-Device`\nheader: a new device ID to store and send from now on."
+          },
+          "expires_in": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int64",
+            "description": "Native clients only: seconds until the access token expires."
+          },
+          "refresh_token": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Native clients only, after a completed sign-in. Exchange it at\n`/auth/refresh` for a new pair before the access token expires. Each\nrefresh token works once; using one twice ends the session."
           },
           "status": {
             "$ref": "#/components/schemas/LoginStatus"
@@ -1791,6 +2107,14 @@
           }
         }
       },
+      "NotificationKind": {
+        "type": "string",
+        "enum": [
+          "new_device_login",
+          "refresh_token_reused",
+          "account_locked"
+        ]
+      },
       "RecoveryCodes": {
         "type": "object",
         "required": [
@@ -1803,6 +2127,107 @@
               "type": "string"
             },
             "description": "Shown once. Each code works one time."
+          }
+        }
+      },
+      "RefreshRequest": {
+        "type": "object",
+        "required": [
+          "refresh_token"
+        ],
+        "properties": {
+          "refresh_token": {
+            "type": "string"
+          }
+        }
+      },
+      "RevokedSessions": {
+        "type": "object",
+        "required": [
+          "ended"
+        ],
+        "properties": {
+          "ended": {
+            "type": "integer",
+            "format": "int32",
+            "minimum": 0
+          }
+        }
+      },
+      "SecurityNotification": {
+        "type": "object",
+        "description": "A security notice for the signed-in user.",
+        "required": [
+          "id",
+          "kind",
+          "details",
+          "created_at"
+        ],
+        "properties": {
+          "created_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "details": {
+            "description": "`ip` and `user_agent` of the sign-in, where known."
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "kind": {
+            "$ref": "#/components/schemas/NotificationKind"
+          },
+          "read_at": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          }
+        }
+      },
+      "SessionInfo": {
+        "type": "object",
+        "description": "One signed-in device of the current user.",
+        "required": [
+          "id",
+          "kind",
+          "created_at",
+          "last_seen_at",
+          "current"
+        ],
+        "properties": {
+          "created_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "current": {
+            "type": "boolean",
+            "description": "The session making this request."
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "ip": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "kind": {
+            "$ref": "#/components/schemas/ClientKind"
+          },
+          "last_seen_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "user_agent": {
+            "type": [
+              "string",
+              "null"
+            ]
           }
         }
       },

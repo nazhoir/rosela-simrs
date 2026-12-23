@@ -69,10 +69,99 @@ pub struct LoginResponse {
     /// Send this value in the `X-CSRF-Token` header on every request that
     /// changes data while using the session cookie.
     pub csrf_token: String,
-    /// Only for native clients (`X-Rosela-Client: native`); browsers get a
-    /// cookie instead and this field is absent.
+    /// Native clients only (`X-Rosela-Client: native`); browsers get a
+    /// cookie instead and these fields are absent. Send it as
+    /// `Authorization: Bearer`. While `status` is `mfa_required` it only
+    /// works for `/auth/mfa/verify`.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub access_token: Option<String>,
+    /// Native clients only, after a completed sign-in. Exchange it at
+    /// `/auth/refresh` for a new pair before the access token expires. Each
+    /// refresh token works once; using one twice ends the session.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub refresh_token: Option<String>,
+    /// Native clients only: seconds until the access token expires.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub expires_in: Option<i64>,
+    /// Native clients only, when the request had no `X-Rosela-Device`
+    /// header: a new device ID to store and send from now on.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub device_id: Option<String>,
+}
+
+#[derive(Debug, Deserialize, ToSchema)]
+pub struct RefreshRequest {
+    pub refresh_token: String,
+}
+
+#[derive(Debug, Clone, Copy, Serialize, ToSchema, PartialEq, Eq)]
+#[serde(rename_all = "snake_case")]
+pub enum ClientKind {
+    Browser,
+    Native,
+}
+
+/// One signed-in device of the current user.
+#[derive(Debug, Serialize, ToSchema)]
+pub struct SessionInfo {
+    pub id: Uuid,
+    pub kind: ClientKind,
+    #[serde(with = "time::serde::rfc3339")]
+    pub created_at: OffsetDateTime,
+    #[serde(with = "time::serde::rfc3339")]
+    pub last_seen_at: OffsetDateTime,
+    pub ip: Option<String>,
+    pub user_agent: Option<String>,
+    /// The session making this request.
+    pub current: bool,
+}
+
+#[derive(Debug, Serialize, ToSchema)]
+pub struct RevokedSessions {
+    pub ended: u32,
+}
+
+#[derive(Debug, Clone, Copy, Serialize, Deserialize, ToSchema, PartialEq, Eq)]
+#[serde(rename_all = "snake_case")]
+pub enum NotificationKind {
+    /// Someone signed in to this account from a device not seen before.
+    NewDeviceLogin,
+    /// A refresh token was used twice, so that session was ended.
+    RefreshTokenReused,
+    /// Too many wrong passwords; sign-in was paused for a while.
+    AccountLocked,
+}
+
+impl NotificationKind {
+    pub fn as_str(self) -> &'static str {
+        match self {
+            NotificationKind::NewDeviceLogin => "new_device_login",
+            NotificationKind::RefreshTokenReused => "refresh_token_reused",
+            NotificationKind::AccountLocked => "account_locked",
+        }
+    }
+
+    pub fn parse(value: &str) -> Option<Self> {
+        match value {
+            "new_device_login" => Some(NotificationKind::NewDeviceLogin),
+            "refresh_token_reused" => Some(NotificationKind::RefreshTokenReused),
+            "account_locked" => Some(NotificationKind::AccountLocked),
+            _ => None,
+        }
+    }
+}
+
+/// A security notice for the signed-in user.
+#[derive(Debug, Serialize, ToSchema)]
+pub struct SecurityNotification {
+    pub id: Uuid,
+    pub kind: NotificationKind,
+    /// `ip` and `user_agent` of the sign-in, where known.
+    pub details: serde_json::Value,
+    #[serde(with = "time::serde::rfc3339")]
+    pub created_at: OffsetDateTime,
+    #[serde(with = "time::serde::rfc3339::option")]
+    pub read_at: Option<OffsetDateTime>,
 }
 
 #[derive(Debug, Deserialize, ToSchema)]

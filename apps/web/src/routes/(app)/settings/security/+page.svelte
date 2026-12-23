@@ -3,19 +3,105 @@
 	import { resolve } from '$app/paths';
 	import { goto } from '$app/navigation';
 	import { mfaCodeForm } from '@rosela/forms';
-	import { errorText, t } from '@rosela/i18n';
+	import type { Schemas } from '@rosela/api-client';
+	import { errorText, formatDateTime, t } from '@rosela/i18n';
 	import { Alert, Badge, Button, Card, Field, Input } from '@rosela/ui';
 	import QRCode from 'qrcode';
 	import { api } from '#lib/api.js';
 	import FormError from '#lib/components/form-error.svelte';
 	import { validate } from '#lib/forms.js';
 	import { session } from '#lib/session.svelte.js';
+	import { onMount } from 'svelte';
 
 	let enrollment = $state<{ secret: string; qr: string } | null>(null);
 	let code = $state('');
 	let codes = $state<string[] | null>(null);
 	let failure = $state<string | null>(null);
 	let busy = $state(false);
+
+	let sessions = $state<Schemas['SessionInfo'][]>([]);
+	let notices = $state<Schemas['SecurityNotification'][]>([]);
+	let sessionsNote = $state<string | null>(null);
+
+	async function loadSecurity() {
+		const [s, n] = await Promise.all([
+			api.GET('/api/v1/auth/sessions'),
+			api.GET('/api/v1/auth/notifications')
+		]);
+		sessions = s.data?.items ?? [];
+		notices = n.data?.items ?? [];
+	}
+
+	onMount(loadSecurity);
+
+	/** A short, readable name for a device from its User-Agent. */
+	function deviceName(s: Schemas['SessionInfo']): string {
+		const ua = s.user_agent ?? '';
+		const browser = /Edg\//.test(ua)
+			? 'Edge'
+			: /Firefox\//.test(ua)
+				? 'Firefox'
+				: /Chrome\//.test(ua)
+					? 'Chrome'
+					: /Safari\//.test(ua)
+						? 'Safari'
+						: null;
+		const os = /Android/.test(ua)
+			? 'Android'
+			: /iPhone|iPad/.test(ua)
+				? 'iOS'
+				: /Windows/.test(ua)
+					? 'Windows'
+					: /Mac OS X/.test(ua)
+						? 'macOS'
+						: /Linux/.test(ua)
+							? 'Linux'
+							: null;
+		const kind = t(s.kind === 'native' ? 'security.sessions.native' : 'security.sessions.browser');
+		const name = [browser, os].filter(Boolean).join(' di ');
+		return name
+			? `${kind} ${name}`
+			: ua
+				? `${kind}: ${ua.slice(0, 60)}`
+				: t('security.sessions.unknown_device');
+	}
+
+	async function revoke(id: string) {
+		sessionsNote = null;
+		const { error } = await api.DELETE('/api/v1/auth/sessions/{session_id}', {
+			params: { path: { session_id: id } }
+		});
+		if (error) sessionsNote = errorText(error);
+		await loadSecurity();
+	}
+
+	async function revokeOthers() {
+		sessionsNote = null;
+		const { data, error } = await api.POST('/api/v1/auth/sessions/revoke-others');
+		sessionsNote = data
+			? t('security.sessions.revoked_others', { count: data.ended })
+			: errorText(error);
+		await loadSecurity();
+	}
+
+	function noticeText(n: Schemas['SecurityNotification']): string {
+		const d = n.details as { user_agent?: string | null };
+		return t(`security.notice.${n.kind}`, {
+			device: d.user_agent ? d.user_agent.slice(0, 80) : t('security.sessions.unknown_device')
+		});
+	}
+
+	async function markRead(id?: string) {
+		if (id) {
+			await api.POST('/api/v1/auth/notifications/{notification_id}/read', {
+				params: { path: { notification_id: id } }
+			});
+		} else {
+			await api.POST('/api/v1/auth/notifications/read-all');
+		}
+		await loadSecurity();
+		await session.loadNotices();
+	}
 
 	async function start() {
 		failure = null;
@@ -96,4 +182,71 @@
 			<div><Button onclick={start}>Mulai pengaturan</Button></div>
 		</div>
 	{/if}
+</Card>
+
+<Card title={t('security.notices.title')}>
+	{#snippet actions()}
+		{#if notices.some((n) => !n.read_at)}
+			<Button variant="outline" size="sm" onclick={() => markRead()}>
+				{t('security.notices.mark_all_read')}
+			</Button>
+		{/if}
+	{/snippet}
+	{#if notices.length === 0}
+		<p class="text-sm text-muted-foreground">{t('security.notices.empty')}</p>
+	{:else}
+		<ul class="grid gap-3">
+			{#each notices as n (n.id)}
+				<li class="flex flex-wrap items-start justify-between gap-3">
+					<div class="grid gap-1">
+						<p class="text-sm {n.read_at ? 'text-muted-foreground' : 'font-medium'}">
+							{noticeText(n)}
+						</p>
+						<p class="text-xs text-muted-foreground">
+							{formatDateTime(n.created_at)}{#if (n.details as { ip?: string }).ip}
+								· IP {(n.details as { ip?: string }).ip}{/if}
+						</p>
+					</div>
+					{#if !n.read_at}
+						<Button variant="ghost" size="sm" onclick={() => markRead(n.id)}>
+							{t('security.notices.mark_read')}
+						</Button>
+					{/if}
+				</li>
+			{/each}
+		</ul>
+	{/if}
+</Card>
+
+<Card title={t('security.sessions.title')} description={t('security.sessions.help')}>
+	{#snippet actions()}
+		{#if sessions.length > 1}
+			<Button variant="outline" size="sm" onclick={revokeOthers}>
+				{t('security.sessions.revoke_others')}
+			</Button>
+		{/if}
+	{/snippet}
+	<ul class="grid gap-3">
+		{#each sessions as s (s.id)}
+			<li class="flex flex-wrap items-center justify-between gap-3">
+				<div class="grid gap-1">
+					<p class="flex items-center gap-2 text-sm font-medium">
+						{deviceName(s)}
+						{#if s.current}<Badge tone="success">{t('security.sessions.current')}</Badge>{/if}
+					</p>
+					<p class="text-xs text-muted-foreground">
+						{t('security.sessions.last_seen', { time: formatDateTime(s.last_seen_at) })} ·
+						{t('security.sessions.signed_in', { time: formatDateTime(s.created_at) })}{#if s.ip}
+							· IP {s.ip}{/if}
+					</p>
+				</div>
+				{#if !s.current}
+					<Button variant="ghost" size="sm" onclick={() => revoke(s.id)}>
+						{t('security.sessions.revoke')}
+					</Button>
+				{/if}
+			</li>
+		{/each}
+	</ul>
+	{#if sessionsNote}<p class="mt-3 text-sm text-muted-foreground">{sessionsNote}</p>{/if}
 </Card>

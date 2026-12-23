@@ -6,7 +6,7 @@ import { errorText, t } from '@rosela/i18n';
 import { router } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
-import { api, saveToken } from '../lib/api';
+import { api, saveTokens } from '../lib/api';
 import { radius, space, usePalette } from '../lib/theme';
 
 export default function Home() {
@@ -22,7 +22,7 @@ export default function Home() {
 
 	async function logout() {
 		await api.POST('/api/v1/auth/logout');
-		await saveToken(null);
+		await saveTokens(null);
 		router.replace('/');
 	}
 
