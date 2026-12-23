@@ -147,6 +147,8 @@ export const messages = {
 
 	// Errors: users and roles
 	'auth.current_password_invalid': 'Kata sandi saat ini salah.',
+	'auth.password_change_required':
+		'Ganti dulu kata sandi sementara dari admin sebelum menambah cara masuk lain.',
 	'auth.password_unchanged': 'Kata sandi baru harus berbeda dari kata sandi saat ini.',
 	'iam.cannot_change_self':
 		'Anda tidak dapat mengubah peran, menonaktifkan atau mengatur ulang kata sandi akun Anda sendiri dari sini.',
