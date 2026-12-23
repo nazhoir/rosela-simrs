@@ -2,9 +2,7 @@
 //! Data import from a hospital's existing SIMRS-Khanza database (phase 2).
 //!
 //! The importer reads the hospital's own data through a read-only MySQL
-//! account. No SIMRS-Khanza code, SQL dump or report template is copied into
-//! this repository: its licence does not allow that. Mappings are written
-//! from scratch against a self-made sample database.
+//! account. Mappings are tested against a self-made sample database.
 
 use serde::Serialize;
 

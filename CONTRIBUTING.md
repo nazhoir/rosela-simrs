@@ -64,8 +64,6 @@ Aturannya:
 
 - Setiap file sumber diawali `SPDX-License-Identifier` yang sesuai foldernya.
 - Paket Apache-2.0 tidak boleh bergantung pada paket AGPL. `bun run check:licenses` memeriksanya.
-- Jangan pernah menyalin kode, skema SQL, dump `sik.sql` atau template laporan dari SIMRS-Khanza.
-  Lisensinya melarang itu. Alur kerjanya boleh dipelajari, kodenya tidak.
 
 ## Menjalankan proyek
 
