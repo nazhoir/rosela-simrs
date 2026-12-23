@@ -7,7 +7,7 @@
 	"scripts": {
 		"dev": "tauri dev",
 		"build": "tauri build",
-		"icons": "tauri icon ../web/static/favicon.svg"
+		"icons": "tauri icon ../../brand/svg/rosela-ikon-aplikasi.svg"
 	},
 	"devDependencies": {
 		"@rosela/web": "workspace:*",
