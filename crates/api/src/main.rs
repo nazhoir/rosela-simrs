@@ -54,8 +54,7 @@ async fn main() -> anyhow::Result<()> {
 
     match cli.command.unwrap_or(Command::Serve) {
         Command::Migrate => {
-            let pool = rosela_db::connect(&config.database.url, 2).await?;
-            rosela_db::migrate(&pool).await?;
+            rosela_app::maintenance::migrate(&config).await?;
             tracing::info!("migrations applied");
         }
         Command::Worker => {

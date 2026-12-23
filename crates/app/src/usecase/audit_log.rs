@@ -16,7 +16,7 @@ pub async fn list(
     limit: Option<i64>,
 ) -> AppResult<Vec<AuditEvent>> {
     p.require(FacilityId(facility), codes::AUDIT_READ)?;
-    let mut conn = app.db.acquire().await.map_err(AppError::from)?;
+    let mut conn = app.facility_tx(facility).await?;
     Ok(audit::list_for_facility(
         &mut conn,
         facility,
@@ -43,9 +43,17 @@ pub async fn list(
     .collect())
 }
 
+/// Creates next month's audit partition ahead of time (worker, hourly).
+pub async fn prepare_partitions(app: &App) -> AppResult<()> {
+    let mut conn = app.db.acquire().await.map_err(AppError::from)?;
+    audit::prepare_next_partition(&mut conn).await?;
+    Ok(())
+}
+
 /// Walks the whole chain in pages and reports the first broken link.
 pub async fn verify_chain(app: &App) -> AppResult<ChainCheck> {
-    let mut conn = app.db.acquire().await.map_err(AppError::from)?;
+    // Runs from roselactl on the server; it must see every facility's events.
+    let mut conn = app.system_tx().await?;
     let mut after = 0;
     let mut prev = GENESIS_HASH.to_vec();
     let mut total = 0;

@@ -6,8 +6,10 @@
 # internal network.
 name: rosela
 
+# The API and worker log in as rosela_api, which can read and write data
+# but cannot change the schema; only `migrate` uses the owner account.
 x-rosela-env: &rosela-env
-  ROSELA__DATABASE__URL: postgres://rosela:${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD}@postgres:5432/rosela
+  ROSELA__DATABASE__URL: postgres://rosela_api:${ROSELA_DB_RUNTIME_PASSWORD:?set ROSELA_DB_RUNTIME_PASSWORD}@postgres:5432/rosela
   ROSELA__REDIS__URL: redis://redis:6379
   ROSELA__SECURITY__DATA_KEY: ${ROSELA_DATA_KEY:?set ROSELA_DATA_KEY (roselactl gen-key)}
   ROSELA__SECURITY__SETUP_TOKEN: ${ROSELA_SETUP_TOKEN:-}
@@ -47,7 +49,11 @@ services:
     image: ${ROSELA_REGISTRY:-ghcr.io/OWNER}/rosela-api:${ROSELA_VERSION:-latest}
     build: { context: .., dockerfile: infra/docker/api.Dockerfile }
     command: ['migrate']
-    environment: *rosela-env
+    environment:
+      <<: *rosela-env
+      ROSELA__DATABASE__MIGRATION_URL: postgres://rosela:${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD}@postgres:5432/rosela
+      ROSELA__DATABASE__RUNTIME_ROLE: rosela_api
+      ROSELA__DATABASE__RUNTIME_PASSWORD: ${ROSELA_DB_RUNTIME_PASSWORD:?set ROSELA_DB_RUNTIME_PASSWORD}
     depends_on:
       postgres: { condition: service_healthy }
 

@@ -88,7 +88,7 @@ pub async fn create_facility(
 
 pub async fn list_units(app: &App, p: &Principal, facility: Uuid) -> AppResult<Vec<Unit>> {
     p.require(FacilityId(facility), codes::UNIT_READ)?;
-    let mut conn = app.db.acquire().await.map_err(AppError::from)?;
+    let mut conn = app.facility_tx(facility).await?;
     Ok(core::list_units(&mut conn, facility)
         .await?
         .into_iter()
@@ -121,7 +121,7 @@ pub async fn create_unit(
         kind: input.kind.as_str().to_owned(),
         is_active: true,
     };
-    let mut tx = app.db.begin().await.map_err(AppError::from)?;
+    let mut tx = app.facility_tx(facility).await?;
     core::insert_unit(&mut tx, &row).await?;
     let mut r = audit(
         meta,
@@ -163,7 +163,7 @@ pub async fn list_employees(
 ) -> AppResult<Vec<Employee>> {
     p.require(FacilityId(facility), codes::EMPLOYEE_READ)?;
     let query = query.map(str::trim).filter(|q| !q.is_empty());
-    let mut conn = app.db.acquire().await.map_err(AppError::from)?;
+    let mut conn = app.facility_tx(facility).await?;
     Ok(core::list_employees(&mut conn, facility, query, 200)
         .await?
         .into_iter()
@@ -187,7 +187,7 @@ pub async fn create_employee(
         profession: validate::required("profession", &input.profession, 100)?,
         is_active: true,
     };
-    let mut tx = app.db.begin().await.map_err(AppError::from)?;
+    let mut tx = app.facility_tx(facility).await?;
     core::insert_employee(&mut tx, &row).await?;
     // The audit event names the record, not the person.
     let mut r = audit(
@@ -216,7 +216,7 @@ fn tariff_dto(t: TariffRow) -> Tariff {
 
 pub async fn list_tariffs(app: &App, p: &Principal, facility: Uuid) -> AppResult<Vec<Tariff>> {
     p.require(FacilityId(facility), codes::TARIFF_READ)?;
-    let mut conn = app.db.acquire().await.map_err(AppError::from)?;
+    let mut conn = app.facility_tx(facility).await?;
     Ok(core::list_tariffs(&mut conn, facility)
         .await?
         .into_iter()
@@ -245,7 +245,7 @@ pub async fn create_tariff(
         amount: input.amount.round_dp(2),
         is_active: true,
     };
-    let mut tx = app.db.begin().await.map_err(AppError::from)?;
+    let mut tx = app.facility_tx(facility).await?;
     core::insert_tariff(&mut tx, &row).await?;
     let mut r = audit(
         meta,

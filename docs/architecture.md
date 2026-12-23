@@ -27,6 +27,31 @@ mobile (Expo) ───┘                    └─ Redis/Valkey (sessions, rat
 
 `scripts/check-boundaries.ts` checks these rules in CI.
 
+## Database roles and row level security
+
+The schema owner only runs migrations. The API and worker log in as a runtime role
+(`rosela_api` in Compose) that `migrate` creates as a member of `rosela_runtime`. That role can
+read and write data but cannot change the schema, and it can only append to `audit.event`.
+
+| Role | Can |
+| --- | --- |
+| `rosela_core`, `rosela_iam`, `rosela_terminology`, `rosela_telemetry` | Read and write their own schema |
+| `rosela_audit_writer` | Append to and read `audit.event`, add partitions through `audit.ensure_partition` |
+| `rosela_audit_reader` | Read `audit.event` |
+| `rosela_readonly` | Read every schema (reports, checks) |
+| `rosela_runtime` | All module roles plus `rosela_audit_writer`: what the API and worker use |
+
+Row level security is a second guard behind the permission checks: rows of `core.unit`,
+`core.employee`, `core.tariff`, `telemetry.facility_setting` and `audit.event` are only visible to
+a transaction that names their facility (`rosela.facility_id`, set by `App::facility_tx`). Work
+that spans facilities (setup, registry counts, audit verification) uses `App::system_tx`, which
+sets `rosela.scope = 'system'`. A transaction that sets neither sees no facility rows. Superusers
+and the schema owner bypass row level security, which is why the API must not run as either.
+
+`audit.event` is partitioned by month (`audit.event_YYYY_MM`). A partition is created before the
+first event of a month, and the worker creates next month's partition ahead of time. Every
+partition refuses UPDATE, DELETE and TRUNCATE.
+
 ## Clients
 
 Web, desktop and kiosk use SvelteKit 5 and `@rosela/ui`. Desktop loads the static web build

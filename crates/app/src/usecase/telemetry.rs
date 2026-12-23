@@ -101,7 +101,7 @@ pub async fn get_settings(
     facility: Uuid,
 ) -> AppResult<TelemetrySettingsView> {
     p.require(FacilityId(facility), codes::TELEMETRY_MANAGE)?;
-    let mut conn = app.db.acquire().await.map_err(AppError::from)?;
+    let mut conn = app.facility_tx(facility).await?;
     Ok(view(repo::get_setting(&mut conn, facility).await?))
 }
 
@@ -113,7 +113,9 @@ pub async fn update_settings(
     input: &TelemetrySettingsInput,
 ) -> AppResult<TelemetrySettingsView> {
     p.require(FacilityId(facility), codes::TELEMETRY_MANAGE)?;
-    let mut tx = app.db.begin().await.map_err(AppError::from)?;
+    // System scope: whether the installation identity stays depends on the
+    // choices of every facility, not only this one.
+    let mut tx = app.system_tx().await?;
     store_settings(&mut tx, meta, p.user_id.0, facility, input).await?;
     let row = repo::get_setting(&mut tx, facility).await?;
     tx.commit().await?;
@@ -122,7 +124,7 @@ pub async fn update_settings(
 
 pub async fn preview(app: &App, p: &Principal, facility: Uuid) -> AppResult<TelemetryPreview> {
     p.require(FacilityId(facility), codes::TELEMETRY_MANAGE)?;
-    let mut conn = app.db.acquire().await.map_err(AppError::from)?;
+    let mut conn = app.facility_tx(facility).await?;
     let f = core::get_facility(&mut conn, facility)
         .await?
         .ok_or(AppError::NotFound("core.facility_not_found"))?;

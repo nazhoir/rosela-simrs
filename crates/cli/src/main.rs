@@ -57,9 +57,7 @@ async fn main() -> anyhow::Result<()> {
         }
         Command::GenKey => println!("{}", rosela_auth::crypto::DataCipher::generate_key()),
         Command::Migrate => {
-            let config = Config::load()?;
-            let pool = rosela_db::connect(&config.database.url, 2).await?;
-            rosela_db::migrate(&pool).await?;
+            rosela_app::maintenance::migrate(&Config::load()?).await?;
             println!("Migrations applied.");
         }
         Command::ImportIcd10 { file, version } => {
