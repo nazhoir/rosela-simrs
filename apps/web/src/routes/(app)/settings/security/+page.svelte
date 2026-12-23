@@ -10,26 +10,86 @@
 	import { api } from '#lib/api.js';
 	import FormError from '#lib/components/form-error.svelte';
 	import { validate } from '#lib/forms.js';
+	import { createPasskey, passkeysSupported } from '#lib/passkey.js';
 	import { session } from '#lib/session.svelte.js';
 	import { onMount } from 'svelte';
 
 	let enrollment = $state<{ secret: string; qr: string } | null>(null);
 	let code = $state('');
 	let codes = $state<string[] | null>(null);
+	/** TOTP as the first factor ends every session, this one included. */
+	let codesNeedSignIn = $state(false);
 	let failure = $state<string | null>(null);
 	let busy = $state(false);
 
+	let passkeys = $state<Schemas['PasskeyInfo'][]>([]);
+	let passkeyName = $state('');
+	let passkeyNote = $state<string | null>(null);
+	let passkeyBusy = $state(false);
 	let sessions = $state<Schemas['SessionInfo'][]>([]);
 	let notices = $state<Schemas['SecurityNotification'][]>([]);
 	let sessionsNote = $state<string | null>(null);
 
 	async function loadSecurity() {
-		const [s, n] = await Promise.all([
+		const [s, n, p] = await Promise.all([
 			api.GET('/api/v1/auth/sessions'),
-			api.GET('/api/v1/auth/notifications')
+			api.GET('/api/v1/auth/notifications'),
+			api.GET('/api/v1/auth/passkeys')
 		]);
 		sessions = s.data?.items ?? [];
 		notices = n.data?.items ?? [];
+		passkeys = p.data?.items ?? [];
+	}
+
+	async function addPasskey(e: SubmitEvent) {
+		e.preventDefault();
+		passkeyNote = null;
+		const name = passkeyName.trim();
+		if (!name) {
+			passkeyNote = t('common.required');
+			return;
+		}
+		passkeyBusy = true;
+		try {
+			const start = await api.POST('/api/v1/auth/passkeys/register/start');
+			if (!start.data) {
+				passkeyNote = errorText(start.error);
+				return;
+			}
+			let credential: Record<string, unknown>;
+			try {
+				credential = await createPasskey(start.data.options);
+			} catch {
+				passkeyNote = t('security.passkeys.cancelled');
+				return;
+			}
+			const { data, error } = await api.POST('/api/v1/auth/passkeys/register/finish', {
+				body: { name, credential }
+			});
+			if (!data) {
+				passkeyNote = errorText(error);
+				return;
+			}
+			passkeyName = '';
+			passkeyNote = t('security.passkeys.added', { name: data.passkey.name });
+			if (data.recovery_codes) {
+				codes = data.recovery_codes;
+				codesNeedSignIn = false;
+			}
+			await session.load();
+			await loadSecurity();
+		} finally {
+			passkeyBusy = false;
+		}
+	}
+
+	async function removePasskey(id: string) {
+		passkeyNote = null;
+		const { error } = await api.DELETE('/api/v1/auth/passkeys/{passkey_id}', {
+			params: { path: { passkey_id: id } }
+		});
+		if (error) passkeyNote = errorText(error);
+		await loadSecurity();
 	}
 
 	onMount(loadSecurity);
@@ -127,20 +187,80 @@
 		busy = true;
 		const { data, error } = await api.POST('/api/v1/auth/mfa/totp/confirm', { body: { code } });
 		busy = false;
-		if (data) codes = data.codes;
-		else failure = errorText(error);
+		if (!data) {
+			failure = errorText(error);
+			return;
+		}
+		enrollment = null;
+		if (data.codes.length > 0) {
+			codes = data.codes;
+			codesNeedSignIn = true;
+		} else {
+			await session.load();
+		}
 	}
 </script>
 
 <h1 class="text-2xl font-semibold">{t('nav.security')}</h1>
 
+{#if session.me?.passkeys_available}
+	<Card title={t('security.passkeys.title')} description={t('security.passkeys.help')}>
+		<div class="grid gap-4">
+			{#if passkeys.length === 0}
+				<p class="text-sm text-muted-foreground">{t('security.passkeys.empty')}</p>
+			{:else}
+				<ul class="grid gap-3">
+					{#each passkeys as k (k.id)}
+						<li class="flex flex-wrap items-center justify-between gap-3">
+							<div class="grid gap-1">
+								<p class="text-sm font-medium">{k.name}</p>
+								<p class="text-xs text-muted-foreground">
+									{t('security.passkeys.created', {
+										time: formatDateTime(k.created_at)
+									})}{#if k.last_used_at},
+										{t('security.passkeys.last_used', {
+											time: formatDateTime(k.last_used_at)
+										})}{/if}
+								</p>
+							</div>
+							<Button variant="ghost" size="sm" onclick={() => removePasskey(k.id)}>
+								{t('security.passkeys.remove')}
+							</Button>
+						</li>
+					{/each}
+				</ul>
+			{/if}
+			{#if passkeysSupported()}
+				<form class="flex flex-wrap items-end gap-3" onsubmit={addPasskey}>
+					<Field label={t('security.passkeys.name')} id="passkey-name">
+						<Input
+							id="passkey-name"
+							bind:value={passkeyName}
+							placeholder={t('security.passkeys.name_hint')}
+							maxlength={60}
+						/>
+					</Field>
+					<Button type="submit" loading={passkeyBusy}>{t('security.passkeys.add')}</Button>
+				</form>
+			{:else}
+				<p class="text-sm text-muted-foreground">{t('security.passkeys.unsupported')}</p>
+			{/if}
+			{#if passkeyNote}<p class="text-sm text-muted-foreground">{passkeyNote}</p>{/if}
+		</div>
+	</Card>
+{/if}
+
 <Card
-	title="Verifikasi dua langkah"
+	title={session.me?.passkeys_available ? 'Aplikasi autentikator' : 'Verifikasi dua langkah'}
 	description="Wajib untuk dokter, apoteker, admin dan siapa pun yang bisa melihat rekam medis."
 >
 	{#if codes}
 		<div class="grid gap-4">
-			<Alert tone="success">Verifikasi dua langkah aktif. Semua sesi lain sudah dikeluarkan.</Alert>
+			<Alert tone="success">
+				Verifikasi dua langkah aktif. {codesNeedSignIn
+					? 'Semua sesi sudah dikeluarkan.'
+					: 'Semua sesi lain sudah dikeluarkan.'}
+			</Alert>
 			<p class="text-sm">
 				Simpan kode pemulihan ini di tempat aman. Masing-masing hanya bisa dipakai sekali dan tidak
 				akan ditampilkan lagi.
@@ -148,9 +268,15 @@
 			<ul class="grid grid-cols-2 gap-2 font-mono text-sm sm:grid-cols-5">
 				{#each codes as c (c)}<li class="rounded bg-muted px-2 py-1 text-center">{c}</li>{/each}
 			</ul>
-			<div><Button onclick={() => goto(resolve('/login'))}>Masuk lagi</Button></div>
+			{#if codesNeedSignIn}
+				<div><Button onclick={() => goto(resolve('/login'))}>Masuk lagi</Button></div>
+			{:else}
+				<div>
+					<Button variant="outline" onclick={() => (codes = null)}>Sudah saya simpan</Button>
+				</div>
+			{/if}
 		</div>
-	{:else if session.me?.mfa_enabled}
+	{:else if session.me?.totp_enabled}
 		<Badge tone="success">Aktif</Badge>
 	{:else if enrollment}
 		<form class="grid gap-4 sm:grid-cols-[auto_1fr]" onsubmit={confirm}>

@@ -1,0 +1,16 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE iam.passkey SET last_used_at = now(), passkey = coalesce($3, passkey)\n         WHERE user_id = $1 AND credential_id = $2",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Bytea",
+        "Jsonb"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "0f364900f30d4ac70532d37f7f77833324eed2a146a38002e31f8ecc0e804ba5"
+}

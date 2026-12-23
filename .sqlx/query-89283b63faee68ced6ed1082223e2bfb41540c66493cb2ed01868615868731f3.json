@@ -1,6 +1,6 @@
 {
   "db_name": "PostgreSQL",
-  "query": "SELECT id, username, display_name, password_hash, is_active, totp_secret_enc, mfa_enabled\n         FROM iam.user_account WHERE id = $1",
+  "query": "SELECT id, username, display_name, password_hash, is_active, totp_secret_enc, mfa_enabled,\n                totp_enabled\n         FROM iam.user_account WHERE username = $1",
   "describe": {
     "columns": [
       {
@@ -37,11 +37,16 @@
         "ordinal": 6,
         "name": "mfa_enabled",
         "type_info": "Bool"
+      },
+      {
+        "ordinal": 7,
+        "name": "totp_enabled",
+        "type_info": "Bool"
       }
     ],
     "parameters": {
       "Left": [
-        "Uuid"
+        "Text"
       ]
     },
     "nullable": [
@@ -51,8 +56,9 @@
       false,
       false,
       true,
+      false,
       false
     ]
   },
-  "hash": "2e419cd792031694b0a93d34925ee1f393dfb67d99b4aeb4fe6974b751fef521"
+  "hash": "89283b63faee68ced6ed1082223e2bfb41540c66493cb2ed01868615868731f3"
 }

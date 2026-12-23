@@ -108,6 +108,98 @@
         }
       }
     },
+    "/api/v1/auth/mfa/passkey/finish": {
+      "post": {
+        "tags": [
+          "auth"
+        ],
+        "summary": "Second factor with a passkey, step 2: checks the signature and completes\nthe sign-in with a new session token.",
+        "operationId": "finishPasskeySignIn",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PasskeyLoginRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LoginResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/auth/mfa/passkey/start": {
+      "post": {
+        "tags": [
+          "auth"
+        ],
+        "summary": "Second factor with a passkey, step 1: options for `navigator.credentials.get()`.",
+        "operationId": "startPasskeySignIn",
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PasskeyOptions"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/auth/mfa/totp/confirm": {
       "post": {
         "tags": [
@@ -274,6 +366,154 @@
         "responses": {
           "204": {
             "description": ""
+          }
+        }
+      }
+    },
+    "/api/v1/auth/passkeys": {
+      "get": {
+        "tags": [
+          "auth"
+        ],
+        "summary": "The current user's passkeys.",
+        "operationId": "listPasskeys",
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/List_PasskeyInfo"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/auth/passkeys/register/finish": {
+      "post": {
+        "tags": [
+          "auth"
+        ],
+        "summary": "Stores the new passkey. The account's first second factor also turns\ntwo-step verification on, returns recovery codes and signs out every\nother session.",
+        "operationId": "finishPasskeyRegistration",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PasskeyRegisterRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PasskeyAdded"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/auth/passkeys/register/start": {
+      "post": {
+        "tags": [
+          "auth"
+        ],
+        "summary": "Starts adding a passkey: options for `navigator.credentials.create()`.",
+        "operationId": "startPasskeyRegistration",
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PasskeyOptions"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/auth/passkeys/{passkey_id}": {
+      "delete": {
+        "tags": [
+          "auth"
+        ],
+        "summary": "Removes a passkey. The account's only second factor cannot be removed.",
+        "operationId": "deletePasskey",
+        "parameters": [
+          {
+            "name": "passkey_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": ""
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
           }
         }
       }
@@ -1674,6 +1914,46 @@
           }
         }
       },
+      "List_PasskeyInfo": {
+        "type": "object",
+        "description": "Wrapper for list responses, leaving room for a cursor later.",
+        "required": [
+          "items"
+        ],
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "id",
+                "name",
+                "created_at"
+              ],
+              "properties": {
+                "created_at": {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                "id": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "last_used_at": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "format": "date-time"
+                },
+                "name": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      },
       "List_SecurityNotification": {
         "type": "object",
         "description": "Wrapper for list responses, leaving room for a cursor later.",
@@ -1915,6 +2195,16 @@
             "format": "int64",
             "description": "Native clients only: seconds until the access token expires."
           },
+          "mfa_methods": {
+            "type": [
+              "array",
+              "null"
+            ],
+            "items": {
+              "$ref": "#/components/schemas/MfaMethod"
+            },
+            "description": "While `status` is `mfa_required`: the second factors this account\ncan use, the preferred one first."
+          },
           "refresh_token": {
             "type": [
               "string",
@@ -1941,6 +2231,8 @@
           "username",
           "display_name",
           "mfa_enabled",
+          "totp_enabled",
+          "passkeys_available",
           "csrf_token",
           "facilities"
         ],
@@ -1960,6 +2252,14 @@
           "mfa_enabled": {
             "type": "boolean"
           },
+          "passkeys_available": {
+            "type": "boolean",
+            "description": "Passkeys are configured on this installation."
+          },
+          "totp_enabled": {
+            "type": "boolean",
+            "description": "An authenticator app is set up (as the only or a fallback factor)."
+          },
           "user_id": {
             "type": "string",
             "format": "uuid"
@@ -1968,6 +2268,14 @@
             "type": "string"
           }
         }
+      },
+      "MfaMethod": {
+        "type": "string",
+        "enum": [
+          "passkey",
+          "totp",
+          "recovery_code"
+        ]
       },
       "MfaVerifyRequest": {
         "type": "object",
@@ -2114,6 +2422,92 @@
           "refresh_token_reused",
           "account_locked"
         ]
+      },
+      "PasskeyAdded": {
+        "type": "object",
+        "required": [
+          "passkey"
+        ],
+        "properties": {
+          "passkey": {
+            "$ref": "#/components/schemas/PasskeyInfo"
+          },
+          "recovery_codes": {
+            "type": [
+              "array",
+              "null"
+            ],
+            "items": {
+              "type": "string"
+            },
+            "description": "Present when this passkey turned two-step verification on: ten\none-time recovery codes, shown once."
+          }
+        }
+      },
+      "PasskeyInfo": {
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "created_at"
+        ],
+        "properties": {
+          "created_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "last_used_at": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
+          "name": {
+            "type": "string"
+          }
+        }
+      },
+      "PasskeyLoginRequest": {
+        "type": "object",
+        "required": [
+          "credential"
+        ],
+        "properties": {
+          "credential": {
+            "description": "The `PublicKeyCredential` from `navigator.credentials.get()`, as JSON."
+          }
+        }
+      },
+      "PasskeyOptions": {
+        "type": "object",
+        "description": "Options for `navigator.credentials.create()` or `.get()`, in the WebAuthn\nJSON form (binary values as base64url).",
+        "required": [
+          "options"
+        ],
+        "properties": {
+          "options": {}
+        }
+      },
+      "PasskeyRegisterRequest": {
+        "type": "object",
+        "required": [
+          "name",
+          "credential"
+        ],
+        "properties": {
+          "credential": {
+            "description": "The `PublicKeyCredential` from `navigator.credentials.create()`, as JSON."
+          },
+          "name": {
+            "type": "string",
+            "description": "A name the user recognises, for example \"Laptop poli\"."
+          }
+        }
       },
       "RecoveryCodes": {
         "type": "object",

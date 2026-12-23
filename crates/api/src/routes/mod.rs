@@ -24,6 +24,21 @@ pub fn v1() -> Router<App> {
         .route("/auth/mfa/totp/setup", post(auth::totp_setup))
         .route("/auth/mfa/totp/confirm", post(auth::totp_confirm))
         .route("/auth/refresh", post(auth::refresh))
+        .route("/auth/passkeys", get(auth::list_passkeys))
+        .route(
+            "/auth/passkeys/register/start",
+            post(auth::passkey_register_start),
+        )
+        .route(
+            "/auth/passkeys/register/finish",
+            post(auth::passkey_register_finish),
+        )
+        .route("/auth/passkeys/{passkey_id}", delete(auth::delete_passkey))
+        .route("/auth/mfa/passkey/start", post(auth::passkey_sign_in_start))
+        .route(
+            "/auth/mfa/passkey/finish",
+            post(auth::passkey_sign_in_finish),
+        )
         .route("/auth/sessions", get(auth::list_sessions))
         .route(
             "/auth/sessions/revoke-others",

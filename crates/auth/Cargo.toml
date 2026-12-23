@@ -23,3 +23,7 @@ sha2.workspace = true
 subtle.workspace = true
 thiserror.workspace = true
 totp-rs.workspace = true
+serde_json.workspace = true
+url.workspace = true
+uuid.workspace = true
+webauthn-rs.workspace = true

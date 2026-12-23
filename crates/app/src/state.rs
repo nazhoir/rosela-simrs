@@ -4,6 +4,7 @@ use crate::ratelimit::RateLimiter;
 use crate::sessions::SessionStore;
 use anyhow::Context;
 use rosela_auth::crypto::DataCipher;
+use rosela_auth::passkey::{PasskeyService, RelyingParty};
 use rosela_auth::password::{
     BreachedPasswordCheck, BuiltinBreachedList, HashCost, PasswordHasherService,
 };
@@ -19,6 +20,8 @@ pub struct App {
     pub hasher: Arc<PasswordHasherService>,
     pub breached: Arc<dyn BreachedPasswordCheck>,
     pub cipher: DataCipher,
+    /// None when passkeys are not configured.
+    pub passkeys: Option<PasskeyService>,
     pub config: Arc<Config>,
     /// Token the first-run wizard must present.
     pub setup_token: Arc<String>,
@@ -85,6 +88,18 @@ impl App {
             .clone()
             .filter(|t| !t.trim().is_empty())
             .unwrap_or_else(|| rosela_auth::token::random_token(18));
+        let passkeys = match (&config.passkey.rp_id, &config.passkey.origin) {
+            (Some(id), Some(origin)) if !id.is_empty() && !origin.is_empty() => Some(
+                PasskeyService::new(&RelyingParty {
+                    id: id.clone(),
+                    name: "Rosela-SIMRS".into(),
+                    origin: origin.clone(),
+                    extra_origins: config.passkey.extra_origins.clone(),
+                })
+                .context("passkey.rp_id and passkey.origin must match, for example localhost and http://localhost:5173")?,
+            ),
+            _ => None,
+        };
         let prefix = config.redis.key_prefix.clone();
         Ok(Self {
             db,
@@ -93,6 +108,7 @@ impl App {
             hasher: Arc::new(hasher),
             breached: Arc::new(BuiltinBreachedList),
             cipher,
+            passkeys,
             config: Arc::new(config),
             setup_token: Arc::new(setup_token),
         })

@@ -349,22 +349,3 @@ async fn telemetry_is_off_until_chosen(pool: PgPool) {
         .unwrap();
     assert_eq!(ids, 0, "identity removed when every option is off");
 }
-
-fn totp_rs_secret(b32: &str) -> Vec<u8> {
-    // RFC 4648 base32 without padding.
-    const ALPHABET: &[u8] = b"ABCDEFGHIJKLMNOPQRSTUVWXYZ234567";
-    let mut bits = 0u64;
-    let mut n = 0;
-    let mut out = Vec::new();
-    for ch in b32.bytes().filter(|b| *b != b'=') {
-        let v = ALPHABET.iter().position(|a| *a == ch).unwrap() as u64;
-        bits = (bits << 5) | v;
-        n += 5;
-        if n >= 8 {
-            n -= 8;
-            out.push((bits >> n) as u8);
-            bits &= (1 << n) - 1;
-        }
-    }
-    out
-}

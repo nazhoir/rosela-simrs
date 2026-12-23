@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
-//! Time-based one-time passwords (RFC 6238) as a second factor. Passkeys
-//! (WebAuthn) are the preferred factor and come after phase 0.
+//! Time-based one-time passwords (RFC 6238) as a second factor, for users
+//! without a passkey and as a fallback. Passkeys are the preferred factor.
 
 use totp_rs::{Algorithm, Secret, TOTP};
 

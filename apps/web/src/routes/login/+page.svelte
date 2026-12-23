@@ -3,7 +3,7 @@
 	import { resolve } from '$app/paths';
 	import { goto } from '$app/navigation';
 	import { loginForm, mfaCodeForm } from '@rosela/forms';
-	import { errorText } from '@rosela/i18n';
+	import { errorText, t } from '@rosela/i18n';
 	import { Button, Card, Field, Input } from '@rosela/ui';
 	import { onMount } from 'svelte';
 	import { api, rememberLogin } from '#lib/api.js';
@@ -11,8 +11,12 @@
 	import FormError from '#lib/components/form-error.svelte';
 	import ThemeToggle from '#lib/components/theme-toggle.svelte';
 	import { validate } from '#lib/forms.js';
+	import { passkeysSupported, usePasskey } from '#lib/passkey.js';
 
 	let step = $state<'password' | 'mfa'>('password');
+	/** Second factors of this account, the preferred one first. */
+	let methods = $state<string[]>([]);
+	let showCode = $state(false);
 	let username = $state('');
 	let password = $state('');
 	let code = $state('');
@@ -40,8 +44,41 @@
 		}
 		rememberLogin(data);
 		password = '';
-		if (data.status === 'mfa_required') step = 'mfa';
-		else goto(resolve('/(app)'));
+		if (data.status === 'mfa_required') {
+			methods = data.mfa_methods ?? [];
+			showCode = !(methods.includes('passkey') && passkeysSupported());
+			step = 'mfa';
+		} else goto(resolve('/(app)'));
+	}
+
+	async function signInWithPasskey() {
+		failure = null;
+		busy = true;
+		try {
+			const start = await api.POST('/api/v1/auth/mfa/passkey/start');
+			if (!start.data) {
+				failure = errorText(start.error);
+				return;
+			}
+			let credential: Record<string, unknown>;
+			try {
+				credential = await usePasskey(start.data.options);
+			} catch {
+				failure = t('security.passkeys.cancelled');
+				return;
+			}
+			const { data, error } = await api.POST('/api/v1/auth/mfa/passkey/finish', {
+				body: { credential }
+			});
+			if (!data) {
+				failure = errorText(error);
+				return;
+			}
+			rememberLogin(data);
+			goto(resolve('/(app)'));
+		} finally {
+			busy = false;
+		}
 	}
 
 	async function submitCode(e: SubmitEvent) {
@@ -69,7 +106,9 @@
 			title={step === 'password' ? 'Masuk' : 'Verifikasi dua langkah'}
 			description={step === 'password'
 				? 'Gunakan akun yang dibuat admin rumah sakit Anda.'
-				: 'Masukkan 6 digit dari aplikasi autentikator, atau salah satu kode pemulihan.'}
+				: showCode
+					? 'Masukkan 6 digit dari aplikasi autentikator, atau salah satu kode pemulihan.'
+					: t('login.passkey_help')}
 		>
 			{#if step === 'password'}
 				<form class="grid gap-4" onsubmit={submitPassword} novalidate>
@@ -94,6 +133,12 @@
 					</Field>
 					<Button type="submit" loading={busy}>Masuk</Button>
 				</form>
+			{:else if !showCode}
+				<div class="grid gap-4">
+					<FormError message={failure} />
+					<Button onclick={signInWithPasskey} loading={busy}>{t('login.passkey')}</Button>
+					<Button variant="ghost" onclick={() => (showCode = true)}>{t('login.use_code')}</Button>
+				</div>
 			{:else}
 				<form class="grid gap-4" onsubmit={submitCode} novalidate>
 					<FormError message={failure} />
@@ -107,6 +152,9 @@
 						/>
 					</Field>
 					<Button type="submit" loading={busy}>Verifikasi</Button>
+					{#if methods.includes('passkey') && passkeysSupported()}
+						<Button variant="ghost" onclick={() => (showCode = false)}>{t('login.passkey')}</Button>
+					{/if}
 				</form>
 			{/if}
 		</Card>
