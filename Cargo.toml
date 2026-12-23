@@ -29,7 +29,7 @@ rosela-terminology = { path = "crates/terminology" }
 rosela-worker = { path = "crates/worker" }
 
 # Third-party
-aes-gcm = "0.10"
+aes-gcm = "0.11"
 anyhow = "1"
 argon2 = { version = "0.5", features = ["std"] }
 axum = { version = "0.8", features = ["macros"] }
