@@ -13,6 +13,7 @@ pub mod patient;
 pub mod pharmacy;
 pub mod radiology;
 pub mod satusehat;
+pub mod stats;
 pub mod stock;
 pub mod telemetry;
 pub mod terminology;

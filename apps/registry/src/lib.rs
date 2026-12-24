@@ -263,6 +263,157 @@ async fn public_facilities(State(r): State<Registry>) -> Result<Json<Vec<PublicF
     Ok(Json(rows))
 }
 
+/// Groups smaller than this are folded into "other" in the public summary,
+/// so that no single facility or installation can be picked out.
+pub const MIN_GROUP: i64 = 3;
+
+/// How the project sees Rosela in use, for the dashboard: counts only.
+#[derive(Debug, Serialize, Deserialize)]
+pub struct Summary {
+    /// Installations heard from in the last 30 days, and in all.
+    pub installations_active: i64,
+    pub installations: i64,
+    pub facilities: i64,
+    pub versions: Vec<Group>,
+    pub facility_kinds: Vec<Group>,
+    pub provinces: Vec<Group>,
+    /// The latest month with statistics, `YYYY-MM`.
+    pub stats_month: Option<String>,
+    /// Facilities that sent statistics that month.
+    pub reporting_facilities: i64,
+    pub modules: Vec<Group>,
+    pub monthly_visits: Vec<Group>,
+}
+
+#[derive(Debug, Serialize, Deserialize, Clone, PartialEq)]
+pub struct Group {
+    pub key: String,
+    pub count: i64,
+}
+
+/// Folds groups under [`MIN_GROUP`] into one "other" group, which is left
+/// out too while it is under the limit itself.
+fn fold(rows: Vec<(String, i64)>) -> Vec<Group> {
+    let mut out = Vec::new();
+    let mut other = 0;
+    for (key, count) in rows {
+        if count >= MIN_GROUP {
+            out.push(Group { key, count });
+        } else {
+            other += count;
+        }
+    }
+    out.sort_by(|a, b| b.count.cmp(&a.count).then(a.key.cmp(&b.key)));
+    if other >= MIN_GROUP {
+        out.push(Group {
+            key: "other".into(),
+            count: other,
+        });
+    }
+    out
+}
+
+async fn groups(db: &PgPool, sql: &str, bind: Option<&str>) -> Result<Vec<Group>> {
+    let mut q = sqlx::query_as::<_, (String, i64)>(sql);
+    if let Some(b) = bind {
+        q = q.bind(b);
+    }
+    Ok(fold(q.fetch_all(db).await?))
+}
+
+async fn summary(State(r): State<Registry>) -> Result<Json<Summary>> {
+    let db = &r.db;
+    let (installations, active): (i64, i64) = sqlx::query_as(
+        "SELECT count(*), count(*) FILTER (WHERE last_seen >= current_date - 30)
+         FROM registry.installation",
+    )
+    .fetch_one(db)
+    .await?;
+    let facilities: i64 = sqlx::query_scalar("SELECT count(*) FROM registry.facility")
+        .fetch_one(db)
+        .await?;
+    let month: Option<String> = sqlx::query_scalar("SELECT max(month) FROM registry.monthly_stats")
+        .fetch_one(db)
+        .await?;
+    let m = month.as_deref();
+    let reporting: i64 =
+        sqlx::query_scalar("SELECT count(*) FROM registry.monthly_stats WHERE month = $1")
+            .bind(m)
+            .fetch_one(db)
+            .await?;
+    Ok(Json(Summary {
+        installations_active: active,
+        installations,
+        facilities,
+        versions: groups(
+            db,
+            "SELECT rosela_version, count(*) FROM registry.installation
+             WHERE last_seen >= current_date - 30 GROUP BY 1",
+            None,
+        )
+        .await?,
+        facility_kinds: groups(
+            db,
+            "SELECT kind, count(*) FROM registry.facility GROUP BY 1",
+            None,
+        )
+        .await?,
+        provinces: groups(
+            db,
+            "SELECT coalesce(province, 'unknown'), count(*) FROM registry.facility GROUP BY 1",
+            None,
+        )
+        .await?,
+        stats_month: month.clone(),
+        reporting_facilities: reporting,
+        modules: groups(
+            db,
+            "SELECT module, count(*) FROM registry.monthly_stats, unnest(enabled_modules) AS module
+             WHERE month = $1 GROUP BY 1",
+            m,
+        )
+        .await?,
+        monthly_visits: groups(
+            db,
+            "SELECT monthly_visits_range, count(*) FROM registry.monthly_stats
+             WHERE month = $1 GROUP BY 1",
+            m,
+        )
+        .await?,
+    }))
+}
+
+/// The dashboard page; it reads `/v1/summary`.
+async fn dashboard() -> impl IntoResponse {
+    (
+        [
+            (axum::http::header::CONTENT_TYPE, "text/html; charset=utf-8"),
+            (
+                axum::http::header::CONTENT_SECURITY_POLICY,
+                "default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self'; img-src 'self'",
+            ),
+        ],
+        include_str!("../dashboard/index.html"),
+    )
+}
+
+async fn dashboard_js() -> impl IntoResponse {
+    (
+        [(
+            axum::http::header::CONTENT_TYPE,
+            "text/javascript; charset=utf-8",
+        )],
+        include_str!("../dashboard/dashboard.js"),
+    )
+}
+
+async fn dashboard_css() -> impl IntoResponse {
+    (
+        [(axum::http::header::CONTENT_TYPE, "text/css; charset=utf-8")],
+        include_str!("../dashboard/dashboard.css"),
+    )
+}
+
 pub fn router(r: Registry) -> Router {
     Router::new()
         .route("/health", get(|| async { "ok" }))
@@ -271,6 +422,10 @@ pub fn router(r: Registry) -> Router {
         .route("/v1/facilities/withdraw", post(withdraw))
         .route("/v1/stats", post(stats))
         .route("/v1/public-facilities", get(public_facilities))
+        .route("/v1/summary", get(summary))
+        .route("/", get(dashboard))
+        .route("/dashboard.js", get(dashboard_js))
+        .route("/dashboard.css", get(dashboard_css))
         .layer(DefaultBodyLimit::max(16 * 1024))
         .with_state(r)
 }
@@ -285,4 +440,37 @@ pub async fn purge_silent(db: &PgPool) -> sqlx::Result<u64> {
     .execute(db)
     .await?;
     Ok(done.rows_affected())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn small_groups_are_folded() {
+        let g = fold(vec![
+            ("a".into(), 5),
+            ("b".into(), 1),
+            ("c".into(), 2),
+            ("d".into(), 3),
+        ]);
+        assert_eq!(
+            g,
+            vec![
+                Group {
+                    key: "a".into(),
+                    count: 5
+                },
+                Group {
+                    key: "d".into(),
+                    count: 3
+                },
+                Group {
+                    key: "other".into(),
+                    count: 3
+                },
+            ]
+        );
+        assert!(fold(vec![("x".into(), 1)]).is_empty());
+    }
 }

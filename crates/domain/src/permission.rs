@@ -62,6 +62,7 @@ pub mod codes {
     pub const BPJS_PARTICIPANT_READ: &str = "bpjs.participant.read";
     pub const BPJS_SEP_MANAGE: &str = "bpjs.sep.manage";
     pub const BPJS_CONTROL_CREATE: &str = "bpjs.control.create";
+    pub const REPORT_STATISTICS: &str = "report.statistics.read";
 
     /// Every code above, used by tests that compare against the seed data.
     pub const ALL: &[&str] = &[
@@ -121,6 +122,7 @@ pub mod codes {
         BPJS_PARTICIPANT_READ,
         BPJS_SEP_MANAGE,
         BPJS_CONTROL_CREATE,
+        REPORT_STATISTICS,
     ];
 }
 

@@ -19,6 +19,13 @@ It stores no IP address and no exact times. A facility that turns registration o
 its statistics on the next message, and an installation silent for 12 months is deleted with
 everything it sent. Payloads with unknown fields or another schema version are refused.
 
+## Dashboard
+
+`/` shows how Rosela is used, from `/v1/summary`: active installations, versions, facility kinds,
+provinces, modules in use and monthly visit ranges. It shows counts only, never a facility's name,
+and folds every group of fewer than three into "other" (left out while that is under three too), so
+no single facility can be picked out. The page loads only its own script and style.
+
 ## Running it
 
 ```sh
@@ -40,4 +47,6 @@ Put it behind a TLS proxy that does not log client addresses. Installations send
 | POST | `/v1/facilities/withdraw` | Deletes a facility and its statistics |
 | POST | `/v1/stats` | Monthly statistics of a facility |
 | GET | `/v1/public-facilities` | Facilities that allowed a public listing (name, kind, place) |
+| GET | `/v1/summary` | Counts for the dashboard: installations, versions, facility kinds, provinces, modules, monthly visit ranges |
+| GET | `/` | The dashboard page, which draws `/v1/summary` |
 | GET | `/health` | `ok` |

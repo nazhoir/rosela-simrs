@@ -1,0 +1,36 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT u.kind AS \"key!\", u.name AS \"label?\", count(*) AS \"count!\"\n           FROM visit.visit v JOIN core.unit u ON u.id = v.unit_id\n           WHERE v.facility_id = $1 AND v.visit_date BETWEEN $2 AND $3 AND v.status <> 'cancelled'\n           GROUP BY u.id, u.kind, u.name ORDER BY 3 DESC, 2",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "key!",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 1,
+        "name": "label?",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 2,
+        "name": "count!",
+        "type_info": "Int8"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Date",
+        "Date"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      null
+    ]
+  },
+  "hash": "4b1fd2345c89c1dce8f68ac262cb2a0376352e4f85f858bebe71b92b72325623"
+}

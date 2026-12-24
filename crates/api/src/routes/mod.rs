@@ -19,6 +19,7 @@ pub mod rounds;
 pub mod satusehat;
 pub mod setup;
 pub mod sso;
+pub mod statistics;
 pub mod stock;
 pub mod telemetry;
 pub mod terminology;
@@ -334,6 +335,7 @@ pub fn v1() -> Router<App> {
         .route("/jkn/{facility_id}/antrean/batal", post(jkn::cancel))
         .route("/jkn/{facility_id}/antrean/checkin", post(jkn::checkin))
         .route("/facilities/{facility_id}/rounds", get(rounds::list))
+        .route("/facilities/{facility_id}/statistics", get(statistics::get))
         .route(
             "/facilities/{facility_id}/emergency/arrivals",
             post(emergency::arrive),

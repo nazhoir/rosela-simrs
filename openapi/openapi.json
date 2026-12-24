@@ -6973,6 +6973,78 @@
         }
       }
     },
+    "/api/v1/facilities/{facility_id}/statistics": {
+      "get": {
+        "tags": [
+          "statistics"
+        ],
+        "summary": "Visits, patients, diagnoses, the emergency department, orders and receipts over a range of days",
+        "operationId": "getStatistics",
+        "parameters": [
+          {
+            "name": "facility_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "from",
+            "in": "query",
+            "description": "First day (`YYYY-MM-DD`); 29 days before `to` by default.",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          },
+          {
+            "name": "to",
+            "in": "query",
+            "description": "Last day; today in the facility's time zone by default. At most 366\ndays after `from`.",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Statistics"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/facilities/{facility_id}/tariffs": {
       "get": {
         "tags": [
@@ -10781,6 +10853,28 @@
           }
         }
       },
+      "Count": {
+        "type": "object",
+        "required": [
+          "key",
+          "count"
+        ],
+        "properties": {
+          "count": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "key": {
+            "type": "string"
+          },
+          "label": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        }
+      },
       "CountItemInput": {
         "type": "object",
         "required": [
@@ -10803,6 +10897,28 @@
               "null"
             ],
             "description": "Required when the count differs from the system."
+          }
+        }
+      },
+      "DayCount": {
+        "type": "object",
+        "required": [
+          "day",
+          "visits",
+          "cancelled"
+        ],
+        "properties": {
+          "cancelled": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "day": {
+            "type": "string",
+            "format": "date"
+          },
+          "visits": {
+            "type": "integer",
+            "format": "int64"
           }
         }
       },
@@ -18631,6 +18747,124 @@
               "null"
             ],
             "description": "Provider name for the sign-in button."
+          }
+        }
+      },
+      "Statistics": {
+        "type": "object",
+        "required": [
+          "from",
+          "to",
+          "visits",
+          "cancelled_visits",
+          "patients",
+          "new_patients",
+          "per_day",
+          "per_unit",
+          "per_payer",
+          "top_diagnoses",
+          "emergency_triage",
+          "emergency_disposition",
+          "lab_orders",
+          "radiology_orders",
+          "dispenses"
+        ],
+        "properties": {
+          "cancelled_visits": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "dispenses": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Prescriptions handed out by the pharmacy."
+          },
+          "emergency_disposition": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Count"
+            },
+            "description": "Emergency visits by disposition (`open` while still there)."
+          },
+          "emergency_triage": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Count"
+            },
+            "description": "Emergency visits by triage level (`1` to `5`, `none`)."
+          },
+          "from": {
+            "type": "string",
+            "format": "date"
+          },
+          "lab_orders": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "new_patients": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Of those, patients whose first visit at the facility was in the range."
+          },
+          "paid_invoices": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int64",
+            "description": "Paid invoices and the sum received; only for those who may read\ninvoices."
+          },
+          "patients": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Patients with at least one visit in the range."
+          },
+          "per_day": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DayCount"
+            }
+          },
+          "per_payer": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Count"
+            },
+            "description": "Per payer code (`self_pay`, `bpjs`)."
+          },
+          "per_unit": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Count"
+            },
+            "description": "Per unit; `key` is the unit kind, `label` its name."
+          },
+          "radiology_orders": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "receipts": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "example": "1250000.00"
+          },
+          "to": {
+            "type": "string",
+            "format": "date"
+          },
+          "top_diagnoses": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Count"
+            },
+            "description": "The ten most frequent diagnoses; `key` is the ICD-10 code."
+          },
+          "visits": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Visits not cancelled."
           }
         }
       },

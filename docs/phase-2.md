@@ -21,13 +21,24 @@ The work lands as stacked pull requests on top of phase 1, merged in order.
 | Desktop counter | The desktop app prints on the counter's thermal printer (ESC/POS over the network or an operating-system device or share, 58 or 80 mm, set up per computer under Printer loket with a test page): the queue ticket, a patient card with the record number as a CODE128 barcode, and the cashier's receipt. The kiosk app prints its queue tickets the same way, set up in a `printer.json` file. USB barcode scanners work without setup: a scan on the registration page looks the patient up. In a browser the same buttons open the print dialog. See [devices](devices.md) |
 | Mobile for doctors and nurses | The Expo app lists the user's open visits (their employee record is now linked to their account per facility, under Users) or a unit's, with the latest vital signs and the CPPT state; it shows allergies, vital signs, diagnoses and signed CPPT notes, records vital signs, and writes and signs CPPT in SOAP form. See [mobile](mobile.md) |
 | Import from SIMRS-Khanza | `roselactl import-khanza` reads a facility's SIMRS-Khanza database through a read-only transaction and imports polyclinics, doctors, the drug list, patients, outpatient visits, diagnoses, vital signs, examination notes as signed CPPT and allergies. A dry run keeps nothing; runs can be repeated without duplicates; refused rows go to a CSV file with the reason. Tested on a self-made sample database. See [the import guide](khanza-import.md) |
+| Basic statistics | Statistik (Administrasi, permission `report.statistics.read` for system and facility admins): visits per day with a CSV download, patients and new patients, visits per unit and payer, the ten most frequent diagnoses, the emergency department by triage level and disposition, laboratory and radiology orders, dispensed prescriptions and, for those who may read invoices, paid invoices and receipts, over up to 366 days. Computed from the records on request |
+| Registry dashboard | The registry service has `/v1/summary` and a dashboard page at `/` with counts only; groups of fewer than three are folded into "other" |
 
 ## Not done yet
 
-- The registry dashboard: in the following pull request.
+- Statistics: Kemenkes RL reports (RL 1 to RL 5), inpatient indicators (BOR, LOS, TOI) and saved or scheduled reports.
 - From SIMRS-Khanza: inpatient stays, billing, results, prescriptions, stock and SATUSEHAT IDs are not imported yet.
 - Purchase orders to suppliers, returns to suppliers and stock valuation reports.
 - Laboratory panels (one order item expanding into several tests), analyser interfaces (LIS/HL7) and quality control.
 - BPJS: inpatient SEP, SEP updates, INA-CBG claims (E-Klaim), Aplicares and PRB letters; in the online queue, the new-patient and operating-theatre calls and separate JKN quotas.
 - Inpatient care: an admission from the emergency department is recorded with its ward, but there are no wards, beds or inpatient records yet.
 - DICOM Modality Worklist and HL7 orders to the modality or PACS; for now the accession number is typed or scanned at the modality.
+
+## Before phase 2 is closed
+
+- Test SEP issuing and the Antrean Online calls in the BPJS development environment with the
+  facility's own credentials. The request signature and answer decryption were built from public
+  descriptions and checked only against mock servers ([BPJS](bpjs.md)). Passing these tests is
+  the exit criterion of this phase.
+- Try the parts that need devices: a thermal printer and a barcode scanner at the desk, the mobile
+  app on a phone, and a dry run of the SIMRS-Khanza import on a copy of a real database.
