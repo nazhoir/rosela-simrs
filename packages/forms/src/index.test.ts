@@ -6,6 +6,8 @@ import {
 	passwordChangeForm,
 	tariffForm,
 	unitForm,
+	patientForm,
+	scheduleForm,
 	userForm
 } from './index';
 
@@ -72,4 +74,24 @@ test('a new password must be repeated and differ from the current one', () => {
 	if (!typo.success)
 		expect(fieldErrors(typo.error)).toEqual({ new_password_confirm: 'password.mismatch' });
 	else throw new Error('a typo must fail');
+});
+
+test('patientForm needs a NIK or the reason there is none', () => {
+	const base = { full_name: 'Pasien Contoh', birth_date: '1972-03-14', sex: 'female' };
+	expect(patientForm.safeParse(base).success).toBe(false);
+	expect(patientForm.safeParse({ ...base, nik: '3301 0101 0101 0001' }).data?.nik).toBe(
+		'3301010101010001'
+	);
+	expect(patientForm.safeParse({ ...base, nik_absent_reason: 'newborn' }).success).toBe(true);
+	const foreigner = patientForm.safeParse({ ...base, nik_absent_reason: 'foreign_national' });
+	expect(foreigner.success).toBe(false);
+	const empty = patientForm.parse({ ...base, nik: '', nik_absent_reason: 'newborn', religion: '' });
+	expect(empty.religion).toBeUndefined();
+	expect(empty.nik).toBeUndefined();
+});
+
+test('scheduleForm checks the hours', () => {
+	const s = { unit_id: 'u', employee_id: 'e', weekday: '1', starts_at: '12:00', ends_at: '08:00' };
+	expect(scheduleForm.safeParse(s).success).toBe(false);
+	expect(scheduleForm.parse({ ...s, ends_at: '14:00', quota: '' }).quota).toBeUndefined();
 });

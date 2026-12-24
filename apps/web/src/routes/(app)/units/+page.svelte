@@ -12,7 +12,12 @@
 
 	const facility_id = session.facilityId!;
 	let items = $state<Schemas['Unit'][]>([]);
-	let form = $state({ code: '', name: '', kind: 'outpatient' as Schemas['UnitKind'] });
+	let form = $state({
+		code: '',
+		name: '',
+		kind: 'outpatient' as Schemas['UnitKind'],
+		queue_prefix: ''
+	});
 	let errors = $state<Record<string, string>>({});
 	let failure = $state<string | null>(null);
 	let busy = $state(false);
@@ -40,7 +45,7 @@
 		busy = false;
 		if (error) failure = errorText(error);
 		else {
-			form = { code: '', name: '', kind: form.kind };
+			form = { code: '', name: '', kind: form.kind, queue_prefix: '' };
 			await load();
 		}
 	}
@@ -51,7 +56,7 @@
 {#if session.can('core.unit.manage')}
 	<Card title="Tambah unit">
 		<form
-			class="grid gap-4 sm:grid-cols-[10rem_1fr_12rem_auto] sm:items-end"
+			class="grid gap-4 sm:grid-cols-2 lg:grid-cols-[10rem_1fr_12rem_9rem_auto] sm:items-end"
 			onsubmit={add}
 			novalidate
 		>
@@ -66,6 +71,21 @@
 					{#each unitKind.options as k (k)}<option value={k}>{t(`unit.kind.${k}`)}</option>{/each}
 				</Select>
 			</Field>
+			{#if form.kind === 'outpatient'}
+				<Field
+					label="Awalan antrean"
+					id="queue_prefix"
+					error={errors.queue_prefix}
+					hint="Misalnya PD"
+				>
+					<Input
+						id="queue_prefix"
+						bind:value={form.queue_prefix}
+						maxlength={4}
+						invalid={!!errors.queue_prefix}
+					/>
+				</Field>
+			{/if}
 			<Button type="submit" loading={busy}>{t('action.add')}</Button>
 		</form>
 	</Card>
@@ -74,11 +94,14 @@
 <FormError message={failure} />
 
 <Card>
-	<DataTable columns={['Kode', 'Nama', 'Jenis', 'Status']} rows={items}>
+	<DataTable columns={['Kode', 'Nama', 'Jenis', 'Antrean', 'Status']} rows={items}>
 		{#snippet row(u)}
 			<td class="px-3 py-2 font-mono text-xs">{u.code}</td>
 			<td class="px-3 py-2">{u.name}</td>
 			<td class="px-3 py-2">{t(`unit.kind.${u.kind}`)}</td>
+			<td class="px-3 py-2 font-mono text-xs">
+				{u.kind === 'outpatient' ? `${u.queue_prefix ?? '(kode)'}-001` : '-'}
+			</td>
 			<td class="px-3 py-2">
 				<Badge tone={u.is_active ? 'success' : 'neutral'}>
 					{u.is_active ? 'Aktif' : 'Nonaktif'}

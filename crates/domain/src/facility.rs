@@ -90,6 +90,19 @@ impl UnitKind {
     }
 }
 
+crate::code_enum! {
+    /// Clinical role of an employee who serves patients, if any.
+    pub enum PractitionerKind {
+        Doctor => "doctor",
+        Specialist => "specialist",
+        Dentist => "dentist",
+        Nurse => "nurse",
+        Midwife => "midwife",
+        Pharmacist => "pharmacist",
+        Other => "other",
+    }
+}
+
 /// A short code used by people and reports (for example `POLI-UMUM`).
 /// Upper-case letters, digits and dashes, 2 to 32 characters.
 pub fn validate_code(field: &'static str, value: &str) -> Result<(), crate::DomainError> {
@@ -133,5 +146,29 @@ mod tests {
         assert!(validate_code("code", "poli").is_err());
         assert!(validate_code("code", "-X").is_err());
         assert!(validate_code("code", "A").is_err());
+    }
+}
+
+crate::code_enum! {
+    /// The facility's clock: it decides which day a visit belongs to and
+    /// which weekday's practice schedules apply.
+    pub enum FacilityTimeZone {
+        /// Western Indonesia (WIB).
+        Wib => "Asia/Jakarta",
+        /// Central Indonesia (WITA).
+        Wita => "Asia/Makassar",
+        /// Eastern Indonesia (WIT).
+        Wit => "Asia/Jayapura",
+    }
+}
+
+impl FacilityTimeZone {
+    /// The stored zone; `Asia/Pontianak` is WIB as well.
+    pub fn from_db(zone: &str) -> Self {
+        match zone {
+            "Asia/Makassar" => FacilityTimeZone::Wita,
+            "Asia/Jayapura" => FacilityTimeZone::Wit,
+            _ => FacilityTimeZone::Wib,
+        }
     }
 }

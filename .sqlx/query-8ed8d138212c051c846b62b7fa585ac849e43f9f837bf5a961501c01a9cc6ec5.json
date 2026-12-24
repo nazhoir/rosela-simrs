@@ -1,0 +1,21 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE core.employee\n         SET full_name = $3, profession = $4, practitioner_kind = $5, nik = $6,\n             ihs_number = $7, is_active = $8\n         WHERE facility_id = $1 AND id = $2",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid",
+        "Text",
+        "Text",
+        "Text",
+        "Text",
+        "Text",
+        "Bool"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "8ed8d138212c051c846b62b7fa585ac849e43f9f837bf5a961501c01a9cc6ec5"
+}

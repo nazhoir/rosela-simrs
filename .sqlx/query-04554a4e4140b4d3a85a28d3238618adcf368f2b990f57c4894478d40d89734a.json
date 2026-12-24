@@ -1,0 +1,24 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO visit.queue_counter (facility_id, unit_id, visit_date, last_value)\n         VALUES ($1, $2, $3, 1)\n         ON CONFLICT (facility_id, unit_id, visit_date)\n         DO UPDATE SET last_value = visit.queue_counter.last_value + 1\n         RETURNING last_value",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "last_value",
+        "type_info": "Int4"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid",
+        "Date"
+      ]
+    },
+    "nullable": [
+      false
+    ]
+  },
+  "hash": "04554a4e4140b4d3a85a28d3238618adcf368f2b990f57c4894478d40d89734a"
+}

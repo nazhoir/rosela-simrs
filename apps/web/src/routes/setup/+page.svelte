@@ -30,6 +30,7 @@
 		code: '',
 		name: '',
 		kind: 'clinic' as (typeof kinds)[number],
+		time_zone: 'wib' as 'wib' | 'wita' | 'wit',
 		regency: '',
 		province: ''
 	});
@@ -187,6 +188,17 @@
 							<Input id="province" bind:value={facility.province} />
 						</Field>
 					</div>
+					<Field
+						label="Zona waktu"
+						id="time_zone"
+						hint="Menentukan tanggal kunjungan dan hari jadwal praktik."
+					>
+						<Select id="time_zone" bind:value={facility.time_zone}>
+							{#each ['wib', 'wita', 'wit'] as z (z)}
+								<option value={z}>{t(`facility.time_zone.${z}`)}</option>
+							{/each}
+						</Select>
+					</Field>
 				</div>
 			</Card>
 		{:else if step === 1}

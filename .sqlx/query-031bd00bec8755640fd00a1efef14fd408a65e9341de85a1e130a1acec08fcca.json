@@ -1,0 +1,26 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO visit.visit (id, facility_id, patient_id, unit_id, practitioner_id,\n                schedule_id, visit_date, payer, queue_number, queue_code, source,\n                registered_by, registered_device)\n         VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13)",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid",
+        "Uuid",
+        "Uuid",
+        "Uuid",
+        "Uuid",
+        "Date",
+        "Text",
+        "Int4",
+        "Text",
+        "Text",
+        "Uuid",
+        "Uuid"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "031bd00bec8755640fd00a1efef14fd408a65e9341de85a1e130a1acec08fcca"
+}

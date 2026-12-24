@@ -1,6 +1,6 @@
 {
   "db_name": "PostgreSQL",
-  "query": "SELECT id, code, name, kind, regency, province, is_active, created_at\n         FROM core.facility WHERE id = $1",
+  "query": "SELECT DISTINCT f.id, f.code, f.name, f.kind, f.regency, f.province, f.time_zone,\n                f.is_active, f.created_at\n         FROM core.facility f\n         JOIN iam.user_role ur ON ur.facility_id = f.id\n         WHERE ur.user_id = $1\n         ORDER BY f.name",
   "describe": {
     "columns": [
       {
@@ -35,11 +35,16 @@
       },
       {
         "ordinal": 6,
+        "name": "time_zone",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 7,
         "name": "is_active",
         "type_info": "Bool"
       },
       {
-        "ordinal": 7,
+        "ordinal": 8,
         "name": "created_at",
         "type_info": "Timestamptz"
       }
@@ -57,8 +62,9 @@
       true,
       true,
       false,
+      false,
       false
     ]
   },
-  "hash": "5cb802237c736a9568c57f2aac0eac94286604f63222777c7a53683c11b3b874"
+  "hash": "592b8e0496d9e2e4e09db8f86db3e7649cd682565170f4654b5670eb2004fd35"
 }

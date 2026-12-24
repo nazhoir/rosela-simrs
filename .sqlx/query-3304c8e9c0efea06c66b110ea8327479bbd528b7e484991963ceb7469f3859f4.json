@@ -1,0 +1,173 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT id, facility_id, mrn, nik, nik_absent_reason, other_identifier, full_name,\n                birth_place, birth_date, sex, religion, occupation, education, marital_status,\n                phone, address, village, district, regency, province, mother_name,\n                emergency_name, emergency_phone, ihs_number, created_at, updated_at\n         FROM patient.patient WHERE facility_id = $1 AND id = $2",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 1,
+        "name": "facility_id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 2,
+        "name": "mrn",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 3,
+        "name": "nik",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 4,
+        "name": "nik_absent_reason",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 5,
+        "name": "other_identifier",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 6,
+        "name": "full_name",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 7,
+        "name": "birth_place",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 8,
+        "name": "birth_date",
+        "type_info": "Date"
+      },
+      {
+        "ordinal": 9,
+        "name": "sex",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 10,
+        "name": "religion",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 11,
+        "name": "occupation",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 12,
+        "name": "education",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 13,
+        "name": "marital_status",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 14,
+        "name": "phone",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 15,
+        "name": "address",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 16,
+        "name": "village",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 17,
+        "name": "district",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 18,
+        "name": "regency",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 19,
+        "name": "province",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 20,
+        "name": "mother_name",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 21,
+        "name": "emergency_name",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 22,
+        "name": "emergency_phone",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 23,
+        "name": "ihs_number",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 24,
+        "name": "created_at",
+        "type_info": "Timestamptz"
+      },
+      {
+        "ordinal": 25,
+        "name": "updated_at",
+        "type_info": "Timestamptz"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      true,
+      true,
+      true,
+      false,
+      true,
+      false,
+      false,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      false,
+      false
+    ]
+  },
+  "hash": "3304c8e9c0efea06c66b110ea8327479bbd528b7e484991963ceb7469f3859f4"
+}

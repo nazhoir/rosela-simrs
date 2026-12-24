@@ -270,3 +270,45 @@ pub fn totp_rs_secret(b32: &str) -> Vec<u8> {
     }
     out
 }
+
+/// Creates an account holding one system role in the facility, signs it in
+/// and replaces the temporary password, so it can work right away.
+pub async fn user_with_role(
+    admin: &mut Client,
+    facility: &str,
+    username: &str,
+    role_code: &str,
+) -> Client {
+    const TEMP: &str = "sementara-kopi-hangat-77";
+    const NEW: &str = "baru-teh-manis-hangat-99";
+    let res = admin
+        .get(&format!("/api/v1/facilities/{facility}/roles"))
+        .await;
+    let role = res.body["items"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .find(|r| r["code"] == role_code)
+        .unwrap_or_else(|| panic!("role {role_code} missing"))["id"]
+        .as_str()
+        .unwrap()
+        .to_owned();
+    let res = admin
+        .post(
+            &format!("/api/v1/facilities/{facility}/users"),
+            json!({ "username": username, "display_name": username,
+                    "temporary_password": TEMP, "role_ids": [role] }),
+        )
+        .await;
+    assert_eq!(res.status, StatusCode::CREATED, "{}", res.body);
+    let mut c = Client::new(admin.router.clone());
+    assert_eq!(c.login(username, TEMP).await.status, StatusCode::OK);
+    let res = c
+        .post(
+            "/api/v1/auth/password",
+            json!({ "current_password": TEMP, "new_password": NEW }),
+        )
+        .await;
+    assert_eq!(res.status, StatusCode::NO_CONTENT, "{}", res.body);
+    c
+}

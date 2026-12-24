@@ -1,0 +1,308 @@
+// SPDX-License-Identifier: AGPL-3.0-or-later
+//! Shapes for patients, practice schedules and outpatient visits.
+
+use rosela_domain::patient::{Education, MaritalStatus, NikAbsentReason, Religion, Sex};
+use rosela_domain::visit::{Payer, VisitSource, VisitStatus};
+use serde::{Deserialize, Serialize};
+use time::{Date, OffsetDateTime, Time};
+use utoipa::{IntoParams, ToSchema};
+use uuid::Uuid;
+
+/// Calendar dates as `YYYY-MM-DD`.
+pub mod iso_date {
+    use serde::{Deserialize, Deserializer, Serializer};
+    use time::Date;
+    use time::macros::format_description;
+
+    const FORMAT: &[time::format_description::FormatItem<'static>] =
+        format_description!("[year]-[month]-[day]");
+
+    pub fn serialize<S: Serializer>(d: &Date, s: S) -> Result<S::Ok, S::Error> {
+        s.serialize_str(&d.format(FORMAT).map_err(serde::ser::Error::custom)?)
+    }
+
+    pub fn deserialize<'de, D: Deserializer<'de>>(d: D) -> Result<Date, D::Error> {
+        let text = String::deserialize(d)?;
+        Date::parse(&text, FORMAT).map_err(serde::de::Error::custom)
+    }
+
+    pub fn parse(text: &str) -> Option<Date> {
+        Date::parse(text, FORMAT).ok()
+    }
+
+    pub mod option {
+        use serde::{Deserialize, Deserializer, Serializer};
+        use time::Date;
+
+        pub fn serialize<S: Serializer>(d: &Option<Date>, s: S) -> Result<S::Ok, S::Error> {
+            match d {
+                Some(d) => super::serialize(d, s),
+                None => s.serialize_none(),
+            }
+        }
+
+        pub fn deserialize<'de, D: Deserializer<'de>>(d: D) -> Result<Option<Date>, D::Error> {
+            match Option::<String>::deserialize(d)? {
+                None => Ok(None),
+                Some(t) if t.is_empty() => Ok(None),
+                Some(t) => super::parse(&t)
+                    .map(Some)
+                    .ok_or_else(|| serde::de::Error::custom("expected YYYY-MM-DD")),
+            }
+        }
+    }
+}
+
+/// Clock times as `HH:MM`.
+pub mod hh_mm {
+    use serde::{Deserialize, Deserializer, Serializer};
+    use time::Time;
+    use time::macros::format_description;
+
+    const FORMAT: &[time::format_description::FormatItem<'static>] =
+        format_description!("[hour]:[minute]");
+
+    pub fn serialize<S: Serializer>(t: &Time, s: S) -> Result<S::Ok, S::Error> {
+        s.serialize_str(&t.format(FORMAT).map_err(serde::ser::Error::custom)?)
+    }
+
+    pub fn deserialize<'de, D: Deserializer<'de>>(d: D) -> Result<Time, D::Error> {
+        let text = String::deserialize(d)?;
+        Time::parse(&text, FORMAT).map_err(serde::de::Error::custom)
+    }
+}
+
+// ----- practice schedules ----------------------------------------------------
+
+#[derive(Debug, Serialize, ToSchema)]
+pub struct Schedule {
+    pub id: Uuid,
+    pub unit_id: Uuid,
+    pub unit_name: String,
+    pub employee_id: Uuid,
+    pub employee_name: String,
+    /// ISO weekday: 1 is Monday, 7 is Sunday.
+    pub weekday: i16,
+    #[schema(value_type = String, example = "08:00")]
+    #[serde(with = "hh_mm")]
+    pub starts_at: Time,
+    #[schema(value_type = String, example = "12:00")]
+    #[serde(with = "hh_mm")]
+    pub ends_at: Time,
+    /// Patients per session; absent means no limit.
+    pub quota: Option<i32>,
+    pub is_active: bool,
+    /// False when the practitioner was deactivated: the schedule is not bookable.
+    pub employee_active: bool,
+    /// Visits already registered on this schedule for the day asked about
+    /// (today by default).
+    pub booked: i64,
+}
+
+#[derive(Debug, Deserialize, ToSchema)]
+pub struct NewSchedule {
+    pub unit_id: Uuid,
+    pub employee_id: Uuid,
+    pub weekday: i16,
+    #[schema(value_type = String, example = "08:00")]
+    #[serde(with = "hh_mm")]
+    pub starts_at: Time,
+    #[schema(value_type = String, example = "12:00")]
+    #[serde(with = "hh_mm")]
+    pub ends_at: Time,
+    #[serde(default)]
+    pub quota: Option<i32>,
+}
+
+#[derive(Debug, Deserialize, ToSchema)]
+pub struct ScheduleActive {
+    pub is_active: bool,
+}
+
+#[derive(Debug, Deserialize, IntoParams)]
+#[into_params(parameter_in = Query)]
+pub struct ScheduleQuery {
+    /// Only schedules of today's weekday, counting today's visits.
+    #[serde(default)]
+    pub today: bool,
+}
+
+// ----- patients --------------------------------------------------------------
+
+/// What registration staff fill in. Identity follows Permenkes 24/2022
+/// article 14: a NIK, or the reason there is none.
+#[derive(Debug, Deserialize, ToSchema)]
+pub struct PatientInput {
+    pub nik: Option<String>,
+    pub nik_absent_reason: Option<NikAbsentReason>,
+    /// Passport number of a foreign national.
+    #[serde(default)]
+    pub other_identifier: Option<String>,
+    pub full_name: String,
+    #[serde(default)]
+    pub birth_place: Option<String>,
+    #[schema(value_type = String, format = Date, example = "1972-03-14")]
+    #[serde(with = "iso_date")]
+    pub birth_date: Date,
+    pub sex: Sex,
+    #[serde(default)]
+    pub religion: Option<Religion>,
+    #[serde(default)]
+    pub occupation: Option<String>,
+    #[serde(default)]
+    pub education: Option<Education>,
+    #[serde(default)]
+    pub marital_status: Option<MaritalStatus>,
+    #[serde(default)]
+    pub phone: Option<String>,
+    #[serde(default)]
+    pub address: Option<String>,
+    #[serde(default)]
+    pub village: Option<String>,
+    #[serde(default)]
+    pub district: Option<String>,
+    #[serde(default)]
+    pub regency: Option<String>,
+    #[serde(default)]
+    pub province: Option<String>,
+    #[serde(default)]
+    pub mother_name: Option<String>,
+    #[serde(default)]
+    pub emergency_name: Option<String>,
+    #[serde(default)]
+    pub emergency_phone: Option<String>,
+}
+
+#[derive(Debug, Serialize, ToSchema)]
+pub struct Patient {
+    pub id: Uuid,
+    pub mrn: String,
+    pub nik: Option<String>,
+    pub nik_absent_reason: Option<NikAbsentReason>,
+    pub other_identifier: Option<String>,
+    pub full_name: String,
+    pub birth_place: Option<String>,
+    #[schema(value_type = String, format = Date)]
+    #[serde(with = "iso_date")]
+    pub birth_date: Date,
+    pub sex: Sex,
+    pub religion: Option<Religion>,
+    pub occupation: Option<String>,
+    pub education: Option<Education>,
+    pub marital_status: Option<MaritalStatus>,
+    pub phone: Option<String>,
+    pub address: Option<String>,
+    pub village: Option<String>,
+    pub district: Option<String>,
+    pub regency: Option<String>,
+    pub province: Option<String>,
+    pub mother_name: Option<String>,
+    pub emergency_name: Option<String>,
+    pub emergency_phone: Option<String>,
+    /// SATUSEHAT patient ID, once found.
+    pub ihs_number: Option<String>,
+    #[serde(with = "time::serde::rfc3339")]
+    pub created_at: OffsetDateTime,
+    #[serde(with = "time::serde::rfc3339")]
+    pub updated_at: OffsetDateTime,
+}
+
+/// A search result. The NIK is masked to its last four digits; open the
+/// patient for the full record (that view is recorded in the audit log).
+#[derive(Debug, Serialize, ToSchema)]
+pub struct PatientSummary {
+    pub id: Uuid,
+    pub mrn: String,
+    #[schema(example = "************0001")]
+    pub nik_masked: Option<String>,
+    pub full_name: String,
+    #[schema(value_type = String, format = Date)]
+    #[serde(with = "iso_date")]
+    pub birth_date: Date,
+    pub sex: Sex,
+    pub address: Option<String>,
+}
+
+#[derive(Debug, Deserialize, IntoParams)]
+#[into_params(parameter_in = Query)]
+pub struct PatientQuery {
+    /// Medical record number, NIK or at least three letters of the name.
+    pub q: String,
+    /// Narrows a name search to one birth date (`YYYY-MM-DD`).
+    #[serde(default, with = "iso_date::option")]
+    #[param(value_type = Option<String>, format = Date)]
+    pub birth_date: Option<Date>,
+}
+
+// ----- visits ----------------------------------------------------------------
+
+#[derive(Debug, Deserialize, ToSchema)]
+pub struct NewVisit {
+    pub patient_id: Uuid,
+    /// An outpatient unit (polyclinic).
+    pub unit_id: Uuid,
+    /// The practice schedule chosen; sets the practitioner and counts
+    /// against its quota.
+    #[serde(default)]
+    pub schedule_id: Option<Uuid>,
+    /// A practitioner without a schedule (walk-in clinics).
+    #[serde(default)]
+    pub practitioner_id: Option<Uuid>,
+    #[serde(default = "default_payer")]
+    pub payer: Payer,
+}
+
+fn default_payer() -> Payer {
+    Payer::SelfPay
+}
+
+#[derive(Debug, Serialize, ToSchema)]
+pub struct Visit {
+    pub id: Uuid,
+    pub patient_id: Uuid,
+    pub mrn: String,
+    pub patient_name: String,
+    pub sex: Sex,
+    /// Age in whole years on the visit date.
+    pub age_years: i32,
+    pub unit_id: Uuid,
+    pub unit_name: String,
+    pub practitioner_id: Option<Uuid>,
+    pub practitioner_name: Option<String>,
+    pub schedule_id: Option<Uuid>,
+    #[schema(value_type = String, format = Date)]
+    #[serde(with = "iso_date")]
+    pub visit_date: Date,
+    pub payer: Payer,
+    pub queue_number: i32,
+    /// For example PD-015.
+    pub queue_code: String,
+    pub status: VisitStatus,
+    pub source: VisitSource,
+    #[serde(with = "time::serde::rfc3339")]
+    pub registered_at: OffsetDateTime,
+    #[serde(with = "time::serde::rfc3339::option")]
+    pub called_at: Option<OffsetDateTime>,
+    pub call_count: i32,
+    #[serde(with = "time::serde::rfc3339::option")]
+    pub exam_started_at: Option<OffsetDateTime>,
+    #[serde(with = "time::serde::rfc3339::option")]
+    pub finished_at: Option<OffsetDateTime>,
+    pub cancelled_reason: Option<String>,
+}
+
+#[derive(Debug, Deserialize, IntoParams)]
+#[into_params(parameter_in = Query)]
+pub struct VisitQuery {
+    /// Day to list (`YYYY-MM-DD`); today in the facility's time zone by default.
+    #[serde(default, with = "iso_date::option")]
+    #[param(value_type = Option<String>, format = Date)]
+    pub date: Option<Date>,
+    pub unit_id: Option<Uuid>,
+    pub practitioner_id: Option<Uuid>,
+}
+
+#[derive(Debug, Deserialize, ToSchema)]
+pub struct VisitCancel {
+    pub reason: String,
+}

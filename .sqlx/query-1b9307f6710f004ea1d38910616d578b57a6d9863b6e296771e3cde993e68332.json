@@ -1,0 +1,28 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT (now() AT TIME ZONE time_zone)::date AS \"day!\",\n                  extract(isodow FROM now() AT TIME ZONE time_zone)::smallint AS \"weekday!\"\n           FROM core.facility WHERE id = $1",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "day!",
+        "type_info": "Date"
+      },
+      {
+        "ordinal": 1,
+        "name": "weekday!",
+        "type_info": "Int2"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      null,
+      null
+    ]
+  },
+  "hash": "1b9307f6710f004ea1d38910616d578b57a6d9863b6e296771e3cde993e68332"
+}

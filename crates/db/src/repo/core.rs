@@ -15,6 +15,7 @@ pub struct FacilityRow {
     pub kind: String,
     pub regency: Option<String>,
     pub province: Option<String>,
+    pub time_zone: String,
     pub is_active: bool,
     pub created_at: OffsetDateTime,
 }
@@ -26,18 +27,20 @@ pub struct NewFacility<'a> {
     pub kind: &'a str,
     pub regency: Option<&'a str>,
     pub province: Option<&'a str>,
+    pub time_zone: &'a str,
 }
 
 pub async fn insert_facility(c: &mut PgConnection, f: &NewFacility<'_>) -> sqlx::Result<()> {
     sqlx::query!(
-        "INSERT INTO core.facility (id, code, name, kind, regency, province)
-         VALUES ($1, $2, $3, $4, $5, $6)",
+        "INSERT INTO core.facility (id, code, name, kind, regency, province, time_zone)
+         VALUES ($1, $2, $3, $4, $5, $6, $7)",
         f.id,
         f.code,
         f.name,
         f.kind,
         f.regency,
-        f.province
+        f.province,
+        f.time_zone
     )
     .execute(c)
     .await?;
@@ -47,7 +50,7 @@ pub async fn insert_facility(c: &mut PgConnection, f: &NewFacility<'_>) -> sqlx:
 pub async fn get_facility(c: &mut PgConnection, id: Uuid) -> sqlx::Result<Option<FacilityRow>> {
     sqlx::query_as!(
         FacilityRow,
-        "SELECT id, code, name, kind, regency, province, is_active, created_at
+        "SELECT id, code, name, kind, regency, province, time_zone, is_active, created_at
          FROM core.facility WHERE id = $1",
         id
     )
@@ -62,7 +65,8 @@ pub async fn list_facilities_for_user(
 ) -> sqlx::Result<Vec<FacilityRow>> {
     sqlx::query_as!(
         FacilityRow,
-        "SELECT DISTINCT f.id, f.code, f.name, f.kind, f.regency, f.province, f.is_active, f.created_at
+        "SELECT DISTINCT f.id, f.code, f.name, f.kind, f.regency, f.province, f.time_zone,
+                f.is_active, f.created_at
          FROM core.facility f
          JOIN iam.user_role ur ON ur.facility_id = f.id
          WHERE ur.user_id = $1
@@ -71,6 +75,17 @@ pub async fn list_facilities_for_user(
     )
     .fetch_all(c)
     .await
+}
+
+pub async fn set_time_zone(c: &mut PgConnection, id: Uuid, zone: &str) -> sqlx::Result<bool> {
+    let done = sqlx::query!(
+        "UPDATE core.facility SET time_zone = $2 WHERE id = $1",
+        id,
+        zone
+    )
+    .execute(c)
+    .await?;
+    Ok(done.rows_affected() == 1)
 }
 
 pub async fn count_facilities(c: &mut PgConnection) -> sqlx::Result<i64> {
@@ -87,18 +102,20 @@ pub struct UnitRow {
     pub code: String,
     pub name: String,
     pub kind: String,
+    pub queue_prefix: Option<String>,
     pub is_active: bool,
 }
 
 pub async fn insert_unit(c: &mut PgConnection, row: &UnitRow) -> sqlx::Result<()> {
     sqlx::query!(
-        "INSERT INTO core.unit (id, facility_id, code, name, kind, is_active)
-         VALUES ($1, $2, $3, $4, $5, $6)",
+        "INSERT INTO core.unit (id, facility_id, code, name, kind, queue_prefix, is_active)
+         VALUES ($1, $2, $3, $4, $5, $6, $7)",
         row.id,
         row.facility_id,
         row.code,
         row.name,
         row.kind,
+        row.queue_prefix,
         row.is_active
     )
     .execute(c)
@@ -109,7 +126,7 @@ pub async fn insert_unit(c: &mut PgConnection, row: &UnitRow) -> sqlx::Result<()
 pub async fn list_units(c: &mut PgConnection, facility_id: Uuid) -> sqlx::Result<Vec<UnitRow>> {
     sqlx::query_as!(
         UnitRow,
-        "SELECT id, facility_id, code, name, kind, is_active
+        "SELECT id, facility_id, code, name, kind, queue_prefix, is_active
          FROM core.unit WHERE facility_id = $1 ORDER BY code",
         facility_id
     )
@@ -124,18 +141,25 @@ pub struct EmployeeRow {
     pub employee_number: String,
     pub full_name: String,
     pub profession: String,
+    pub practitioner_kind: Option<String>,
+    pub nik: Option<String>,
+    pub ihs_number: Option<String>,
     pub is_active: bool,
 }
 
 pub async fn insert_employee(c: &mut PgConnection, row: &EmployeeRow) -> sqlx::Result<()> {
     sqlx::query!(
-        "INSERT INTO core.employee (id, facility_id, employee_number, full_name, profession, is_active)
-         VALUES ($1, $2, $3, $4, $5, $6)",
+        "INSERT INTO core.employee (id, facility_id, employee_number, full_name, profession,
+                                    practitioner_kind, nik, ihs_number, is_active)
+         VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)",
         row.id,
         row.facility_id,
         row.employee_number,
         row.full_name,
         row.profession,
+        row.practitioner_kind,
+        row.nik,
+        row.ihs_number,
         row.is_active
     )
     .execute(c)
@@ -143,24 +167,235 @@ pub async fn insert_employee(c: &mut PgConnection, row: &EmployeeRow) -> sqlx::R
     Ok(())
 }
 
-/// Lists employees, optionally filtered by a name fragment (trigram index).
+/// Changes an employee's details. Returns false when there is no such
+/// employee in the facility.
+pub async fn update_employee(c: &mut PgConnection, row: &EmployeeRow) -> sqlx::Result<bool> {
+    let done = sqlx::query!(
+        "UPDATE core.employee
+         SET full_name = $3, profession = $4, practitioner_kind = $5, nik = $6,
+             ihs_number = $7, is_active = $8
+         WHERE facility_id = $1 AND id = $2",
+        row.facility_id,
+        row.id,
+        row.full_name,
+        row.profession,
+        row.practitioner_kind,
+        row.nik,
+        row.ihs_number,
+        row.is_active
+    )
+    .execute(c)
+    .await?;
+    Ok(done.rows_affected() == 1)
+}
+
+pub async fn get_employee(
+    c: &mut PgConnection,
+    facility_id: Uuid,
+    id: Uuid,
+) -> sqlx::Result<Option<EmployeeRow>> {
+    sqlx::query_as!(
+        EmployeeRow,
+        "SELECT id, facility_id, employee_number, full_name, profession, practitioner_kind,
+                nik, ihs_number, is_active
+         FROM core.employee WHERE facility_id = $1 AND id = $2",
+        facility_id,
+        id
+    )
+    .fetch_optional(c)
+    .await
+}
+
+/// Lists employees, optionally filtered by a name fragment (trigram index)
+/// and to practitioners only.
 pub async fn list_employees(
     c: &mut PgConnection,
     facility_id: Uuid,
     query: Option<&str>,
+    practitioners_only: bool,
     limit: i64,
 ) -> sqlx::Result<Vec<EmployeeRow>> {
     sqlx::query_as!(
         EmployeeRow,
-        "SELECT id, facility_id, employee_number, full_name, profession, is_active
+        "SELECT id, facility_id, employee_number, full_name, profession, practitioner_kind,
+                nik, ihs_number, is_active
          FROM core.employee
          WHERE facility_id = $1
            AND ($2::text IS NULL OR full_name ILIKE '%' || $2 || '%' OR employee_number = $2)
+           AND (NOT $3 OR practitioner_kind IS NOT NULL)
          ORDER BY full_name
-         LIMIT $3",
+         LIMIT $4",
         facility_id,
         query,
+        practitioners_only,
         limit
+    )
+    .fetch_all(c)
+    .await
+}
+
+pub async fn get_unit(
+    c: &mut PgConnection,
+    facility_id: Uuid,
+    id: Uuid,
+) -> sqlx::Result<Option<UnitRow>> {
+    sqlx::query_as!(
+        UnitRow,
+        "SELECT id, facility_id, code, name, kind, queue_prefix, is_active
+         FROM core.unit WHERE facility_id = $1 AND id = $2",
+        facility_id,
+        id
+    )
+    .fetch_optional(c)
+    .await
+}
+
+/// The facility's calendar day and ISO weekday now, in its own time zone.
+pub async fn facility_today(
+    c: &mut PgConnection,
+    facility_id: Uuid,
+) -> sqlx::Result<(time::Date, i16)> {
+    let row = sqlx::query!(
+        r#"SELECT (now() AT TIME ZONE time_zone)::date AS "day!",
+                  extract(isodow FROM now() AT TIME ZONE time_zone)::smallint AS "weekday!"
+           FROM core.facility WHERE id = $1"#,
+        facility_id
+    )
+    .fetch_one(c)
+    .await?;
+    Ok((row.day, row.weekday))
+}
+
+// ----- practice schedules ----------------------------------------------------
+
+#[derive(Debug, Clone)]
+pub struct ScheduleRow {
+    pub id: Uuid,
+    pub facility_id: Uuid,
+    pub unit_id: Uuid,
+    pub employee_id: Uuid,
+    pub weekday: i16,
+    pub starts_at: time::Time,
+    pub ends_at: time::Time,
+    pub quota: Option<i32>,
+    pub is_active: bool,
+}
+
+pub async fn insert_schedule(c: &mut PgConnection, row: &ScheduleRow) -> sqlx::Result<()> {
+    sqlx::query!(
+        "INSERT INTO core.practice_schedule
+            (id, facility_id, unit_id, employee_id, weekday, starts_at, ends_at, quota, is_active)
+         VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)",
+        row.id,
+        row.facility_id,
+        row.unit_id,
+        row.employee_id,
+        row.weekday,
+        row.starts_at,
+        row.ends_at,
+        row.quota,
+        row.is_active
+    )
+    .execute(c)
+    .await?;
+    Ok(())
+}
+
+pub async fn set_schedule_active(
+    c: &mut PgConnection,
+    facility_id: Uuid,
+    id: Uuid,
+    active: bool,
+) -> sqlx::Result<bool> {
+    let done = sqlx::query!(
+        "UPDATE core.practice_schedule SET is_active = $3 WHERE facility_id = $1 AND id = $2",
+        facility_id,
+        id,
+        active
+    )
+    .execute(c)
+    .await?;
+    Ok(done.rows_affected() == 1)
+}
+
+/// A schedule, locked until the transaction ends, so that registrations
+/// for its last places are counted one after the other.
+pub async fn lock_schedule(
+    c: &mut PgConnection,
+    facility_id: Uuid,
+    id: Uuid,
+) -> sqlx::Result<Option<ScheduleRow>> {
+    sqlx::query_as!(
+        ScheduleRow,
+        "SELECT id, facility_id, unit_id, employee_id, weekday, starts_at, ends_at, quota, is_active
+         FROM core.practice_schedule WHERE facility_id = $1 AND id = $2
+         FOR UPDATE",
+        facility_id,
+        id
+    )
+    .fetch_optional(c)
+    .await
+}
+
+pub async fn get_schedule(
+    c: &mut PgConnection,
+    facility_id: Uuid,
+    id: Uuid,
+) -> sqlx::Result<Option<ScheduleRow>> {
+    sqlx::query_as!(
+        ScheduleRow,
+        "SELECT id, facility_id, unit_id, employee_id, weekday, starts_at, ends_at, quota, is_active
+         FROM core.practice_schedule WHERE facility_id = $1 AND id = $2",
+        facility_id,
+        id
+    )
+    .fetch_optional(c)
+    .await
+}
+
+/// A schedule with its unit and practitioner names and, for a given day,
+/// how many visits were registered on it.
+#[derive(Debug, Clone)]
+pub struct ScheduleView {
+    pub id: Uuid,
+    pub unit_id: Uuid,
+    pub unit_name: String,
+    pub employee_id: Uuid,
+    pub employee_name: String,
+    pub weekday: i16,
+    pub starts_at: time::Time,
+    pub ends_at: time::Time,
+    pub quota: Option<i32>,
+    pub is_active: bool,
+    /// The practitioner is still active; otherwise nobody can book it.
+    pub employee_active: bool,
+    pub booked: i64,
+}
+
+/// Schedules of the facility, all days or one weekday. `booked` counts the
+/// open and finished visits of `day` on each schedule.
+pub async fn list_schedules(
+    c: &mut PgConnection,
+    facility_id: Uuid,
+    weekday: Option<i16>,
+    day: time::Date,
+) -> sqlx::Result<Vec<ScheduleView>> {
+    sqlx::query_as!(
+        ScheduleView,
+        r#"SELECT s.id, s.unit_id, u.name AS unit_name, s.employee_id, e.full_name AS employee_name,
+                  s.weekday, s.starts_at, s.ends_at, s.quota, s.is_active,
+                  e.is_active AS employee_active,
+                  (SELECT count(*) FROM visit.visit v
+                   WHERE v.schedule_id = s.id AND v.visit_date = $3
+                     AND v.status NOT IN ('cancelled'))::bigint AS "booked!"
+           FROM core.practice_schedule s
+           JOIN core.unit u ON u.id = s.unit_id
+           JOIN core.employee e ON e.id = s.employee_id
+           WHERE s.facility_id = $1 AND ($2::smallint IS NULL OR s.weekday = $2)
+           ORDER BY s.weekday, u.name, s.starts_at"#,
+        facility_id,
+        weekday,
+        day
     )
     .fetch_all(c)
     .await

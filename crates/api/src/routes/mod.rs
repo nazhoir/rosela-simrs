@@ -5,11 +5,13 @@ pub mod devices;
 pub mod events;
 pub mod facilities;
 pub mod health;
+pub mod patients;
 pub mod setup;
 pub mod sso;
 pub mod telemetry;
 pub mod terminology;
 pub mod users;
+pub mod visits;
 
 use axum::Router;
 use axum::routing::{delete, get, post, put};
@@ -63,12 +65,52 @@ pub fn v1() -> Router<App> {
             get(facilities::list).post(facilities::create),
         )
         .route(
+            "/facilities/{facility_id}/time-zone",
+            put(facilities::set_time_zone),
+        )
+        .route(
             "/facilities/{facility_id}/units",
             get(facilities::list_units).post(facilities::create_unit),
         )
         .route(
             "/facilities/{facility_id}/employees",
             get(facilities::list_employees).post(facilities::create_employee),
+        )
+        .route(
+            "/facilities/{facility_id}/employees/{employee_id}",
+            put(facilities::update_employee),
+        )
+        .route(
+            "/facilities/{facility_id}/schedules",
+            get(facilities::list_schedules).post(facilities::create_schedule),
+        )
+        .route(
+            "/facilities/{facility_id}/schedules/{schedule_id}/active",
+            put(facilities::set_schedule_active),
+        )
+        .route(
+            "/facilities/{facility_id}/patients",
+            get(patients::search).post(patients::create),
+        )
+        .route(
+            "/facilities/{facility_id}/patients/{patient_id}",
+            get(patients::get).put(patients::update),
+        )
+        .route(
+            "/facilities/{facility_id}/patients/{patient_id}/visits",
+            get(patients::visits),
+        )
+        .route(
+            "/facilities/{facility_id}/visits",
+            get(visits::list).post(visits::create),
+        )
+        .route(
+            "/facilities/{facility_id}/visits/{visit_id}",
+            get(visits::get),
+        )
+        .route(
+            "/facilities/{facility_id}/visits/{visit_id}/cancel",
+            post(visits::cancel),
         )
         .route(
             "/facilities/{facility_id}/tariffs",

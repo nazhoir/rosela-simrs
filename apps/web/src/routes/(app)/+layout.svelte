@@ -32,7 +32,16 @@
 	const groups = [
 		{
 			label: t('nav.group.services'),
-			items: [{ href: '/(app)', label: t('nav.home'), icon: 'home', perm: null }]
+			items: [
+				{ href: '/(app)', label: t('nav.home'), icon: 'home', perm: null },
+				{
+					href: '/(app)/registration',
+					label: t('nav.registration'),
+					icon: 'registration',
+					perm: 'patient.patient.read'
+				},
+				{ href: '/(app)/visits', label: t('nav.visits'), icon: 'visits', perm: 'visit.visit.read' }
+			]
 		},
 		{
 			label: t('nav.group.support'),
@@ -53,6 +62,12 @@
 					href: '/(app)/employees',
 					label: t('nav.employees'),
 					icon: 'employees',
+					perm: 'core.employee.read'
+				},
+				{
+					href: '/(app)/schedules',
+					label: t('nav.schedules'),
+					icon: 'schedules',
 					perm: 'core.employee.read'
 				},
 				{
