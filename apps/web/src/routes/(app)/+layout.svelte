@@ -60,6 +60,12 @@
 					perm: 'lab.order.read'
 				},
 				{
+					href: '/(app)/radiology',
+					label: t('nav.radiology'),
+					icon: 'radiology',
+					perm: 'radiology.order.read'
+				},
+				{
 					href: '/(app)/stock',
 					label: t('nav.stock'),
 					icon: 'stock',

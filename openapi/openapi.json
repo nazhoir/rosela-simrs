@@ -4742,6 +4742,624 @@
         }
       }
     },
+    "/api/v1/facilities/{facility_id}/radiology/exams": {
+      "get": {
+        "tags": [
+          "radiology"
+        ],
+        "operationId": "listRadiologyExams",
+        "parameters": [
+          {
+            "name": "facility_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "all",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/List_RadiologyExam"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "radiology"
+        ],
+        "operationId": "createRadiologyExam",
+        "parameters": [
+          {
+            "name": "facility_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RadiologyExamInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RadiologyExam"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/facilities/{facility_id}/radiology/exams/{exam_id}": {
+      "put": {
+        "tags": [
+          "radiology"
+        ],
+        "operationId": "updateRadiologyExam",
+        "parameters": [
+          {
+            "name": "facility_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "exam_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RadiologyExamInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RadiologyExam"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/facilities/{facility_id}/radiology/orders": {
+      "get": {
+        "tags": [
+          "radiology"
+        ],
+        "summary": "Orders of a day; with `status=ordered` and `modality`, the worklist a\nPACS or RIS bridge turns into a DICOM Modality Worklist",
+        "operationId": "listRadiologyOrders",
+        "parameters": [
+          {
+            "name": "facility_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "date",
+            "in": "query",
+            "description": "Day of the visits (`YYYY-MM-DD`); today in the facility's time zone by default.",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          },
+          {
+            "name": "status",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "$ref": "#/components/schemas/RadiologyStatus"
+            }
+          },
+          {
+            "name": "modality",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "$ref": "#/components/schemas/Modality"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/List_RadiologyOrder"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/facilities/{facility_id}/radiology/orders/{order_id}": {
+      "get": {
+        "tags": [
+          "radiology"
+        ],
+        "operationId": "getRadiologyOrder",
+        "parameters": [
+          {
+            "name": "facility_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "order_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RadiologyOrder"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/facilities/{facility_id}/radiology/orders/{order_id}/cancel": {
+      "post": {
+        "tags": [
+          "radiology"
+        ],
+        "operationId": "cancelRadiologyOrder",
+        "parameters": [
+          {
+            "name": "facility_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "order_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CancelOrderInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RadiologyOrder"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/facilities/{facility_id}/radiology/orders/{order_id}/perform": {
+      "post": {
+        "tags": [
+          "radiology"
+        ],
+        "operationId": "performRadiology",
+        "parameters": [
+          {
+            "name": "facility_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "order_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PerformInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RadiologyOrder"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/facilities/{facility_id}/radiology/orders/{order_id}/report": {
+      "post": {
+        "tags": [
+          "radiology"
+        ],
+        "summary": "Writes the radiologist's report, or an addendum with a reason",
+        "operationId": "reportRadiology",
+        "parameters": [
+          {
+            "name": "facility_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "order_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReportInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RadiologyOrder"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/facilities/{facility_id}/radiology/settings": {
+      "get": {
+        "tags": [
+          "radiology"
+        ],
+        "operationId": "getRadiologySettings",
+        "parameters": [
+          {
+            "name": "facility_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RadiologySettings"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "radiology"
+        ],
+        "summary": "Sets the PACS viewer URL template (`{accession}`, `{study_uid}`)",
+        "operationId": "saveRadiologySettings",
+        "parameters": [
+          {
+            "name": "facility_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RadiologySettings"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RadiologySettings"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/facilities/{facility_id}/roles": {
       "get": {
         "tags": [
@@ -7326,6 +7944,135 @@
             }
           },
           "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/facilities/{facility_id}/visits/{visit_id}/radiology-orders": {
+      "get": {
+        "tags": [
+          "radiology"
+        ],
+        "operationId": "listVisitRadiologyOrders",
+        "parameters": [
+          {
+            "name": "facility_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "visit_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/List_RadiologyOrder"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "radiology"
+        ],
+        "summary": "Orders radiology examinations for a visit, one order per examination",
+        "operationId": "orderRadiology",
+        "parameters": [
+          {
+            "name": "facility_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "visit_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RadiologyOrderInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/List_RadiologyOrder"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "422": {
             "description": "",
             "content": {
               "application/json": {
@@ -11418,6 +12165,224 @@
           }
         }
       },
+      "List_RadiologyExam": {
+        "type": "object",
+        "description": "Wrapper for list responses, leaving room for a cursor later.",
+        "required": [
+          "items"
+        ],
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "id",
+                "code",
+                "name",
+                "modality",
+                "is_active"
+              ],
+              "properties": {
+                "body_part": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "code": {
+                  "type": "string"
+                },
+                "id": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "is_active": {
+                  "type": "boolean"
+                },
+                "loinc_code": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "modality": {
+                  "$ref": "#/components/schemas/Modality"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "tariff_id": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "format": "uuid"
+                }
+              }
+            }
+          }
+        }
+      },
+      "List_RadiologyOrder": {
+        "type": "object",
+        "description": "Wrapper for list responses, leaving room for a cursor later.",
+        "required": [
+          "items"
+        ],
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "id",
+                "number",
+                "visit_id",
+                "patient_id",
+                "mrn",
+                "patient_name",
+                "sex",
+                "birth_date",
+                "age_years",
+                "unit_name",
+                "exam_name",
+                "modality",
+                "ordered_by_name",
+                "ordered_at",
+                "priority",
+                "status",
+                "earlier_reports"
+              ],
+              "properties": {
+                "age_years": {
+                  "type": "integer",
+                  "format": "int32"
+                },
+                "birth_date": {
+                  "type": "string",
+                  "format": "date"
+                },
+                "body_part": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "cancelled_reason": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "clinical_note": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "earlier_reports": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/RadiologyReport"
+                  },
+                  "description": "Earlier reports an addendum followed, newest first."
+                },
+                "exam_name": {
+                  "type": "string"
+                },
+                "id": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "modality": {
+                  "$ref": "#/components/schemas/Modality"
+                },
+                "mrn": {
+                  "type": "string"
+                },
+                "number": {
+                  "type": "string",
+                  "description": "Also the DICOM accession number."
+                },
+                "ordered_at": {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                "ordered_by_name": {
+                  "type": "string"
+                },
+                "patient_id": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "patient_name": {
+                  "type": "string"
+                },
+                "performed_at": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "format": "date-time"
+                },
+                "performed_by_name": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "performed_note": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "priority": {
+                  "$ref": "#/components/schemas/Priority"
+                },
+                "report": {
+                  "oneOf": [
+                    {
+                      "type": "null"
+                    },
+                    {
+                      "$ref": "#/components/schemas/RadiologyReport",
+                      "description": "The report in force."
+                    }
+                  ]
+                },
+                "sex": {
+                  "$ref": "#/components/schemas/Sex"
+                },
+                "status": {
+                  "$ref": "#/components/schemas/RadiologyStatus"
+                },
+                "study_instance_uid": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "unit_name": {
+                  "type": "string"
+                },
+                "viewer_link": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "description": "Opens the study in the facility's PACS viewer, when one is set up."
+                },
+                "visit_id": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            }
+          }
+        }
+      },
       "List_Role": {
         "type": "object",
         "description": "Wrapper for list responses, leaving room for a cursor later.",
@@ -12655,6 +13620,20 @@
           }
         }
       },
+      "Modality": {
+        "type": "string",
+        "description": "DICOM modality codes the facility orders by.",
+        "enum": [
+          "CR",
+          "DX",
+          "CT",
+          "MR",
+          "US",
+          "MG",
+          "FL",
+          "OT"
+        ]
+      },
       "MovementKind": {
         "type": "string",
         "description": "One line of the stock ledger (kartu stok).",
@@ -13688,6 +14667,25 @@
           "edc"
         ]
       },
+      "PerformInput": {
+        "type": "object",
+        "properties": {
+          "note": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Contrast, exposure or anything the radiologist should know."
+          },
+          "study_instance_uid": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "DICOM Study Instance UID, when the modality or PACS shows it."
+          }
+        }
+      },
       "Permission": {
         "type": "object",
         "required": [
@@ -14162,6 +15160,320 @@
           }
         }
       },
+      "RadiologyExam": {
+        "type": "object",
+        "required": [
+          "id",
+          "code",
+          "name",
+          "modality",
+          "is_active"
+        ],
+        "properties": {
+          "body_part": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "code": {
+            "type": "string"
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "is_active": {
+            "type": "boolean"
+          },
+          "loinc_code": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "modality": {
+            "$ref": "#/components/schemas/Modality"
+          },
+          "name": {
+            "type": "string"
+          },
+          "tariff_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
+          }
+        }
+      },
+      "RadiologyExamInput": {
+        "type": "object",
+        "required": [
+          "code",
+          "name",
+          "modality"
+        ],
+        "properties": {
+          "body_part": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "code": {
+            "type": "string",
+            "description": "Ignored when changing an examination."
+          },
+          "is_active": {
+            "type": "boolean"
+          },
+          "loinc_code": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "modality": {
+            "$ref": "#/components/schemas/Modality"
+          },
+          "name": {
+            "type": "string"
+          },
+          "tariff_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
+          }
+        }
+      },
+      "RadiologyOrder": {
+        "type": "object",
+        "required": [
+          "id",
+          "number",
+          "visit_id",
+          "patient_id",
+          "mrn",
+          "patient_name",
+          "sex",
+          "birth_date",
+          "age_years",
+          "unit_name",
+          "exam_name",
+          "modality",
+          "ordered_by_name",
+          "ordered_at",
+          "priority",
+          "status",
+          "earlier_reports"
+        ],
+        "properties": {
+          "age_years": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "birth_date": {
+            "type": "string",
+            "format": "date"
+          },
+          "body_part": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "cancelled_reason": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "clinical_note": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "earlier_reports": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RadiologyReport"
+            },
+            "description": "Earlier reports an addendum followed, newest first."
+          },
+          "exam_name": {
+            "type": "string"
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "modality": {
+            "$ref": "#/components/schemas/Modality"
+          },
+          "mrn": {
+            "type": "string"
+          },
+          "number": {
+            "type": "string",
+            "description": "Also the DICOM accession number."
+          },
+          "ordered_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "ordered_by_name": {
+            "type": "string"
+          },
+          "patient_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "patient_name": {
+            "type": "string"
+          },
+          "performed_at": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
+          "performed_by_name": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "performed_note": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "priority": {
+            "$ref": "#/components/schemas/Priority"
+          },
+          "report": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/RadiologyReport",
+                "description": "The report in force."
+              }
+            ]
+          },
+          "sex": {
+            "$ref": "#/components/schemas/Sex"
+          },
+          "status": {
+            "$ref": "#/components/schemas/RadiologyStatus"
+          },
+          "study_instance_uid": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "unit_name": {
+            "type": "string"
+          },
+          "viewer_link": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Opens the study in the facility's PACS viewer, when one is set up."
+          },
+          "visit_id": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      },
+      "RadiologyOrderInput": {
+        "type": "object",
+        "description": "Examinations ordered for a visit; each becomes its own order with its\nown accession number.",
+        "required": [
+          "exam_ids",
+          "priority"
+        ],
+        "properties": {
+          "clinical_note": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "exam_ids": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          "priority": {
+            "$ref": "#/components/schemas/Priority"
+          }
+        }
+      },
+      "RadiologyReport": {
+        "type": "object",
+        "required": [
+          "findings",
+          "impression",
+          "reporter_name",
+          "reported_at"
+        ],
+        "properties": {
+          "addendum_reason": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Set on an addendum to an earlier report."
+          },
+          "findings": {
+            "type": "string"
+          },
+          "impression": {
+            "type": "string"
+          },
+          "reported_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "reporter_name": {
+            "type": "string"
+          }
+        }
+      },
+      "RadiologySettings": {
+        "type": "object",
+        "properties": {
+          "viewer_url": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "PACS viewer URL with `{accession}` and/or `{study_uid}`."
+          }
+        }
+      },
+      "RadiologyStatus": {
+        "type": "string",
+        "enum": [
+          "ordered",
+          "performed",
+          "reported",
+          "cancelled"
+        ]
+      },
       "ReceiptInput": {
         "type": "object",
         "description": "Goods received from a supplier into a store.",
@@ -14346,6 +15658,28 @@
         ],
         "properties": {
           "reason": {
+            "type": "string"
+          }
+        }
+      },
+      "ReportInput": {
+        "type": "object",
+        "required": [
+          "findings",
+          "impression"
+        ],
+        "properties": {
+          "addendum_reason": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Required for an addendum to a released report."
+          },
+          "findings": {
+            "type": "string"
+          },
+          "impression": {
             "type": "string"
           }
         }

@@ -46,6 +46,10 @@ interpretation and reference range) and DiagnosticReport, all pointing to that E
 Encounter is sent the message waits and is retried. A corrected result sends the order again with
 status `corrected`. Fill in LOINC codes on the laboratory test list for coded results.
 
+Radiology reports follow the same path: once the radiologist reports an order, the worker posts
+ServiceRequest, one Observation with the findings and DiagnosticReport (category RAD) with the
+impression as its conclusion. An addendum sends the order again with status `corrected`.
+
 ## When something goes wrong
 
 The page lists today's visits with their status. A problem a person must fix says what to do, for

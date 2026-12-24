@@ -636,7 +636,39 @@ export const messages = {
 	'lab.specimen.csf': 'Cairan serebrospinal',
 	'lab.specimen.other': 'Lainnya',
 	'line.kind.laboratory': 'Laboratorium',
-	'line.kind.radiology': 'Radiologi'
+	'line.kind.radiology': 'Radiologi',
+
+	// Radiology (phase 2)
+	'nav.radiology': 'Radiologi',
+	'permission.radiology.exam.manage':
+		'Mengubah daftar pemeriksaan radiologi, tarif dan penampil PACS',
+	'permission.radiology.order.create': 'Meminta pemeriksaan radiologi',
+	'permission.radiology.order.read': 'Melihat permintaan, worklist dan ekspertise radiologi',
+	'permission.radiology.exam.perform': 'Mengerjakan pemeriksaan radiologi',
+	'permission.radiology.report.write': 'Menulis ekspertise radiologi',
+	'radiology.exam_not_found': 'Pemeriksaan radiologi tidak ditemukan atau tidak aktif.',
+	'radiology.order_not_found': 'Permintaan radiologi tidak ditemukan.',
+	'radiology.exams_required': 'Pilih paling sedikit satu pemeriksaan, paling banyak 10.',
+	'radiology.duplicate_exam': 'Pemeriksaan yang sama dipilih lebih dari satu kali.',
+	'radiology.status_changed': 'Status permintaan sudah berubah. Muat ulang halaman.',
+	'radiology.not_performed': 'Pemeriksaan belum dikerjakan.',
+	'radiology.uid_invalid': 'Study Instance UID hanya berisi angka yang dipisah titik.',
+	'radiology.addendum_reason_required': 'Ekspertise sudah dirilis. Tulis alasan adendum.',
+	'radiology.already_reported': 'Ekspertise sudah dirilis dan permintaan tidak bisa dibatalkan.',
+	'radiology.viewer_url_invalid':
+		'Alamat penampil harus diawali http:// atau https:// dan memuat {accession} atau {study_uid}.',
+	'radiology.status.ordered': 'Menunggu dikerjakan',
+	'radiology.status.performed': 'Menunggu ekspertise',
+	'radiology.status.reported': 'Selesai',
+	'radiology.status.cancelled': 'Batal',
+	'modality.CR': 'Rontgen (CR)',
+	'modality.DX': 'Rontgen digital (DX)',
+	'modality.CT': 'CT scan',
+	'modality.MR': 'MRI',
+	'modality.US': 'USG',
+	'modality.MG': 'Mamografi',
+	'modality.FL': 'Fluoroskopi',
+	'modality.OT': 'Lainnya'
 } as const;
 
 export type MessageCode = keyof typeof messages;

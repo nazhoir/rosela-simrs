@@ -16,6 +16,7 @@ pub mod lab;
 pub mod nik;
 pub mod patient;
 pub mod permission;
+pub mod radiology;
 pub mod stock;
 pub mod visit;
 

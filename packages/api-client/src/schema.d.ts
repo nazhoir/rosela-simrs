@@ -1461,6 +1461,140 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/facilities/{facility_id}/radiology/exams": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["listRadiologyExams"];
+        put?: never;
+        post: operations["createRadiologyExam"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/facilities/{facility_id}/radiology/exams/{exam_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: operations["updateRadiologyExam"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/facilities/{facility_id}/radiology/orders": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Orders of a day; with `status=ordered` and `modality`, the worklist a
+         *     PACS or RIS bridge turns into a DICOM Modality Worklist
+         */
+        get: operations["listRadiologyOrders"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/facilities/{facility_id}/radiology/orders/{order_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["getRadiologyOrder"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/facilities/{facility_id}/radiology/orders/{order_id}/cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["cancelRadiologyOrder"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/facilities/{facility_id}/radiology/orders/{order_id}/perform": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["performRadiology"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/facilities/{facility_id}/radiology/orders/{order_id}/report": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Writes the radiologist's report, or an addendum with a reason */
+        post: operations["reportRadiology"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/facilities/{facility_id}/radiology/settings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["getRadiologySettings"];
+        /** Sets the PACS viewer URL template (`{accession}`, `{study_uid}`) */
+        put: operations["saveRadiologySettings"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/facilities/{facility_id}/roles": {
         parameters: {
             query?: never;
@@ -2022,6 +2156,23 @@ export interface paths {
         put?: never;
         /** Sets a procedure aside; it stays in the record with the reason */
         post: operations["removeProcedure"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/facilities/{facility_id}/visits/{visit_id}/radiology-orders": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["listVisitRadiologyOrders"];
+        put?: never;
+        /** Orders radiology examinations for a visit, one order per examination */
+        post: operations["orderRadiology"];
         delete?: never;
         options?: never;
         head?: never;
@@ -3231,6 +3382,62 @@ export interface components {
             }[];
         };
         /** @description Wrapper for list responses, leaving room for a cursor later. */
+        List_RadiologyExam: {
+            items: {
+                body_part?: string | null;
+                code: string;
+                /** Format: uuid */
+                id: string;
+                is_active: boolean;
+                loinc_code?: string | null;
+                modality: components["schemas"]["Modality"];
+                name: string;
+                /** Format: uuid */
+                tariff_id?: string | null;
+            }[];
+        };
+        /** @description Wrapper for list responses, leaving room for a cursor later. */
+        List_RadiologyOrder: {
+            items: {
+                /** Format: int32 */
+                age_years: number;
+                /** Format: date */
+                birth_date: string;
+                body_part?: string | null;
+                cancelled_reason?: string | null;
+                clinical_note?: string | null;
+                /** @description Earlier reports an addendum followed, newest first. */
+                earlier_reports: components["schemas"]["RadiologyReport"][];
+                exam_name: string;
+                /** Format: uuid */
+                id: string;
+                modality: components["schemas"]["Modality"];
+                mrn: string;
+                /** @description Also the DICOM accession number. */
+                number: string;
+                /** Format: date-time */
+                ordered_at: string;
+                ordered_by_name: string;
+                /** Format: uuid */
+                patient_id: string;
+                patient_name: string;
+                /** Format: date-time */
+                performed_at?: string | null;
+                performed_by_name?: string | null;
+                performed_note?: string | null;
+                priority: components["schemas"]["Priority"];
+                report?: null | components["schemas"]["RadiologyReport"];
+                sex: components["schemas"]["Sex"];
+                status: components["schemas"]["RadiologyStatus"];
+                study_instance_uid?: string | null;
+                unit_name: string;
+                /** @description Opens the study in the facility's PACS viewer, when one is set up. */
+                viewer_link?: string | null;
+                /** Format: uuid */
+                visit_id: string;
+            }[];
+        };
+        /** @description Wrapper for list responses, leaving room for a cursor later. */
         List_Role: {
             items: {
                 /**
@@ -3650,6 +3857,11 @@ export interface components {
             code: string;
         };
         /**
+         * @description DICOM modality codes the facility orders by.
+         * @enum {string}
+         */
+        Modality: "CR" | "DX" | "CT" | "MR" | "US" | "MG" | "FL" | "OT";
+        /**
          * @description One line of the stock ledger (kartu stok).
          * @enum {string}
          */
@@ -3951,6 +4163,12 @@ export interface components {
         };
         /** @enum {string} */
         PaymentMethod: "cash" | "edc";
+        PerformInput: {
+            /** @description Contrast, exposure or anything the radiologist should know. */
+            note?: string | null;
+            /** @description DICOM Study Instance UID, when the modality or PACS shows it. */
+            study_instance_uid?: string | null;
+        };
         Permission: {
             code: string;
             /** @description English description from the catalogue; clients show their own text. */
@@ -4090,6 +4308,91 @@ export interface components {
             visit: components["schemas"]["Visit"];
             vitals?: null | components["schemas"]["VitalSigns"];
         };
+        RadiologyExam: {
+            body_part?: string | null;
+            code: string;
+            /** Format: uuid */
+            id: string;
+            is_active: boolean;
+            loinc_code?: string | null;
+            modality: components["schemas"]["Modality"];
+            name: string;
+            /** Format: uuid */
+            tariff_id?: string | null;
+        };
+        RadiologyExamInput: {
+            body_part?: string | null;
+            /** @description Ignored when changing an examination. */
+            code: string;
+            is_active?: boolean;
+            loinc_code?: string | null;
+            modality: components["schemas"]["Modality"];
+            name: string;
+            /** Format: uuid */
+            tariff_id?: string | null;
+        };
+        RadiologyOrder: {
+            /** Format: int32 */
+            age_years: number;
+            /** Format: date */
+            birth_date: string;
+            body_part?: string | null;
+            cancelled_reason?: string | null;
+            clinical_note?: string | null;
+            /** @description Earlier reports an addendum followed, newest first. */
+            earlier_reports: components["schemas"]["RadiologyReport"][];
+            exam_name: string;
+            /** Format: uuid */
+            id: string;
+            modality: components["schemas"]["Modality"];
+            mrn: string;
+            /** @description Also the DICOM accession number. */
+            number: string;
+            /** Format: date-time */
+            ordered_at: string;
+            ordered_by_name: string;
+            /** Format: uuid */
+            patient_id: string;
+            patient_name: string;
+            /** Format: date-time */
+            performed_at?: string | null;
+            performed_by_name?: string | null;
+            performed_note?: string | null;
+            priority: components["schemas"]["Priority"];
+            report?: null | components["schemas"]["RadiologyReport"];
+            sex: components["schemas"]["Sex"];
+            status: components["schemas"]["RadiologyStatus"];
+            study_instance_uid?: string | null;
+            unit_name: string;
+            /** @description Opens the study in the facility's PACS viewer, when one is set up. */
+            viewer_link?: string | null;
+            /** Format: uuid */
+            visit_id: string;
+        };
+        /**
+         * @description Examinations ordered for a visit; each becomes its own order with its
+         *     own accession number.
+         */
+        RadiologyOrderInput: {
+            clinical_note?: string | null;
+            exam_ids: string[];
+            priority: components["schemas"]["Priority"];
+        };
+        RadiologyReport: {
+            /** @description Set on an addendum to an earlier report. */
+            addendum_reason?: string | null;
+            findings: string;
+            impression: string;
+            /** Format: date-time */
+            reported_at: string;
+            reporter_name: string;
+        };
+        RadiologySettings: {
+            /** @description PACS viewer URL with `{accession}` and/or `{study_uid}`. */
+            viewer_url?: string | null;
+        };
+        /** @enum {string} */
+        RadiologyStatus: "ordered" | "performed" | "reported" | "cancelled";
         /** @description Goods received from a supplier into a store. */
         ReceiptInput: {
             /** Format: date */
@@ -4151,6 +4454,12 @@ export interface components {
         /** @description Why an entry is set aside. It stays in the record. */
         RemoveEntry: {
             reason: string;
+        };
+        ReportInput: {
+            /** @description Required for an addendum to a released report. */
+            addendum_reason?: string | null;
+            findings: string;
+            impression: string;
         };
         /**
          * @description How a result compares with its reference.
@@ -7962,6 +8271,388 @@ export interface operations {
             };
         };
     };
+    listRadiologyExams: {
+        parameters: {
+            query?: {
+                all?: boolean;
+            };
+            header?: never;
+            path: {
+                facility_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["List_RadiologyExam"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    createRadiologyExam: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                facility_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RadiologyExamInput"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RadiologyExam"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    updateRadiologyExam: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                exam_id: string;
+                facility_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RadiologyExamInput"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RadiologyExam"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    listRadiologyOrders: {
+        parameters: {
+            query?: {
+                /** @description Day of the visits (`YYYY-MM-DD`); today in the facility's time zone by default. */
+                date?: string;
+                modality?: components["schemas"]["Modality"];
+                status?: components["schemas"]["RadiologyStatus"];
+            };
+            header?: never;
+            path: {
+                facility_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["List_RadiologyOrder"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    getRadiologyOrder: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                facility_id: string;
+                order_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RadiologyOrder"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    cancelRadiologyOrder: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                facility_id: string;
+                order_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CancelOrderInput"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RadiologyOrder"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    performRadiology: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                facility_id: string;
+                order_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PerformInput"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RadiologyOrder"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    reportRadiology: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                facility_id: string;
+                order_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReportInput"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RadiologyOrder"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    getRadiologySettings: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                facility_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RadiologySettings"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    saveRadiologySettings: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                facility_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RadiologySettings"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RadiologySettings"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
     listRoles: {
         parameters: {
             query?: never;
@@ -9610,6 +10301,86 @@ export interface operations {
                 };
             };
             409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    listVisitRadiologyOrders: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                facility_id: string;
+                visit_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["List_RadiologyOrder"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    orderRadiology: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                facility_id: string;
+                visit_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RadiologyOrderInput"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["List_RadiologyOrder"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            422: {
                 headers: {
                     [name: string]: unknown;
                 };

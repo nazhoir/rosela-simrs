@@ -692,7 +692,46 @@ async fn lab_content(
     }))
 }
 
-/// Loads the content of a report by kind. Radiology adds its own kind.
+async fn radiology_content(
+    tx: &mut Tx,
+    facility: Uuid,
+    order_id: Uuid,
+) -> AppResult<Option<ReportContent>> {
+    use rosela_db::repo::radiology;
+    let Some(o) = radiology::orders(tx, facility, None, None, Some(order_id), None)
+        .await?
+        .into_iter()
+        .next()
+        .filter(|o| o.status == "reported")
+    else {
+        return Ok(None);
+    };
+    let Some(r) = radiology::reports_of(tx, facility, order_id)
+        .await?
+        .into_iter()
+        .next()
+    else {
+        return Ok(None);
+    };
+    Ok(Some(ReportContent {
+        category: "RAD",
+        order_number: o.number,
+        ordered_at: o.ordered_at,
+        collected_at: o.performed_at,
+        issued_at: r.reported_at,
+        specimen: None,
+        items: vec![fhir::ReportItem {
+            loinc: o.loinc_code,
+            name: o.exam_name,
+            value: fhir::ReportValue::Text(r.findings),
+            interpretation: None,
+            reference: None,
+        }],
+        conclusion: Some(r.impression),
+    }))
+}
+
+/// Loads the content of a report by kind.
 pub(crate) async fn report_content(
     tx: &mut Tx,
     facility: Uuid,
@@ -701,6 +740,7 @@ pub(crate) async fn report_content(
 ) -> AppResult<Option<ReportContent>> {
     match kind {
         "laboratory" => lab_content(tx, facility, order_id).await,
+        "radiology" => radiology_content(tx, facility, order_id).await,
         _ => Ok(None),
     }
 }

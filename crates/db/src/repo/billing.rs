@@ -172,6 +172,28 @@ pub async fn lab_charges(
     .await
 }
 
+/// Radiology examinations with a tariff from the visit's orders that were
+/// not cancelled.
+pub async fn radiology_charges(
+    c: &mut PgConnection,
+    facility_id: Uuid,
+    visit_id: Uuid,
+) -> sqlx::Result<Vec<Charge>> {
+    sqlx::query_as!(
+        Charge,
+        r#"SELECT o.id AS source_id, t.name AS description, 1::numeric AS "quantity!",
+                  t.amount AS unit_price
+           FROM radiology.order o
+           JOIN core.tariff t ON t.id = o.tariff_id
+           WHERE o.facility_id = $1 AND o.visit_id = $2 AND o.status <> 'cancelled'
+           ORDER BY o.ordered_at"#,
+        facility_id,
+        visit_id
+    )
+    .fetch_all(c)
+    .await
+}
+
 /// The status of a visit's prescription, when there is one.
 pub async fn prescription_status(
     c: &mut PgConnection,
