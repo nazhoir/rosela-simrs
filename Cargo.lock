@@ -2960,6 +2960,13 @@ dependencies = [
 ]
 
 [[package]]
+name = "rosela-escpos"
+version = "0.1.0"
+dependencies = [
+ "serde",
+]
+
+[[package]]
 name = "rosela-integrations"
 version = "0.1.0"
 dependencies = [

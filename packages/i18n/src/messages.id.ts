@@ -710,6 +710,7 @@ export const messages = {
 	'emergency.disposition.died': 'Meninggal',
 	'emergency.disposition.dead_on_arrival': 'Meninggal sebelum tiba (DOA)',
 	'nav.bpjs': 'BPJS VClaim',
+	'nav.printer': 'Printer loket',
 	'permission.integration.bpjs.manage': 'Mengubah pengaturan dan kode BPJS',
 	'permission.bpjs.participant.read': 'Memeriksa peserta dan rujukan BPJS',
 	'permission.bpjs.sep.manage': 'Membuat dan menghapus SEP',

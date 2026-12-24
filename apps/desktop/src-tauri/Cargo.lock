@@ -2246,9 +2246,18 @@ dependencies = [
 name = "rosela-desktop"
 version = "0.1.0"
 dependencies = [
+ "rosela-escpos",
  "serde",
+ "serde_json",
  "tauri",
  "tauri-build",
+]
+
+[[package]]
+name = "rosela-escpos"
+version = "0.1.0"
+dependencies = [
+ "serde",
 ]
 
 [[package]]

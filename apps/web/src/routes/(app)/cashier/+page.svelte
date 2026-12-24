@@ -9,7 +9,9 @@
 	import { Badge, Button, Card, Field, Input } from '@rosela/ui';
 	import { api } from '#lib/api.js';
 	import FormError from '#lib/components/form-error.svelte';
+	import { device } from '#lib/device.js';
 	import { connectEvents } from '#lib/events.js';
+	import { receiptLines } from '#lib/receipts.js';
 	import { session } from '#lib/session.svelte.js';
 
 	type Entry = Schemas['CashierEntry'];
@@ -83,6 +85,32 @@
 			method = data.visit.payer === 'bpjs' ? 'bpjs' : 'cash';
 		} else failure = errorText(error);
 		await loadDay();
+	}
+
+	async function printReceipt() {
+		if (!invoice?.payment) return;
+		if (!device.isDesktop()) {
+			window.print();
+			return;
+		}
+		try {
+			await device.printReceipt(
+				receiptLines({
+					facility: invoice.facility_name,
+					number: invoice.number,
+					patient_name: invoice.patient.full_name,
+					mrn: invoice.patient.mrn,
+					paid_at: formatDateTime(invoice.payment.received_at),
+					lines: invoice.lines,
+					total: invoice.total,
+					method_label: t(`payment.method.${invoice.payment.method}`),
+					tendered: invoice.payment.tendered,
+					change: invoice.payment.change
+				})
+			);
+		} catch (e) {
+			failure = `Kuitansi belum tercetak: ${String(e)}`;
+		}
 	}
 
 	$effect(() => {
@@ -376,7 +404,7 @@
 
 			{#if invoice.status === 'paid'}
 				<div class="flex flex-wrap gap-2 print:hidden">
-					<Button onclick={() => window.print()}>Cetak kuitansi</Button>
+					<Button onclick={printReceipt}>Cetak kuitansi</Button>
 					{#if canVoid && !voiding}
 						<Button variant="outline" onclick={() => (voiding = true)}>Batalkan tagihan</Button>
 					{/if}

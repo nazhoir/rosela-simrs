@@ -21,6 +21,7 @@ rosela-audit = { path = "crates/audit" }
 rosela-auth = { path = "crates/auth" }
 rosela-db = { path = "crates/db" }
 rosela-domain = { path = "crates/domain" }
+rosela-escpos = { path = "crates/escpos" }
 rosela-integrations = { path = "crates/integrations" }
 rosela-migrate-khanza = { path = "crates/migrate-khanza" }
 rosela-payments-core = { path = "crates/payments-core" }
