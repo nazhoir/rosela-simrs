@@ -2423,6 +2423,68 @@
         }
       }
     },
+    "/api/v1/facilities/{facility_id}/time-zone": {
+      "put": {
+        "tags": [
+          "facilities"
+        ],
+        "summary": "Changes the facility's time zone (WIB, WITA or WIT), which decides the\nday of each visit",
+        "operationId": "setFacilityTimeZone",
+        "parameters": [
+          {
+            "name": "facility_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FacilityTimeZoneInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Facility"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/facilities/{facility_id}/units": {
       "get": {
         "tags": [
@@ -3813,6 +3875,7 @@
           "code",
           "name",
           "kind",
+          "time_zone",
           "is_active",
           "created_at"
         ],
@@ -3848,6 +3911,9 @@
               "string",
               "null"
             ]
+          },
+          "time_zone": {
+            "$ref": "#/components/schemas/FacilityTimeZone"
           }
         }
       },
@@ -3911,6 +3977,26 @@
           }
         },
         "additionalProperties": false
+      },
+      "FacilityTimeZone": {
+        "type": "string",
+        "description": "The facility's clock: it decides which day a visit belongs to and\nwhich weekday's practice schedules apply.",
+        "enum": [
+          "wib",
+          "wita",
+          "wit"
+        ]
+      },
+      "FacilityTimeZoneInput": {
+        "type": "object",
+        "required": [
+          "time_zone"
+        ],
+        "properties": {
+          "time_zone": {
+            "$ref": "#/components/schemas/FacilityTimeZone"
+          }
+        }
       },
       "FacilityUser": {
         "type": "object",
@@ -4228,6 +4314,7 @@
                 "code",
                 "name",
                 "kind",
+                "time_zone",
                 "is_active",
                 "created_at"
               ],
@@ -4263,6 +4350,9 @@
                     "string",
                     "null"
                   ]
+                },
+                "time_zone": {
+                  "$ref": "#/components/schemas/FacilityTimeZone"
                 }
               }
             }
@@ -4556,6 +4646,7 @@
                 "starts_at",
                 "ends_at",
                 "is_active",
+                "employee_active",
                 "booked"
               ],
               "properties": {
@@ -4563,6 +4654,10 @@
                   "type": "integer",
                   "format": "int64",
                   "description": "Visits already registered on this schedule for the day asked about\n(today by default)."
+                },
+                "employee_active": {
+                  "type": "boolean",
+                  "description": "False when the practitioner was deactivated: the schedule is not bookable."
                 },
                 "employee_id": {
                   "type": "string",
@@ -5297,6 +5392,17 @@
             "type": [
               "string",
               "null"
+            ]
+          },
+          "time_zone": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/FacilityTimeZone",
+                "description": "WIB when left out."
+              }
             ]
           }
         }
@@ -6097,6 +6203,7 @@
           "starts_at",
           "ends_at",
           "is_active",
+          "employee_active",
           "booked"
         ],
         "properties": {
@@ -6104,6 +6211,10 @@
             "type": "integer",
             "format": "int64",
             "description": "Visits already registered on this schedule for the day asked about\n(today by default)."
+          },
+          "employee_active": {
+            "type": "boolean",
+            "description": "False when the practitioner was deactivated: the schedule is not bookable."
           },
           "employee_id": {
             "type": "string",

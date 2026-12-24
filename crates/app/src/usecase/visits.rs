@@ -80,7 +80,7 @@ pub(crate) async fn register_in(
     let (day, weekday) = core::facility_today(tx, facility).await?;
     let mut practitioner = input.practitioner_id;
     if let Some(schedule_id) = input.schedule_id {
-        let s = core::get_schedule(tx, facility, schedule_id)
+        let s = core::lock_schedule(tx, facility, schedule_id)
             .await?
             .filter(|s| s.is_active)
             .ok_or(AppError::NotFound("schedule.not_found"))?;

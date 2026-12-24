@@ -42,6 +42,7 @@ use utoipa::openapi::security::{ApiKey, ApiKeyValue, HttpAuthScheme, HttpBuilder
         routes::auth::mark_all_notifications_read,
         routes::facilities::list,
         routes::facilities::create,
+        routes::facilities::set_time_zone,
         routes::facilities::list_units,
         routes::facilities::create_unit,
         routes::facilities::list_employees,

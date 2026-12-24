@@ -92,6 +92,8 @@ pub struct Schedule {
     /// Patients per session; absent means no limit.
     pub quota: Option<i32>,
     pub is_active: bool,
+    /// False when the practitioner was deactivated: the schedule is not bookable.
+    pub employee_active: bool,
     /// Visits already registered on this schedule for the day asked about
     /// (today by default).
     pub booked: i64,

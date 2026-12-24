@@ -10,7 +10,9 @@ use crate::{App, AppError, AppResult, RequestMeta};
 use rosela_auth::authz::Principal;
 use rosela_db::PgConnection;
 use rosela_db::repo::core::{self, EmployeeRow, FacilityRow, ScheduleRow, TariffRow, UnitRow};
-use rosela_domain::facility::{FacilityKind, PractitionerKind, UnitKind, validate_code};
+use rosela_domain::facility::{
+    FacilityKind, FacilityTimeZone, PractitionerKind, UnitKind, validate_code,
+};
 use rosela_domain::ids::FacilityId;
 use rosela_domain::nik::Nik;
 use rosela_domain::permission::codes;
@@ -24,6 +26,7 @@ pub(crate) fn facility_dto(f: FacilityRow) -> Facility {
         kind: FacilityKind::parse(&f.kind).unwrap_or(FacilityKind::Other),
         regency: f.regency,
         province: f.province,
+        time_zone: FacilityTimeZone::from_db(&f.time_zone),
         is_active: f.is_active,
         created_at: f.created_at,
     }
@@ -46,10 +49,42 @@ pub(crate) async fn insert_facility(c: &mut PgConnection, input: &NewFacility) -
             kind: input.kind.as_str(),
             regency: regency.as_deref(),
             province: province.as_deref(),
+            time_zone: input.time_zone.unwrap_or(FacilityTimeZone::Wib).as_str(),
         },
     )
     .await?;
     Ok(id)
+}
+
+/// Changes a facility's time zone. Visits already registered keep their day.
+pub async fn set_time_zone(
+    app: &App,
+    meta: &RequestMeta,
+    p: &Principal,
+    facility: Uuid,
+    zone: FacilityTimeZone,
+) -> AppResult<Facility> {
+    p.require_anywhere(codes::FACILITY_CREATE)?;
+    p.require(FacilityId(facility), codes::FACILITY_READ)?;
+    let mut tx = app.db.begin().await.map_err(AppError::from)?;
+    if !core::set_time_zone(&mut tx, facility, zone.as_str()).await? {
+        return Err(AppError::NotFound("core.facility_not_found"));
+    }
+    let mut r = audit(
+        meta,
+        Some(p.user_id.0),
+        Some(facility),
+        "core.facility.time_zone",
+        "facility",
+    );
+    r.resource_id = Some(facility.to_string());
+    r.details = serde_json::json!({ "time_zone": zone.as_str() });
+    rosela_db::repo::audit::append(&mut tx, &r).await?;
+    let f = core::get_facility(&mut tx, facility)
+        .await?
+        .ok_or(AppError::NotFound("core.facility_not_found"))?;
+    tx.commit().await?;
+    Ok(facility_dto(f))
 }
 
 pub async fn list_facilities(app: &App, p: &Principal) -> AppResult<Vec<Facility>> {
@@ -294,6 +329,7 @@ fn schedule_dto(s: core::ScheduleView) -> Schedule {
         ends_at: s.ends_at,
         quota: s.quota,
         is_active: s.is_active,
+        employee_active: s.employee_active,
         booked: s.booked,
     }
 }
@@ -315,7 +351,7 @@ pub async fn list_schedules(
         core::list_schedules(&mut tx, facility, today_only.then_some(weekday), day)
             .await?
             .into_iter()
-            .filter(|s| !today_only || s.is_active)
+            .filter(|s| !today_only || (s.is_active && s.employee_active))
             .map(schedule_dto)
             .collect(),
     )
@@ -387,6 +423,7 @@ pub async fn create_schedule(
         ends_at: row.ends_at,
         quota: row.quota,
         is_active: true,
+        employee_active: employee.is_active,
         booked: 0,
     })
 }

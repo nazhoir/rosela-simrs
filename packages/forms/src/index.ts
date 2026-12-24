@@ -61,10 +61,13 @@ export const mfaCodeForm = z.object({
 		.regex(/^(\d{6}|[a-z0-9]{4}-[a-z0-9]{4}-[a-z0-9]{4})$/i, { message: 'auth.mfa_invalid' })
 });
 
+export const facilityTimeZone = z.enum(['wib', 'wita', 'wit']);
+
 export const facilityForm = z.object({
 	code,
 	name: required(200),
 	kind: facilityKind,
+	time_zone: facilityTimeZone.default('wib'),
 	regency: z.string().trim().max(100, { message: 'common.too_long' }).optional(),
 	province: z.string().trim().max(100, { message: 'common.too_long' }).optional()
 });

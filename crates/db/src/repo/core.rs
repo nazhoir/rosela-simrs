@@ -15,6 +15,7 @@ pub struct FacilityRow {
     pub kind: String,
     pub regency: Option<String>,
     pub province: Option<String>,
+    pub time_zone: String,
     pub is_active: bool,
     pub created_at: OffsetDateTime,
 }
@@ -26,18 +27,20 @@ pub struct NewFacility<'a> {
     pub kind: &'a str,
     pub regency: Option<&'a str>,
     pub province: Option<&'a str>,
+    pub time_zone: &'a str,
 }
 
 pub async fn insert_facility(c: &mut PgConnection, f: &NewFacility<'_>) -> sqlx::Result<()> {
     sqlx::query!(
-        "INSERT INTO core.facility (id, code, name, kind, regency, province)
-         VALUES ($1, $2, $3, $4, $5, $6)",
+        "INSERT INTO core.facility (id, code, name, kind, regency, province, time_zone)
+         VALUES ($1, $2, $3, $4, $5, $6, $7)",
         f.id,
         f.code,
         f.name,
         f.kind,
         f.regency,
-        f.province
+        f.province,
+        f.time_zone
     )
     .execute(c)
     .await?;
@@ -47,7 +50,7 @@ pub async fn insert_facility(c: &mut PgConnection, f: &NewFacility<'_>) -> sqlx:
 pub async fn get_facility(c: &mut PgConnection, id: Uuid) -> sqlx::Result<Option<FacilityRow>> {
     sqlx::query_as!(
         FacilityRow,
-        "SELECT id, code, name, kind, regency, province, is_active, created_at
+        "SELECT id, code, name, kind, regency, province, time_zone, is_active, created_at
          FROM core.facility WHERE id = $1",
         id
     )
@@ -62,7 +65,8 @@ pub async fn list_facilities_for_user(
 ) -> sqlx::Result<Vec<FacilityRow>> {
     sqlx::query_as!(
         FacilityRow,
-        "SELECT DISTINCT f.id, f.code, f.name, f.kind, f.regency, f.province, f.is_active, f.created_at
+        "SELECT DISTINCT f.id, f.code, f.name, f.kind, f.regency, f.province, f.time_zone,
+                f.is_active, f.created_at
          FROM core.facility f
          JOIN iam.user_role ur ON ur.facility_id = f.id
          WHERE ur.user_id = $1
@@ -71,6 +75,17 @@ pub async fn list_facilities_for_user(
     )
     .fetch_all(c)
     .await
+}
+
+pub async fn set_time_zone(c: &mut PgConnection, id: Uuid, zone: &str) -> sqlx::Result<bool> {
+    let done = sqlx::query!(
+        "UPDATE core.facility SET time_zone = $2 WHERE id = $1",
+        id,
+        zone
+    )
+    .execute(c)
+    .await?;
+    Ok(done.rows_affected() == 1)
 }
 
 pub async fn count_facilities(c: &mut PgConnection) -> sqlx::Result<i64> {
@@ -303,6 +318,25 @@ pub async fn set_schedule_active(
     Ok(done.rows_affected() == 1)
 }
 
+/// A schedule, locked until the transaction ends, so that registrations
+/// for its last places are counted one after the other.
+pub async fn lock_schedule(
+    c: &mut PgConnection,
+    facility_id: Uuid,
+    id: Uuid,
+) -> sqlx::Result<Option<ScheduleRow>> {
+    sqlx::query_as!(
+        ScheduleRow,
+        "SELECT id, facility_id, unit_id, employee_id, weekday, starts_at, ends_at, quota, is_active
+         FROM core.practice_schedule WHERE facility_id = $1 AND id = $2
+         FOR UPDATE",
+        facility_id,
+        id
+    )
+    .fetch_optional(c)
+    .await
+}
+
 pub async fn get_schedule(
     c: &mut PgConnection,
     facility_id: Uuid,
@@ -333,6 +367,8 @@ pub struct ScheduleView {
     pub ends_at: time::Time,
     pub quota: Option<i32>,
     pub is_active: bool,
+    /// The practitioner is still active; otherwise nobody can book it.
+    pub employee_active: bool,
     pub booked: i64,
 }
 
@@ -348,6 +384,7 @@ pub async fn list_schedules(
         ScheduleView,
         r#"SELECT s.id, s.unit_id, u.name AS unit_name, s.employee_id, e.full_name AS employee_name,
                   s.weekday, s.starts_at, s.ends_at, s.quota, s.is_active,
+                  e.is_active AS employee_active,
                   (SELECT count(*) FROM visit.visit v
                    WHERE v.schedule_id = s.id AND v.visit_date = $3
                      AND v.status NOT IN ('cancelled'))::bigint AS "booked!"

@@ -3,6 +3,7 @@
 	import { resolve } from '$app/paths';
 	import { t } from '@rosela/i18n';
 	import { Alert, Badge, Card } from '@rosela/ui';
+	import FacilityTimeZone from '#lib/components/facility-time-zone.svelte';
 	import { session } from '#lib/session.svelte.js';
 
 	const f = $derived(session.facility?.facility);
@@ -26,7 +27,7 @@
 
 {#if f}
 	<Card title={f.name} description="Fasyankes aktif">
-		<dl class="grid gap-3 text-sm sm:grid-cols-3">
+		<dl class="grid gap-3 text-sm sm:grid-cols-4">
 			<div>
 				<dt class="text-muted-foreground">Kode</dt>
 				<dd class="font-medium">{f.code}</dd>
@@ -38,6 +39,10 @@
 			<div>
 				<dt class="text-muted-foreground">Wilayah</dt>
 				<dd>{[f.regency, f.province].filter(Boolean).join(', ') || '-'}</dd>
+			</div>
+			<div>
+				<dt class="text-muted-foreground">Zona waktu</dt>
+				<dd><FacilityTimeZone facility={f} /></dd>
 			</div>
 		</dl>
 	</Card>

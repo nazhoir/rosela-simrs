@@ -126,7 +126,10 @@
 		{#snippet row(s)}
 			<td class="px-3 py-2">{t(`weekday.${s.weekday}`)}</td>
 			<td class="px-3 py-2">{s.unit_name}</td>
-			<td class="px-3 py-2">{s.employee_name}</td>
+			<td class="px-3 py-2">
+				{s.employee_name}
+				{#if !s.employee_active}<Badge tone="danger">Pegawai nonaktif</Badge>{/if}
+			</td>
 			<td class="px-3 py-2 tabular-nums">{s.starts_at}–{s.ends_at}</td>
 			<td class="px-3 py-2 tabular-nums">{s.quota ?? 'Tanpa batas'}</td>
 			<td class="px-3 py-2">

@@ -804,6 +804,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/facilities/{facility_id}/time-zone": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Changes the facility's time zone (WIB, WITA or WIT), which decides the
+         *     day of each visit
+         */
+        put: operations["setFacilityTimeZone"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/facilities/{facility_id}/units": {
         parameters: {
             query?: never;
@@ -1186,6 +1206,7 @@ export interface components {
             name: string;
             province?: string | null;
             regency?: string | null;
+            time_zone: components["schemas"]["FacilityTimeZone"];
         };
         /**
          * @description Kind of health facility. Hospital classes follow the A to D grading.
@@ -1203,6 +1224,15 @@ export interface components {
             regency?: string | null;
             /** Format: int32 */
             schema_version: number;
+        };
+        /**
+         * @description The facility's clock: it decides which day a visit belongs to and
+         *     which weekday's practice schedules apply.
+         * @enum {string}
+         */
+        FacilityTimeZone: "wib" | "wita" | "wit";
+        FacilityTimeZoneInput: {
+            time_zone: components["schemas"]["FacilityTimeZone"];
         };
         FacilityUser: {
             /** Format: date-time */
@@ -1298,6 +1328,7 @@ export interface components {
                 name: string;
                 province?: string | null;
                 regency?: string | null;
+                time_zone: components["schemas"]["FacilityTimeZone"];
             }[];
         };
         /** @description Wrapper for list responses, leaving room for a cursor later. */
@@ -1390,6 +1421,8 @@ export interface components {
                  *     (today by default).
                  */
                 booked: number;
+                /** @description False when the practitioner was deactivated: the schedule is not bookable. */
+                employee_active: boolean;
                 /** Format: uuid */
                 employee_id: string;
                 employee_name: string;
@@ -1644,6 +1677,7 @@ export interface components {
             name: string;
             province?: string | null;
             regency?: string | null;
+            time_zone?: null | components["schemas"]["FacilityTimeZone"];
         };
         NewSchedule: {
             /** Format: uuid */
@@ -1888,6 +1922,8 @@ export interface components {
              *     (today by default).
              */
             booked: number;
+            /** @description False when the practitioner was deactivated: the schedule is not bookable. */
+            employee_active: boolean;
             /** Format: uuid */
             employee_id: string;
             employee_name: string;
@@ -3871,6 +3907,47 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["TelemetryPreview"];
+                };
+            };
+        };
+    };
+    setFacilityTimeZone: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                facility_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["FacilityTimeZoneInput"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Facility"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
                 };
             };
         };

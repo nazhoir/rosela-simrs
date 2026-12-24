@@ -316,3 +316,101 @@ async fn other_facilities_and_roles_cannot_reach_patients(pool: PgPool) {
         .await;
     assert_eq!(res.status, StatusCode::FORBIDDEN);
 }
+
+#[sqlx::test(migrator = "rosela_db::MIGRATOR")]
+async fn quota_time_zone_and_inactive_practitioners(pool: PgPool) {
+    let (_app, router) = app(pool.clone()).await;
+    let mut c = Client::new(router.clone());
+    let f = setup_and_login(&mut c).await;
+    let (unit, doctor, schedule) = clinic(&mut c, &pool, &f, 1).await;
+
+    // Two desks register for the last place at the same moment: one wins.
+    let mut ids = Vec::new();
+    for nik in ["3301010101010011", "3301010101010012"] {
+        let res = c
+            .post(
+                &format!("/api/v1/facilities/{f}/patients"),
+                patient_body(nik, "Pasien Bersamaan"),
+            )
+            .await;
+        ids.push(res.body["id"].as_str().unwrap().to_owned());
+    }
+    let mut a = Client::new(router.clone());
+    a.cookies = c.cookies.clone();
+    a.csrf = c.csrf.clone();
+    let mut b = Client::new(router.clone());
+    b.cookies = c.cookies.clone();
+    b.csrf = c.csrf.clone();
+    let url = format!("/api/v1/facilities/{f}/visits");
+    let (ra, rb) = tokio::join!(
+        a.post(
+            &url,
+            json!({ "patient_id": ids[0], "unit_id": unit, "schedule_id": schedule })
+        ),
+        b.post(
+            &url,
+            json!({ "patient_id": ids[1], "unit_id": unit, "schedule_id": schedule })
+        ),
+    );
+    let mut statuses = [ra.status, rb.status];
+    statuses.sort();
+    assert_eq!(statuses, [StatusCode::CREATED, StatusCode::CONFLICT]);
+
+    // A deactivated practitioner's schedules are no longer offered today.
+    let res = c
+        .send(
+            "PUT",
+            &format!("/api/v1/facilities/{f}/employees/{doctor}"),
+            Some(
+                json!({ "full_name": "dr. Contoh Dokter, Sp.PD", "profession": "Dokter",
+                         "practitioner_kind": "specialist", "is_active": false }),
+            ),
+            true,
+        )
+        .await;
+    assert_eq!(res.status, StatusCode::OK, "{}", res.body);
+    let res = c
+        .get(&format!("/api/v1/facilities/{f}/schedules?today=true"))
+        .await;
+    assert!(res.body["items"].as_array().unwrap().is_empty());
+    let res = c.get(&format!("/api/v1/facilities/{f}/schedules")).await;
+    assert_eq!(res.body["items"][0]["employee_active"], false);
+
+    // The facility's time zone: WIB by default, chosen on creation, changed later.
+    let res = c.get("/api/v1/facilities").await;
+    assert_eq!(res.body["items"][0]["time_zone"], "wib");
+    let res = c
+        .post(
+            "/api/v1/facilities",
+            json!({ "code": "KLINIK-MKS", "name": "Klinik Makassar", "kind": "clinic",
+                    "time_zone": "wita" }),
+        )
+        .await;
+    assert_eq!(res.body["time_zone"], "wita", "{}", res.body);
+    let res = c
+        .send(
+            "PUT",
+            &format!("/api/v1/facilities/{f}/time-zone"),
+            Some(json!({ "time_zone": "wit" })),
+            true,
+        )
+        .await;
+    assert_eq!(res.body["time_zone"], "wit", "{}", res.body);
+    let zone: String =
+        sqlx::query_scalar("SELECT time_zone FROM core.facility WHERE id = $1::uuid")
+            .bind(&f)
+            .fetch_one(&pool)
+            .await
+            .unwrap();
+    assert_eq!(zone, "Asia/Jayapura");
+    let mut clerk = user_with_role(&mut c, &f, "loket", "registration_officer").await;
+    let res = clerk
+        .send(
+            "PUT",
+            &format!("/api/v1/facilities/{f}/time-zone"),
+            Some(json!({ "time_zone": "wib" })),
+            true,
+        )
+        .await;
+    assert_eq!(res.status, StatusCode::FORBIDDEN);
+}

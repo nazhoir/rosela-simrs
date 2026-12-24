@@ -65,6 +65,10 @@ pub fn v1() -> Router<App> {
             get(facilities::list).post(facilities::create),
         )
         .route(
+            "/facilities/{facility_id}/time-zone",
+            put(facilities::set_time_zone),
+        )
+        .route(
             "/facilities/{facility_id}/units",
             get(facilities::list_units).post(facilities::create_unit),
         )

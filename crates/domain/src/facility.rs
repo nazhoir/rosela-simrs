@@ -148,3 +148,27 @@ mod tests {
         assert!(validate_code("code", "A").is_err());
     }
 }
+
+crate::code_enum! {
+    /// The facility's clock: it decides which day a visit belongs to and
+    /// which weekday's practice schedules apply.
+    pub enum FacilityTimeZone {
+        /// Western Indonesia (WIB).
+        Wib => "Asia/Jakarta",
+        /// Central Indonesia (WITA).
+        Wita => "Asia/Makassar",
+        /// Eastern Indonesia (WIT).
+        Wit => "Asia/Jayapura",
+    }
+}
+
+impl FacilityTimeZone {
+    /// The stored zone; `Asia/Pontianak` is WIB as well.
+    pub fn from_db(zone: &str) -> Self {
+        match zone {
+            "Asia/Makassar" => FacilityTimeZone::Wita,
+            "Asia/Jayapura" => FacilityTimeZone::Wit,
+            _ => FacilityTimeZone::Wib,
+        }
+    }
+}

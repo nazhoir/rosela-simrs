@@ -2,7 +2,7 @@
 //! Request and response shapes shared with the API's OpenAPI schema. Field
 //! names are English; user-facing text lives in `@rosela/i18n`.
 
-use rosela_domain::facility::{FacilityKind, PractitionerKind, UnitKind};
+use rosela_domain::facility::{FacilityKind, FacilityTimeZone, PractitionerKind, UnitKind};
 use rust_decimal::Decimal;
 use serde::{Deserialize, Serialize};
 use time::OffsetDateTime;
@@ -284,6 +284,7 @@ pub struct Facility {
     pub kind: FacilityKind,
     pub regency: Option<String>,
     pub province: Option<String>,
+    pub time_zone: FacilityTimeZone,
     pub is_active: bool,
     #[serde(with = "time::serde::rfc3339")]
     pub created_at: OffsetDateTime,
@@ -296,6 +297,14 @@ pub struct NewFacility {
     pub kind: FacilityKind,
     pub regency: Option<String>,
     pub province: Option<String>,
+    /// WIB when left out.
+    #[serde(default)]
+    pub time_zone: Option<FacilityTimeZone>,
+}
+
+#[derive(Debug, Deserialize, ToSchema)]
+pub struct FacilityTimeZoneInput {
+    pub time_zone: FacilityTimeZone,
 }
 
 #[derive(Debug, Serialize, ToSchema)]

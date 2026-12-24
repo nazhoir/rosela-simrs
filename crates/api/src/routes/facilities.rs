@@ -6,8 +6,8 @@ use axum::extract::{Path, Query, State};
 use http::StatusCode;
 use rosela_app::App;
 use rosela_app::dto::{
-    Employee, EmployeeUpdate, Facility, List, NewEmployee, NewFacility, NewSchedule, NewTariff,
-    NewUnit, Schedule, ScheduleActive, ScheduleQuery, Tariff, Unit,
+    Employee, EmployeeUpdate, Facility, FacilityTimeZoneInput, List, NewEmployee, NewFacility,
+    NewSchedule, NewTariff, NewUnit, Schedule, ScheduleActive, ScheduleQuery, Tariff, Unit,
 };
 use rosela_app::usecase::facilities as uc;
 use serde::Deserialize;
@@ -32,6 +32,23 @@ pub async fn create(
     Ok((
         StatusCode::CREATED,
         Json(uc::create_facility(&app, &meta, &a.principal, &req).await?),
+    ))
+}
+
+/// Changes the facility's time zone (WIB, WITA or WIT), which decides the
+/// day of each visit
+#[utoipa::path(put, path = "/api/v1/facilities/{facility_id}/time-zone", operation_id = "setFacilityTimeZone", tag = "facilities",
+    params(("facility_id" = Uuid, Path)), request_body = FacilityTimeZoneInput,
+    responses((status = 200, body = Facility), (status = 403, body = ErrorBody), (status = 404, body = ErrorBody)))]
+pub async fn set_time_zone(
+    State(app): State<App>,
+    Meta(meta): Meta,
+    a: Auth,
+    Path(facility_id): Path<Uuid>,
+    Json(req): Json<FacilityTimeZoneInput>,
+) -> ApiResult<Json<Facility>> {
+    Ok(Json(
+        uc::set_time_zone(&app, &meta, &a.principal, facility_id, req.time_zone).await?,
     ))
 }
 
