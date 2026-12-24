@@ -49,6 +49,7 @@ pub fn router(app: App) -> Router {
             "/.well-known/openid-configuration",
             axum::routing::get(routes::sso_provider::discovery),
         )
+        .nest("/fhir/r4", routes::fhir_api::routes())
         .nest("/api/v1", routes::v1())
         .layer(axum::middleware::from_fn_with_state(
             app.clone(),

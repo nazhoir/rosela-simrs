@@ -1,0 +1,99 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT v.id, v.patient_id, u.kind AS unit_kind, u.name AS unit_name,\n                  v.practitioner_id, e.full_name AS \"practitioner_name?\", v.status, v.payer,\n                  v.registered_at, v.finished_at, a.admitted_at AS \"admitted_at?\",\n                  a.discharged_at AS \"discharged_at?\", a.discharge_kind AS \"discharge_kind?\"\n           FROM visit.visit v\n           JOIN core.unit u ON u.id = v.unit_id\n           LEFT JOIN core.employee e ON e.id = v.practitioner_id\n           LEFT JOIN inpatient.admission a ON a.visit_id = v.id\n           WHERE v.facility_id = $1 AND v.status <> 'cancelled'\n             AND ($2::uuid IS NULL OR v.patient_id = $2)\n             AND ($3::uuid IS NULL OR v.id = $3)\n             AND ($4::date IS NULL OR v.visit_date >= $4)\n           ORDER BY v.registered_at DESC, v.id\n           LIMIT $5 OFFSET $6",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 1,
+        "name": "patient_id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 2,
+        "name": "unit_kind",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 3,
+        "name": "unit_name",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 4,
+        "name": "practitioner_id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 5,
+        "name": "practitioner_name?",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 6,
+        "name": "status",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 7,
+        "name": "payer",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 8,
+        "name": "registered_at",
+        "type_info": "Timestamptz"
+      },
+      {
+        "ordinal": 9,
+        "name": "finished_at",
+        "type_info": "Timestamptz"
+      },
+      {
+        "ordinal": 10,
+        "name": "admitted_at?",
+        "type_info": "Timestamptz"
+      },
+      {
+        "ordinal": 11,
+        "name": "discharged_at?",
+        "type_info": "Timestamptz"
+      },
+      {
+        "ordinal": 12,
+        "name": "discharge_kind?",
+        "type_info": "Text"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid",
+        "Uuid",
+        "Date",
+        "Int8",
+        "Int8"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false,
+      true,
+      false,
+      false,
+      false,
+      false,
+      true,
+      false,
+      true,
+      true
+    ]
+  },
+  "hash": "44d21b369ecfd540e1ff6dfde32e8100245ee3a71923cfc9edcf2db1a464a096"
+}

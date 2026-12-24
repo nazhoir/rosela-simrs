@@ -1,0 +1,100 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT id AS \"id!\", kind AS \"kind!\", number AS \"number!\", visit_id AS \"visit_id!\",\n                  patient_id AS \"patient_id!\", name AS \"name!\", loinc_code, modality,\n                  issued_at AS \"issued_at!\", conclusion, findings, study_instance_uid,\n                  results AS \"results!\"\n           FROM (\n               SELECT o.id, 'laboratory' AS kind, o.number, o.visit_id, o.patient_id,\n                      'Pemeriksaan laboratorium ' || o.number AS name, NULL::text AS loinc_code,\n                      NULL::text AS modality, o.validated_at AS issued_at, o.conclusion,\n                      NULL::text AS findings, NULL::text AS study_instance_uid,\n                      ARRAY(SELECT i.id FROM lab.order_item i\n                            WHERE i.order_id = o.id\n                              AND EXISTS (SELECT FROM lab.result r WHERE r.order_item_id = i.id)\n                            ORDER BY i.position) AS results\n               FROM lab.order o\n               WHERE o.facility_id = $1 AND o.status = 'validated'\n               UNION ALL\n               SELECT o.id, 'radiology', o.number, o.visit_id, o.patient_id, o.exam_name,\n                      o.loinc_code, o.modality, r.reported_at, r.impression, r.findings,\n                      o.study_instance_uid, ARRAY[]::uuid[]\n               FROM radiology.order o\n               JOIN LATERAL (\n                   SELECT findings, impression, reported_at FROM radiology.report\n                   WHERE order_id = o.id ORDER BY reported_at DESC LIMIT 1\n               ) r ON true\n               WHERE o.facility_id = $1 AND o.status = 'reported'\n           ) x\n           WHERE ($2::uuid IS NULL OR patient_id = $2)\n             AND ($3::uuid IS NULL OR visit_id = $3)\n             AND ($4::uuid IS NULL OR id = $4)\n             AND ($5::text IS NULL OR kind = $5)\n           ORDER BY issued_at DESC, id\n           LIMIT $6 OFFSET $7",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id!",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 1,
+        "name": "kind!",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 2,
+        "name": "number!",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 3,
+        "name": "visit_id!",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 4,
+        "name": "patient_id!",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 5,
+        "name": "name!",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 6,
+        "name": "loinc_code",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 7,
+        "name": "modality",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 8,
+        "name": "issued_at!",
+        "type_info": "Timestamptz"
+      },
+      {
+        "ordinal": 9,
+        "name": "conclusion",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 10,
+        "name": "findings",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 11,
+        "name": "study_instance_uid",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 12,
+        "name": "results!",
+        "type_info": "UuidArray"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid",
+        "Uuid",
+        "Uuid",
+        "Text",
+        "Int8",
+        "Int8"
+      ]
+    },
+    "nullable": [
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null
+    ]
+  },
+  "hash": "780461c54d410f21ab460914ba0ed257537809f3326049f50af5bb50e9e7e16c"
+}

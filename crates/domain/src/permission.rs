@@ -91,6 +91,7 @@ pub mod codes {
     pub const LEAVE_APPROVE: &str = "hr.leave.approve";
     pub const PORTAL_MANAGE: &str = "portal.access.manage";
     pub const SSO_CLIENT_MANAGE: &str = "iam.sso_client.manage";
+    pub const FHIR_CLIENT_MANAGE: &str = "fhir.client.manage";
 
     /// Every code above, used by tests that compare against the seed data.
     pub const ALL: &[&str] = &[
@@ -179,6 +180,7 @@ pub mod codes {
         LEAVE_APPROVE,
         PORTAL_MANAGE,
         SSO_CLIENT_MANAGE,
+        FHIR_CLIENT_MANAGE,
     ];
 }
 

@@ -1,0 +1,63 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT d.id, d.visit_id, d.patient_id, d.code, d.display, d.kind, d.recorded_at\n         FROM emr.diagnosis d JOIN visit.visit v ON v.id = d.visit_id\n         WHERE d.facility_id = $1 AND d.removed_at IS NULL AND v.status <> 'cancelled'\n           AND ($2::uuid IS NULL OR d.patient_id = $2)\n           AND ($3::uuid IS NULL OR d.visit_id = $3)\n           AND ($4::uuid IS NULL OR d.id = $4)\n         ORDER BY d.recorded_at DESC, d.id\n         LIMIT $5 OFFSET $6",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 1,
+        "name": "visit_id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 2,
+        "name": "patient_id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 3,
+        "name": "code",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 4,
+        "name": "display",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 5,
+        "name": "kind",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 6,
+        "name": "recorded_at",
+        "type_info": "Timestamptz"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid",
+        "Uuid",
+        "Uuid",
+        "Int8",
+        "Int8"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false
+    ]
+  },
+  "hash": "f2974fa7162c6dc93af2c5193e9522eef5a504591cffe6296214e22fe0fa9ce5"
+}
