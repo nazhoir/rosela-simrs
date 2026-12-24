@@ -1,0 +1,132 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT r.id, r.facility_id, r.invoice_id, i.number AS invoice_number, i.visit_id,\n                p.full_name AS patient_name, r.reference, r.method, r.amount, r.status,\n                r.provider_reference, r.virtual_account_no, r.qr_content, r.expires_at,\n                r.created_by, r.created_at, r.checked_at, r.paid_at, r.mismatch\n         FROM billing.payment_request r\n         JOIN billing.invoice i ON i.id = r.invoice_id\n         JOIN patient.patient p ON p.id = i.patient_id\n         JOIN core.facility f ON f.id = r.facility_id\n         WHERE r.facility_id = $1\n           AND ($2::uuid IS NULL OR r.invoice_id = $2)\n           AND ($3::date IS NULL OR (r.created_at AT TIME ZONE f.time_zone)::date = $3)\n         ORDER BY r.created_at DESC",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 1,
+        "name": "facility_id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 2,
+        "name": "invoice_id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 3,
+        "name": "invoice_number",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 4,
+        "name": "visit_id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 5,
+        "name": "patient_name",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 6,
+        "name": "reference",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 7,
+        "name": "method",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 8,
+        "name": "amount",
+        "type_info": "Numeric"
+      },
+      {
+        "ordinal": 9,
+        "name": "status",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 10,
+        "name": "provider_reference",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 11,
+        "name": "virtual_account_no",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 12,
+        "name": "qr_content",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 13,
+        "name": "expires_at",
+        "type_info": "Timestamptz"
+      },
+      {
+        "ordinal": 14,
+        "name": "created_by",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 15,
+        "name": "created_at",
+        "type_info": "Timestamptz"
+      },
+      {
+        "ordinal": 16,
+        "name": "checked_at",
+        "type_info": "Timestamptz"
+      },
+      {
+        "ordinal": 17,
+        "name": "paid_at",
+        "type_info": "Timestamptz"
+      },
+      {
+        "ordinal": 18,
+        "name": "mismatch",
+        "type_info": "Bool"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid",
+        "Date"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      true,
+      true,
+      false,
+      false,
+      false,
+      true,
+      true,
+      false
+    ]
+  },
+  "hash": "a5783a5f76ab7a2ab43cdc736ec12f2d910857554bde412056b0b1e19c713908"
+}

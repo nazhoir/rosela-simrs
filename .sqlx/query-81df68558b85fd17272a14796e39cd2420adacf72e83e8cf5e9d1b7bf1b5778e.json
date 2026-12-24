@@ -1,0 +1,112 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT facility_id, enabled, bank_name, base_url, client_key, client_secret, private_key,\n                notify_secret, channel_id, partner_service_id, merchant_id, account_no,\n                va_enabled, qris_enabled, valid_minutes, updated_at\n         FROM billing.payment_gateway WHERE facility_id = $1",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "facility_id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 1,
+        "name": "enabled",
+        "type_info": "Bool"
+      },
+      {
+        "ordinal": 2,
+        "name": "bank_name",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 3,
+        "name": "base_url",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 4,
+        "name": "client_key",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 5,
+        "name": "client_secret",
+        "type_info": "Bytea"
+      },
+      {
+        "ordinal": 6,
+        "name": "private_key",
+        "type_info": "Bytea"
+      },
+      {
+        "ordinal": 7,
+        "name": "notify_secret",
+        "type_info": "Bytea"
+      },
+      {
+        "ordinal": 8,
+        "name": "channel_id",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 9,
+        "name": "partner_service_id",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 10,
+        "name": "merchant_id",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 11,
+        "name": "account_no",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 12,
+        "name": "va_enabled",
+        "type_info": "Bool"
+      },
+      {
+        "ordinal": 13,
+        "name": "qris_enabled",
+        "type_info": "Bool"
+      },
+      {
+        "ordinal": 14,
+        "name": "valid_minutes",
+        "type_info": "Int4"
+      },
+      {
+        "ordinal": 15,
+        "name": "updated_at",
+        "type_info": "Timestamptz"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false
+    ]
+  },
+  "hash": "81df68558b85fd17272a14796e39cd2420adacf72e83e8cf5e9d1b7bf1b5778e"
+}

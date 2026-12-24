@@ -1,0 +1,23 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT r.id FROM billing.payment_request r\n         JOIN core.facility f ON f.id = r.facility_id\n         WHERE r.facility_id = $1 AND r.status = 'paid'\n           AND (r.paid_at AT TIME ZONE f.time_zone)::date = $2\n           AND NOT EXISTS (SELECT FROM billing.statement_line l WHERE l.request_id = r.id)\n         ORDER BY r.paid_at",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Date"
+      ]
+    },
+    "nullable": [
+      false
+    ]
+  },
+  "hash": "78cbcb00d2d29d76035e2cd870d20d18c0b3115209dd73f0d1d92aae18190066"
+}

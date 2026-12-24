@@ -1,0 +1,66 @@
+# Bank payments (SNAP BI)
+
+Rosela can take payments from self-paying patients through the facility's bank with the SNAP
+standard (Standar Nasional Open API Pembayaran) of Bank Indonesia:
+
+- **Virtual account**: a closed-amount virtual account per invoice. The number is the bank's
+  company prefix (partner service ID) followed by Rosela's 12-digit reference.
+- **Dynamic QRIS**: a QR code per invoice, up to Bank Indonesia's per-transaction limit of
+  Rp10.000.000. Larger bills use a virtual account.
+- **Account statement (host-to-host)**: the statement of the facility's account for a day, read on
+  request and matched with the payments for reconciliation.
+
+Card payments stay on the bank's EDC terminal; Rosela never sees card numbers.
+
+## Setting up
+
+Under Pembayaran bank, Pengaturan bank (permission `billing.gateway.manage`), the facility enters
+what its bank gives it: the API address, client key and client secret, its RSA private key
+(PKCS#8 PEM; the bank holds the public key), the channel ID, the virtual account company code,
+the QRIS merchant ID, the account number for statements, which methods to offer and how long a
+virtual account or QR code stays payable. The client secret, the private key and the
+notification secret are encrypted with the installation's data key and never shown again.
+
+The bank is given Rosela's notification address, `/api/v1/payments/snap/{facility_id}/notify`
+behind the facility's own Rosela address, and the notification secret.
+
+## How a payment goes
+
+1. The cashier picks Transfer bank atau QRIS on an invoice. Rosela recomputes the invoice, checks
+   the total the cashier sees, and asks the bank for a virtual account or a QR code. One request
+   per invoice can be pending at a time.
+2. The patient pays. The bank sends a notification. Rosela checks its signature and queues a
+   status inquiry; the notification alone never marks anything paid.
+3. The status inquiry confirms the payment, and the invoice is paid with the bank method and the
+   virtual account number or QRIS reference. The cashier can also press Periksa pembayaran.
+4. When the invoice total changed after the request, the bank payment is kept as paid with a
+   mismatch and the invoice stays open, for the cashier to settle the difference with the patient.
+5. A pending request can be cancelled; Rosela asks the bank once more first, so a payment made
+   meanwhile is still recorded. The bank keeps its own record until it expires there.
+
+Under Rekonsiliasi (permission `billing.statement.reconcile`) the statement of a day is read
+from the bank. Lines already read are not stored twice. Money in that names a payment's reference
+or virtual account number and has its amount is matched automatically; other lines can be
+matched by hand, and paid requests not yet on the statement are listed.
+
+## Signatures
+
+- Access token (`/snap/v1.0/access-token/b2b`): `X-SIGNATURE` is SHA256withRSA over
+  `client_key|X-TIMESTAMP` with the facility's private key.
+- Transactions: `X-SIGNATURE` is Base64 HMAC-SHA512 with the client secret over
+  `POST:path:access_token:lowercase(hex(sha256(minified body))):X-TIMESTAMP`, with
+  `Authorization: Bearer`, `X-PARTNER-ID`, `X-EXTERNAL-ID` and `CHANNEL-ID`.
+- Notifications to Rosela: `X-SIGNATURE` is Base64 HMAC-SHA512 with the notification secret over
+  `POST:path:lowercase(hex(sha256(minified body))):X-TIMESTAMP`. This is Rosela's own contract;
+  banks that sign notifications another way need an adapter.
+
+The client lives in `crates/payments-snap` (Apache-2.0) on the provider interface of
+`crates/payments-core`, so other adapters can be written without AGPL obligations.
+
+## Not checked yet
+
+Everything above was tested against a mock bank only. Paths, field names, status codes (such as
+`paymentFlagStatus` for virtual accounts and `latestTransactionStatus` for QRIS), the padding of
+the customer number, the statement's fields and the notification signature differ between banks.
+Check them against the documentation and sandbox of the facility's bank before production.
+Deleting a virtual account at the bank on cancel, refunds and partial payments are not done.

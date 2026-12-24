@@ -1,0 +1,23 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT (l.booked_at AT TIME ZONE f.time_zone)::date AS \"day!\"\n           FROM billing.statement_line l JOIN core.facility f ON f.id = l.facility_id\n           WHERE l.facility_id = $1 AND l.id = $2",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "day!",
+        "type_info": "Date"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      null
+    ]
+  },
+  "hash": "b96500e4847b73f1c336e6906c07cda9841e29060eed8bcf57103169bd5016bb"
+}

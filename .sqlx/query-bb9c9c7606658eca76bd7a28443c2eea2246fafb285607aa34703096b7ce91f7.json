@@ -1,6 +1,6 @@
 {
   "db_name": "PostgreSQL",
-  "query": "SELECT p.id, p.facility_id, p.invoice_id, p.method, p.amount, p.tendered, p.change,\n                p.edc_reference, p.received_by, a.display_name AS receiver_name, p.received_at\n         FROM billing.payment p JOIN iam.user_account a ON a.id = p.received_by\n         WHERE p.facility_id = $1 AND p.invoice_id = $2",
+  "query": "SELECT p.id, p.facility_id, p.invoice_id, p.method, p.amount, p.tendered, p.change,\n                p.edc_reference, p.bank_reference, p.request_id, p.received_by,\n                a.display_name AS receiver_name, p.received_at\n         FROM billing.payment p JOIN iam.user_account a ON a.id = p.received_by\n         WHERE p.facility_id = $1 AND p.invoice_id = $2",
   "describe": {
     "columns": [
       {
@@ -45,16 +45,26 @@
       },
       {
         "ordinal": 8,
+        "name": "bank_reference",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 9,
+        "name": "request_id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 10,
         "name": "received_by",
         "type_info": "Uuid"
       },
       {
-        "ordinal": 9,
+        "ordinal": 11,
         "name": "receiver_name",
         "type_info": "Text"
       },
       {
-        "ordinal": 10,
+        "ordinal": 12,
         "name": "received_at",
         "type_info": "Timestamptz"
       }
@@ -74,10 +84,12 @@
       true,
       true,
       true,
+      true,
+      true,
       false,
       false,
       false
     ]
   },
-  "hash": "7c040ffd34910780896552b82ed45bc526ab882ec64d05dd2a5a0900ddfeb84b"
+  "hash": "bb9c9c7606658eca76bd7a28443c2eea2246fafb285607aa34703096b7ce91f7"
 }

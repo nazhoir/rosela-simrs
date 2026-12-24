@@ -1,13 +1,14 @@
 <!-- SPDX-License-Identifier: AGPL-3.0-or-later -->
 <!-- Outpatient cashier (approved design "Kasir"): visits of the day with
      what they owe, the invoice by group, payment in cash or by card on the
-     EDC terminal, the receipt and voiding. QRIS and virtual accounts come
-     in phase 3. -->
+     EDC terminal or through the bank (virtual account, dynamic QRIS), the
+     receipt and voiding. -->
 <script lang="ts">
 	import type { Schemas } from '@rosela/api-client';
 	import { errorText, formatDateTime, formatRupiah, t } from '@rosela/i18n';
 	import { Badge, Button, Card, Field, Input } from '@rosela/ui';
 	import { api } from '#lib/api.js';
+	import BankPayment from '#lib/components/bank-payment.svelte';
 	import FormError from '#lib/components/form-error.svelte';
 	import { device } from '#lib/device.js';
 	import { connectEvents } from '#lib/events.js';
@@ -25,7 +26,7 @@
 	let invoice = $state<Schemas['Invoice'] | null>(null);
 	let failure = $state<string | null>(null);
 	let busy = $state(false);
-	let method = $state<Schemas['PaymentMethod']>('cash');
+	let method = $state<Schemas['PaymentMethod'] | 'bank'>('cash');
 	let tendered = $state('');
 	let edcReference = $state('');
 	let voidReason = $state('');
@@ -136,7 +137,7 @@
 			{
 				params: { path: { facility_id, invoice_id: invoice.id } },
 				body: {
-					method,
+					method: method as Schemas['PaymentMethod'],
 					expected_total: invoice.total,
 					tendered:
 						method === 'cash' ? tendered.replace(/\./g, '').replace(',', '.').trim() : undefined,
@@ -336,6 +337,8 @@
 								</p>
 							{:else if invoice.payment.method === 'bpjs'}
 								<p>Dijamin BPJS dengan SEP kunjungan ini.</p>
+							{:else if invoice.payment.bank_reference}
+								<p>Dikonfirmasi bank · referensi {invoice.payment.bank_reference}</p>
 							{:else}
 								<p>Kode approval EDC {invoice.payment.edc_reference}</p>
 							{/if}
@@ -353,14 +356,14 @@
 				<Card title="Metode pembayaran" class="print:hidden">
 					<form class="grid gap-4" onsubmit={pay}>
 						<div class="flex flex-wrap gap-2" role="radiogroup" aria-label="Metode pembayaran">
-							{#each invoice.visit.payer === 'bpjs' ? ['bpjs'] : ['cash', 'edc'] as m (m)}
+							{#each invoice.visit.payer === 'bpjs' ? ['bpjs'] : ['cash', 'edc', 'bank'] as m (m)}
 								<Button
 									variant={method === m ? 'default' : 'outline'}
 									role="radio"
 									aria-checked={method === m}
-									onclick={() => (method = m as Schemas['PaymentMethod'])}
+									onclick={() => (method = m as Schemas['PaymentMethod'] | 'bank')}
 								>
-									{t(`payment.method.${m}`)}
+									{m === 'bank' ? 'Transfer bank atau QRIS' : t(`payment.method.${m}`)}
 								</Button>
 							{/each}
 						</div>
@@ -380,6 +383,18 @@
 									</strong>
 								</p>
 							</div>
+						{:else if method === 'bank'}
+							<BankPayment
+								{invoice}
+								onpaid={async () => {
+									const fresh = await api.GET(
+										'/api/v1/facilities/{facility_id}/invoices/{invoice_id}',
+										{ params: { path: { facility_id, invoice_id: invoice!.id } } }
+									);
+									if (fresh.data) invoice = fresh.data;
+									await loadDay();
+								}}
+							/>
 						{:else if method === 'bpjs'}
 							<p class="text-sm">
 								Kunjungan ini dijamin BPJS dengan SEP. Pasien tidak membayar; rincian ini menjadi
@@ -393,11 +408,13 @@
 								Jangan ketik nomor kartu. Rosela hanya menyimpan kode approval.
 							</p>
 						{/if}
-						<div>
-							<Button type="submit" loading={busy}>
-								{method === 'bpjs' ? 'Selesaikan dengan SEP' : 'Terima pembayaran'}
-							</Button>
-						</div>
+						{#if method !== 'bank'}
+							<div>
+								<Button type="submit" loading={busy}>
+									{method === 'bpjs' ? 'Selesaikan dengan SEP' : 'Terima pembayaran'}
+								</Button>
+							</div>
+						{/if}
 					</form>
 				</Card>
 			{/if}

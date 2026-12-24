@@ -6,6 +6,7 @@
 - [Phase 3: inpatient care and hospital management, progress](phase-3.md)
 - [SATUSEHAT: connecting a facility and what is sent](satusehat.md)
 - [BPJS VClaim: connecting a facility, SEP and control letters](bpjs.md)
+- [Bank payments: virtual accounts, QRIS and reconciliation over SNAP BI](payments.md)
 - [Desktop counter, kiosk and their devices](devices.md)
 - [Mobile app for doctors and nurses](mobile.md)
 - [Importing from SIMRS-Khanza](khanza-import.md)

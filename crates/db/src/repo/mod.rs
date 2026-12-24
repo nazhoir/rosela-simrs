@@ -13,6 +13,7 @@ pub mod lab;
 pub mod nutrition;
 pub mod outbox;
 pub mod patient;
+pub mod payments;
 pub mod pharmacy;
 pub mod radiology;
 pub mod satusehat;

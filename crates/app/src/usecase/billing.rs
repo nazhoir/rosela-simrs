@@ -175,7 +175,7 @@ pub async fn day(
 /// What the visit owes now: its polyclinic's tariffs, procedures with a
 /// tariff, the drugs handed over, the laboratory and radiology
 /// examinations ordered and the operations completed.
-async fn charges(
+pub(crate) async fn charges(
     tx: &mut Tx,
     facility: Uuid,
     v: &visits::VisitView,
@@ -302,7 +302,11 @@ async fn inpatient_charges(
     Ok(out)
 }
 
-async fn invoice_dto(tx: &mut Tx, facility: Uuid, inv: InvoiceRow) -> AppResult<Invoice> {
+pub(crate) async fn invoice_dto(
+    tx: &mut Tx,
+    facility: Uuid,
+    inv: InvoiceRow,
+) -> AppResult<Invoice> {
     let v = visits::get(tx, facility, inv.visit_id)
         .await?
         .ok_or(AppError::NotFound("visit.not_found"))?;
@@ -348,6 +352,7 @@ async fn invoice_dto(tx: &mut Tx, facility: Uuid, inv: InvoiceRow) -> AppResult<
             tendered: p.tendered,
             change: p.change,
             edc_reference: p.edc_reference,
+            bank_reference: p.bank_reference,
             receiver_name: p.receiver_name,
             received_at: p.received_at,
         }),
@@ -356,7 +361,11 @@ async fn invoice_dto(tx: &mut Tx, facility: Uuid, inv: InvoiceRow) -> AppResult<
     })
 }
 
-async fn ready_visit(tx: &mut Tx, facility: Uuid, visit_id: Uuid) -> AppResult<visits::VisitView> {
+pub(crate) async fn ready_visit(
+    tx: &mut Tx,
+    facility: Uuid,
+    visit_id: Uuid,
+) -> AppResult<visits::VisitView> {
     let v = visits::get(tx, facility, visit_id)
         .await?
         .ok_or(AppError::NotFound("visit.not_found"))?;
@@ -479,6 +488,9 @@ pub async fn pay(
         return Err(AppError::Conflict("bpjs.sep_not_found"));
     }
     let (tendered, change, edc_reference) = match input.method {
+        PaymentMethod::VirtualAccount | PaymentMethod::Qris => {
+            return Err(AppError::invalid("method", "billing.method_bank_only"));
+        }
         PaymentMethod::Bpjs => (None, None, None),
         PaymentMethod::Cash => {
             let tendered = input
@@ -505,6 +517,8 @@ pub async fn pay(
         tendered,
         change,
         edc_reference,
+        bank_reference: None,
+        request_id: None,
         received_by: p.user_id.0,
         receiver_name: String::new(),
         received_at: time::OffsetDateTime::now_utc(),

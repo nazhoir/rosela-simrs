@@ -1,0 +1,29 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO billing.payment_gateway (facility_id, enabled, bank_name, base_url,\n                client_key, client_secret, private_key, notify_secret, channel_id,\n                partner_service_id, merchant_id, account_no, va_enabled, qris_enabled,\n                valid_minutes, updated_at, updated_by)\n         VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, now(), $16)\n         ON CONFLICT (facility_id) DO UPDATE SET\n             enabled = EXCLUDED.enabled, bank_name = EXCLUDED.bank_name,\n             base_url = EXCLUDED.base_url, client_key = EXCLUDED.client_key,\n             client_secret = EXCLUDED.client_secret, private_key = EXCLUDED.private_key,\n             notify_secret = EXCLUDED.notify_secret, channel_id = EXCLUDED.channel_id,\n             partner_service_id = EXCLUDED.partner_service_id,\n             merchant_id = EXCLUDED.merchant_id, account_no = EXCLUDED.account_no,\n             va_enabled = EXCLUDED.va_enabled, qris_enabled = EXCLUDED.qris_enabled,\n             valid_minutes = EXCLUDED.valid_minutes, updated_at = now(),\n             updated_by = EXCLUDED.updated_by",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Bool",
+        "Text",
+        "Text",
+        "Text",
+        "Bytea",
+        "Bytea",
+        "Bytea",
+        "Text",
+        "Text",
+        "Text",
+        "Text",
+        "Bool",
+        "Bool",
+        "Int4",
+        "Uuid"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "81700fdbc8624fe61a477f1af4f59b6a0c282013f52180bd4df72748484c4789"
+}
