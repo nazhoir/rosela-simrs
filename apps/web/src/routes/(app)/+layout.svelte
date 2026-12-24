@@ -183,6 +183,12 @@
 					icon: 'statistics',
 					perm: 'report.statistics.read'
 				},
+				{
+					href: '/(app)/reports',
+					label: t('nav.reports'),
+					icon: 'report',
+					perm: 'report.statistics.read'
+				},
 				{ href: '/(app)/audit', label: t('nav.audit'), icon: 'audit', perm: 'audit.event.read' },
 				{
 					href: '/(app)/settings/registry',

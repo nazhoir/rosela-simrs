@@ -1,0 +1,54 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT d.code, d.display, p.sex, p.birth_date, v.visit_date AS day,\n                  false AS \"died!\"\n           FROM visit.visit v\n           JOIN patient.patient p ON p.id = v.patient_id\n           JOIN emr.diagnosis d ON d.visit_id = v.id\n                AND d.case_status = 'new' AND d.removed_at IS NULL\n           WHERE v.facility_id = $1 AND v.visit_date BETWEEN $2 AND $3\n             AND v.status <> 'cancelled'\n             AND NOT EXISTS (SELECT 1 FROM inpatient.admission a WHERE a.visit_id = v.id)",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "code",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 1,
+        "name": "display",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 2,
+        "name": "sex",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 3,
+        "name": "birth_date",
+        "type_info": "Date"
+      },
+      {
+        "ordinal": 4,
+        "name": "day",
+        "type_info": "Date"
+      },
+      {
+        "ordinal": 5,
+        "name": "died!",
+        "type_info": "Bool"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Date",
+        "Date"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      null
+    ]
+  },
+  "hash": "7d1fb395b5fced122b4817dc7e405ea993e865e35738e3b1df20dd24037cc795"
+}

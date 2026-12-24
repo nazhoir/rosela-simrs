@@ -1,0 +1,48 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT a.visit_id,\n                  (a.admitted_at AT TIME ZONE f.time_zone)::date AS \"admitted_day!\",\n                  (a.discharged_at AT TIME ZONE f.time_zone)::date AS \"discharged_day?\",\n                  (a.discharge_kind = 'died') IS TRUE AS \"died!\",\n                  (a.discharge_kind = 'died'\n                   AND COALESCE(a.time_of_death, a.discharged_at) - a.admitted_at\n                       >= interval '48 hours') IS TRUE AS \"died_after_48h!\"\n           FROM inpatient.admission a\n           JOIN core.facility f ON f.id = a.facility_id\n           WHERE a.facility_id = $1\n             AND (a.admitted_at AT TIME ZONE f.time_zone)::date <= $3\n             AND (a.discharged_at IS NULL OR (a.discharged_at AT TIME ZONE f.time_zone)::date >= $2)",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "visit_id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 1,
+        "name": "admitted_day!",
+        "type_info": "Date"
+      },
+      {
+        "ordinal": 2,
+        "name": "discharged_day?",
+        "type_info": "Date"
+      },
+      {
+        "ordinal": 3,
+        "name": "died!",
+        "type_info": "Bool"
+      },
+      {
+        "ordinal": 4,
+        "name": "died_after_48h!",
+        "type_info": "Bool"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Date",
+        "Date"
+      ]
+    },
+    "nullable": [
+      false,
+      null,
+      null,
+      null,
+      null
+    ]
+  },
+  "hash": "0521ed48d4ef6ea5991a83e6914d0357de195da084521716110b4933b9a24648"
+}

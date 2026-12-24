@@ -9829,6 +9829,228 @@
         }
       }
     },
+    "/api/v1/facilities/{facility_id}/reports/inpatient": {
+      "get": {
+        "tags": [
+          "reports"
+        ],
+        "summary": "The inpatient census of each ward with BOR, ALOS, TOI, BTO, GDR and NDR",
+        "operationId": "inpatientReport",
+        "parameters": [
+          {
+            "name": "facility_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "from",
+            "in": "query",
+            "description": "First day (`YYYY-MM-DD`); the first of this month by default.",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          },
+          {
+            "name": "to",
+            "in": "query",
+            "description": "Last day; today by default. At most 366 days after `from`.",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InpatientReport"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/facilities/{facility_id}/reports/morbidity": {
+      "get": {
+        "tags": [
+          "reports"
+        ],
+        "summary": "Cases by ICD-10 code, age group and sex",
+        "operationId": "morbidityReport",
+        "parameters": [
+          {
+            "name": "facility_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "care",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/MorbidityCare"
+            }
+          },
+          {
+            "name": "from",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          },
+          {
+            "name": "to",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MorbidityReport"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/facilities/{facility_id}/reports/outpatient": {
+      "get": {
+        "tags": [
+          "reports"
+        ],
+        "summary": "Outpatient and emergency visits per unit by new and returning patients",
+        "operationId": "outpatientReport",
+        "parameters": [
+          {
+            "name": "facility_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "from",
+            "in": "query",
+            "description": "First day (`YYYY-MM-DD`); the first of this month by default.",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          },
+          {
+            "name": "to",
+            "in": "query",
+            "description": "Last day; today by default. At most 366 days after `from`.",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OutpatientReport"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/facilities/{facility_id}/roles": {
       "get": {
         "tags": [
@@ -15031,6 +15253,21 @@
           "direct"
         ]
       },
+      "AgeGroup": {
+        "type": "string",
+        "description": "The age groups of the morbidity reports.",
+        "enum": [
+          "d0_6",
+          "d7_28",
+          "d29_1y",
+          "y1_4",
+          "y5_14",
+          "y15_24",
+          "y25_44",
+          "y45_64",
+          "y65"
+        ]
+      },
       "Allergy": {
         "type": "object",
         "required": [
@@ -19028,6 +19265,39 @@
           "to": {
             "type": "string",
             "format": "date"
+          }
+        }
+      },
+      "InpatientReport": {
+        "type": "object",
+        "required": [
+          "from",
+          "to",
+          "days",
+          "wards",
+          "total"
+        ],
+        "properties": {
+          "days": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "from": {
+            "type": "string",
+            "format": "date"
+          },
+          "to": {
+            "type": "string",
+            "format": "date"
+          },
+          "total": {
+            "$ref": "#/components/schemas/WardCensus"
+          },
+          "wards": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/WardCensus"
+            }
           }
         }
       },
@@ -24360,6 +24630,95 @@
           "OT"
         ]
       },
+      "MorbidityCare": {
+        "type": "string",
+        "description": "Which patients a morbidity report covers.",
+        "enum": [
+          "inpatient",
+          "outpatient"
+        ]
+      },
+      "MorbidityReport": {
+        "type": "object",
+        "required": [
+          "from",
+          "to",
+          "care",
+          "age_groups",
+          "rows"
+        ],
+        "properties": {
+          "age_groups": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AgeGroup"
+            }
+          },
+          "care": {
+            "$ref": "#/components/schemas/MorbidityCare"
+          },
+          "from": {
+            "type": "string",
+            "format": "date"
+          },
+          "rows": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/MorbidityRow"
+            },
+            "description": "Codes by number of cases, most first."
+          },
+          "to": {
+            "type": "string",
+            "format": "date"
+          }
+        }
+      },
+      "MorbidityRow": {
+        "type": "object",
+        "required": [
+          "code",
+          "display",
+          "by_age",
+          "male",
+          "female",
+          "total",
+          "died"
+        ],
+        "properties": {
+          "by_age": {
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "format": "int64"
+            },
+            "description": "Cases per age group, in the order of `age_groups`."
+          },
+          "code": {
+            "type": "string"
+          },
+          "died": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Inpatients who died (always 0 for outpatients)."
+          },
+          "display": {
+            "type": "string"
+          },
+          "female": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "male": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "total": {
+            "type": "integer",
+            "format": "int64"
+          }
+        }
+      },
       "MovementKind": {
         "type": "string",
         "description": "One line of the stock ledger (kartu stok).",
@@ -24988,6 +25347,45 @@
               "string",
               "null"
             ]
+          }
+        }
+      },
+      "OutpatientReport": {
+        "type": "object",
+        "required": [
+          "from",
+          "to",
+          "units",
+          "new_patients",
+          "returning",
+          "total"
+        ],
+        "properties": {
+          "from": {
+            "type": "string",
+            "format": "date"
+          },
+          "new_patients": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "returning": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "to": {
+            "type": "string",
+            "format": "date"
+          },
+          "total": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "units": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/UnitVisits"
+            }
           }
         }
       },
@@ -29410,6 +29808,42 @@
           }
         }
       },
+      "UnitVisits": {
+        "type": "object",
+        "required": [
+          "unit_id",
+          "unit_name",
+          "unit_kind",
+          "new_patients",
+          "returning",
+          "total"
+        ],
+        "properties": {
+          "new_patients": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "returning": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "total": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "unit_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "unit_kind": {
+            "type": "string",
+            "description": "`outpatient` or `emergency`."
+          },
+          "unit_name": {
+            "type": "string"
+          }
+        }
+      },
       "UpdateCheckPayload": {
         "type": "object",
         "required": [
@@ -29882,6 +30316,128 @@
         ],
         "properties": {
           "reason": {
+            "type": "string"
+          }
+        }
+      },
+      "WardCensus": {
+        "type": "object",
+        "description": "The census of a ward, or of the hospital when `unit_id` is empty.",
+        "required": [
+          "unit_name",
+          "beds",
+          "patients_at_start",
+          "admitted",
+          "transferred_in",
+          "transferred_out",
+          "discharged_alive",
+          "died_before_48h",
+          "died_after_48h",
+          "length_of_stay_days",
+          "patient_days",
+          "patients_at_end"
+        ],
+        "properties": {
+          "admitted": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "alos": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "format": "double",
+            "description": "Average length of stay, days."
+          },
+          "beds": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "bor": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "format": "double",
+            "description": "Bed occupancy rate, percent."
+          },
+          "bto": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "format": "double",
+            "description": "Bed turn over, times in the period."
+          },
+          "died_after_48h": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "died_before_48h": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "discharged_alive": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "gdr": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "format": "double",
+            "description": "Gross death rate, per 1000 discharges."
+          },
+          "length_of_stay_days": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "ndr": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "format": "double",
+            "description": "Net death rate, per 1000 discharges."
+          },
+          "patient_days": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "patients_at_end": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "patients_at_start": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "toi": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "format": "double",
+            "description": "Turn over interval, days."
+          },
+          "transferred_in": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "transferred_out": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "unit_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
+          },
+          "unit_name": {
             "type": "string"
           }
         }
