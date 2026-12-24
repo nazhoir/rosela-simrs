@@ -281,7 +281,7 @@ pub async fn save_draft(
             n.id
         }
         None => {
-            let (name, profession) = emr::author_of(&mut tx, me).await?;
+            let (name, profession) = emr::author_of(&mut tx, facility, me).await?;
             let now = OffsetDateTime::now_utc();
             let n = NoteRow {
                 id: Uuid::now_v7(),

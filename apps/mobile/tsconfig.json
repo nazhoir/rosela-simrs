@@ -1,5 +1,6 @@
 {
 	"extends": "expo/tsconfig.base",
 	"compilerOptions": { "strict": true },
-	"include": ["src", "expo-env.d.ts", ".expo/types/**/*.ts"]
+	"include": ["src", "expo-env.d.ts", ".expo/types/**/*.ts"],
+	"exclude": ["src/**/*.test.ts"]
 }

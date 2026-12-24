@@ -1826,6 +1826,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/facilities/{facility_id}/rounds": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The signed-in practitioner's open visits, or every open visit of a unit */
+        get: operations["listRounds"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/facilities/{facility_id}/satusehat/check": {
         parameters: {
             query?: never;
@@ -3231,6 +3248,12 @@ export interface components {
             /** Format: date-time */
             created_at: string;
             display_name: string;
+            /**
+             * Format: uuid
+             * @description The employee record this account is in this facility, if any: the
+             *     author of notes and the owner of the mobile round list.
+             */
+            employee_id?: string | null;
             /** Format: uuid */
             id: string;
             is_active: boolean;
@@ -3667,6 +3690,12 @@ export interface components {
                 /** Format: date-time */
                 created_at: string;
                 display_name: string;
+                /**
+                 * Format: uuid
+                 * @description The employee record this account is in this facility, if any: the
+                 *     author of notes and the owner of the mobile round list.
+                 */
+                employee_id?: string | null;
                 /** Format: uuid */
                 id: string;
                 is_active: boolean;
@@ -4429,6 +4458,8 @@ export interface components {
         };
         NewUser: {
             display_name: string;
+            /** Format: uuid */
+            employee_id?: string | null;
             role_ids: string[];
             /** @description Given to the user in person; they must change it at first sign-in. */
             temporary_password: string;
@@ -5058,6 +5089,30 @@ export interface components {
             name: string;
             permissions: string[];
         };
+        RoundPatient: {
+            /** Format: date-time */
+            last_note_at?: string | null;
+            /** @description True when the user has an unsigned draft note on the visit. */
+            my_draft: boolean;
+            /**
+             * Format: int64
+             * @description Current signed CPPT notes of the visit.
+             */
+            notes_signed: number;
+            visit: components["schemas"]["Visit"];
+            vitals?: null | components["schemas"]["VitalSigns"];
+        };
+        Rounds: {
+            patients: components["schemas"]["RoundPatient"][];
+            practitioner_kind?: string | null;
+            /**
+             * @description The employee the user is in this facility; null when the account is
+             *     not linked to one (an administrator links it under Users).
+             */
+            practitioner_name?: string | null;
+            /** Format: uuid */
+            unit_id?: string | null;
+        };
         /** @enum {string} */
         Route: "oral" | "topical" | "inhalation" | "ophthalmic" | "otic" | "nasal" | "rectal" | "vaginal" | "injection" | "other";
         /** @enum {string} */
@@ -5544,6 +5599,11 @@ export interface components {
         };
         UserUpdate: {
             display_name: string;
+            /**
+             * Format: uuid
+             * @description The employee record this account is in this facility; empty unlinks.
+             */
+            employee_id?: string | null;
             /** @description The user's roles in this facility. Empty removes the user from it. */
             role_ids: string[];
         };
@@ -9979,6 +10039,41 @@ export interface operations {
                 };
             };
             409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    listRounds: {
+        parameters: {
+            query?: {
+                /**
+                 * @description Every open visit of this unit (a nurse's view). Without it, the
+                 *     visits whose practitioner is the signed-in user's employee record.
+                 */
+                unit_id?: string;
+            };
+            header?: never;
+            path: {
+                facility_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Rounds"];
+                };
+            };
+            403: {
                 headers: {
                     [name: string]: unknown;
                 };

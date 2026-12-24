@@ -7,6 +7,7 @@ import { router } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { ActivityIndicator, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import { api, loadSession, saveLogin } from '../lib/api';
+import { loadMe } from '../lib/session';
 import { radius, space, usePalette } from '../lib/theme';
 
 export default function Login() {
@@ -21,8 +22,7 @@ export default function Login() {
 	useEffect(() => {
 		loadSession().then(async (tokens) => {
 			if (!tokens) return;
-			const { data } = await api.GET('/api/v1/auth/me');
-			if (data) router.replace('/home');
+			if (!(await loadMe())) router.replace('/home');
 		});
 	}, []);
 
@@ -38,13 +38,17 @@ export default function Login() {
 				await saveLogin(data);
 				setPassword('');
 				if (data.status === 'mfa_required') setStep('mfa');
-				else router.replace('/home');
+				else {
+					await loadMe();
+					router.replace('/home');
+				}
 			} else {
 				const v = mfaCodeForm.safeParse({ code });
 				if (!v.success) return setError(t('auth.mfa_invalid'));
 				const { data, error: e } = await api.POST('/api/v1/auth/mfa/verify', { body: v.data });
 				if (!data?.access_token) return setError(errorText(e));
 				await saveLogin(data);
+				await loadMe();
 				router.replace('/home');
 			}
 		} finally {

@@ -17,6 +17,7 @@ use crate::sessions::Session;
 use crate::{App, AppError, AppResult, RequestMeta};
 use rosela_auth::authz::Principal;
 use rosela_db::PgConnection;
+use rosela_db::repo::core;
 use rosela_db::repo::iam::{self, FacilityUserRow, RoleRow};
 use rosela_domain::ids::FacilityId;
 use rosela_domain::permission::codes;
@@ -107,7 +108,7 @@ fn not_self(p: &Principal, user_id: Uuid) -> AppResult<()> {
     }
 }
 
-fn user_dto(u: FacilityUserRow, role_ids: Vec<Uuid>) -> FacilityUser {
+fn user_dto(u: FacilityUserRow, role_ids: Vec<Uuid>, employee_id: Option<Uuid>) -> FacilityUser {
     FacilityUser {
         id: u.id,
         username: u.username,
@@ -118,7 +119,36 @@ fn user_dto(u: FacilityUserRow, role_ids: Vec<Uuid>) -> FacilityUser {
         last_login_at: u.last_login_at,
         created_at: u.created_at,
         role_ids,
+        employee_id,
     }
+}
+
+/// Checks that an employee to link belongs to the facility, is active and
+/// is not already another account.
+async fn check_employee(
+    c: &mut PgConnection,
+    facility: Uuid,
+    user_id: Option<Uuid>,
+    employee_id: Option<Uuid>,
+) -> AppResult<()> {
+    let Some(e) = employee_id else {
+        return Ok(());
+    };
+    rosela_db::scope_to_facility(c, facility).await?;
+    let row = core::get_employee(c, facility, e)
+        .await?
+        .ok_or_else(|| AppError::invalid("employee_id", "core.employee_not_found"))?;
+    if !row.is_active {
+        return Err(AppError::invalid("employee_id", "core.employee_inactive"));
+    }
+    let taken = iam::employee_links(c, facility)
+        .await?
+        .into_iter()
+        .any(|(u, emp)| emp == e && Some(u) != user_id);
+    if taken {
+        return Err(AppError::invalid("employee_id", "iam.employee_taken"));
+    }
+    Ok(())
 }
 
 async fn load_user(c: &mut PgConnection, facility: Uuid, user_id: Uuid) -> AppResult<FacilityUser> {
@@ -131,7 +161,12 @@ async fn load_user(c: &mut PgConnection, facility: Uuid, user_id: Uuid) -> AppRe
         .filter(|r| r.user_id == user_id)
         .map(|r| r.role_id)
         .collect();
-    Ok(user_dto(row, roles))
+    let employee = iam::employee_links(c, facility)
+        .await?
+        .into_iter()
+        .find(|(u, _)| *u == user_id)
+        .map(|(_, e)| e);
+    Ok(user_dto(row, roles, employee))
 }
 
 /// Ends every session of an account and tells its open streams.
@@ -152,12 +187,17 @@ pub async fn list_users(app: &App, p: &Principal, facility: Uuid) -> AppResult<V
     for r in iam::list_user_roles(&mut conn, facility).await? {
         roles.entry(r.user_id).or_default().push(r.role_id);
     }
+    let employees: HashMap<Uuid, Uuid> = iam::employee_links(&mut conn, facility)
+        .await?
+        .into_iter()
+        .collect();
     Ok(iam::list_facility_users(&mut conn, facility)
         .await?
         .into_iter()
         .map(|u| {
             let ids = roles.remove(&u.id).unwrap_or_default();
-            user_dto(u, ids)
+            let employee = employees.get(&u.id).copied();
+            user_dto(u, ids, employee)
         })
         .collect())
 }
@@ -185,6 +225,8 @@ pub async fn create_user(
     iam::insert_user(&mut tx, id, &username, &display_name, &hash).await?;
     iam::set_password(&mut tx, id, &hash, true).await?;
     iam::set_user_roles(&mut tx, id, facility, &input.role_ids).await?;
+    check_employee(&mut tx, facility, None, input.employee_id).await?;
+    iam::set_employee(&mut tx, id, facility, input.employee_id).await?;
     let mut r = audit(
         meta,
         Some(p.user_id.0),
@@ -193,7 +235,8 @@ pub async fn create_user(
         "user",
     );
     r.resource_id = Some(id.to_string());
-    r.details = serde_json::json!({ "username": username, "role_ids": input.role_ids });
+    r.details = serde_json::json!({ "username": username, "role_ids": input.role_ids,
+                                    "employee_id": input.employee_id });
     rosela_db::repo::audit::append(&mut tx, &r).await?;
     let user = load_user(&mut tx, facility, id).await?;
     tx.commit().await?;
@@ -230,6 +273,14 @@ pub async fn update_user(
         let ids: Vec<Uuid> = new.iter().copied().collect();
         iam::set_user_roles(&mut tx, user_id, facility, &ids).await?;
         details.insert("role_ids".into(), serde_json::json!(ids));
+    }
+    if input.employee_id != before.employee_id && !new.is_empty() {
+        check_employee(&mut tx, facility, Some(user_id), input.employee_id).await?;
+        iam::set_employee(&mut tx, user_id, facility, input.employee_id).await?;
+        details.insert("employee_id".into(), serde_json::json!(input.employee_id));
+    }
+    if new.is_empty() {
+        iam::set_employee(&mut tx, user_id, facility, None).await?;
     }
     if details.is_empty() {
         tx.commit().await?;

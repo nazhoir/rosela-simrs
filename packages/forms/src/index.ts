@@ -298,12 +298,14 @@ export const userForm = z.object({
 	username,
 	display_name: required(200),
 	temporary_password: password,
-	role_ids: z.array(z.string()).min(1, { message: 'iam.roles_required' })
+	role_ids: z.array(z.string()).min(1, { message: 'iam.roles_required' }),
+	employee_id: z.string().nullable().optional()
 });
 
 export const userUpdateForm = z.object({
 	display_name: required(200),
-	role_ids: z.array(z.string())
+	role_ids: z.array(z.string()),
+	employee_id: z.string().nullable().optional()
 });
 
 export const roleForm = z.object({
