@@ -6288,6 +6288,44 @@
         }
       }
     },
+    "/api/v1/telemetry/release": {
+      "get": {
+        "tags": [
+          "telemetry"
+        ],
+        "summary": "The newest Rosela release the registry reported, if the update check\nis on; empty otherwise",
+        "operationId": "latestRelease",
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "type": "null"
+                    },
+                    {
+                      "$ref": "#/components/schemas/ReleaseInfo"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/terminology/icd10": {
       "get": {
         "tags": [
@@ -6540,13 +6578,13 @@
       },
       "BasicStatsPayload": {
         "type": "object",
-        "description": "Counts are reported as ranges such as `\"100-499\"`.",
+        "description": "Counts of one facility, reported as ranges such as `\"100-499\"`.",
         "required": [
           "schema_version",
           "installation_id",
+          "facility_ref",
           "rosela_version",
           "enabled_modules",
-          "facility_count",
           "active_users_range",
           "monthly_visits_range",
           "bed_count_range"
@@ -6564,10 +6602,9 @@
               "type": "string"
             }
           },
-          "facility_count": {
-            "type": "integer",
-            "format": "int32",
-            "minimum": 0
+          "facility_ref": {
+            "type": "string",
+            "format": "uuid"
           },
           "installation_id": {
             "type": "string",
@@ -7600,6 +7637,7 @@
         "required": [
           "schema_version",
           "installation_id",
+          "facility_ref",
           "facility_name",
           "facility_kind",
           "public_listing"
@@ -7616,6 +7654,11 @@
           },
           "facility_name": {
             "type": "string"
+          },
+          "facility_ref": {
+            "type": "string",
+            "format": "uuid",
+            "description": "Stands for the facility without revealing its id, see [`facility_ref`]."
           },
           "installation_id": {
             "type": "string",
@@ -11393,6 +11436,42 @@
         "properties": {
           "refresh_token": {
             "type": "string"
+          }
+        }
+      },
+      "ReleaseInfo": {
+        "type": "object",
+        "description": "The newest release the registry reported (only with the update check on).",
+        "required": [
+          "current_version",
+          "latest_version",
+          "security",
+          "newer",
+          "checked_at"
+        ],
+        "properties": {
+          "checked_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "current_version": {
+            "type": "string"
+          },
+          "latest_version": {
+            "type": "string"
+          },
+          "newer": {
+            "type": "boolean",
+            "description": "True when `latest_version` is newer than this installation."
+          },
+          "release_url": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "security": {
+            "type": "boolean"
           }
         }
       },

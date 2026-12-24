@@ -80,6 +80,7 @@ use utoipa::openapi::security::{ApiKey, ApiKeyValue, HttpAuthScheme, HttpBuilder
         routes::telemetry::get_settings,
         routes::telemetry::update_settings,
         routes::telemetry::preview,
+        routes::telemetry::release,
         routes::terminology::search_icd10,
         routes::terminology::search_icd9cm,
         routes::clinical::record,

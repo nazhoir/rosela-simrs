@@ -43,6 +43,8 @@ x-rosela-env: &rosela-env
   ROSELA__OIDC__REDIRECT_URL: https://${ROSELA_DOMAIN:-localhost}/api/v1/auth/oidc/callback
   ROSELA__OIDC__LABEL: ${ROSELA_OIDC_LABEL:-SSO}
   ROSELA_TELEMETRY: ${ROSELA_TELEMETRY:-}
+  # Where opt-in registry messages go; nothing is sent while it is empty.
+  ROSELA__TELEMETRY__REGISTRY_URL: ${ROSELA_REGISTRY_URL:-}
   RUST_LOG: ${RUST_LOG:-info}
 
 services:

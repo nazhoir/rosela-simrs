@@ -7,14 +7,15 @@
 //! part of any payload: the payload types below simply have no field for
 //! them, and `deny_unknown_fields` plus the field-list test keep it that way.
 //!
-//! Phase 0 builds payloads and previews only. Sending starts in phase 1.
+//! The worker sends what [`preview`] shows, nothing more, to the registry
+//! configured in `telemetry.registry_url`.
 
 use serde::{Deserialize, Serialize};
 use utoipa::ToSchema;
 use uuid::Uuid;
 
 /// Payload schema version. Bump it whenever a payload field changes.
-pub const SCHEMA_VERSION: u32 = 1;
+pub const SCHEMA_VERSION: u32 = 2;
 
 /// Environment variable that disables every transmission, whatever the
 /// settings in the UI say. Intended for hospitals on closed networks.
@@ -62,6 +63,8 @@ pub struct UpdateCheckPayload {
 pub struct FacilityRegistrationPayload {
     pub schema_version: u32,
     pub installation_id: Uuid,
+    /// Stands for the facility without revealing its id, see [`facility_ref`].
+    pub facility_ref: Uuid,
     pub facility_name: String,
     pub facility_kind: String,
     pub regency: Option<String>,
@@ -70,15 +73,15 @@ pub struct FacilityRegistrationPayload {
     pub public_listing: bool,
 }
 
-/// Counts are reported as ranges such as `"100-499"`.
+/// Counts of one facility, reported as ranges such as `"100-499"`.
 #[derive(Debug, Clone, Serialize, Deserialize, ToSchema)]
 #[serde(deny_unknown_fields)]
 pub struct BasicStatsPayload {
     pub schema_version: u32,
     pub installation_id: Uuid,
+    pub facility_ref: Uuid,
     pub rosela_version: String,
     pub enabled_modules: Vec<String>,
-    pub facility_count: u32,
     pub active_users_range: String,
     pub monthly_visits_range: String,
     pub bed_count_range: String,
@@ -94,9 +97,41 @@ pub struct TelemetryPreview {
     pub basic_stats: Option<BasicStatsPayload>,
 }
 
+/// The registry's answer to an update check.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, ToSchema)]
+pub struct UpdateAnswer {
+    /// The newest released version, for example `0.2.0`.
+    pub latest_version: String,
+    /// Release notes and download page.
+    pub release_url: Option<String>,
+    /// The newest release fixes a security problem.
+    pub security: bool,
+}
+
+/// A stable id for a facility that cannot be turned back into its id:
+/// a name-based UUID of the facility id under the installation id.
+pub fn facility_ref(installation_id: Uuid, facility_id: Uuid) -> Uuid {
+    Uuid::new_v5(&installation_id, facility_id.as_bytes())
+}
+
+/// True when `latest` is a newer `major.minor.patch` than `current`.
+pub fn is_newer(latest: &str, current: &str) -> bool {
+    fn parts(v: &str) -> Option<(u64, u64, u64)> {
+        let core = v.trim().trim_start_matches('v');
+        let core = core.split(['-', '+']).next()?;
+        let mut it = core.split('.').map(|p| p.parse::<u64>().ok());
+        Some((it.next()??, it.next()??, it.next()??))
+    }
+    match (parts(latest), parts(current)) {
+        (Some(l), Some(c)) => l > c,
+        _ => false,
+    }
+}
+
 /// Facility facts that may appear in a registration payload.
 #[derive(Debug, Clone)]
 pub struct FacilityFacts {
+    pub facility_ref: Uuid,
     pub name: String,
     pub kind: String,
     pub regency: Option<String>,
@@ -108,7 +143,6 @@ pub struct FacilityFacts {
 #[derive(Debug, Clone, Default)]
 pub struct UsageFacts {
     pub enabled_modules: Vec<String>,
-    pub facility_count: u32,
     pub active_users: u64,
     pub monthly_visits: u64,
     pub beds: u64,
@@ -160,6 +194,7 @@ pub fn preview(input: PreviewInput<'_>) -> TelemetryPreview {
         facility_registration: s.register_facility.then(|| FacilityRegistrationPayload {
             schema_version: SCHEMA_VERSION,
             installation_id: input.installation_id,
+            facility_ref: input.facility.facility_ref,
             facility_name: input.facility.name.clone(),
             facility_kind: input.facility.kind.clone(),
             regency: input.facility.regency.clone(),
@@ -170,9 +205,9 @@ pub fn preview(input: PreviewInput<'_>) -> TelemetryPreview {
         basic_stats: s.basic_stats.then(|| BasicStatsPayload {
             schema_version: SCHEMA_VERSION,
             installation_id: input.installation_id,
+            facility_ref: input.facility.facility_ref,
             rosela_version: input.rosela_version.to_owned(),
             enabled_modules: input.usage.enabled_modules.clone(),
-            facility_count: input.usage.facility_count,
             active_users_range: range(input.usage.active_users),
             monthly_visits_range: range(input.usage.monthly_visits),
             bed_count_range: range(input.usage.beds),
@@ -187,6 +222,7 @@ mod tests {
     fn facts() -> (FacilityFacts, UsageFacts) {
         (
             FacilityFacts {
+                facility_ref: Uuid::nil(),
                 name: "Klinik Contoh".into(),
                 kind: "clinic".into(),
                 regency: Some("Kabupaten Contoh".into()),
@@ -194,7 +230,6 @@ mod tests {
                 contact_email: None,
             },
             UsageFacts {
-                facility_count: 1,
                 active_users: 12,
                 ..Default::default()
             },
@@ -278,6 +313,7 @@ mod tests {
                 "contact_email",
                 "facility_kind",
                 "facility_name",
+                "facility_ref",
                 "installation_id",
                 "province",
                 "public_listing",
@@ -293,13 +329,26 @@ mod tests {
                 "active_users_range",
                 "bed_count_range",
                 "enabled_modules",
-                "facility_count",
+                "facility_ref",
                 "installation_id",
                 "monthly_visits_range",
                 "rosela_version",
                 "schema_version"
             ]
         );
+    }
+
+    #[test]
+    fn versions_and_refs() {
+        assert!(is_newer("0.2.0", "0.1.9"));
+        assert!(is_newer("v1.0.0", "0.9.0-rc.1"));
+        assert!(!is_newer("0.1.0", "0.1.0"));
+        assert!(!is_newer("garbage", "0.1.0"));
+        let i = Uuid::from_u128(1);
+        let f = Uuid::from_u128(2);
+        assert_eq!(facility_ref(i, f), facility_ref(i, f));
+        assert_ne!(facility_ref(i, f), f);
+        assert_ne!(facility_ref(Uuid::from_u128(3), f), facility_ref(i, f));
     }
 
     #[test]

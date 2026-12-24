@@ -103,7 +103,7 @@
 
 <Card
 	title="Pilihan untuk {session.facility?.facility.name}"
-	description="Semua pilihan mati sampai dicentang. Data pasien, NIK, nama pegawai, diagnosis, resep, tagihan, alamat IP dan isi log audit tidak pernah dikirim. Pengiriman dimulai di fase 1; sekarang pilihan baru disimpan."
+	description="Semua pilihan mati sampai dicentang. Data pasien, NIK, nama pegawai, diagnosis, resep, tagihan, alamat IP dan isi log audit tidak pernah dikirim. Cek pembaruan dikirim sehari sekali, pendaftaran saat berubah atau seminggu sekali, statistik sebulan sekali."
 >
 	<form class="grid gap-4" onsubmit={save}>
 		{#each options as o (o.key)}

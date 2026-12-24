@@ -5,8 +5,9 @@
 //! It runs three loops: jobs from a Redis Stream with a consumer group,
 //! the transactional outbox in PostgreSQL (messages to SATUSEHAT, BPJS and
 //! other systems; handlers arrive with those integrations), and hourly
-//! housekeeping. The opt-in telemetry sender (phase 1) will always check
-//! the `ROSELA_TELEMETRY=off` kill switch first.
+//! housekeeping, which also runs the opt-in registry sender (it checks the
+//! `ROSELA_TELEMETRY=off` kill switch first and sends nothing without a
+//! facility's consent).
 
 pub mod outbox;
 
@@ -66,13 +67,21 @@ pub async fn run(app: App, shutdown: impl std::future::Future<Output = ()>) -> a
     }
 }
 
-/// Hourly jobs, starting right away: next month's audit log partition.
+/// Hourly jobs, starting right away: next month's audit log partition and
+/// the registry messages that are due.
 async fn housekeeping(app: App) {
     let mut every_hour = tokio::time::interval(Duration::from_secs(3600));
     loop {
         every_hour.tick().await;
         if let Err(err) = rosela_app::usecase::audit_log::prepare_partitions(&app).await {
             tracing::warn!(error = ?err, "could not create next month's audit partition");
+        }
+        match rosela_app::usecase::telemetry::send_due(&app).await {
+            Ok(r) if !r.failed.is_empty() => {
+                tracing::info!(failed = ?r.failed, "some registry messages were not delivered");
+            }
+            Ok(_) => {}
+            Err(err) => tracing::warn!(error = ?err, "registry sender failed"),
         }
     }
 }

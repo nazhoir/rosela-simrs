@@ -441,6 +441,19 @@ pub struct TelemetrySettingsView {
 
 pub use rosela_telemetry::TelemetryPreview;
 
+/// The newest release the registry reported (only with the update check on).
+#[derive(Debug, Serialize, ToSchema)]
+pub struct ReleaseInfo {
+    pub current_version: String,
+    pub latest_version: String,
+    pub release_url: Option<String>,
+    pub security: bool,
+    /// True when `latest_version` is newer than this installation.
+    pub newer: bool,
+    #[serde(with = "time::serde::rfc3339")]
+    pub checked_at: OffsetDateTime,
+}
+
 /// Wrapper for list responses, leaving room for a cursor later.
 #[derive(Debug, Serialize, ToSchema)]
 pub struct List<T: utoipa::ToSchema> {
