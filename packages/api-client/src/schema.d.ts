@@ -1161,6 +1161,95 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/facilities/{facility_id}/satusehat/check": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Asks SATUSEHAT for an access token with the stored settings */
+        post: operations["checkSatusehat"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/facilities/{facility_id}/satusehat/locations/{unit_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Sets the SATUSEHAT Location of a polyclinic */
+        put: operations["setSatusehatLocation"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/facilities/{facility_id}/satusehat/settings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * The facility's SATUSEHAT settings (never the client secret) and the
+         *     Location of each polyclinic
+         */
+        get: operations["getSatusehatSettings"];
+        /** Saves the SATUSEHAT settings; the secret is kept when left empty */
+        put: operations["saveSatusehatSettings"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/facilities/{facility_id}/satusehat/submissions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** What was sent for the visits of a day */
+        get: operations["listSatusehatSubmissions"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/facilities/{facility_id}/satusehat/submissions/{visit_id}/resend": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Sends a visit again once its problem was fixed */
+        post: operations["resendSatusehat"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/facilities/{facility_id}/schedules": {
         parameters: {
             query?: never;
@@ -1913,6 +2002,11 @@ export interface components {
             /** @description Newest first; the first is the current entry. */
             vitals: components["schemas"]["VitalSigns"][];
         };
+        ConnectionCheck: {
+            detail?: string | null;
+            ok: boolean;
+            problem?: null | components["schemas"]["SubmissionProblem"];
+        };
         Device: {
             /** Format: date-time */
             created_at: string;
@@ -2568,6 +2662,28 @@ export interface components {
             }[];
         };
         /** @description Wrapper for list responses, leaving room for a cursor later. */
+        List_Submission: {
+            items: {
+                /** Format: int32 */
+                attempts: number;
+                /** @description SATUSEHAT's own answer, for the operator. */
+                detail?: string | null;
+                encounter_id?: string | null;
+                mrn: string;
+                patient_name: string;
+                problem?: null | components["schemas"]["SubmissionProblem"];
+                queue_code: string;
+                /** Format: date-time */
+                queued_at: string;
+                /** Format: date-time */
+                sent_at?: string | null;
+                status: components["schemas"]["SubmissionStatus"];
+                unit_name: string;
+                /** Format: uuid */
+                visit_id: string;
+            }[];
+        };
+        /** @description Wrapper for list responses, leaving room for a cursor later. */
         List_Tariff: {
             items: {
                 /**
@@ -2690,6 +2806,10 @@ export interface components {
                 visit_id: string;
                 weight?: string | null;
             }[];
+        };
+        LocationInput: {
+            /** @description The SATUSEHAT Location id of the polyclinic; empty to clear it. */
+            location_id?: string | null;
         };
         LoginRequest: {
             password: string;
@@ -3270,6 +3390,39 @@ export interface components {
         };
         /** @enum {string} */
         Route: "oral" | "topical" | "inhalation" | "ophthalmic" | "otic" | "nasal" | "rectal" | "vaginal" | "injection" | "other";
+        /** @enum {string} */
+        SatusehatEnvironment: "development" | "staging" | "production";
+        SatusehatLocation: {
+            location_id?: string | null;
+            /** Format: uuid */
+            unit_id: string;
+            unit_name: string;
+        };
+        /** @description The facility's SATUSEHAT settings. The client secret is never returned. */
+        SatusehatSettings: {
+            auth_url: string;
+            base_url: string;
+            client_id: string;
+            configured: boolean;
+            enabled: boolean;
+            environment?: null | components["schemas"]["SatusehatEnvironment"];
+            has_secret: boolean;
+            locations: components["schemas"]["SatusehatLocation"][];
+            organization_id: string;
+            /** Format: date-time */
+            updated_at?: string | null;
+        };
+        /** @description URLs come from the SATUSEHAT documentation of each environment. */
+        SatusehatSettingsInput: {
+            auth_url: string;
+            base_url: string;
+            client_id: string;
+            /** @description Leave empty to keep the stored secret. */
+            client_secret?: string | null;
+            enabled: boolean;
+            environment: components["schemas"]["SatusehatEnvironment"];
+            organization_id: string;
+        };
         Schedule: {
             /**
              * Format: int64
@@ -3370,6 +3523,35 @@ export interface components {
             /** @description Provider name for the sign-in button. */
             label?: string | null;
         };
+        Submission: {
+            /** Format: int32 */
+            attempts: number;
+            /** @description SATUSEHAT's own answer, for the operator. */
+            detail?: string | null;
+            encounter_id?: string | null;
+            mrn: string;
+            patient_name: string;
+            problem?: null | components["schemas"]["SubmissionProblem"];
+            queue_code: string;
+            /** Format: date-time */
+            queued_at: string;
+            /** Format: date-time */
+            sent_at?: string | null;
+            status: components["schemas"]["SubmissionStatus"];
+            unit_name: string;
+            /** Format: uuid */
+            visit_id: string;
+        };
+        /**
+         * @description Why a visit was not sent; the screen explains each one.
+         * @enum {string}
+         */
+        SubmissionProblem: "not_configured" | "patient_without_nik" | "patient_not_found" | "practitioner_missing" | "practitioner_not_found" | "location_missing" | "unauthorized" | "rejected" | "unreachable";
+        /**
+         * @description Where a visit stands with SATUSEHAT.
+         * @enum {string}
+         */
+        SubmissionStatus: "queued" | "sent" | "failed" | "skipped";
         Tariff: {
             /**
              * @description Rupiah as a decimal string with two places, for example "150000.00".
@@ -6105,6 +6287,199 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["ErrorBody"];
                 };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    checkSatusehat: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                facility_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ConnectionCheck"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    setSatusehatLocation: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                facility_id: string;
+                unit_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LocationInput"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SatusehatLocation"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    getSatusehatSettings: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                facility_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SatusehatSettings"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    saveSatusehatSettings: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                facility_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SatusehatSettingsInput"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SatusehatSettings"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    listSatusehatSubmissions: {
+        parameters: {
+            query?: {
+                /** @description Day of the visits (`YYYY-MM-DD`); today in the facility's time zone by default. */
+                date?: string;
+            };
+            header?: never;
+            path: {
+                facility_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["List_Submission"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    resendSatusehat: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                facility_id: string;
+                visit_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
             404: {
                 headers: {

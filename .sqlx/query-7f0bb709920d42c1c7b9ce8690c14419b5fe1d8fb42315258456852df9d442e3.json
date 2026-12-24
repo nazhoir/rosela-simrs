@@ -1,0 +1,16 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO integration.satusehat_location (unit_id, facility_id, location_id)\n                 VALUES ($2, $1, $3)\n                 ON CONFLICT (unit_id) DO UPDATE SET location_id = $3, updated_at = now()",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid",
+        "Text"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "7f0bb709920d42c1c7b9ce8690c14419b5fe1d8fb42315258456852df9d442e3"
+}

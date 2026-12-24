@@ -2,6 +2,7 @@
 
 - [Phase 0: what exists and what does not yet](phase-0.md)
 - [Phase 1: outpatient MVP, progress](phase-1.md)
+- [SATUSEHAT: connecting a facility and what is sent](satusehat.md)
 - [Architecture](architecture.md)
 - [Server installation](deploy.md)
 - [Licensing](licensing.md)

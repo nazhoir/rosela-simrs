@@ -32,6 +32,30 @@ impl Handler for Ping {
     }
 }
 
+/// `satusehat.encounter`: sends a finished outpatient visit to SATUSEHAT.
+/// Problems a person must fix (no NIK, unknown practitioner, rejected
+/// data) are recorded on the visit and not retried; network trouble is.
+pub struct SatusehatEncounter;
+
+impl Handler for SatusehatEncounter {
+    fn send<'a>(&'a self, app: &'a App, message: &'a OutboxRow) -> HandlerFuture<'a> {
+        Box::pin(async move {
+            let facility = message
+                .facility_id
+                .ok_or_else(|| "message without facility".to_owned())?;
+            let visit: uuid::Uuid = message.payload["visit_id"]
+                .as_str()
+                .and_then(|v| v.parse().ok())
+                .ok_or_else(|| "message without visit_id".to_owned())?;
+            match rosela_app::usecase::satusehat::send(app, facility, visit).await {
+                Ok(rosela_app::usecase::satusehat::Outcome::Done) => Ok(()),
+                Ok(rosela_app::usecase::satusehat::Outcome::Retry(e)) => Err(e),
+                Err(e) => Err(e.to_string()),
+            }
+        })
+    }
+}
+
 #[derive(Clone, Default)]
 pub struct Handlers(HashMap<String, Arc<dyn Handler>>);
 
@@ -40,6 +64,7 @@ impl Handlers {
     pub fn builtin() -> Self {
         let mut h = Self::default();
         h.add("system.ping", Ping);
+        h.add(rosela_app::usecase::satusehat::KIND, SatusehatEncounter);
         h
     }
 
