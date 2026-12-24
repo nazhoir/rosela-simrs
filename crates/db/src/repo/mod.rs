@@ -10,6 +10,7 @@ pub mod iam;
 pub mod inpatient;
 pub mod jkn;
 pub mod lab;
+pub mod nutrition;
 pub mod outbox;
 pub mod patient;
 pub mod pharmacy;

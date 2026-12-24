@@ -1,0 +1,23 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO nutrition.diet_order (id, facility_id, visit_id, diet_id, starts_on,\n                starts_meal, restrictions, note, ordered_by, ordered_by_name)\n         VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10)",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid",
+        "Uuid",
+        "Uuid",
+        "Date",
+        "Text",
+        "Text",
+        "Text",
+        "Uuid",
+        "Text"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "f4ea97c1825a191c0fbceea6fa76357781d3ec7f3e09f8fc015f624901a99f7d"
+}

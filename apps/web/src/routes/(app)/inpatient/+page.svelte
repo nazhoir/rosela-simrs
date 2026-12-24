@@ -616,6 +616,12 @@
 								Ganti DPJP
 							</Button>
 						{/if}
+						<a
+							class="inline-flex h-8 items-center rounded-md border px-3 text-sm font-medium hover:bg-muted"
+							href="{resolve('/(app)/nutrition')}?visit={current.visit.id}"
+						>
+							Diet dan gizi
+						</a>
 						{#if can.surgery}
 							<a
 								class="inline-flex h-8 items-center rounded-md border px-3 text-sm font-medium hover:bg-muted"

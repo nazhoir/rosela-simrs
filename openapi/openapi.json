@@ -5027,6 +5027,236 @@
         }
       }
     },
+    "/api/v1/facilities/{facility_id}/nutrition/diets": {
+      "get": {
+        "tags": [
+          "nutrition"
+        ],
+        "operationId": "listDiets",
+        "parameters": [
+          {
+            "name": "facility_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/List_Diet"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "nutrition"
+        ],
+        "operationId": "createDiet",
+        "parameters": [
+          {
+            "name": "facility_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DietInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Diet"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/facilities/{facility_id}/nutrition/diets/{diet_id}": {
+      "put": {
+        "tags": [
+          "nutrition"
+        ],
+        "operationId": "updateDiet",
+        "parameters": [
+          {
+            "name": "facility_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "diet_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DietInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Diet"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/facilities/{facility_id}/nutrition/meal-list": {
+      "get": {
+        "tags": [
+          "nutrition"
+        ],
+        "summary": "The patients in a bed on a day with the diet in force for one meal",
+        "operationId": "mealList",
+        "parameters": [
+          {
+            "name": "facility_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "date",
+            "in": "query",
+            "description": "Day (`YYYY-MM-DD`); today in the facility's time zone by default.",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          },
+          {
+            "name": "meal",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/Meal"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/List_MealListEntry"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/facilities/{facility_id}/patients": {
       "get": {
         "tags": [
@@ -10767,6 +10997,399 @@
         }
       }
     },
+    "/api/v1/facilities/{facility_id}/visits/{visit_id}/nutrition": {
+      "get": {
+        "tags": [
+          "nutrition"
+        ],
+        "operationId": "getNutritionRecord",
+        "parameters": [
+          {
+            "name": "facility_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "visit_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NutritionRecord"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/facilities/{facility_id}/visits/{visit_id}/nutrition/care-notes": {
+      "post": {
+        "tags": [
+          "nutrition"
+        ],
+        "operationId": "writeNutritionCareNote",
+        "parameters": [
+          {
+            "name": "facility_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "visit_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CareNoteInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NutritionRecord"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/facilities/{facility_id}/visits/{visit_id}/nutrition/diet-orders": {
+      "post": {
+        "tags": [
+          "nutrition"
+        ],
+        "operationId": "orderDiet",
+        "parameters": [
+          {
+            "name": "facility_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "visit_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DietOrderInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NutritionRecord"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/facilities/{facility_id}/visits/{visit_id}/nutrition/intake": {
+      "post": {
+        "tags": [
+          "nutrition"
+        ],
+        "summary": "Records how much of a served tray was eaten",
+        "operationId": "recordMealIntake",
+        "parameters": [
+          {
+            "name": "facility_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "visit_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/IntakeInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NutritionRecord"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/facilities/{facility_id}/visits/{visit_id}/nutrition/meals": {
+      "post": {
+        "tags": [
+          "nutrition"
+        ],
+        "summary": "Records the tray of a meal as served, refused or not served",
+        "operationId": "serveMeal",
+        "parameters": [
+          {
+            "name": "facility_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "visit_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ServeInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NutritionRecord"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/facilities/{facility_id}/visits/{visit_id}/nutrition/screenings": {
+      "post": {
+        "tags": [
+          "nutrition"
+        ],
+        "summary": "Screens the patient with the Malnutrition Screening Tool (MST)",
+        "operationId": "screenNutrition",
+        "parameters": [
+          {
+            "name": "facility_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "visit_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ScreeningInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NutritionRecord"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/facilities/{facility_id}/visits/{visit_id}/prescription": {
       "put": {
         "tags": [
@@ -13361,6 +13984,71 @@
           "isolation"
         ]
       },
+      "CareNote": {
+        "type": "object",
+        "description": "A dietitian's note in the assessment, diagnosis, intervention and\nmonitoring steps.",
+        "required": [
+          "id",
+          "assessment",
+          "diagnosis",
+          "intervention",
+          "author_name",
+          "written_at"
+        ],
+        "properties": {
+          "assessment": {
+            "type": "string"
+          },
+          "author_name": {
+            "type": "string"
+          },
+          "diagnosis": {
+            "type": "string"
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "intervention": {
+            "type": "string"
+          },
+          "monitoring": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "written_at": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "CareNoteInput": {
+        "type": "object",
+        "required": [
+          "assessment",
+          "diagnosis",
+          "intervention"
+        ],
+        "properties": {
+          "assessment": {
+            "type": "string"
+          },
+          "diagnosis": {
+            "type": "string"
+          },
+          "intervention": {
+            "type": "string"
+          },
+          "monitoring": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        }
+      },
       "CaseKind": {
         "type": "string",
         "enum": [
@@ -14107,6 +14795,184 @@
           "primary",
           "secondary"
         ]
+      },
+      "Diet": {
+        "type": "object",
+        "required": [
+          "id",
+          "code",
+          "name",
+          "kind",
+          "is_active"
+        ],
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "description": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "energy_kcal": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int32"
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "is_active": {
+            "type": "boolean"
+          },
+          "kind": {
+            "$ref": "#/components/schemas/DietKind"
+          },
+          "name": {
+            "type": "string"
+          }
+        }
+      },
+      "DietInput": {
+        "type": "object",
+        "required": [
+          "code",
+          "name",
+          "kind"
+        ],
+        "properties": {
+          "code": {
+            "type": "string",
+            "description": "Ignored when changing a diet."
+          },
+          "description": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "energy_kcal": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int32"
+          },
+          "is_active": {
+            "type": "boolean"
+          },
+          "kind": {
+            "$ref": "#/components/schemas/DietKind"
+          },
+          "name": {
+            "type": "string"
+          }
+        }
+      },
+      "DietKind": {
+        "type": "string",
+        "enum": [
+          "regular",
+          "soft",
+          "liquid",
+          "therapeutic",
+          "nil_by_mouth"
+        ]
+      },
+      "DietOrder": {
+        "type": "object",
+        "required": [
+          "id",
+          "diet_id",
+          "diet_name",
+          "diet_kind",
+          "starts_on",
+          "starts_meal",
+          "ordered_by_name",
+          "ordered_at"
+        ],
+        "properties": {
+          "diet_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "diet_kind": {
+            "$ref": "#/components/schemas/DietKind"
+          },
+          "diet_name": {
+            "type": "string"
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "note": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "ordered_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "ordered_by_name": {
+            "type": "string"
+          },
+          "restrictions": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "starts_meal": {
+            "$ref": "#/components/schemas/Meal"
+          },
+          "starts_on": {
+            "type": "string",
+            "format": "date"
+          }
+        }
+      },
+      "DietOrderInput": {
+        "type": "object",
+        "required": [
+          "diet_id",
+          "starts_on",
+          "starts_meal"
+        ],
+        "properties": {
+          "diet_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "note": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "restrictions": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Allergies, dislikes and anything else the kitchen must know."
+          },
+          "starts_meal": {
+            "$ref": "#/components/schemas/Meal",
+            "description": "The first meal of that day."
+          },
+          "starts_on": {
+            "type": "string",
+            "format": "date",
+            "description": "The first day of the diet; today or later."
+          }
+        }
       },
       "Discharge": {
         "type": "object",
@@ -15182,6 +16048,37 @@
           },
           "display": {
             "type": "string"
+          }
+        }
+      },
+      "Intake": {
+        "type": "string",
+        "description": "How much of a served tray was eaten.",
+        "enum": [
+          "none",
+          "quarter",
+          "half",
+          "three_quarters",
+          "all"
+        ]
+      },
+      "IntakeInput": {
+        "type": "object",
+        "required": [
+          "day",
+          "meal",
+          "intake"
+        ],
+        "properties": {
+          "day": {
+            "type": "string",
+            "format": "date"
+          },
+          "intake": {
+            "$ref": "#/components/schemas/Intake"
+          },
+          "meal": {
+            "$ref": "#/components/schemas/Meal"
           }
         }
       },
@@ -16652,6 +17549,59 @@
           }
         }
       },
+      "List_Diet": {
+        "type": "object",
+        "description": "Wrapper for list responses, leaving room for a cursor later.",
+        "required": [
+          "items"
+        ],
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "id",
+                "code",
+                "name",
+                "kind",
+                "is_active"
+              ],
+              "properties": {
+                "code": {
+                  "type": "string"
+                },
+                "description": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "energy_kcal": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ],
+                  "format": "int32"
+                },
+                "id": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "is_active": {
+                  "type": "boolean"
+                },
+                "kind": {
+                  "$ref": "#/components/schemas/DietKind"
+                },
+                "name": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      },
       "List_Drug": {
         "type": "object",
         "description": "Wrapper for list responses, leaving room for a cursor later.",
@@ -17459,6 +18409,131 @@
                   "type": "string"
                 },
                 "user_name": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      },
+      "List_MealListEntry": {
+        "type": "object",
+        "description": "Wrapper for list responses, leaving room for a cursor later.",
+        "required": [
+          "items"
+        ],
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "visit_id",
+                "mrn",
+                "patient_name",
+                "sex",
+                "age_years",
+                "ward_name",
+                "at_risk"
+              ],
+              "properties": {
+                "age_years": {
+                  "type": "integer",
+                  "format": "int32"
+                },
+                "at_risk": {
+                  "type": "boolean",
+                  "description": "The latest screening found a risk of malnutrition."
+                },
+                "bed_code": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "diet_id": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "format": "uuid",
+                  "description": "The diet in force for this meal; none when nothing was ordered yet."
+                },
+                "diet_kind": {
+                  "oneOf": [
+                    {
+                      "type": "null"
+                    },
+                    {
+                      "$ref": "#/components/schemas/DietKind"
+                    }
+                  ]
+                },
+                "diet_name": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "diet_note": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "intake": {
+                  "oneOf": [
+                    {
+                      "type": "null"
+                    },
+                    {
+                      "$ref": "#/components/schemas/Intake"
+                    }
+                  ]
+                },
+                "mrn": {
+                  "type": "string"
+                },
+                "patient_name": {
+                  "type": "string"
+                },
+                "restrictions": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "room_name": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "served_at": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "format": "date-time"
+                },
+                "sex": {
+                  "$ref": "#/components/schemas/Sex"
+                },
+                "status": {
+                  "oneOf": [
+                    {
+                      "type": "null"
+                    },
+                    {
+                      "$ref": "#/components/schemas/MealStatus"
+                    }
+                  ]
+                },
+                "visit_id": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "ward_name": {
                   "type": "string"
                 }
               }
@@ -19577,6 +20652,174 @@
           }
         }
       },
+      "Meal": {
+        "type": "string",
+        "enum": [
+          "breakfast",
+          "lunch",
+          "dinner"
+        ]
+      },
+      "MealListEntry": {
+        "type": "object",
+        "required": [
+          "visit_id",
+          "mrn",
+          "patient_name",
+          "sex",
+          "age_years",
+          "ward_name",
+          "at_risk"
+        ],
+        "properties": {
+          "age_years": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "at_risk": {
+            "type": "boolean",
+            "description": "The latest screening found a risk of malnutrition."
+          },
+          "bed_code": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "diet_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid",
+            "description": "The diet in force for this meal; none when nothing was ordered yet."
+          },
+          "diet_kind": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/DietKind"
+              }
+            ]
+          },
+          "diet_name": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "diet_note": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "intake": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/Intake"
+              }
+            ]
+          },
+          "mrn": {
+            "type": "string"
+          },
+          "patient_name": {
+            "type": "string"
+          },
+          "restrictions": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "room_name": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "served_at": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
+          "sex": {
+            "$ref": "#/components/schemas/Sex"
+          },
+          "status": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/MealStatus"
+              }
+            ]
+          },
+          "visit_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "ward_name": {
+            "type": "string"
+          }
+        }
+      },
+      "MealRecord": {
+        "type": "object",
+        "required": [
+          "day",
+          "meal",
+          "diet_name",
+          "status",
+          "served_at"
+        ],
+        "properties": {
+          "day": {
+            "type": "string",
+            "format": "date"
+          },
+          "diet_name": {
+            "type": "string"
+          },
+          "intake": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/Intake"
+              }
+            ]
+          },
+          "meal": {
+            "$ref": "#/components/schemas/Meal"
+          },
+          "served_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "status": {
+            "$ref": "#/components/schemas/MealStatus"
+          }
+        }
+      },
+      "MealStatus": {
+        "type": "string",
+        "enum": [
+          "served",
+          "refused",
+          "not_served"
+        ]
+      },
       "MfaMethod": {
         "type": "string",
         "enum": [
@@ -20110,6 +21353,48 @@
           "password_changed",
           "password_reset"
         ]
+      },
+      "NutritionRecord": {
+        "type": "object",
+        "description": "Everything nutrition knows of one stay.",
+        "required": [
+          "visit_id",
+          "orders",
+          "screenings",
+          "care_notes",
+          "meals"
+        ],
+        "properties": {
+          "care_notes": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CareNote"
+            }
+          },
+          "meals": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/MealRecord"
+            }
+          },
+          "orders": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DietOrder"
+            },
+            "description": "Newest start first; the first one that has started is in force."
+          },
+          "screenings": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Screening"
+            }
+          },
+          "visit_id": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
       },
       "OperationReport": {
         "type": "object",
@@ -22601,6 +23886,73 @@
           }
         }
       },
+      "Screening": {
+        "type": "object",
+        "description": "A Malnutrition Screening Tool (MST) result.",
+        "required": [
+          "id",
+          "weight_loss",
+          "poor_appetite",
+          "score",
+          "at_risk",
+          "recorded_by_name",
+          "recorded_at"
+        ],
+        "properties": {
+          "at_risk": {
+            "type": "boolean",
+            "description": "A score of 2 or more: the patient should be seen by a dietitian."
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "note": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "poor_appetite": {
+            "type": "boolean"
+          },
+          "recorded_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "recorded_by_name": {
+            "type": "string"
+          },
+          "score": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "weight_loss": {
+            "$ref": "#/components/schemas/WeightLoss"
+          }
+        }
+      },
+      "ScreeningInput": {
+        "type": "object",
+        "required": [
+          "weight_loss",
+          "poor_appetite"
+        ],
+        "properties": {
+          "note": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "poor_appetite": {
+            "type": "boolean"
+          },
+          "weight_loss": {
+            "$ref": "#/components/schemas/WeightLoss"
+          }
+        }
+      },
       "SecurityNotification": {
         "type": "object",
         "description": "A security notice for the signed-in user.",
@@ -22801,6 +24153,26 @@
           "outpatient",
           "emergency"
         ]
+      },
+      "ServeInput": {
+        "type": "object",
+        "required": [
+          "day",
+          "meal",
+          "status"
+        ],
+        "properties": {
+          "day": {
+            "type": "string",
+            "format": "date"
+          },
+          "meal": {
+            "$ref": "#/components/schemas/Meal"
+          },
+          "status": {
+            "$ref": "#/components/schemas/MealStatus"
+          }
+        }
       },
       "SessionInfo": {
         "type": "object",
@@ -24682,6 +26054,19 @@
             "type": "string"
           }
         }
+      },
+      "WeightLoss": {
+        "type": "string",
+        "description": "MST question 1: has the patient lost weight recently without trying,\nand how much.",
+        "enum": [
+          "no",
+          "unsure",
+          "kg_1_5",
+          "kg_6_10",
+          "kg_11_15",
+          "kg_over_15",
+          "amount_unsure"
+        ]
       }
     },
     "securitySchemes": {

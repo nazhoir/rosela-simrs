@@ -1,0 +1,120 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT a.visit_id, p.mrn, p.full_name AS patient_name, p.sex, p.birth_date,\n                  u.name AS ward_name, s.room_name AS \"room_name?\", s.bed_code AS \"bed_code?\",\n                  o.diet_id AS \"diet_id?\", o.diet_name AS \"diet_name?\",\n                  o.diet_kind AS \"diet_kind?\", o.restrictions AS \"restrictions?\",\n                  o.note AS \"diet_note?\", m.status AS \"status?\", m.intake AS \"intake?\",\n                  m.served_at AS \"served_at?\", sc.at_risk AS \"at_risk?\"\n           FROM inpatient.admission a\n           JOIN core.facility f ON f.id = a.facility_id\n           JOIN patient.patient p ON p.id = a.patient_id\n           JOIN visit.visit v ON v.id = a.visit_id\n           JOIN core.unit u ON u.id = v.unit_id\n           LEFT JOIN LATERAL (\n               SELECT r.name AS room_name, b.code AS bed_code\n               FROM inpatient.bed_stay bs\n               JOIN inpatient.bed b ON b.id = bs.bed_id\n               JOIN inpatient.room r ON r.id = b.room_id\n               WHERE bs.visit_id = a.visit_id\n               ORDER BY bs.started_at DESC LIMIT 1\n           ) s ON true\n           LEFT JOIN LATERAL (\n               SELECT o.diet_id, d.name AS diet_name, d.kind AS diet_kind, o.restrictions, o.note\n               FROM nutrition.diet_order o JOIN nutrition.diet d ON d.id = o.diet_id\n               WHERE o.visit_id = a.visit_id\n                 AND (o.starts_on < $2\n                      OR (o.starts_on = $2\n                          AND array_position(ARRAY['breakfast', 'lunch', 'dinner'], o.starts_meal)\n                              <= array_position(ARRAY['breakfast', 'lunch', 'dinner'], $3)))\n               ORDER BY o.starts_on DESC,\n                        array_position(ARRAY['breakfast', 'lunch', 'dinner'], o.starts_meal) DESC,\n                        o.ordered_at DESC\n               LIMIT 1\n           ) o ON true\n           LEFT JOIN nutrition.meal m\n                  ON m.visit_id = a.visit_id AND m.day = $2 AND m.meal = $3\n           LEFT JOIN LATERAL (\n               SELECT at_risk FROM nutrition.screening x\n               WHERE x.visit_id = a.visit_id ORDER BY x.recorded_at DESC LIMIT 1\n           ) sc ON true\n           WHERE a.facility_id = $1\n             AND (a.admitted_at AT TIME ZONE f.time_zone)::date <= $2\n             AND (a.discharged_at IS NULL OR (a.discharged_at AT TIME ZONE f.time_zone)::date >= $2)\n           ORDER BY u.name, s.room_name, s.bed_code, p.full_name",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "visit_id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 1,
+        "name": "mrn",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 2,
+        "name": "patient_name",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 3,
+        "name": "sex",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 4,
+        "name": "birth_date",
+        "type_info": "Date"
+      },
+      {
+        "ordinal": 5,
+        "name": "ward_name",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 6,
+        "name": "room_name?",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 7,
+        "name": "bed_code?",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 8,
+        "name": "diet_id?",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 9,
+        "name": "diet_name?",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 10,
+        "name": "diet_kind?",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 11,
+        "name": "restrictions?",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 12,
+        "name": "diet_note?",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 13,
+        "name": "status?",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 14,
+        "name": "intake?",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 15,
+        "name": "served_at?",
+        "type_info": "Timestamptz"
+      },
+      {
+        "ordinal": 16,
+        "name": "at_risk?",
+        "type_info": "Bool"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Date",
+        "Text"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      true,
+      true,
+      false,
+      true,
+      false,
+      false
+    ]
+  },
+  "hash": "3f0cfc7fea8a7084e3f17474fa437aa36713b573d26becdd1eec89e2f666a784"
+}

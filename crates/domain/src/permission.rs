@@ -70,6 +70,11 @@ pub mod codes {
     pub const SURGERY_BOOK: &str = "surgery.booking.manage";
     pub const SURGERY_CHECKLIST: &str = "surgery.checklist.record";
     pub const SURGERY_REPORT: &str = "surgery.report.write";
+    pub const DIET_MANAGE: &str = "nutrition.diet.manage";
+    pub const DIET_ORDER: &str = "nutrition.order.write";
+    pub const MEAL_SERVE: &str = "nutrition.meal.serve";
+    pub const NUTRITION_SCREEN: &str = "nutrition.screening.record";
+    pub const NUTRITION_CARE: &str = "nutrition.care.write";
 
     /// Every code above, used by tests that compare against the seed data.
     pub const ALL: &[&str] = &[
@@ -137,6 +142,11 @@ pub mod codes {
         SURGERY_BOOK,
         SURGERY_CHECKLIST,
         SURGERY_REPORT,
+        DIET_MANAGE,
+        DIET_ORDER,
+        MEAL_SERVE,
+        NUTRITION_SCREEN,
+        NUTRITION_CARE,
     ];
 }
 

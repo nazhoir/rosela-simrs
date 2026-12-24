@@ -1533,6 +1533,55 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/facilities/{facility_id}/nutrition/diets": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["listDiets"];
+        put?: never;
+        post: operations["createDiet"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/facilities/{facility_id}/nutrition/diets/{diet_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: operations["updateDiet"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/facilities/{facility_id}/nutrition/meal-list": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The patients in a bed on a day with the diet in force for one meal */
+        get: operations["mealList"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/facilities/{facility_id}/patients": {
         parameters: {
             query?: never;
@@ -2843,6 +2892,105 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/facilities/{facility_id}/visits/{visit_id}/nutrition": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["getNutritionRecord"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/facilities/{facility_id}/visits/{visit_id}/nutrition/care-notes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["writeNutritionCareNote"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/facilities/{facility_id}/visits/{visit_id}/nutrition/diet-orders": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["orderDiet"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/facilities/{facility_id}/visits/{visit_id}/nutrition/intake": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Records how much of a served tray was eaten */
+        post: operations["recordMealIntake"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/facilities/{facility_id}/visits/{visit_id}/nutrition/meals": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Records the tray of a meal as served, refused or not served */
+        post: operations["serveMeal"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/facilities/{facility_id}/visits/{visit_id}/nutrition/screenings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Screens the patient with the Malnutrition Screening Tool (MST) */
+        post: operations["screenNutrition"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/facilities/{facility_id}/visits/{visit_id}/prescription": {
         parameters: {
             query?: never;
@@ -3635,6 +3783,27 @@ export interface components {
          * @enum {string}
          */
         CareClass: "vvip" | "vip" | "class_1" | "class_2" | "class_3" | "icu" | "iccu" | "nicu" | "picu" | "hcu" | "isolation";
+        /**
+         * @description A dietitian's note in the assessment, diagnosis, intervention and
+         *     monitoring steps.
+         */
+        CareNote: {
+            assessment: string;
+            author_name: string;
+            diagnosis: string;
+            /** Format: uuid */
+            id: string;
+            intervention: string;
+            monitoring?: string | null;
+            /** Format: date-time */
+            written_at: string;
+        };
+        CareNoteInput: {
+            assessment: string;
+            diagnosis: string;
+            intervention: string;
+            monitoring?: string | null;
+        };
         /** @enum {string} */
         CaseKind: "trauma" | "non_trauma";
         /**
@@ -3862,6 +4031,59 @@ export interface components {
         };
         /** @enum {string} */
         DiagnosisKind: "primary" | "secondary";
+        Diet: {
+            code: string;
+            description?: string | null;
+            /** Format: int32 */
+            energy_kcal?: number | null;
+            /** Format: uuid */
+            id: string;
+            is_active: boolean;
+            kind: components["schemas"]["DietKind"];
+            name: string;
+        };
+        DietInput: {
+            /** @description Ignored when changing a diet. */
+            code: string;
+            description?: string | null;
+            /** Format: int32 */
+            energy_kcal?: number | null;
+            is_active?: boolean;
+            kind: components["schemas"]["DietKind"];
+            name: string;
+        };
+        /** @enum {string} */
+        DietKind: "regular" | "soft" | "liquid" | "therapeutic" | "nil_by_mouth";
+        DietOrder: {
+            /** Format: uuid */
+            diet_id: string;
+            diet_kind: components["schemas"]["DietKind"];
+            diet_name: string;
+            /** Format: uuid */
+            id: string;
+            note?: string | null;
+            /** Format: date-time */
+            ordered_at: string;
+            ordered_by_name: string;
+            restrictions?: string | null;
+            starts_meal: components["schemas"]["Meal"];
+            /** Format: date */
+            starts_on: string;
+        };
+        DietOrderInput: {
+            /** Format: uuid */
+            diet_id: string;
+            note?: string | null;
+            /** @description Allergies, dislikes and anything else the kitchen must know. */
+            restrictions?: string | null;
+            /** @description The first meal of that day. */
+            starts_meal: components["schemas"]["Meal"];
+            /**
+             * Format: date
+             * @description The first day of the diet; today or later.
+             */
+            starts_on: string;
+        };
         Discharge: {
             condition: components["schemas"]["DischargeCondition"];
             /** Format: date-time */
@@ -4175,6 +4397,17 @@ export interface components {
         Icd10Code: {
             code: string;
             display: string;
+        };
+        /**
+         * @description How much of a served tray was eaten.
+         * @enum {string}
+         */
+        Intake: "none" | "quarter" | "half" | "three_quarters" | "all";
+        IntakeInput: {
+            /** Format: date */
+            day: string;
+            intake: components["schemas"]["Intake"];
+            meal: components["schemas"]["Meal"];
         };
         Invoice: {
             /** Format: date-time */
@@ -4597,6 +4830,20 @@ export interface components {
             }[];
         };
         /** @description Wrapper for list responses, leaving room for a cursor later. */
+        List_Diet: {
+            items: {
+                code: string;
+                description?: string | null;
+                /** Format: int32 */
+                energy_kcal?: number | null;
+                /** Format: uuid */
+                id: string;
+                is_active: boolean;
+                kind: components["schemas"]["DietKind"];
+                name: string;
+            }[];
+        };
+        /** @description Wrapper for list responses, leaving room for a cursor later. */
         List_Drug: {
             items: {
                 code: string;
@@ -4825,6 +5072,36 @@ export interface components {
                 quantity: string;
                 reference_no: string;
                 user_name: string;
+            }[];
+        };
+        /** @description Wrapper for list responses, leaving room for a cursor later. */
+        List_MealListEntry: {
+            items: {
+                /** Format: int32 */
+                age_years: number;
+                /** @description The latest screening found a risk of malnutrition. */
+                at_risk: boolean;
+                bed_code?: string | null;
+                /**
+                 * Format: uuid
+                 * @description The diet in force for this meal; none when nothing was ordered yet.
+                 */
+                diet_id?: string | null;
+                diet_kind?: null | components["schemas"]["DietKind"];
+                diet_name?: string | null;
+                diet_note?: string | null;
+                intake?: null | components["schemas"]["Intake"];
+                mrn: string;
+                patient_name: string;
+                restrictions?: string | null;
+                room_name?: string | null;
+                /** Format: date-time */
+                served_at?: string | null;
+                sex: components["schemas"]["Sex"];
+                status?: null | components["schemas"]["MealStatus"];
+                /** Format: uuid */
+                visit_id: string;
+                ward_name: string;
             }[];
         };
         /** @description Wrapper for list responses, leaving room for a cursor later. */
@@ -5486,6 +5763,47 @@ export interface components {
             username: string;
         };
         /** @enum {string} */
+        Meal: "breakfast" | "lunch" | "dinner";
+        MealListEntry: {
+            /** Format: int32 */
+            age_years: number;
+            /** @description The latest screening found a risk of malnutrition. */
+            at_risk: boolean;
+            bed_code?: string | null;
+            /**
+             * Format: uuid
+             * @description The diet in force for this meal; none when nothing was ordered yet.
+             */
+            diet_id?: string | null;
+            diet_kind?: null | components["schemas"]["DietKind"];
+            diet_name?: string | null;
+            diet_note?: string | null;
+            intake?: null | components["schemas"]["Intake"];
+            mrn: string;
+            patient_name: string;
+            restrictions?: string | null;
+            room_name?: string | null;
+            /** Format: date-time */
+            served_at?: string | null;
+            sex: components["schemas"]["Sex"];
+            status?: null | components["schemas"]["MealStatus"];
+            /** Format: uuid */
+            visit_id: string;
+            ward_name: string;
+        };
+        MealRecord: {
+            /** Format: date */
+            day: string;
+            diet_name: string;
+            intake?: null | components["schemas"]["Intake"];
+            meal: components["schemas"]["Meal"];
+            /** Format: date-time */
+            served_at: string;
+            status: components["schemas"]["MealStatus"];
+        };
+        /** @enum {string} */
+        MealStatus: "served" | "refused" | "not_served";
+        /** @enum {string} */
         MfaMethod: "passkey" | "totp" | "recovery_code";
         MfaMethods: {
             /**
@@ -5649,6 +5967,16 @@ export interface components {
         NoteStatus: "draft" | "signed";
         /** @enum {string} */
         NotificationKind: "new_device_login" | "refresh_token_reused" | "account_locked" | "password_changed" | "password_reset";
+        /** @description Everything nutrition knows of one stay. */
+        NutritionRecord: {
+            care_notes: components["schemas"]["CareNote"][];
+            meals: components["schemas"]["MealRecord"][];
+            /** @description Newest start first; the first one that has started is in force. */
+            orders: components["schemas"]["DietOrder"][];
+            screenings: components["schemas"]["Screening"][];
+            /** Format: uuid */
+            visit_id: string;
+        };
         OperationReport: {
             author_name: string;
             /** Format: int32 */
@@ -6385,6 +6713,26 @@ export interface components {
         ScheduleActive: {
             is_active: boolean;
         };
+        /** @description A Malnutrition Screening Tool (MST) result. */
+        Screening: {
+            /** @description A score of 2 or more: the patient should be seen by a dietitian. */
+            at_risk: boolean;
+            /** Format: uuid */
+            id: string;
+            note?: string | null;
+            poor_appetite: boolean;
+            /** Format: date-time */
+            recorded_at: string;
+            recorded_by_name: string;
+            /** Format: int32 */
+            score: number;
+            weight_loss: components["schemas"]["WeightLoss"];
+        };
+        ScreeningInput: {
+            note?: string | null;
+            poor_appetite: boolean;
+            weight_loss: components["schemas"]["WeightLoss"];
+        };
         /** @description A security notice for the signed-in user. */
         SecurityNotification: {
             /** Format: date-time */
@@ -6444,6 +6792,12 @@ export interface components {
         };
         /** @enum {string} */
         SepService: "outpatient" | "emergency";
+        ServeInput: {
+            /** Format: date */
+            day: string;
+            meal: components["schemas"]["Meal"];
+            status: components["schemas"]["MealStatus"];
+        };
         /** @description One signed-in device of the current user. */
         SessionInfo: {
             /** Format: date-time */
@@ -7078,6 +7432,12 @@ export interface components {
         VoidInvoice: {
             reason: string;
         };
+        /**
+         * @description MST question 1: has the patient lost weight recently without trying,
+         *     and how much.
+         * @enum {string}
+         */
+        WeightLoss: "no" | "unsure" | "kg_1_5" | "kg_6_10" | "kg_11_15" | "kg_over_15" | "amount_unsure";
     };
     responses: never;
     parameters: never;
@@ -10482,6 +10842,151 @@ export interface operations {
                 };
             };
             409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    listDiets: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                facility_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["List_Diet"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    createDiet: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                facility_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DietInput"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Diet"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    updateDiet: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                diet_id: string;
+                facility_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DietInput"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Diet"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    mealList: {
+        parameters: {
+            query: {
+                /** @description Day (`YYYY-MM-DD`); today in the facility's time zone by default. */
+                date?: string;
+                meal: components["schemas"]["Meal"];
+            };
+            header?: never;
+            path: {
+                facility_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["List_MealListEntry"];
+                };
+            };
+            403: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -14081,6 +14586,238 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    getNutritionRecord: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                facility_id: string;
+                visit_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NutritionRecord"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    writeNutritionCareNote: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                facility_id: string;
+                visit_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CareNoteInput"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NutritionRecord"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    orderDiet: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                facility_id: string;
+                visit_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DietOrderInput"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NutritionRecord"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    recordMealIntake: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                facility_id: string;
+                visit_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["IntakeInput"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NutritionRecord"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    serveMeal: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                facility_id: string;
+                visit_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ServeInput"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NutritionRecord"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    screenNutrition: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                facility_id: string;
+                visit_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ScreeningInput"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NutritionRecord"];
                 };
             };
             409: {

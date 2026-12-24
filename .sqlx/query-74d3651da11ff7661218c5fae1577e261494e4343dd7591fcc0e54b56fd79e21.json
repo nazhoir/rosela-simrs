@@ -1,0 +1,77 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT o.id, o.diet_id, d.name AS diet_name, d.kind AS diet_kind, o.starts_on,\n                o.starts_meal, o.restrictions, o.note, o.ordered_by_name, o.ordered_at\n         FROM nutrition.diet_order o JOIN nutrition.diet d ON d.id = o.diet_id\n         WHERE o.facility_id = $1 AND o.visit_id = $2\n         ORDER BY o.starts_on DESC,\n                  array_position(ARRAY['breakfast', 'lunch', 'dinner'], o.starts_meal) DESC,\n                  o.ordered_at DESC",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 1,
+        "name": "diet_id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 2,
+        "name": "diet_name",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 3,
+        "name": "diet_kind",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 4,
+        "name": "starts_on",
+        "type_info": "Date"
+      },
+      {
+        "ordinal": 5,
+        "name": "starts_meal",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 6,
+        "name": "restrictions",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 7,
+        "name": "note",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 8,
+        "name": "ordered_by_name",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 9,
+        "name": "ordered_at",
+        "type_info": "Timestamptz"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      true,
+      true,
+      false,
+      false
+    ]
+  },
+  "hash": "74d3651da11ff7661218c5fae1577e261494e4343dd7591fcc0e54b56fd79e21"
+}

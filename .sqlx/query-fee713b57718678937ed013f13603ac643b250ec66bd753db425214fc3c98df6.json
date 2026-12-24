@@ -1,0 +1,24 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT count(*) AS \"n!\" FROM inpatient.admission a\n           JOIN core.facility f ON f.id = a.facility_id\n           WHERE a.facility_id = $1 AND a.visit_id = $2\n             AND (a.admitted_at AT TIME ZONE f.time_zone)::date <= $3\n             AND (a.discharged_at IS NULL OR (a.discharged_at AT TIME ZONE f.time_zone)::date >= $3)",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "n!",
+        "type_info": "Int8"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid",
+        "Date"
+      ]
+    },
+    "nullable": [
+      null
+    ]
+  },
+  "hash": "fee713b57718678937ed013f13603ac643b250ec66bd753db425214fc3c98df6"
+}

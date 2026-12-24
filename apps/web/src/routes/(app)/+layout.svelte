@@ -85,6 +85,12 @@
 					perm: 'radiology.order.read'
 				},
 				{
+					href: '/(app)/nutrition',
+					label: t('nav.nutrition'),
+					icon: 'nutrition',
+					perm: 'visit.visit.read'
+				},
+				{
 					href: '/(app)/stock',
 					label: t('nav.stock'),
 					icon: 'stock',

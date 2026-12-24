@@ -1,0 +1,20 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO nutrition.meal (visit_id, facility_id, day, meal, diet_id, status, served_by)\n         VALUES ($1, $2, $3, $4, $5, $6, $7)\n         ON CONFLICT (visit_id, day, meal) DO UPDATE\n         SET diet_id = EXCLUDED.diet_id, status = EXCLUDED.status,\n             served_by = EXCLUDED.served_by, served_at = now(),\n             intake = CASE WHEN EXCLUDED.status = 'served' THEN nutrition.meal.intake END,\n             intake_at = CASE WHEN EXCLUDED.status = 'served' THEN nutrition.meal.intake_at END",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid",
+        "Date",
+        "Text",
+        "Uuid",
+        "Text",
+        "Uuid"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "7ffe9b6ffd21705a7944c3f8eee70db5f988873d3a77109e565d3e8b38f0bc0f"
+}
