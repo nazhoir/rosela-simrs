@@ -356,6 +356,19 @@ pub async fn authorize(
         }
         (None, _) => {}
     }
+    // An account that must still replace a temporary password, or that was
+    // turned off, signs in to Rosela first; it gets no code for another
+    // application.
+    let user = match user {
+        Some((id, at)) => {
+            let mut tx = app.system_tx().await?;
+            let ready = rosela_db::repo::iam::find_user(&mut tx, id)
+                .await?
+                .is_some_and(|u| u.is_active && !u.must_change_password);
+            ready.then_some((id, at))
+        }
+        None => None,
+    };
     let Some((user_id, auth_time)) = user else {
         if q.prompt.as_deref() == Some("none") {
             return fail("login_required", "nobody is signed in");
