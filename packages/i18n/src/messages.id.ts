@@ -266,6 +266,8 @@ export const messages = {
 	'permission.billing.invoice.manage': 'Membuat tagihan dan menerima pembayaran',
 	'permission.billing.invoice.void': 'Membatalkan tagihan yang sudah dibayar',
 	'permission.billing.tariff.assign': 'Mengatur tarif otomatis tiap poli',
+	'permission.integration.satusehat.read': 'Melihat pengiriman ke SATUSEHAT',
+	'permission.integration.satusehat.manage': 'Mengatur SATUSEHAT dan mengirim ulang',
 
 	// Password change
 	'password.title': 'Ganti kata sandi',
@@ -461,6 +463,12 @@ export const messages = {
 	'billing.card_number_refused':
 		'Itu tampak seperti nomor kartu. Isi kode approval dari struk EDC, bukan nomor kartu.',
 	'billing.tendered_too_little': 'Uang yang diterima kurang dari total tagihan.',
+	'satusehat.url_invalid': 'Alamat harus diawali https:// dan sesuai dokumentasi SATUSEHAT.',
+	'satusehat.not_configured': 'Pengaturan SATUSEHAT fasyankes ini belum diisi.',
+	'satusehat.secret_unreadable':
+		'Client secret tersimpan tidak bisa dibaca dengan kunci data instalasi ini. Isi ulang client secret.',
+	'satusehat.submission_not_found': 'Kunjungan ini belum pernah diantrekan ke SATUSEHAT.',
+	'satusehat.already_sent': 'Kunjungan ini sudah terkirim ke SATUSEHAT.',
 	'pharmacy.review_incomplete':
 		'Semua telaah (administratif, farmasetik, klinis) harus dinyatakan sesuai. Bila ada masalah, konfirmasikan dulu ke dokter penulis resep.',
 	'pharmacy.status_changed': 'Status resep sudah berubah. Muat ulang halaman.',
@@ -475,6 +483,29 @@ export const messages = {
 	'nav.drugs': 'Daftar obat',
 	'nav.pharmacy': 'Farmasi rawat jalan',
 	'nav.cashier': 'Kasir',
+	'nav.satusehat': 'SATUSEHAT',
+	'submission.status.queued': 'Menunggu dikirim',
+	'submission.status.sent': 'Terkirim',
+	'submission.status.failed': 'Gagal',
+	'submission.status.skipped': 'Tidak dikirim',
+	'submission.problem.not_configured': 'SATUSEHAT belum diatur atau dimatikan.',
+	'submission.problem.patient_without_nik':
+		'Pasien tanpa NIK. SATUSEHAT hanya menerima pasien yang dikenali dengan NIK.',
+	'submission.problem.patient_not_found':
+		'NIK pasien tidak ditemukan di SATUSEHAT. Periksa NIK di data pasien, lalu kirim ulang.',
+	'submission.problem.practitioner_missing':
+		'Dokter kunjungan belum punya NIK. Isi NIK di data pegawai, lalu kirim ulang.',
+	'submission.problem.practitioner_not_found':
+		'NIK dokter tidak ditemukan di SATUSEHAT. Periksa NIK di data pegawai, lalu kirim ulang.',
+	'submission.problem.location_missing':
+		'Poli belum punya ID Location SATUSEHAT. Isi di pengaturan di atas, lalu kirim ulang.',
+	'submission.problem.unauthorized': 'Client ID atau client secret ditolak SATUSEHAT.',
+	'submission.problem.rejected':
+		'Data ditolak SATUSEHAT. Lihat rinciannya, perbaiki, lalu kirim ulang.',
+	'submission.problem.unreachable': 'SATUSEHAT tidak bisa dihubungi. Rosela mencoba lagi otomatis.',
+	'satusehat.environment.development': 'Development (sandbox)',
+	'satusehat.environment.staging': 'Staging',
+	'satusehat.environment.production': 'Production',
 	'invoice.status.open': 'Belum dibayar',
 	'invoice.status.paid': 'Lunas',
 	'invoice.status.void': 'Dibatalkan',

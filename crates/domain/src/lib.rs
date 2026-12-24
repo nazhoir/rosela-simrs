@@ -11,6 +11,7 @@ pub mod emr;
 pub mod error;
 pub mod facility;
 pub mod ids;
+pub mod integration;
 pub mod nik;
 pub mod patient;
 pub mod permission;

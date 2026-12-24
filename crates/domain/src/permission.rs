@@ -41,6 +41,8 @@ pub mod codes {
     pub const INVOICE_MANAGE: &str = "billing.invoice.manage";
     pub const INVOICE_VOID: &str = "billing.invoice.void";
     pub const TARIFF_ASSIGN: &str = "billing.tariff.assign";
+    pub const SATUSEHAT_READ: &str = "integration.satusehat.read";
+    pub const SATUSEHAT_MANAGE: &str = "integration.satusehat.manage";
 
     /// Every code above, used by tests that compare against the seed data.
     pub const ALL: &[&str] = &[
@@ -79,6 +81,8 @@ pub mod codes {
         INVOICE_MANAGE,
         INVOICE_VOID,
         TARIFF_ASSIGN,
+        SATUSEHAT_READ,
+        SATUSEHAT_MANAGE,
     ];
 }
 

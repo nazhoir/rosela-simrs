@@ -2844,6 +2844,7 @@ dependencies = [
  "rosela-auth",
  "rosela-db",
  "rosela-domain",
+ "rosela-integrations",
  "rosela-telemetry",
  "rust_decimal",
  "serde",
@@ -2933,8 +2934,13 @@ dependencies = [
 name = "rosela-integrations"
 version = "0.1.0"
 dependencies = [
+ "axum",
+ "reqwest",
  "serde",
+ "serde_json",
  "thiserror 2.0.24",
+ "tokio",
+ "url",
 ]
 
 [[package]]
@@ -2981,6 +2987,7 @@ dependencies = [
  "serde_json",
  "tokio",
  "tracing",
+ "uuid",
 ]
 
 [[package]]

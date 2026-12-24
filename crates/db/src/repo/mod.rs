@@ -7,6 +7,7 @@ pub mod iam;
 pub mod outbox;
 pub mod patient;
 pub mod pharmacy;
+pub mod satusehat;
 pub mod telemetry;
 pub mod terminology;
 pub mod visit;

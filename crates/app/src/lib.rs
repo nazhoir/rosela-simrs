@@ -8,6 +8,7 @@ pub mod config;
 pub mod dto;
 pub mod error;
 pub mod events;
+pub mod fhir;
 pub mod maintenance;
 pub mod ratelimit;
 pub mod sessions;

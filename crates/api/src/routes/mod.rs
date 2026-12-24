@@ -10,6 +10,7 @@ pub mod health;
 pub mod patients;
 pub mod pharmacy;
 pub mod queue;
+pub mod satusehat;
 pub mod setup;
 pub mod sso;
 pub mod telemetry;
@@ -262,6 +263,26 @@ pub fn v1() -> Router<App> {
         .route(
             "/facilities/{facility_id}/invoices/{invoice_id}/void",
             post(billing::void),
+        )
+        .route(
+            "/facilities/{facility_id}/satusehat/settings",
+            get(satusehat::settings).put(satusehat::save_settings),
+        )
+        .route(
+            "/facilities/{facility_id}/satusehat/locations/{unit_id}",
+            put(satusehat::set_location),
+        )
+        .route(
+            "/facilities/{facility_id}/satusehat/check",
+            post(satusehat::check),
+        )
+        .route(
+            "/facilities/{facility_id}/satusehat/submissions",
+            get(satusehat::submissions),
+        )
+        .route(
+            "/facilities/{facility_id}/satusehat/submissions/{visit_id}/resend",
+            post(satusehat::resend),
         )
         .route("/events", get(events::stream))
         .route("/permissions", get(users::permissions))

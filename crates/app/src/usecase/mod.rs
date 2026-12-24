@@ -12,6 +12,7 @@ pub mod passkeys;
 pub mod patients;
 pub mod pharmacy;
 pub mod queue;
+pub mod satusehat;
 pub mod setup;
 pub mod sso;
 pub mod telemetry;

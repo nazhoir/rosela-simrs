@@ -3613,6 +3613,307 @@
         }
       }
     },
+    "/api/v1/facilities/{facility_id}/satusehat/check": {
+      "post": {
+        "tags": [
+          "satusehat"
+        ],
+        "summary": "Asks SATUSEHAT for an access token with the stored settings",
+        "operationId": "checkSatusehat",
+        "parameters": [
+          {
+            "name": "facility_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConnectionCheck"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/facilities/{facility_id}/satusehat/locations/{unit_id}": {
+      "put": {
+        "tags": [
+          "satusehat"
+        ],
+        "summary": "Sets the SATUSEHAT Location of a polyclinic",
+        "operationId": "setSatusehatLocation",
+        "parameters": [
+          {
+            "name": "facility_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "unit_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LocationInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SatusehatLocation"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/facilities/{facility_id}/satusehat/settings": {
+      "get": {
+        "tags": [
+          "satusehat"
+        ],
+        "summary": "The facility's SATUSEHAT settings (never the client secret) and the\nLocation of each polyclinic",
+        "operationId": "getSatusehatSettings",
+        "parameters": [
+          {
+            "name": "facility_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SatusehatSettings"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "satusehat"
+        ],
+        "summary": "Saves the SATUSEHAT settings; the secret is kept when left empty",
+        "operationId": "saveSatusehatSettings",
+        "parameters": [
+          {
+            "name": "facility_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SatusehatSettingsInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SatusehatSettings"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/facilities/{facility_id}/satusehat/submissions": {
+      "get": {
+        "tags": [
+          "satusehat"
+        ],
+        "summary": "What was sent for the visits of a day",
+        "operationId": "listSatusehatSubmissions",
+        "parameters": [
+          {
+            "name": "facility_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "date",
+            "in": "query",
+            "description": "Day of the visits (`YYYY-MM-DD`); today in the facility's time zone by default.",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/List_Submission"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/facilities/{facility_id}/satusehat/submissions/{visit_id}/resend": {
+      "post": {
+        "tags": [
+          "satusehat"
+        ],
+        "summary": "Sends a visit again once its problem was fixed",
+        "operationId": "resendSatusehat",
+        "parameters": [
+          {
+            "name": "facility_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "visit_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "202": {
+            "description": ""
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/facilities/{facility_id}/schedules": {
       "get": {
         "tags": [
@@ -6580,6 +6881,33 @@
           }
         }
       },
+      "ConnectionCheck": {
+        "type": "object",
+        "required": [
+          "ok"
+        ],
+        "properties": {
+          "detail": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "ok": {
+            "type": "boolean"
+          },
+          "problem": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/SubmissionProblem"
+              }
+            ]
+          }
+        }
+      },
       "Device": {
         "type": "object",
         "required": [
@@ -8846,6 +9174,90 @@
           }
         }
       },
+      "List_Submission": {
+        "type": "object",
+        "description": "Wrapper for list responses, leaving room for a cursor later.",
+        "required": [
+          "items"
+        ],
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "visit_id",
+                "status",
+                "attempts",
+                "mrn",
+                "patient_name",
+                "unit_name",
+                "queue_code",
+                "queued_at"
+              ],
+              "properties": {
+                "attempts": {
+                  "type": "integer",
+                  "format": "int32"
+                },
+                "detail": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "description": "SATUSEHAT's own answer, for the operator."
+                },
+                "encounter_id": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "mrn": {
+                  "type": "string"
+                },
+                "patient_name": {
+                  "type": "string"
+                },
+                "problem": {
+                  "oneOf": [
+                    {
+                      "type": "null"
+                    },
+                    {
+                      "$ref": "#/components/schemas/SubmissionProblem"
+                    }
+                  ]
+                },
+                "queue_code": {
+                  "type": "string"
+                },
+                "queued_at": {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                "sent_at": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "format": "date-time"
+                },
+                "status": {
+                  "$ref": "#/components/schemas/SubmissionStatus"
+                },
+                "unit_name": {
+                  "type": "string"
+                },
+                "visit_id": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            }
+          }
+        }
+      },
       "List_Tariff": {
         "type": "object",
         "description": "Wrapper for list responses, leaving room for a cursor later.",
@@ -9242,6 +9654,18 @@
                 }
               }
             }
+          }
+        }
+      },
+      "LocationInput": {
+        "type": "object",
+        "properties": {
+          "location_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "The SATUSEHAT Location id of the polyclinic; empty to clear it."
           }
         }
       },
@@ -11110,6 +11534,135 @@
           "other"
         ]
       },
+      "SatusehatEnvironment": {
+        "type": "string",
+        "enum": [
+          "development",
+          "staging",
+          "production"
+        ]
+      },
+      "SatusehatLocation": {
+        "type": "object",
+        "required": [
+          "unit_id",
+          "unit_name"
+        ],
+        "properties": {
+          "location_id": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "unit_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "unit_name": {
+            "type": "string"
+          }
+        }
+      },
+      "SatusehatSettings": {
+        "type": "object",
+        "description": "The facility's SATUSEHAT settings. The client secret is never returned.",
+        "required": [
+          "configured",
+          "enabled",
+          "auth_url",
+          "base_url",
+          "organization_id",
+          "client_id",
+          "has_secret",
+          "locations"
+        ],
+        "properties": {
+          "auth_url": {
+            "type": "string"
+          },
+          "base_url": {
+            "type": "string"
+          },
+          "client_id": {
+            "type": "string"
+          },
+          "configured": {
+            "type": "boolean"
+          },
+          "enabled": {
+            "type": "boolean"
+          },
+          "environment": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/SatusehatEnvironment"
+              }
+            ]
+          },
+          "has_secret": {
+            "type": "boolean"
+          },
+          "locations": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SatusehatLocation"
+            }
+          },
+          "organization_id": {
+            "type": "string"
+          },
+          "updated_at": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          }
+        }
+      },
+      "SatusehatSettingsInput": {
+        "type": "object",
+        "description": "URLs come from the SATUSEHAT documentation of each environment.",
+        "required": [
+          "enabled",
+          "environment",
+          "auth_url",
+          "base_url",
+          "organization_id",
+          "client_id"
+        ],
+        "properties": {
+          "auth_url": {
+            "type": "string"
+          },
+          "base_url": {
+            "type": "string"
+          },
+          "client_id": {
+            "type": "string"
+          },
+          "client_secret": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Leave empty to keep the stored secret."
+          },
+          "enabled": {
+            "type": "boolean"
+          },
+          "environment": {
+            "$ref": "#/components/schemas/SatusehatEnvironment"
+          },
+          "organization_id": {
+            "type": "string"
+          }
+        }
+      },
       "Schedule": {
         "type": "object",
         "required": [
@@ -11379,6 +11932,103 @@
             "description": "Provider name for the sign-in button."
           }
         }
+      },
+      "Submission": {
+        "type": "object",
+        "required": [
+          "visit_id",
+          "status",
+          "attempts",
+          "mrn",
+          "patient_name",
+          "unit_name",
+          "queue_code",
+          "queued_at"
+        ],
+        "properties": {
+          "attempts": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "detail": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "SATUSEHAT's own answer, for the operator."
+          },
+          "encounter_id": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "mrn": {
+            "type": "string"
+          },
+          "patient_name": {
+            "type": "string"
+          },
+          "problem": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/SubmissionProblem"
+              }
+            ]
+          },
+          "queue_code": {
+            "type": "string"
+          },
+          "queued_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "sent_at": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
+          "status": {
+            "$ref": "#/components/schemas/SubmissionStatus"
+          },
+          "unit_name": {
+            "type": "string"
+          },
+          "visit_id": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      },
+      "SubmissionProblem": {
+        "type": "string",
+        "description": "Why a visit was not sent; the screen explains each one.",
+        "enum": [
+          "not_configured",
+          "patient_without_nik",
+          "patient_not_found",
+          "practitioner_missing",
+          "practitioner_not_found",
+          "location_missing",
+          "unauthorized",
+          "rejected",
+          "unreachable"
+        ]
+      },
+      "SubmissionStatus": {
+        "type": "string",
+        "description": "Where a visit stands with SATUSEHAT.",
+        "enum": [
+          "queued",
+          "sent",
+          "failed",
+          "skipped"
+        ]
       },
       "Tariff": {
         "type": "object",

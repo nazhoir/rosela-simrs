@@ -98,6 +98,12 @@
 					icon: 'devices',
 					perm: 'iam.device.manage'
 				},
+				{
+					href: '/(app)/satusehat',
+					label: t('nav.satusehat'),
+					icon: 'satusehat',
+					perm: 'integration.satusehat.read'
+				},
 				{ href: '/(app)/audit', label: t('nav.audit'), icon: 'audit', perm: 'audit.event.read' },
 				{
 					href: '/(app)/settings/registry',
