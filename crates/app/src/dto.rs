@@ -652,12 +652,14 @@ pub struct MfaMethods {
 
 mod billing;
 mod clinical;
+mod lab;
 mod outpatient;
 mod pharmacy;
 mod satusehat;
 mod stock;
 pub use billing::*;
 pub use clinical::*;
+pub use lab::*;
 pub use outpatient::*;
 pub use pharmacy::*;
 pub use satusehat::*;

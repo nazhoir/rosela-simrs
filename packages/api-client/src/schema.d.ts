@@ -881,6 +881,139 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/facilities/{facility_id}/lab/orders": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The laboratory's orders of a day, newest first */
+        get: operations["listLabOrders"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/facilities/{facility_id}/lab/orders/{order_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["getLabOrder"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/facilities/{facility_id}/lab/orders/{order_id}/cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Cancels an order without released results; it is not charged */
+        post: operations["cancelLabOrder"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/facilities/{facility_id}/lab/orders/{order_id}/collect": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** The specimen was taken and labelled */
+        post: operations["collectLabSpecimen"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/facilities/{facility_id}/lab/orders/{order_id}/results": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Enters results; after validation each change is a correction with a reason */
+        put: operations["enterLabResults"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/facilities/{facility_id}/lab/orders/{order_id}/validate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Validates and releases the results */
+        post: operations["validateLabOrder"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/facilities/{facility_id}/lab/tests": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["listLabTests"];
+        put?: never;
+        post: operations["createLabTest"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/facilities/{facility_id}/lab/tests/{test_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: operations["updateLabTest"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/facilities/{facility_id}/notes/{note_id}/correct": {
         parameters: {
             query?: never;
@@ -1792,6 +1925,24 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/facilities/{facility_id}/visits/{visit_id}/lab-orders": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The laboratory orders of a visit; results show once validated */
+        get: operations["listVisitLabOrders"];
+        put?: never;
+        /** Orders laboratory tests for a visit during its examination */
+        post: operations["orderLabTests"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/facilities/{facility_id}/visits/{visit_id}/note": {
         parameters: {
             query?: never;
@@ -2172,6 +2323,9 @@ export interface components {
             practitioner_id?: string | null;
             /** Format: uuid */
             unit_id: string;
+        };
+        CancelOrderInput: {
+            reason: string;
         };
         /**
          * @description A new case, or a control visit for a case already known.
@@ -2603,6 +2757,131 @@ export interface components {
             /** Format: uuid */
             unit_id: string;
         };
+        LabOrder: {
+            cancelled_reason?: string | null;
+            clinical_note?: string | null;
+            /** Format: date-time */
+            collected_at?: string | null;
+            collected_by_name?: string | null;
+            conclusion?: string | null;
+            entry: components["schemas"]["LabOrderEntry"];
+            /** @description A released result is critical: the ordering doctor must be told. */
+            has_critical: boolean;
+            items: components["schemas"]["LabOrderItem"][];
+            /** Format: date-time */
+            validated_at?: string | null;
+            validated_by_name?: string | null;
+        };
+        /** @description An order in the laboratory's work list. */
+        LabOrderEntry: {
+            /** Format: int32 */
+            age_years: number;
+            /** Format: uuid */
+            id: string;
+            /** Format: int64 */
+            item_count: number;
+            mrn: string;
+            number: string;
+            /** Format: date-time */
+            ordered_at: string;
+            ordered_by_name: string;
+            /** Format: uuid */
+            patient_id: string;
+            patient_name: string;
+            priority: components["schemas"]["Priority"];
+            queue_code: string;
+            sex: components["schemas"]["Sex"];
+            status: components["schemas"]["LabOrderStatus"];
+            unit_name: string;
+            /** Format: uuid */
+            visit_id: string;
+        };
+        /** @description Tests ordered for a visit, during its examination. */
+        LabOrderInput: {
+            /** @description Clinical information for the laboratory: suspected diagnosis, drugs. */
+            clinical_note?: string | null;
+            priority: components["schemas"]["Priority"];
+            test_ids: string[];
+        };
+        LabOrderItem: {
+            /** Format: uuid */
+            id: string;
+            /** @description The reference as printed: "12 - 16" or "Negatif". */
+            reference?: string | null;
+            /** @description Earlier values this one replaced, newest first. */
+            replaced: components["schemas"]["LabResult"][];
+            result?: null | components["schemas"]["LabResult"];
+            section: string;
+            specimen: components["schemas"]["Specimen"];
+            /** Format: uuid */
+            test_id: string;
+            test_name: string;
+            unit?: string | null;
+            value_type: components["schemas"]["ValueType"];
+        };
+        /**
+         * @description Where a laboratory order stands.
+         * @enum {string}
+         */
+        LabOrderStatus: "ordered" | "collected" | "resulted" | "validated" | "cancelled";
+        LabResult: {
+            /** @description Why a released value was changed. */
+            correction_reason?: string | null;
+            /** Format: date-time */
+            entered_at: string;
+            entered_by_name: string;
+            flag: components["schemas"]["ResultFlag"];
+            note?: string | null;
+            /** @example 13.2 */
+            value_numeric?: string | null;
+            value_text?: string | null;
+        };
+        LabTest: {
+            code: string;
+            /** @example 20 */
+            critical_high?: string | null;
+            /** @example 7 */
+            critical_low?: string | null;
+            /** Format: uuid */
+            id: string;
+            is_active: boolean;
+            loinc_code?: string | null;
+            name: string;
+            /** Format: int32 */
+            position: number;
+            /** @example 16 */
+            reference_high?: string | null;
+            /** @example 12 */
+            reference_low?: string | null;
+            reference_text?: string | null;
+            /** @description Group on the order form and the report, for example Hematologi. */
+            section: string;
+            specimen: components["schemas"]["Specimen"];
+            /** Format: uuid */
+            tariff_id?: string | null;
+            unit?: string | null;
+            value_type: components["schemas"]["ValueType"];
+        };
+        LabTestInput: {
+            /** @description Ignored when changing a test. */
+            code: string;
+            critical_high?: string | null;
+            critical_low?: string | null;
+            is_active?: boolean;
+            loinc_code?: string | null;
+            name: string;
+            /** Format: int32 */
+            position?: number;
+            reference_high?: string | null;
+            reference_low?: string | null;
+            reference_text?: string | null;
+            section: string;
+            specimen: components["schemas"]["Specimen"];
+            /** Format: uuid */
+            tariff_id?: string | null;
+            unit?: string | null;
+            value_type: components["schemas"]["ValueType"];
+        };
         /** @description One line of the stock card (kartu stok). */
         LedgerLine: {
             /**
@@ -2627,7 +2906,7 @@ export interface components {
             user_name: string;
         };
         /** @enum {string} */
-        LineKind: "registration" | "consultation" | "procedure" | "drug";
+        LineKind: "registration" | "consultation" | "procedure" | "drug" | "laboratory" | "radiology";
         /** @description Wrapper for list responses, leaving room for a cursor later. */
         List_Allergy: {
             items: {
@@ -2781,6 +3060,79 @@ export interface components {
                 /** Format: uuid */
                 unit_id: string;
                 unit_name: string;
+            }[];
+        };
+        /** @description Wrapper for list responses, leaving room for a cursor later. */
+        List_LabOrder: {
+            items: {
+                cancelled_reason?: string | null;
+                clinical_note?: string | null;
+                /** Format: date-time */
+                collected_at?: string | null;
+                collected_by_name?: string | null;
+                conclusion?: string | null;
+                entry: components["schemas"]["LabOrderEntry"];
+                /** @description A released result is critical: the ordering doctor must be told. */
+                has_critical: boolean;
+                items: components["schemas"]["LabOrderItem"][];
+                /** Format: date-time */
+                validated_at?: string | null;
+                validated_by_name?: string | null;
+            }[];
+        };
+        /** @description Wrapper for list responses, leaving room for a cursor later. */
+        List_LabOrderEntry: {
+            items: {
+                /** Format: int32 */
+                age_years: number;
+                /** Format: uuid */
+                id: string;
+                /** Format: int64 */
+                item_count: number;
+                mrn: string;
+                number: string;
+                /** Format: date-time */
+                ordered_at: string;
+                ordered_by_name: string;
+                /** Format: uuid */
+                patient_id: string;
+                patient_name: string;
+                priority: components["schemas"]["Priority"];
+                queue_code: string;
+                sex: components["schemas"]["Sex"];
+                status: components["schemas"]["LabOrderStatus"];
+                unit_name: string;
+                /** Format: uuid */
+                visit_id: string;
+            }[];
+        };
+        /** @description Wrapper for list responses, leaving room for a cursor later. */
+        List_LabTest: {
+            items: {
+                code: string;
+                /** @example 20 */
+                critical_high?: string | null;
+                /** @example 7 */
+                critical_low?: string | null;
+                /** Format: uuid */
+                id: string;
+                is_active: boolean;
+                loinc_code?: string | null;
+                name: string;
+                /** Format: int32 */
+                position: number;
+                /** @example 16 */
+                reference_high?: string | null;
+                /** @example 12 */
+                reference_low?: string | null;
+                reference_text?: string | null;
+                /** @description Group on the order form and the report, for example Hematologi. */
+                section: string;
+                specimen: components["schemas"]["Specimen"];
+                /** Format: uuid */
+                tariff_id?: string | null;
+                unit?: string | null;
+                value_type: components["schemas"]["ValueType"];
             }[];
         };
         /** @description Wrapper for list responses, leaving room for a cursor later. */
@@ -3702,6 +4054,8 @@ export interface components {
          * @enum {string}
          */
         PrescriptionStatus: "draft" | "submitted" | "reviewed" | "dispensed" | "cancelled";
+        /** @enum {string} */
+        Priority: "routine" | "urgent";
         Procedure: {
             code: string;
             code_version: string;
@@ -3797,6 +4151,28 @@ export interface components {
         /** @description Why an entry is set aside. It stays in the record. */
         RemoveEntry: {
             reason: string;
+        };
+        /**
+         * @description How a result compares with its reference.
+         * @enum {string}
+         */
+        ResultFlag: "normal" | "low" | "high" | "critical_low" | "critical_high" | "abnormal";
+        ResultInput: {
+            /** @description For text results: outside the reference. */
+            abnormal?: boolean;
+            note?: string | null;
+            /** Format: uuid */
+            order_item_id: string;
+            /** @description A number (`13.2`) for numeric tests, text otherwise. */
+            value: string;
+        };
+        /**
+         * @description Values entered for some or all tests of a collected order. After
+         *     validation, each changed value needs a correction reason.
+         */
+        ResultsInput: {
+            correction_reason?: string | null;
+            items: components["schemas"]["ResultInput"][];
         };
         /** @description The pharmacist's checks (telaah resep). Each must be confirmed. */
         ReviewInput: {
@@ -3951,6 +4327,8 @@ export interface components {
              */
             finish?: boolean;
         };
+        /** @enum {string} */
+        Specimen: "whole_blood" | "serum" | "plasma" | "urine" | "stool" | "sputum" | "swab" | "csf" | "other";
         SsoIdentity: {
             /** @description Verified e-mail address from the provider, if it gave one. */
             email?: string | null;
@@ -4244,6 +4622,12 @@ export interface components {
             /** @description The user's roles in this facility. Empty removes the user from it. */
             role_ids: string[];
         };
+        ValidateInput: {
+            /** @description The validator's interpretation, printed on the report. */
+            conclusion?: string | null;
+        };
+        /** @enum {string} */
+        ValueType: "numeric" | "text";
         Visit: {
             /**
              * Format: int32
@@ -6078,6 +6462,356 @@ export interface operations {
                 };
             };
             409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    listLabOrders: {
+        parameters: {
+            query?: {
+                /** @description Day of the visits (`YYYY-MM-DD`); today in the facility's time zone by default. */
+                date?: string;
+                status?: components["schemas"]["LabOrderStatus"];
+            };
+            header?: never;
+            path: {
+                facility_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["List_LabOrderEntry"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    getLabOrder: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                facility_id: string;
+                order_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LabOrder"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    cancelLabOrder: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                facility_id: string;
+                order_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CancelOrderInput"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LabOrder"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    collectLabSpecimen: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                facility_id: string;
+                order_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LabOrder"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    enterLabResults: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                facility_id: string;
+                order_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ResultsInput"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LabOrder"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    validateLabOrder: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                facility_id: string;
+                order_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ValidateInput"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LabOrder"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    listLabTests: {
+        parameters: {
+            query?: {
+                /** @description Include tests that are no longer offered. */
+                all?: boolean;
+            };
+            header?: never;
+            path: {
+                facility_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["List_LabTest"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    createLabTest: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                facility_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LabTestInput"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LabTest"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    updateLabTest: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                facility_id: string;
+                test_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LabTestInput"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LabTest"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            422: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -8579,6 +9313,86 @@ export interface operations {
                 };
             };
             409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    listVisitLabOrders: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                facility_id: string;
+                visit_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["List_LabOrder"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    orderLabTests: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                facility_id: string;
+                visit_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LabOrderInput"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LabOrder"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            422: {
                 headers: {
                     [name: string]: unknown;
                 };

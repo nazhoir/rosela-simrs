@@ -1,0 +1,17 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE integration.satusehat_report\n         SET status = 'sent', report_id = $3, resources = $4, problem = NULL, detail = NULL,\n             attempts = attempts + 1, sent_at = now(), updated_at = now()\n         WHERE facility_id = $1 AND order_id = $2",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid",
+        "Text",
+        "Jsonb"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "608c72aec2ceb0fb2d9d2fb73c846f3f5a1baef6fc15229eb629e060c89a3449"
+}

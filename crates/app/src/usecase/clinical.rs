@@ -49,7 +49,11 @@ fn editable(v: &VisitView) -> bool {
         })
 }
 
-async fn visit_for_change(tx: &mut Tx, facility: Uuid, visit_id: Uuid) -> AppResult<VisitView> {
+pub(crate) async fn visit_for_change(
+    tx: &mut Tx,
+    facility: Uuid,
+    visit_id: Uuid,
+) -> AppResult<VisitView> {
     let v = visits::get(tx, facility, visit_id)
         .await?
         .ok_or(AppError::NotFound("visit.not_found"))?;

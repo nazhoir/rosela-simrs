@@ -39,6 +39,13 @@ worker (`rosela-api worker`) then:
 Each visit is sent once. A diagnosis or procedure corrected after the visit was sent is not sent
 again in phase 1.
 
+Laboratory results (phase 2) follow the visit. When the laboratory validates an order, a second
+message is queued; once the visit's Encounter is in SATUSEHAT, the worker posts ServiceRequest,
+Specimen (SNOMED CT type), one Observation per test (LOINC when the test has a code, UCUM unit,
+interpretation and reference range) and DiagnosticReport, all pointing to that Encounter. Until the
+Encounter is sent the message waits and is retried. A corrected result sends the order again with
+status `corrected`. Fill in LOINC codes on the laboratory test list for coded results.
+
 ## When something goes wrong
 
 The page lists today's visits with their status. A problem a person must fix says what to do, for

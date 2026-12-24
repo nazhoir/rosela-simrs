@@ -310,6 +310,188 @@ pub fn bundle(v: &Visit) -> Value {
     json!({ "resourceType": "Bundle", "type": "transaction", "entry": entries })
 }
 
+// ----- diagnostic reports ------------------------------------------------------------
+
+/// One examination of a report: a laboratory test or a radiology study.
+#[derive(Debug, Clone)]
+pub struct ReportItem {
+    /// LOINC code, when the facility filled it in.
+    pub loinc: Option<String>,
+    pub name: String,
+    /// A number with its UCUM unit, or text.
+    pub value: ReportValue,
+    /// HL7 v2 interpretation code and display, for laboratory results.
+    pub interpretation: Option<(&'static str, &'static str)>,
+    pub reference: Option<String>,
+}
+
+#[derive(Debug, Clone)]
+pub enum ReportValue {
+    Quantity(Decimal, Option<String>),
+    Text(String),
+}
+
+/// A validated laboratory order or a reported radiology study, for a visit
+/// whose Encounter is already in SATUSEHAT.
+#[derive(Debug, Clone)]
+pub struct Report {
+    /// `LAB` or `RAD` (HL7 v2 diagnostic service section).
+    pub category: &'static str,
+    pub order_number: String,
+    pub encounter_id: String,
+    pub organization_id: String,
+    pub patient_ihs: String,
+    pub practitioner_ihs: String,
+    pub ordered_at: OffsetDateTime,
+    pub collected_at: Option<OffsetDateTime>,
+    pub issued_at: OffsetDateTime,
+    /// The specimen's SNOMED CT code and display, for laboratory orders.
+    pub specimen: Option<(&'static str, &'static str)>,
+    pub items: Vec<ReportItem>,
+    pub conclusion: Option<String>,
+    /// A corrected report replaces one sent earlier.
+    pub corrected: bool,
+}
+
+fn code_of(item: &ReportItem) -> Value {
+    match &item.loinc {
+        Some(code) => json!({ "coding": [{ "system": LOINC, "code": code, "display": item.name }],
+                               "text": item.name }),
+        None => json!({ "text": item.name }),
+    }
+}
+
+/// ServiceRequest, Specimen (laboratory), one Observation per item and the
+/// DiagnosticReport, as one transaction bundle.
+pub fn report_bundle(r: &Report) -> Value {
+    let request_ref = urn();
+    let specimen_ref = urn();
+    let category = json!([{ "coding": [{
+        "system": "http://terminology.hl7.org/CodeSystem/v2-0074",
+        "code": r.category,
+        "display": if r.category == "LAB" { "Laboratory" } else { "Radiology" }
+    }] }]);
+    let subject = json!({ "reference": format!("Patient/{}", r.patient_ihs) });
+    let encounter = json!({ "reference": format!("Encounter/{}", r.encounter_id) });
+    let practitioner = json!({ "reference": format!("Practitioner/{}", r.practitioner_ihs) });
+    let identifier = json!([{
+        "system": format!("http://sys-ids.kemkes.go.id/servicerequest/{}", r.organization_id),
+        "value": r.order_number
+    }]);
+    let mut entries = Vec::new();
+    entries.push(entry(
+        &request_ref,
+        json!({
+            "resourceType": "ServiceRequest",
+            "identifier": identifier,
+            "status": "completed",
+            "intent": "order",
+            "category": [{ "coding": [{ "system": "http://snomed.info/sct",
+                "code": if r.category == "LAB" { "108252007" } else { "363679005" },
+                "display": if r.category == "LAB" { "Laboratory procedure" } else { "Imaging" } }] }],
+            "code": { "coding": r.items.iter().filter_map(|i| i.loinc.as_ref().map(|c| json!({
+                "system": LOINC, "code": c, "display": i.name }))).collect::<Vec<_>>(),
+                "text": r.items.iter().map(|i| i.name.as_str()).collect::<Vec<_>>().join(", ") },
+            "subject": subject,
+            "encounter": encounter,
+            "occurrenceDateTime": at(r.ordered_at),
+            "authoredOn": at(r.ordered_at),
+            "requester": practitioner,
+            "performer": [{ "reference": format!("Organization/{}", r.organization_id) }]
+        }),
+    ));
+    if let Some((code, display)) = r.specimen {
+        entries.push(entry(
+            &specimen_ref,
+            json!({
+                "resourceType": "Specimen",
+                "identifier": [{
+                    "system": format!("http://sys-ids.kemkes.go.id/specimen/{}", r.organization_id),
+                    "value": r.order_number
+                }],
+                "status": "available",
+                "type": { "coding": [{ "system": "http://snomed.info/sct", "code": code, "display": display }] },
+                "subject": subject,
+                "request": [{ "reference": request_ref }],
+                "collection": { "collectedDateTime": at(r.collected_at.unwrap_or(r.issued_at)) },
+                "receivedTime": at(r.collected_at.unwrap_or(r.issued_at))
+            }),
+        ));
+    }
+    let status = if r.corrected { "corrected" } else { "final" };
+    let mut results = Vec::new();
+    for item in &r.items {
+        let full = urn();
+        let mut obs = json!({
+            "resourceType": "Observation",
+            "status": status,
+            "category": [{ "coding": [{
+                "system": "http://terminology.hl7.org/CodeSystem/observation-category",
+                "code": if r.category == "LAB" { "laboratory" } else { "imaging" },
+                "display": if r.category == "LAB" { "Laboratory" } else { "Imaging" }
+            }] }],
+            "code": code_of(item),
+            "subject": subject,
+            "encounter": encounter,
+            "performer": [practitioner, { "reference": format!("Organization/{}", r.organization_id) }],
+            "basedOn": [{ "reference": request_ref }],
+            "effectiveDateTime": at(r.collected_at.unwrap_or(r.issued_at)),
+            "issued": at(r.issued_at)
+        });
+        if r.specimen.is_some() {
+            obs["specimen"] = json!({ "reference": specimen_ref });
+        }
+        match &item.value {
+            ReportValue::Quantity(v, unit) => {
+                obs["valueQuantity"] = match unit {
+                    Some(u) => json!({ "value": num(*v), "unit": u, "system": UCUM, "code": u }),
+                    None => json!({ "value": num(*v) }),
+                };
+            }
+            ReportValue::Text(t) => obs["valueString"] = json!(t),
+        }
+        if let Some((code, display)) = item.interpretation {
+            obs["interpretation"] = json!([{ "coding": [{
+                "system": "http://terminology.hl7.org/CodeSystem/v3-ObservationInterpretation",
+                "code": code, "display": display }] }]);
+        }
+        if let Some(reference) = &item.reference {
+            obs["referenceRange"] = json!([{ "text": reference }]);
+        }
+        results.push(json!({ "reference": full }));
+        entries.push(entry(&full, obs));
+    }
+    let mut report = json!({
+        "resourceType": "DiagnosticReport",
+        "identifier": [{
+            "system": format!(
+                "http://sys-ids.kemkes.go.id/diagnostic/{}/{}",
+                r.organization_id,
+                if r.category == "LAB" { "lab" } else { "rad" }
+            ),
+            "value": r.order_number
+        }],
+        "status": status,
+        "category": category,
+        "code": { "text": r.items.iter().map(|i| i.name.as_str()).collect::<Vec<_>>().join(", ") },
+        "subject": subject,
+        "encounter": encounter,
+        "effectiveDateTime": at(r.collected_at.unwrap_or(r.issued_at)),
+        "issued": at(r.issued_at),
+        "performer": [practitioner, { "reference": format!("Organization/{}", r.organization_id) }],
+        "basedOn": [{ "reference": request_ref }],
+        "result": results
+    });
+    if r.specimen.is_some() {
+        report["specimen"] = json!([{ "reference": specimen_ref }]);
+    }
+    if let Some(c) = &r.conclusion {
+        report["conclusion"] = json!(c);
+    }
+    entries.push(entry(&urn(), report));
+    json!({ "resourceType": "Bundle", "type": "transaction", "entry": entries })
+}
+
 #[cfg(test)]
 #[allow(clippy::unwrap_used)]
 mod tests {
@@ -354,6 +536,57 @@ mod tests {
                 unit: "tablet".into(),
             }],
         }
+    }
+
+    #[test]
+    fn report_bundle_links_results_to_the_request() {
+        let r = Report {
+            category: "LAB",
+            order_number: "LAB-2026-000001".into(),
+            encounter_id: "enc-1".into(),
+            organization_id: "100".into(),
+            patient_ihs: "P1".into(),
+            practitioner_ihs: "N1".into(),
+            ordered_at: OffsetDateTime::UNIX_EPOCH,
+            collected_at: None,
+            issued_at: OffsetDateTime::UNIX_EPOCH,
+            specimen: Some(("119297000", "Blood specimen")),
+            items: vec![ReportItem {
+                loinc: Some("718-7".into()),
+                name: "Hemoglobin".into(),
+                value: ReportValue::Quantity(Decimal::new(132, 1), Some("g/dL".into())),
+                interpretation: Some(("N", "Normal")),
+                reference: Some("12 - 16".into()),
+            }],
+            conclusion: None,
+            corrected: false,
+        };
+        let b = report_bundle(&r);
+        let entries = b["entry"].as_array().unwrap_or(&Vec::new()).clone();
+        let kinds: Vec<&str> = entries
+            .iter()
+            .map(|e| e["resource"]["resourceType"].as_str().unwrap_or_default())
+            .collect();
+        assert_eq!(
+            kinds,
+            [
+                "ServiceRequest",
+                "Specimen",
+                "Observation",
+                "DiagnosticReport"
+            ]
+        );
+        let request = entries[0]["fullUrl"].clone();
+        assert_eq!(entries[2]["resource"]["basedOn"][0]["reference"], request);
+        assert_eq!(entries[2]["resource"]["valueQuantity"]["value"], 13.2);
+        assert_eq!(
+            entries[3]["resource"]["result"][0]["reference"],
+            entries[2]["fullUrl"]
+        );
+        assert_eq!(
+            entries[3]["resource"]["encounter"]["reference"],
+            "Encounter/enc-1"
+        );
     }
 
     #[test]

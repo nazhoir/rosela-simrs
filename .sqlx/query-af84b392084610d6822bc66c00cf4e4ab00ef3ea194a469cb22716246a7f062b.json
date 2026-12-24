@@ -1,0 +1,65 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT order_id, kind, visit_id, status, report_id, problem, detail, sent_at\n         FROM integration.satusehat_report WHERE facility_id = $1 AND order_id = $2",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "order_id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 1,
+        "name": "kind",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 2,
+        "name": "visit_id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 3,
+        "name": "status",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 4,
+        "name": "report_id",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 5,
+        "name": "problem",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 6,
+        "name": "detail",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 7,
+        "name": "sent_at",
+        "type_info": "Timestamptz"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false,
+      true,
+      true,
+      true,
+      true
+    ]
+  },
+  "hash": "af84b392084610d6822bc66c00cf4e4ab00ef3ea194a469cb22716246a7f062b"
+}

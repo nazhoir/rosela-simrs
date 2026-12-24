@@ -7,6 +7,7 @@ pub mod devices;
 pub mod events;
 pub mod facilities;
 pub mod health;
+pub mod lab;
 pub mod patients;
 pub mod pharmacy;
 pub mod queue;
@@ -207,6 +208,39 @@ pub fn v1() -> Router<App> {
         .route(
             "/facilities/{facility_id}/patients/{patient_id}/allergies/{allergy_id}/remove",
             post(clinical::remove_allergy),
+        )
+        .route(
+            "/facilities/{facility_id}/lab/tests",
+            get(lab::list_tests).post(lab::create_test),
+        )
+        .route(
+            "/facilities/{facility_id}/lab/tests/{test_id}",
+            put(lab::update_test),
+        )
+        .route(
+            "/facilities/{facility_id}/visits/{visit_id}/lab-orders",
+            get(lab::of_visit).post(lab::order),
+        )
+        .route("/facilities/{facility_id}/lab/orders", get(lab::list))
+        .route(
+            "/facilities/{facility_id}/lab/orders/{order_id}",
+            get(lab::get_one),
+        )
+        .route(
+            "/facilities/{facility_id}/lab/orders/{order_id}/collect",
+            post(lab::collect),
+        )
+        .route(
+            "/facilities/{facility_id}/lab/orders/{order_id}/results",
+            put(lab::results),
+        )
+        .route(
+            "/facilities/{facility_id}/lab/orders/{order_id}/validate",
+            post(lab::validate),
+        )
+        .route(
+            "/facilities/{facility_id}/lab/orders/{order_id}/cancel",
+            post(lab::cancel),
         )
         .route(
             "/facilities/{facility_id}/pharmacy/stores",

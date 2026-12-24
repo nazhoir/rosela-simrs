@@ -54,6 +54,12 @@
 					perm: 'pharmacy.prescription.read'
 				},
 				{
+					href: '/(app)/laboratory',
+					label: t('nav.laboratory'),
+					icon: 'laboratory',
+					perm: 'lab.order.read'
+				},
+				{
 					href: '/(app)/stock',
 					label: t('nav.stock'),
 					icon: 'stock',

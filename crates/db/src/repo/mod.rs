@@ -4,6 +4,7 @@ pub mod billing;
 pub mod core;
 pub mod emr;
 pub mod iam;
+pub mod lab;
 pub mod outbox;
 pub mod patient;
 pub mod pharmacy;

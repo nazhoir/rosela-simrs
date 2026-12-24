@@ -149,6 +149,29 @@ pub async fn drug_charges(
     .await
 }
 
+/// Laboratory tests with a tariff from the visit's orders that were not
+/// cancelled.
+pub async fn lab_charges(
+    c: &mut PgConnection,
+    facility_id: Uuid,
+    visit_id: Uuid,
+) -> sqlx::Result<Vec<Charge>> {
+    sqlx::query_as!(
+        Charge,
+        r#"SELECT i.id AS source_id, t.name AS description, 1::numeric AS "quantity!",
+                  t.amount AS unit_price
+           FROM lab.order o
+           JOIN lab.order_item i ON i.order_id = o.id
+           JOIN core.tariff t ON t.id = i.tariff_id
+           WHERE o.facility_id = $1 AND o.visit_id = $2 AND o.status <> 'cancelled'
+           ORDER BY o.ordered_at, i.position"#,
+        facility_id,
+        visit_id
+    )
+    .fetch_all(c)
+    .await
+}
+
 /// The status of a visit's prescription, when there is one.
 pub async fn prescription_status(
     c: &mut PgConnection,

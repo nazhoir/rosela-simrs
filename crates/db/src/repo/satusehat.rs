@@ -282,3 +282,101 @@ pub async fn set_employee_ihs(
     .await?;
     Ok(())
 }
+
+// ----- diagnostic reports (laboratory and radiology) -----------------------------
+
+#[derive(Debug, Clone)]
+pub struct ReportRow {
+    pub order_id: Uuid,
+    pub kind: String,
+    pub visit_id: Uuid,
+    pub status: String,
+    pub report_id: Option<String>,
+    pub problem: Option<String>,
+    pub detail: Option<String>,
+    pub sent_at: Option<OffsetDateTime>,
+}
+
+/// Queues a report, or queues it again after a correction.
+pub async fn queue_report(
+    c: &mut PgConnection,
+    facility_id: Uuid,
+    kind: &str,
+    order_id: Uuid,
+    visit_id: Uuid,
+) -> sqlx::Result<()> {
+    sqlx::query!(
+        "INSERT INTO integration.satusehat_report (order_id, facility_id, kind, visit_id)
+         VALUES ($1, $2, $3, $4)
+         ON CONFLICT (order_id) DO UPDATE SET status = 'queued', report_id = NULL,
+                problem = NULL, detail = NULL, updated_at = now()",
+        order_id,
+        facility_id,
+        kind,
+        visit_id
+    )
+    .execute(c)
+    .await?;
+    Ok(())
+}
+
+pub async fn get_report(
+    c: &mut PgConnection,
+    facility_id: Uuid,
+    order_id: Uuid,
+) -> sqlx::Result<Option<ReportRow>> {
+    sqlx::query_as!(
+        ReportRow,
+        "SELECT order_id, kind, visit_id, status, report_id, problem, detail, sent_at
+         FROM integration.satusehat_report WHERE facility_id = $1 AND order_id = $2",
+        facility_id,
+        order_id
+    )
+    .fetch_optional(c)
+    .await
+}
+
+pub async fn mark_report_sent(
+    c: &mut PgConnection,
+    facility_id: Uuid,
+    order_id: Uuid,
+    report_id: &str,
+    resources: &serde_json::Value,
+) -> sqlx::Result<()> {
+    sqlx::query!(
+        "UPDATE integration.satusehat_report
+         SET status = 'sent', report_id = $3, resources = $4, problem = NULL, detail = NULL,
+             attempts = attempts + 1, sent_at = now(), updated_at = now()
+         WHERE facility_id = $1 AND order_id = $2",
+        facility_id,
+        order_id,
+        report_id,
+        resources
+    )
+    .execute(c)
+    .await?;
+    Ok(())
+}
+
+pub async fn mark_report_problem(
+    c: &mut PgConnection,
+    facility_id: Uuid,
+    order_id: Uuid,
+    status: &str,
+    problem: &str,
+    detail: Option<&str>,
+) -> sqlx::Result<()> {
+    sqlx::query!(
+        "UPDATE integration.satusehat_report
+         SET status = $3, problem = $4, detail = $5, attempts = attempts + 1, updated_at = now()
+         WHERE facility_id = $1 AND order_id = $2",
+        facility_id,
+        order_id,
+        status,
+        problem,
+        detail
+    )
+    .execute(c)
+    .await?;
+    Ok(())
+}

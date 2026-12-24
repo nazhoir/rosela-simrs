@@ -30,6 +30,9 @@ use uuid::Uuid;
 /// Outbox kind of a visit to send.
 pub const KIND: &str = "satusehat.encounter";
 
+/// Outbox kind of a laboratory or radiology report to send.
+pub const REPORT_KIND: &str = "satusehat.diagnostic_report";
+
 fn secret_aad(facility: Uuid) -> Vec<u8> {
     let mut aad = b"satusehat:".to_vec();
     aad.extend_from_slice(facility.as_bytes());
@@ -576,6 +579,273 @@ pub async fn send(app: &App, facility: Uuid, visit_id: Uuid) -> AppResult<Outcom
         facility,
         visit_id,
         &encounter,
+        &serde_json::to_value(&created).unwrap_or_default(),
+    )
+    .await?;
+    tx.commit().await?;
+    Ok(Outcome::Done)
+}
+
+// ----- diagnostic reports ------------------------------------------------------------
+
+/// Queues a validated laboratory order or a reported radiology study in the
+/// caller's transaction, when the facility turned SATUSEHAT on. A
+/// correction queues the order again as a corrected report.
+pub(crate) async fn queue_report(
+    tx: &mut Tx,
+    facility: Uuid,
+    kind: &str,
+    order_id: Uuid,
+    visit_id: Uuid,
+    corrected: bool,
+) -> AppResult<()> {
+    let on = repo::get_setting(tx, facility)
+        .await?
+        .is_some_and(|s| s.enabled);
+    if on {
+        repo::queue_report(tx, facility, kind, order_id, visit_id).await?;
+        crate::usecase::outbox::enqueue(
+            tx,
+            Some(facility),
+            REPORT_KIND,
+            &serde_json::json!({ "kind": kind, "order_id": order_id, "corrected": corrected }),
+        )
+        .await?;
+    }
+    Ok(())
+}
+
+/// The SNOMED CT specimen type of a laboratory specimen.
+fn specimen_code(s: rosela_domain::lab::Specimen) -> (&'static str, &'static str) {
+    use rosela_domain::lab::Specimen;
+    match s {
+        Specimen::WholeBlood => ("119297000", "Blood specimen"),
+        Specimen::Serum => ("119364003", "Serum specimen"),
+        Specimen::Plasma => ("119361006", "Plasma specimen"),
+        Specimen::Urine => ("122575003", "Urine specimen"),
+        Specimen::Stool => ("119339001", "Stool specimen"),
+        Specimen::Sputum => ("119334006", "Sputum specimen"),
+        Specimen::Swab => ("257261003", "Swab"),
+        Specimen::Csf => ("258450006", "Cerebrospinal fluid sample"),
+        Specimen::Other => ("123038009", "Specimen"),
+    }
+}
+
+/// What a report carries, besides the ids resolved through the visit.
+pub(crate) struct ReportContent {
+    pub category: &'static str,
+    pub order_number: String,
+    pub ordered_at: time::OffsetDateTime,
+    pub collected_at: Option<time::OffsetDateTime>,
+    pub issued_at: time::OffsetDateTime,
+    pub specimen: Option<(&'static str, &'static str)>,
+    pub items: Vec<fhir::ReportItem>,
+    pub conclusion: Option<String>,
+}
+
+async fn lab_content(
+    tx: &mut Tx,
+    facility: Uuid,
+    order_id: Uuid,
+) -> AppResult<Option<ReportContent>> {
+    use rosela_db::repo::lab;
+    use rosela_domain::lab::{ResultFlag, Specimen};
+    let Some(o) = lab::orders(tx, facility, None, None, Some(order_id), None)
+        .await?
+        .into_iter()
+        .next()
+        .filter(|o| o.status == "validated")
+    else {
+        return Ok(None);
+    };
+    let items = lab::items_of(tx, facility, order_id).await?;
+    let results = lab::results_of(tx, facility, order_id).await?;
+    let specimen = items
+        .first()
+        .and_then(|i| Specimen::parse(&i.specimen))
+        .map(specimen_code);
+    let mut out = Vec::new();
+    for i in &items {
+        let Some(r) = results.iter().find(|r| r.order_item_id == i.id) else {
+            continue;
+        };
+        out.push(fhir::ReportItem {
+            loinc: i.loinc_code.clone(),
+            name: i.test_name.clone(),
+            value: match (&r.value_numeric, &r.value_text) {
+                (Some(v), _) => fhir::ReportValue::Quantity(*v, i.unit.clone()),
+                (None, t) => fhir::ReportValue::Text(t.clone().unwrap_or_default()),
+            },
+            interpretation: ResultFlag::parse(&r.flag).map(ResultFlag::hl7),
+            reference: crate::usecase::lab::reference_of(i),
+        });
+    }
+    Ok(Some(ReportContent {
+        category: "LAB",
+        order_number: o.number,
+        ordered_at: o.ordered_at,
+        collected_at: o.collected_at,
+        issued_at: o.validated_at.unwrap_or_else(time::OffsetDateTime::now_utc),
+        specimen,
+        items: out,
+        conclusion: o.conclusion,
+    }))
+}
+
+/// Loads the content of a report by kind. Radiology adds its own kind.
+pub(crate) async fn report_content(
+    tx: &mut Tx,
+    facility: Uuid,
+    kind: &str,
+    order_id: Uuid,
+) -> AppResult<Option<ReportContent>> {
+    match kind {
+        "laboratory" => lab_content(tx, facility, order_id).await,
+        _ => Ok(None),
+    }
+}
+
+async fn report_problem(
+    app: &App,
+    facility: Uuid,
+    order_id: Uuid,
+    status: &str,
+    problem: SubmissionProblem,
+    detail: Option<&str>,
+) -> AppResult<()> {
+    let mut tx = app.facility_tx(facility).await?;
+    repo::mark_report_problem(
+        &mut tx,
+        facility,
+        order_id,
+        status,
+        problem.as_str(),
+        detail,
+    )
+    .await?;
+    tx.commit().await?;
+    Ok(())
+}
+
+/// Sends one report. Waits (retries) while the visit's Encounter is not in
+/// SATUSEHAT yet; safe to run twice, as a report already sent is left alone.
+pub async fn send_report(
+    app: &App,
+    facility: Uuid,
+    order_id: Uuid,
+    corrected: bool,
+) -> AppResult<Outcome> {
+    let mut tx = app.facility_tx(facility).await?;
+    let Some(report) = repo::get_report(&mut tx, facility, order_id).await? else {
+        return Ok(Outcome::Done);
+    };
+    if report.status == SubmissionStatus::Sent.as_str() {
+        return Ok(Outcome::Done);
+    }
+    let Some(setting) = repo::get_setting(&mut tx, facility)
+        .await?
+        .filter(|s| s.enabled)
+    else {
+        drop(tx);
+        report_problem(
+            app,
+            facility,
+            order_id,
+            "skipped",
+            SubmissionProblem::NotConfigured,
+            None,
+        )
+        .await?;
+        return Ok(Outcome::Done);
+    };
+    let encounter = repo::get_submission(&mut tx, facility, report.visit_id)
+        .await?
+        .and_then(|s| s.encounter_id);
+    let Some(encounter_id) = encounter else {
+        // The visit itself has not reached SATUSEHAT; try again later.
+        return Ok(Outcome::Retry("encounter not sent yet".into()));
+    };
+    let Some(content) = report_content(&mut tx, facility, &report.kind, order_id).await? else {
+        return Ok(Outcome::Done);
+    };
+    let config = config_of(app, &setting)?;
+    let v = visits::get(&mut tx, facility, report.visit_id)
+        .await?
+        .ok_or(AppError::NotFound("visit.not_found"))?;
+    let pat = patient::get(&mut tx, facility, v.patient_id)
+        .await?
+        .ok_or(AppError::NotFound("patient.not_found"))?;
+    let practitioner = match v.practitioner_id {
+        Some(id) => core::get_employee(&mut tx, facility, id)
+            .await?
+            .and_then(|e| e.ihs_number),
+        None => None,
+    };
+    tx.commit().await?;
+    let (Some(patient_ihs), Some(practitioner_ihs)) = (pat.ihs_number, practitioner) else {
+        // The Encounter was sent, so both were resolved then; a gap here
+        // means the ids were cleared since.
+        report_problem(
+            app,
+            facility,
+            order_id,
+            "failed",
+            SubmissionProblem::PatientNotFound,
+            None,
+        )
+        .await?;
+        return Ok(Outcome::Done);
+    };
+    let bundle = fhir::report_bundle(&fhir::Report {
+        category: content.category,
+        order_number: content.order_number,
+        encounter_id,
+        organization_id: config.organization_id.clone(),
+        patient_ihs,
+        practitioner_ihs,
+        ordered_at: content.ordered_at,
+        collected_at: content.collected_at,
+        issued_at: content.issued_at,
+        specimen: content.specimen,
+        items: content.items,
+        conclusion: content.conclusion,
+        corrected,
+    });
+    let fail = |e: client::Error| async move {
+        let problem = problem_of(&e);
+        let detail = e.to_string();
+        report_problem(app, facility, order_id, "failed", problem, Some(&detail)).await?;
+        Ok::<_, AppError>(if e.is_retryable() {
+            Outcome::Retry(detail)
+        } else {
+            Outcome::Done
+        })
+    };
+    let c = match Client::new(&config) {
+        Ok(c) => c,
+        Err(e) => return fail(e).await,
+    };
+    let created = match c.post_bundle(&bundle).await {
+        Ok(created) => created,
+        Err(e) => return fail(e).await,
+    };
+    let report_id = created
+        .iter()
+        .find(|r| r.resource_type == "DiagnosticReport")
+        .map(|r| r.id.clone())
+        .unwrap_or_default();
+    if report_id.is_empty() {
+        return fail(client::Error::Decode(
+            "no DiagnosticReport id in the answer".into(),
+        ))
+        .await;
+    }
+    let mut tx = app.facility_tx(facility).await?;
+    repo::mark_report_sent(
+        &mut tx,
+        facility,
+        order_id,
+        &report_id,
         &serde_json::to_value(&created).unwrap_or_default(),
     )
     .await?;

@@ -45,6 +45,11 @@ pub mod codes {
     pub const SATUSEHAT_MANAGE: &str = "integration.satusehat.manage";
     pub const STOCK_READ: &str = "pharmacy.stock.read";
     pub const STOCK_MANAGE: &str = "pharmacy.stock.manage";
+    pub const LAB_TEST_MANAGE: &str = "lab.test.manage";
+    pub const LAB_ORDER_CREATE: &str = "lab.order.create";
+    pub const LAB_ORDER_READ: &str = "lab.order.read";
+    pub const LAB_RESULT_WRITE: &str = "lab.result.write";
+    pub const LAB_RESULT_VALIDATE: &str = "lab.result.validate";
 
     /// Every code above, used by tests that compare against the seed data.
     pub const ALL: &[&str] = &[
@@ -87,6 +92,11 @@ pub mod codes {
         SATUSEHAT_MANAGE,
         STOCK_READ,
         STOCK_MANAGE,
+        LAB_TEST_MANAGE,
+        LAB_ORDER_CREATE,
+        LAB_ORDER_READ,
+        LAB_RESULT_WRITE,
+        LAB_RESULT_VALIDATE,
     ];
 }
 

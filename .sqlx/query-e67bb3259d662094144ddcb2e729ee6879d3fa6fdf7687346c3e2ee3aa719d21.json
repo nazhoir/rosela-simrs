@@ -1,0 +1,17 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE lab.order SET status = 'validated', validated_at = now(), validated_by = $3,\n                conclusion = $4\n         WHERE facility_id = $1 AND id = $2",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid",
+        "Uuid",
+        "Text"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "e67bb3259d662094144ddcb2e729ee6879d3fa6fdf7687346c3e2ee3aa719d21"
+}
