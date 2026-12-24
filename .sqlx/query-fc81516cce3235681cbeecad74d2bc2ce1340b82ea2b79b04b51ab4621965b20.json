@@ -1,0 +1,24 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT EXISTS (SELECT 1 FROM hr.leave_request\n                          WHERE employee_id = $1 AND status IN ('pending', 'approved')\n                            AND first_day <= $3 AND last_day >= $2) AS \"x!\"",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "x!",
+        "type_info": "Bool"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Date",
+        "Date"
+      ]
+    },
+    "nullable": [
+      null
+    ]
+  },
+  "hash": "fc81516cce3235681cbeecad74d2bc2ce1340b82ea2b79b04b51ab4621965b20"
+}

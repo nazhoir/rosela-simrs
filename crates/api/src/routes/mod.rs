@@ -12,6 +12,7 @@ pub mod events;
 pub mod facilities;
 pub mod finance;
 pub mod health;
+pub mod hr;
 pub mod inpatient;
 pub mod jkn;
 pub mod lab;
@@ -473,6 +474,53 @@ pub fn v1() -> Router<App> {
             "/facilities/{facility_id}/finance/reports/ledger",
             get(finance::ledger),
         )
+        .route(
+            "/facilities/{facility_id}/hr/settings",
+            get(hr::settings).put(hr::save_settings),
+        )
+        .route(
+            "/facilities/{facility_id}/hr/shifts",
+            get(hr::shifts).post(hr::create_shift),
+        )
+        .route(
+            "/facilities/{facility_id}/hr/shifts/{shift_id}",
+            put(hr::update_shift),
+        )
+        .route(
+            "/facilities/{facility_id}/hr/roster",
+            get(hr::roster).put(hr::set_roster),
+        )
+        .route("/facilities/{facility_id}/hr/me", get(hr::me))
+        .route(
+            "/facilities/{facility_id}/hr/me/clock-in",
+            post(hr::clock_in),
+        )
+        .route(
+            "/facilities/{facility_id}/hr/me/clock-out",
+            post(hr::clock_out),
+        )
+        .route(
+            "/facilities/{facility_id}/hr/me/leave",
+            post(hr::request_leave),
+        )
+        .route(
+            "/facilities/{facility_id}/hr/me/leave/{leave_id}/cancel",
+            post(hr::cancel_leave),
+        )
+        .route(
+            "/facilities/{facility_id}/hr/attendance",
+            get(hr::attendance),
+        )
+        .route(
+            "/facilities/{facility_id}/hr/attendance/{attendance_id}",
+            put(hr::correct),
+        )
+        .route("/facilities/{facility_id}/hr/leave", get(hr::leaves))
+        .route(
+            "/facilities/{facility_id}/hr/leave/{leave_id}/decide",
+            post(hr::decide_leave),
+        )
+        .route("/facilities/{facility_id}/hr/recap", get(hr::recap))
         .route(
             "/facilities/{facility_id}/reports/inpatient",
             get(report::inpatient),

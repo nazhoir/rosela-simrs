@@ -1510,6 +1510,236 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/facilities/{facility_id}/hr/attendance": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["listAttendance"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/facilities/{facility_id}/hr/attendance/{attendance_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Corrects the times of an attendance, with a reason */
+        put: operations["correctAttendance"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/facilities/{facility_id}/hr/leave": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["listLeave"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/facilities/{facility_id}/hr/leave/{leave_id}/decide": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Approves or rejects a leave request */
+        post: operations["decideLeave"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/facilities/{facility_id}/hr/me": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The signed-in employee's shift, attendance and leave */
+        get: operations["myAttendance"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/facilities/{facility_id}/hr/me/clock-in": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["clockIn"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/facilities/{facility_id}/hr/me/clock-out": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["clockOut"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/facilities/{facility_id}/hr/me/leave": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["requestLeave"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/facilities/{facility_id}/hr/me/leave/{leave_id}/cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["cancelLeave"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/facilities/{facility_id}/hr/recap": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Rostered, present, absent and leave days of a month per employee */
+        get: operations["attendanceRecap"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/facilities/{facility_id}/hr/roster": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The duty roster of a period with the approved leave in it */
+        get: operations["getRoster"];
+        /** Sets or clears roster entries */
+        put: operations["setRoster"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/facilities/{facility_id}/hr/settings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["getHrSettings"];
+        put: operations["saveHrSettings"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/facilities/{facility_id}/hr/shifts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["listShifts"];
+        put?: never;
+        post: operations["createShift"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/facilities/{facility_id}/hr/shifts/{shift_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: operations["updateShift"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/facilities/{facility_id}/inpatient/admissions": {
         parameters: {
             query?: never;
@@ -4007,6 +4237,18 @@ export interface components {
         AllergySeverity: "mild" | "moderate" | "severe";
         /** @enum {string} */
         Anaesthesia: "general" | "regional" | "local" | "sedation";
+        AnnualLeaveBalance: {
+            /** Format: int64 */
+            approved: number;
+            /** Format: int32 */
+            entitlement: number;
+            /** Format: int64 */
+            pending: number;
+            /** Format: int64 */
+            remaining: number;
+            /** Format: int32 */
+            year: number;
+        };
         /**
          * @description An answer to one checklist item.
          * @enum {string}
@@ -4118,6 +4360,48 @@ export interface components {
          * @enum {string}
          */
         ArrivalMode: "walk_in" | "ambulance" | "referral" | "police" | "other";
+        Attendance: {
+            /** Format: date-time */
+            clock_in_at: string;
+            /** Format: date-time */
+            clock_out_at?: string | null;
+            /** @description The reason of a correction by HR. */
+            correction?: string | null;
+            /** Format: date */
+            day: string;
+            /** Format: int32 */
+            early_minutes: number;
+            /** Format: uuid */
+            employee_id: string;
+            employee_name: string;
+            /** Format: uuid */
+            id: string;
+            /** Format: int32 */
+            late_minutes: number;
+            note?: string | null;
+            shift_code?: string | null;
+            /** Format: uuid */
+            shift_id?: string | null;
+            source: components["schemas"]["ClockSource"];
+        };
+        AttendanceCorrection: {
+            /** Format: date-time */
+            clock_in_at: string;
+            /** Format: date-time */
+            clock_out_at: string;
+            reason: string;
+        };
+        AttendanceRecap: {
+            /** Format: date */
+            from: string;
+            month: string;
+            rows: components["schemas"]["RecapRow"][];
+            /**
+             * Format: date
+             * @description The last day counted: the end of the month, or today.
+             */
+            until: string;
+        };
         AttendingInput: {
             /** Format: uuid */
             attending_id: string;
@@ -4677,6 +4961,12 @@ export interface components {
             /** @description Newest first; the first is the current entry. */
             vitals: components["schemas"]["VitalSigns"][];
         };
+        ClockInput: {
+            note?: string | null;
+            source: components["schemas"]["ClockSource"];
+        };
+        /** @enum {string} */
+        ClockSource: "web" | "mobile";
         CloseInput: {
             /** Format: date */
             closed_to: string;
@@ -5191,6 +5481,10 @@ export interface components {
             /** Format: uuid */
             visit_id: string;
         };
+        HrSettings: {
+            /** Format: int32 */
+            annual_leave_days: number;
+        };
         Icd10Code: {
             code: string;
             display: string;
@@ -5494,6 +5788,44 @@ export interface components {
             unit?: string | null;
             value_type: components["schemas"]["ValueType"];
         };
+        Leave: {
+            /** Format: int32 */
+            days: number;
+            /** Format: date-time */
+            decided_at?: string | null;
+            decided_by_name?: string | null;
+            decision_note?: string | null;
+            /** Format: uuid */
+            employee_id: string;
+            employee_name: string;
+            /** Format: date */
+            first_day: string;
+            /** Format: uuid */
+            id: string;
+            kind: components["schemas"]["LeaveKind"];
+            /** Format: date */
+            last_day: string;
+            reason: string;
+            /** Format: date-time */
+            requested_at: string;
+            status: components["schemas"]["LeaveStatus"];
+        };
+        LeaveDecision: {
+            approve: boolean;
+            note?: string | null;
+        };
+        LeaveInput: {
+            /** Format: date */
+            first_day: string;
+            kind: components["schemas"]["LeaveKind"];
+            /** Format: date */
+            last_day: string;
+            reason: string;
+        };
+        /** @enum {string} */
+        LeaveKind: "annual" | "sick" | "permission" | "maternity" | "other";
+        /** @enum {string} */
+        LeaveStatus: "pending" | "approved" | "rejected" | "cancelled";
         Ledger: {
             account: components["schemas"]["Account"];
             closing: string;
@@ -5625,6 +5957,33 @@ export interface components {
                 sent_capacity?: number | null;
                 status?: null | components["schemas"]["AplicaresStatus"];
                 unit_name: string;
+            }[];
+        };
+        /** @description Wrapper for list responses, leaving room for a cursor later. */
+        List_Attendance: {
+            items: {
+                /** Format: date-time */
+                clock_in_at: string;
+                /** Format: date-time */
+                clock_out_at?: string | null;
+                /** @description The reason of a correction by HR. */
+                correction?: string | null;
+                /** Format: date */
+                day: string;
+                /** Format: int32 */
+                early_minutes: number;
+                /** Format: uuid */
+                employee_id: string;
+                employee_name: string;
+                /** Format: uuid */
+                id: string;
+                /** Format: int32 */
+                late_minutes: number;
+                note?: string | null;
+                shift_code?: string | null;
+                /** Format: uuid */
+                shift_id?: string | null;
+                source: components["schemas"]["ClockSource"];
             }[];
         };
         /** @description Wrapper for list responses, leaving room for a cursor later. */
@@ -6012,6 +6371,31 @@ export interface components {
             }[];
         };
         /** @description Wrapper for list responses, leaving room for a cursor later. */
+        List_Leave: {
+            items: {
+                /** Format: int32 */
+                days: number;
+                /** Format: date-time */
+                decided_at?: string | null;
+                decided_by_name?: string | null;
+                decision_note?: string | null;
+                /** Format: uuid */
+                employee_id: string;
+                employee_name: string;
+                /** Format: date */
+                first_day: string;
+                /** Format: uuid */
+                id: string;
+                kind: components["schemas"]["LeaveKind"];
+                /** Format: date */
+                last_day: string;
+                reason: string;
+                /** Format: date-time */
+                requested_at: string;
+                status: components["schemas"]["LeaveStatus"];
+            }[];
+        };
+        /** @description Wrapper for list responses, leaving room for a cursor later. */
         List_LedgerLine: {
             items: {
                 /**
@@ -6352,6 +6736,25 @@ export interface components {
                 /** Format: date-time */
                 last_seen_at: string;
                 user_agent?: string | null;
+            }[];
+        };
+        /** @description Wrapper for list responses, leaving room for a cursor later. */
+        List_Shift: {
+            items: {
+                code: string;
+                /**
+                 * @description Ends the next day when it is not after the start.
+                 * @example 14:00
+                 */
+                ends_at: string;
+                /** Format: int32 */
+                grace_minutes: number;
+                /** Format: uuid */
+                id: string;
+                is_active: boolean;
+                name: string;
+                /** @example 07:00 */
+                starts_at: string;
             }[];
         };
         /** @description Wrapper for list responses, leaving room for a cursor later. */
@@ -6841,6 +7244,22 @@ export interface components {
          * @enum {string}
          */
         MovementKind: "receipt" | "transfer_out" | "transfer_in" | "dispense" | "adjustment";
+        /**
+         * @description What the signed-in employee sees: today's shift, the attendance they
+         *     have not clocked out of, recent attendance and their leave.
+         */
+        MyAttendance: {
+            annual_leave: components["schemas"]["AnnualLeaveBalance"];
+            employee: components["schemas"]["StaffMember"];
+            leave: components["schemas"]["Leave"][];
+            open?: null | components["schemas"]["Attendance"];
+            recent: components["schemas"]["Attendance"][];
+            shifts: components["schemas"]["Shift"][];
+            /** Format: date */
+            today: string;
+            today_shift?: null | components["schemas"]["Shift"];
+            upcoming: components["schemas"]["RosterEntry"][];
+        };
         MyFacility: {
             facility: components["schemas"]["Facility"];
             permissions: string[];
@@ -7525,6 +7944,23 @@ export interface components {
         };
         /** @enum {string} */
         RadiologyStatus: "ordered" | "performed" | "reported" | "cancelled";
+        RecapRow: {
+            /** Format: int64 */
+            absent: number;
+            /** Format: int64 */
+            early_minutes: number;
+            employee: components["schemas"]["StaffMember"];
+            /** Format: int64 */
+            late_count: number;
+            /** Format: int64 */
+            late_minutes: number;
+            /** Format: int64 */
+            on_leave: number;
+            /** Format: int64 */
+            present: number;
+            /** Format: int64 */
+            rostered: number;
+        };
         /** @description Goods received from a supplier into a store. */
         ReceiptInput: {
             /** Format: date */
@@ -7728,6 +8164,31 @@ export interface components {
             is_active: boolean;
             name: string;
             sex: components["schemas"]["RoomSex"];
+        };
+        Roster: {
+            entries: components["schemas"]["RosterEntry"][];
+            /** Format: date */
+            from: string;
+            /** @description Approved leave in the period. */
+            leave: components["schemas"]["Leave"][];
+            shifts: components["schemas"]["Shift"][];
+            staff: components["schemas"]["StaffMember"][];
+            /** Format: date */
+            to: string;
+        };
+        RosterEntry: {
+            /** Format: date */
+            day: string;
+            /** Format: uuid */
+            employee_id: string;
+            /**
+             * Format: uuid
+             * @description Empty takes the employee off the roster for the day.
+             */
+            shift_id?: string | null;
+        };
+        RosterInput: {
+            entries: components["schemas"]["RosterEntry"][];
         };
         RoundPatient: {
             /** Format: date-time */
@@ -7936,6 +8397,33 @@ export interface components {
         };
         /** @enum {string} */
         Sex: "male" | "female" | "unknown";
+        Shift: {
+            code: string;
+            /**
+             * @description Ends the next day when it is not after the start.
+             * @example 14:00
+             */
+            ends_at: string;
+            /** Format: int32 */
+            grace_minutes: number;
+            /** Format: uuid */
+            id: string;
+            is_active: boolean;
+            name: string;
+            /** @example 07:00 */
+            starts_at: string;
+        };
+        ShiftInput: {
+            code: string;
+            /** @example 14:00 */
+            ends_at: string;
+            /** Format: int32 */
+            grace_minutes?: number;
+            is_active?: boolean;
+            name: string;
+            /** @example 07:00 */
+            starts_at: string;
+        };
         SignNote: {
             /**
              * @description Also finish the examination: the visit leaves the queue and the
@@ -7962,6 +8450,13 @@ export interface components {
             enabled: boolean;
             /** @description Provider name for the sign-in button. */
             label?: string | null;
+        };
+        StaffMember: {
+            employee_number: string;
+            full_name: string;
+            /** Format: uuid */
+            id: string;
+            profession: string;
         };
         StatementFetchInput: {
             /** Format: date */
@@ -12062,6 +12557,825 @@ export interface operations {
                 };
             };
             403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    listAttendance: {
+        parameters: {
+            query?: {
+                employee_id?: string;
+                /** @description First day (`YYYY-MM-DD`); today by default. */
+                from?: string;
+                /** @description Last day; six days after `from` by default, at most 62 days after it. */
+                to?: string;
+            };
+            header?: never;
+            path: {
+                facility_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["List_Attendance"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    correctAttendance: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                attendance_id: string;
+                facility_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AttendanceCorrection"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Attendance"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    listLeave: {
+        parameters: {
+            query?: {
+                employee_id?: string;
+                status?: components["schemas"]["LeaveStatus"];
+            };
+            header?: never;
+            path: {
+                facility_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["List_Leave"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    decideLeave: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                facility_id: string;
+                leave_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LeaveDecision"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Leave"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    myAttendance: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                facility_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MyAttendance"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    clockIn: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                facility_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ClockInput"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Attendance"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    clockOut: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                facility_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Attendance"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    requestLeave: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                facility_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LeaveInput"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Leave"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    cancelLeave: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                facility_id: string;
+                leave_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Leave"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    attendanceRecap: {
+        parameters: {
+            query?: {
+                /** @description The month, `YYYY-MM`; this month by default. */
+                month?: string;
+            };
+            header?: never;
+            path: {
+                facility_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AttendanceRecap"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    getRoster: {
+        parameters: {
+            query?: {
+                employee_id?: string;
+                /** @description First day (`YYYY-MM-DD`); today by default. */
+                from?: string;
+                /** @description Last day; six days after `from` by default, at most 62 days after it. */
+                to?: string;
+            };
+            header?: never;
+            path: {
+                facility_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Roster"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    setRoster: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                facility_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RosterInput"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Roster"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    getHrSettings: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                facility_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HrSettings"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    saveHrSettings: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                facility_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["HrSettings"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HrSettings"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    listShifts: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                facility_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["List_Shift"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    createShift: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                facility_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ShiftInput"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Shift"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    updateShift: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                facility_id: string;
+                shift_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ShiftInput"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Shift"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            409: {
                 headers: {
                     [name: string]: unknown;
                 };

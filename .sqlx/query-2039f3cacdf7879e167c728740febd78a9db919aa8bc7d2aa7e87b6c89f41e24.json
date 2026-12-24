@@ -1,0 +1,29 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT COALESCE(sum(days) FILTER (WHERE status = 'approved'), 0) AS \"approved!\",\n                  COALESCE(sum(days) FILTER (WHERE status = 'pending'), 0) AS \"pending!\"\n           FROM hr.leave_request\n           WHERE employee_id = $1 AND kind = 'annual'\n             AND extract(year FROM first_day)::int = $2",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "approved!",
+        "type_info": "Int8"
+      },
+      {
+        "ordinal": 1,
+        "name": "pending!",
+        "type_info": "Int8"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Int4"
+      ]
+    },
+    "nullable": [
+      null,
+      null
+    ]
+  },
+  "hash": "2039f3cacdf7879e167c728740febd78a9db919aa8bc7d2aa7e87b6c89f41e24"
+}

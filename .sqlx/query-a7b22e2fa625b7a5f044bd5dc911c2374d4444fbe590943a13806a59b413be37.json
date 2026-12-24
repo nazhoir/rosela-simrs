@@ -1,0 +1,16 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO hr.setting (facility_id, annual_leave_days, updated_by) VALUES ($1, $2, $3)\n         ON CONFLICT (facility_id) DO UPDATE SET annual_leave_days = EXCLUDED.annual_leave_days,\n             updated_by = EXCLUDED.updated_by, updated_at = now()",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Int4",
+        "Uuid"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "a7b22e2fa625b7a5f044bd5dc911c2374d4444fbe590943a13806a59b413be37"
+}
