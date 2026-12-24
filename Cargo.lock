@@ -2846,6 +2846,7 @@ dependencies = [
  "rsa",
  "serde",
  "serde_json",
+ "sha2 0.10.9",
  "sqlx",
  "time",
  "tokio",
@@ -2889,6 +2890,7 @@ dependencies = [
  "time",
  "tokio",
  "tracing",
+ "url",
  "utoipa",
  "uuid",
 ]
@@ -2912,6 +2914,7 @@ dependencies = [
  "argon2",
  "base64 0.22.1",
  "rand 0.9.5",
+ "ring",
  "rosela-domain",
  "serde",
  "serde_json",

@@ -30,6 +30,7 @@ pub mod rounds;
 pub mod satusehat;
 pub mod setup;
 pub mod sso;
+pub mod sso_provider;
 pub mod statistics;
 pub mod stock;
 pub mod surgery;

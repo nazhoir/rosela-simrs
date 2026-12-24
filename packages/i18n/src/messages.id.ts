@@ -70,6 +70,7 @@ export const messages = {
 	'nav.settings': 'Pengaturan',
 	'nav.registry': 'Registri dan statistik',
 	'nav.security': 'Keamanan akun',
+	'nav.sso_clients': 'Aplikasi SSO',
 	'action.save': 'Simpan',
 	'action.add': 'Tambah',
 	'action.cancel': 'Batal',
@@ -1020,6 +1021,18 @@ export const messages = {
 	'nav.hr': 'SDM',
 	'nav.attendance': 'Presensi saya',
 	'permission.portal.access.manage': 'Mengundang pasien ke portal pasien dan mencabut aksesnya',
+	'permission.iam.sso_client.manage':
+		'Mendaftarkan aplikasi lain yang masuk dengan akun Rosela (SSO) dan mengelola secret-nya',
+	'sso.disabled': 'Rosela belum diatur sebagai penyedia SSO di server ini.',
+	'sso.client_invalid': 'Aplikasi ini tidak terdaftar atau sedang nonaktif.',
+	'sso.client_id_invalid':
+		'Client ID harus 3 sampai 63 karakter: huruf kecil, angka, atau tanda hubung.',
+	'sso.client_id_taken': 'Client ID ini sudah dipakai aplikasi lain.',
+	'sso.client_not_found': 'Aplikasi SSO tidak ditemukan.',
+	'sso.client_public': 'Aplikasi publik memakai PKCE dan tidak punya client secret.',
+	'sso.redirect_uri_invalid':
+		'Redirect URI tidak sesuai. Pakai https, atau http hanya untuk localhost, tanpa tanda #.',
+	'sso.token_invalid': 'Token tidak berlaku.',
 	'portal.status.invited': 'Diundang',
 	'portal.status.active': 'Aktif',
 	'portal.status.revoked': 'Dicabut',

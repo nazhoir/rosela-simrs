@@ -21,6 +21,10 @@
 			flush_interval -1
 		}
 	}
+	# Discovery of Rosela as an OpenID Connect provider.
+	handle /.well-known/openid-configuration {
+		reverse_proxy api:8080
+	}
 	handle /api/* {
 		reverse_proxy api:8080
 	}

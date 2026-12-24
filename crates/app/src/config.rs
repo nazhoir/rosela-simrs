@@ -21,6 +21,34 @@ pub struct Config {
     /// Where the opt-in registry messages go.
     #[serde(default)]
     pub telemetry: TelemetryConfig,
+    /// Rosela as an OpenID Connect provider for the hospital's other
+    /// applications. Off until `issuer` is set.
+    #[serde(default)]
+    pub sso_provider: SsoProviderConfig,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(default)]
+pub struct SsoProviderConfig {
+    /// The address staff open Rosela at, without a trailing slash, for
+    /// example `https://simrs.rs.example`. Discovery is served at
+    /// `<issuer>/.well-known/openid-configuration`.
+    pub issuer: Option<String>,
+    /// Lifetime of access tokens and ID tokens.
+    pub token_minutes: i64,
+    /// The web app's sign-in page, where the browser goes when no one is
+    /// signed in; it comes back to the authorization request afterwards.
+    pub login_path: String,
+}
+
+impl Default for SsoProviderConfig {
+    fn default() -> Self {
+        Self {
+            issuer: None,
+            token_minutes: 60,
+            login_path: "/login".into(),
+        }
+    }
 }
 
 #[derive(Debug, Clone, Default, Serialize, Deserialize)]
@@ -172,6 +200,7 @@ impl Default for Config {
             passkey: PasskeyConfig::default(),
             oidc: OidcConfig::default(),
             telemetry: TelemetryConfig::default(),
+            sso_provider: SsoProviderConfig::default(),
         }
     }
 }

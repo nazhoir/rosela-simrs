@@ -25,7 +25,14 @@ export default defineConfig({
 	server: {
 		// In development the API runs on :8080; same-origin keeps cookies simple.
 		proxy: {
-			'/api': { target: process.env.ROSELA_API_URL ?? 'http://localhost:8080', changeOrigin: false }
+			'/api': {
+				target: process.env.ROSELA_API_URL ?? 'http://localhost:8080',
+				changeOrigin: false
+			},
+			'/.well-known/openid-configuration': {
+				target: process.env.ROSELA_API_URL ?? 'http://localhost:8080',
+				changeOrigin: false
+			}
 		}
 	}
 });

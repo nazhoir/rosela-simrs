@@ -22,6 +22,7 @@ pub mod portal;
 pub mod radiology;
 pub mod report;
 pub mod satusehat;
+pub mod sso_provider;
 pub mod stats;
 pub mod stock;
 pub mod surgery;

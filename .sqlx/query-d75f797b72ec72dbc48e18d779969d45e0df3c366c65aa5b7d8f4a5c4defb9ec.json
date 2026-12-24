@@ -1,0 +1,40 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT t.user_id, t.scope, u.username, u.display_name\n         FROM iam.sso_token t\n         JOIN iam.sso_client k ON k.id = t.client_id\n         JOIN iam.user_account u ON u.id = t.user_id\n         WHERE t.token_digest = $1 AND t.expires_at > now() AND k.is_active AND u.is_active",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "user_id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 1,
+        "name": "scope",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 2,
+        "name": "username",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 3,
+        "name": "display_name",
+        "type_info": "Text"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Text"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false
+    ]
+  },
+  "hash": "d75f797b72ec72dbc48e18d779969d45e0df3c366c65aa5b7d8f4a5c4defb9ec"
+}

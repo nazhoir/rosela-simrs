@@ -209,6 +209,12 @@
 					perm: 'telemetry.setting.manage'
 				},
 				{
+					href: '/(app)/settings/sso',
+					label: t('nav.sso_clients'),
+					icon: 'key',
+					perm: 'iam.sso_client.manage'
+				},
+				{
 					href: '/(app)/settings/printer',
 					label: t('nav.printer'),
 					icon: 'printer',
