@@ -246,7 +246,17 @@ async fn outside_parties_read_records_through_fhir(pool: PgPool) {
         .await;
     assert_eq!(resources(&b).len(), 1, "{b}");
     assert_eq!(b["total"], 1);
-    let (_, b) = fhir.get(&format!("Patient?identifier={mrn}"), t).await;
+    // A record number alone could be counted through, so it needs the
+    // birth date as well.
+    let (status, _) = fhir.get(&format!("Patient?identifier={mrn}"), t).await;
+    assert_eq!(status, StatusCode::BAD_REQUEST);
+    let (_, b) = fhir
+        .get(&format!("Patient?identifier={mrn}&birthdate=1990-01-01"), t)
+        .await;
+    assert!(resources(&b).is_empty(), "{b}");
+    let (_, b) = fhir
+        .get(&format!("Patient?identifier={mrn}&birthdate={birth}"), t)
+        .await;
     assert_eq!(resources(&b)[0]["id"], lina.as_str());
     let (_, b) = fhir
         .get(&format!("Patient?name=lina&birthdate={birth}"), t)

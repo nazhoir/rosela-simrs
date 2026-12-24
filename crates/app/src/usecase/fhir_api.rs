@@ -1064,6 +1064,14 @@ pub async fn search(
                 repo::patient(&mut tx, f, id).await?.into_iter().collect()
             } else if let Some(i) = s.get("identifier") {
                 let (nik, mrn, ihs) = identifier(i)?;
+                let birth = s.get("birthdate").map(birth_date).transpose()?;
+                // Record numbers are given out in order, so a search by one
+                // alone would let a party walk the whole register.
+                if mrn.is_some() && birth.is_none() {
+                    return Err(FhirFailure::invalid(
+                        "a medical record number search also needs birthdate",
+                    ));
+                }
                 repo::patients_by_identifier(
                     &mut tx,
                     f,
@@ -1072,6 +1080,9 @@ pub async fn search(
                     ihs.as_deref(),
                 )
                 .await?
+                .into_iter()
+                .filter(|p| birth.is_none_or(|b| p.birth_date == b))
+                .collect()
             } else {
                 match (s.get("name"), s.get("birthdate")) {
                     (Some(n), Some(b)) if n.trim().chars().count() >= 3 => {
