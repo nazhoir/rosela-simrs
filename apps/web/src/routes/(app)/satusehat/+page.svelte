@@ -224,8 +224,8 @@
 	</Card>
 
 	<Card
-		title="Location tiap poli"
-		description="ID Location dibuat saat poli didaftarkan di SATUSEHAT. Kunjungan poli tanpa ID Location belum bisa dikirim."
+		title="Location tiap poli dan IGD"
+		description="ID Location dibuat saat poli atau IGD didaftarkan di SATUSEHAT. Kunjungan tanpa ID Location belum bisa dikirim."
 	>
 		<div class="grid gap-3">
 			{#each settings.locations as l (l.unit_id)}
@@ -245,7 +245,7 @@
 					{/if}
 				</div>
 			{:else}
-				<p class="text-sm text-muted-foreground">Belum ada poli rawat jalan.</p>
+				<p class="text-sm text-muted-foreground">Belum ada poli rawat jalan atau IGD.</p>
 			{/each}
 		</div>
 	</Card>

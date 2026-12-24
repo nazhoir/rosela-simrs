@@ -1,0 +1,119 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT a.visit_id, a.facility_id, a.arrived_at, a.arrival_mode, a.referred_from,\n                a.brought_by, a.case_kind, a.chief_complaint, a.triage_level, a.triaged_at,\n                a.disposition, a.disposition_at, u.display_name AS \"disposition_by_name?\",\n                a.destination, a.disposition_reason, a.time_of_death, a.disposition_note\n         FROM emergency.arrival a\n         LEFT JOIN iam.user_account u ON u.id = a.disposition_by\n         WHERE a.facility_id = $1 AND a.visit_id = $2",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "visit_id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 1,
+        "name": "facility_id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 2,
+        "name": "arrived_at",
+        "type_info": "Timestamptz"
+      },
+      {
+        "ordinal": 3,
+        "name": "arrival_mode",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 4,
+        "name": "referred_from",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 5,
+        "name": "brought_by",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 6,
+        "name": "case_kind",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 7,
+        "name": "chief_complaint",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 8,
+        "name": "triage_level",
+        "type_info": "Int2"
+      },
+      {
+        "ordinal": 9,
+        "name": "triaged_at",
+        "type_info": "Timestamptz"
+      },
+      {
+        "ordinal": 10,
+        "name": "disposition",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 11,
+        "name": "disposition_at",
+        "type_info": "Timestamptz"
+      },
+      {
+        "ordinal": 12,
+        "name": "disposition_by_name?",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 13,
+        "name": "destination",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 14,
+        "name": "disposition_reason",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 15,
+        "name": "time_of_death",
+        "type_info": "Timestamptz"
+      },
+      {
+        "ordinal": 16,
+        "name": "disposition_note",
+        "type_info": "Text"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false,
+      true,
+      true,
+      false,
+      false,
+      true,
+      true,
+      true,
+      true,
+      false,
+      true,
+      true,
+      true,
+      true
+    ]
+  },
+  "hash": "ea14aab5a04bffcb1faceecd8b61fe90277180aebca9bdc73e552141f2adf27e"
+}

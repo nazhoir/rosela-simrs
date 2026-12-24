@@ -2,6 +2,7 @@
 pub mod audit;
 pub mod billing;
 pub mod core;
+pub mod emergency;
 pub mod emr;
 pub mod iam;
 pub mod lab;

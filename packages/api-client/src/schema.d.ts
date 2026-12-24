@@ -798,6 +798,89 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/facilities/{facility_id}/emergency/arrivals": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Registers an arrival at the emergency department */
+        post: operations["registerEmergencyArrival"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/facilities/{facility_id}/emergency/board": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Patients in the emergency department, most urgent first */
+        get: operations["emergencyBoard"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/facilities/{facility_id}/emergency/visits/{visit_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["getEmergencyVisit"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/facilities/{facility_id}/emergency/visits/{visit_id}/disposition": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Ends an emergency visit with its disposition */
+        post: operations["recordEmergencyDisposition"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/facilities/{facility_id}/emergency/visits/{visit_id}/triage": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["recordEmergencyTriage"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/facilities/{facility_id}/employees": {
         parameters: {
             query?: never;
@@ -2409,6 +2492,32 @@ export interface components {
         };
         /** @enum {string} */
         AllergySeverity: "mild" | "moderate" | "severe";
+        /**
+         * @description An arrival: an existing patient (`patient_id`) or one who cannot be
+         *     identified yet (`unidentified`), exactly one of the two.
+         */
+        ArrivalInput: {
+            arrival_mode: components["schemas"]["ArrivalMode"];
+            brought_by?: string | null;
+            case_kind: components["schemas"]["CaseKind"];
+            chief_complaint: string;
+            /** Format: uuid */
+            patient_id?: string | null;
+            /**
+             * Format: uuid
+             * @description The doctor in charge, when already known.
+             */
+            practitioner_id?: string | null;
+            referred_from?: string | null;
+            unidentified?: null | components["schemas"]["UnidentifiedPatient"];
+            /** Format: uuid */
+            unit_id: string;
+        };
+        /**
+         * @description How the patient reached the emergency department.
+         * @enum {string}
+         */
+        ArrivalMode: "walk_in" | "ambulance" | "referral" | "police" | "other";
         AuditEvent: {
             action: string;
             /** Format: uuid */
@@ -2478,6 +2587,8 @@ export interface components {
         CancelOrderInput: {
             reason: string;
         };
+        /** @enum {string} */
+        CaseKind: "trauma" | "non_trauma";
         /**
          * @description A new case, or a control visit for a case already known.
          * @enum {string}
@@ -2656,6 +2767,27 @@ export interface components {
             quantity: string;
             short_reason?: string | null;
         };
+        /**
+         * @description How an emergency visit ends.
+         * @enum {string}
+         */
+        Disposition: "discharged" | "admitted" | "referred" | "against_advice" | "left_unseen" | "died" | "dead_on_arrival";
+        DispositionInput: {
+            /** @description Ward for an admission, facility for a referral. */
+            destination?: string | null;
+            disposition: components["schemas"]["Disposition"];
+            note?: string | null;
+            /**
+             * Format: uuid
+             * @description The doctor in charge; required when the visit has none and the
+             *     patient was seen.
+             */
+            practitioner_id?: string | null;
+            /** @description Why the patient was referred or left against advice. */
+            reason?: string | null;
+            /** Format: date-time */
+            time_of_death?: string | null;
+        };
         Drug: {
             code: string;
             form: components["schemas"]["DrugForm"];
@@ -2706,6 +2838,41 @@ export interface components {
         };
         /** @enum {string} */
         Education: "none" | "primary" | "junior_high" | "senior_high" | "diploma" | "bachelor" | "master" | "doctorate";
+        EmergencyVisit: {
+            arrival_mode: components["schemas"]["ArrivalMode"];
+            /** Format: date-time */
+            arrived_at: string;
+            brought_by?: string | null;
+            case_kind: components["schemas"]["CaseKind"];
+            chief_complaint: string;
+            destination?: string | null;
+            disposition?: null | components["schemas"]["Disposition"];
+            /** Format: date-time */
+            disposition_at?: string | null;
+            disposition_by_name?: string | null;
+            disposition_note?: string | null;
+            disposition_reason?: string | null;
+            /** @description True when the target passed and no doctor started the examination. */
+            overdue: boolean;
+            referred_from?: string | null;
+            /**
+             * Format: int64
+             * @description Minutes within which a doctor should see the patient, from the
+             *     triage level.
+             */
+            target_minutes?: number | null;
+            /** Format: date-time */
+            time_of_death?: string | null;
+            /** Format: int32 */
+            triage_level?: number | null;
+            /** Format: date-time */
+            triaged_at?: string | null;
+            /** @description Every triage, newest first; filled when one visit is opened. */
+            triages: components["schemas"]["Triage"][];
+            /** @description True when the patient was registered without identity. */
+            unidentified: boolean;
+            visit: components["schemas"]["Visit"];
+        };
         Employee: {
             employee_number: string;
             /** Format: uuid */
@@ -3144,6 +3311,44 @@ export interface components {
                 price: string;
                 strength?: string | null;
                 unit: string;
+            }[];
+        };
+        /** @description Wrapper for list responses, leaving room for a cursor later. */
+        List_EmergencyVisit: {
+            items: {
+                arrival_mode: components["schemas"]["ArrivalMode"];
+                /** Format: date-time */
+                arrived_at: string;
+                brought_by?: string | null;
+                case_kind: components["schemas"]["CaseKind"];
+                chief_complaint: string;
+                destination?: string | null;
+                disposition?: null | components["schemas"]["Disposition"];
+                /** Format: date-time */
+                disposition_at?: string | null;
+                disposition_by_name?: string | null;
+                disposition_note?: string | null;
+                disposition_reason?: string | null;
+                /** @description True when the target passed and no doctor started the examination. */
+                overdue: boolean;
+                referred_from?: string | null;
+                /**
+                 * Format: int64
+                 * @description Minutes within which a doctor should see the patient, from the
+                 *     triage level.
+                 */
+                target_minutes?: number | null;
+                /** Format: date-time */
+                time_of_death?: string | null;
+                /** Format: int32 */
+                triage_level?: number | null;
+                /** Format: date-time */
+                triaged_at?: string | null;
+                /** @description Every triage, newest first; filled when one visit is opened. */
+                triages: components["schemas"]["Triage"][];
+                /** @description True when the patient was registered without identity. */
+                unidentified: boolean;
+                visit: components["schemas"]["Visit"];
             }[];
         };
         /** @description Wrapper for list responses, leaving room for a cursor later. */
@@ -4882,6 +5087,36 @@ export interface components {
             /** Format: uuid */
             to_store_id: string;
         };
+        Triage: {
+            /** Format: uuid */
+            id: string;
+            /** Format: int32 */
+            level: number;
+            note?: string | null;
+            /** Format: date-time */
+            triaged_at: string;
+            triaged_by_name: string;
+        };
+        TriageInput: {
+            /**
+             * Format: int32
+             * @description 1 resuscitation, 2 emergency, 3 urgent, 4 semi-urgent, 5 not urgent.
+             */
+            level: number;
+            note?: string | null;
+        };
+        /**
+         * @description A patient who cannot be identified yet. Registered on arrival with an
+         *     estimated age; the identity is completed later on the patient page.
+         */
+        UnidentifiedPatient: {
+            /**
+             * Format: int32
+             * @description Estimated age in years.
+             */
+            estimated_age: number;
+            sex: components["schemas"]["Sex"];
+        };
         Unit: {
             code: string;
             /** Format: uuid */
@@ -6540,6 +6775,218 @@ export interface operations {
                 };
             };
             404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    registerEmergencyArrival: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                facility_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ArrivalInput"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EmergencyVisit"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    emergencyBoard: {
+        parameters: {
+            query?: {
+                /** @description Also patients who left in the last 24 hours. */
+                recent?: boolean;
+                unit_id?: string;
+            };
+            header?: never;
+            path: {
+                facility_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["List_EmergencyVisit"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    getEmergencyVisit: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                facility_id: string;
+                visit_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EmergencyVisit"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    recordEmergencyDisposition: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                facility_id: string;
+                visit_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DispositionInput"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EmergencyVisit"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    recordEmergencyTriage: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                facility_id: string;
+                visit_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TriageInput"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EmergencyVisit"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            409: {
                 headers: {
                     [name: string]: unknown;
                 };

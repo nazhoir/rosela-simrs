@@ -8,7 +8,7 @@ administrator.
 
 1. Register the facility on the SATUSEHAT platform and get the Organization ID, client ID and client
    secret for the development (sandbox) environment first, then for production.
-2. Register each polyclinic as a Location in SATUSEHAT and note its Location ID.
+2. Register each polyclinic and emergency unit as a Location in SATUSEHAT and note its Location ID.
 3. Fill in the NIK of every doctor in **Pegawai**. Patients need a NIK too; SATUSEHAT does not take
    patients without one.
 4. Take the two base URLs (authentication and FHIR) of the environment from the SATUSEHAT
@@ -17,7 +17,7 @@ administrator.
 ## Settings
 
 Open **Administrasi > SATUSEHAT**, fill in the connection, save, and press **Uji koneksi**: it asks
-SATUSEHAT for an access token with what you saved. Then fill in the Location ID of each polyclinic.
+SATUSEHAT for an access token with what you saved. Then fill in the Location ID of each polyclinic and emergency unit.
 Tick **Kirim kunjungan yang selesai ke SATUSEHAT** when you are ready.
 
 The client secret is stored encrypted with the installation's data key (`ROSELA__SECURITY__DATA_KEY`). If you
@@ -49,6 +49,12 @@ status `corrected`. Fill in LOINC codes on the laboratory test list for coded re
 Radiology reports follow the same path: once the radiologist reports an order, the worker posts
 ServiceRequest, one Observation with the findings and DiagnosticReport (category RAD) with the
 impression as its conclusion. An addendum sends the order again with status `corrected`.
+
+Emergency visits (phase 2) are sent when the doctor records the disposition, as an Encounter of
+class `EMER` with `hospitalization.dischargeDisposition` (HL7 codes: `home`, `other-hcf` for a
+referral, `aadvice` for discharge against advice, `exp` for a death, `oth` for an admission). A
+patient registered without identity is skipped until a NIK is filled in; a patient who left before
+being seen is not sent.
 
 ## When something goes wrong
 

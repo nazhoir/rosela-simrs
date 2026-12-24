@@ -1,0 +1,21 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE emergency.arrival SET disposition = $3, disposition_at = now(),\n                disposition_by = $4, destination = $5, disposition_reason = $6,\n                time_of_death = $7, disposition_note = $8\n         WHERE facility_id = $1 AND visit_id = $2 AND disposition IS NULL",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid",
+        "Text",
+        "Uuid",
+        "Text",
+        "Text",
+        "Timestamptz",
+        "Text"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "b7176374daf59d4e23158c970acf4f575d08a2a451904bfc0f0c04897b1a92fb"
+}

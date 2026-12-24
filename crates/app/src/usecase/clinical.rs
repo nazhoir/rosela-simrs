@@ -363,8 +363,17 @@ pub(crate) async fn after_finish(
         .await;
 }
 
-/// Checks what a finished examination needs: a primary diagnosis.
+/// Checks what a finished examination needs: a primary diagnosis. An
+/// emergency visit ends only with its disposition.
 pub(crate) async fn check_can_finish(tx: &mut Tx, facility: Uuid, visit_id: Uuid) -> AppResult<()> {
+    if rosela_db::repo::emergency::is_arrival(tx, facility, visit_id).await? {
+        return Err(AppError::Conflict("emergency.disposition_required"));
+    }
+    check_diagnosis(tx, facility, visit_id).await
+}
+
+/// A primary diagnosis is recorded for the visit.
+pub(crate) async fn check_diagnosis(tx: &mut Tx, facility: Uuid, visit_id: Uuid) -> AppResult<()> {
     if emr::has_primary_diagnosis(tx, facility, visit_id).await? {
         Ok(())
     } else {
