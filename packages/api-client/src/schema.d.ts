@@ -2311,6 +2311,58 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/facilities/{facility_id}/patients/{patient_id}/portal": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["getPortalAccess"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/facilities/{facility_id}/patients/{patient_id}/portal/invite": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Invites the patient to the portal, or again after a forgotten password;
+         *     the activation code is shown only in this answer
+         */
+        post: operations["invitePortal"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/facilities/{facility_id}/patients/{patient_id}/portal/revoke": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["revokePortal"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/facilities/{facility_id}/patients/{patient_id}/visits": {
         parameters: {
             query?: never;
@@ -3999,6 +4051,153 @@ export interface paths {
         };
         /** The permission catalogue */
         get: operations["listPermissions"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/portal/activate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Sets the password with the activation code and signs in */
+        post: operations["portalActivate"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/portal/facilities": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Facilities a patient can sign in to */
+        get: operations["portalFacilities"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/portal/invoices": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["portalInvoices"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/portal/lab-results": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["portalLabResults"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/portal/login": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["portalLogin"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/portal/logout": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["portalLogout"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/portal/me": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The signed-in patient, with the session's CSRF token */
+        get: operations["portalMe"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/portal/radiology-reports": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["portalRadiologyReports"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/portal/visits": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["portalVisits"];
         put?: never;
         post?: never;
         delete?: never;
@@ -6536,6 +6735,66 @@ export interface components {
             }[];
         };
         /** @description Wrapper for list responses, leaving room for a cursor later. */
+        List_PortalFacility: {
+            items: {
+                /** Format: uuid */
+                id: string;
+                name: string;
+            }[];
+        };
+        /** @description Wrapper for list responses, leaving room for a cursor later. */
+        List_PortalInvoice: {
+            items: {
+                /** Format: date-time */
+                created_at: string;
+                number: string;
+                /** Format: date-time */
+                paid_at?: string | null;
+                status: components["schemas"]["InvoiceStatus"];
+                total: string;
+                unit_name: string;
+                /** Format: date */
+                visit_date: string;
+            }[];
+        };
+        /** @description Wrapper for list responses, leaving room for a cursor later. */
+        List_PortalLabOrder: {
+            items: {
+                conclusion?: string | null;
+                items: components["schemas"]["PortalLabItem"][];
+                number: string;
+                /** Format: date-time */
+                validated_at: string;
+            }[];
+        };
+        /** @description Wrapper for list responses, leaving room for a cursor later. */
+        List_PortalRadiologyReport: {
+            items: {
+                exam_name: string;
+                findings: string;
+                impression: string;
+                modality: string;
+                number: string;
+                /** Format: date-time */
+                reported_at: string;
+            }[];
+        };
+        /** @description Wrapper for list responses, leaving room for a cursor later. */
+        List_PortalVisit: {
+            items: {
+                /** @description ICD-10 code and name, the primary diagnosis first. */
+                diagnoses: string[];
+                /** Format: uuid */
+                id: string;
+                payer: components["schemas"]["Payer"];
+                practitioner_name?: string | null;
+                status: components["schemas"]["VisitStatus"];
+                unit_name: string;
+                /** Format: date */
+                visit_date: string;
+            }[];
+        };
+        /** @description Wrapper for list responses, leaving room for a cursor later. */
         List_PostingRule: {
             items: {
                 /**
@@ -7751,6 +8010,109 @@ export interface components {
             /** @description Current price of each drug, by drug id, for the handover total. */
             prices: components["schemas"]["DrugPrice"][];
             review?: null | components["schemas"]["PrescriptionReview"];
+        };
+        PortalAccess: {
+            /** Format: date-time */
+            activated_at?: string | null;
+            /** Format: date-time */
+            code_expires_at?: string | null;
+            /** Format: date-time */
+            invited_at?: string | null;
+            /** Format: date-time */
+            last_login_at?: string | null;
+            status?: null | components["schemas"]["PortalStatus"];
+        };
+        PortalActivateInput: {
+            /** Format: date */
+            birth_date: string;
+            code: string;
+            /** Format: uuid */
+            facility_id: string;
+            /** @description Medical record number, as on the patient card. */
+            mrn: string;
+            password: string;
+        };
+        PortalFacility: {
+            /** Format: uuid */
+            id: string;
+            name: string;
+        };
+        /** @description The activation code, shown once to hand over to the patient. */
+        PortalInvite: {
+            code: string;
+            /** Format: date-time */
+            expires_at: string;
+            mrn: string;
+        };
+        PortalInvoice: {
+            /** Format: date-time */
+            created_at: string;
+            number: string;
+            /** Format: date-time */
+            paid_at?: string | null;
+            status: components["schemas"]["InvoiceStatus"];
+            total: string;
+            unit_name: string;
+            /** Format: date */
+            visit_date: string;
+        };
+        PortalLabItem: {
+            /** @description normal, low, high, critical_low, critical_high or abnormal. */
+            flag?: string | null;
+            reference?: string | null;
+            test_name: string;
+            unit?: string | null;
+            value?: string | null;
+        };
+        PortalLabOrder: {
+            conclusion?: string | null;
+            items: components["schemas"]["PortalLabItem"][];
+            number: string;
+            /** Format: date-time */
+            validated_at: string;
+        };
+        PortalLoginInput: {
+            /** Format: uuid */
+            facility_id: string;
+            mrn: string;
+            password: string;
+        };
+        PortalProfile: {
+            /** Format: date */
+            birth_date: string;
+            csrf_token: string;
+            facility_name: string;
+            full_name: string;
+            mrn: string;
+            phone?: string | null;
+            sex: string;
+        };
+        PortalRadiologyReport: {
+            exam_name: string;
+            findings: string;
+            impression: string;
+            modality: string;
+            number: string;
+            /** Format: date-time */
+            reported_at: string;
+        };
+        PortalSessionInfo: {
+            /** @description Sent back in the CSRF header on requests that change data. */
+            csrf_token: string;
+        };
+        /** @enum {string} */
+        PortalStatus: "invited" | "active" | "revoked";
+        PortalVisit: {
+            /** @description ICD-10 code and name, the primary diagnosis first. */
+            diagnoses: string[];
+            /** Format: uuid */
+            id: string;
+            payer: components["schemas"]["Payer"];
+            practitioner_name?: string | null;
+            status: components["schemas"]["VisitStatus"];
+            unit_name: string;
+            /** Format: date */
+            visit_date: string;
         };
         PostingRule: {
             /**
@@ -14984,6 +15346,112 @@ export interface operations {
             };
         };
     };
+    getPortalAccess: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                facility_id: string;
+                patient_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PortalAccess"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    invitePortal: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                facility_id: string;
+                patient_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PortalInvite"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    revokePortal: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                facility_id: string;
+                patient_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PortalAccess"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
     listPatientVisits: {
         parameters: {
             query?: never;
@@ -19440,6 +19908,263 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["List_Permission"];
+                };
+            };
+        };
+    };
+    portalActivate: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PortalActivateInput"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PortalSessionInfo"];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    portalFacilities: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["List_PortalFacility"];
+                };
+            };
+        };
+    };
+    portalInvoices: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["List_PortalInvoice"];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    portalLabResults: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["List_PortalLabOrder"];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    portalLogin: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PortalLoginInput"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PortalSessionInfo"];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    portalLogout: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    portalMe: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PortalProfile"];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    portalRadiologyReports: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["List_PortalRadiologyReport"];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    portalVisits: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["List_PortalVisit"];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
                 };
             };
         };

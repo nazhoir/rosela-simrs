@@ -1,0 +1,89 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT o.id AS order_id, o.number, o.validated_at AS \"validated_at!\", o.conclusion,\n                  i.test_name, i.unit, i.reference_low, i.reference_high, i.reference_text,\n                  r.value_numeric AS \"value_numeric?\", r.value_text AS \"value_text?\",\n                  r.flag AS \"flag?\"\n           FROM lab.order o\n           JOIN lab.order_item i ON i.order_id = o.id\n           LEFT JOIN LATERAL (\n               SELECT value_numeric, value_text, flag FROM lab.result\n               WHERE order_item_id = i.id ORDER BY entered_at DESC LIMIT 1\n           ) r ON true\n           WHERE o.facility_id = $1 AND o.patient_id = $2 AND o.status = 'validated'\n           ORDER BY o.validated_at DESC, o.id, i.position\n           LIMIT 1000",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "order_id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 1,
+        "name": "number",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 2,
+        "name": "validated_at!",
+        "type_info": "Timestamptz"
+      },
+      {
+        "ordinal": 3,
+        "name": "conclusion",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 4,
+        "name": "test_name",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 5,
+        "name": "unit",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 6,
+        "name": "reference_low",
+        "type_info": "Numeric"
+      },
+      {
+        "ordinal": 7,
+        "name": "reference_high",
+        "type_info": "Numeric"
+      },
+      {
+        "ordinal": 8,
+        "name": "reference_text",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 9,
+        "name": "value_numeric?",
+        "type_info": "Numeric"
+      },
+      {
+        "ordinal": 10,
+        "name": "value_text?",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 11,
+        "name": "flag?",
+        "type_info": "Text"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      true,
+      true,
+      false,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      false
+    ]
+  },
+  "hash": "f3a57128688bb938c0bddfd16d7b684f8eb3bda9c01a6631f4c66a1d6a0e8610"
+}

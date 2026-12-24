@@ -20,6 +20,7 @@ pub mod nutrition;
 pub mod patients;
 pub mod payments;
 pub mod pharmacy;
+pub mod portal;
 pub mod queue;
 pub mod radiology;
 pub mod report;
@@ -46,6 +47,27 @@ pub fn v1() -> Router<App> {
         .route("/setup", post(setup::initialize))
         .route("/setup/telemetry-preview", post(setup::telemetry_preview))
         .route("/auth/login", post(auth::login))
+        .route("/portal/facilities", get(portal::facilities))
+        .route("/portal/activate", post(portal::activate))
+        .route("/portal/login", post(portal::login))
+        .route("/portal/logout", post(portal::logout))
+        .route("/portal/me", get(portal::me))
+        .route("/portal/visits", get(portal::visits))
+        .route("/portal/lab-results", get(portal::lab_results))
+        .route("/portal/radiology-reports", get(portal::radiology_reports))
+        .route("/portal/invoices", get(portal::invoices))
+        .route(
+            "/facilities/{facility_id}/patients/{patient_id}/portal",
+            get(portal::access),
+        )
+        .route(
+            "/facilities/{facility_id}/patients/{patient_id}/portal/invite",
+            post(portal::invite),
+        )
+        .route(
+            "/facilities/{facility_id}/patients/{patient_id}/portal/revoke",
+            post(portal::revoke),
+        )
         .route("/auth/mfa/verify", post(auth::verify_mfa))
         .route("/auth/logout", post(auth::logout))
         .route("/auth/me", get(auth::me))

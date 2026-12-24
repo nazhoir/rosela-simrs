@@ -8843,6 +8843,177 @@
         }
       }
     },
+    "/api/v1/facilities/{facility_id}/patients/{patient_id}/portal": {
+      "get": {
+        "tags": [
+          "portal"
+        ],
+        "operationId": "getPortalAccess",
+        "parameters": [
+          {
+            "name": "facility_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "patient_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PortalAccess"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/facilities/{facility_id}/patients/{patient_id}/portal/invite": {
+      "post": {
+        "tags": [
+          "portal"
+        ],
+        "summary": "Invites the patient to the portal, or again after a forgotten password;\nthe activation code is shown only in this answer",
+        "operationId": "invitePortal",
+        "parameters": [
+          {
+            "name": "facility_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "patient_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PortalInvite"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/facilities/{facility_id}/patients/{patient_id}/portal/revoke": {
+      "post": {
+        "tags": [
+          "portal"
+        ],
+        "operationId": "revokePortal",
+        "parameters": [
+          {
+            "name": "facility_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "patient_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PortalAccess"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/facilities/{facility_id}/patients/{patient_id}/visits": {
       "get": {
         "tags": [
@@ -15967,6 +16138,302 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/List_Permission"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/portal/activate": {
+      "post": {
+        "tags": [
+          "portal"
+        ],
+        "summary": "Sets the password with the activation code and signs in",
+        "operationId": "portalActivate",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PortalActivateInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PortalSessionInfo"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/portal/facilities": {
+      "get": {
+        "tags": [
+          "portal"
+        ],
+        "summary": "Facilities a patient can sign in to",
+        "operationId": "portalFacilities",
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/List_PortalFacility"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/portal/invoices": {
+      "get": {
+        "tags": [
+          "portal"
+        ],
+        "operationId": "portalInvoices",
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/List_PortalInvoice"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/portal/lab-results": {
+      "get": {
+        "tags": [
+          "portal"
+        ],
+        "operationId": "portalLabResults",
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/List_PortalLabOrder"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/portal/login": {
+      "post": {
+        "tags": [
+          "portal"
+        ],
+        "operationId": "portalLogin",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PortalLoginInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PortalSessionInfo"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/portal/logout": {
+      "post": {
+        "tags": [
+          "portal"
+        ],
+        "operationId": "portalLogout",
+        "responses": {
+          "204": {
+            "description": ""
+          }
+        }
+      }
+    },
+    "/api/v1/portal/me": {
+      "get": {
+        "tags": [
+          "portal"
+        ],
+        "summary": "The signed-in patient, with the session's CSRF token",
+        "operationId": "portalMe",
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PortalProfile"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/portal/radiology-reports": {
+      "get": {
+        "tags": [
+          "portal"
+        ],
+        "operationId": "portalRadiologyReports",
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/List_PortalRadiologyReport"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/portal/visits": {
+      "get": {
+        "tags": [
+          "portal"
+        ],
+        "operationId": "portalVisits",
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/List_PortalVisit"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
                 }
               }
             }
@@ -24287,6 +24754,226 @@
           }
         }
       },
+      "List_PortalFacility": {
+        "type": "object",
+        "description": "Wrapper for list responses, leaving room for a cursor later.",
+        "required": [
+          "items"
+        ],
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "id",
+                "name"
+              ],
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "name": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      },
+      "List_PortalInvoice": {
+        "type": "object",
+        "description": "Wrapper for list responses, leaving room for a cursor later.",
+        "required": [
+          "items"
+        ],
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "number",
+                "visit_date",
+                "unit_name",
+                "status",
+                "total",
+                "created_at"
+              ],
+              "properties": {
+                "created_at": {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                "number": {
+                  "type": "string"
+                },
+                "paid_at": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "format": "date-time"
+                },
+                "status": {
+                  "$ref": "#/components/schemas/InvoiceStatus"
+                },
+                "total": {
+                  "type": "string"
+                },
+                "unit_name": {
+                  "type": "string"
+                },
+                "visit_date": {
+                  "type": "string",
+                  "format": "date"
+                }
+              }
+            }
+          }
+        }
+      },
+      "List_PortalLabOrder": {
+        "type": "object",
+        "description": "Wrapper for list responses, leaving room for a cursor later.",
+        "required": [
+          "items"
+        ],
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "number",
+                "validated_at",
+                "items"
+              ],
+              "properties": {
+                "conclusion": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "items": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/PortalLabItem"
+                  }
+                },
+                "number": {
+                  "type": "string"
+                },
+                "validated_at": {
+                  "type": "string",
+                  "format": "date-time"
+                }
+              }
+            }
+          }
+        }
+      },
+      "List_PortalRadiologyReport": {
+        "type": "object",
+        "description": "Wrapper for list responses, leaving room for a cursor later.",
+        "required": [
+          "items"
+        ],
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "number",
+                "exam_name",
+                "modality",
+                "findings",
+                "impression",
+                "reported_at"
+              ],
+              "properties": {
+                "exam_name": {
+                  "type": "string"
+                },
+                "findings": {
+                  "type": "string"
+                },
+                "impression": {
+                  "type": "string"
+                },
+                "modality": {
+                  "type": "string"
+                },
+                "number": {
+                  "type": "string"
+                },
+                "reported_at": {
+                  "type": "string",
+                  "format": "date-time"
+                }
+              }
+            }
+          }
+        }
+      },
+      "List_PortalVisit": {
+        "type": "object",
+        "description": "Wrapper for list responses, leaving room for a cursor later.",
+        "required": [
+          "items"
+        ],
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "id",
+                "visit_date",
+                "unit_name",
+                "status",
+                "payer",
+                "diagnoses"
+              ],
+              "properties": {
+                "diagnoses": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  },
+                  "description": "ICD-10 code and name, the primary diagnosis first."
+                },
+                "id": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "payer": {
+                  "$ref": "#/components/schemas/Payer"
+                },
+                "practitioner_name": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "status": {
+                  "$ref": "#/components/schemas/VisitStatus"
+                },
+                "unit_name": {
+                  "type": "string"
+                },
+                "visit_date": {
+                  "type": "string",
+                  "format": "date"
+                }
+              }
+            }
+          }
+        }
+      },
       "List_PostingRule": {
         "type": "object",
         "description": "Wrapper for list responses, leaving room for a cursor later.",
@@ -28327,6 +29014,375 @@
                 "$ref": "#/components/schemas/PrescriptionReview"
               }
             ]
+          }
+        }
+      },
+      "PortalAccess": {
+        "type": "object",
+        "properties": {
+          "activated_at": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
+          "code_expires_at": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
+          "invited_at": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
+          "last_login_at": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
+          "status": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/PortalStatus",
+                "description": "Empty when the patient was never invited."
+              }
+            ]
+          }
+        }
+      },
+      "PortalActivateInput": {
+        "type": "object",
+        "required": [
+          "facility_id",
+          "mrn",
+          "birth_date",
+          "code",
+          "password"
+        ],
+        "properties": {
+          "birth_date": {
+            "type": "string",
+            "format": "date"
+          },
+          "code": {
+            "type": "string"
+          },
+          "facility_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "mrn": {
+            "type": "string",
+            "description": "Medical record number, as on the patient card."
+          },
+          "password": {
+            "type": "string"
+          }
+        }
+      },
+      "PortalFacility": {
+        "type": "object",
+        "required": [
+          "id",
+          "name"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string"
+          }
+        }
+      },
+      "PortalInvite": {
+        "type": "object",
+        "description": "The activation code, shown once to hand over to the patient.",
+        "required": [
+          "code",
+          "expires_at",
+          "mrn"
+        ],
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "expires_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "mrn": {
+            "type": "string"
+          }
+        }
+      },
+      "PortalInvoice": {
+        "type": "object",
+        "required": [
+          "number",
+          "visit_date",
+          "unit_name",
+          "status",
+          "total",
+          "created_at"
+        ],
+        "properties": {
+          "created_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "number": {
+            "type": "string"
+          },
+          "paid_at": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
+          "status": {
+            "$ref": "#/components/schemas/InvoiceStatus"
+          },
+          "total": {
+            "type": "string"
+          },
+          "unit_name": {
+            "type": "string"
+          },
+          "visit_date": {
+            "type": "string",
+            "format": "date"
+          }
+        }
+      },
+      "PortalLabItem": {
+        "type": "object",
+        "required": [
+          "test_name"
+        ],
+        "properties": {
+          "flag": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "normal, low, high, critical_low, critical_high or abnormal."
+          },
+          "reference": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "test_name": {
+            "type": "string"
+          },
+          "unit": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "value": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        }
+      },
+      "PortalLabOrder": {
+        "type": "object",
+        "required": [
+          "number",
+          "validated_at",
+          "items"
+        ],
+        "properties": {
+          "conclusion": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PortalLabItem"
+            }
+          },
+          "number": {
+            "type": "string"
+          },
+          "validated_at": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "PortalLoginInput": {
+        "type": "object",
+        "required": [
+          "facility_id",
+          "mrn",
+          "password"
+        ],
+        "properties": {
+          "facility_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "mrn": {
+            "type": "string"
+          },
+          "password": {
+            "type": "string"
+          }
+        }
+      },
+      "PortalProfile": {
+        "type": "object",
+        "required": [
+          "mrn",
+          "full_name",
+          "birth_date",
+          "sex",
+          "facility_name",
+          "csrf_token"
+        ],
+        "properties": {
+          "birth_date": {
+            "type": "string",
+            "format": "date"
+          },
+          "csrf_token": {
+            "type": "string"
+          },
+          "facility_name": {
+            "type": "string"
+          },
+          "full_name": {
+            "type": "string"
+          },
+          "mrn": {
+            "type": "string"
+          },
+          "phone": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "sex": {
+            "type": "string"
+          }
+        }
+      },
+      "PortalRadiologyReport": {
+        "type": "object",
+        "required": [
+          "number",
+          "exam_name",
+          "modality",
+          "findings",
+          "impression",
+          "reported_at"
+        ],
+        "properties": {
+          "exam_name": {
+            "type": "string"
+          },
+          "findings": {
+            "type": "string"
+          },
+          "impression": {
+            "type": "string"
+          },
+          "modality": {
+            "type": "string"
+          },
+          "number": {
+            "type": "string"
+          },
+          "reported_at": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "PortalSessionInfo": {
+        "type": "object",
+        "required": [
+          "csrf_token"
+        ],
+        "properties": {
+          "csrf_token": {
+            "type": "string",
+            "description": "Sent back in the CSRF header on requests that change data."
+          }
+        }
+      },
+      "PortalStatus": {
+        "type": "string",
+        "enum": [
+          "invited",
+          "active",
+          "revoked"
+        ]
+      },
+      "PortalVisit": {
+        "type": "object",
+        "required": [
+          "id",
+          "visit_date",
+          "unit_name",
+          "status",
+          "payer",
+          "diagnoses"
+        ],
+        "properties": {
+          "diagnoses": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "ICD-10 code and name, the primary diagnosis first."
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "payer": {
+            "$ref": "#/components/schemas/Payer"
+          },
+          "practitioner_name": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "status": {
+            "$ref": "#/components/schemas/VisitStatus"
+          },
+          "unit_name": {
+            "type": "string"
+          },
+          "visit_date": {
+            "type": "string",
+            "format": "date"
           }
         }
       },

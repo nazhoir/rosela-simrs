@@ -1,0 +1,18 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO portal.account (patient_id, facility_id, status, activation_digest,\n                activation_expires_at, invited_by)\n         VALUES ($2, $1, 'invited', $3, $4, $5)\n         ON CONFLICT (patient_id) DO UPDATE SET status = 'invited', password_hash = NULL,\n             activation_digest = EXCLUDED.activation_digest,\n             activation_expires_at = EXCLUDED.activation_expires_at,\n             invited_by = EXCLUDED.invited_by, invited_at = now(), activated_at = NULL,\n             revoked_at = NULL, revoked_by = NULL",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid",
+        "Text",
+        "Timestamptz",
+        "Uuid"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "e5a921cc944b039c09ff44acd596693d20b4a66a3b5bae29391521b24969490a"
+}

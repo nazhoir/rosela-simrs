@@ -1,0 +1,65 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT i.id, i.number, v.visit_date, u.name AS unit_name, i.status, i.total,\n                i.created_at, i.paid_at\n         FROM billing.invoice i\n         JOIN visit.visit v ON v.id = i.visit_id\n         JOIN core.unit u ON u.id = v.unit_id\n         WHERE i.facility_id = $1 AND i.patient_id = $2 AND i.status <> 'void'\n         ORDER BY i.created_at DESC\n         LIMIT 100",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 1,
+        "name": "number",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 2,
+        "name": "visit_date",
+        "type_info": "Date"
+      },
+      {
+        "ordinal": 3,
+        "name": "unit_name",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 4,
+        "name": "status",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 5,
+        "name": "total",
+        "type_info": "Numeric"
+      },
+      {
+        "ordinal": 6,
+        "name": "created_at",
+        "type_info": "Timestamptz"
+      },
+      {
+        "ordinal": 7,
+        "name": "paid_at",
+        "type_info": "Timestamptz"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      true
+    ]
+  },
+  "hash": "15aed108cd98d39596e703db2961214925d12f740a1d9926207f4f7a7fd33eba"
+}
