@@ -43,7 +43,7 @@ test('the admin signs in and sees the grouped side menu', async ({ page }) => {
 	await expect(nav.getByText('Pelayanan')).toBeVisible();
 	await expect(nav.getByText('Administrasi')).toBeVisible();
 	await expect(nav.getByRole('link', { name: 'Pengguna' })).toBeVisible();
-	await expect(nav.getByRole('link', { name: 'Peran' })).toBeVisible();
+	await expect(nav.getByRole('link', { name: 'Peran', exact: true })).toBeVisible();
 });
 
 test('a wrong password is refused with an Indonesian message', async ({ page }) => {
@@ -67,7 +67,7 @@ test('a new user must replace the temporary password first', async ({ page }) =>
 	await page.getByLabel('Nama pengguna').fill(NURSE.username);
 	await page.getByLabel('Nama tampilan').fill('Sari Perawat');
 	await page.getByLabel('Kata sandi sementara').fill(NURSE.temporary);
-	await page.getByLabel('Petugas').check();
+	await page.getByLabel('Petugas', { exact: true }).check();
 	await page.getByRole('button', { name: 'Simpan' }).click();
 	await expect(page.getByText('Pengguna Sari Perawat dibuat.')).toBeVisible();
 	await expect(page.getByText('Belum ganti kata sandi')).toBeVisible();
@@ -93,7 +93,10 @@ test('a session ended from another device returns to the sign-in page', async ({
 	await signIn(b, NURSE.username, NURSE.new);
 	await expect(b.getByRole('heading', { name: /Selamat datang/ })).toBeVisible();
 
-	await a.getByRole('link', { name: 'Keamanan akun' }).click();
+	await a
+		.getByRole('navigation', { name: 'Navigasi utama' })
+		.getByRole('link', { name: 'Keamanan akun' })
+		.click();
 	await a.getByRole('button', { name: 'Keluarkan semua perangkat lain' }).click();
 	// The ward's open tab hears it over the event stream.
 	await expect(b).toHaveURL(/\/login$/, { timeout: 15_000 });
