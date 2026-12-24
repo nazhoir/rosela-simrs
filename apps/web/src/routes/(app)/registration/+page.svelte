@@ -13,7 +13,10 @@
 	import BpjsVisit from '#lib/components/bpjs-visit.svelte';
 	import FormError from '#lib/components/form-error.svelte';
 	import PatientForm, { emptyPatient } from '#lib/components/patient-form.svelte';
+	import { device } from '#lib/device.js';
 	import { validate } from '#lib/forms.js';
+	import { cardLines, ticketLines } from '#lib/receipts.js';
+	import { listenForScans } from '#lib/scanner.js';
 	import { formatDate, sexShort } from '#lib/format.js';
 	import { session } from '#lib/session.svelte.js';
 
@@ -71,6 +74,52 @@
 
 	async function search(e: SubmitEvent) {
 		e.preventDefault();
+		await runSearch();
+	}
+
+	// A scanned patient card (record number) or BPJS card fills the search.
+	onMount(() =>
+		listenForScans((text) => {
+			if (ticket) return;
+			mode = 'returning';
+			q = text;
+			birthDate = '';
+			runSearch();
+		})
+	);
+
+	const facilityName = $derived(session.facility?.facility.name ?? 'Rosela-SIMRS');
+
+	async function printTicket() {
+		if (!ticket) return;
+		try {
+			await device.printReceipt(
+				ticketLines({
+					facility: facilityName,
+					unit_name: ticket.unit_name,
+					queue_code: ticket.queue_code,
+					mrn: ticket.mrn,
+					patient_name: ticket.patient_name,
+					practitioner_name: ticket.practitioner_name,
+					payer_label: t(`payer.${ticket.payer}`),
+					date_label: formatDate(ticket.visit_date)
+				})
+			);
+		} catch (e) {
+			failure = `Tiket belum tercetak: ${String(e)}`;
+		}
+	}
+
+	async function printCard() {
+		if (!ticket) return;
+		try {
+			await device.printReceipt(cardLines(facilityName, ticket.mrn, ticket.patient_name));
+		} catch (e) {
+			failure = `Kartu belum tercetak: ${String(e)}`;
+		}
+	}
+
+	async function runSearch() {
 		failure = null;
 		searching = true;
 		const { data, error } = await api.GET('/api/v1/facilities/{facility_id}/patients', {
@@ -174,6 +223,7 @@
 </div>
 
 {#if ticket}
+	<FormError message={failure} />
 	<section class="grid max-w-xl gap-5 rounded-xl border bg-card p-6 print:border-0">
 		<div class="grid gap-1">
 			<p class="text-sm text-muted-foreground">Nomor antrean {ticket.unit_name}</p>
@@ -194,7 +244,10 @@
 			<dd>{formatDate(ticket.visit_date)}</dd>
 		</dl>
 		<div class="flex flex-wrap gap-2 print:hidden">
-			<Button onclick={() => window.print()}>Cetak tiket</Button>
+			<Button onclick={printTicket}>Cetak tiket</Button>
+			{#if device.isDesktop()}
+				<Button variant="outline" onclick={printCard}>Cetak kartu berobat</Button>
+			{/if}
 			<Button variant="outline" onclick={reset}>Daftarkan pasien lain</Button>
 		</div>
 		<p class="text-sm text-muted-foreground print:hidden">

@@ -13,6 +13,7 @@
 	import Icon, { type IconName } from '#lib/components/icon.svelte';
 	import PasswordForm from '#lib/components/password-form.svelte';
 	import ThemeToggle from '#lib/components/theme-toggle.svelte';
+	import { device } from '#lib/device.js';
 	import { session } from '#lib/session.svelte.js';
 
 	let { children } = $props();
@@ -141,6 +142,12 @@
 					icon: 'registry',
 					perm: 'telemetry.setting.manage'
 				},
+				{
+					href: '/(app)/settings/printer',
+					label: t('nav.printer'),
+					icon: 'printer',
+					perm: 'device:desktop'
+				},
 				{ href: '/(app)/settings/security', label: t('nav.security'), icon: 'security', perm: null }
 			]
 		}
@@ -150,7 +157,12 @@
 	}[];
 	const visible = $derived(
 		groups
-			.map((g) => ({ ...g, items: g.items.filter((i) => !i.perm || session.can(i.perm)) }))
+			.map((g) => ({
+				...g,
+				items: g.items.filter((i) =>
+					i.perm === 'device:desktop' ? device.isDesktop() : !i.perm || session.can(i.perm)
+				)
+			}))
 			.filter((g) => g.items.length > 0)
 	);
 	const initials = $derived(

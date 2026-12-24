@@ -93,6 +93,39 @@
 		step = 'service';
 	}
 
+	// In the kiosk shell the ticket goes to the thermal printer (ESC/POS
+	// markup of crates/escpos); in a browser to the print dialog.
+	async function printTicket(t: Schemas['KioskTicket']) {
+		const invoke = (
+			window as unknown as {
+				__TAURI_INTERNALS__?: {
+					invoke: (cmd: string, args?: Record<string, unknown>) => Promise<unknown>;
+				};
+			}
+		).__TAURI_INTERNALS__?.invoke;
+		if (!invoke) {
+			setTimeout(() => window.print(), 300);
+			return;
+		}
+		try {
+			await invoke('print_ticket', {
+				lines: [
+					`## ${device.me?.facility_name ?? 'Rosela-SIMRS'}`,
+					`^ Nomor antrean ${t.unit_name}`,
+					`# ${t.queue_code}`,
+					`^ ${t.practitioner_name ?? ''}`,
+					'---',
+					`${t.initials} - ${t.mrn}`,
+					`${t.ahead} pasien di depan Anda`,
+					'---',
+					'^ Simpan tiket ini sampai dipanggil.'
+				]
+			});
+		} catch {
+			// No printer answered: the ticket stays on the screen.
+		}
+	}
+
 	async function take(unit_id: string, schedule_id: string) {
 		busy = true;
 		const r = await call<Schemas['KioskTicket']>('/api/v1/devices/kiosk/visits', {
@@ -108,7 +141,7 @@
 		}
 		ticket = r.data;
 		step = 'ticket';
-		setTimeout(() => window.print(), 300);
+		printTicket(r.data);
 	}
 
 	const months = [
