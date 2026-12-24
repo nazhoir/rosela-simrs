@@ -1,0 +1,15 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "DELETE FROM integration.bpjs_doctor WHERE facility_id = $1 AND employee_id = $2",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "b77f6e27c0bd1701f846e2e471f3f53ea18e9baea9fce31e9e06cb1162e9b9fd"
+}

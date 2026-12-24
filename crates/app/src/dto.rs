@@ -651,6 +651,7 @@ pub struct MfaMethods {
 }
 
 mod billing;
+mod bpjs;
 mod clinical;
 mod emergency;
 mod lab;
@@ -660,6 +661,7 @@ mod radiology;
 mod satusehat;
 mod stock;
 pub use billing::*;
+pub use bpjs::*;
 pub use clinical::*;
 pub use emergency::*;
 pub use lab::*;

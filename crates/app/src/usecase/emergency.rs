@@ -26,7 +26,7 @@ use rosela_domain::facility::UnitKind;
 use rosela_domain::ids::FacilityId;
 use rosela_domain::patient::{NikAbsentReason, format_mrn};
 use rosela_domain::permission::codes;
-use rosela_domain::visit::{Payer, VisitSource, VisitStatus, default_queue_prefix, queue_code};
+use rosela_domain::visit::{VisitSource, VisitStatus, default_queue_prefix, queue_code};
 use time::{Duration, OffsetDateTime};
 use uuid::Uuid;
 
@@ -222,7 +222,7 @@ pub async fn arrive(
             practitioner_id: input.practitioner_id,
             schedule_id: None,
             visit_date: day,
-            payer: Payer::SelfPay.as_str().to_owned(),
+            payer: input.payer.as_str().to_owned(),
             queue_number: number,
             queue_code: code,
             source: VisitSource::Desk.as_str().to_owned(),

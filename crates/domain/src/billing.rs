@@ -32,6 +32,8 @@ code_enum! {
         Cash => "cash",
         /// A card on the facility's EDC terminal.
         Edc => "edc",
+        /// Guaranteed by BPJS under the visit's SEP; claimed later.
+        Bpjs => "bpjs",
     }
 }
 

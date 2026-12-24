@@ -10,6 +10,7 @@
 	import { onMount } from 'svelte';
 	import { resolve } from '$app/paths';
 	import { api } from '#lib/api.js';
+	import BpjsVisit from '#lib/components/bpjs-visit.svelte';
 	import FormError from '#lib/components/form-error.svelte';
 	import { formatTime, sexShort } from '#lib/format.js';
 	import { session } from '#lib/session.svelte.js';
@@ -61,7 +62,8 @@
 		brought_by: '',
 		case_kind: 'non_trauma' as Schemas['CaseKind'],
 		chief_complaint: '',
-		practitioner_id: ''
+		practitioner_id: '',
+		payer: 'self_pay' as Schemas['Payer']
 	});
 
 	// Triage and disposition of the open visit.
@@ -171,7 +173,8 @@
 				brought_by: arrival.brought_by || undefined,
 				case_kind: arrival.case_kind,
 				chief_complaint: arrival.chief_complaint,
-				practitioner_id: arrival.practitioner_id || undefined
+				practitioner_id: arrival.practitioner_id || undefined,
+				payer: arrival.payer
 			}
 		});
 		busy = false;
@@ -382,6 +385,12 @@
 				<Field label="Diantar oleh (opsional)" id="brought">
 					<Input id="brought" bind:value={arrival.brought_by} />
 				</Field>
+				<Field label="Penjamin" id="payer">
+					<Select id="payer" bind:value={arrival.payer}>
+						<option value="self_pay">{t('payer.self_pay')}</option>
+						<option value="bpjs">{t('payer.bpjs')}</option>
+					</Select>
+				</Field>
 				<Field label="Dokter jaga (opsional)" id="arrival-doctor">
 					<Select id="arrival-doctor" bind:value={arrival.practitioner_id}>
 						<option value="">Belum ditentukan</option>
@@ -498,6 +507,10 @@
 					</div>
 				</div>
 			</Card>
+
+			{#if current.visit.payer === 'bpjs'}
+				<BpjsVisit visitId={current.visit.id} emergency />
+			{/if}
 
 			{#if current.disposition}
 				<Card title="Disposisi">

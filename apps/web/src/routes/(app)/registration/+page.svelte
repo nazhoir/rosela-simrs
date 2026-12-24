@@ -10,6 +10,7 @@
 	import { onMount } from 'svelte';
 	import { resolve } from '$app/paths';
 	import { api } from '#lib/api.js';
+	import BpjsVisit from '#lib/components/bpjs-visit.svelte';
 	import FormError from '#lib/components/form-error.svelte';
 	import PatientForm, { emptyPatient } from '#lib/components/patient-form.svelte';
 	import { validate } from '#lib/forms.js';
@@ -38,6 +39,8 @@
 	let failure = $state<string | null>(null);
 	let busy = $state(false);
 	let ticket = $state<Schemas['Visit'] | null>(null);
+	let payer = $state<Schemas['Payer']>('self_pay');
+	const bpjsReady = session.can('bpjs.sep.manage');
 
 	const unitSchedules = $derived(schedules.filter((s) => s.unit_id === unitId));
 	const schedule = $derived(unitSchedules.find((s) => s.id === scheduleId) ?? null);
@@ -116,7 +119,7 @@
 				patient_id: patient.id,
 				unit_id: unitId,
 				schedule_id: scheduleId || undefined,
-				payer: 'self_pay'
+				payer
 			}
 		});
 		busy = false;
@@ -129,6 +132,7 @@
 
 	function reset() {
 		ticket = null;
+		payer = 'self_pay';
 		patient = null;
 		results = null;
 		q = '';
@@ -197,6 +201,11 @@
 			Antrean langsung tampil di daftar kunjungan poli.
 		</p>
 	</section>
+	{#if ticket.payer === 'bpjs'}
+		<div class="max-w-xl">
+			<BpjsVisit visitId={ticket.id} />
+		</div>
+	{/if}
 {:else}
 	<div class="flex flex-wrap items-start gap-4">
 		<div class="grid min-w-0 flex-[999_1_560px] gap-4">
@@ -252,16 +261,23 @@
 
 			<section class="grid gap-4 rounded-xl border bg-card p-5">
 				<h2 class="text-lg font-bold">Penjamin</h2>
-				<div class="flex flex-wrap items-center gap-2">
-					<span
-						class="inline-flex h-11 items-center rounded-md border border-primary bg-secondary px-4 text-sm font-semibold text-secondary-foreground"
-					>
-						{t('payer.self_pay')}
-					</span>
-					<p class="text-sm text-muted-foreground">
-						BPJS dan asuransi menyusul di versi berikutnya.
-					</p>
+				<div class="flex flex-wrap items-center gap-2" role="radiogroup" aria-label="Penjamin">
+					{#each bpjsReady ? ['self_pay', 'bpjs'] : ['self_pay'] as m (m)}
+						<Button
+							variant={payer === m ? 'default' : 'outline'}
+							role="radio"
+							aria-checked={payer === m}
+							onclick={() => (payer = m as Schemas['Payer'])}
+						>
+							{t(`payer.${m}`)}
+						</Button>
+					{/each}
 				</div>
+				{#if payer === 'bpjs'}
+					<p class="text-sm text-muted-foreground">
+						SEP dibuat sesudah nomor antrean keluar, dari rujukan atau surat kontrol pasien.
+					</p>
+				{/if}
 			</section>
 
 			<section class="grid gap-4 rounded-xl border bg-card p-5">
@@ -351,7 +367,7 @@
 				</div>
 				<div class="grid gap-0.5">
 					<dt class="text-muted-foreground">Penjamin</dt>
-					<dd>{t('payer.self_pay')}</dd>
+					<dd>{t(`payer.${payer}`)}</dd>
 				</div>
 				<div class="grid gap-0.5">
 					<dt class="text-muted-foreground">Poli</dt>

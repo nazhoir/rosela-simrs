@@ -37,3 +37,11 @@ code_enum! {
         Unreachable => "unreachable",
     }
 }
+
+code_enum! {
+    /// BPJS gateway environment.
+    pub enum BpjsEnvironment {
+        Development => "development",
+        Production => "production",
+    }
+}

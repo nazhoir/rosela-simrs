@@ -1,0 +1,84 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT l.id, l.facility_id, l.visit_id, l.sep_number, l.number, l.planned_date,\n                l.unit_id, u.name AS unit_name, l.employee_id, e.full_name AS doctor_name,\n                l.created_at\n         FROM integration.bpjs_control_letter l\n         JOIN visit.visit v ON v.id = l.visit_id\n         JOIN core.unit u ON u.id = l.unit_id\n         JOIN core.employee e ON e.id = l.employee_id\n         WHERE l.facility_id = $1 AND v.patient_id = $2 AND l.planned_date >= $3\n         ORDER BY l.planned_date",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 1,
+        "name": "facility_id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 2,
+        "name": "visit_id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 3,
+        "name": "sep_number",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 4,
+        "name": "number",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 5,
+        "name": "planned_date",
+        "type_info": "Date"
+      },
+      {
+        "ordinal": 6,
+        "name": "unit_id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 7,
+        "name": "unit_name",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 8,
+        "name": "employee_id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 9,
+        "name": "doctor_name",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 10,
+        "name": "created_at",
+        "type_info": "Timestamptz"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid",
+        "Date"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false
+    ]
+  },
+  "hash": "3d30fe5e8997eede2569ae515565a409bf26a4a9724da83c55558a6f7139dac6"
+}

@@ -1,0 +1,34 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT u.id, u.name, b.poli_code AS \"code?\"\n           FROM core.unit u\n           LEFT JOIN integration.bpjs_poli b ON b.unit_id = u.id\n           WHERE u.facility_id = $1 AND u.kind IN ('outpatient', 'emergency') AND u.is_active\n           ORDER BY u.code",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 1,
+        "name": "name",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 2,
+        "name": "code?",
+        "type_info": "Text"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false
+    ]
+  },
+  "hash": "44f38a1d42387a45ad3728ddcf4c258e980474dae32464d221b32c45bc2ea0be"
+}

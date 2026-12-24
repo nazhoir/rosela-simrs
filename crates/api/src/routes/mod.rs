@@ -2,6 +2,7 @@
 pub mod audit;
 pub mod auth;
 pub mod billing;
+pub mod bpjs;
 pub mod clinical;
 pub mod devices;
 pub mod emergency;
@@ -279,6 +280,46 @@ pub fn v1() -> Router<App> {
         .route(
             "/facilities/{facility_id}/radiology/orders/{order_id}/cancel",
             post(radiology::cancel),
+        )
+        .route(
+            "/facilities/{facility_id}/bpjs/settings",
+            get(bpjs::settings).put(bpjs::save_settings),
+        )
+        .route(
+            "/facilities/{facility_id}/bpjs/mappings",
+            get(bpjs::mappings),
+        )
+        .route(
+            "/facilities/{facility_id}/bpjs/units/{unit_id}",
+            put(bpjs::set_unit),
+        )
+        .route(
+            "/facilities/{facility_id}/bpjs/doctors/{employee_id}",
+            put(bpjs::set_doctor),
+        )
+        .route(
+            "/facilities/{facility_id}/bpjs/participant",
+            get(bpjs::participant),
+        )
+        .route(
+            "/facilities/{facility_id}/bpjs/referrals",
+            get(bpjs::referrals),
+        )
+        .route(
+            "/facilities/{facility_id}/visits/{visit_id}/bpjs",
+            get(bpjs::of_visit),
+        )
+        .route(
+            "/facilities/{facility_id}/visits/{visit_id}/sep",
+            post(bpjs::create_sep),
+        )
+        .route(
+            "/facilities/{facility_id}/visits/{visit_id}/sep/delete",
+            post(bpjs::delete_sep),
+        )
+        .route(
+            "/facilities/{facility_id}/visits/{visit_id}/control-letters",
+            post(bpjs::create_control),
         )
         .route(
             "/facilities/{facility_id}/emergency/arrivals",

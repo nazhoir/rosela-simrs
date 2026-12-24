@@ -1,0 +1,16 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO integration.bpjs_doctor (employee_id, facility_id, dpjp_code)\n                 VALUES ($1, $2, $3)\n                 ON CONFLICT (employee_id) DO UPDATE SET dpjp_code = $3",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid",
+        "Text"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "943466e2d8d2e7b8b0455c578490d8a01a0ca99cb740f557796fc033259057a3"
+}

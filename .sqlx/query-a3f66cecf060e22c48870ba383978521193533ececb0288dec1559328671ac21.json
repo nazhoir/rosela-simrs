@@ -1,0 +1,16 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO integration.bpjs_poli (unit_id, facility_id, poli_code)\n                 VALUES ($1, $2, $3)\n                 ON CONFLICT (unit_id) DO UPDATE SET poli_code = $3",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid",
+        "Text"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "a3f66cecf060e22c48870ba383978521193533ececb0288dec1559328671ac21"
+}

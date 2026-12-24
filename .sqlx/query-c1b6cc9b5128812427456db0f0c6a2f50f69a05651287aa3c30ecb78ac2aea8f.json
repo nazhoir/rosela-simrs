@@ -1,0 +1,24 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO integration.bpjs_control_letter (id, facility_id, visit_id, sep_number,\n                number, planned_date, unit_id, employee_id, poli_code, dpjp_code, created_by)\n         VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11)",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid",
+        "Uuid",
+        "Text",
+        "Text",
+        "Date",
+        "Uuid",
+        "Uuid",
+        "Text",
+        "Text",
+        "Uuid"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "c1b6cc9b5128812427456db0f0c6a2f50f69a05651287aa3c30ecb78ac2aea8f"
+}

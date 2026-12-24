@@ -6,6 +6,7 @@
 //! `scripts/check-boundaries.ts` enforces that.
 
 pub mod billing;
+pub mod bpjs;
 mod code_enum;
 pub mod emergency;
 pub mod emr;

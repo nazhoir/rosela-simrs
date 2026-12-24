@@ -58,6 +58,10 @@ pub mod codes {
     pub const ER_ARRIVAL: &str = "emergency.arrival.register";
     pub const ER_TRIAGE: &str = "emergency.triage.record";
     pub const ER_DISPOSITION: &str = "emergency.disposition.record";
+    pub const BPJS_MANAGE: &str = "integration.bpjs.manage";
+    pub const BPJS_PARTICIPANT_READ: &str = "bpjs.participant.read";
+    pub const BPJS_SEP_MANAGE: &str = "bpjs.sep.manage";
+    pub const BPJS_CONTROL_CREATE: &str = "bpjs.control.create";
 
     /// Every code above, used by tests that compare against the seed data.
     pub const ALL: &[&str] = &[
@@ -113,6 +117,10 @@ pub mod codes {
         ER_ARRIVAL,
         ER_TRIAGE,
         ER_DISPOSITION,
+        BPJS_MANAGE,
+        BPJS_PARTICIPANT_READ,
+        BPJS_SEP_MANAGE,
+        BPJS_CONTROL_CREATE,
     ];
 }
 

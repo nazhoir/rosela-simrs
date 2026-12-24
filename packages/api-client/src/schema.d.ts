@@ -715,6 +715,105 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/facilities/{facility_id}/bpjs/doctors/{employee_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: operations["setBpjsDoctorCode"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/facilities/{facility_id}/bpjs/mappings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["getBpjsMappings"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/facilities/{facility_id}/bpjs/participant": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Checks a participant by card number or NIK for today */
+        get: operations["getBpjsParticipant"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/facilities/{facility_id}/bpjs/referrals": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Referrals of a participant from primary care and other hospitals */
+        get: operations["listBpjsReferrals"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/facilities/{facility_id}/bpjs/settings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["getBpjsSettings"];
+        /** Saves the facility's VClaim credentials; the secret and user key are kept when left empty */
+        put: operations["saveBpjsSettings"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/facilities/{facility_id}/bpjs/units/{unit_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: operations["setBpjsPoliCode"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/facilities/{facility_id}/devices": {
         parameters: {
             query?: never;
@@ -2040,6 +2139,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/facilities/{facility_id}/visits/{visit_id}/bpjs": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The SEP and control letters of a visit */
+        get: operations["getVisitBpjs"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/facilities/{facility_id}/visits/{visit_id}/call": {
         parameters: {
             query?: never;
@@ -2068,6 +2184,23 @@ export interface paths {
         put?: never;
         /** Cancels a visit that has not reached the doctor yet */
         post: operations["cancelVisit"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/facilities/{facility_id}/visits/{visit_id}/control-letters": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Issues a control letter for a later visit, on the visit's SEP */
+        post: operations["createControlLetter"];
         delete?: never;
         options?: never;
         head?: never;
@@ -2273,6 +2406,40 @@ export interface paths {
         get: operations["getClinicalRecord"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/facilities/{facility_id}/visits/{visit_id}/sep": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Issues the SEP of a BPJS visit */
+        post: operations["createSep"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/facilities/{facility_id}/visits/{visit_id}/sep/delete": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Deletes the SEP of a visit at BPJS, with a reason */
+        post: operations["deleteSep"];
         delete?: never;
         options?: never;
         head?: never;
@@ -2503,6 +2670,8 @@ export interface components {
             chief_complaint: string;
             /** Format: uuid */
             patient_id?: string | null;
+            /** @description BPJS for a JKN participant, who then needs a SEP. */
+            payer?: components["schemas"]["Payer"];
             /**
              * Format: uuid
              * @description The doctor in charge, when already known.
@@ -2578,6 +2747,50 @@ export interface components {
             /** Format: int64 */
             waiting: number;
         };
+        /** @description An empty code removes the mapping. */
+        BpjsCodeInput: {
+            code?: string | null;
+        };
+        /**
+         * @description BPJS gateway environment.
+         * @enum {string}
+         */
+        BpjsEnvironment: "development" | "production";
+        BpjsMapping: {
+            code?: string | null;
+            /** Format: uuid */
+            id: string;
+            name: string;
+        };
+        BpjsMappings: {
+            /** @description Doctors with their BPJS doctor code (kode DPJP). */
+            doctors: components["schemas"]["BpjsMapping"][];
+            /** @description Polyclinics and emergency units with their BPJS polyclinic code. */
+            units: components["schemas"]["BpjsMapping"][];
+        };
+        BpjsSettings: {
+            configured: boolean;
+            cons_id: string;
+            enabled: boolean;
+            environment?: null | components["schemas"]["BpjsEnvironment"];
+            has_secret: boolean;
+            has_user_key: boolean;
+            /** @description The facility's BPJS code (kode PPK). */
+            ppk_code: string;
+            /** Format: date-time */
+            updated_at?: string | null;
+            vclaim_url: string;
+        };
+        /** @description The secret and user key are kept when left empty. */
+        BpjsSettingsInput: {
+            cons_id: string;
+            enabled: boolean;
+            environment: components["schemas"]["BpjsEnvironment"];
+            ppk_code: string;
+            secret?: string | null;
+            user_key?: string | null;
+            vclaim_url: string;
+        };
         CallNext: {
             /** Format: uuid */
             practitioner_id?: string | null;
@@ -2647,6 +2860,30 @@ export interface components {
             detail?: string | null;
             ok: boolean;
             problem?: null | components["schemas"]["SubmissionProblem"];
+        };
+        ControlLetter: {
+            /** Format: date-time */
+            created_at: string;
+            doctor_name: string;
+            /** Format: uuid */
+            id: string;
+            number: string;
+            /** Format: date */
+            planned_date: string;
+            sep_number: string;
+            /** Format: uuid */
+            unit_id: string;
+            unit_name: string;
+            /** Format: uuid */
+            visit_id: string;
+        };
+        ControlLetterInput: {
+            /** Format: date */
+            planned_date: string;
+            /** Format: uuid */
+            practitioner_id: string;
+            /** Format: uuid */
+            unit_id: string;
         };
         CountItemInput: {
             /** Format: uuid */
@@ -3643,6 +3880,28 @@ export interface components {
             }[];
         };
         /** @description Wrapper for list responses, leaving room for a cursor later. */
+        List_Referral: {
+            items: {
+                /** @description `primary_referral` or `hospital_referral`. */
+                basis: components["schemas"]["SepBasis"];
+                /** Format: date */
+                date: string;
+                diagnosis_code?: string | null;
+                diagnosis_name?: string | null;
+                expired: boolean;
+                from_code: string;
+                from_name: string;
+                number: string;
+                poli_code?: string | null;
+                poli_name?: string | null;
+                /**
+                 * Format: date
+                 * @description A referral is valid for 90 days.
+                 */
+                valid_until: string;
+            }[];
+        };
+        /** @description Wrapper for list responses, leaving room for a cursor later. */
         List_Role: {
             items: {
                 /**
@@ -4211,6 +4470,23 @@ export interface components {
         PairRequest: {
             pairing_code: string;
         };
+        Participant: {
+            active: boolean;
+            birth_date?: string | null;
+            card_number: string;
+            class_code?: string | null;
+            class_name?: string | null;
+            kind?: string | null;
+            name: string;
+            nik?: string | null;
+            phone?: string | null;
+            primary_care_code?: string | null;
+            primary_care_name?: string | null;
+            /** @description `L` or `P`, as BPJS gives it. */
+            sex?: string | null;
+            /** @description BPJS's own words for the status, such as AKTIF. */
+            status: string;
+        };
         PasskeyAdded: {
             passkey: components["schemas"]["PasskeyInfo"];
             /**
@@ -4332,11 +4608,10 @@ export interface components {
             sex: components["schemas"]["Sex"];
         };
         /**
-         * @description Who pays. Phase 1 serves self-paying patients; BPJS and insurers
-         *     arrive with their integrations.
+         * @description Who pays: the patient, or BPJS Kesehatan (JKN) under a SEP.
          * @enum {string}
          */
-        Payer: "self_pay";
+        Payer: "self_pay" | "bpjs";
         Payment: {
             /** @example 409000.00 */
             amount: string;
@@ -4367,7 +4642,7 @@ export interface components {
             tendered?: string | null;
         };
         /** @enum {string} */
-        PaymentMethod: "cash" | "edc";
+        PaymentMethod: "cash" | "edc" | "bpjs";
         PerformInput: {
             /** @description Contrast, exposure or anything the radiologist should know. */
             note?: string | null;
@@ -4640,6 +4915,25 @@ export interface components {
             /** @description Shown once. Each code works one time. */
             codes: string[];
         };
+        Referral: {
+            /** @description `primary_referral` or `hospital_referral`. */
+            basis: components["schemas"]["SepBasis"];
+            /** Format: date */
+            date: string;
+            diagnosis_code?: string | null;
+            diagnosis_name?: string | null;
+            expired: boolean;
+            from_code: string;
+            from_name: string;
+            number: string;
+            poli_code?: string | null;
+            poli_name?: string | null;
+            /**
+             * Format: date
+             * @description A referral is valid for 90 days.
+             */
+            valid_until: string;
+        };
         RefreshRequest: {
             refresh_token: string;
         };
@@ -4807,6 +5101,53 @@ export interface components {
             /** Format: date-time */
             read_at?: string | null;
         };
+        Sep: {
+            basis: components["schemas"]["SepBasis"];
+            card_number: string;
+            class_entitled?: string | null;
+            control_number?: string | null;
+            /** Format: date-time */
+            created_at: string;
+            diagnosis_code: string;
+            dpjp_code: string;
+            /** Format: uuid */
+            id: string;
+            number: string;
+            participant_kind?: string | null;
+            participant_name: string;
+            poli_code: string;
+            referral_number?: string | null;
+            /** Format: date */
+            sep_date: string;
+            service: components["schemas"]["SepService"];
+            /** Format: uuid */
+            visit_id: string;
+        };
+        /**
+         * @description What a visit's SEP rests on.
+         * @enum {string}
+         */
+        SepBasis: "primary_referral" | "hospital_referral" | "control" | "emergency";
+        SepDeleteInput: {
+            reason: string;
+        };
+        SepInput: {
+            basis: components["schemas"]["SepBasis"];
+            card_number: string;
+            /** @description Control letter number, for a control visit. */
+            control_number?: string | null;
+            /** @description ICD-10 code of the initial diagnosis. */
+            diagnosis_code: string;
+            note?: string | null;
+            phone: string;
+            /** Format: date */
+            referral_date?: string | null;
+            referral_number?: string | null;
+            /** @description BPJS code of the referring facility. */
+            referral_ppk?: string | null;
+        };
+        /** @enum {string} */
+        SepService: "outpatient" | "emergency";
         /** @description One signed-in device of the current user. */
         SessionInfo: {
             /** Format: date-time */
@@ -5213,6 +5554,16 @@ export interface components {
             unit_name: string;
             /** Format: date */
             visit_date: string;
+        };
+        /** @description The BPJS side of a visit. */
+        VisitBpjs: {
+            control_letters: components["schemas"]["ControlLetter"][];
+            /**
+             * @description Control letters of this patient for today or later, to issue a
+             *     control visit's SEP from.
+             */
+            open_control_letters: components["schemas"]["ControlLetter"][];
+            sep?: null | components["schemas"]["Sep"];
         };
         VisitCancel: {
             reason: string;
@@ -6520,6 +6871,261 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["UnitTariff"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    setBpjsDoctorCode: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                employee_id: string;
+                facility_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["BpjsCodeInput"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BpjsMappings"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    getBpjsMappings: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                facility_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BpjsMappings"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    getBpjsParticipant: {
+        parameters: {
+            query?: {
+                /** @description BPJS card number, 13 digits. */
+                card?: string;
+                nik?: string;
+            };
+            header?: never;
+            path: {
+                facility_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Participant"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    listBpjsReferrals: {
+        parameters: {
+            query: {
+                card: string;
+            };
+            header?: never;
+            path: {
+                facility_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["List_Referral"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    getBpjsSettings: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                facility_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BpjsSettings"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    saveBpjsSettings: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                facility_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["BpjsSettingsInput"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BpjsSettings"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    setBpjsPoliCode: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                facility_id: string;
+                unit_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["BpjsCodeInput"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BpjsMappings"];
                 };
             };
             404: {
@@ -10205,6 +10811,36 @@ export interface operations {
             };
         };
     };
+    getVisitBpjs: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                facility_id: string;
+                visit_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VisitBpjs"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
     callVisit: {
         parameters: {
             query?: never;
@@ -10284,6 +10920,48 @@ export interface operations {
                 };
             };
             409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    createControlLetter: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                facility_id: string;
+                visit_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ControlLetterInput"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ControlLetter"];
+                };
+            };
+            404: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -10866,6 +11544,90 @@ export interface operations {
                 };
             };
             404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    createSep: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                facility_id: string;
+                visit_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SepInput"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Sep"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    deleteSep: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                facility_id: string;
+                visit_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SepDeleteInput"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VisitBpjs"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            422: {
                 headers: {
                     [name: string]: unknown;
                 };

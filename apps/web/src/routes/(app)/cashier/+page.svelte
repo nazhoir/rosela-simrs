@@ -80,7 +80,7 @@
 			invoice = data;
 			tendered = '';
 			edcReference = '';
-			method = 'cash';
+			method = data.visit.payer === 'bpjs' ? 'bpjs' : 'cash';
 		} else failure = errorText(error);
 		await loadDay();
 	}
@@ -306,6 +306,8 @@
 										invoice.payment.change ?? '0'
 									)}
 								</p>
+							{:else if invoice.payment.method === 'bpjs'}
+								<p>Dijamin BPJS dengan SEP kunjungan ini.</p>
 							{:else}
 								<p>Kode approval EDC {invoice.payment.edc_reference}</p>
 							{/if}
@@ -323,7 +325,7 @@
 				<Card title="Metode pembayaran" class="print:hidden">
 					<form class="grid gap-4" onsubmit={pay}>
 						<div class="flex flex-wrap gap-2" role="radiogroup" aria-label="Metode pembayaran">
-							{#each ['cash', 'edc'] as m (m)}
+							{#each invoice.visit.payer === 'bpjs' ? ['bpjs'] : ['cash', 'edc'] as m (m)}
 								<Button
 									variant={method === m ? 'default' : 'outline'}
 									role="radio"
@@ -350,6 +352,11 @@
 									</strong>
 								</p>
 							</div>
+						{:else if method === 'bpjs'}
+							<p class="text-sm">
+								Kunjungan ini dijamin BPJS dengan SEP. Pasien tidak membayar; rincian ini menjadi
+								dasar klaim.
+							</p>
 						{:else}
 							<Field label="Kode approval dari struk EDC" id="edc">
 								<Input id="edc" bind:value={edcReference} autocomplete="off" required />
@@ -359,7 +366,9 @@
 							</p>
 						{/if}
 						<div>
-							<Button type="submit" loading={busy}>Terima pembayaran</Button>
+							<Button type="submit" loading={busy}>
+								{method === 'bpjs' ? 'Selesaikan dengan SEP' : 'Terima pembayaran'}
+							</Button>
 						</div>
 					</form>
 				</Card>
