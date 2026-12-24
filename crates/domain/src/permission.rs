@@ -55,6 +55,9 @@ pub mod codes {
     pub const RAD_ORDER_READ: &str = "radiology.order.read";
     pub const RAD_PERFORM: &str = "radiology.exam.perform";
     pub const RAD_REPORT_WRITE: &str = "radiology.report.write";
+    pub const ER_ARRIVAL: &str = "emergency.arrival.register";
+    pub const ER_TRIAGE: &str = "emergency.triage.record";
+    pub const ER_DISPOSITION: &str = "emergency.disposition.record";
 
     /// Every code above, used by tests that compare against the seed data.
     pub const ALL: &[&str] = &[
@@ -107,6 +110,9 @@ pub mod codes {
         RAD_ORDER_READ,
         RAD_PERFORM,
         RAD_REPORT_WRITE,
+        ER_ARRIVAL,
+        ER_TRIAGE,
+        ER_DISPOSITION,
     ];
 }
 

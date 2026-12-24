@@ -4,6 +4,7 @@ pub mod auth;
 pub mod billing;
 pub mod clinical;
 pub mod devices;
+pub mod emergency;
 pub mod events;
 pub mod facilities;
 pub mod idempotency;

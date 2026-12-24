@@ -261,3 +261,22 @@ pub async fn set_status(
     .await?;
     Ok(done.rows_affected() == 1)
 }
+
+/// Sets the doctor in charge of a visit that has none yet.
+pub async fn set_practitioner_if_empty(
+    c: &mut PgConnection,
+    facility_id: Uuid,
+    id: Uuid,
+    practitioner_id: Uuid,
+) -> sqlx::Result<()> {
+    sqlx::query!(
+        "UPDATE visit.visit SET practitioner_id = $3
+         WHERE facility_id = $1 AND id = $2 AND practitioner_id IS NULL",
+        facility_id,
+        id,
+        practitioner_id
+    )
+    .execute(c)
+    .await?;
+    Ok(())
+}

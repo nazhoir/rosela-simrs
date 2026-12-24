@@ -1,0 +1,21 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO emergency.arrival (visit_id, facility_id, arrived_at, arrival_mode,\n                referred_from, brought_by, case_kind, chief_complaint, created_by)\n         VALUES ($1, $2, now(), $3, $4, $5, $6, $7, $8)",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid",
+        "Text",
+        "Text",
+        "Text",
+        "Text",
+        "Text",
+        "Uuid"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "91435c3ce494ba8b5a23292b6ffb3933c9429be778c04214b533a2048ae1f59e"
+}

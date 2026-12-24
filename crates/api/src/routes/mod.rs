@@ -4,6 +4,7 @@ pub mod auth;
 pub mod billing;
 pub mod clinical;
 pub mod devices;
+pub mod emergency;
 pub mod events;
 pub mod facilities;
 pub mod health;
@@ -278,6 +279,26 @@ pub fn v1() -> Router<App> {
         .route(
             "/facilities/{facility_id}/radiology/orders/{order_id}/cancel",
             post(radiology::cancel),
+        )
+        .route(
+            "/facilities/{facility_id}/emergency/arrivals",
+            post(emergency::arrive),
+        )
+        .route(
+            "/facilities/{facility_id}/emergency/board",
+            get(emergency::board),
+        )
+        .route(
+            "/facilities/{facility_id}/emergency/visits/{visit_id}",
+            get(emergency::get_one),
+        )
+        .route(
+            "/facilities/{facility_id}/emergency/visits/{visit_id}/triage",
+            post(emergency::triage),
+        )
+        .route(
+            "/facilities/{facility_id}/emergency/visits/{visit_id}/disposition",
+            post(emergency::dispose),
         )
         .route(
             "/facilities/{facility_id}/pharmacy/stores",

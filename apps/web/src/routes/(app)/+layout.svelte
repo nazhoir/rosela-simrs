@@ -41,6 +41,12 @@
 					perm: 'patient.patient.read'
 				},
 				{ href: '/(app)/queue', label: t('nav.queue'), icon: 'queue', perm: 'visit.visit.read' },
+				{
+					href: '/(app)/emergency',
+					label: t('nav.emergency'),
+					icon: 'emergency',
+					perm: 'emergency.arrival.register'
+				},
 				{ href: '/(app)/visits', label: t('nav.visits'), icon: 'visits', perm: 'visit.visit.read' }
 			]
 		},

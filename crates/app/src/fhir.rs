@@ -73,6 +73,9 @@ pub struct Visit {
     pub procedures: Vec<Procedure>,
     pub vitals: Option<Vitals>,
     pub medications: Vec<Medication>,
+    /// Set for an emergency visit: the HL7 discharge disposition code and
+    /// display. The Encounter is then of class EMER.
+    pub emergency_disposition: Option<(&'static str, &'static str)>,
 }
 
 fn at(t: OffsetDateTime) -> String {
@@ -150,43 +153,52 @@ pub fn bundle(v: &Visit) -> Value {
             })
         })
         .collect();
-    entries.push(entry(
-        &encounter_ref,
-        json!({
-            "resourceType": "Encounter",
-            "identifier": [{
-                "system": format!("http://sys-ids.kemkes.go.id/encounter/{}", v.organization_id),
-                "value": v.visit_id.to_string()
-            }],
-            "status": "finished",
-            "class": {
-                "system": "http://terminology.hl7.org/CodeSystem/v3-ActCode",
-                "code": "AMB", "display": "ambulatory"
-            },
-            "subject": { "reference": format!("Patient/{}", v.patient_ihs), "display": v.patient_name },
-            "participant": [{
-                "type": [{ "coding": [{
-                    "system": "http://terminology.hl7.org/CodeSystem/v3-ParticipationType",
-                    "code": "ATND", "display": "attender"
-                }] }],
-                "individual": {
-                    "reference": format!("Practitioner/{}", v.practitioner_ihs),
-                    "display": v.practitioner_name
-                }
-            }],
-            "period": { "start": at(v.arrived_at), "end": at(v.finished_at) },
-            "location": [{ "location": {
-                "reference": format!("Location/{}", v.location_id), "display": v.unit_name
-            } }],
-            "diagnosis": diagnosis,
-            "statusHistory": [
-                { "status": "arrived", "period": { "start": at(v.arrived_at), "end": at(v.started_at) } },
-                { "status": "in-progress", "period": { "start": at(v.started_at), "end": at(v.finished_at) } },
-                { "status": "finished", "period": { "start": at(v.finished_at), "end": at(v.finished_at) } }
-            ],
-            "serviceProvider": { "reference": format!("Organization/{}", v.organization_id) }
-        }),
-    ));
+    let class = if v.emergency_disposition.is_some() {
+        ("EMER", "emergency")
+    } else {
+        ("AMB", "ambulatory")
+    };
+    let mut encounter = json!({
+        "resourceType": "Encounter",
+        "identifier": [{
+            "system": format!("http://sys-ids.kemkes.go.id/encounter/{}", v.organization_id),
+            "value": v.visit_id.to_string()
+        }],
+        "status": "finished",
+        "class": {
+            "system": "http://terminology.hl7.org/CodeSystem/v3-ActCode",
+            "code": class.0, "display": class.1
+        },
+        "subject": { "reference": format!("Patient/{}", v.patient_ihs), "display": v.patient_name },
+        "participant": [{
+            "type": [{ "coding": [{
+                "system": "http://terminology.hl7.org/CodeSystem/v3-ParticipationType",
+                "code": "ATND", "display": "attender"
+            }] }],
+            "individual": {
+                "reference": format!("Practitioner/{}", v.practitioner_ihs),
+                "display": v.practitioner_name
+            }
+        }],
+        "period": { "start": at(v.arrived_at), "end": at(v.finished_at) },
+        "location": [{ "location": {
+            "reference": format!("Location/{}", v.location_id), "display": v.unit_name
+        } }],
+        "diagnosis": diagnosis,
+        "statusHistory": [
+            { "status": "arrived", "period": { "start": at(v.arrived_at), "end": at(v.started_at) } },
+            { "status": "in-progress", "period": { "start": at(v.started_at), "end": at(v.finished_at) } },
+            { "status": "finished", "period": { "start": at(v.finished_at), "end": at(v.finished_at) } }
+        ],
+        "serviceProvider": { "reference": format!("Organization/{}", v.organization_id) }
+    });
+    if let Some((code, display)) = v.emergency_disposition {
+        encounter["hospitalization"] = json!({ "dischargeDisposition": { "coding": [{
+            "system": "http://terminology.hl7.org/CodeSystem/discharge-disposition",
+            "code": code, "display": display
+        }] } });
+    }
+    entries.push(entry(&encounter_ref, encounter));
 
     for (r, d) in &conditions {
         entries.push(entry(
@@ -535,6 +547,7 @@ mod tests {
                 quantity: Decimal::from(10),
                 unit: "tablet".into(),
             }],
+            emergency_disposition: None,
         }
     }
 
@@ -586,6 +599,25 @@ mod tests {
         assert_eq!(
             entries[3]["resource"]["encounter"]["reference"],
             "Encounter/enc-1"
+        );
+    }
+
+    #[test]
+    fn emergency_encounter_has_class_and_disposition() {
+        let mut v = visit();
+        v.emergency_disposition = Some(("other-hcf", "Other healthcare facility"));
+        let b = bundle(&v);
+        let enc = &b["entry"][0]["resource"];
+        assert_eq!(enc["class"]["code"], "EMER");
+        assert_eq!(
+            enc["hospitalization"]["dischargeDisposition"]["coding"][0]["code"],
+            "other-hcf"
+        );
+        let plain = bundle(&visit());
+        assert!(
+            plain["entry"][0]["resource"]
+                .get("hospitalization")
+                .is_none()
         );
     }
 

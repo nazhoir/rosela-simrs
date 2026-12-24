@@ -7,6 +7,7 @@
 
 pub mod billing;
 mod code_enum;
+pub mod emergency;
 pub mod emr;
 pub mod error;
 pub mod facility;

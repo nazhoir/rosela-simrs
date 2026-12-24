@@ -1954,6 +1954,349 @@
         }
       }
     },
+    "/api/v1/facilities/{facility_id}/emergency/arrivals": {
+      "post": {
+        "tags": [
+          "emergency"
+        ],
+        "summary": "Registers an arrival at the emergency department",
+        "operationId": "registerEmergencyArrival",
+        "parameters": [
+          {
+            "name": "facility_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ArrivalInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EmergencyVisit"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/facilities/{facility_id}/emergency/board": {
+      "get": {
+        "tags": [
+          "emergency"
+        ],
+        "summary": "Patients in the emergency department, most urgent first",
+        "operationId": "emergencyBoard",
+        "parameters": [
+          {
+            "name": "facility_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "unit_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "recent",
+            "in": "query",
+            "description": "Also patients who left in the last 24 hours.",
+            "required": false,
+            "schema": {
+              "type": "boolean"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/List_EmergencyVisit"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/facilities/{facility_id}/emergency/visits/{visit_id}": {
+      "get": {
+        "tags": [
+          "emergency"
+        ],
+        "operationId": "getEmergencyVisit",
+        "parameters": [
+          {
+            "name": "facility_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "visit_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EmergencyVisit"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/facilities/{facility_id}/emergency/visits/{visit_id}/disposition": {
+      "post": {
+        "tags": [
+          "emergency"
+        ],
+        "summary": "Ends an emergency visit with its disposition",
+        "operationId": "recordEmergencyDisposition",
+        "parameters": [
+          {
+            "name": "facility_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "visit_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DispositionInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EmergencyVisit"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/facilities/{facility_id}/emergency/visits/{visit_id}/triage": {
+      "post": {
+        "tags": [
+          "emergency"
+        ],
+        "operationId": "recordEmergencyTriage",
+        "parameters": [
+          {
+            "name": "facility_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "visit_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TriageInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EmergencyVisit"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/facilities/{facility_id}/employees": {
       "get": {
         "tags": [
@@ -8760,6 +9103,79 @@
           "severe"
         ]
       },
+      "ArrivalInput": {
+        "type": "object",
+        "description": "An arrival: an existing patient (`patient_id`) or one who cannot be\nidentified yet (`unidentified`), exactly one of the two.",
+        "required": [
+          "unit_id",
+          "arrival_mode",
+          "case_kind",
+          "chief_complaint"
+        ],
+        "properties": {
+          "arrival_mode": {
+            "$ref": "#/components/schemas/ArrivalMode"
+          },
+          "brought_by": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "case_kind": {
+            "$ref": "#/components/schemas/CaseKind"
+          },
+          "chief_complaint": {
+            "type": "string"
+          },
+          "patient_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
+          },
+          "practitioner_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid",
+            "description": "The doctor in charge, when already known."
+          },
+          "referred_from": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "unidentified": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/UnidentifiedPatient"
+              }
+            ]
+          },
+          "unit_id": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      },
+      "ArrivalMode": {
+        "type": "string",
+        "description": "How the patient reached the emergency department.",
+        "enum": [
+          "walk_in",
+          "ambulance",
+          "referral",
+          "police",
+          "other"
+        ]
+      },
       "AuditEvent": {
         "type": "object",
         "required": [
@@ -8992,6 +9408,13 @@
             "type": "string"
           }
         }
+      },
+      "CaseKind": {
+        "type": "string",
+        "enum": [
+          "trauma",
+          "non_trauma"
+        ]
       },
       "CaseStatus": {
         "type": "string",
@@ -9619,6 +10042,65 @@
           }
         }
       },
+      "Disposition": {
+        "type": "string",
+        "description": "How an emergency visit ends.",
+        "enum": [
+          "discharged",
+          "admitted",
+          "referred",
+          "against_advice",
+          "left_unseen",
+          "died",
+          "dead_on_arrival"
+        ]
+      },
+      "DispositionInput": {
+        "type": "object",
+        "required": [
+          "disposition"
+        ],
+        "properties": {
+          "destination": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Ward for an admission, facility for a referral."
+          },
+          "disposition": {
+            "$ref": "#/components/schemas/Disposition"
+          },
+          "note": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "practitioner_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid",
+            "description": "The doctor in charge; required when the visit has none and the\npatient was seen."
+          },
+          "reason": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Why the patient was referred or left against advice."
+          },
+          "time_of_death": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          }
+        }
+      },
       "Drug": {
         "type": "object",
         "required": [
@@ -9795,6 +10277,134 @@
           "master",
           "doctorate"
         ]
+      },
+      "EmergencyVisit": {
+        "type": "object",
+        "required": [
+          "visit",
+          "unidentified",
+          "arrived_at",
+          "arrival_mode",
+          "case_kind",
+          "chief_complaint",
+          "overdue",
+          "triages"
+        ],
+        "properties": {
+          "arrival_mode": {
+            "$ref": "#/components/schemas/ArrivalMode"
+          },
+          "arrived_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "brought_by": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "case_kind": {
+            "$ref": "#/components/schemas/CaseKind"
+          },
+          "chief_complaint": {
+            "type": "string"
+          },
+          "destination": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "disposition": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/Disposition"
+              }
+            ]
+          },
+          "disposition_at": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
+          "disposition_by_name": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "disposition_note": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "disposition_reason": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "overdue": {
+            "type": "boolean",
+            "description": "True when the target passed and no doctor started the examination."
+          },
+          "referred_from": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "target_minutes": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int64",
+            "description": "Minutes within which a doctor should see the patient, from the\ntriage level."
+          },
+          "time_of_death": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
+          "triage_level": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int32"
+          },
+          "triaged_at": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
+          "triages": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Triage"
+            },
+            "description": "Every triage, newest first; filled when one visit is opened."
+          },
+          "unidentified": {
+            "type": "boolean",
+            "description": "True when the patient was registered without identity."
+          },
+          "visit": {
+            "$ref": "#/components/schemas/Visit"
+          }
+        }
       },
       "Employee": {
         "type": "object",
@@ -11315,6 +11925,146 @@
                 },
                 "unit": {
                   "type": "string"
+                }
+              }
+            }
+          }
+        }
+      },
+      "List_EmergencyVisit": {
+        "type": "object",
+        "description": "Wrapper for list responses, leaving room for a cursor later.",
+        "required": [
+          "items"
+        ],
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "visit",
+                "unidentified",
+                "arrived_at",
+                "arrival_mode",
+                "case_kind",
+                "chief_complaint",
+                "overdue",
+                "triages"
+              ],
+              "properties": {
+                "arrival_mode": {
+                  "$ref": "#/components/schemas/ArrivalMode"
+                },
+                "arrived_at": {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                "brought_by": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "case_kind": {
+                  "$ref": "#/components/schemas/CaseKind"
+                },
+                "chief_complaint": {
+                  "type": "string"
+                },
+                "destination": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "disposition": {
+                  "oneOf": [
+                    {
+                      "type": "null"
+                    },
+                    {
+                      "$ref": "#/components/schemas/Disposition"
+                    }
+                  ]
+                },
+                "disposition_at": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "format": "date-time"
+                },
+                "disposition_by_name": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "disposition_note": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "disposition_reason": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "overdue": {
+                  "type": "boolean",
+                  "description": "True when the target passed and no doctor started the examination."
+                },
+                "referred_from": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "target_minutes": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ],
+                  "format": "int64",
+                  "description": "Minutes within which a doctor should see the patient, from the\ntriage level."
+                },
+                "time_of_death": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "format": "date-time"
+                },
+                "triage_level": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ],
+                  "format": "int32"
+                },
+                "triaged_at": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "format": "date-time"
+                },
+                "triages": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Triage"
+                  },
+                  "description": "Every triage, newest first; filled when one visit is opened."
+                },
+                "unidentified": {
+                  "type": "boolean",
+                  "description": "True when the patient was registered without identity."
+                },
+                "visit": {
+                  "$ref": "#/components/schemas/Visit"
                 }
               }
             }
@@ -16982,6 +17732,75 @@
           "to_store_id": {
             "type": "string",
             "format": "uuid"
+          }
+        }
+      },
+      "Triage": {
+        "type": "object",
+        "required": [
+          "id",
+          "level",
+          "triaged_at",
+          "triaged_by_name"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "level": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "note": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "triaged_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "triaged_by_name": {
+            "type": "string"
+          }
+        }
+      },
+      "TriageInput": {
+        "type": "object",
+        "required": [
+          "level"
+        ],
+        "properties": {
+          "level": {
+            "type": "integer",
+            "format": "int32",
+            "description": "1 resuscitation, 2 emergency, 3 urgent, 4 semi-urgent, 5 not urgent."
+          },
+          "note": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        }
+      },
+      "UnidentifiedPatient": {
+        "type": "object",
+        "description": "A patient who cannot be identified yet. Registered on arrival with an\nestimated age; the identity is completed later on the patient page.",
+        "required": [
+          "sex",
+          "estimated_age"
+        ],
+        "properties": {
+          "estimated_age": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Estimated age in years."
+          },
+          "sex": {
+            "$ref": "#/components/schemas/Sex"
           }
         }
       },

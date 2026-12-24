@@ -1,0 +1,16 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE visit.visit SET practitioner_id = $3\n         WHERE facility_id = $1 AND id = $2 AND practitioner_id IS NULL",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid",
+        "Uuid"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "b074127e80d8c56f7da39f321d556812e1d2bfddc3ab383d05fe1e3eebb9f71f"
+}

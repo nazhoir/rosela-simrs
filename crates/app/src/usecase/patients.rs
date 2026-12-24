@@ -141,7 +141,7 @@ fn fill(row: &mut PatientRow, input: &PatientInput) -> AppResult<()> {
     Ok(())
 }
 
-fn empty_row(facility: Uuid) -> PatientRow {
+pub(crate) fn empty_row(facility: Uuid) -> PatientRow {
     let now = OffsetDateTime::now_utc();
     PatientRow {
         id: Uuid::now_v7(),

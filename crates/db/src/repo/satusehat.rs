@@ -65,7 +65,8 @@ pub struct LocationRow {
     pub location_id: Option<String>,
 }
 
-/// Every outpatient polyclinic with its SATUSEHAT Location, if known.
+/// Every outpatient polyclinic and emergency unit with its SATUSEHAT
+/// Location, if known.
 pub async fn list_locations(
     c: &mut PgConnection,
     facility_id: Uuid,
@@ -75,7 +76,7 @@ pub async fn list_locations(
         r#"SELECT u.id AS unit_id, u.name AS unit_name, l.location_id AS "location_id?"
            FROM core.unit u
            LEFT JOIN integration.satusehat_location l ON l.unit_id = u.id
-           WHERE u.facility_id = $1 AND u.kind = 'outpatient'
+           WHERE u.facility_id = $1 AND u.kind IN ('outpatient', 'emergency')
            ORDER BY u.code"#,
         facility_id
     )
