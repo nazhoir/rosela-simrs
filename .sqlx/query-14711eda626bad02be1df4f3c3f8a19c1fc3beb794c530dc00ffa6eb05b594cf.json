@@ -1,0 +1,20 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO pharmacy.receipt_item (id, facility_id, receipt_id, batch_id, drug_id,\n                quantity, unit_cost)\n         VALUES ($1, $2, $3, $4, $5, $6, $7)",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid",
+        "Uuid",
+        "Uuid",
+        "Uuid",
+        "Numeric",
+        "Numeric"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "14711eda626bad02be1df4f3c3f8a19c1fc3beb794c530dc00ffa6eb05b594cf"
+}

@@ -19,13 +19,14 @@ pub struct DrugRow {
     pub price: Decimal,
     pub kfa_code: Option<String>,
     pub is_active: bool,
+    pub min_stock: Decimal,
 }
 
 pub async fn insert_drug(c: &mut PgConnection, d: &DrugRow) -> sqlx::Result<()> {
     sqlx::query!(
         "INSERT INTO pharmacy.drug (id, facility_id, code, name, generic_name, form, strength,
-                unit, price, kfa_code, is_active)
-         VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11)",
+                unit, price, kfa_code, is_active, min_stock)
+         VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12)",
         d.id,
         d.facility_id,
         d.code,
@@ -36,7 +37,8 @@ pub async fn insert_drug(c: &mut PgConnection, d: &DrugRow) -> sqlx::Result<()> 
         d.unit,
         d.price,
         d.kfa_code,
-        d.is_active
+        d.is_active,
+        d.min_stock
     )
     .execute(c)
     .await?;
@@ -46,7 +48,7 @@ pub async fn insert_drug(c: &mut PgConnection, d: &DrugRow) -> sqlx::Result<()> 
 pub async fn update_drug(c: &mut PgConnection, d: &DrugRow) -> sqlx::Result<bool> {
     let done = sqlx::query!(
         "UPDATE pharmacy.drug SET name = $3, generic_name = $4, form = $5, strength = $6,
-                unit = $7, price = $8, kfa_code = $9, is_active = $10
+                unit = $7, price = $8, kfa_code = $9, is_active = $10, min_stock = $11
          WHERE facility_id = $1 AND id = $2",
         d.facility_id,
         d.id,
@@ -57,7 +59,8 @@ pub async fn update_drug(c: &mut PgConnection, d: &DrugRow) -> sqlx::Result<bool
         d.unit,
         d.price,
         d.kfa_code,
-        d.is_active
+        d.is_active,
+        d.min_stock
     )
     .execute(c)
     .await?;
@@ -72,7 +75,7 @@ pub async fn get_drug(
     sqlx::query_as!(
         DrugRow,
         "SELECT id, facility_id, code, name, generic_name, form, strength, unit, price, kfa_code,
-                is_active
+                is_active, min_stock
          FROM pharmacy.drug WHERE facility_id = $1 AND id = $2",
         facility_id,
         id
@@ -92,7 +95,7 @@ pub async fn list_drugs(
     sqlx::query_as!(
         DrugRow,
         "SELECT id, facility_id, code, name, generic_name, form, strength, unit, price, kfa_code,
-                is_active
+                is_active, min_stock
          FROM pharmacy.drug
          WHERE facility_id = $1
            AND ($2::text IS NULL OR name ILIKE '%' || $2 || '%' OR generic_name ILIKE '%' || $2 || '%'

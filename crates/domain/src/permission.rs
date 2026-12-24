@@ -43,6 +43,8 @@ pub mod codes {
     pub const TARIFF_ASSIGN: &str = "billing.tariff.assign";
     pub const SATUSEHAT_READ: &str = "integration.satusehat.read";
     pub const SATUSEHAT_MANAGE: &str = "integration.satusehat.manage";
+    pub const STOCK_READ: &str = "pharmacy.stock.read";
+    pub const STOCK_MANAGE: &str = "pharmacy.stock.manage";
 
     /// Every code above, used by tests that compare against the seed data.
     pub const ALL: &[&str] = &[
@@ -83,6 +85,8 @@ pub mod codes {
         TARIFF_ASSIGN,
         SATUSEHAT_READ,
         SATUSEHAT_MANAGE,
+        STOCK_READ,
+        STOCK_MANAGE,
     ];
 }
 

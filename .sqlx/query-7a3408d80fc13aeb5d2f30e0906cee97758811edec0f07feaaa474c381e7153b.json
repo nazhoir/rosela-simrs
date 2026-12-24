@@ -1,0 +1,65 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT d.name AS \"drug_name!\", d.unit AS \"unit!\", b.batch_no AS \"batch_no!\",\n                b.expiry_date AS \"expiry_date!\", x.quantity AS \"quantity!\", x.unit_cost,\n                x.system_qty, x.reason\n         FROM (\n             SELECT batch_id, drug_id, quantity, unit_cost, NULL::numeric AS system_qty,\n                    NULL::text AS reason\n             FROM pharmacy.receipt_item WHERE facility_id = $1 AND receipt_id = $2\n             UNION ALL\n             SELECT batch_id, drug_id, quantity, NULL, NULL, NULL\n             FROM pharmacy.transfer_item WHERE facility_id = $1 AND transfer_id = $2\n             UNION ALL\n             SELECT batch_id, drug_id, counted_qty, NULL, system_qty, reason\n             FROM pharmacy.stock_count_item WHERE facility_id = $1 AND stock_count_id = $2\n         ) x\n         JOIN pharmacy.drug d ON d.id = x.drug_id\n         JOIN pharmacy.batch b ON b.id = x.batch_id\n         ORDER BY d.name, b.expiry_date",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "drug_name!",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 1,
+        "name": "unit!",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 2,
+        "name": "batch_no!",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 3,
+        "name": "expiry_date!",
+        "type_info": "Date"
+      },
+      {
+        "ordinal": 4,
+        "name": "quantity!",
+        "type_info": "Numeric"
+      },
+      {
+        "ordinal": 5,
+        "name": "unit_cost",
+        "type_info": "Numeric"
+      },
+      {
+        "ordinal": 6,
+        "name": "system_qty",
+        "type_info": "Numeric"
+      },
+      {
+        "ordinal": 7,
+        "name": "reason",
+        "type_info": "Text"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false,
+      null,
+      null,
+      null,
+      null
+    ]
+  },
+  "hash": "7a3408d80fc13aeb5d2f30e0906cee97758811edec0f07feaaa474c381e7153b"
+}

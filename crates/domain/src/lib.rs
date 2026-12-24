@@ -15,6 +15,7 @@ pub mod integration;
 pub mod nik;
 pub mod patient;
 pub mod permission;
+pub mod stock;
 pub mod visit;
 
 pub use error::DomainError;

@@ -77,6 +77,19 @@ pub struct DispensedItem {
     #[serde(with = "rust_decimal::serde::str")]
     pub unit_price: Decimal,
     pub short_reason: Option<String>,
+    /// The batches it was taken from, when the facility keeps stock.
+    pub batches: Vec<DispensedBatch>,
+}
+
+#[derive(Debug, Serialize, ToSchema)]
+pub struct DispensedBatch {
+    pub batch_no: String,
+    #[serde(with = "iso_date")]
+    #[schema(value_type = String, format = Date)]
+    pub expiry_date: Date,
+    #[schema(value_type = String, example = "10")]
+    #[serde(with = "rust_decimal::serde::str")]
+    pub quantity: Decimal,
 }
 
 #[derive(Debug, Serialize, ToSchema)]
@@ -136,4 +149,9 @@ pub struct DrugPrice {
     #[schema(value_type = String, example = "350.00")]
     #[serde(with = "rust_decimal::serde::str")]
     pub price: Decimal,
+    /// Usable stock in the store that serves the outpatient pharmacy; left
+    /// out while the facility keeps no stock.
+    #[schema(value_type = Option<String>, example = "120")]
+    #[serde(with = "rust_decimal::serde::str_option")]
+    pub available: Option<Decimal>,
 }

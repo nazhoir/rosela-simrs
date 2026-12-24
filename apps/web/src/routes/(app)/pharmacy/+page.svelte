@@ -306,6 +306,16 @@
 									<td class="px-2 py-2 tabular-nums">
 										{Number(i.quantity)}
 										{priceOf(i.drug_id)?.unit ?? ''}
+										{#if priceOf(i.drug_id)?.available != null && rx.entry.status !== 'dispensed'}
+											<span
+												class="block text-xs {Number(priceOf(i.drug_id)!.available) <
+												Number(i.quantity)
+													? 'text-destructive'
+													: 'text-muted-foreground'}"
+											>
+												Stok depo {Number(priceOf(i.drug_id)!.available)}
+											</span>
+										{/if}
 									</td>
 									<td class="px-2 py-2 tabular-nums">
 										{priceOf(i.drug_id) ? formatRupiah(priceOf(i.drug_id)!.price) : '-'}
@@ -446,6 +456,13 @@
 								<span>
 									{i.drug_name} · {Number(i.quantity)}
 									{i.unit}{i.short_reason ? ` (kurang: ${i.short_reason})` : ''}
+									{#if i.batches.length}
+										<span class="block text-xs text-muted-foreground">
+											Batch {i.batches
+												.map((b) => `${b.batch_no} (${Number(b.quantity)})`)
+												.join(', ')}
+										</span>
+									{/if}
 								</span>
 								<span class="tabular-nums">
 									{formatRupiah((Number(i.unit_price) * Number(i.quantity)).toFixed(2))}

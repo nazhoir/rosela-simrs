@@ -8,6 +8,7 @@ pub mod outbox;
 pub mod patient;
 pub mod pharmacy;
 pub mod satusehat;
+pub mod stock;
 pub mod telemetry;
 pub mod terminology;
 pub mod visit;

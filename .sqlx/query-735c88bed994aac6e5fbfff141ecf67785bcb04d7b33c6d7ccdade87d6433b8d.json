@@ -1,0 +1,26 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO pharmacy.stock (facility_id, store_id, batch_id, drug_id, quantity)\n         VALUES ($1, $2, $3, $4, $5)\n         ON CONFLICT (store_id, batch_id)\n         DO UPDATE SET quantity = pharmacy.stock.quantity + EXCLUDED.quantity, updated_at = now()\n         RETURNING quantity",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "quantity",
+        "type_info": "Numeric"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid",
+        "Uuid",
+        "Uuid",
+        "Numeric"
+      ]
+    },
+    "nullable": [
+      false
+    ]
+  },
+  "hash": "735c88bed994aac6e5fbfff141ecf67785bcb04d7b33c6d7ccdade87d6433b8d"
+}

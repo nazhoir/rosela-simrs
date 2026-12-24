@@ -1073,6 +1073,205 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/facilities/{facility_id}/pharmacy/receipts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Records goods received from a supplier, by batch */
+        post: operations["receiveStock"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/facilities/{facility_id}/pharmacy/stock": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Stock of each active drug, in one store or all stores */
+        get: operations["listStock"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/facilities/{facility_id}/pharmacy/stock-counts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Posts a stock count (stok opname); differences are booked as adjustments */
+        post: operations["postStockCount"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/facilities/{facility_id}/pharmacy/stock-documents": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Receipts, transfers and stock counts, newest first */
+        get: operations["listStockDocuments"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/facilities/{facility_id}/pharmacy/stock-documents/{document_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["getStockDocument"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/facilities/{facility_id}/pharmacy/stock/{drug_id}/ledger": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The stock card (kartu stok) of a drug in a store, newest first */
+        get: operations["stockLedger"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/facilities/{facility_id}/pharmacy/stock/{drug_id}/lots": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The batches of one drug with stock, earliest expiry first */
+        get: operations["listStockLots"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/facilities/{facility_id}/pharmacy/stores": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["listStores"];
+        put?: never;
+        post: operations["createStore"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/facilities/{facility_id}/pharmacy/stores/{store_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: operations["updateStore"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/facilities/{facility_id}/pharmacy/suppliers": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["listSuppliers"];
+        put?: never;
+        post: operations["createSupplier"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/facilities/{facility_id}/pharmacy/suppliers/{supplier_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: operations["updateSupplier"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/facilities/{facility_id}/pharmacy/transfers": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Moves batches from one store to another */
+        post: operations["transferStock"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/facilities/{facility_id}/queue": {
         parameters: {
             query?: never;
@@ -1941,6 +2140,12 @@ export interface components {
             /** Format: int32 */
             schema_version: number;
         };
+        BatchQuantity: {
+            /** Format: uuid */
+            batch_id: string;
+            /** @example 20 */
+            quantity: string;
+        };
         /**
          * @description What a visit still waits for before the cashier can take payment.
          * @enum {string}
@@ -2027,6 +2232,17 @@ export interface components {
             ok: boolean;
             problem?: null | components["schemas"]["SubmissionProblem"];
         };
+        CountItemInput: {
+            /** Format: uuid */
+            batch_id: string;
+            /**
+             * @description What is on the shelf.
+             * @example 38
+             */
+            counted_qty: string;
+            /** @description Required when the count differs from the system. */
+            reason?: string | null;
+        };
         Device: {
             /** Format: date-time */
             created_at: string;
@@ -2098,7 +2314,16 @@ export interface components {
             received_by: string;
             receiver_relation: components["schemas"]["ReceiverRelation"];
         };
+        DispensedBatch: {
+            batch_no: string;
+            /** Format: date */
+            expiry_date: string;
+            /** @example 10 */
+            quantity: string;
+        };
         DispensedItem: {
+            /** @description The batches it was taken from, when the facility keeps stock. */
+            batches: components["schemas"]["DispensedBatch"][];
             drug_name: string;
             /** Format: uuid */
             prescription_item_id: string;
@@ -2134,6 +2359,11 @@ export interface components {
             id: string;
             is_active: boolean;
             kfa_code?: string | null;
+            /**
+             * @description Below this quantity, across all stores, the drug shows as low.
+             * @example 100
+             */
+            min_stock: string;
             name: string;
             /** @example 1500.00 */
             price: string;
@@ -2148,6 +2378,8 @@ export interface components {
             generic_name?: string | null;
             is_active?: boolean;
             kfa_code?: string | null;
+            /** @example 100 */
+            min_stock?: string | null;
             name: string;
             /** @example 1500.00 */
             price: string;
@@ -2155,6 +2387,12 @@ export interface components {
             unit: string;
         };
         DrugPrice: {
+            /**
+             * @description Usable stock in the store that serves the outpatient pharmacy; left
+             *     out while the facility keeps no stock.
+             * @example 120
+             */
+            available?: string | null;
             /** Format: uuid */
             drug_id: string;
             /** @example 350.00 */
@@ -2365,6 +2603,29 @@ export interface components {
             /** Format: uuid */
             unit_id: string;
         };
+        /** @description One line of the stock card (kartu stok). */
+        LedgerLine: {
+            /**
+             * @description Balance of this batch in this store after the movement.
+             * @example 30
+             */
+            balance_after: string;
+            batch_no: string;
+            /** Format: date-time */
+            created_at: string;
+            /** Format: date */
+            expiry_date: string;
+            /** Format: uuid */
+            id: string;
+            kind: components["schemas"]["MovementKind"];
+            /**
+             * @description Signed: stock in is positive.
+             * @example -10
+             */
+            quantity: string;
+            reference_no: string;
+            user_name: string;
+        };
         /** @enum {string} */
         LineKind: "registration" | "consultation" | "procedure" | "drug";
         /** @description Wrapper for list responses, leaving room for a cursor later. */
@@ -2443,6 +2704,11 @@ export interface components {
                 id: string;
                 is_active: boolean;
                 kfa_code?: string | null;
+                /**
+                 * @description Below this quantity, across all stores, the drug shows as low.
+                 * @example 100
+                 */
+                min_stock: string;
                 name: string;
                 /** @example 1500.00 */
                 price: string;
@@ -2515,6 +2781,31 @@ export interface components {
                 /** Format: uuid */
                 unit_id: string;
                 unit_name: string;
+            }[];
+        };
+        /** @description Wrapper for list responses, leaving room for a cursor later. */
+        List_LedgerLine: {
+            items: {
+                /**
+                 * @description Balance of this batch in this store after the movement.
+                 * @example 30
+                 */
+                balance_after: string;
+                batch_no: string;
+                /** Format: date-time */
+                created_at: string;
+                /** Format: date */
+                expiry_date: string;
+                /** Format: uuid */
+                id: string;
+                kind: components["schemas"]["MovementKind"];
+                /**
+                 * @description Signed: stock in is positive.
+                 * @example -10
+                 */
+                quantity: string;
+                reference_no: string;
+                user_name: string;
             }[];
         };
         /** @description Wrapper for list responses, leaving room for a cursor later. */
@@ -2687,6 +2978,82 @@ export interface components {
             }[];
         };
         /** @description Wrapper for list responses, leaving room for a cursor later. */
+        List_StockDocumentEntry: {
+            items: {
+                /** Format: date-time */
+                created_at: string;
+                /** Format: uuid */
+                id: string;
+                /** Format: int64 */
+                item_count: number;
+                kind: components["schemas"]["StockDocument"];
+                note?: string | null;
+                number: string;
+                /** @description The supplier of a receipt, or the store a transfer went to. */
+                other_name?: string | null;
+                /** @description The supplier's invoice number of a receipt. */
+                reference?: string | null;
+                /** @description The receiving store; for a transfer, the store it left. */
+                store_name: string;
+                user_name: string;
+            }[];
+        };
+        /** @description Wrapper for list responses, leaving room for a cursor later. */
+        List_StockLine: {
+            items: {
+                code: string;
+                /** Format: uuid */
+                drug_id: string;
+                /**
+                 * @description Stock of expired batches, still on the shelf until counted out.
+                 * @example 0
+                 */
+                expired: string;
+                /** @description At or below the minimum stock. */
+                low: boolean;
+                /** @example 100 */
+                min_stock: string;
+                name: string;
+                /** Format: date */
+                nearest_expiry?: string | null;
+                /**
+                 * @description Usable stock: batches that have not expired.
+                 * @example 120
+                 */
+                quantity: string;
+                strength?: string | null;
+                unit: string;
+            }[];
+        };
+        /** @description Wrapper for list responses, leaving room for a cursor later. */
+        List_StockLot: {
+            items: {
+                /** Format: uuid */
+                batch_id: string;
+                batch_no: string;
+                expired: boolean;
+                /** Format: date */
+                expiry_date: string;
+                /** @example 40 */
+                quantity: string;
+                /** Format: uuid */
+                store_id: string;
+            }[];
+        };
+        /** @description Wrapper for list responses, leaving room for a cursor later. */
+        List_Store: {
+            items: {
+                code: string;
+                /** Format: uuid */
+                id: string;
+                is_active: boolean;
+                kind: components["schemas"]["StoreKind"];
+                name: string;
+                /** @description The outpatient pharmacy dispenses from this store. */
+                serves_outpatient: boolean;
+            }[];
+        };
+        /** @description Wrapper for list responses, leaving room for a cursor later. */
         List_Submission: {
             items: {
                 /** Format: int32 */
@@ -2706,6 +3073,18 @@ export interface components {
                 unit_name: string;
                 /** Format: uuid */
                 visit_id: string;
+            }[];
+        };
+        /** @description Wrapper for list responses, leaving room for a cursor later. */
+        List_Supplier: {
+            items: {
+                address?: string | null;
+                code: string;
+                /** Format: uuid */
+                id: string;
+                is_active: boolean;
+                name: string;
+                phone?: string | null;
             }[];
         };
         /** @description Wrapper for list responses, leaving room for a cursor later. */
@@ -2918,6 +3297,11 @@ export interface components {
             /** @description Six-digit TOTP code or a recovery code (`xxxx-xxxx-xxxx`). */
             code: string;
         };
+        /**
+         * @description One line of the stock ledger (kartu stok).
+         * @enum {string}
+         */
+        MovementKind: "receipt" | "transfer_out" | "transfer_in" | "dispense" | "adjustment";
         MyFacility: {
             facility: components["schemas"]["Facility"];
             permissions: string[];
@@ -3352,6 +3736,32 @@ export interface components {
             visit: components["schemas"]["Visit"];
             vitals?: null | components["schemas"]["VitalSigns"];
         };
+        /** @description Goods received from a supplier into a store. */
+        ReceiptInput: {
+            /** Format: date */
+            invoice_date: string;
+            invoice_no: string;
+            items: components["schemas"]["ReceiptItemInput"][];
+            note?: string | null;
+            /** Format: uuid */
+            store_id: string;
+            /** Format: uuid */
+            supplier_id: string;
+        };
+        ReceiptItemInput: {
+            batch_no: string;
+            /** Format: uuid */
+            drug_id: string;
+            /** Format: date */
+            expiry_date: string;
+            /** @example 100 */
+            quantity: string;
+            /**
+             * @description Purchase price per unit.
+             * @example 250.00
+             */
+            unit_cost: string;
+        };
         Received: {
             /** @example 8415000.00 */
             amount: string;
@@ -3559,6 +3969,123 @@ export interface components {
             /** @description Provider name for the sign-in button. */
             label?: string | null;
         };
+        /** @description A stock count (stok opname) of some batches of one store, posted at once. */
+        StockCountInput: {
+            items: components["schemas"]["CountItemInput"][];
+            note?: string | null;
+            /** Format: uuid */
+            store_id: string;
+        };
+        /**
+         * @description Kinds of numbered pharmacy documents.
+         * @enum {string}
+         */
+        StockDocument: "receipt" | "transfer" | "stock_count";
+        StockDocumentDetail: {
+            document: components["schemas"]["StockDocumentEntry"];
+            lines: components["schemas"]["StockDocumentLine"][];
+        };
+        /** @description A receipt, transfer or stock count. */
+        StockDocumentEntry: {
+            /** Format: date-time */
+            created_at: string;
+            /** Format: uuid */
+            id: string;
+            /** Format: int64 */
+            item_count: number;
+            kind: components["schemas"]["StockDocument"];
+            note?: string | null;
+            number: string;
+            /** @description The supplier of a receipt, or the store a transfer went to. */
+            other_name?: string | null;
+            /** @description The supplier's invoice number of a receipt. */
+            reference?: string | null;
+            /** @description The receiving store; for a transfer, the store it left. */
+            store_name: string;
+            user_name: string;
+        };
+        StockDocumentLine: {
+            batch_no: string;
+            drug_name: string;
+            /** Format: date */
+            expiry_date: string;
+            /**
+             * @description Received, moved or counted.
+             * @example 100
+             */
+            quantity: string;
+            reason?: string | null;
+            /**
+             * @description What the system held when a stock count was posted.
+             * @example 40
+             */
+            system_qty?: string | null;
+            unit: string;
+            /** @example 250.00 */
+            unit_cost?: string | null;
+        };
+        /** @description Stock of one drug, summed over the chosen stores. */
+        StockLine: {
+            code: string;
+            /** Format: uuid */
+            drug_id: string;
+            /**
+             * @description Stock of expired batches, still on the shelf until counted out.
+             * @example 0
+             */
+            expired: string;
+            /** @description At or below the minimum stock. */
+            low: boolean;
+            /** @example 100 */
+            min_stock: string;
+            name: string;
+            /** Format: date */
+            nearest_expiry?: string | null;
+            /**
+             * @description Usable stock: batches that have not expired.
+             * @example 120
+             */
+            quantity: string;
+            strength?: string | null;
+            unit: string;
+        };
+        /** @description Stock of one batch in one store. */
+        StockLot: {
+            /** Format: uuid */
+            batch_id: string;
+            batch_no: string;
+            expired: boolean;
+            /** Format: date */
+            expiry_date: string;
+            /** @example 40 */
+            quantity: string;
+            /** Format: uuid */
+            store_id: string;
+        };
+        Store: {
+            code: string;
+            /** Format: uuid */
+            id: string;
+            is_active: boolean;
+            kind: components["schemas"]["StoreKind"];
+            name: string;
+            /** @description The outpatient pharmacy dispenses from this store. */
+            serves_outpatient: boolean;
+        };
+        StoreInput: {
+            /** @description Ignored when changing a store. */
+            code: string;
+            is_active?: boolean;
+            kind: components["schemas"]["StoreKind"];
+            name: string;
+            /**
+             * @description At most one store serves the outpatient pharmacy; setting it here
+             *     takes it from the other store.
+             */
+            serves_outpatient?: boolean;
+        };
+        /** @enum {string} */
+        StoreKind: "warehouse" | "dispensary";
         Submission: {
             /** Format: int32 */
             attempts: number;
@@ -3588,6 +4115,23 @@ export interface components {
          * @enum {string}
          */
         SubmissionStatus: "queued" | "sent" | "failed" | "skipped";
+        Supplier: {
+            address?: string | null;
+            code: string;
+            /** Format: uuid */
+            id: string;
+            is_active: boolean;
+            name: string;
+            phone?: string | null;
+        };
+        SupplierInput: {
+            address?: string | null;
+            /** @description Ignored when changing a supplier. */
+            code: string;
+            is_active?: boolean;
+            name: string;
+            phone?: string | null;
+        };
         Tariff: {
             /**
              * @description Rupiah as a decimal string with two places, for example "150000.00".
@@ -3641,6 +4185,15 @@ export interface components {
         TotpSetupResponse: {
             otpauth_uri: string;
             secret_base32: string;
+        };
+        /** @description Batches moved from one store to another. */
+        TransferInput: {
+            /** Format: uuid */
+            from_store_id: string;
+            items: components["schemas"]["BatchQuantity"][];
+            note?: string | null;
+            /** Format: uuid */
+            to_store_id: string;
         };
         Unit: {
             code: string;
@@ -6050,6 +6603,511 @@ export interface operations {
                 };
             };
             409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    receiveStock: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                facility_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReceiptInput"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StockDocumentDetail"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    listStock: {
+        parameters: {
+            query?: {
+                /** @description Only drugs at or below their minimum stock. */
+                low?: boolean;
+                q?: string;
+                /** @description One store; all stores when left out. */
+                store_id?: string;
+            };
+            header?: never;
+            path: {
+                facility_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["List_StockLine"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    postStockCount: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                facility_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["StockCountInput"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StockDocumentDetail"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    listStockDocuments: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                facility_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["List_StockDocumentEntry"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    getStockDocument: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                document_id: string;
+                facility_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StockDocumentDetail"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    stockLedger: {
+        parameters: {
+            query: {
+                store_id: string;
+            };
+            header?: never;
+            path: {
+                drug_id: string;
+                facility_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["List_LedgerLine"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    listStockLots: {
+        parameters: {
+            query?: {
+                store_id?: string;
+            };
+            header?: never;
+            path: {
+                drug_id: string;
+                facility_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["List_StockLot"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    listStores: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                facility_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["List_Store"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    createStore: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                facility_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["StoreInput"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Store"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    updateStore: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                facility_id: string;
+                store_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["StoreInput"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Store"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    listSuppliers: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                facility_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["List_Supplier"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    createSupplier: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                facility_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SupplierInput"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Supplier"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    updateSupplier: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                facility_id: string;
+                supplier_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SupplierInput"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Supplier"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    transferStock: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                facility_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TransferInput"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StockDocumentDetail"];
+                };
+            };
+            404: {
                 headers: {
                     [name: string]: unknown;
                 };

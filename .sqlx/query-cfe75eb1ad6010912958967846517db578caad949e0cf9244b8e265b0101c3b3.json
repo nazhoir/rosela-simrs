@@ -1,0 +1,25 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE pharmacy.stock SET quantity = quantity + $4, updated_at = now()\n             WHERE facility_id = $1 AND store_id = $2 AND batch_id = $3\n             RETURNING quantity",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "quantity",
+        "type_info": "Numeric"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid",
+        "Uuid",
+        "Numeric"
+      ]
+    },
+    "nullable": [
+      false
+    ]
+  },
+  "hash": "cfe75eb1ad6010912958967846517db578caad949e0cf9244b8e265b0101c3b3"
+}

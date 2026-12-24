@@ -9,6 +9,7 @@ import {
 	unitForm,
 	patientForm,
 	scheduleForm,
+	stockQuantity,
 	userForm
 } from './index';
 
@@ -112,4 +113,20 @@ test('drug forms drop empty optional text and keep the price exact', () => {
 	expect(r.generic_name).toBeUndefined();
 	expect(r.kfa_code).toBeUndefined();
 	expect(r.price).toBe('350.00');
+});
+
+test('stock quantities are positive with at most two decimals', () => {
+	expect(stockQuantity.safeParse('12.5').success).toBe(true);
+	expect(stockQuantity.safeParse('-1').success).toBe(false);
+	expect(stockQuantity.safeParse('1.234').success).toBe(false);
+	expect(
+		drugForm.parse({
+			code: 'x1',
+			name: 'A',
+			form: 'tablet',
+			unit: 'tablet',
+			price: '1',
+			min_stock: ''
+		}).min_stock
+	).toBeUndefined();
 });

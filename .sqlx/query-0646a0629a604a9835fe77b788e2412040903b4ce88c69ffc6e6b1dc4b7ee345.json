@@ -1,0 +1,79 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT m.id, m.store_id, b.batch_no, b.expiry_date, m.kind, m.quantity, m.balance_after,\n                m.reference_no, a.display_name AS user_name, m.created_at\n         FROM pharmacy.stock_movement m\n         JOIN pharmacy.batch b ON b.id = m.batch_id\n         JOIN iam.user_account a ON a.id = m.created_by\n         WHERE m.facility_id = $1 AND m.store_id = $2 AND m.drug_id = $3\n         ORDER BY m.created_at DESC, m.id DESC\n         LIMIT $4",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 1,
+        "name": "store_id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 2,
+        "name": "batch_no",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 3,
+        "name": "expiry_date",
+        "type_info": "Date"
+      },
+      {
+        "ordinal": 4,
+        "name": "kind",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 5,
+        "name": "quantity",
+        "type_info": "Numeric"
+      },
+      {
+        "ordinal": 6,
+        "name": "balance_after",
+        "type_info": "Numeric"
+      },
+      {
+        "ordinal": 7,
+        "name": "reference_no",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 8,
+        "name": "user_name",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 9,
+        "name": "created_at",
+        "type_info": "Timestamptz"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid",
+        "Uuid",
+        "Int8"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false
+    ]
+  },
+  "hash": "0646a0629a604a9835fe77b788e2412040903b4ce88c69ffc6e6b1dc4b7ee345"
+}

@@ -13,6 +13,7 @@ pub mod queue;
 pub mod satusehat;
 pub mod setup;
 pub mod sso;
+pub mod stock;
 pub mod telemetry;
 pub mod terminology;
 pub mod users;
@@ -206,6 +207,54 @@ pub fn v1() -> Router<App> {
         .route(
             "/facilities/{facility_id}/patients/{patient_id}/allergies/{allergy_id}/remove",
             post(clinical::remove_allergy),
+        )
+        .route(
+            "/facilities/{facility_id}/pharmacy/stores",
+            get(stock::list_stores).post(stock::create_store),
+        )
+        .route(
+            "/facilities/{facility_id}/pharmacy/stores/{store_id}",
+            put(stock::update_store),
+        )
+        .route(
+            "/facilities/{facility_id}/pharmacy/suppliers",
+            get(stock::list_suppliers).post(stock::create_supplier),
+        )
+        .route(
+            "/facilities/{facility_id}/pharmacy/suppliers/{supplier_id}",
+            put(stock::update_supplier),
+        )
+        .route(
+            "/facilities/{facility_id}/pharmacy/stock",
+            get(stock::list_stock),
+        )
+        .route(
+            "/facilities/{facility_id}/pharmacy/stock/{drug_id}/lots",
+            get(stock::lots),
+        )
+        .route(
+            "/facilities/{facility_id}/pharmacy/stock/{drug_id}/ledger",
+            get(stock::ledger),
+        )
+        .route(
+            "/facilities/{facility_id}/pharmacy/stock-documents",
+            get(stock::documents),
+        )
+        .route(
+            "/facilities/{facility_id}/pharmacy/stock-documents/{document_id}",
+            get(stock::document),
+        )
+        .route(
+            "/facilities/{facility_id}/pharmacy/receipts",
+            post(stock::receive),
+        )
+        .route(
+            "/facilities/{facility_id}/pharmacy/transfers",
+            post(stock::transfer),
+        )
+        .route(
+            "/facilities/{facility_id}/pharmacy/stock-counts",
+            post(stock::count),
         )
         .route(
             "/facilities/{facility_id}/drugs",

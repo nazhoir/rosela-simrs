@@ -170,6 +170,10 @@ pub struct Drug {
     pub price: Decimal,
     pub kfa_code: Option<String>,
     pub is_active: bool,
+    /// Below this quantity, across all stores, the drug shows as low.
+    #[schema(value_type = String, example = "100")]
+    #[serde(with = "rust_decimal::serde::str")]
+    pub min_stock: Decimal,
 }
 
 #[derive(Debug, Deserialize, ToSchema)]
@@ -189,6 +193,9 @@ pub struct DrugInput {
     pub kfa_code: Option<String>,
     #[serde(default = "active")]
     pub is_active: bool,
+    #[schema(value_type = Option<String>, example = "100")]
+    #[serde(default, with = "rust_decimal::serde::str_option")]
+    pub min_stock: Option<Decimal>,
 }
 
 fn active() -> bool {
