@@ -1,4 +1,4 @@
-# BPJS VClaim
+# BPJS VClaim and the Mobile JKN queue
 
 Rosela-SIMRS talks to BPJS Kesehatan VClaim 2.0 so that JKN patients can be served: the
 registration desk checks the participant, picks the referral and issues the SEP (Surat
@@ -39,11 +39,47 @@ visit; the cashier settles the visit with its SEP instead of taking money.
 
 VClaim is called directly while the patient waits, not through the outbox.
 
+## Mobile JKN online queue (Antrean Online)
+
+The queue works in two directions. Turn it on in the **Antrean Online Mobile JKN** card of the
+BPJS VClaim page, after the VClaim settings: the Antrean gateway address and user key from BPJS,
+and a user name and password (at least 12 characters, stored as an Argon2id hash) that Mobile JKN
+will use to call Rosela.
+
+**Rosela to BPJS.** When a SEP is issued for a JKN outpatient visit, Rosela adds the visit to the
+online queue (`antrean/add`: booking code like `20261224-PD-015`, card, NIK, polyclinic and
+doctor codes, practice hours, visit kind from the SEP basis, referral or control letter number,
+queue number, estimated time, quota) and then reports its steps with `antrean/updatewaktu`: task
+3 when the SEP is issued (admission done), 4 when the doctor starts, 5 when the examination ends,
+6 when the pharmacy reviews the prescription and 7 when the medicine is handed over. A visit
+cancelled at the desk is cancelled at BPJS (`antrean/batal`). These go through the outbox, in
+order: a step waits until the one before it was accepted. A refusal from BPJS is recorded on the
+visit's queue entry and not retried. Emergency visits are not in the online queue.
+
+**Mobile JKN to Rosela.** Register with BPJS this server's public address followed by
+`/api/v1/jkn/{facility id}` (the page shows it), with the user name and password above. The
+service answers in BPJS's envelope (`metadata.code` 200, 201 for a refusal, 202 for a patient not
+known here, and a message the patient reads):
+
+| Call | Path | What it does |
+| --- | --- | --- |
+| Token | `GET /token` with `x-username`, `x-password` | A token valid for one hour |
+| Queue status | `POST /antrean/status` | Total, waiting, called and quota of a doctor's schedule on a day |
+| Take a number | `POST /antrean` | Books a JKN visit on the schedule for today or up to 90 days ahead; refuses a second booking for the same day and polyclinic and a full quota; a patient with no record here gets code 202 and registers at the desk |
+| Remaining | `POST /antrean/sisa` | Patients ahead, the number called and the estimated wait |
+| Cancel | `POST /antrean/batal` | Cancels a booking not yet with the doctor |
+| Check-in | `POST /antrean/checkin` | Accepted on the booked day |
+
+Other calls carry `x-username` and `x-token`. Quotas are per schedule (Rosela does not split JKN
+and non-JKN quotas); a schedule without a quota reports 999. The estimate assumes 10 minutes per
+patient from the start of the schedule. Not done yet: the new-patient call (`pasien baru`), the
+operating-theatre schedule calls and updating a doctor's schedule at BPJS.
+
 ## Before production
 
 The request signature (HMAC-SHA256 of `cons_id&timestamp` with the secret key), the decryption of
 answers (AES-256-CBC with a key derived from the cons id, secret and timestamp, then LZ-String) and
-the VClaim 2.0 field names follow how bridging libraries in use describe them. They were checked
+the VClaim 2.0 and Antrean field names follow how bridging libraries in use describe them. They were checked
 only against a mock server in the tests. Check them against the TrustMark documentation and the
 VClaim catalogue BPJS gives the facility, in the development environment, before production.
 

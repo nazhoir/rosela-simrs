@@ -291,6 +291,15 @@ pub async fn step(
     {
         return Err(AppError::Conflict("visit.changed"));
     }
+    if step.target() == VisitStatus::InExam {
+        crate::usecase::jkn::step(
+            &mut tx,
+            facility,
+            visit_id,
+            rosela_domain::jkn::task::DOCTOR_START,
+        )
+        .await?;
+    }
     let submitted = if step == Step::Finish {
         crate::usecase::clinical::on_finish(&mut tx, facility, visit_id).await?
     } else {

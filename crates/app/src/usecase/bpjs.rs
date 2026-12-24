@@ -722,6 +722,7 @@ pub async fn create_sep(
     };
     let mut tx = app.facility_tx(facility).await?;
     repo::insert_sep(&mut tx, &row).await?;
+    crate::usecase::jkn::on_sep(&mut tx, facility, &plan.visit, &row).await?;
     let mut r = audit(
         meta,
         Some(p.user_id.0),

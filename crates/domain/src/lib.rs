@@ -14,6 +14,7 @@ pub mod error;
 pub mod facility;
 pub mod ids;
 pub mod integration;
+pub mod jkn;
 pub mod lab;
 pub mod nik;
 pub mod patient;

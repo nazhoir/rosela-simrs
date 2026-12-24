@@ -252,6 +252,7 @@ pub async fn cancel(
         "visit.visit.cancel",
         "visit",
     );
+    crate::usecase::jkn::cancelled(&mut tx, facility, id, &reason).await?;
     r.resource_id = Some(id.to_string());
     r.reason = Some(reason);
     rosela_db::repo::audit::append(&mut tx, &r).await?;

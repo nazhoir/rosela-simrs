@@ -27,6 +27,8 @@ code_enum! {
     pub enum VisitSource {
         Desk => "desk",
         Kiosk => "kiosk",
+        /// Booked by the patient in Mobile JKN.
+        MobileJkn => "mobile_jkn",
     }
 }
 

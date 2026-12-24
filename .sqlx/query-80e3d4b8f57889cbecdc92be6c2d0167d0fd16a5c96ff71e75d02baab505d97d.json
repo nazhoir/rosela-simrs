@@ -1,0 +1,25 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO integration.jkn_queue (visit_id, facility_id, booking_code, origin, status,\n                card_number, nik, phone, referral_number, visit_kind, last_task, sent_task)\n         VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12)\n         ON CONFLICT (visit_id) DO UPDATE SET card_number = $6, nik = $7, phone = $8,\n                referral_number = $9, visit_kind = $10, updated_at = now()",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid",
+        "Text",
+        "Text",
+        "Text",
+        "Text",
+        "Text",
+        "Text",
+        "Text",
+        "Int2",
+        "Int2",
+        "Int2"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "80e3d4b8f57889cbecdc92be6c2d0167d0fd16a5c96ff71e75d02baab505d97d"
+}

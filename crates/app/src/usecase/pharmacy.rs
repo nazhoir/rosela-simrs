@@ -389,6 +389,13 @@ pub async fn review(
     .await?;
     let r = rx_audit(meta, p, facility, "pharmacy.prescription.review", id);
     rosela_db::repo::audit::append(&mut tx, &r).await?;
+    crate::usecase::jkn::step(
+        &mut tx,
+        facility,
+        rx.visit_id,
+        rosela_domain::jkn::task::PHARMACY_START,
+    )
+    .await?;
     let out = load(&mut tx, facility, id).await?;
     tx.commit().await?;
     moved(app, facility, id, PrescriptionStatus::Reviewed).await;
@@ -513,6 +520,13 @@ pub async fn dispense(
     let mut r = rx_audit(meta, p, facility, "pharmacy.prescription.dispense", id);
     r.details = serde_json::json!({ "items": items.len() });
     rosela_db::repo::audit::append(&mut tx, &r).await?;
+    crate::usecase::jkn::step(
+        &mut tx,
+        facility,
+        rx.visit_id,
+        rosela_domain::jkn::task::PHARMACY_DONE,
+    )
+    .await?;
     let out = load(&mut tx, facility, id).await?;
     tx.commit().await?;
     moved(app, facility, id, PrescriptionStatus::Dispensed).await;

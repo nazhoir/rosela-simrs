@@ -1,0 +1,16 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE integration.jkn_queue SET last_task = $3, updated_at = now()\n         WHERE facility_id = $1 AND visit_id = $2 AND last_task < $3 AND status <> 'cancelled'",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid",
+        "Int2"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "179187658c3001ece06f72c1c40562aaef85a29d885ecd244e24007dd3a6c238"
+}

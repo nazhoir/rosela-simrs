@@ -1,0 +1,95 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT visit_id, facility_id, booking_code, origin, status, card_number, nik, phone,\n                referral_number, visit_kind, last_task, sent_task, problem\n         FROM integration.jkn_queue WHERE facility_id = $1 AND booking_code = $2",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "visit_id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 1,
+        "name": "facility_id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 2,
+        "name": "booking_code",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 3,
+        "name": "origin",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 4,
+        "name": "status",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 5,
+        "name": "card_number",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 6,
+        "name": "nik",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 7,
+        "name": "phone",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 8,
+        "name": "referral_number",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 9,
+        "name": "visit_kind",
+        "type_info": "Int2"
+      },
+      {
+        "ordinal": 10,
+        "name": "last_task",
+        "type_info": "Int2"
+      },
+      {
+        "ordinal": 11,
+        "name": "sent_task",
+        "type_info": "Int2"
+      },
+      {
+        "ordinal": 12,
+        "name": "problem",
+        "type_info": "Text"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Text"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      true,
+      true,
+      true,
+      true,
+      false,
+      false,
+      false,
+      true
+    ]
+  },
+  "hash": "7f518957e7a564057e6e9eafbb63ec940a740d8c513ef4b31114d5d56cb4c343"
+}

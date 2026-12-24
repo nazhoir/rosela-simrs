@@ -9,6 +9,7 @@ pub mod emergency;
 pub mod events;
 pub mod facilities;
 pub mod health;
+pub mod jkn;
 pub mod lab;
 pub mod patients;
 pub mod pharmacy;
@@ -321,6 +322,16 @@ pub fn v1() -> Router<App> {
             "/facilities/{facility_id}/visits/{visit_id}/control-letters",
             post(bpjs::create_control),
         )
+        .route(
+            "/facilities/{facility_id}/bpjs/antrean",
+            get(jkn::settings).put(jkn::save_settings),
+        )
+        .route("/jkn/{facility_id}/token", get(jkn::token))
+        .route("/jkn/{facility_id}/antrean/status", post(jkn::status))
+        .route("/jkn/{facility_id}/antrean", post(jkn::book))
+        .route("/jkn/{facility_id}/antrean/sisa", post(jkn::remaining))
+        .route("/jkn/{facility_id}/antrean/batal", post(jkn::cancel))
+        .route("/jkn/{facility_id}/antrean/checkin", post(jkn::checkin))
         .route(
             "/facilities/{facility_id}/emergency/arrivals",
             post(emergency::arrive),
