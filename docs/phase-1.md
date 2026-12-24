@@ -25,10 +25,12 @@ QRIS, virtual accounts and bank reconciliation are phase 3.
 | Formulary | Drugs of the facility with dosage form, strength, unit, price and KFA code (Daftar obat); stock is phase 2 |
 | E-prescription | One prescription per visit, items with dose, frequency, route and quantity; it goes to the outpatient pharmacy when the examination finishes, an empty draft is dropped |
 | ICD-9-CM | `roselactl import-icd9cm` loads the WHO/Kemenkes ICD-9-CM file the facility holds, as for ICD-10 |
+| Outpatient pharmacy | Prescriptions arrive live when the examination finishes; the pharmacist reviews each one (telaah resep: administrative, pharmaceutical and clinical checks, all must pass; a prescription with a problem goes back to the prescriber in person or by phone, as a sent prescription cannot be changed in phase 1), prints drug labels and hands it over with drug information (PIO) to the patient or a relative; less than prescribed needs a reason; each drug's price is fixed at handover for the cashier; opening a prescription is written to the audit log |
+| Web | Farmasi rawat jalan (work list by status, review, labels, handover) |
 | Web | Pemeriksaan (`/exam/{visit}`: SOAP with the triage vital signs, diagnoses, procedures, prescription, allergies, signed notes and corrections, visit history), opened from Antrean poli with "Mulai periksa"; Daftar obat |
 | Web (earlier) | Pendaftaran (returning and new patients, polyclinic and today's schedules, queue ticket), patient record with corrections and visit history, today's visits, Antrean poli with triage and calls (live), practice schedules, practitioner fields on employees, queue prefix on units |
 
 ## Not done yet
 
-- Outpatient pharmacy, cashier (cash and EDC reference), SATUSEHAT submission.
+- Cashier (cash and EDC reference), SATUSEHAT submission.
 - Registry submissions and the `apps/registry` service.

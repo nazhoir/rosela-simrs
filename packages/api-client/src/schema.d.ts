@@ -861,6 +861,95 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/facilities/{facility_id}/pharmacy/events": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Live changes of the pharmacy's work list
+         * @description `pharmacy.changed` carries `prescription_id` and `status`: reload the
+         *     list. Events missed while disconnected are not repeated.
+         */
+        get: operations["pharmacyEvents"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/facilities/{facility_id}/pharmacy/prescriptions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Prescriptions sent to the pharmacy from the visits of a day, oldest first */
+        get: operations["listPharmacyPrescriptions"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/facilities/{facility_id}/pharmacy/prescriptions/{prescription_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** One prescription with the patient's allergies and diagnoses */
+        get: operations["getPharmacyPrescription"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/facilities/{facility_id}/pharmacy/prescriptions/{prescription_id}/dispense": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Hands a reviewed prescription over, with what was given of each item */
+        post: operations["dispensePrescription"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/facilities/{facility_id}/pharmacy/prescriptions/{prescription_id}/review": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Records the pharmacist's review (telaah resep); every check must pass */
+        post: operations["reviewPrescription"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/facilities/{facility_id}/queue": {
         parameters: {
             query?: never;
@@ -1712,6 +1801,44 @@ export interface components {
         };
         /** @enum {string} */
         DiagnosisKind: "primary" | "secondary";
+        Dispense: {
+            counselled: boolean;
+            /** Format: date-time */
+            dispensed_at: string;
+            dispenser_name: string;
+            items: components["schemas"]["DispensedItem"][];
+            note?: string | null;
+            received_by: string;
+            receiver_relation: components["schemas"]["ReceiverRelation"];
+        };
+        DispensedItem: {
+            drug_name: string;
+            /** Format: uuid */
+            prescription_item_id: string;
+            /** @example 10 */
+            quantity: string;
+            short_reason?: string | null;
+            unit: string;
+            /** @example 350.00 */
+            unit_price: string;
+        };
+        DispenseInput: {
+            /** @description Drug information (PIO) was given; required. */
+            counselled: boolean;
+            /** @description Every item of the prescription, once. */
+            items: components["schemas"]["DispenseItemInput"][];
+            note?: string | null;
+            received_by: string;
+            receiver_relation: components["schemas"]["ReceiverRelation"];
+        };
+        /** @description One item handed over. Less than prescribed needs a reason. */
+        DispenseItemInput: {
+            /** Format: uuid */
+            prescription_item_id: string;
+            /** @example 10 */
+            quantity: string;
+            short_reason?: string | null;
+        };
         Drug: {
             code: string;
             form: components["schemas"]["DrugForm"];
@@ -1738,6 +1865,13 @@ export interface components {
             /** @example 1500.00 */
             price: string;
             strength?: string | null;
+            unit: string;
+        };
+        DrugPrice: {
+            /** Format: uuid */
+            drug_id: string;
+            /** @example 350.00 */
+            price: string;
             unit: string;
         };
         /** @enum {string} */
@@ -2090,6 +2224,34 @@ export interface components {
                 code: string;
                 /** @description English description from the catalogue; clients show their own text. */
                 description: string;
+            }[];
+        };
+        /** @description Wrapper for list responses, leaving room for a cursor later. */
+        List_PharmacyEntry: {
+            items: {
+                /** Format: int32 */
+                age_years: number;
+                /** Format: date-time */
+                dispensed_at?: string | null;
+                /** Format: int64 */
+                item_count: number;
+                mrn: string;
+                /** Format: uuid */
+                patient_id: string;
+                patient_name: string;
+                prescriber_name: string;
+                /** Format: uuid */
+                prescription_id: string;
+                queue_code: string;
+                /** Format: date-time */
+                reviewed_at?: string | null;
+                sex: components["schemas"]["Sex"];
+                status: components["schemas"]["PrescriptionStatus"];
+                /** Format: date-time */
+                submitted_at?: string | null;
+                unit_name: string;
+                /** Format: uuid */
+                visit_id: string;
             }[];
         };
         /** @description Wrapper for list responses, leaving room for a cursor later. */
@@ -2663,6 +2825,45 @@ export interface components {
             /** @description English description from the catalogue; clients show their own text. */
             description: string;
         };
+        /** @description A prescription in the pharmacy's work list. */
+        PharmacyEntry: {
+            /** Format: int32 */
+            age_years: number;
+            /** Format: date-time */
+            dispensed_at?: string | null;
+            /** Format: int64 */
+            item_count: number;
+            mrn: string;
+            /** Format: uuid */
+            patient_id: string;
+            patient_name: string;
+            prescriber_name: string;
+            /** Format: uuid */
+            prescription_id: string;
+            queue_code: string;
+            /** Format: date-time */
+            reviewed_at?: string | null;
+            sex: components["schemas"]["Sex"];
+            status: components["schemas"]["PrescriptionStatus"];
+            /** Format: date-time */
+            submitted_at?: string | null;
+            unit_name: string;
+            /** Format: uuid */
+            visit_id: string;
+        };
+        /** @description What the pharmacist sees of a prescription. */
+        PharmacyPrescription: {
+            allergies: components["schemas"]["Allergy"][];
+            /** @description Diagnoses still in force, for the clinical check. */
+            diagnoses: components["schemas"]["Diagnosis"][];
+            dispense?: null | components["schemas"]["Dispense"];
+            entry: components["schemas"]["PharmacyEntry"];
+            patient: components["schemas"]["PatientSummary"];
+            prescription: components["schemas"]["Prescription"];
+            /** @description Current price of each drug, by drug id, for the handover total. */
+            prices: components["schemas"]["DrugPrice"][];
+            review?: null | components["schemas"]["PrescriptionReview"];
+        };
         /**
          * @description Clinical role of an employee who serves patients, if any.
          * @enum {string}
@@ -2711,6 +2912,12 @@ export interface components {
             quantity: string;
             route: components["schemas"]["Route"];
         };
+        PrescriptionReview: {
+            note?: string | null;
+            /** Format: date-time */
+            reviewed_at: string;
+            reviewer_name: string;
+        };
         /**
          * @description Where a prescription stands between the doctor and the pharmacy.
          * @enum {string}
@@ -2750,6 +2957,11 @@ export interface components {
             visit: components["schemas"]["Visit"];
             vitals?: null | components["schemas"]["VitalSigns"];
         };
+        /**
+         * @description Who took the drugs at the pharmacy counter.
+         * @enum {string}
+         */
+        ReceiverRelation: "patient" | "family" | "other";
         RecoveryCodes: {
             /** @description Shown once. Each code works one time. */
             codes: string[];
@@ -2762,6 +2974,16 @@ export interface components {
         /** @description Why an entry is set aside. It stays in the record. */
         RemoveEntry: {
             reason: string;
+        };
+        /** @description The pharmacist's checks (telaah resep). Each must be confirmed. */
+        ReviewInput: {
+            /** @description Patient, prescriber, date and signature are complete. */
+            administrative: boolean;
+            /** @description Dose, duplication, interactions, allergies and contraindications. */
+            clinical: boolean;
+            note?: string | null;
+            /** @description Dosage form, strength, stability and compatibility fit. */
+            pharmaceutical: boolean;
         };
         RevokedSessions: {
             /** Format: int32 */
@@ -4891,6 +5113,199 @@ export interface operations {
                 };
             };
             403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    pharmacyEvents: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                facility_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Event stream */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "text/event-stream": unknown;
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    listPharmacyPrescriptions: {
+        parameters: {
+            query?: {
+                /** @description Day of the visits (`YYYY-MM-DD`); today in the facility's time zone by default. */
+                date?: string;
+                status?: components["schemas"]["PrescriptionStatus"];
+            };
+            header?: never;
+            path: {
+                facility_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["List_PharmacyEntry"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    getPharmacyPrescription: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                facility_id: string;
+                prescription_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PharmacyPrescription"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    dispensePrescription: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                facility_id: string;
+                prescription_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DispenseInput"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PharmacyPrescription"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    reviewPrescription: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                facility_id: string;
+                prescription_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReviewInput"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PharmacyPrescription"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            422: {
                 headers: {
                     [name: string]: unknown;
                 };

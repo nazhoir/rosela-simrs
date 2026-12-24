@@ -48,6 +48,12 @@
 			label: t('nav.group.support'),
 			items: [
 				{
+					href: '/(app)/pharmacy',
+					label: t('nav.pharmacy'),
+					icon: 'pharmacy',
+					perm: 'pharmacy.prescription.read'
+				},
+				{
 					href: '/(app)/icd10',
 					label: t('nav.icd10'),
 					icon: 'icd10',

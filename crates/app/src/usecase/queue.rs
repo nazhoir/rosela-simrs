@@ -291,9 +291,11 @@ pub async fn step(
     {
         return Err(AppError::Conflict("visit.changed"));
     }
-    if step == Step::Finish {
-        crate::usecase::clinical::on_finish(&mut tx, facility, visit_id).await?;
-    }
+    let submitted = if step == Step::Finish {
+        crate::usecase::clinical::on_finish(&mut tx, facility, visit_id).await?
+    } else {
+        None
+    };
     let mut r = audit(
         meta,
         Some(p.user_id.0),
@@ -308,6 +310,7 @@ pub async fn step(
         .ok_or(AppError::NotFound("visit.not_found"))?;
     tx.commit().await?;
     publish_step(app, facility, &v, step).await;
+    crate::usecase::clinical::tell_pharmacy(app, facility, submitted).await;
     Ok(visit_dto(v))
 }
 

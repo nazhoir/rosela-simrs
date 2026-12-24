@@ -1,0 +1,18 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO pharmacy.review (id, facility_id, prescription_id, administrative,\n                pharmaceutical, clinical, note, reviewed_by)\n         VALUES ($1, $2, $3, true, true, true, $4, $5)",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid",
+        "Uuid",
+        "Text",
+        "Uuid"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "5480c20b11f8a37897cb6acb77c688c743fe38262208f45954f5d4c72f5815ed"
+}
