@@ -204,6 +204,32 @@ async fn applications_sign_staff_in_with_rosela(pool: PgPool) {
         "{to}"
     );
 
+    // Until a temporary password is replaced, no code goes to an application.
+    let set_temporary = |on: bool| {
+        sqlx::query(
+            "UPDATE iam.user_account SET must_change_password = $1 WHERE username = 'perawat'",
+        )
+        .bind(on)
+        .execute(&pool)
+    };
+    set_temporary(true).await.unwrap();
+    let res = nurse
+        .get(&authorize("lab-app", lab_cb, "&scope=openid"))
+        .await;
+    assert!(
+        location(&res).starts_with("/login?next="),
+        "{}",
+        location(&res)
+    );
+    let res = nurse
+        .get(&authorize("lab-app", lab_cb, "&scope=openid&prompt=none"))
+        .await;
+    assert_eq!(
+        query(&location(&res), "error").as_deref(),
+        Some("login_required")
+    );
+    set_temporary(false).await.unwrap();
+
     // The nurse is signed in: a code comes back with the state.
     let res = nurse
         .get(&authorize(
