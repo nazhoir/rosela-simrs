@@ -883,3 +883,49 @@ pub async fn revoke_device(
     .rows_affected()
         == 1)
 }
+
+// ----- user and employee ------------------------------------------------------
+
+/// Which employee each user is, in one facility.
+pub async fn employee_links(
+    c: &mut PgConnection,
+    facility_id: Uuid,
+) -> sqlx::Result<Vec<(Uuid, Uuid)>> {
+    let rows = sqlx::query!(
+        "SELECT user_id, employee_id FROM iam.user_employee WHERE facility_id = $1",
+        facility_id
+    )
+    .fetch_all(c)
+    .await?;
+    Ok(rows
+        .into_iter()
+        .map(|r| (r.user_id, r.employee_id))
+        .collect())
+}
+
+/// Links a user to an employee of the facility, or unlinks with `None`.
+pub async fn set_employee(
+    c: &mut PgConnection,
+    user_id: Uuid,
+    facility_id: Uuid,
+    employee_id: Option<Uuid>,
+) -> sqlx::Result<()> {
+    sqlx::query!(
+        "DELETE FROM iam.user_employee WHERE user_id = $1 AND facility_id = $2",
+        user_id,
+        facility_id
+    )
+    .execute(&mut *c)
+    .await?;
+    if let Some(e) = employee_id {
+        sqlx::query!(
+            "INSERT INTO iam.user_employee (user_id, facility_id, employee_id) VALUES ($1, $2, $3)",
+            user_id,
+            facility_id,
+            e
+        )
+        .execute(c)
+        .await?;
+    }
+    Ok(())
+}

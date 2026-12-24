@@ -9,6 +9,7 @@
 		"android": "expo start --android",
 		"ios": "expo start --ios",
 		"check": "tsc --noEmit",
+		"test": "bun test src/lib",
 		"export": "expo export --platform android --platform ios --output-dir dist"
 	},
 	"dependencies": {

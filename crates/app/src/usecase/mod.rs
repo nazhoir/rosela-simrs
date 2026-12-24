@@ -17,6 +17,7 @@ pub mod patients;
 pub mod pharmacy;
 pub mod queue;
 pub mod radiology;
+pub mod rounds;
 pub mod satusehat;
 pub mod setup;
 pub mod sso;

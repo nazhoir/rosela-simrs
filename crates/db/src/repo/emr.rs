@@ -719,16 +719,73 @@ pub async fn has_primary_diagnosis(
 /// linked to the account, if any.
 pub async fn author_of(
     c: &mut PgConnection,
+    facility_id: Uuid,
     user_id: Uuid,
 ) -> sqlx::Result<(String, Option<String>)> {
     let row = sqlx::query!(
         r#"SELECT u.display_name, e.practitioner_kind AS "practitioner_kind?"
            FROM iam.user_account u
-           LEFT JOIN core.employee e ON e.id = u.employee_id
-           WHERE u.id = $1"#,
+           LEFT JOIN iam.user_employee ue ON ue.user_id = u.id AND ue.facility_id = $1
+           LEFT JOIN core.employee e ON e.id = ue.employee_id
+           WHERE u.id = $2"#,
+        facility_id,
         user_id
     )
     .fetch_one(c)
     .await?;
     Ok((row.display_name, row.practitioner_kind))
+}
+
+// ----- ward rounds --------------------------------------------------------------
+
+/// The employee the user is in this facility: id, name and practitioner kind.
+pub async fn employee_of_user(
+    c: &mut PgConnection,
+    facility_id: Uuid,
+    user_id: Uuid,
+) -> sqlx::Result<Option<(Uuid, String, Option<String>)>> {
+    let row = sqlx::query!(
+        "SELECT e.id, e.full_name, e.practitioner_kind
+         FROM iam.user_employee ue
+         JOIN core.employee e ON e.id = ue.employee_id
+         WHERE ue.facility_id = $1 AND ue.user_id = $2 AND e.is_active",
+        facility_id,
+        user_id
+    )
+    .fetch_optional(c)
+    .await?;
+    Ok(row.map(|r| (r.id, r.full_name, r.practitioner_kind)))
+}
+
+#[derive(Debug, Clone)]
+pub struct NoteSummaryRow {
+    pub visit_id: Uuid,
+    pub signed: i64,
+    pub my_draft: bool,
+    pub last_signed_at: Option<OffsetDateTime>,
+}
+
+/// For each visit: how many current signed notes it has, whether the user
+/// has a draft, and when the last note was signed.
+pub async fn note_summaries(
+    c: &mut PgConnection,
+    facility_id: Uuid,
+    visit_ids: &[Uuid],
+    user_id: Uuid,
+) -> sqlx::Result<Vec<NoteSummaryRow>> {
+    sqlx::query_as!(
+        NoteSummaryRow,
+        r#"SELECT visit_id AS "visit_id!",
+                  count(*) FILTER (WHERE status = 'signed' AND replaced_by IS NULL) AS "signed!",
+                  bool_or(status = 'draft' AND author_id = $3) AS "my_draft!",
+                  max(signed_at) AS last_signed_at
+           FROM emr.progress_note
+           WHERE facility_id = $1 AND visit_id = ANY($2)
+           GROUP BY visit_id"#,
+        facility_id,
+        visit_ids,
+        user_id
+    )
+    .fetch_all(c)
+    .await
 }

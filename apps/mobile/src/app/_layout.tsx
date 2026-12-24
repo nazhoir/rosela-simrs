@@ -16,7 +16,10 @@ export default function RootLayout() {
 				}}
 			>
 				<Stack.Screen name="index" options={{ title: 'Masuk' }} />
-				<Stack.Screen name="home" options={{ title: 'Rosela-SIMRS' }} />
+				<Stack.Screen name="home" options={{ title: 'Visite' }} />
+				<Stack.Screen name="visit/[id]/index" options={{ title: 'Rekam medis' }} />
+				<Stack.Screen name="visit/[id]/note" options={{ title: 'CPPT' }} />
+				<Stack.Screen name="visit/[id]/vitals" options={{ title: 'Tanda vital' }} />
 			</Stack>
 		</>
 	);

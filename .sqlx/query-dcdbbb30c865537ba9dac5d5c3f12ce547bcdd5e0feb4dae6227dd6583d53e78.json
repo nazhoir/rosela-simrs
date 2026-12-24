@@ -1,6 +1,6 @@
 {
   "db_name": "PostgreSQL",
-  "query": "SELECT u.display_name, e.practitioner_kind AS \"practitioner_kind?\"\n           FROM iam.user_account u\n           LEFT JOIN core.employee e ON e.id = u.employee_id\n           WHERE u.id = $1",
+  "query": "SELECT u.display_name, e.practitioner_kind AS \"practitioner_kind?\"\n           FROM iam.user_account u\n           LEFT JOIN iam.user_employee ue ON ue.user_id = u.id AND ue.facility_id = $1\n           LEFT JOIN core.employee e ON e.id = ue.employee_id\n           WHERE u.id = $2",
   "describe": {
     "columns": [
       {
@@ -16,6 +16,7 @@
     ],
     "parameters": {
       "Left": [
+        "Uuid",
         "Uuid"
       ]
     },
@@ -24,5 +25,5 @@
       true
     ]
   },
-  "hash": "1ab10ddeb6567d85a7fb4f1df17dcbe962c096170e96a4034e9644cad1f6a11a"
+  "hash": "dcdbbb30c865537ba9dac5d5c3f12ce547bcdd5e0feb4dae6227dd6583d53e78"
 }

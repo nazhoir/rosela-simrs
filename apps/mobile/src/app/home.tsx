@@ -1,76 +1,186 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
-// After login: the active facility. Ward rounds, CPPT and schedules arrive
-// in phase 2 (see the architecture document).
+// The round list: the doctor's own open visits, or a unit's for a nurse.
+// Pull down to refresh. Nothing is kept on the device.
 import type { Schemas } from '@rosela/api-client';
 import { errorText, t } from '@rosela/i18n';
-import { router } from 'expo-router';
-import { useEffect, useState } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { router, useFocusEffect } from 'expo-router';
+import { useCallback, useEffect, useState } from 'react';
+import { FlatList, Pressable, RefreshControl, ScrollView, Text, View } from 'react-native';
+import { Badge, Button, Card, ErrorText, Muted } from '../components/ui';
 import { api, saveTokens } from '../lib/api';
-import { radius, space, usePalette } from '../lib/theme';
+import { cpptLine, vitalsLine } from '../lib/format';
+import { chooseFacility, clearSession, loadMe, useSession } from '../lib/session';
+import { space, usePalette } from '../lib/theme';
+
+type Unit = Schemas['Unit'];
 
 export default function Home() {
 	const p = usePalette();
-	const [me, setMe] = useState<Schemas['Me'] | null>(null);
+	const { me, facilityId, facility } = useSession();
+	const [units, setUnits] = useState<Unit[]>([]);
+	const [unitId, setUnitId] = useState<string | null>(null);
+	const [rounds, setRounds] = useState<Schemas['Rounds'] | null>(null);
 	const [error, setError] = useState<string | null>(null);
+	const [loading, setLoading] = useState(false);
 
 	useEffect(() => {
+		if (!me) loadMe().then((r) => r && setError(errorText(r.error)));
+	}, [me]);
+
+	useEffect(() => {
+		if (!facilityId) return;
+		setUnitId(null);
 		api
-			.GET('/api/v1/auth/me')
-			.then(({ data, error: e }) => (data ? setMe(data) : setError(errorText(e))));
-	}, []);
+			.GET('/api/v1/facilities/{facility_id}/units', {
+				params: { path: { facility_id: facilityId } }
+			})
+			.then(({ data }) =>
+				setUnits(
+					(data?.items ?? []).filter(
+						(u) => u.is_active && (u.kind === 'outpatient' || u.kind === 'emergency')
+					)
+				)
+			);
+	}, [facilityId]);
+
+	const load = useCallback(async () => {
+		if (!facilityId) return;
+		setLoading(true);
+		setError(null);
+		const { data, error: e } = await api.GET('/api/v1/facilities/{facility_id}/rounds', {
+			params: { path: { facility_id: facilityId }, query: { unit_id: unitId ?? undefined } }
+		});
+		setLoading(false);
+		if (data) setRounds(data);
+		else setError(errorText(e));
+	}, [facilityId, unitId]);
+
+	useFocusEffect(
+		useCallback(() => {
+			void load();
+		}, [load])
+	);
 
 	async function logout() {
 		await api.POST('/api/v1/auth/logout');
 		await saveTokens(null);
+		clearSession();
 		router.replace('/');
 	}
 
-	return (
-		<View style={[styles.screen, { backgroundColor: p.background }]}>
-			{error ? <Text style={{ color: p.destructive }}>{error}</Text> : null}
+	const header = (
+		<View style={{ gap: space[3], paddingBottom: space[3] }}>
 			{me ? (
-				<>
-					<Text style={[styles.title, { color: p.foreground }]}>Halo, {me.display_name}</Text>
-					{me.must_change_password ? (
-						<Text style={{ color: p.warning }}>{t('password.change_on_web')}</Text>
-					) : null}
-					{me.facilities.map((f) => (
-						<View
-							key={f.facility.id}
-							style={[styles.card, { backgroundColor: p.card, borderColor: p.border }]}
-						>
-							<Text style={{ color: p.foreground, fontWeight: '600' }}>{f.facility.name}</Text>
-							<Text style={{ color: p.mutedForeground }}>
-								{t(`facility.kind.${f.facility.kind}`)}
-							</Text>
-						</View>
-					))}
-					<Text style={{ color: p.mutedForeground }}>
-						Daftar pasien, visite dan CPPT hadir di fase 2.
-					</Text>
-				</>
+				<Text style={{ color: p.foreground, fontSize: 20, fontWeight: '700' }}>
+					{rounds?.practitioner_name ?? me.display_name}
+				</Text>
 			) : null}
-			<Pressable
-				accessibilityRole="button"
-				onPress={logout}
-				style={[styles.button, { borderColor: p.input }]}
-			>
-				<Text style={{ color: p.foreground }}>{t('action.logout')}</Text>
-			</Pressable>
+			{rounds?.practitioner_kind ? (
+				<Muted>{t(`practitioner.${rounds.practitioner_kind}`)}</Muted>
+			) : null}
+			{me?.must_change_password ? (
+				<Text style={{ color: p.warning }}>{t('password.change_on_web')}</Text>
+			) : null}
+			{me && me.facilities.length > 1 ? (
+				<ScrollView horizontal contentContainerStyle={{ gap: space[2] }}>
+					{me.facilities.map((f) => (
+						<Chip
+							key={f.facility.id}
+							label={f.facility.name}
+							on={f.facility.id === facilityId}
+							onPress={() => chooseFacility(f.facility.id)}
+						/>
+					))}
+				</ScrollView>
+			) : facility ? (
+				<Muted>{facility.facility.name}</Muted>
+			) : null}
+			<ScrollView horizontal contentContainerStyle={{ gap: space[2] }}>
+				<Chip label="Pasien saya" on={unitId === null} onPress={() => setUnitId(null)} />
+				{units.map((u) => (
+					<Chip key={u.id} label={u.name} on={unitId === u.id} onPress={() => setUnitId(u.id)} />
+				))}
+			</ScrollView>
+			<ErrorText message={error} />
+			{rounds && unitId === null && !rounds.practitioner_name ? (
+				<Card>
+					<Muted>
+						Akun Anda belum tertaut ke data pegawai di fasilitas ini, jadi daftar pasien Anda
+						kosong. Minta admin menautkannya di menu Pengguna, atau pilih unit di atas.
+					</Muted>
+				</Card>
+			) : null}
 		</View>
+	);
+
+	return (
+		<FlatList
+			style={{ backgroundColor: p.background }}
+			contentContainerStyle={{ padding: space[4], gap: space[3] }}
+			data={rounds?.patients ?? []}
+			keyExtractor={(x) => x.visit.id}
+			ListHeaderComponent={header}
+			ListEmptyComponent={
+				rounds && (unitId !== null || rounds.practitioner_name) ? (
+					<Muted>Tidak ada pasien yang masih dilayani.</Muted>
+				) : undefined
+			}
+			ListFooterComponent={
+				<View style={{ paddingTop: space[6] }}>
+					<Button variant="outline" label={t('action.logout')} onPress={logout} />
+				</View>
+			}
+			refreshControl={<RefreshControl refreshing={loading} onRefresh={load} />}
+			renderItem={({ item }) => <PatientRow item={item} />}
+		/>
 	);
 }
 
-const styles = StyleSheet.create({
-	screen: { flex: 1, padding: space[6], gap: space[4] },
-	title: { fontSize: 22, fontWeight: '700' },
-	card: { borderWidth: 1, borderRadius: radius.lg, padding: space[4], gap: space[1] },
-	button: {
-		height: 44,
-		borderWidth: 1,
-		borderRadius: radius.md,
-		alignItems: 'center',
-		justifyContent: 'center'
-	}
-});
+function PatientRow({ item }: { item: Schemas['RoundPatient'] }) {
+	const p = usePalette();
+	const v = item.visit;
+	const vitals = vitalsLine(item.vitals);
+	return (
+		<Pressable
+			accessibilityRole="button"
+			onPress={() => router.push({ pathname: '/visit/[id]', params: { id: v.id } })}
+		>
+			<Card>
+				<View style={{ flexDirection: 'row', justifyContent: 'space-between', gap: space[2] }}>
+					<Text style={{ color: p.foreground, fontWeight: '700', flex: 1 }}>{v.patient_name}</Text>
+					<Text style={{ color: p.primary, fontWeight: '700' }}>{v.queue_code}</Text>
+				</View>
+				<Muted>
+					{v.mrn} · {t(`sex.short.${v.sex}`)}
+					{v.age_years != null ? ` · ${v.age_years} th` : ''} · {v.unit_name}
+				</Muted>
+				<View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space[2] }}>
+					<Badge text={t(`visit.status.${v.status}`)} tone="primary" />
+					<Badge text={cpptLine(item)} tone={item.my_draft ? 'warning' : 'neutral'} />
+				</View>
+				{vitals ? <Text style={{ color: p.foreground }}>{vitals}</Text> : null}
+			</Card>
+		</Pressable>
+	);
+}
+
+function Chip({ label, on, onPress }: { label: string; on: boolean; onPress: () => void }) {
+	const p = usePalette();
+	return (
+		<Pressable
+			accessibilityRole="button"
+			accessibilityState={{ selected: on }}
+			onPress={onPress}
+			style={{
+				borderWidth: 1,
+				borderColor: on ? p.primary : p.input,
+				backgroundColor: on ? p.secondary : p.card,
+				borderRadius: 999,
+				paddingHorizontal: space[3],
+				paddingVertical: space[2]
+			}}
+		>
+			<Text style={{ color: on ? p.secondaryForeground : p.foreground }}>{label}</Text>
+		</Pressable>
+	);
+}

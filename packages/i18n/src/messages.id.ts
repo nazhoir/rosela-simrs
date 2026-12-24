@@ -163,6 +163,7 @@ export const messages = {
 	'iam.role_is_system': 'Peran bawaan tidak dapat diubah atau dihapus.',
 	'iam.role_not_found': 'Peran tidak ditemukan.',
 	'iam.roles_required': 'Pilih setidaknya satu peran.',
+	'iam.employee_taken': 'Pegawai ini sudah tertaut ke akun lain.',
 
 	// Navigation groups and the header
 	'nav.group.services': 'Pelayanan',
@@ -178,6 +179,10 @@ export const messages = {
 	'header.no_facility': 'Akun ini belum punya peran di fasyankes mana pun. Hubungi admin.',
 
 	// Users
+	'users.employee': 'Data pegawai',
+	'users.employee_help':
+		'Pegawai yang menjadi akun ini: penulis CPPT dan pemilik daftar visite di aplikasi mobile.',
+	'users.no_employee': 'Tidak tertaut',
 	'users.title': 'Pengguna',
 	'users.help':
 		'Akun pengguna dan perannya di fasyankes ini. Akun baru memakai kata sandi sementara yang wajib diganti saat pertama masuk.',
@@ -333,6 +338,7 @@ export const messages = {
 	// Errors: patients, schedules and visits
 	'core.unit_not_found': 'Unit tidak ditemukan atau tidak aktif.',
 	'core.employee_not_found': 'Pegawai tidak ditemukan.',
+	'core.employee_inactive': 'Pegawai ini sudah tidak aktif.',
 	'patient.not_found': 'Pasien tidak ditemukan.',
 	'patient.nik_required': 'Isi NIK, atau pilih alasan pasien tidak punya NIK.',
 	'patient.nik_reason_with_nik': 'Alasan tanpa NIK hanya dipilih bila NIK dikosongkan.',

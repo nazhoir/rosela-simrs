@@ -6,6 +6,7 @@
 - [SATUSEHAT: connecting a facility and what is sent](satusehat.md)
 - [BPJS VClaim: connecting a facility, SEP and control letters](bpjs.md)
 - [Desktop counter, kiosk and their devices](devices.md)
+- [Mobile app for doctors and nurses](mobile.md)
 - [Architecture](architecture.md)
 - [Server installation](deploy.md)
 - [Licensing](licensing.md)

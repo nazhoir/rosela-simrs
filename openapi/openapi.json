@@ -6456,6 +6456,58 @@
         }
       }
     },
+    "/api/v1/facilities/{facility_id}/rounds": {
+      "get": {
+        "tags": [
+          "clinical"
+        ],
+        "summary": "The signed-in practitioner's open visits, or every open visit of a unit",
+        "operationId": "listRounds",
+        "parameters": [
+          {
+            "name": "facility_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "unit_id",
+            "in": "query",
+            "description": "Every open visit of this unit (a nurse's view). Without it, the\nvisits whose practitioner is the signed-in user's employee record.",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Rounds"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/facilities/{facility_id}/satusehat/check": {
       "post": {
         "tags": [
@@ -11773,6 +11825,14 @@
           "display_name": {
             "type": "string"
           },
+          "employee_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid",
+            "description": "The employee record this account is in this facility, if any: the\nauthor of notes and the owner of the mobile round list."
+          },
           "id": {
             "type": "string",
             "format": "uuid"
@@ -13305,6 +13365,14 @@
                 },
                 "display_name": {
                   "type": "string"
+                },
+                "employee_id": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "format": "uuid",
+                  "description": "The employee record this account is in this facility, if any: the\nauthor of notes and the owner of the mobile round list."
                 },
                 "id": {
                   "type": "string",
@@ -15780,6 +15848,13 @@
           "display_name": {
             "type": "string"
           },
+          "employee_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
+          },
           "role_ids": {
             "type": "array",
             "items": {
@@ -17888,6 +17963,80 @@
           }
         }
       },
+      "RoundPatient": {
+        "type": "object",
+        "required": [
+          "visit",
+          "notes_signed",
+          "my_draft"
+        ],
+        "properties": {
+          "last_note_at": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
+          "my_draft": {
+            "type": "boolean",
+            "description": "True when the user has an unsigned draft note on the visit."
+          },
+          "notes_signed": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Current signed CPPT notes of the visit."
+          },
+          "visit": {
+            "$ref": "#/components/schemas/Visit"
+          },
+          "vitals": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/VitalSigns",
+                "description": "The latest vital signs; only for those who may read the record."
+              }
+            ]
+          }
+        }
+      },
+      "Rounds": {
+        "type": "object",
+        "required": [
+          "patients"
+        ],
+        "properties": {
+          "patients": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RoundPatient"
+            }
+          },
+          "practitioner_kind": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "practitioner_name": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "The employee the user is in this facility; null when the account is\nnot linked to one (an administrator links it under Users)."
+          },
+          "unit_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
+          }
+        }
+      },
       "Route": {
         "type": "string",
         "enum": [
@@ -19410,6 +19559,14 @@
         "properties": {
           "display_name": {
             "type": "string"
+          },
+          "employee_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid",
+            "description": "The employee record this account is in this facility; empty unlinks."
           },
           "role_ids": {
             "type": "array",

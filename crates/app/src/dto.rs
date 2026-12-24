@@ -503,6 +503,9 @@ pub struct FacilityUser {
     pub created_at: OffsetDateTime,
     /// Roles held in this facility.
     pub role_ids: Vec<Uuid>,
+    /// The employee record this account is in this facility, if any: the
+    /// author of notes and the owner of the mobile round list.
+    pub employee_id: Option<Uuid>,
 }
 
 #[derive(Debug, Deserialize, ToSchema)]
@@ -512,6 +515,8 @@ pub struct NewUser {
     /// Given to the user in person; they must change it at first sign-in.
     pub temporary_password: String,
     pub role_ids: Vec<Uuid>,
+    #[serde(default)]
+    pub employee_id: Option<Uuid>,
 }
 
 #[derive(Debug, Deserialize, ToSchema)]
@@ -519,6 +524,9 @@ pub struct UserUpdate {
     pub display_name: String,
     /// The user's roles in this facility. Empty removes the user from it.
     pub role_ids: Vec<Uuid>,
+    /// The employee record this account is in this facility; empty unlinks.
+    #[serde(default)]
+    pub employee_id: Option<Uuid>,
 }
 
 #[derive(Debug, Deserialize, ToSchema)]
@@ -659,6 +667,7 @@ mod lab;
 mod outpatient;
 mod pharmacy;
 mod radiology;
+mod rounds;
 mod satusehat;
 mod stock;
 pub use billing::*;
@@ -670,5 +679,6 @@ pub use lab::*;
 pub use outpatient::*;
 pub use pharmacy::*;
 pub use radiology::*;
+pub use rounds::*;
 pub use satusehat::*;
 pub use stock::*;

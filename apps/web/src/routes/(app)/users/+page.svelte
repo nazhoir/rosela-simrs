@@ -1,11 +1,11 @@
 <!-- SPDX-License-Identifier: AGPL-3.0-or-later -->
-<!-- User accounts of the active facility: add, change roles, reset the
-     password, deactivate. -->
+<!-- User accounts of the active facility: add, change roles, link to an
+     employee record, reset the password, deactivate. -->
 <script lang="ts">
 	import type { Schemas } from '@rosela/api-client';
 	import { userForm, userUpdateForm } from '@rosela/forms';
 	import { errorText, t } from '@rosela/i18n';
-	import { Badge, Button, Card, Checkbox, DataTable, Field, Input } from '@rosela/ui';
+	import { Badge, Button, Card, Checkbox, DataTable, Field, Input, Select } from '@rosela/ui';
 	import { onMount } from 'svelte';
 	import { api } from '#lib/api.js';
 	import FormError from '#lib/components/form-error.svelte';
@@ -16,6 +16,7 @@
 	const canManage = session.can('iam.user.manage');
 	let users = $state<Schemas['FacilityUser'][]>([]);
 	let roles = $state<Schemas['Role'][]>([]);
+	let employees = $state<Schemas['Employee'][]>([]);
 	let failure = $state<string | null>(null);
 	let note = $state<string | null>(null);
 
@@ -24,7 +25,8 @@
 		username: '',
 		display_name: '',
 		temporary_password: '',
-		role_ids: [] as string[]
+		role_ids: [] as string[],
+		employee_id: ''
 	});
 	let errors = $state<Record<string, string>>({});
 	let busy = $state(false);
@@ -34,21 +36,33 @@
 		user: Schemas['FacilityUser'];
 		display_name: string;
 		role_ids: string[];
+		employee_id: string;
 		temporary_password: string;
 	} | null>(null);
 	let editErrors = $state<Record<string, string>>({});
 
 	const roleName = (id: string) => roles.find((r) => r.id === id)?.name ?? '';
+	const employeeName = (id: string | null | undefined) =>
+		employees.find((e) => e.id === id)?.full_name ?? '';
+	/** Active employees not yet linked to another account. */
+	const linkable = (own: string | null | undefined) =>
+		employees.filter(
+			(e) => e.id === own || (e.is_active && !users.some((u) => u.employee_id === e.id))
+		);
 
 	async function load() {
 		const path = { params: { path: { facility_id } } };
-		const [u, r] = await Promise.all([
+		const [u, r, e] = await Promise.all([
 			api.GET('/api/v1/facilities/{facility_id}/users', path),
-			api.GET('/api/v1/facilities/{facility_id}/roles', path)
+			api.GET('/api/v1/facilities/{facility_id}/roles', path),
+			session.can('core.employee.read')
+				? api.GET('/api/v1/facilities/{facility_id}/employees', path)
+				: Promise.resolve({ data: null })
 		]);
 		if (u.data) users = u.data.items;
 		else failure = errorText(u.error);
 		roles = r.data?.items ?? [];
+		employees = e.data?.items ?? [];
 	}
 	onMount(load);
 
@@ -65,7 +79,7 @@
 		e.preventDefault();
 		failure = null;
 		note = null;
-		const v = validate(userForm, form);
+		const v = validate(userForm, { ...form, employee_id: form.employee_id || null });
 		errors = v.errors ?? {};
 		if (!v.data) return;
 		busy = true;
@@ -81,7 +95,13 @@
 			return;
 		}
 		note = t('users.created', { name: data.display_name });
-		form = { username: '', display_name: '', temporary_password: '', role_ids: [] };
+		form = {
+			username: '',
+			display_name: '',
+			temporary_password: '',
+			role_ids: [],
+			employee_id: ''
+		};
 		adding = false;
 		await load();
 	}
@@ -93,6 +113,7 @@
 			user,
 			display_name: user.display_name,
 			role_ids: [...user.role_ids],
+			employee_id: user.employee_id ?? '',
 			temporary_password: ''
 		};
 	}
@@ -100,7 +121,10 @@
 	async function save() {
 		if (!editing) return;
 		failure = null;
-		const v = validate(userUpdateForm, editing);
+		const v = validate(userUpdateForm, {
+			...editing,
+			employee_id: editing.employee_id || null
+		});
 		editErrors = v.errors ?? {};
 		if (!v.data) return;
 		busy = true;
@@ -110,7 +134,9 @@
 		});
 		busy = false;
 		if (res.error) {
-			failure = errorText(res.error);
+			const f = fieldError(res.error);
+			if (f) editErrors = f;
+			else failure = errorText(res.error);
 			return;
 		}
 		note = res.response.status === 204 ? t('users.removed') : t('users.saved');
@@ -200,6 +226,19 @@
 					invalid={!!errors.temporary_password}
 				/>
 			</Field>
+			<Field
+				label={t('users.employee')}
+				id="employee"
+				hint={t('users.employee_help')}
+				error={errors.employee_id}
+			>
+				<Select id="employee" bind:value={form.employee_id}>
+					<option value="">{t('users.no_employee')}</option>
+					{#each linkable(null) as e (e.id)}
+						<option value={e.id}>{e.full_name} · {e.employee_number}</option>
+					{/each}
+				</Select>
+			</Field>
 			<fieldset class="grid gap-2">
 				<legend class="mb-1.5 text-sm font-medium">{t('users.roles')}</legend>
 				{#each roles as role (role.id)}
@@ -228,6 +267,19 @@
 			<div class="grid content-start gap-4">
 				<Field label={t('users.display_name')} id="edit_name" error={editErrors.display_name}>
 					<Input id="edit_name" bind:value={editing.display_name} />
+				</Field>
+				<Field
+					label={t('users.employee')}
+					id="edit_employee"
+					hint={t('users.employee_help')}
+					error={editErrors.employee_id}
+				>
+					<Select id="edit_employee" bind:value={editing.employee_id}>
+						<option value="">{t('users.no_employee')}</option>
+						{#each linkable(editing.user.employee_id) as e (e.id)}
+							<option value={e.id}>{e.full_name} · {e.employee_number}</option>
+						{/each}
+					</Select>
 				</Field>
 				<fieldset class="grid gap-2">
 					<legend class="mb-1.5 text-sm font-medium">{t('users.roles')}</legend>
@@ -318,7 +370,10 @@
 							({t('users.you')})
 						</span>{/if}
 				</div>
-				<div class="text-xs text-muted-foreground">@{u.username}</div>
+				<div class="text-xs text-muted-foreground">
+					@{u.username}{#if u.employee_id && employeeName(u.employee_id)}
+						· {employeeName(u.employee_id)}{/if}
+				</div>
 			</td>
 			<td class="px-3 py-2">{u.role_ids.map(roleName).join(', ')}</td>
 			<td class="px-3 py-2">
