@@ -1,0 +1,149 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT id, facility_id, visit_id, number, card_number, sep_date, service, basis,\n                referral_number, referral_date, referral_ppk, control_number, poli_code,\n                dpjp_code, diagnosis_code, class_entitled, participant_name, participant_kind,\n                created_by, created_at, deleted_at, delete_reason\n         FROM integration.bpjs_sep\n         WHERE facility_id = $1 AND visit_id = $2 AND deleted_at IS NULL",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 1,
+        "name": "facility_id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 2,
+        "name": "visit_id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 3,
+        "name": "number",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 4,
+        "name": "card_number",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 5,
+        "name": "sep_date",
+        "type_info": "Date"
+      },
+      {
+        "ordinal": 6,
+        "name": "service",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 7,
+        "name": "basis",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 8,
+        "name": "referral_number",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 9,
+        "name": "referral_date",
+        "type_info": "Date"
+      },
+      {
+        "ordinal": 10,
+        "name": "referral_ppk",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 11,
+        "name": "control_number",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 12,
+        "name": "poli_code",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 13,
+        "name": "dpjp_code",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 14,
+        "name": "diagnosis_code",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 15,
+        "name": "class_entitled",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 16,
+        "name": "participant_name",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 17,
+        "name": "participant_kind",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 18,
+        "name": "created_by",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 19,
+        "name": "created_at",
+        "type_info": "Timestamptz"
+      },
+      {
+        "ordinal": 20,
+        "name": "deleted_at",
+        "type_info": "Timestamptz"
+      },
+      {
+        "ordinal": 21,
+        "name": "delete_reason",
+        "type_info": "Text"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      true,
+      true,
+      true,
+      true,
+      false,
+      false,
+      false,
+      true,
+      false,
+      true,
+      false,
+      false,
+      true,
+      true
+    ]
+  },
+  "hash": "f47149ec61e87182f18803bf1b562594c8464e78f68972dbec7fcb9eee5d486f"
+}

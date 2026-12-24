@@ -2,6 +2,7 @@
 pub mod audit_log;
 pub mod auth;
 pub mod billing;
+pub mod bpjs;
 pub mod clinical;
 pub mod devices;
 pub mod emergency;

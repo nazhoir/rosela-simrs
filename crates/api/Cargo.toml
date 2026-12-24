@@ -44,6 +44,7 @@ chrono = { version = "0.4", default-features = false, features = ["clock"] }
 openidconnect.workspace = true
 rsa = { version = "0.9", features = ["pem"] }
 rosela-audit.workspace = true
+rosela-integrations.workspace = true
 url.workspace = true
 webauthn-authenticator-rs = { version = "0.5", features = ["softpasskey"] }
 webauthn-rs.workspace = true

@@ -31,10 +31,10 @@ code_enum! {
 }
 
 code_enum! {
-    /// Who pays. Phase 1 serves self-paying patients; BPJS and insurers
-    /// arrive with their integrations.
+    /// Who pays: the patient, or BPJS Kesehatan (JKN) under a SEP.
     pub enum Payer {
         SelfPay => "self_pay",
+        Bpjs => "bpjs",
     }
 }
 

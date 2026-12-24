@@ -388,7 +388,20 @@ pub async fn pay(
         tx.commit().await?;
         return Err(AppError::Conflict("billing.total_changed"));
     }
+    // A BPJS visit is settled by its SEP; a self-paying one never is.
+    let bpjs_visit = Payer::parse(&v.payer) == Some(Payer::Bpjs);
+    if bpjs_visit != (input.method == PaymentMethod::Bpjs) {
+        return Err(AppError::invalid("method", "billing.method_payer_mismatch"));
+    }
+    if bpjs_visit
+        && rosela_db::repo::bpjs::active_sep(&mut tx, facility, v.id)
+            .await?
+            .is_none()
+    {
+        return Err(AppError::Conflict("bpjs.sep_not_found"));
+    }
     let (tendered, change, edc_reference) = match input.method {
+        PaymentMethod::Bpjs => (None, None, None),
         PaymentMethod::Cash => {
             let tendered = input
                 .tendered

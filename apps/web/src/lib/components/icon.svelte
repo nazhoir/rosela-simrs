@@ -12,6 +12,7 @@
 		satusehat:
 			'M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5L18 18M6 18l2.5-2.5M15.5 8.5L18 6',
 		cashier: 'M3 7h18v12H3zM3 7l3-4h12l3 4M16 13h2',
+		bpjs: 'M12 3l8 3v6c0 4.5-3.4 8.3-8 9-4.6-.7-8-4.5-8-9V6zM12 8v8M8 12h8',
 		pharmacy: 'M7 3h10v4H7zM6 7h12v14H6zM10 14h4M12 12v4',
 		laboratory: 'M9 3h6M10 3v6l-5 9a2 2 0 0 0 1.7 3h10.6a2 2 0 0 0 1.7-3l-5-9V3M7.5 15h9',
 		radiology: 'M4 4h16v16H4zM12 7v10M9 9h6M8.5 12h7M9 15h6',

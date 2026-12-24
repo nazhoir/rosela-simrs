@@ -128,6 +128,12 @@
 					icon: 'satusehat',
 					perm: 'integration.satusehat.read'
 				},
+				{
+					href: '/(app)/bpjs',
+					label: t('nav.bpjs'),
+					icon: 'bpjs',
+					perm: 'integration.bpjs.manage'
+				},
 				{ href: '/(app)/audit', label: t('nav.audit'), icon: 'audit', perm: 'audit.event.read' },
 				{
 					href: '/(app)/settings/registry',

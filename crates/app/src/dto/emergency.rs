@@ -5,6 +5,7 @@
 use super::Visit;
 use rosela_domain::emergency::{ArrivalMode, CaseKind, Disposition};
 use rosela_domain::patient::Sex;
+use rosela_domain::visit::Payer;
 use serde::{Deserialize, Serialize};
 use time::OffsetDateTime;
 use utoipa::{IntoParams, ToSchema};
@@ -38,6 +39,13 @@ pub struct ArrivalInput {
     /// The doctor in charge, when already known.
     #[serde(default)]
     pub practitioner_id: Option<Uuid>,
+    /// BPJS for a JKN participant, who then needs a SEP.
+    #[serde(default = "self_pay")]
+    pub payer: Payer,
+}
+
+fn self_pay() -> Payer {
+    Payer::SelfPay
 }
 
 #[derive(Debug, Deserialize, ToSchema)]

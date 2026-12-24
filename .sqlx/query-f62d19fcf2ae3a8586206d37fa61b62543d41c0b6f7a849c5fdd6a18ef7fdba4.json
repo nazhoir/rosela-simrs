@@ -1,0 +1,70 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT facility_id, enabled, environment, vclaim_url, cons_id, secret, user_key,\n                ppk_code, updated_at\n         FROM integration.bpjs_setting WHERE facility_id = $1",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "facility_id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 1,
+        "name": "enabled",
+        "type_info": "Bool"
+      },
+      {
+        "ordinal": 2,
+        "name": "environment",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 3,
+        "name": "vclaim_url",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 4,
+        "name": "cons_id",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 5,
+        "name": "secret",
+        "type_info": "Bytea"
+      },
+      {
+        "ordinal": 6,
+        "name": "user_key",
+        "type_info": "Bytea"
+      },
+      {
+        "ordinal": 7,
+        "name": "ppk_code",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 8,
+        "name": "updated_at",
+        "type_info": "Timestamptz"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false
+    ]
+  },
+  "hash": "f62d19fcf2ae3a8586206d37fa61b62543d41c0b6f7a849c5fdd6a18ef7fdba4"
+}

@@ -10,6 +10,7 @@
 	import { resolve } from '$app/paths';
 	import { page } from '$app/state';
 	import { api } from '#lib/api.js';
+	import BpjsVisit from '#lib/components/bpjs-visit.svelte';
 	import CodeSearch from '#lib/components/code-search.svelte';
 	import FormError from '#lib/components/form-error.svelte';
 	import LabOrders from '#lib/components/lab-orders.svelte';
@@ -652,6 +653,9 @@
 			{/if}
 			{#if session.can('radiology.order.read')}
 				<RadiologyOrders visitId={visit_id} {open} />
+			{/if}
+			{#if rec?.visit.payer === 'bpjs'}
+				<BpjsVisit visitId={visit_id} />
 			{/if}
 
 			<Card title="Alergi">

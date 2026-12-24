@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 //! Clients for Indonesian health integrations: SATUSEHAT (FHIR R4) and BPJS
-//! Kesehatan (VClaim, Antrean, Aplicares).
+//! Kesehatan (VClaim, Antrean).
 //!
 //! This crate is Apache-2.0 so that other SIMRS vendors can use and improve
 //! it. It must not depend on any AGPL crate of Rosela-SIMRS; CI enforces this
@@ -9,7 +9,7 @@
 //!
 //! It holds the shared resilience pieces (retry policy, circuit breaker),
 //! the SATUSEHAT client (access token, Patient and Practitioner search by
-//! NIK, transaction bundles) and, in phase 2, BPJS. TLS certificates are
+//! NIK, transaction bundles) and the BPJS client. TLS certificates are
 //! always verified.
 
 pub mod bpjs;

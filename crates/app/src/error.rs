@@ -22,6 +22,10 @@ pub enum AppError {
     NotFound(&'static str),
     #[error("conflict: {0}")]
     Conflict(&'static str),
+    /// Another system (BPJS) refused the request; its message is shown
+    /// to the operator as it came.
+    #[error("refused: {code}")]
+    Refused { code: &'static str, message: String },
     #[error("too many attempts")]
     RateLimited,
     #[error("account locked for {retry_after} s")]
@@ -38,6 +42,7 @@ impl AppError {
             AppError::Forbidden { .. } => "auth.forbidden",
             AppError::NotFound(code) => code,
             AppError::Conflict(code) => code,
+            AppError::Refused { code, .. } => code,
             AppError::RateLimited => "auth.rate_limited",
             AppError::Locked { .. } => "auth.locked",
             AppError::Internal(_) => "common.internal",
@@ -54,6 +59,9 @@ impl AppError {
             }
             AppError::Forbidden { permission } => {
                 p.insert("permission".into(), permission.clone());
+            }
+            AppError::Refused { message, .. } => {
+                p.insert("message".into(), message.clone());
             }
             AppError::Locked { retry_after } => {
                 p.insert("minutes".into(), ((retry_after + 59) / 60).to_string());
