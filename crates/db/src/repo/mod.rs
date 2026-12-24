@@ -6,6 +6,7 @@ pub mod core;
 pub mod emergency;
 pub mod emr;
 pub mod iam;
+pub mod inpatient;
 pub mod jkn;
 pub mod lab;
 pub mod outbox;

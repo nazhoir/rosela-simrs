@@ -177,6 +177,21 @@ pub async fn save_prescription(
     ))
 }
 
+/// Sends the draft prescription of an inpatient to the pharmacy now
+#[utoipa::path(post, path = "/api/v1/facilities/{facility_id}/visits/{visit_id}/prescription/submit", operation_id = "submitPrescription", tag = "clinical",
+    params(("facility_id" = Uuid, Path), ("visit_id" = Uuid, Path)),
+    responses((status = 200, body = Prescription), (status = 409, body = ErrorBody), (status = 422, body = ErrorBody)))]
+pub async fn submit_prescription(
+    State(app): State<App>,
+    Meta(meta): Meta,
+    a: Auth,
+    Path((facility_id, visit_id)): Path<(Uuid, Uuid)>,
+) -> ApiResult<Json<Prescription>> {
+    Ok(Json(
+        uc::submit_prescription(&app, &meta, &a.principal, facility_id, visit_id).await?,
+    ))
+}
+
 #[utoipa::path(get, path = "/api/v1/facilities/{facility_id}/patients/{patient_id}/allergies", operation_id = "listAllergies", tag = "clinical",
     params(("facility_id" = Uuid, Path), ("patient_id" = Uuid, Path)),
     responses((status = 200, body = List<Allergy>), (status = 403, body = ErrorBody)))]

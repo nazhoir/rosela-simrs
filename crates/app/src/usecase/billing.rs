@@ -81,7 +81,7 @@ pub async fn set_unit_tariff(
     let mut tx = app.facility_tx(facility).await?;
     let unit = core::get_unit(&mut tx, facility, unit_id)
         .await?
-        .filter(|u| u.kind == "outpatient")
+        .filter(|u| u.kind == "outpatient" || u.kind == "inpatient")
         .ok_or(AppError::NotFound("core.unit_not_found"))?;
     let tariffs = core::list_tariffs(&mut tx, facility).await?;
     for (field, id) in [
@@ -185,7 +185,12 @@ async fn charges(
     if let Some(c) = registration {
         all.push((LineKind::Registration, c));
     }
-    if let Some(c) = consultation
+    let inpatient = rosela_db::repo::inpatient::admission_state(tx, facility, v.id)
+        .await?
+        .is_some();
+    if inpatient {
+        all.extend(inpatient_charges(tx, facility, v.id, consultation).await?);
+    } else if let Some(c) = consultation
         && v.exam_started_at.is_some()
     {
         all.push((LineKind::Consultation, c));
@@ -222,6 +227,66 @@ async fn charges(
         })
         .collect();
     Ok((lines, total))
+}
+
+/// What an inpatient stay adds: each bed at the daily tariff of its care
+/// class for the days charged to it, and the ward's consultation tariff for
+/// each day a doctor signed a note (visite), per doctor.
+async fn inpatient_charges(
+    tx: &mut Tx,
+    facility: Uuid,
+    visit_id: Uuid,
+    consultation: Option<Charge>,
+) -> AppResult<Vec<(LineKind, Charge)>> {
+    use rosela_db::repo::inpatient as ward;
+    use rosela_domain::inpatient::charged_days;
+    let mut out = Vec::new();
+    let stays = ward::stays_of(tx, facility, visit_id).await?;
+    let tariffs = ward::list_class_tariffs(tx, facility).await?;
+    let days = charged_days(
+        &stays
+            .iter()
+            .map(|s| (s.start_day, s.end_day))
+            .collect::<Vec<_>>(),
+    );
+    for (s, d) in stays.iter().zip(days) {
+        if d == 0 {
+            continue;
+        }
+        if let Some(t) = tariffs.iter().find(|t| t.care_class == s.care_class) {
+            out.push((
+                LineKind::Room,
+                Charge {
+                    source_id: s.id,
+                    description: format!("{} · {} {}", t.tariff_name, s.room_name, s.bed_code),
+                    quantity: Decimal::from(d),
+                    unit_price: t.amount,
+                },
+            ));
+        }
+    }
+    if let Some(c) = consultation {
+        let visits = ward::doctor_visit_days(tx, facility, visit_id).await?;
+        let mut doctors: Vec<(String, i64)> = Vec::new();
+        for (_, name) in visits {
+            match doctors.iter_mut().find(|(n, _)| *n == name) {
+                Some((_, count)) => *count += 1,
+                None => doctors.push((name, 1)),
+            }
+        }
+        for (name, count) in doctors {
+            out.push((
+                LineKind::DoctorVisit,
+                Charge {
+                    source_id: c.source_id,
+                    description: format!("{} · {name}", c.description),
+                    quantity: Decimal::from(count),
+                    unit_price: c.unit_price,
+                },
+            ));
+        }
+    }
+    Ok(out)
 }
 
 async fn invoice_dto(tx: &mut Tx, facility: Uuid, inv: InvoiceRow) -> AppResult<Invoice> {

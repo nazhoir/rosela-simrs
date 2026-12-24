@@ -511,6 +511,8 @@ pub struct PrescriptionItemRow {
     pub instructions: Option<String>,
 }
 
+/// The latest prescription of a visit. An outpatient visit has one; an
+/// inpatient visit has one after another over its stay.
 pub async fn prescription_of_visit(
     c: &mut PgConnection,
     facility_id: Uuid,
@@ -520,11 +522,31 @@ pub async fn prescription_of_visit(
         PrescriptionRow,
         "SELECT id, facility_id, visit_id, patient_id, prescriber_id, status, note, created_at,
                 submitted_at
-         FROM emr.prescription WHERE facility_id = $1 AND visit_id = $2",
+         FROM emr.prescription WHERE facility_id = $1 AND visit_id = $2
+         ORDER BY created_at DESC, id DESC LIMIT 1",
         facility_id,
         visit_id
     )
     .fetch_optional(c)
+    .await
+}
+
+/// Every prescription of a visit, newest first.
+pub async fn prescriptions_of_visit(
+    c: &mut PgConnection,
+    facility_id: Uuid,
+    visit_id: Uuid,
+) -> sqlx::Result<Vec<PrescriptionRow>> {
+    sqlx::query_as!(
+        PrescriptionRow,
+        "SELECT id, facility_id, visit_id, patient_id, prescriber_id, status, note, created_at,
+                submitted_at
+         FROM emr.prescription WHERE facility_id = $1 AND visit_id = $2
+         ORDER BY created_at DESC, id DESC",
+        facility_id,
+        visit_id
+    )
+    .fetch_all(c)
     .await
 }
 

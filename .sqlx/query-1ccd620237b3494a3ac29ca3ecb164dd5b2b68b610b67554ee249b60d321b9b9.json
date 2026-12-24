@@ -1,0 +1,185 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT a.visit_id, a.facility_id, a.patient_id, a.admitted_at, a.origin,\n                      a.origin_visit_id, a.attending_id, e.full_name AS attending_name,\n                      a.care_class, a.entitled_class, a.admission_diagnosis, a.admission_note,\n                      ua.display_name AS admitted_by_name, a.discharged_at, a.discharge_kind,\n                      a.discharge_condition, a.time_of_death, a.referred_to, a.discharge_reason,\n                      a.hospital_course, a.discharge_instructions, a.follow_up,\n                      ud.display_name AS \"discharged_by_name?\",\n                      b.id AS \"bed_id?\", b.code AS \"bed_code?\", r.name AS \"room_name?\",\n                      (a.admitted_at AT TIME ZONE f.time_zone)::date AS \"admitted_day!\",\n                      (a.discharged_at AT TIME ZONE f.time_zone)::date AS \"discharged_day?\"\n               FROM inpatient.admission a\n               JOIN core.facility f ON f.id = a.facility_id\n               JOIN core.employee e ON e.id = a.attending_id\n               JOIN iam.user_account ua ON ua.id = a.admitted_by\n               LEFT JOIN iam.user_account ud ON ud.id = a.discharged_by\n               LEFT JOIN LATERAL (\n                   SELECT bed_id FROM inpatient.bed_stay\n                   WHERE visit_id = a.visit_id ORDER BY started_at DESC LIMIT 1\n               ) cur ON true\n               LEFT JOIN inpatient.bed b ON b.id = cur.bed_id\n               LEFT JOIN inpatient.room r ON r.id = b.room_id\n               WHERE a.facility_id = $1 AND a.visit_id = $2",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "visit_id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 1,
+        "name": "facility_id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 2,
+        "name": "patient_id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 3,
+        "name": "admitted_at",
+        "type_info": "Timestamptz"
+      },
+      {
+        "ordinal": 4,
+        "name": "origin",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 5,
+        "name": "origin_visit_id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 6,
+        "name": "attending_id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 7,
+        "name": "attending_name",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 8,
+        "name": "care_class",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 9,
+        "name": "entitled_class",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 10,
+        "name": "admission_diagnosis",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 11,
+        "name": "admission_note",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 12,
+        "name": "admitted_by_name",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 13,
+        "name": "discharged_at",
+        "type_info": "Timestamptz"
+      },
+      {
+        "ordinal": 14,
+        "name": "discharge_kind",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 15,
+        "name": "discharge_condition",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 16,
+        "name": "time_of_death",
+        "type_info": "Timestamptz"
+      },
+      {
+        "ordinal": 17,
+        "name": "referred_to",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 18,
+        "name": "discharge_reason",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 19,
+        "name": "hospital_course",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 20,
+        "name": "discharge_instructions",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 21,
+        "name": "follow_up",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 22,
+        "name": "discharged_by_name?",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 23,
+        "name": "bed_id?",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 24,
+        "name": "bed_code?",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 25,
+        "name": "room_name?",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 26,
+        "name": "admitted_day!",
+        "type_info": "Date"
+      },
+      {
+        "ordinal": 27,
+        "name": "discharged_day?",
+        "type_info": "Date"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      true,
+      false,
+      false,
+      false,
+      true,
+      false,
+      true,
+      false,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      false,
+      false,
+      false,
+      false,
+      null,
+      null
+    ]
+  },
+  "hash": "1ccd620237b3494a3ac29ca3ecb164dd5b2b68b610b67554ee249b60d321b9b9"
+}

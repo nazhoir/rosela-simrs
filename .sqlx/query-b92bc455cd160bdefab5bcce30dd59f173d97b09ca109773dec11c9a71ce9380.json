@@ -1,0 +1,40 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT ct.care_class, t.id AS tariff_id, t.name AS tariff_name, t.amount\n         FROM inpatient.class_tariff ct JOIN core.tariff t ON t.id = ct.tariff_id\n         WHERE ct.facility_id = $1\n         ORDER BY ct.care_class",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "care_class",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 1,
+        "name": "tariff_id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 2,
+        "name": "tariff_name",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 3,
+        "name": "amount",
+        "type_info": "Numeric"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false
+    ]
+  },
+  "hash": "b92bc455cd160bdefab5bcce30dd59f173d97b09ca109773dec11c9a71ce9380"
+}

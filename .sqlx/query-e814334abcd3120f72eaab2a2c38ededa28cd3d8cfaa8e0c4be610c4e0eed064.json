@@ -1,6 +1,6 @@
 {
   "db_name": "PostgreSQL",
-  "query": "SELECT v.id AS visit_id, v.patient_id, p.mrn, p.full_name AS patient_name, v.payer,\n                  u.name AS unit_name, v.queue_code, v.status AS visit_status,\n                  rx.status AS \"prescription_status?\", i.id AS \"invoice_id?\",\n                  i.number AS \"invoice_number?\", i.status AS \"invoice_status?\",\n                  i.total AS \"total?\"\n           FROM visit.visit v\n           JOIN patient.patient p ON p.id = v.patient_id\n           JOIN core.unit u ON u.id = v.unit_id\n           LEFT JOIN emr.prescription rx ON rx.visit_id = v.id\n           LEFT JOIN billing.invoice i ON i.visit_id = v.id AND i.status <> 'void'\n           WHERE v.facility_id = $1 AND v.visit_date = $2\n             AND v.status NOT IN ('cancelled', 'skipped')\n           ORDER BY v.registered_at",
+  "query": "SELECT v.id AS visit_id, v.patient_id, p.mrn, p.full_name AS patient_name, v.payer,\n                  u.name AS unit_name, v.queue_code, v.status AS visit_status,\n                  rx.status AS \"prescription_status?\", i.id AS \"invoice_id?\",\n                  i.number AS \"invoice_number?\", i.status AS \"invoice_status?\",\n                  i.total AS \"total?\"\n           FROM visit.visit v\n           JOIN patient.patient p ON p.id = v.patient_id\n           JOIN core.unit u ON u.id = v.unit_id\n           JOIN core.facility f ON f.id = v.facility_id\n           LEFT JOIN LATERAL (\n               SELECT status FROM emr.prescription\n               WHERE visit_id = v.id\n               ORDER BY status IN ('submitted', 'reviewed') DESC, created_at DESC LIMIT 1\n           ) rx ON true\n           LEFT JOIN inpatient.admission a ON a.visit_id = v.id\n           LEFT JOIN billing.invoice i ON i.visit_id = v.id AND i.status <> 'void'\n           WHERE v.facility_id = $1\n             AND v.status NOT IN ('cancelled', 'skipped')\n             -- An inpatient stay is billed on the day of discharge.\n             AND CASE WHEN a.visit_id IS NULL THEN v.visit_date = $2\n                      ELSE (a.discharged_at AT TIME ZONE f.time_zone)::date = $2 END\n           ORDER BY v.registered_at",
   "describe": {
     "columns": [
       {
@@ -91,5 +91,5 @@
       false
     ]
   },
-  "hash": "1695f0d5d6c47cf1041c72cd2d9962357df372e617aee8761597d34878a1bd75"
+  "hash": "e814334abcd3120f72eaab2a2c38ededa28cd3d8cfaa8e0c4be610c4e0eed064"
 }

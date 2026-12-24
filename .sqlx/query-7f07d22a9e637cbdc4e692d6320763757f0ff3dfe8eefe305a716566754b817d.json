@@ -1,0 +1,15 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "DELETE FROM inpatient.class_tariff WHERE facility_id = $1 AND care_class = $2",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Text"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "7f07d22a9e637cbdc4e692d6320763757f0ff3dfe8eefe305a716566754b817d"
+}

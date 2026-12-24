@@ -48,6 +48,12 @@
 					icon: 'emergency',
 					perm: 'emergency.arrival.register'
 				},
+				{
+					href: '/(app)/inpatient',
+					label: t('nav.inpatient'),
+					icon: 'inpatient',
+					perm: 'visit.visit.read'
+				},
 				{ href: '/(app)/visits', label: t('nav.visits'), icon: 'visits', perm: 'visit.visit.read' }
 			]
 		},
@@ -108,6 +114,12 @@
 					label: t('nav.schedules'),
 					icon: 'schedules',
 					perm: 'core.employee.read'
+				},
+				{
+					href: '/(app)/wards',
+					label: t('nav.wards'),
+					icon: 'wards',
+					perm: 'inpatient.ward.manage'
 				},
 				{
 					href: '/(app)/tariffs',

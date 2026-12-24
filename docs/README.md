@@ -3,6 +3,7 @@
 - [Phase 0: what exists and what does not yet](phase-0.md)
 - [Phase 1: outpatient MVP, progress](phase-1.md)
 - [Phase 2: JKN and supporting services, progress](phase-2.md)
+- [Phase 3: inpatient care and hospital management, progress](phase-3.md)
 - [SATUSEHAT: connecting a facility and what is sent](satusehat.md)
 - [BPJS VClaim: connecting a facility, SEP and control letters](bpjs.md)
 - [Desktop counter, kiosk and their devices](devices.md)

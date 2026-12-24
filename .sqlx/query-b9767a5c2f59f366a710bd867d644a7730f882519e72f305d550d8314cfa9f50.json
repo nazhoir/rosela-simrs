@@ -1,0 +1,137 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT b.id AS bed_id, b.code AS bed_code, b.status, b.status_at,\n                  r.id AS room_id, r.code AS room_code, r.name AS room_name, r.care_class,\n                  r.sex AS room_sex, u.id AS unit_id, u.name AS unit_name,\n                  a.visit_id AS \"visit_id?\", p.id AS \"patient_id?\", p.mrn AS \"mrn?\",\n                  p.full_name AS \"patient_name?\", p.sex AS \"patient_sex?\",\n                  a.admitted_at AS \"admitted_at?\", e.full_name AS \"attending_name?\",\n                  v.payer AS \"payer?\",\n                  (a.admitted_at AT TIME ZONE f.time_zone)::date AS \"admitted_day?\"\n           FROM inpatient.bed b\n           JOIN core.facility f ON f.id = b.facility_id\n           JOIN inpatient.room r ON r.id = b.room_id\n           JOIN core.unit u ON u.id = r.unit_id\n           LEFT JOIN inpatient.bed_stay s ON s.bed_id = b.id AND s.ended_at IS NULL\n           LEFT JOIN inpatient.admission a ON a.visit_id = s.visit_id\n           LEFT JOIN visit.visit v ON v.id = a.visit_id\n           LEFT JOIN patient.patient p ON p.id = a.patient_id\n           LEFT JOIN core.employee e ON e.id = a.attending_id\n           WHERE b.facility_id = $1 AND b.is_active AND r.is_active\n             AND ($2::uuid IS NULL OR r.unit_id = $2)\n           ORDER BY u.code, r.code, b.code",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "bed_id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 1,
+        "name": "bed_code",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 2,
+        "name": "status",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 3,
+        "name": "status_at",
+        "type_info": "Timestamptz"
+      },
+      {
+        "ordinal": 4,
+        "name": "room_id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 5,
+        "name": "room_code",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 6,
+        "name": "room_name",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 7,
+        "name": "care_class",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 8,
+        "name": "room_sex",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 9,
+        "name": "unit_id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 10,
+        "name": "unit_name",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 11,
+        "name": "visit_id?",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 12,
+        "name": "patient_id?",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 13,
+        "name": "mrn?",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 14,
+        "name": "patient_name?",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 15,
+        "name": "patient_sex?",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 16,
+        "name": "admitted_at?",
+        "type_info": "Timestamptz"
+      },
+      {
+        "ordinal": 17,
+        "name": "attending_name?",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 18,
+        "name": "payer?",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 19,
+        "name": "admitted_day?",
+        "type_info": "Date"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      null
+    ]
+  },
+  "hash": "b9767a5c2f59f366a710bd867d644a7730f882519e72f305d550d8314cfa9f50"
+}

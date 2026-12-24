@@ -174,10 +174,16 @@ pub async fn record(
     let notes = emr::notes_of_visit(&mut tx, facility, visit_id, p.user_id.0).await?;
     let diagnoses = emr::diagnoses_of_visit(&mut tx, facility, visit_id).await?;
     let procedures = emr::procedures_of_visit(&mut tx, facility, visit_id).await?;
-    let prescription = match emr::prescription_of_visit(&mut tx, facility, visit_id).await? {
-        Some(rx) => Some(prescription_in(&mut tx, facility, rx).await?),
-        None => None,
-    };
+    let inpatient = rosela_db::repo::inpatient::admission_state(&mut tx, facility, visit_id)
+        .await?
+        .is_some();
+    let mut prescriptions = Vec::new();
+    for rx in emr::prescriptions_of_visit(&mut tx, facility, visit_id).await? {
+        prescriptions.push(prescription_in(&mut tx, facility, rx).await?);
+    }
+    let mut prescriptions = prescriptions.into_iter();
+    let prescription = prescriptions.next();
+    let earlier_prescriptions: Vec<Prescription> = prescriptions.collect();
     let history = emr::history_of(&mut tx, facility, v.patient_id, visit_id, 10).await?;
     let mut r = audit(
         meta,
@@ -214,6 +220,8 @@ pub async fn record(
         diagnoses: diagnoses.into_iter().map(diagnosis_dto).collect(),
         procedures: procedures.into_iter().map(procedure_dto).collect(),
         prescription,
+        earlier_prescriptions,
+        inpatient,
         history: history
             .into_iter()
             .map(|h| HistoryVisit {
@@ -371,10 +379,17 @@ pub(crate) async fn after_finish(
 }
 
 /// Checks what a finished examination needs: a primary diagnosis. An
-/// emergency visit ends only with its disposition.
+/// emergency visit ends only with its disposition, an inpatient stay only
+/// with the discharge.
 pub(crate) async fn check_can_finish(tx: &mut Tx, facility: Uuid, visit_id: Uuid) -> AppResult<()> {
     if rosela_db::repo::emergency::is_arrival(tx, facility, visit_id).await? {
         return Err(AppError::Conflict("emergency.disposition_required"));
+    }
+    if rosela_db::repo::inpatient::admission_state(tx, facility, visit_id)
+        .await?
+        .is_some()
+    {
+        return Err(AppError::Conflict("inpatient.discharge_required"));
     }
     check_diagnosis(tx, facility, visit_id).await
 }
@@ -828,15 +843,19 @@ pub async fn save_prescription(
     if !VisitStatus::parse(&v.status).is_some_and(VisitStatus::is_open) {
         return Err(AppError::Conflict("visit.closed"));
     }
+    // An inpatient gets a new prescription once the last one went to the
+    // pharmacy; an outpatient visit has only one.
+    let admitted = rosela_db::repo::inpatient::admission_state(&mut tx, facility, visit_id).await?
+        == Some(true);
     let rx = match emr::prescription_of_visit(&mut tx, facility, visit_id).await? {
-        Some(rx) if rx.status != PrescriptionStatus::Draft.as_str() => {
+        Some(rx) if rx.status != PrescriptionStatus::Draft.as_str() && !admitted => {
             return Err(AppError::Conflict("emr.prescription_not_draft"));
         }
-        Some(rx) => {
+        Some(rx) if rx.status == PrescriptionStatus::Draft.as_str() => {
             emr::set_prescription_note(&mut tx, facility, rx.id, note.as_deref()).await?;
             rx
         }
-        None => {
+        _ => {
             let rx = PrescriptionRow {
                 id: Uuid::now_v7(),
                 facility_id: facility,
@@ -892,5 +911,63 @@ pub async fn save_prescription(
         .ok_or(AppError::NotFound("visit.not_found"))?;
     let out = prescription_in(&mut tx, facility, rx).await?;
     tx.commit().await?;
+    Ok(out)
+}
+
+/// Sends the draft prescription of an inpatient to the pharmacy now. During
+/// a stay prescriptions go one after another; the next one starts as a new
+/// draft.
+pub async fn submit_prescription(
+    app: &App,
+    meta: &RequestMeta,
+    p: &Principal,
+    facility: Uuid,
+    visit_id: Uuid,
+) -> AppResult<Prescription> {
+    p.require(FacilityId(facility), codes::PRESCRIPTION_WRITE)?;
+    let mut tx = app.facility_tx(facility).await?;
+    if !visits::lock(&mut tx, facility, visit_id).await? {
+        return Err(AppError::NotFound("visit.not_found"));
+    }
+    if rosela_db::repo::inpatient::admission_state(&mut tx, facility, visit_id).await? != Some(true)
+    {
+        return Err(AppError::Conflict("inpatient.not_admitted"));
+    }
+    let rx = emr::prescription_of_visit(&mut tx, facility, visit_id)
+        .await?
+        .filter(|rx| rx.status == PrescriptionStatus::Draft.as_str())
+        .ok_or(AppError::Conflict("emr.prescription_not_draft"))?;
+    if emr::items_of(&mut tx, facility, rx.id).await?.is_empty() {
+        return Err(AppError::invalid("items", "emr.prescription_empty"));
+    }
+    emr::set_prescription_status(
+        &mut tx,
+        facility,
+        rx.id,
+        PrescriptionStatus::Draft.as_str(),
+        PrescriptionStatus::Submitted.as_str(),
+    )
+    .await?;
+    let mut r = audit(
+        meta,
+        Some(p.user_id.0),
+        Some(facility),
+        "emr.prescription.submit",
+        "visit",
+    );
+    r.resource_id = Some(visit_id.to_string());
+    rosela_db::repo::audit::append(&mut tx, &r).await?;
+    let rx = emr::get_prescription(&mut tx, facility, rx.id)
+        .await?
+        .ok_or(AppError::NotFound("emr.prescription_not_found"))?;
+    let out = prescription_in(&mut tx, facility, rx).await?;
+    tx.commit().await?;
+    app.events
+        .to_facility(
+            facility,
+            Topic::Pharmacy,
+            Event::pharmacy_changed(out.id, PrescriptionStatus::Submitted.as_str()),
+        )
+        .await;
     Ok(out)
 }

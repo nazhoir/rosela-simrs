@@ -152,7 +152,7 @@ pub async fn set_location(
     let mut tx = app.facility_tx(facility).await?;
     let unit = core::get_unit(&mut tx, facility, unit_id)
         .await?
-        .filter(|u| u.kind == "outpatient" || u.kind == "emergency")
+        .filter(|u| matches!(u.kind.as_str(), "outpatient" | "emergency" | "inpatient"))
         .ok_or(AppError::NotFound("core.unit_not_found"))?;
     repo::set_location(&mut tx, facility, unit_id, location.as_deref()).await?;
     let mut r = audit(
@@ -432,11 +432,25 @@ async fn load(app: &App, tx: &mut Tx, facility: Uuid, visit_id: Uuid) -> AppResu
             }
         }
     }
-    let emergency_disposition = rosela_db::repo::emergency::get_arrival(tx, facility, visit_id)
-        .await?
-        .and_then(|a| a.disposition)
-        .and_then(|d| rosela_domain::emergency::Disposition::parse(&d))
-        .map(|d| d.hl7());
+    let emergency = rosela_db::repo::emergency::get_arrival(tx, facility, visit_id).await?;
+    let admission = rosela_db::repo::inpatient::get_admission(tx, facility, visit_id).await?;
+    let (class, discharge_disposition) = match (emergency, admission) {
+        (_, Some(a)) => (
+            fhir::EncounterClass::Inpatient,
+            a.discharge_kind
+                .as_deref()
+                .and_then(rosela_domain::inpatient::DischargeKind::parse)
+                .map(|k| k.hl7()),
+        ),
+        (Some(e), None) => (
+            fhir::EncounterClass::Emergency,
+            e.disposition
+                .as_deref()
+                .and_then(rosela_domain::emergency::Disposition::parse)
+                .map(|d| d.hl7()),
+        ),
+        (None, None) => (fhir::EncounterClass::Ambulatory, None),
+    };
     let finished_at = v.finished_at.unwrap_or_else(time::OffsetDateTime::now_utc);
     let started_at = v.exam_started_at.unwrap_or(finished_at);
     Ok(Prep::Ready(Box::new(Loaded {
@@ -456,7 +470,8 @@ async fn load(app: &App, tx: &mut Tx, facility: Uuid, visit_id: Uuid) -> AppResu
             procedures,
             vitals,
             medications,
-            emergency_disposition,
+            class,
+            discharge_disposition,
         },
         config,
         patient_id: pat.id,

@@ -16,7 +16,9 @@ pub struct UnitTariffRow {
     pub consultation_tariff_id: Option<Uuid>,
 }
 
-/// Every outpatient polyclinic with the tariffs it charges, if chosen.
+/// Every polyclinic and ward with the tariffs it charges, if chosen. A ward
+/// charges its registration tariff once per stay and its consultation
+/// tariff for each day a doctor visited.
 pub async fn list_unit_tariffs(
     c: &mut PgConnection,
     facility_id: Uuid,
@@ -28,7 +30,7 @@ pub async fn list_unit_tariffs(
                   t.consultation_tariff_id AS "consultation_tariff_id?"
            FROM core.unit u
            LEFT JOIN billing.unit_tariff t ON t.unit_id = u.id
-           WHERE u.facility_id = $1 AND u.kind = 'outpatient'
+           WHERE u.facility_id = $1 AND u.kind IN ('outpatient', 'inpatient')
            ORDER BY u.code"#,
         facility_id
     )
@@ -194,14 +196,16 @@ pub async fn radiology_charges(
     .await
 }
 
-/// The status of a visit's prescription, when there is one.
+/// The status of a visit's prescription, when there is one. When an
+/// inpatient visit has several, one still at the pharmacy comes first.
 pub async fn prescription_status(
     c: &mut PgConnection,
     facility_id: Uuid,
     visit_id: Uuid,
 ) -> sqlx::Result<Option<String>> {
     sqlx::query_scalar!(
-        "SELECT status FROM emr.prescription WHERE facility_id = $1 AND visit_id = $2",
+        "SELECT status FROM emr.prescription WHERE facility_id = $1 AND visit_id = $2
+         ORDER BY status IN ('submitted', 'reviewed') DESC, created_at DESC LIMIT 1",
         facility_id,
         visit_id
     )
@@ -489,7 +493,8 @@ pub struct CashierRow {
     pub total: Option<Decimal>,
 }
 
-/// Visits of a day that were not cancelled or skipped, in queue order.
+/// Visits of a day that were not cancelled or skipped, in queue order, and
+/// inpatient stays that ended that day.
 pub async fn cashier_day(
     c: &mut PgConnection,
     facility_id: Uuid,
@@ -505,10 +510,19 @@ pub async fn cashier_day(
            FROM visit.visit v
            JOIN patient.patient p ON p.id = v.patient_id
            JOIN core.unit u ON u.id = v.unit_id
-           LEFT JOIN emr.prescription rx ON rx.visit_id = v.id
+           JOIN core.facility f ON f.id = v.facility_id
+           LEFT JOIN LATERAL (
+               SELECT status FROM emr.prescription
+               WHERE visit_id = v.id
+               ORDER BY status IN ('submitted', 'reviewed') DESC, created_at DESC LIMIT 1
+           ) rx ON true
+           LEFT JOIN inpatient.admission a ON a.visit_id = v.id
            LEFT JOIN billing.invoice i ON i.visit_id = v.id AND i.status <> 'void'
-           WHERE v.facility_id = $1 AND v.visit_date = $2
+           WHERE v.facility_id = $1
              AND v.status NOT IN ('cancelled', 'skipped')
+             -- An inpatient stay is billed on the day of discharge.
+             AND CASE WHEN a.visit_id IS NULL THEN v.visit_date = $2
+                      ELSE (a.discharged_at AT TIME ZONE f.time_zone)::date = $2 END
            ORDER BY v.registered_at"#,
         facility_id,
         day
