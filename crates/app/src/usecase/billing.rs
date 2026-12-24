@@ -173,7 +173,8 @@ pub async fn day(
 }
 
 /// What the visit owes now: its polyclinic's tariffs, procedures with a
-/// tariff, the drugs handed over and the laboratory tests ordered.
+/// tariff, the drugs handed over and the laboratory and radiology
+/// examinations ordered.
 async fn charges(
     tx: &mut Tx,
     facility: Uuid,
@@ -197,6 +198,9 @@ async fn charges(
     }
     for c in repo::lab_charges(tx, facility, v.id).await? {
         all.push((LineKind::Laboratory, c));
+    }
+    for c in repo::radiology_charges(tx, facility, v.id).await? {
+        all.push((LineKind::Radiology, c));
     }
     let mut total = Decimal::ZERO;
     let lines = all

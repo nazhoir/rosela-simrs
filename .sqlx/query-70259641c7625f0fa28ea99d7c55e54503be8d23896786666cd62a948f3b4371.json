@@ -1,0 +1,21 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE radiology.exam SET name = $3, modality = $4, body_part = $5, loinc_code = $6,\n                tariff_id = $7, is_active = $8\n         WHERE facility_id = $1 AND id = $2",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid",
+        "Text",
+        "Text",
+        "Text",
+        "Text",
+        "Uuid",
+        "Bool"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "70259641c7625f0fa28ea99d7c55e54503be8d23896786666cd62a948f3b4371"
+}

@@ -11,6 +11,7 @@ pub mod lab;
 pub mod patients;
 pub mod pharmacy;
 pub mod queue;
+pub mod radiology;
 pub mod satusehat;
 pub mod setup;
 pub mod sso;
@@ -241,6 +242,42 @@ pub fn v1() -> Router<App> {
         .route(
             "/facilities/{facility_id}/lab/orders/{order_id}/cancel",
             post(lab::cancel),
+        )
+        .route(
+            "/facilities/{facility_id}/radiology/exams",
+            get(radiology::list_exams).post(radiology::create_exam),
+        )
+        .route(
+            "/facilities/{facility_id}/radiology/exams/{exam_id}",
+            put(radiology::update_exam),
+        )
+        .route(
+            "/facilities/{facility_id}/radiology/settings",
+            get(radiology::settings).put(radiology::save_settings),
+        )
+        .route(
+            "/facilities/{facility_id}/visits/{visit_id}/radiology-orders",
+            get(radiology::of_visit).post(radiology::order),
+        )
+        .route(
+            "/facilities/{facility_id}/radiology/orders",
+            get(radiology::list),
+        )
+        .route(
+            "/facilities/{facility_id}/radiology/orders/{order_id}",
+            get(radiology::get_one),
+        )
+        .route(
+            "/facilities/{facility_id}/radiology/orders/{order_id}/perform",
+            post(radiology::perform),
+        )
+        .route(
+            "/facilities/{facility_id}/radiology/orders/{order_id}/report",
+            post(radiology::report),
+        )
+        .route(
+            "/facilities/{facility_id}/radiology/orders/{order_id}/cancel",
+            post(radiology::cancel),
         )
         .route(
             "/facilities/{facility_id}/pharmacy/stores",

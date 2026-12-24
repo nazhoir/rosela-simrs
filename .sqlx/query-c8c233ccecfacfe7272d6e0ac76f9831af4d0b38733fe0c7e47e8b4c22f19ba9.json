@@ -1,0 +1,17 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE radiology.order SET status = 'cancelled', cancelled_at = now(), cancelled_by = $3,\n                cancelled_reason = $4\n         WHERE facility_id = $1 AND id = $2",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid",
+        "Uuid",
+        "Text"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "c8c233ccecfacfe7272d6e0ac76f9831af4d0b38733fe0c7e47e8b4c22f19ba9"
+}

@@ -1,0 +1,71 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT id, facility_id, code, name, modality, body_part, loinc_code, tariff_id, is_active\n         FROM radiology.exam WHERE facility_id = $1 AND id = $2",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 1,
+        "name": "facility_id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 2,
+        "name": "code",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 3,
+        "name": "name",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 4,
+        "name": "modality",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 5,
+        "name": "body_part",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 6,
+        "name": "loinc_code",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 7,
+        "name": "tariff_id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 8,
+        "name": "is_active",
+        "type_info": "Bool"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      true,
+      true,
+      true,
+      false
+    ]
+  },
+  "hash": "dc2223165fe99ff33e06359a351215f8c59d6e9de5fc50719c0c7e086861ca5a"
+}

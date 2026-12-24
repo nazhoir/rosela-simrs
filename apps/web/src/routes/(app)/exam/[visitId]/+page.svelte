@@ -13,6 +13,7 @@
 	import CodeSearch from '#lib/components/code-search.svelte';
 	import FormError from '#lib/components/form-error.svelte';
 	import LabOrders from '#lib/components/lab-orders.svelte';
+	import RadiologyOrders from '#lib/components/radiology-orders.svelte';
 	import { formatDate, formatTime, sexShort } from '#lib/format.js';
 	import { session } from '#lib/session.svelte.js';
 
@@ -648,6 +649,9 @@
 
 			{#if session.can('lab.order.read')}
 				<LabOrders visitId={visit_id} {open} />
+			{/if}
+			{#if session.can('radiology.order.read')}
+				<RadiologyOrders visitId={visit_id} {open} />
 			{/if}
 
 			<Card title="Alergi">

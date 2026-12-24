@@ -50,6 +50,11 @@ pub mod codes {
     pub const LAB_ORDER_READ: &str = "lab.order.read";
     pub const LAB_RESULT_WRITE: &str = "lab.result.write";
     pub const LAB_RESULT_VALIDATE: &str = "lab.result.validate";
+    pub const RAD_EXAM_MANAGE: &str = "radiology.exam.manage";
+    pub const RAD_ORDER_CREATE: &str = "radiology.order.create";
+    pub const RAD_ORDER_READ: &str = "radiology.order.read";
+    pub const RAD_PERFORM: &str = "radiology.exam.perform";
+    pub const RAD_REPORT_WRITE: &str = "radiology.report.write";
 
     /// Every code above, used by tests that compare against the seed data.
     pub const ALL: &[&str] = &[
@@ -97,6 +102,11 @@ pub mod codes {
         LAB_ORDER_READ,
         LAB_RESULT_WRITE,
         LAB_RESULT_VALIDATE,
+        RAD_EXAM_MANAGE,
+        RAD_ORDER_CREATE,
+        RAD_ORDER_READ,
+        RAD_PERFORM,
+        RAD_REPORT_WRITE,
     ];
 }
 
