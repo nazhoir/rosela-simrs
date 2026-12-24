@@ -106,6 +106,10 @@ pub async fn record_vitals(
 ) -> AppResult<VitalSigns> {
     p.require(FacilityId(facility), codes::VITAL_RECORD)?;
     let mut tx = app.facility_tx(facility).await?;
+    // One triage entry at a time per visit, so exactly one stays current.
+    if !repo::lock(&mut tx, facility, visit_id).await? {
+        return Err(AppError::NotFound("visit.not_found"));
+    }
     let v = repo::get(&mut tx, facility, visit_id)
         .await?
         .ok_or(AppError::NotFound("visit.not_found"))?;
@@ -381,7 +385,10 @@ pub async fn kiosk_services(app: &App, d: &DeviceSelf) -> AppResult<Vec<KioskSer
     let (day, weekday) = core::facility_today(&mut tx, facility).await?;
     let schedules = core::list_schedules(&mut tx, facility, Some(weekday), day).await?;
     let mut out: Vec<KioskService> = Vec::new();
-    for s in schedules.into_iter().filter(|s| s.is_active) {
+    for s in schedules
+        .into_iter()
+        .filter(|s| s.is_active && s.employee_active)
+    {
         let item = KioskSchedule {
             schedule_id: s.id,
             practitioner_name: s.employee_name,

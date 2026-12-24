@@ -289,3 +289,68 @@ async fn kiosk_issues_numbers_to_returning_patients(pool: PgPool) {
         .await;
     assert_eq!(res.body["items"][0]["schedules"][0]["remaining"], 0);
 }
+
+#[sqlx::test(migrator = "rosela_db::MIGRATOR")]
+async fn triage_at_the_same_moment_keeps_one_current_entry(pool: PgPool) {
+    let (_app, router) = app(pool.clone()).await;
+    let mut admin = Client::new(router.clone());
+    let f = setup_and_login(&mut admin).await;
+    let (unit, doctor, schedule) = clinic(&mut admin, &pool, &f, 10).await;
+    let visits = queue_of(&mut admin, &f, &unit, &schedule, 1).await;
+    let nurse = user_with_role(&mut admin, &f, "perawat", "nurse").await;
+    let url = format!("/api/v1/facilities/{f}/visits/{}/vitals", visits[0]);
+    let mut a = Client::new(router.clone());
+    a.cookies = nurse.cookies.clone();
+    a.csrf = nurse.csrf.clone();
+    let mut b = Client::new(router.clone());
+    b.cookies = nurse.cookies.clone();
+    b.csrf = nurse.csrf.clone();
+    let (ra, rb) = tokio::join!(
+        a.post(&url, json!({ "systolic": 120, "diastolic": 80 })),
+        b.post(&url, json!({ "systolic": 130, "diastolic": 85 })),
+    );
+    assert_eq!(
+        (ra.status, rb.status),
+        (StatusCode::CREATED, StatusCode::CREATED)
+    );
+    let current: i64 = sqlx::query_scalar(
+        "SELECT count(*) FROM emr.vital_sign WHERE visit_id = $1::uuid AND replaced_by IS NULL",
+    )
+    .bind(&visits[0])
+    .fetch_one(&pool)
+    .await
+    .unwrap();
+    assert_eq!(current, 1);
+
+    // A deactivated doctor's schedule is not offered at the kiosk.
+    admin
+        .send(
+            "PUT",
+            &format!("/api/v1/facilities/{f}/employees/{doctor}"),
+            Some(
+                json!({ "full_name": "dr. Contoh Dokter, Sp.PD", "profession": "Dokter",
+                         "practitioner_kind": "specialist", "is_active": false }),
+            ),
+            true,
+        )
+        .await;
+    let kiosk = paired_device(&mut admin, &f, "kiosk").await;
+    let mut d = Client::new(router.clone());
+    let res = d
+        .send_with(
+            "GET",
+            "/api/v1/devices/kiosk/services",
+            None,
+            false,
+            &[("authorization", &kiosk)],
+        )
+        .await;
+    assert_eq!(res.status, StatusCode::OK, "{}", res.body);
+    let offered = res.body["items"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .flat_map(|u| u["schedules"].as_array().unwrap().clone())
+        .count();
+    assert_eq!(offered, 0);
+}
