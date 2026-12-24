@@ -834,6 +834,9 @@ export const messages = {
 	'inpatient.time_of_death_required': 'Isi waktu meninggal.',
 	'inpatient.too_many_beds': 'Satu kamar paling banyak 40 tempat tidur.',
 	'inpatient.unit_not_ward': 'Pilih unit berjenis Rawat inap.',
+	'aplicares.settings_incomplete': 'Isi alamat Aplicares sebelum mengaktifkannya.',
+	'aplicares.class_code_invalid': 'Kode kelas hanya huruf dan angka.',
+	'aplicares.disabled': 'Pengiriman ketersediaan tempat tidur ke BPJS belum aktif.',
 	'emr.prescription_empty': 'Resep belum berisi obat.',
 	'emr.prescription_not_found': 'Resep tidak ditemukan.'
 } as const;

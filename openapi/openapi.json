@@ -871,6 +871,52 @@
         }
       }
     },
+    "/api/v1/devices/display/beds": {
+      "get": {
+        "tags": [
+          "devices"
+        ],
+        "summary": "Beds per care class for the lobby display (counts only)",
+        "operationId": "displayBeds",
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/List_BedAvailability"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "device": []
+          }
+        ]
+      }
+    },
     "/api/v1/devices/display/board": {
       "get": {
         "tags": [
@@ -1650,6 +1696,191 @@
             }
           },
           "422": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/facilities/{facility_id}/bpjs/aplicares": {
+      "get": {
+        "tags": [
+          "bpjs"
+        ],
+        "operationId": "getAplicaresSettings",
+        "parameters": [
+          {
+            "name": "facility_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AplicaresSettings"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "bpjs"
+        ],
+        "summary": "Turns bed availability for BPJS on or off and sets the class codes",
+        "operationId": "saveAplicaresSettings",
+        "parameters": [
+          {
+            "name": "facility_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AplicaresSettingsInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AplicaresSettings"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/facilities/{facility_id}/bpjs/aplicares/rooms": {
+      "get": {
+        "tags": [
+          "bpjs"
+        ],
+        "summary": "Every room with what BPJS was last told",
+        "operationId": "listAplicaresRooms",
+        "parameters": [
+          {
+            "name": "facility_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/List_AplicaresRoom"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/facilities/{facility_id}/bpjs/aplicares/send": {
+      "post": {
+        "tags": [
+          "bpjs"
+        ],
+        "summary": "Sends every room to BPJS again",
+        "operationId": "sendAplicaresRooms",
+        "parameters": [
+          {
+            "name": "facility_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/List_AplicaresRoom"
+                }
+              }
+            }
+          },
+          "409": {
             "description": "",
             "content": {
               "application/json": {
@@ -3379,6 +3610,48 @@
             }
           },
           "422": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/facilities/{facility_id}/inpatient/availability": {
+      "get": {
+        "tags": [
+          "inpatient"
+        ],
+        "summary": "Beds per care class: capacity, free and occupied",
+        "operationId": "bedAvailability",
+        "parameters": [
+          {
+            "name": "facility_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/List_BedAvailability"
+                }
+              }
+            }
+          },
+          "403": {
             "description": "",
             "content": {
               "application/json": {
@@ -11249,6 +11522,203 @@
           }
         }
       },
+      "AplicaresClass": {
+        "type": "object",
+        "required": [
+          "care_class",
+          "code",
+          "default_code"
+        ],
+        "properties": {
+          "care_class": {
+            "$ref": "#/components/schemas/CareClass"
+          },
+          "code": {
+            "type": "string",
+            "description": "The code sent to BPJS."
+          },
+          "default_code": {
+            "type": "string",
+            "description": "The code Rosela assumes when none is set."
+          }
+        }
+      },
+      "AplicaresClassInput": {
+        "type": "object",
+        "required": [
+          "care_class"
+        ],
+        "properties": {
+          "care_class": {
+            "$ref": "#/components/schemas/CareClass"
+          },
+          "code": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Empty to go back to the default code."
+          }
+        }
+      },
+      "AplicaresRoom": {
+        "type": "object",
+        "required": [
+          "room_id",
+          "code",
+          "name",
+          "unit_name",
+          "care_class",
+          "class_code",
+          "is_active",
+          "capacity",
+          "available"
+        ],
+        "properties": {
+          "available": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "capacity": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "care_class": {
+            "$ref": "#/components/schemas/CareClass"
+          },
+          "class_code": {
+            "type": "string"
+          },
+          "code": {
+            "type": "string"
+          },
+          "is_active": {
+            "type": "boolean"
+          },
+          "last_error": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "name": {
+            "type": "string"
+          },
+          "room_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "sent_at": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
+          "sent_available": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int32"
+          },
+          "sent_capacity": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int32",
+            "description": "What BPJS was last told."
+          },
+          "status": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/AplicaresStatus",
+                "description": "Absent until the room was first queued."
+              }
+            ]
+          },
+          "unit_name": {
+            "type": "string"
+          }
+        }
+      },
+      "AplicaresSettings": {
+        "type": "object",
+        "required": [
+          "available",
+          "enabled",
+          "has_user_key",
+          "classes"
+        ],
+        "properties": {
+          "aplicares_url": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "available": {
+            "type": "boolean",
+            "description": "False until the VClaim settings are saved."
+          },
+          "classes": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AplicaresClass"
+            }
+          },
+          "enabled": {
+            "type": "boolean"
+          },
+          "has_user_key": {
+            "type": "boolean",
+            "description": "False when the VClaim user key is used."
+          }
+        }
+      },
+      "AplicaresSettingsInput": {
+        "type": "object",
+        "description": "The user key is kept when left empty.",
+        "required": [
+          "enabled"
+        ],
+        "properties": {
+          "aplicares_url": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "classes": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AplicaresClassInput"
+            }
+          },
+          "enabled": {
+            "type": "boolean"
+          },
+          "user_key": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        }
+      },
+      "AplicaresStatus": {
+        "type": "string",
+        "enum": [
+          "pending",
+          "sent",
+          "failed",
+          "deleted"
+        ]
+      },
       "ArrivalInput": {
         "type": "object",
         "description": "An arrival: an existing patient (`patient_id`) or one who cannot be\nidentified yet (`unidentified`), exactly one of the two.",
@@ -11502,6 +11972,33 @@
           "status_at": {
             "type": "string",
             "format": "date-time"
+          }
+        }
+      },
+      "BedAvailability": {
+        "type": "object",
+        "description": "Beds of a care class, without any patient data.",
+        "required": [
+          "care_class",
+          "capacity",
+          "available",
+          "occupied"
+        ],
+        "properties": {
+          "available": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "capacity": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "care_class": {
+            "$ref": "#/components/schemas/CareClass"
+          },
+          "occupied": {
+            "type": "integer",
+            "format": "int64"
           }
         }
       },
@@ -14699,6 +15196,103 @@
           }
         }
       },
+      "List_AplicaresRoom": {
+        "type": "object",
+        "description": "Wrapper for list responses, leaving room for a cursor later.",
+        "required": [
+          "items"
+        ],
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "room_id",
+                "code",
+                "name",
+                "unit_name",
+                "care_class",
+                "class_code",
+                "is_active",
+                "capacity",
+                "available"
+              ],
+              "properties": {
+                "available": {
+                  "type": "integer",
+                  "format": "int64"
+                },
+                "capacity": {
+                  "type": "integer",
+                  "format": "int64"
+                },
+                "care_class": {
+                  "$ref": "#/components/schemas/CareClass"
+                },
+                "class_code": {
+                  "type": "string"
+                },
+                "code": {
+                  "type": "string"
+                },
+                "is_active": {
+                  "type": "boolean"
+                },
+                "last_error": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "name": {
+                  "type": "string"
+                },
+                "room_id": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "sent_at": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "format": "date-time"
+                },
+                "sent_available": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ],
+                  "format": "int32"
+                },
+                "sent_capacity": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ],
+                  "format": "int32",
+                  "description": "What BPJS was last told."
+                },
+                "status": {
+                  "oneOf": [
+                    {
+                      "type": "null"
+                    },
+                    {
+                      "$ref": "#/components/schemas/AplicaresStatus",
+                      "description": "Absent until the room was first queued."
+                    }
+                  ]
+                },
+                "unit_name": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      },
       "List_AuditEvent": {
         "type": "object",
         "description": "Wrapper for list responses, leaving room for a cursor later.",
@@ -14776,6 +15370,45 @@
                   "type": "string"
                 },
                 "seq": {
+                  "type": "integer",
+                  "format": "int64"
+                }
+              }
+            }
+          }
+        }
+      },
+      "List_BedAvailability": {
+        "type": "object",
+        "description": "Wrapper for list responses, leaving room for a cursor later.",
+        "required": [
+          "items"
+        ],
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "description": "Beds of a care class, without any patient data.",
+              "required": [
+                "care_class",
+                "capacity",
+                "available",
+                "occupied"
+              ],
+              "properties": {
+                "available": {
+                  "type": "integer",
+                  "format": "int64"
+                },
+                "capacity": {
+                  "type": "integer",
+                  "format": "int64"
+                },
+                "care_class": {
+                  "$ref": "#/components/schemas/CareClass"
+                },
+                "occupied": {
                   "type": "integer",
                   "format": "int64"
                 }

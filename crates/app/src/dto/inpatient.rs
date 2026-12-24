@@ -276,3 +276,87 @@ pub struct PendingAdmission {
     /// The primary diagnosis of the emergency visit, if any.
     pub diagnosis: Option<String>,
 }
+
+// ----- bed availability (Aplicares) ----------------------------------------------------
+
+#[derive(Debug, Serialize, ToSchema)]
+pub struct AplicaresClass {
+    pub care_class: CareClass,
+    /// The code sent to BPJS.
+    pub code: String,
+    /// The code Rosela assumes when none is set.
+    pub default_code: String,
+}
+
+#[derive(Debug, Serialize, ToSchema)]
+pub struct AplicaresSettings {
+    /// False until the VClaim settings are saved.
+    pub available: bool,
+    pub enabled: bool,
+    pub aplicares_url: Option<String>,
+    /// False when the VClaim user key is used.
+    pub has_user_key: bool,
+    pub classes: Vec<AplicaresClass>,
+}
+
+#[derive(Debug, Deserialize, ToSchema)]
+pub struct AplicaresClassInput {
+    pub care_class: CareClass,
+    /// Empty to go back to the default code.
+    #[serde(default)]
+    pub code: Option<String>,
+}
+
+/// The user key is kept when left empty.
+#[derive(Debug, Deserialize, ToSchema)]
+pub struct AplicaresSettingsInput {
+    pub enabled: bool,
+    #[serde(default)]
+    pub aplicares_url: Option<String>,
+    #[serde(default)]
+    pub user_key: Option<String>,
+    #[serde(default)]
+    pub classes: Vec<AplicaresClassInput>,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, ToSchema)]
+#[serde(rename_all = "snake_case")]
+pub enum AplicaresStatus {
+    /// Not sent yet, or waiting for the worker.
+    Pending,
+    Sent,
+    /// BPJS refused it; see the error.
+    Failed,
+    /// Taken out at BPJS because the room is out of use.
+    Deleted,
+}
+
+#[derive(Debug, Serialize, ToSchema)]
+pub struct AplicaresRoom {
+    pub room_id: Uuid,
+    pub code: String,
+    pub name: String,
+    pub unit_name: String,
+    pub care_class: CareClass,
+    pub class_code: String,
+    pub is_active: bool,
+    pub capacity: i64,
+    pub available: i64,
+    /// Absent until the room was first queued.
+    pub status: Option<AplicaresStatus>,
+    /// What BPJS was last told.
+    pub sent_capacity: Option<i32>,
+    pub sent_available: Option<i32>,
+    #[serde(with = "time::serde::rfc3339::option")]
+    pub sent_at: Option<OffsetDateTime>,
+    pub last_error: Option<String>,
+}
+
+/// Beds of a care class, without any patient data.
+#[derive(Debug, Serialize, ToSchema)]
+pub struct BedAvailability {
+    pub care_class: CareClass,
+    pub capacity: i64,
+    pub available: i64,
+    pub occupied: i64,
+}

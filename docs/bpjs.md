@@ -85,3 +85,28 @@ VClaim catalogue BPJS gives the facility, in the development environment, before
 
 Not done yet: SEP for inpatients, updating a SEP, the claim to INA-CBG (E-Klaim), Aplicares and
 PRB (back-referral) letters.
+
+## Bed availability (Aplicares)
+
+Hospitals with wards tell BPJS how many beds of each class are free. Turn it on in the
+**Ketersediaan tempat tidur (Aplicares)** card of the BPJS VClaim page, after the VClaim settings:
+the Aplicares gateway address and, if BPJS gave one, a separate user key (otherwise the VClaim
+user key is used). The consumer id, secret and PPK code are the VClaim ones.
+
+- Every room of the wards is one entry at BPJS, registered with `rest/bed/create/{ppk}` and
+  updated with `rest/bed/update/{ppk}`: the class code, the room code and name, the capacity
+  (beds in use) and the free beds, split into men, women and both by the sex the room takes.
+- Rosela sends a room through the outbox whenever one of its beds changes: an admission, a move,
+  a discharge, cleaning done, a bed added or taken out of use. The worker sends the numbers as
+  they are when it runs. A room taken out of use is deleted (`rest/bed/delete/{ppk}`); a room
+  whose class changed is deleted under its old class code and created again.
+- The card lists every room with what BPJS was last told and BPJS's refusal message, if any;
+  **Kirim ulang semua kamar** sends every room again.
+- Class codes: Rosela assumes VVP, VIP, KL1, KL2, KL3, ICU, ICC, NIC, PIC, HCU and ISO for its care
+  classes. These, the paths, the body fields (sent as text) and the success code (Aplicares
+  answers `metadata.code` 1, in plain JSON) follow public descriptions and were checked only
+  against a mock server. Compare them with the Aplicares documentation BPJS gives the facility and
+  change the class codes in the card where they differ.
+
+The same counts per class, without any patient data, appear on the Rawat inap page and at the
+bottom of the queue display in the lobby (`GET /api/v1/devices/display/beds`).

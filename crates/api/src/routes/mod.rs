@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
+pub mod aplicares;
 pub mod audit;
 pub mod auth;
 pub mod billing;
@@ -153,6 +154,7 @@ pub fn v1() -> Router<App> {
             get(queue::list_vitals).post(queue::record_vitals),
         )
         .route("/devices/display/board", get(queue::board))
+        .route("/devices/display/beds", get(aplicares::display))
         .route("/devices/display/events", get(queue::display_events))
         .route("/devices/kiosk/services", get(queue::kiosk_services))
         .route("/devices/kiosk/identify", post(queue::kiosk_identify))
@@ -364,6 +366,22 @@ pub fn v1() -> Router<App> {
         .route(
             "/facilities/{facility_id}/inpatient/class-tariffs/{care_class}",
             put(inpatient::set_class_tariff),
+        )
+        .route(
+            "/facilities/{facility_id}/inpatient/availability",
+            get(aplicares::availability),
+        )
+        .route(
+            "/facilities/{facility_id}/bpjs/aplicares",
+            get(aplicares::settings).put(aplicares::save_settings),
+        )
+        .route(
+            "/facilities/{facility_id}/bpjs/aplicares/rooms",
+            get(aplicares::rooms),
+        )
+        .route(
+            "/facilities/{facility_id}/bpjs/aplicares/send",
+            post(aplicares::send_all),
         )
         .route(
             "/facilities/{facility_id}/inpatient/board",
