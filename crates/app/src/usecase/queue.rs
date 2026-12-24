@@ -310,7 +310,9 @@ pub async fn step(
         .ok_or(AppError::NotFound("visit.not_found"))?;
     tx.commit().await?;
     publish_step(app, facility, &v, step).await;
-    crate::usecase::clinical::tell_pharmacy(app, facility, submitted).await;
+    if step == Step::Finish {
+        crate::usecase::clinical::after_finish(app, facility, visit_id, submitted).await;
+    }
     Ok(visit_dto(v))
 }
 

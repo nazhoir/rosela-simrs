@@ -1,0 +1,15 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE billing.invoice_line SET removed_at = now()\n         WHERE facility_id = $1 AND invoice_id = $2 AND removed_at IS NULL",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "115c4dbd27661f6b56c8d88712ba43aacd7cf56d3b6a7db8d08198f0475f1c22"
+}

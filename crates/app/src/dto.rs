@@ -637,9 +637,11 @@ pub struct MfaMethods {
     pub csrf_token: String,
 }
 
+mod billing;
 mod clinical;
 mod outpatient;
 mod pharmacy;
+pub use billing::*;
 pub use clinical::*;
 pub use outpatient::*;
 pub use pharmacy::*;

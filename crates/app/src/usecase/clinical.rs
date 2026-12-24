@@ -336,8 +336,14 @@ pub(crate) async fn on_finish(
     Ok(None)
 }
 
-/// Tells pharmacy screens about a prescription that arrived.
-pub(crate) async fn tell_pharmacy(app: &App, facility: Uuid, submitted: Option<Uuid>) {
+/// Tells the pharmacy about a prescription that arrived, and the cashier
+/// that a visit finished.
+pub(crate) async fn after_finish(
+    app: &App,
+    facility: Uuid,
+    visit_id: Uuid,
+    submitted: Option<Uuid>,
+) {
     if let Some(id) = submitted {
         app.events
             .to_facility(
@@ -347,6 +353,9 @@ pub(crate) async fn tell_pharmacy(app: &App, facility: Uuid, submitted: Option<U
             )
             .await;
     }
+    app.events
+        .to_facility(facility, Topic::Billing, Event::billing_changed(visit_id))
+        .await;
 }
 
 /// Checks what a finished examination needs: a primary diagnosis.
@@ -446,7 +455,7 @@ pub async fn sign(
     tx.commit().await?;
     if finished {
         publish_step(app, facility, &v, Step::Finish).await;
-        tell_pharmacy(app, facility, submitted).await;
+        after_finish(app, facility, visit_id, submitted).await;
     }
     Ok(visit_dto(v))
 }

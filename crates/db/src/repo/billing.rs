@@ -1,0 +1,498 @@
+// SPDX-License-Identifier: AGPL-3.0-or-later
+//! Invoices, their lines and payments of the outpatient cashier.
+
+use rust_decimal::Decimal;
+use sqlx::PgConnection;
+use time::{Date, OffsetDateTime};
+use uuid::Uuid;
+
+// ----- tariffs a polyclinic charges by itself -----------------------------------
+
+#[derive(Debug, Clone)]
+pub struct UnitTariffRow {
+    pub unit_id: Uuid,
+    pub unit_name: String,
+    pub registration_tariff_id: Option<Uuid>,
+    pub consultation_tariff_id: Option<Uuid>,
+}
+
+/// Every outpatient polyclinic with the tariffs it charges, if chosen.
+pub async fn list_unit_tariffs(
+    c: &mut PgConnection,
+    facility_id: Uuid,
+) -> sqlx::Result<Vec<UnitTariffRow>> {
+    sqlx::query_as!(
+        UnitTariffRow,
+        r#"SELECT u.id AS unit_id, u.name AS unit_name,
+                  t.registration_tariff_id AS "registration_tariff_id?",
+                  t.consultation_tariff_id AS "consultation_tariff_id?"
+           FROM core.unit u
+           LEFT JOIN billing.unit_tariff t ON t.unit_id = u.id
+           WHERE u.facility_id = $1 AND u.kind = 'outpatient'
+           ORDER BY u.code"#,
+        facility_id
+    )
+    .fetch_all(c)
+    .await
+}
+
+pub async fn set_unit_tariff(
+    c: &mut PgConnection,
+    facility_id: Uuid,
+    unit_id: Uuid,
+    registration: Option<Uuid>,
+    consultation: Option<Uuid>,
+) -> sqlx::Result<()> {
+    sqlx::query!(
+        "INSERT INTO billing.unit_tariff (unit_id, facility_id, registration_tariff_id,
+                consultation_tariff_id)
+         VALUES ($2, $1, $3, $4)
+         ON CONFLICT (unit_id) DO UPDATE SET registration_tariff_id = $3,
+                consultation_tariff_id = $4, updated_at = now()",
+        facility_id,
+        unit_id,
+        registration,
+        consultation
+    )
+    .execute(c)
+    .await?;
+    Ok(())
+}
+
+/// A tariff that can be charged now.
+#[derive(Debug, Clone)]
+pub struct Charge {
+    pub source_id: Uuid,
+    pub description: String,
+    pub quantity: Decimal,
+    pub unit_price: Decimal,
+}
+
+/// The registration and consultation tariffs of a visit's polyclinic.
+pub async fn unit_charges(
+    c: &mut PgConnection,
+    facility_id: Uuid,
+    unit_id: Uuid,
+) -> sqlx::Result<(Option<Charge>, Option<Charge>)> {
+    let row = sqlx::query!(
+        r#"SELECT r.id AS "r_id?", r.name AS "r_name?", r.amount AS "r_amount?",
+                  k.id AS "k_id?", k.name AS "k_name?", k.amount AS "k_amount?"
+           FROM billing.unit_tariff t
+           LEFT JOIN core.tariff r ON r.id = t.registration_tariff_id AND r.is_active
+           LEFT JOIN core.tariff k ON k.id = t.consultation_tariff_id AND k.is_active
+           WHERE t.facility_id = $1 AND t.unit_id = $2"#,
+        facility_id,
+        unit_id
+    )
+    .fetch_optional(c)
+    .await?;
+    let Some(row) = row else {
+        return Ok((None, None));
+    };
+    let pick = |id: Option<Uuid>, name: Option<String>, amount: Option<Decimal>| match (
+        id, name, amount,
+    ) {
+        (Some(id), Some(name), Some(amount)) => Some(Charge {
+            source_id: id,
+            description: name,
+            quantity: Decimal::ONE,
+            unit_price: amount,
+        }),
+        _ => None,
+    };
+    Ok((
+        pick(row.r_id, row.r_name, row.r_amount),
+        pick(row.k_id, row.k_name, row.k_amount),
+    ))
+}
+
+/// Procedures of a visit that carry a tariff.
+pub async fn procedure_charges(
+    c: &mut PgConnection,
+    facility_id: Uuid,
+    visit_id: Uuid,
+) -> sqlx::Result<Vec<Charge>> {
+    sqlx::query_as!(
+        Charge,
+        r#"SELECT p.id AS source_id, t.name AS description,
+                  p.quantity::numeric AS "quantity!", t.amount AS unit_price
+           FROM emr.procedure p
+           JOIN core.tariff t ON t.id = p.tariff_id
+           WHERE p.facility_id = $1 AND p.visit_id = $2 AND p.removed_at IS NULL
+           ORDER BY p.recorded_at"#,
+        facility_id,
+        visit_id
+    )
+    .fetch_all(c)
+    .await
+}
+
+/// Drugs handed over for a visit, at the price of the handover.
+pub async fn drug_charges(
+    c: &mut PgConnection,
+    facility_id: Uuid,
+    visit_id: Uuid,
+) -> sqlx::Result<Vec<Charge>> {
+    sqlx::query_as!(
+        Charge,
+        r#"SELECT di.id AS source_id, di.drug_name || ' (' || di.unit || ')' AS "description!",
+                  di.quantity, di.unit_price
+           FROM pharmacy.dispense d
+           JOIN pharmacy.dispense_item di ON di.dispense_id = d.id
+           JOIN emr.prescription_item pi ON pi.id = di.prescription_item_id
+           WHERE d.facility_id = $1 AND d.visit_id = $2 AND di.quantity > 0
+           ORDER BY pi.position"#,
+        facility_id,
+        visit_id
+    )
+    .fetch_all(c)
+    .await
+}
+
+/// The status of a visit's prescription, when there is one.
+pub async fn prescription_status(
+    c: &mut PgConnection,
+    facility_id: Uuid,
+    visit_id: Uuid,
+) -> sqlx::Result<Option<String>> {
+    sqlx::query_scalar!(
+        "SELECT status FROM emr.prescription WHERE facility_id = $1 AND visit_id = $2",
+        facility_id,
+        visit_id
+    )
+    .fetch_optional(c)
+    .await
+}
+
+// ----- invoices ------------------------------------------------------------------
+
+/// The next invoice number of a month; numbers are never reused.
+pub async fn next_invoice_value(
+    c: &mut PgConnection,
+    facility_id: Uuid,
+    period: &str,
+) -> sqlx::Result<i32> {
+    sqlx::query_scalar!(
+        "INSERT INTO billing.invoice_sequence (facility_id, period, last_value)
+         VALUES ($1, $2, 1)
+         ON CONFLICT (facility_id, period) DO UPDATE
+             SET last_value = billing.invoice_sequence.last_value + 1
+         RETURNING last_value",
+        facility_id,
+        period
+    )
+    .fetch_one(c)
+    .await
+}
+
+#[derive(Debug, Clone)]
+pub struct InvoiceRow {
+    pub id: Uuid,
+    pub facility_id: Uuid,
+    pub visit_id: Uuid,
+    pub patient_id: Uuid,
+    pub number: String,
+    pub status: String,
+    pub total: Decimal,
+    pub created_at: OffsetDateTime,
+    pub paid_at: Option<OffsetDateTime>,
+    pub voided_at: Option<OffsetDateTime>,
+    pub void_reason: Option<String>,
+}
+
+pub async fn insert_invoice(
+    c: &mut PgConnection,
+    i: &InvoiceRow,
+    created_by: Uuid,
+) -> sqlx::Result<()> {
+    sqlx::query!(
+        "INSERT INTO billing.invoice (id, facility_id, visit_id, patient_id, number, total,
+                created_by)
+         VALUES ($1, $2, $3, $4, $5, $6, $7)",
+        i.id,
+        i.facility_id,
+        i.visit_id,
+        i.patient_id,
+        i.number,
+        i.total,
+        created_by
+    )
+    .execute(c)
+    .await?;
+    Ok(())
+}
+
+pub async fn get_invoice(
+    c: &mut PgConnection,
+    facility_id: Uuid,
+    id: Uuid,
+) -> sqlx::Result<Option<InvoiceRow>> {
+    sqlx::query_as!(
+        InvoiceRow,
+        "SELECT id, facility_id, visit_id, patient_id, number, status, total, created_at,
+                paid_at, voided_at, void_reason
+         FROM billing.invoice WHERE facility_id = $1 AND id = $2",
+        facility_id,
+        id
+    )
+    .fetch_optional(c)
+    .await
+}
+
+/// The invoice in force for a visit (open or paid), locked for change.
+pub async fn invoice_of_visit(
+    c: &mut PgConnection,
+    facility_id: Uuid,
+    visit_id: Uuid,
+) -> sqlx::Result<Option<InvoiceRow>> {
+    sqlx::query_as!(
+        InvoiceRow,
+        "SELECT id, facility_id, visit_id, patient_id, number, status, total, created_at,
+                paid_at, voided_at, void_reason
+         FROM billing.invoice
+         WHERE facility_id = $1 AND visit_id = $2 AND status <> 'void'
+         FOR UPDATE",
+        facility_id,
+        visit_id
+    )
+    .fetch_optional(c)
+    .await
+}
+
+#[derive(Debug, Clone)]
+pub struct LineRow {
+    pub id: Uuid,
+    pub position: i16,
+    pub kind: String,
+    pub source_id: Option<Uuid>,
+    pub description: String,
+    pub quantity: Decimal,
+    pub unit_price: Decimal,
+    pub amount: Decimal,
+}
+
+/// Replaces the lines of an open invoice and sets its total.
+pub async fn replace_lines(
+    c: &mut PgConnection,
+    facility_id: Uuid,
+    invoice_id: Uuid,
+    lines: &[LineRow],
+    total: Decimal,
+) -> sqlx::Result<()> {
+    sqlx::query!(
+        "UPDATE billing.invoice_line SET removed_at = now()
+         WHERE facility_id = $1 AND invoice_id = $2 AND removed_at IS NULL",
+        facility_id,
+        invoice_id
+    )
+    .execute(&mut *c)
+    .await?;
+    for l in lines {
+        sqlx::query!(
+            "INSERT INTO billing.invoice_line (id, facility_id, invoice_id, position, kind,
+                    source_id, description, quantity, unit_price, amount)
+             VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10)",
+            l.id,
+            facility_id,
+            invoice_id,
+            l.position,
+            l.kind,
+            l.source_id,
+            l.description,
+            l.quantity,
+            l.unit_price,
+            l.amount
+        )
+        .execute(&mut *c)
+        .await?;
+    }
+    sqlx::query!(
+        "UPDATE billing.invoice SET total = $3, updated_at = now()
+         WHERE facility_id = $1 AND id = $2 AND status = 'open'",
+        facility_id,
+        invoice_id,
+        total
+    )
+    .execute(c)
+    .await?;
+    Ok(())
+}
+
+pub async fn lines_of(
+    c: &mut PgConnection,
+    facility_id: Uuid,
+    invoice_id: Uuid,
+) -> sqlx::Result<Vec<LineRow>> {
+    sqlx::query_as!(
+        LineRow,
+        "SELECT id, position, kind, source_id, description, quantity, unit_price, amount
+         FROM billing.invoice_line
+         WHERE facility_id = $1 AND invoice_id = $2 AND removed_at IS NULL
+         ORDER BY position",
+        facility_id,
+        invoice_id
+    )
+    .fetch_all(c)
+    .await
+}
+
+pub async fn mark_paid(c: &mut PgConnection, facility_id: Uuid, id: Uuid) -> sqlx::Result<bool> {
+    let done = sqlx::query!(
+        "UPDATE billing.invoice SET status = 'paid', paid_at = now(), updated_at = now()
+         WHERE facility_id = $1 AND id = $2 AND status = 'open'",
+        facility_id,
+        id
+    )
+    .execute(c)
+    .await?;
+    Ok(done.rows_affected() == 1)
+}
+
+pub async fn void(
+    c: &mut PgConnection,
+    facility_id: Uuid,
+    id: Uuid,
+    by: Uuid,
+    reason: &str,
+) -> sqlx::Result<bool> {
+    let done = sqlx::query!(
+        "UPDATE billing.invoice SET status = 'void', voided_at = now(), voided_by = $3,
+                void_reason = $4, updated_at = now()
+         WHERE facility_id = $1 AND id = $2 AND status <> 'void'",
+        facility_id,
+        id,
+        by,
+        reason
+    )
+    .execute(c)
+    .await?;
+    Ok(done.rows_affected() == 1)
+}
+
+// ----- payments ------------------------------------------------------------------
+
+#[derive(Debug, Clone)]
+pub struct PaymentRow {
+    pub id: Uuid,
+    pub facility_id: Uuid,
+    pub invoice_id: Uuid,
+    pub method: String,
+    pub amount: Decimal,
+    pub tendered: Option<Decimal>,
+    pub change: Option<Decimal>,
+    pub edc_reference: Option<String>,
+    pub received_by: Uuid,
+    pub receiver_name: String,
+    pub received_at: OffsetDateTime,
+}
+
+pub async fn insert_payment(c: &mut PgConnection, p: &PaymentRow) -> sqlx::Result<()> {
+    sqlx::query!(
+        "INSERT INTO billing.payment (id, facility_id, invoice_id, method, amount, tendered,
+                change, edc_reference, received_by)
+         VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)",
+        p.id,
+        p.facility_id,
+        p.invoice_id,
+        p.method,
+        p.amount,
+        p.tendered,
+        p.change,
+        p.edc_reference,
+        p.received_by
+    )
+    .execute(c)
+    .await?;
+    Ok(())
+}
+
+pub async fn payment_of(
+    c: &mut PgConnection,
+    facility_id: Uuid,
+    invoice_id: Uuid,
+) -> sqlx::Result<Option<PaymentRow>> {
+    sqlx::query_as!(
+        PaymentRow,
+        "SELECT p.id, p.facility_id, p.invoice_id, p.method, p.amount, p.tendered, p.change,
+                p.edc_reference, p.received_by, a.display_name AS receiver_name, p.received_at
+         FROM billing.payment p JOIN iam.user_account a ON a.id = p.received_by
+         WHERE p.facility_id = $1 AND p.invoice_id = $2",
+        facility_id,
+        invoice_id
+    )
+    .fetch_optional(c)
+    .await
+}
+
+// ----- the cashier's day -----------------------------------------------------------
+
+/// A visit of the day as the cashier sees it.
+#[derive(Debug, Clone)]
+pub struct CashierRow {
+    pub visit_id: Uuid,
+    pub patient_id: Uuid,
+    pub mrn: String,
+    pub patient_name: String,
+    pub payer: String,
+    pub unit_name: String,
+    pub queue_code: String,
+    pub visit_status: String,
+    pub prescription_status: Option<String>,
+    pub invoice_id: Option<Uuid>,
+    pub invoice_number: Option<String>,
+    pub invoice_status: Option<String>,
+    pub total: Option<Decimal>,
+}
+
+/// Visits of a day that were not cancelled or skipped, in queue order.
+pub async fn cashier_day(
+    c: &mut PgConnection,
+    facility_id: Uuid,
+    day: Date,
+) -> sqlx::Result<Vec<CashierRow>> {
+    sqlx::query_as!(
+        CashierRow,
+        r#"SELECT v.id AS visit_id, v.patient_id, p.mrn, p.full_name AS patient_name, v.payer,
+                  u.name AS unit_name, v.queue_code, v.status AS visit_status,
+                  rx.status AS "prescription_status?", i.id AS "invoice_id?",
+                  i.number AS "invoice_number?", i.status AS "invoice_status?",
+                  i.total AS "total?"
+           FROM visit.visit v
+           JOIN patient.patient p ON p.id = v.patient_id
+           JOIN core.unit u ON u.id = v.unit_id
+           LEFT JOIN emr.prescription rx ON rx.visit_id = v.id
+           LEFT JOIN billing.invoice i ON i.visit_id = v.id AND i.status <> 'void'
+           WHERE v.facility_id = $1 AND v.visit_date = $2
+             AND v.status NOT IN ('cancelled', 'skipped')
+           ORDER BY v.registered_at"#,
+        facility_id,
+        day
+    )
+    .fetch_all(c)
+    .await
+}
+
+/// Money received on a day, in the facility's time zone, by method.
+pub async fn received_on(
+    c: &mut PgConnection,
+    facility_id: Uuid,
+    day: Date,
+) -> sqlx::Result<Vec<(String, i64, Decimal)>> {
+    let rows = sqlx::query!(
+        r#"SELECT pm.method, count(*) AS "count!", coalesce(sum(pm.amount), 0) AS "amount!"
+           FROM billing.payment pm
+           JOIN billing.invoice i ON i.id = pm.invoice_id
+           JOIN core.facility f ON f.id = pm.facility_id
+           WHERE pm.facility_id = $1 AND i.status = 'paid'
+             AND (pm.received_at AT TIME ZONE f.time_zone)::date = $2
+           GROUP BY pm.method ORDER BY pm.method"#,
+        facility_id,
+        day
+    )
+    .fetch_all(c)
+    .await?;
+    Ok(rows
+        .into_iter()
+        .map(|r| (r.method, r.count, r.amount))
+        .collect())
+}

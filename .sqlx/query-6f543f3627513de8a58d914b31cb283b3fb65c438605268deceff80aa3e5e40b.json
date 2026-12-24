@@ -1,0 +1,35 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT pm.method, count(*) AS \"count!\", coalesce(sum(pm.amount), 0) AS \"amount!\"\n           FROM billing.payment pm\n           JOIN billing.invoice i ON i.id = pm.invoice_id\n           JOIN core.facility f ON f.id = pm.facility_id\n           WHERE pm.facility_id = $1 AND i.status = 'paid'\n             AND (pm.received_at AT TIME ZONE f.time_zone)::date = $2\n           GROUP BY pm.method ORDER BY pm.method",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "method",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 1,
+        "name": "count!",
+        "type_info": "Int8"
+      },
+      {
+        "ordinal": 2,
+        "name": "amount!",
+        "type_info": "Numeric"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Date"
+      ]
+    },
+    "nullable": [
+      false,
+      null,
+      null
+    ]
+  },
+  "hash": "6f543f3627513de8a58d914b31cb283b3fb65c438605268deceff80aa3e5e40b"
+}

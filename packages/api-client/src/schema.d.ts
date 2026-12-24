@@ -643,6 +643,78 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/facilities/{facility_id}/billing/day": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The cashier's day: visits with what they owe, and money received */
+        get: operations["cashierDay"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/facilities/{facility_id}/billing/events": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Live changes of what the cashier can charge
+         * @description `billing.changed` carries `visit_id`: reload the day. Events missed
+         *     while disconnected are not repeated.
+         */
+        get: operations["billingEvents"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/facilities/{facility_id}/billing/unit-tariffs": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The tariffs each outpatient polyclinic charges by itself */
+        get: operations["listUnitTariffs"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/facilities/{facility_id}/billing/unit-tariffs/{unit_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Chooses the registration and consultation tariffs of a polyclinic */
+        put: operations["setUnitTariff"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/facilities/{facility_id}/devices": {
         parameters: {
             query?: never;
@@ -752,6 +824,57 @@ export interface paths {
         get?: never;
         put: operations["updateEmployee"];
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/facilities/{facility_id}/invoices/{invoice_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** One invoice with its payment, as printed on the receipt */
+        get: operations["getInvoice"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/facilities/{facility_id}/invoices/{invoice_id}/pay": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Takes payment in full, in cash or by card on the EDC terminal */
+        post: operations["payInvoice"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/facilities/{facility_id}/invoices/{invoice_id}/void": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Voids an invoice with a reason; money is given back outside the system */
+        post: operations["voidInvoice"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1364,6 +1487,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/facilities/{facility_id}/visits/{visit_id}/invoice": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Prepares the invoice of a finished visit, or brings an open one up to date */
+        post: operations["prepareInvoice"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/facilities/{facility_id}/visits/{visit_id}/note": {
         parameters: {
             query?: never;
@@ -1692,6 +1832,11 @@ export interface components {
             /** Format: int32 */
             schema_version: number;
         };
+        /**
+         * @description What a visit still waits for before the cashier can take payment.
+         * @enum {string}
+         */
+        BillingWait: "examination" | "pharmacy";
         BoardTicket: {
             /** @description "S. A." for Siti Aminah. */
             initials: string;
@@ -1719,6 +1864,34 @@ export interface components {
          * @enum {string}
          */
         CaseStatus: "new" | "old";
+        CashierDay: {
+            /** Format: date */
+            date: string;
+            entries: components["schemas"]["CashierEntry"][];
+            /** @description Money received that day, by method (paid invoices only). */
+            received: components["schemas"]["Received"][];
+        };
+        /** @description A visit of the day as the cashier sees it. */
+        CashierEntry: {
+            /** Format: uuid */
+            invoice_id?: string | null;
+            invoice_number?: string | null;
+            invoice_status?: null | components["schemas"]["InvoiceStatus"];
+            mrn: string;
+            /** Format: uuid */
+            patient_id: string;
+            patient_name: string;
+            payer: components["schemas"]["Payer"];
+            prescription_status?: null | components["schemas"]["PrescriptionStatus"];
+            queue_code: string;
+            /** @example 409000.00 */
+            total?: string | null;
+            unit_name: string;
+            /** Format: uuid */
+            visit_id: string;
+            visit_status: components["schemas"]["VisitStatus"];
+            waiting_for?: null | components["schemas"]["BillingWait"];
+        };
         /** @enum {string} */
         ClientKind: "browser" | "native";
         /**
@@ -1981,6 +2154,38 @@ export interface components {
             code: string;
             display: string;
         };
+        Invoice: {
+            /** Format: date-time */
+            created_at: string;
+            facility_name: string;
+            /** Format: uuid */
+            id: string;
+            lines: components["schemas"]["InvoiceLine"][];
+            number: string;
+            /** Format: date-time */
+            paid_at?: string | null;
+            patient: components["schemas"]["PatientSummary"];
+            payment?: null | components["schemas"]["Payment"];
+            status: components["schemas"]["InvoiceStatus"];
+            /** @example 409000.00 */
+            total: string;
+            visit: components["schemas"]["Visit"];
+            void_reason?: string | null;
+            /** Format: date-time */
+            voided_at?: string | null;
+        };
+        InvoiceLine: {
+            /** @example 25000.00 */
+            amount: string;
+            description: string;
+            kind: components["schemas"]["LineKind"];
+            /** @example 1 */
+            quantity: string;
+            /** @example 25000.00 */
+            unit_price: string;
+        };
+        /** @enum {string} */
+        InvoiceStatus: "open" | "paid" | "void";
         /**
          * @description A returning patient identifies with their record number or NIK and
          *     their birth date; both must match.
@@ -2041,6 +2246,8 @@ export interface components {
             /** Format: uuid */
             unit_id: string;
         };
+        /** @enum {string} */
+        LineKind: "registration" | "consultation" | "procedure" | "drug";
         /** @description Wrapper for list responses, leaving room for a cursor later. */
         List_Allergy: {
             items: {
@@ -2390,6 +2597,18 @@ export interface components {
                 name: string;
                 /** @description Prefix of queue numbers (PD gives PD-001). Empty: the letters of the code. */
                 queue_prefix?: string | null;
+            }[];
+        };
+        /** @description Wrapper for list responses, leaving room for a cursor later. */
+        List_UnitTariff: {
+            items: {
+                /** Format: uuid */
+                consultation_tariff_id?: string | null;
+                /** Format: uuid */
+                registration_tariff_id?: string | null;
+                /** Format: uuid */
+                unit_id: string;
+                unit_name: string;
             }[];
         };
         /** @description Wrapper for list responses, leaving room for a cursor later. */
@@ -2820,6 +3039,37 @@ export interface components {
          * @enum {string}
          */
         Payer: "self_pay";
+        Payment: {
+            /** @example 409000.00 */
+            amount: string;
+            /** @example 91000.00 */
+            change?: string | null;
+            edc_reference?: string | null;
+            method: components["schemas"]["PaymentMethod"];
+            /** Format: date-time */
+            received_at: string;
+            receiver_name: string;
+            /** @example 500000.00 */
+            tendered?: string | null;
+        };
+        /**
+         * @description Payment in full. Cash needs what the patient handed over; a card needs
+         *     the approval code the EDC terminal printed (never the card number).
+         */
+        PaymentInput: {
+            edc_reference?: string | null;
+            /**
+             * @description The total the cashier showed the patient; payment stops if the
+             *     invoice changed since.
+             * @example 409000.00
+             */
+            expected_total: string;
+            method: components["schemas"]["PaymentMethod"];
+            /** @example 500000 */
+            tendered?: string | null;
+        };
+        /** @enum {string} */
+        PaymentMethod: "cash" | "edc";
         Permission: {
             code: string;
             /** @description English description from the catalogue; clients show their own text. */
@@ -2956,6 +3206,13 @@ export interface components {
         QueueEntry: {
             visit: components["schemas"]["Visit"];
             vitals?: null | components["schemas"]["VitalSigns"];
+        };
+        Received: {
+            /** @example 8415000.00 */
+            amount: string;
+            /** Format: int64 */
+            count: number;
+            method: components["schemas"]["PaymentMethod"];
         };
         /**
          * @description Who took the drugs at the pharmacy counter.
@@ -3184,6 +3441,25 @@ export interface components {
          * @enum {string}
          */
         UnitKind: "registration" | "outpatient" | "inpatient" | "emergency" | "pharmacy" | "laboratory" | "radiology" | "cashier" | "administration" | "other";
+        /** @description The tariffs a polyclinic charges by itself for every visit. */
+        UnitTariff: {
+            /** Format: uuid */
+            consultation_tariff_id?: string | null;
+            /** Format: uuid */
+            registration_tariff_id?: string | null;
+            /** Format: uuid */
+            unit_id: string;
+            unit_name: string;
+        };
+        UnitTariffInput: {
+            /**
+             * Format: uuid
+             * @description Charged once the examination has started.
+             */
+            consultation_tariff_id?: string | null;
+            /** Format: uuid */
+            registration_tariff_id?: string | null;
+        };
         UpdateCheckPayload: {
             /** Format: uuid */
             installation_id: string;
@@ -3329,6 +3605,9 @@ export interface components {
              * @example 62.5
              */
             weight?: string | null;
+        };
+        VoidInvoice: {
+            reason: string;
         };
     };
     responses: never;
@@ -4429,6 +4708,139 @@ export interface operations {
             };
         };
     };
+    cashierDay: {
+        parameters: {
+            query?: {
+                /** @description Day of the visits (`YYYY-MM-DD`); today in the facility's time zone by default. */
+                date?: string;
+            };
+            header?: never;
+            path: {
+                facility_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CashierDay"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    billingEvents: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                facility_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Event stream */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "text/event-stream": unknown;
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    listUnitTariffs: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                facility_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["List_UnitTariff"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    setUnitTariff: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                facility_id: string;
+                unit_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UnitTariffInput"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["UnitTariff"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
     listDevices: {
         parameters: {
             query?: never;
@@ -4773,6 +5185,128 @@ export interface operations {
                 };
             };
             422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    getInvoice: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                facility_id: string;
+                invoice_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Invoice"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    payInvoice: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                facility_id: string;
+                invoice_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PaymentInput"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Invoice"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    voidInvoice: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                facility_id: string;
+                invoice_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["VoidInvoice"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Invoice"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            409: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -6538,6 +7072,44 @@ export interface operations {
                 };
             };
             422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    prepareInvoice: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                facility_id: string;
+                visit_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Invoice"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            409: {
                 headers: {
                     [name: string]: unknown;
                 };

@@ -13,6 +13,7 @@ publish = false
 workspace = true
 
 [dependencies]
+rust_decimal.workspace = true
 serde.workspace = true
 thiserror.workspace = true
 uuid.workspace = true

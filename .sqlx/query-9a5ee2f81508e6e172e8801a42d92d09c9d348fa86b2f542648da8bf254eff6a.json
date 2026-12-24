@@ -1,0 +1,53 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT r.id AS \"r_id?\", r.name AS \"r_name?\", r.amount AS \"r_amount?\",\n                  k.id AS \"k_id?\", k.name AS \"k_name?\", k.amount AS \"k_amount?\"\n           FROM billing.unit_tariff t\n           LEFT JOIN core.tariff r ON r.id = t.registration_tariff_id AND r.is_active\n           LEFT JOIN core.tariff k ON k.id = t.consultation_tariff_id AND k.is_active\n           WHERE t.facility_id = $1 AND t.unit_id = $2",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "r_id?",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 1,
+        "name": "r_name?",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 2,
+        "name": "r_amount?",
+        "type_info": "Numeric"
+      },
+      {
+        "ordinal": 3,
+        "name": "k_id?",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 4,
+        "name": "k_name?",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 5,
+        "name": "k_amount?",
+        "type_info": "Numeric"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      false
+    ]
+  },
+  "hash": "9a5ee2f81508e6e172e8801a42d92d09c9d348fa86b2f542648da8bf254eff6a"
+}

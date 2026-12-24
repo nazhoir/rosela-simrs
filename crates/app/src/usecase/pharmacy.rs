@@ -475,6 +475,13 @@ pub async fn dispense(
     let out = load(&mut tx, facility, id).await?;
     tx.commit().await?;
     moved(app, facility, id, PrescriptionStatus::Dispensed).await;
+    app.events
+        .to_facility(
+            facility,
+            Topic::Billing,
+            Event::billing_changed(rx.visit_id),
+        )
+        .await;
     Ok(out)
 }
 

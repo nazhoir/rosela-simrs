@@ -5,6 +5,7 @@
 //! depend on the database, HTTP or any network client; the CI layer check in
 //! `scripts/check-boundaries.ts` enforces that.
 
+pub mod billing;
 mod code_enum;
 pub mod emr;
 pub mod error;

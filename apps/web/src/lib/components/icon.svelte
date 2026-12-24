@@ -8,6 +8,7 @@
 		visits: 'M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01',
 		queue: 'M4 5h10M4 10h10M4 15h6M17 13v8M14 18l3 3 3-3',
 		schedules: 'M4 6h16v14H4zM4 10h16M8 3v4M16 3v4M8 14h3',
+		cashier: 'M3 7h18v12H3zM3 7l3-4h12l3 4M16 13h2',
 		pharmacy: 'M7 3h10v4H7zM6 7h12v14H6zM10 14h4M12 12v4',
 		drugs: 'M10.5 20.5a5 5 0 0 1-7-7l7-7a5 5 0 0 1 7 7zM7 10l7 7',
 		units: 'M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z',

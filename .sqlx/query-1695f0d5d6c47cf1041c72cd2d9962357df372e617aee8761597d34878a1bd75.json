@@ -1,0 +1,95 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT v.id AS visit_id, v.patient_id, p.mrn, p.full_name AS patient_name, v.payer,\n                  u.name AS unit_name, v.queue_code, v.status AS visit_status,\n                  rx.status AS \"prescription_status?\", i.id AS \"invoice_id?\",\n                  i.number AS \"invoice_number?\", i.status AS \"invoice_status?\",\n                  i.total AS \"total?\"\n           FROM visit.visit v\n           JOIN patient.patient p ON p.id = v.patient_id\n           JOIN core.unit u ON u.id = v.unit_id\n           LEFT JOIN emr.prescription rx ON rx.visit_id = v.id\n           LEFT JOIN billing.invoice i ON i.visit_id = v.id AND i.status <> 'void'\n           WHERE v.facility_id = $1 AND v.visit_date = $2\n             AND v.status NOT IN ('cancelled', 'skipped')\n           ORDER BY v.registered_at",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "visit_id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 1,
+        "name": "patient_id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 2,
+        "name": "mrn",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 3,
+        "name": "patient_name",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 4,
+        "name": "payer",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 5,
+        "name": "unit_name",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 6,
+        "name": "queue_code",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 7,
+        "name": "visit_status",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 8,
+        "name": "prescription_status?",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 9,
+        "name": "invoice_id?",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 10,
+        "name": "invoice_number?",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 11,
+        "name": "invoice_status?",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 12,
+        "name": "total?",
+        "type_info": "Numeric"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Date"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false
+    ]
+  },
+  "hash": "1695f0d5d6c47cf1041c72cd2d9962357df372e617aee8761597d34878a1bd75"
+}
