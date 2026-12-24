@@ -1,0 +1,77 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT preoperative_diagnosis, postoperative_diagnosis, procedure_performed, findings,\n                complications, blood_loss_ml, specimen, implant, author_name, written_at\n         FROM surgery.report WHERE facility_id = $1 AND booking_id = $2",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "preoperative_diagnosis",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 1,
+        "name": "postoperative_diagnosis",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 2,
+        "name": "procedure_performed",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 3,
+        "name": "findings",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 4,
+        "name": "complications",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 5,
+        "name": "blood_loss_ml",
+        "type_info": "Int4"
+      },
+      {
+        "ordinal": 6,
+        "name": "specimen",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 7,
+        "name": "implant",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 8,
+        "name": "author_name",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 9,
+        "name": "written_at",
+        "type_info": "Timestamptz"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      true,
+      true,
+      true,
+      true,
+      true,
+      false,
+      false
+    ]
+  },
+  "hash": "3a17e77aa02ba6c49b737105af41975e4473644da96f5abecbfaf78d127790e0"
+}

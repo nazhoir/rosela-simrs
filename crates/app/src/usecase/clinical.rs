@@ -394,8 +394,10 @@ pub(crate) async fn check_can_finish(tx: &mut Tx, facility: Uuid, visit_id: Uuid
     check_diagnosis(tx, facility, visit_id).await
 }
 
-/// A primary diagnosis is recorded for the visit.
+/// A primary diagnosis is recorded for the visit, and none of its
+/// operations is still booked or in progress.
 pub(crate) async fn check_diagnosis(tx: &mut Tx, facility: Uuid, visit_id: Uuid) -> AppResult<()> {
+    crate::usecase::surgery::check_none_open(tx, facility, visit_id).await?;
     if emr::has_primary_diagnosis(tx, facility, visit_id).await? {
         Ok(())
     } else {

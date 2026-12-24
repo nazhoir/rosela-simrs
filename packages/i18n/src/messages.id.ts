@@ -838,7 +838,76 @@ export const messages = {
 	'aplicares.class_code_invalid': 'Kode kelas hanya huruf dan angka.',
 	'aplicares.disabled': 'Pengiriman ketersediaan tempat tidur ke BPJS belum aktif.',
 	'emr.prescription_empty': 'Resep belum berisi obat.',
-	'emr.prescription_not_found': 'Resep tidak ditemukan.'
+	'emr.prescription_not_found': 'Resep tidak ditemukan.',
+	// Operating theatre
+	'nav.surgery': 'Kamar operasi',
+	'permission.surgery.theatre.manage': 'Mengatur kamar operasi',
+	'permission.surgery.booking.manage': 'Menjadwalkan, memulai dan membatalkan operasi',
+	'permission.surgery.checklist.record': 'Mengisi surgical safety checklist',
+	'permission.surgery.report.write': 'Menulis laporan operasi',
+	'line.kind.surgery': 'Operasi',
+	'surgery.status.scheduled': 'Terjadwal',
+	'surgery.status.in_progress': 'Sedang berlangsung',
+	'surgery.status.completed': 'Selesai',
+	'surgery.status.cancelled': 'Batal',
+	'surgery.urgency.elective': 'Elektif',
+	'surgery.urgency.urgent': 'Urgent',
+	'surgery.urgency.emergency': 'Cito',
+	'surgery.anaesthesia.general': 'Anestesi umum',
+	'surgery.anaesthesia.regional': 'Anestesi regional',
+	'surgery.anaesthesia.local': 'Anestesi lokal',
+	'surgery.anaesthesia.sedation': 'Sedasi',
+	'surgery.phase.sign_in': 'Sign in (sebelum induksi anestesi)',
+	'surgery.phase.time_out': 'Time out (sebelum insisi)',
+	'surgery.phase.sign_out': 'Sign out (sebelum pasien keluar kamar operasi)',
+	'surgery.item.identity_confirmed':
+		'Identitas, lokasi operasi, tindakan dan persetujuan sudah dikonfirmasi',
+	'surgery.item.site_marked': 'Lokasi operasi sudah ditandai',
+	'surgery.item.anaesthesia_check_done': 'Mesin dan obat anestesi sudah diperiksa lengkap',
+	'surgery.item.pulse_oximeter_on': 'Pulse oximeter terpasang dan berfungsi',
+	'surgery.item.allergy_known': 'Riwayat alergi pasien sudah diketahui',
+	'surgery.item.airway_risk_prepared':
+		'Alat dan bantuan untuk kesulitan jalan napas atau risiko aspirasi siap',
+	'surgery.item.blood_loss_risk_prepared':
+		'Akses intravena dan darah siap untuk risiko perdarahan lebih dari 500 ml',
+	'surgery.item.team_introduced': 'Semua anggota tim sudah memperkenalkan nama dan perannya',
+	'surgery.item.patient_site_procedure_confirmed':
+		'Nama pasien, tindakan dan lokasi insisi sudah dikonfirmasi',
+	'surgery.item.antibiotic_given': 'Antibiotik profilaksis sudah diberikan dalam 60 menit terakhir',
+	'surgery.item.critical_events_reviewed':
+		'Kejadian kritis yang mungkin terjadi sudah dibahas operator, anestesi dan perawat',
+	'surgery.item.sterility_confirmed': 'Sterilitas alat sudah dikonfirmasi',
+	'surgery.item.imaging_displayed': 'Hasil pencitraan penting sudah ditampilkan',
+	'surgery.item.procedure_recorded': 'Nama tindakan sudah dicatat',
+	'surgery.item.counts_correct': 'Jumlah instrumen, kasa dan jarum sudah lengkap',
+	'surgery.item.specimen_labelled': 'Spesimen sudah diberi label dengan nama pasien',
+	'surgery.item.equipment_problems_addressed': 'Masalah alat sudah ditangani',
+	'surgery.item.recovery_concerns_reviewed': 'Perhatian utama untuk pemulihan pasien sudah dibahas',
+	'surgery.anaesthetist_invalid': 'Pilih dokter anestesi yang aktif.',
+	'surgery.anaesthetist_required': 'Pilih dokter anestesi, kecuali anestesinya lokal.',
+	'surgery.asa_invalid': 'Status ASA antara 1 dan 6.',
+	'surgery.blood_loss_invalid': 'Jumlah perdarahan antara 0 dan 50.000 ml.',
+	'surgery.booking_not_found': 'Jadwal operasi tidak ditemukan.',
+	'surgery.booking_open':
+		'Masih ada operasi yang terjadwal atau berlangsung untuk kunjungan ini. Selesaikan atau batalkan dulu.',
+	'surgery.checklist_incomplete': 'Jawab semua butir checklist fase ini.',
+	'surgery.checklist_item_required': 'Butir checklist ini harus dijawab Ya.',
+	'surgery.checklist_out_of_order':
+		'Isi fase checklist secara berurutan: sign in, time out, sign out.',
+	'surgery.checklist_recorded': 'Fase checklist ini sudah dicatat.',
+	'surgery.checklist_unknown_item': 'Ada butir yang bukan bagian dari checklist fase ini.',
+	'surgery.checklist_wrong_time':
+		'Sign in dan time out diisi sebelum operasi dimulai, sign out saat operasi berlangsung.',
+	'surgery.duration_invalid': 'Perkiraan durasi antara 10 menit dan 24 jam.',
+	'surgery.not_in_progress': 'Laporan ditulis saat operasi sedang berlangsung.',
+	'surgery.report_required': 'Tulis laporan operasi sebelum menyelesaikan operasi.',
+	'surgery.report_written': 'Laporan operasi ini sudah ditulis.',
+	'surgery.sign_out_required': 'Catat sign out sebelum menyelesaikan operasi.',
+	'surgery.status_changed': 'Status operasi baru saja berubah. Muat ulang halaman.',
+	'surgery.surgeon_invalid': 'Pilih dokter operator yang aktif.',
+	'surgery.theatre_busy': 'Kamar operasi sudah terpakai pada waktu itu.',
+	'surgery.theatre_not_found': 'Pilih kamar operasi yang aktif.',
+	'surgery.time_out_required': 'Catat sign in dan time out sebelum memulai operasi.'
 } as const;
 
 export type MessageCode = keyof typeof messages;

@@ -1,0 +1,18 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE surgery.booking SET theatre_id = $3, scheduled_at = $4, expected_minutes = $5\n         WHERE facility_id = $1 AND id = $2 AND status = 'scheduled'",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid",
+        "Uuid",
+        "Timestamptz",
+        "Int4"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "5d80757dcf2472f2becba0d011f92da94c0ce24d1012a7362a1cdb6bcc6780f2"
+}

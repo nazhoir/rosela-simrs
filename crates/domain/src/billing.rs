@@ -28,6 +28,8 @@ code_enum! {
         Room => "room",
         /// A doctor's daily visit to an inpatient (visite).
         DoctorVisit => "doctor_visit",
+        /// An operation, at the fee of its booking.
+        Surgery => "surgery",
     }
 }
 

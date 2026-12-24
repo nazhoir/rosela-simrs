@@ -22,6 +22,7 @@ pub mod patient;
 pub mod permission;
 pub mod radiology;
 pub mod stock;
+pub mod surgery;
 pub mod visit;
 
 pub use error::DomainError;

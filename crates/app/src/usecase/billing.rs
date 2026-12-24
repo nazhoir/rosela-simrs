@@ -173,8 +173,8 @@ pub async fn day(
 }
 
 /// What the visit owes now: its polyclinic's tariffs, procedures with a
-/// tariff, the drugs handed over and the laboratory and radiology
-/// examinations ordered.
+/// tariff, the drugs handed over, the laboratory and radiology
+/// examinations ordered and the operations completed.
 async fn charges(
     tx: &mut Tx,
     facility: Uuid,
@@ -206,6 +206,19 @@ async fn charges(
     }
     for c in repo::radiology_charges(tx, facility, v.id).await? {
         all.push((LineKind::Radiology, c));
+    }
+    for (source_id, description, fee) in
+        rosela_db::repo::surgery::charges(tx, facility, v.id).await?
+    {
+        all.push((
+            LineKind::Surgery,
+            Charge {
+                source_id,
+                description,
+                quantity: Decimal::ONE,
+                unit_price: fee,
+            },
+        ));
     }
     let mut total = Decimal::ZERO;
     let lines = all

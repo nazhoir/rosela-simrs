@@ -8258,6 +8258,728 @@
         }
       }
     },
+    "/api/v1/facilities/{facility_id}/surgery/bookings": {
+      "get": {
+        "tags": [
+          "surgery"
+        ],
+        "summary": "The operations of a day, or of one visit",
+        "operationId": "listSurgeryBookings",
+        "parameters": [
+          {
+            "name": "facility_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "date",
+            "in": "query",
+            "description": "Day of the schedule (`YYYY-MM-DD`); today in the facility's time zone by default.",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          },
+          {
+            "name": "visit_id",
+            "in": "query",
+            "description": "Every operation of one visit instead of a day.",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/List_SurgeryBooking"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "surgery"
+        ],
+        "operationId": "bookSurgery",
+        "parameters": [
+          {
+            "name": "facility_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BookingInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SurgeryBooking"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/facilities/{facility_id}/surgery/bookings/{booking_id}": {
+      "get": {
+        "tags": [
+          "surgery"
+        ],
+        "operationId": "getSurgeryBooking",
+        "parameters": [
+          {
+            "name": "facility_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "booking_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SurgeryBooking"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/facilities/{facility_id}/surgery/bookings/{booking_id}/cancel": {
+      "post": {
+        "tags": [
+          "surgery"
+        ],
+        "operationId": "cancelSurgery",
+        "parameters": [
+          {
+            "name": "facility_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "booking_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CancelBookingInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SurgeryBooking"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/facilities/{facility_id}/surgery/bookings/{booking_id}/checklist": {
+      "post": {
+        "tags": [
+          "surgery"
+        ],
+        "summary": "Records one phase of the surgical safety checklist",
+        "operationId": "recordSurgeryChecklist",
+        "parameters": [
+          {
+            "name": "facility_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "booking_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ChecklistInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SurgeryBooking"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/facilities/{facility_id}/surgery/bookings/{booking_id}/complete": {
+      "post": {
+        "tags": [
+          "surgery"
+        ],
+        "operationId": "completeSurgery",
+        "parameters": [
+          {
+            "name": "facility_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "booking_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SurgeryBooking"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/facilities/{facility_id}/surgery/bookings/{booking_id}/report": {
+      "post": {
+        "tags": [
+          "surgery"
+        ],
+        "operationId": "writeOperationReport",
+        "parameters": [
+          {
+            "name": "facility_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "booking_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/OperationReportInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SurgeryBooking"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/facilities/{facility_id}/surgery/bookings/{booking_id}/schedule": {
+      "put": {
+        "tags": [
+          "surgery"
+        ],
+        "operationId": "rescheduleSurgery",
+        "parameters": [
+          {
+            "name": "facility_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "booking_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RescheduleInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SurgeryBooking"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/facilities/{facility_id}/surgery/bookings/{booking_id}/start": {
+      "post": {
+        "tags": [
+          "surgery"
+        ],
+        "operationId": "startSurgery",
+        "parameters": [
+          {
+            "name": "facility_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "booking_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SurgeryBooking"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/facilities/{facility_id}/surgery/theatres": {
+      "get": {
+        "tags": [
+          "surgery"
+        ],
+        "operationId": "listTheatres",
+        "parameters": [
+          {
+            "name": "facility_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/List_Theatre"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "surgery"
+        ],
+        "operationId": "createTheatre",
+        "parameters": [
+          {
+            "name": "facility_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TheatreInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Theatre"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/facilities/{facility_id}/surgery/theatres/{theatre_id}": {
+      "put": {
+        "tags": [
+          "surgery"
+        ],
+        "operationId": "updateTheatre",
+        "parameters": [
+          {
+            "name": "facility_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "theatre_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TheatreInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Theatre"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/facilities/{facility_id}/tariffs": {
       "get": {
         "tags": [
@@ -11052,6 +11774,27 @@
         }
       }
     },
+    "/api/v1/surgery/checklist": {
+      "get": {
+        "tags": [
+          "surgery"
+        ],
+        "summary": "The items of each phase of the WHO Surgical Safety Checklist",
+        "operationId": "surgeryChecklistItems",
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/List_ChecklistPhaseItems"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/telemetry/release": {
       "get": {
         "tags": [
@@ -11442,6 +12185,23 @@
           "mild",
           "moderate",
           "severe"
+        ]
+      },
+      "Anaesthesia": {
+        "type": "string",
+        "enum": [
+          "general",
+          "regional",
+          "local",
+          "sedation"
+        ]
+      },
+      "Answer": {
+        "type": "string",
+        "description": "An answer to one checklist item.",
+        "enum": [
+          "yes",
+          "not_applicable"
         ]
       },
       "AntreanSettings": {
@@ -12295,6 +13055,96 @@
           }
         }
       },
+      "BookingInput": {
+        "type": "object",
+        "required": [
+          "visit_id",
+          "theatre_id",
+          "scheduled_at",
+          "expected_minutes",
+          "urgency",
+          "planned_procedure",
+          "diagnosis",
+          "surgeon_id",
+          "anaesthesia"
+        ],
+        "properties": {
+          "anaesthesia": {
+            "$ref": "#/components/schemas/Anaesthesia"
+          },
+          "anaesthetist_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
+          },
+          "asa_class": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int32",
+            "description": "ASA physical status 1 to 6."
+          },
+          "asa_emergency": {
+            "type": "boolean",
+            "description": "The \"E\" suffix of an emergency operation."
+          },
+          "diagnosis": {
+            "type": "string"
+          },
+          "expected_minutes": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "note": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "planned_procedure": {
+            "type": "string"
+          },
+          "scheduled_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "surgeon_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "tariff_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid",
+            "description": "The fee charged once the operation is completed."
+          },
+          "theatre_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "urgency": {
+            "$ref": "#/components/schemas/Urgency"
+          },
+          "visit_id": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      },
+      "BookingStatus": {
+        "type": "string",
+        "enum": [
+          "scheduled",
+          "in_progress",
+          "completed",
+          "cancelled"
+        ]
+      },
       "BpjsCodeInput": {
         "type": "object",
         "description": "An empty code removes the mapping.",
@@ -12472,6 +13322,17 @@
           }
         }
       },
+      "CancelBookingInput": {
+        "type": "object",
+        "required": [
+          "reason"
+        ],
+        "properties": {
+          "reason": {
+            "type": "string"
+          }
+        }
+      },
       "CancelOrderInput": {
         "type": "object",
         "required": [
@@ -12632,6 +13493,113 @@
                 "description": "What the visit still waits for before payment; none when it is ready."
               }
             ]
+          }
+        }
+      },
+      "ChecklistEntry": {
+        "type": "object",
+        "required": [
+          "phase",
+          "answers",
+          "recorded_by_name",
+          "recorded_at"
+        ],
+        "properties": {
+          "answers": {
+            "type": "object",
+            "additionalProperties": {
+              "$ref": "#/components/schemas/Answer"
+            },
+            "propertyNames": {
+              "type": "string"
+            }
+          },
+          "note": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "phase": {
+            "$ref": "#/components/schemas/ChecklistPhase"
+          },
+          "recorded_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "recorded_by_name": {
+            "type": "string"
+          }
+        }
+      },
+      "ChecklistInput": {
+        "type": "object",
+        "required": [
+          "phase",
+          "answers"
+        ],
+        "properties": {
+          "answers": {
+            "type": "object",
+            "description": "Every item of the phase, by its code.",
+            "additionalProperties": {
+              "$ref": "#/components/schemas/Answer"
+            },
+            "propertyNames": {
+              "type": "string"
+            }
+          },
+          "note": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "phase": {
+            "$ref": "#/components/schemas/ChecklistPhase"
+          }
+        }
+      },
+      "ChecklistItem": {
+        "type": "object",
+        "required": [
+          "code",
+          "may_not_apply"
+        ],
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "may_not_apply": {
+            "type": "boolean",
+            "description": "Whether \"not applicable\" is an accepted answer."
+          }
+        }
+      },
+      "ChecklistPhase": {
+        "type": "string",
+        "description": "The three phases of the WHO Surgical Safety Checklist.",
+        "enum": [
+          "sign_in",
+          "time_out",
+          "sign_out"
+        ]
+      },
+      "ChecklistPhaseItems": {
+        "type": "object",
+        "required": [
+          "phase",
+          "items"
+        ],
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ChecklistItem"
+            }
+          },
+          "phase": {
+            "$ref": "#/components/schemas/ChecklistPhase"
           }
         }
       },
@@ -15025,7 +15993,8 @@
           "laboratory",
           "radiology",
           "room",
-          "doctor_visit"
+          "doctor_visit",
+          "surgery"
         ]
       },
       "List_Admission": {
@@ -15542,6 +16511,36 @@
                 "waiting": {
                   "type": "integer",
                   "format": "int64"
+                }
+              }
+            }
+          }
+        }
+      },
+      "List_ChecklistPhaseItems": {
+        "type": "object",
+        "description": "Wrapper for list responses, leaving room for a cursor later.",
+        "required": [
+          "items"
+        ],
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "phase",
+                "items"
+              ],
+              "properties": {
+                "items": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/ChecklistItem"
+                  }
+                },
+                "phase": {
+                  "$ref": "#/components/schemas/ChecklistPhase"
                 }
               }
             }
@@ -17794,6 +18793,201 @@
           }
         }
       },
+      "List_SurgeryBooking": {
+        "type": "object",
+        "description": "Wrapper for list responses, leaving room for a cursor later.",
+        "required": [
+          "items"
+        ],
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "id",
+                "number",
+                "visit_id",
+                "patient_id",
+                "mrn",
+                "patient_name",
+                "sex",
+                "birth_date",
+                "age_years",
+                "unit_name",
+                "theatre_id",
+                "theatre_name",
+                "scheduled_at",
+                "expected_minutes",
+                "urgency",
+                "planned_procedure",
+                "diagnosis",
+                "surgeon_id",
+                "surgeon_name",
+                "anaesthesia",
+                "asa_emergency",
+                "status",
+                "checklist"
+              ],
+              "properties": {
+                "age_years": {
+                  "type": "integer",
+                  "format": "int32"
+                },
+                "anaesthesia": {
+                  "$ref": "#/components/schemas/Anaesthesia"
+                },
+                "anaesthetist_id": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "format": "uuid"
+                },
+                "anaesthetist_name": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "asa_class": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ],
+                  "format": "int32"
+                },
+                "asa_emergency": {
+                  "type": "boolean"
+                },
+                "birth_date": {
+                  "type": "string",
+                  "format": "date"
+                },
+                "cancelled_reason": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "checklist": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/ChecklistEntry"
+                  },
+                  "description": "The phases recorded so far, in order."
+                },
+                "diagnosis": {
+                  "type": "string"
+                },
+                "ended_at": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "format": "date-time"
+                },
+                "expected_minutes": {
+                  "type": "integer",
+                  "format": "int32"
+                },
+                "id": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "mrn": {
+                  "type": "string"
+                },
+                "note": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "number": {
+                  "type": "string",
+                  "description": "OK-2026-000001."
+                },
+                "patient_id": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "patient_name": {
+                  "type": "string"
+                },
+                "planned_procedure": {
+                  "type": "string"
+                },
+                "report": {
+                  "oneOf": [
+                    {
+                      "type": "null"
+                    },
+                    {
+                      "$ref": "#/components/schemas/OperationReport"
+                    }
+                  ]
+                },
+                "scheduled_at": {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                "sex": {
+                  "$ref": "#/components/schemas/Sex"
+                },
+                "started_at": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "format": "date-time"
+                },
+                "status": {
+                  "$ref": "#/components/schemas/BookingStatus"
+                },
+                "surgeon_id": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "surgeon_name": {
+                  "type": "string"
+                },
+                "tariff_id": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "format": "uuid"
+                },
+                "tariff_name": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "theatre_id": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "theatre_name": {
+                  "type": "string"
+                },
+                "unit_name": {
+                  "type": "string",
+                  "description": "Where the patient comes from: the ward, the emergency room or a clinic."
+                },
+                "urgency": {
+                  "$ref": "#/components/schemas/Urgency"
+                },
+                "visit_id": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            }
+          }
+        }
+      },
       "List_Tariff": {
         "type": "object",
         "description": "Wrapper for list responses, leaving room for a cursor later.",
@@ -17825,6 +19019,42 @@
                 "facility_id": {
                   "type": "string",
                   "format": "uuid"
+                },
+                "id": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "is_active": {
+                  "type": "boolean"
+                },
+                "name": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      },
+      "List_Theatre": {
+        "type": "object",
+        "description": "Wrapper for list responses, leaving room for a cursor later.",
+        "required": [
+          "items"
+        ],
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "id",
+                "code",
+                "name",
+                "is_active"
+              ],
+              "properties": {
+                "code": {
+                  "type": "string"
                 },
                 "id": {
                   "type": "string",
@@ -18880,6 +20110,115 @@
           "password_changed",
           "password_reset"
         ]
+      },
+      "OperationReport": {
+        "type": "object",
+        "required": [
+          "preoperative_diagnosis",
+          "postoperative_diagnosis",
+          "procedure_performed",
+          "author_name",
+          "written_at"
+        ],
+        "properties": {
+          "author_name": {
+            "type": "string"
+          },
+          "blood_loss_ml": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int32"
+          },
+          "complications": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "findings": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "implant": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "postoperative_diagnosis": {
+            "type": "string"
+          },
+          "preoperative_diagnosis": {
+            "type": "string"
+          },
+          "procedure_performed": {
+            "type": "string"
+          },
+          "specimen": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "written_at": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "OperationReportInput": {
+        "type": "object",
+        "required": [
+          "preoperative_diagnosis",
+          "postoperative_diagnosis",
+          "procedure_performed"
+        ],
+        "properties": {
+          "blood_loss_ml": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int32"
+          },
+          "complications": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "findings": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "implant": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "postoperative_diagnosis": {
+            "type": "string"
+          },
+          "preoperative_diagnosis": {
+            "type": "string"
+          },
+          "procedure_performed": {
+            "type": "string"
+          },
+          "specimen": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        }
       },
       "PairRequest": {
         "type": "object",
@@ -20669,6 +22008,28 @@
           }
         }
       },
+      "RescheduleInput": {
+        "type": "object",
+        "required": [
+          "theatre_id",
+          "scheduled_at",
+          "expected_minutes"
+        ],
+        "properties": {
+          "expected_minutes": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "scheduled_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "theatre_id": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      },
       "ResultFlag": {
         "type": "string",
         "description": "How a result compares with its reference.",
@@ -22221,6 +23582,189 @@
           }
         }
       },
+      "SurgeryBooking": {
+        "type": "object",
+        "required": [
+          "id",
+          "number",
+          "visit_id",
+          "patient_id",
+          "mrn",
+          "patient_name",
+          "sex",
+          "birth_date",
+          "age_years",
+          "unit_name",
+          "theatre_id",
+          "theatre_name",
+          "scheduled_at",
+          "expected_minutes",
+          "urgency",
+          "planned_procedure",
+          "diagnosis",
+          "surgeon_id",
+          "surgeon_name",
+          "anaesthesia",
+          "asa_emergency",
+          "status",
+          "checklist"
+        ],
+        "properties": {
+          "age_years": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "anaesthesia": {
+            "$ref": "#/components/schemas/Anaesthesia"
+          },
+          "anaesthetist_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
+          },
+          "anaesthetist_name": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "asa_class": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int32"
+          },
+          "asa_emergency": {
+            "type": "boolean"
+          },
+          "birth_date": {
+            "type": "string",
+            "format": "date"
+          },
+          "cancelled_reason": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "checklist": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ChecklistEntry"
+            },
+            "description": "The phases recorded so far, in order."
+          },
+          "diagnosis": {
+            "type": "string"
+          },
+          "ended_at": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
+          "expected_minutes": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "mrn": {
+            "type": "string"
+          },
+          "note": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "number": {
+            "type": "string",
+            "description": "OK-2026-000001."
+          },
+          "patient_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "patient_name": {
+            "type": "string"
+          },
+          "planned_procedure": {
+            "type": "string"
+          },
+          "report": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/OperationReport"
+              }
+            ]
+          },
+          "scheduled_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "sex": {
+            "$ref": "#/components/schemas/Sex"
+          },
+          "started_at": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
+          "status": {
+            "$ref": "#/components/schemas/BookingStatus"
+          },
+          "surgeon_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "surgeon_name": {
+            "type": "string"
+          },
+          "tariff_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
+          },
+          "tariff_name": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "theatre_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "theatre_name": {
+            "type": "string"
+          },
+          "unit_name": {
+            "type": "string",
+            "description": "Where the patient comes from: the ward, the emergency room or a clinic."
+          },
+          "urgency": {
+            "$ref": "#/components/schemas/Urgency"
+          },
+          "visit_id": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      },
       "Tariff": {
         "type": "object",
         "required": [
@@ -22384,6 +23928,49 @@
               "null"
             ],
             "format": "date-time"
+          }
+        }
+      },
+      "Theatre": {
+        "type": "object",
+        "required": [
+          "id",
+          "code",
+          "name",
+          "is_active"
+        ],
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "is_active": {
+            "type": "boolean"
+          },
+          "name": {
+            "type": "string"
+          }
+        }
+      },
+      "TheatreInput": {
+        "type": "object",
+        "required": [
+          "code",
+          "name"
+        ],
+        "properties": {
+          "code": {
+            "type": "string",
+            "description": "Ignored when changing a theatre."
+          },
+          "is_active": {
+            "type": "boolean"
+          },
+          "name": {
+            "type": "string"
           }
         }
       },
@@ -22646,6 +24233,14 @@
           }
         },
         "additionalProperties": false
+      },
+      "Urgency": {
+        "type": "string",
+        "enum": [
+          "elective",
+          "urgent",
+          "emergency"
+        ]
       },
       "UserUpdate": {
         "type": "object",

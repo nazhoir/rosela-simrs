@@ -1,0 +1,198 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT b.id, b.number, b.visit_id, b.patient_id, p.mrn, p.full_name AS patient_name,\n                  p.sex, p.birth_date, u.name AS unit_name, b.theatre_id, t.name AS theatre_name,\n                  b.scheduled_at, b.expected_minutes, b.urgency, b.planned_procedure, b.diagnosis,\n                  b.surgeon_id, s.full_name AS surgeon_name, b.anaesthetist_id,\n                  a.full_name AS \"anaesthetist_name?\", b.anaesthesia, b.asa_class, b.asa_emergency,\n                  b.tariff_id, tf.name AS \"tariff_name?\", b.note, b.status, b.started_at,\n                  b.ended_at, b.cancelled_reason\n           FROM surgery.booking b\n           JOIN patient.patient p ON p.id = b.patient_id\n           JOIN visit.visit v ON v.id = b.visit_id\n           JOIN core.unit u ON u.id = v.unit_id\n           JOIN surgery.theatre t ON t.id = b.theatre_id\n           JOIN core.employee s ON s.id = b.surgeon_id\n           LEFT JOIN core.employee a ON a.id = b.anaesthetist_id\n           LEFT JOIN core.tariff tf ON tf.id = b.tariff_id\n           JOIN core.facility f ON f.id = b.facility_id\n           WHERE b.facility_id = $1\n             AND CASE WHEN $3::uuid IS NOT NULL THEN b.visit_id = $3\n                      ELSE (b.scheduled_at AT TIME ZONE f.time_zone)::date = $2\n                           OR b.status = 'in_progress' END\n           ORDER BY t.code, b.scheduled_at",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 1,
+        "name": "number",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 2,
+        "name": "visit_id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 3,
+        "name": "patient_id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 4,
+        "name": "mrn",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 5,
+        "name": "patient_name",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 6,
+        "name": "sex",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 7,
+        "name": "birth_date",
+        "type_info": "Date"
+      },
+      {
+        "ordinal": 8,
+        "name": "unit_name",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 9,
+        "name": "theatre_id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 10,
+        "name": "theatre_name",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 11,
+        "name": "scheduled_at",
+        "type_info": "Timestamptz"
+      },
+      {
+        "ordinal": 12,
+        "name": "expected_minutes",
+        "type_info": "Int4"
+      },
+      {
+        "ordinal": 13,
+        "name": "urgency",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 14,
+        "name": "planned_procedure",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 15,
+        "name": "diagnosis",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 16,
+        "name": "surgeon_id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 17,
+        "name": "surgeon_name",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 18,
+        "name": "anaesthetist_id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 19,
+        "name": "anaesthetist_name?",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 20,
+        "name": "anaesthesia",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 21,
+        "name": "asa_class",
+        "type_info": "Int2"
+      },
+      {
+        "ordinal": 22,
+        "name": "asa_emergency",
+        "type_info": "Bool"
+      },
+      {
+        "ordinal": 23,
+        "name": "tariff_id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 24,
+        "name": "tariff_name?",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 25,
+        "name": "note",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 26,
+        "name": "status",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 27,
+        "name": "started_at",
+        "type_info": "Timestamptz"
+      },
+      {
+        "ordinal": 28,
+        "name": "ended_at",
+        "type_info": "Timestamptz"
+      },
+      {
+        "ordinal": 29,
+        "name": "cancelled_reason",
+        "type_info": "Text"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Date",
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      true,
+      false,
+      false,
+      true,
+      false,
+      true,
+      false,
+      true,
+      false,
+      true,
+      true,
+      true
+    ]
+  },
+  "hash": "369fb90b2c3efeb3d1b30c543e11039c23ab39edbdd9df7e8671bff8750e1ddc"
+}

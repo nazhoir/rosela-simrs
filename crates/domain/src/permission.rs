@@ -66,6 +66,10 @@ pub mod codes {
     pub const WARD_MANAGE: &str = "inpatient.ward.manage";
     pub const ADMISSION_MANAGE: &str = "inpatient.admission.manage";
     pub const DISCHARGE_RECORD: &str = "inpatient.discharge.record";
+    pub const THEATRE_MANAGE: &str = "surgery.theatre.manage";
+    pub const SURGERY_BOOK: &str = "surgery.booking.manage";
+    pub const SURGERY_CHECKLIST: &str = "surgery.checklist.record";
+    pub const SURGERY_REPORT: &str = "surgery.report.write";
 
     /// Every code above, used by tests that compare against the seed data.
     pub const ALL: &[&str] = &[
@@ -129,6 +133,10 @@ pub mod codes {
         WARD_MANAGE,
         ADMISSION_MANAGE,
         DISCHARGE_RECORD,
+        THEATRE_MANAGE,
+        SURGERY_BOOK,
+        SURGERY_CHECKLIST,
+        SURGERY_REPORT,
     ];
 }
 

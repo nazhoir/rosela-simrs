@@ -2286,6 +2286,168 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/facilities/{facility_id}/surgery/bookings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The operations of a day, or of one visit */
+        get: operations["listSurgeryBookings"];
+        put?: never;
+        post: operations["bookSurgery"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/facilities/{facility_id}/surgery/bookings/{booking_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["getSurgeryBooking"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/facilities/{facility_id}/surgery/bookings/{booking_id}/cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["cancelSurgery"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/facilities/{facility_id}/surgery/bookings/{booking_id}/checklist": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Records one phase of the surgical safety checklist */
+        post: operations["recordSurgeryChecklist"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/facilities/{facility_id}/surgery/bookings/{booking_id}/complete": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["completeSurgery"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/facilities/{facility_id}/surgery/bookings/{booking_id}/report": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["writeOperationReport"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/facilities/{facility_id}/surgery/bookings/{booking_id}/schedule": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: operations["rescheduleSurgery"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/facilities/{facility_id}/surgery/bookings/{booking_id}/start": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["startSurgery"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/facilities/{facility_id}/surgery/theatres": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["listTheatres"];
+        put?: never;
+        post: operations["createTheatre"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/facilities/{facility_id}/surgery/theatres/{theatre_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: operations["updateTheatre"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/facilities/{facility_id}/tariffs": {
         parameters: {
             query?: never;
@@ -2956,6 +3118,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/surgery/checklist": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The items of each phase of the WHO Surgical Safety Checklist */
+        get: operations["surgeryChecklistItems"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/telemetry/release": {
         parameters: {
             query?: never;
@@ -3092,6 +3271,13 @@ export interface components {
         };
         /** @enum {string} */
         AllergySeverity: "mild" | "moderate" | "severe";
+        /** @enum {string} */
+        Anaesthesia: "general" | "regional" | "local" | "sedation";
+        /**
+         * @description An answer to one checklist item.
+         * @enum {string}
+         */
+        Answer: "yes" | "not_applicable";
         AntreanSettings: {
             antrean_url?: string | null;
             /** @description False until the VClaim settings are saved. */
@@ -3355,6 +3541,39 @@ export interface components {
             /** Format: int64 */
             waiting: number;
         };
+        BookingInput: {
+            anaesthesia: components["schemas"]["Anaesthesia"];
+            /** Format: uuid */
+            anaesthetist_id?: string | null;
+            /**
+             * Format: int32
+             * @description ASA physical status 1 to 6.
+             */
+            asa_class?: number | null;
+            /** @description The "E" suffix of an emergency operation. */
+            asa_emergency?: boolean;
+            diagnosis: string;
+            /** Format: int32 */
+            expected_minutes: number;
+            note?: string | null;
+            planned_procedure: string;
+            /** Format: date-time */
+            scheduled_at: string;
+            /** Format: uuid */
+            surgeon_id: string;
+            /**
+             * Format: uuid
+             * @description The fee charged once the operation is completed.
+             */
+            tariff_id?: string | null;
+            /** Format: uuid */
+            theatre_id: string;
+            urgency: components["schemas"]["Urgency"];
+            /** Format: uuid */
+            visit_id: string;
+        };
+        /** @enum {string} */
+        BookingStatus: "scheduled" | "in_progress" | "completed" | "cancelled";
         /** @description An empty code removes the mapping. */
         BpjsCodeInput: {
             code?: string | null;
@@ -3405,6 +3624,9 @@ export interface components {
             /** Format: uuid */
             unit_id: string;
         };
+        CancelBookingInput: {
+            reason: string;
+        };
         CancelOrderInput: {
             reason: string;
         };
@@ -3447,6 +3669,38 @@ export interface components {
             visit_id: string;
             visit_status: components["schemas"]["VisitStatus"];
             waiting_for?: null | components["schemas"]["BillingWait"];
+        };
+        ChecklistEntry: {
+            answers: {
+                [key: string]: components["schemas"]["Answer"];
+            };
+            note?: string | null;
+            phase: components["schemas"]["ChecklistPhase"];
+            /** Format: date-time */
+            recorded_at: string;
+            recorded_by_name: string;
+        };
+        ChecklistInput: {
+            /** @description Every item of the phase, by its code. */
+            answers: {
+                [key: string]: components["schemas"]["Answer"];
+            };
+            note?: string | null;
+            phase: components["schemas"]["ChecklistPhase"];
+        };
+        ChecklistItem: {
+            code: string;
+            /** @description Whether "not applicable" is an accepted answer. */
+            may_not_apply: boolean;
+        };
+        /**
+         * @description The three phases of the WHO Surgical Safety Checklist.
+         * @enum {string}
+         */
+        ChecklistPhase: "sign_in" | "time_out" | "sign_out";
+        ChecklistPhaseItems: {
+            items: components["schemas"]["ChecklistItem"][];
+            phase: components["schemas"]["ChecklistPhase"];
         };
         ClassTariff: {
             amount?: string | null;
@@ -4163,7 +4417,7 @@ export interface components {
             user_name: string;
         };
         /** @enum {string} */
-        LineKind: "registration" | "consultation" | "procedure" | "drug" | "laboratory" | "radiology" | "room" | "doctor_visit";
+        LineKind: "registration" | "consultation" | "procedure" | "drug" | "laboratory" | "radiology" | "room" | "doctor_visit" | "surgery";
         /** @description Wrapper for list responses, leaving room for a cursor later. */
         List_Admission: {
             items: {
@@ -4304,6 +4558,13 @@ export interface components {
                 unit_name: string;
                 /** Format: int64 */
                 waiting: number;
+            }[];
+        };
+        /** @description Wrapper for list responses, leaving room for a cursor later. */
+        List_ChecklistPhaseItems: {
+            items: {
+                items: components["schemas"]["ChecklistItem"][];
+                phase: components["schemas"]["ChecklistPhase"];
             }[];
         };
         /** @description Wrapper for list responses, leaving room for a cursor later. */
@@ -4965,6 +5226,61 @@ export interface components {
             }[];
         };
         /** @description Wrapper for list responses, leaving room for a cursor later. */
+        List_SurgeryBooking: {
+            items: {
+                /** Format: int32 */
+                age_years: number;
+                anaesthesia: components["schemas"]["Anaesthesia"];
+                /** Format: uuid */
+                anaesthetist_id?: string | null;
+                anaesthetist_name?: string | null;
+                /** Format: int32 */
+                asa_class?: number | null;
+                asa_emergency: boolean;
+                /** Format: date */
+                birth_date: string;
+                cancelled_reason?: string | null;
+                /** @description The phases recorded so far, in order. */
+                checklist: components["schemas"]["ChecklistEntry"][];
+                diagnosis: string;
+                /** Format: date-time */
+                ended_at?: string | null;
+                /** Format: int32 */
+                expected_minutes: number;
+                /** Format: uuid */
+                id: string;
+                mrn: string;
+                note?: string | null;
+                /** @description OK-2026-000001. */
+                number: string;
+                /** Format: uuid */
+                patient_id: string;
+                patient_name: string;
+                planned_procedure: string;
+                report?: null | components["schemas"]["OperationReport"];
+                /** Format: date-time */
+                scheduled_at: string;
+                sex: components["schemas"]["Sex"];
+                /** Format: date-time */
+                started_at?: string | null;
+                status: components["schemas"]["BookingStatus"];
+                /** Format: uuid */
+                surgeon_id: string;
+                surgeon_name: string;
+                /** Format: uuid */
+                tariff_id?: string | null;
+                tariff_name?: string | null;
+                /** Format: uuid */
+                theatre_id: string;
+                theatre_name: string;
+                /** @description Where the patient comes from: the ward, the emergency room or a clinic. */
+                unit_name: string;
+                urgency: components["schemas"]["Urgency"];
+                /** Format: uuid */
+                visit_id: string;
+            }[];
+        };
+        /** @description Wrapper for list responses, leaving room for a cursor later. */
         List_Tariff: {
             items: {
                 /**
@@ -4975,6 +5291,16 @@ export interface components {
                 code: string;
                 /** Format: uuid */
                 facility_id: string;
+                /** Format: uuid */
+                id: string;
+                is_active: boolean;
+                name: string;
+            }[];
+        };
+        /** @description Wrapper for list responses, leaving room for a cursor later. */
+        List_Theatre: {
+            items: {
+                code: string;
                 /** Format: uuid */
                 id: string;
                 is_active: boolean;
@@ -5323,6 +5649,31 @@ export interface components {
         NoteStatus: "draft" | "signed";
         /** @enum {string} */
         NotificationKind: "new_device_login" | "refresh_token_reused" | "account_locked" | "password_changed" | "password_reset";
+        OperationReport: {
+            author_name: string;
+            /** Format: int32 */
+            blood_loss_ml?: number | null;
+            complications?: string | null;
+            findings?: string | null;
+            implant?: string | null;
+            postoperative_diagnosis: string;
+            preoperative_diagnosis: string;
+            procedure_performed: string;
+            specimen?: string | null;
+            /** Format: date-time */
+            written_at: string;
+        };
+        OperationReportInput: {
+            /** Format: int32 */
+            blood_loss_ml?: number | null;
+            complications?: string | null;
+            findings?: string | null;
+            implant?: string | null;
+            postoperative_diagnosis: string;
+            preoperative_diagnosis: string;
+            procedure_performed: string;
+            specimen?: string | null;
+        };
         PairRequest: {
             pairing_code: string;
         };
@@ -5839,6 +6190,14 @@ export interface components {
             findings: string;
             impression: string;
         };
+        RescheduleInput: {
+            /** Format: int32 */
+            expected_minutes: number;
+            /** Format: date-time */
+            scheduled_at: string;
+            /** Format: uuid */
+            theatre_id: string;
+        };
         /**
          * @description How a result compares with its reference.
          * @enum {string}
@@ -6353,6 +6712,58 @@ export interface components {
             name: string;
             phone?: string | null;
         };
+        SurgeryBooking: {
+            /** Format: int32 */
+            age_years: number;
+            anaesthesia: components["schemas"]["Anaesthesia"];
+            /** Format: uuid */
+            anaesthetist_id?: string | null;
+            anaesthetist_name?: string | null;
+            /** Format: int32 */
+            asa_class?: number | null;
+            asa_emergency: boolean;
+            /** Format: date */
+            birth_date: string;
+            cancelled_reason?: string | null;
+            /** @description The phases recorded so far, in order. */
+            checklist: components["schemas"]["ChecklistEntry"][];
+            diagnosis: string;
+            /** Format: date-time */
+            ended_at?: string | null;
+            /** Format: int32 */
+            expected_minutes: number;
+            /** Format: uuid */
+            id: string;
+            mrn: string;
+            note?: string | null;
+            /** @description OK-2026-000001. */
+            number: string;
+            /** Format: uuid */
+            patient_id: string;
+            patient_name: string;
+            planned_procedure: string;
+            report?: null | components["schemas"]["OperationReport"];
+            /** Format: date-time */
+            scheduled_at: string;
+            sex: components["schemas"]["Sex"];
+            /** Format: date-time */
+            started_at?: string | null;
+            status: components["schemas"]["BookingStatus"];
+            /** Format: uuid */
+            surgeon_id: string;
+            surgeon_name: string;
+            /** Format: uuid */
+            tariff_id?: string | null;
+            tariff_name?: string | null;
+            /** Format: uuid */
+            theatre_id: string;
+            theatre_name: string;
+            /** @description Where the patient comes from: the ward, the emergency room or a clinic. */
+            unit_name: string;
+            urgency: components["schemas"]["Urgency"];
+            /** Format: uuid */
+            visit_id: string;
+        };
         Tariff: {
             /**
              * @description Rupiah as a decimal string with two places, for example "150000.00".
@@ -6399,6 +6810,19 @@ export interface components {
             update_check: boolean;
             /** Format: date-time */
             updated_at?: string | null;
+        };
+        Theatre: {
+            code: string;
+            /** Format: uuid */
+            id: string;
+            is_active: boolean;
+            name: string;
+        };
+        TheatreInput: {
+            /** @description Ignored when changing a theatre. */
+            code: string;
+            is_active?: boolean;
+            name: string;
         };
         TotpConfirmRequest: {
             code: string;
@@ -6490,6 +6914,8 @@ export interface components {
             /** Format: int32 */
             schema_version: number;
         };
+        /** @enum {string} */
+        Urgency: "elective" | "urgent" | "emergency";
         UserUpdate: {
             display_name: string;
             /**
@@ -12096,6 +12522,451 @@ export interface operations {
             };
         };
     };
+    listSurgeryBookings: {
+        parameters: {
+            query?: {
+                /** @description Day of the schedule (`YYYY-MM-DD`); today in the facility's time zone by default. */
+                date?: string;
+                /** @description Every operation of one visit instead of a day. */
+                visit_id?: string;
+            };
+            header?: never;
+            path: {
+                facility_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["List_SurgeryBooking"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    bookSurgery: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                facility_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["BookingInput"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SurgeryBooking"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    getSurgeryBooking: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                booking_id: string;
+                facility_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SurgeryBooking"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    cancelSurgery: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                booking_id: string;
+                facility_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CancelBookingInput"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SurgeryBooking"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    recordSurgeryChecklist: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                booking_id: string;
+                facility_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ChecklistInput"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SurgeryBooking"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    completeSurgery: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                booking_id: string;
+                facility_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SurgeryBooking"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    writeOperationReport: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                booking_id: string;
+                facility_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["OperationReportInput"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SurgeryBooking"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    rescheduleSurgery: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                booking_id: string;
+                facility_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RescheduleInput"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SurgeryBooking"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    startSurgery: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                booking_id: string;
+                facility_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SurgeryBooking"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    listTheatres: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                facility_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["List_Theatre"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    createTheatre: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                facility_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TheatreInput"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Theatre"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    updateTheatre: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                facility_id: string;
+                theatre_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TheatreInput"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Theatre"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
     listTariffs: {
         parameters: {
             query?: never;
@@ -13872,6 +14743,25 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    surgeryChecklistItems: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["List_ChecklistPhaseItems"];
                 };
             };
         };

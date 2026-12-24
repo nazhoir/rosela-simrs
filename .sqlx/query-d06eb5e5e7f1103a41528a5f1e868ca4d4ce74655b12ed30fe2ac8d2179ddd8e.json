@@ -1,0 +1,23 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT count(*) AS \"n!\" FROM surgery.booking\n           WHERE facility_id = $1 AND visit_id = $2 AND status IN ('scheduled', 'in_progress')",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "n!",
+        "type_info": "Int8"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      null
+    ]
+  },
+  "hash": "d06eb5e5e7f1103a41528a5f1e868ca4d4ce74655b12ed30fe2ac8d2179ddd8e"
+}
