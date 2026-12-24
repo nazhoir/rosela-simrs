@@ -324,6 +324,13 @@ pub(crate) async fn on_finish(
     visit_id: Uuid,
 ) -> AppResult<Option<Uuid>> {
     crate::usecase::satusehat::queue_visit(tx, facility, visit_id).await?;
+    crate::usecase::jkn::step(
+        tx,
+        facility,
+        visit_id,
+        rosela_domain::jkn::task::DOCTOR_DONE,
+    )
+    .await?;
     if let Some(rx) = emr::prescription_of_visit(tx, facility, visit_id).await?
         && rx.status == PrescriptionStatus::Draft.as_str()
     {

@@ -24,6 +24,15 @@
 	});
 	let mappings = $state<Schemas['BpjsMappings']>({ units: [], doctors: [] });
 	let codes = $state<Record<string, string>>({});
+	let antrean = $state<Schemas['AntreanSettings'] | null>(null);
+	let antreanForm = $state({
+		enabled: false,
+		antrean_url: '',
+		user_key: '',
+		ws_username: '',
+		ws_password: ''
+	});
+	let antreanSaved = $state(false);
 	let failure = $state<string | null>(null);
 	let saved = $state(false);
 	let busy = $state(false);
@@ -55,7 +64,44 @@
 			};
 		} else failure = errorText(s.error);
 		if (m.data) take(m.data);
+		await loadAntrean();
 	});
+
+	async function loadAntrean() {
+		const { data } = await api.GET('/api/v1/facilities/{facility_id}/bpjs/antrean', {
+			params: { path: { facility_id } }
+		});
+		if (data) {
+			antrean = data;
+			antreanForm = {
+				enabled: data.enabled,
+				antrean_url: data.antrean_url ?? '',
+				user_key: '',
+				ws_username: data.ws_username ?? '',
+				ws_password: ''
+			};
+		}
+	}
+
+	async function saveAntrean(e: SubmitEvent) {
+		e.preventDefault();
+		antreanSaved = false;
+		const { data, error } = await api.PUT('/api/v1/facilities/{facility_id}/bpjs/antrean', {
+			params: { path: { facility_id } },
+			body: {
+				enabled: antreanForm.enabled,
+				antrean_url: antreanForm.antrean_url || undefined,
+				user_key: antreanForm.user_key || undefined,
+				ws_username: antreanForm.ws_username || undefined,
+				ws_password: antreanForm.ws_password || undefined
+			}
+		});
+		if (data) {
+			failure = null;
+			antreanSaved = true;
+			await loadAntrean();
+		} else failure = errorText(error);
+	}
 
 	async function save(e: SubmitEvent) {
 		e.preventDefault();
@@ -158,6 +204,62 @@
 		</div>
 	</form>
 </Card>
+
+{#if antrean?.available}
+	<Card
+		title="Antrean Online Mobile JKN"
+		description="Rosela melaporkan antrean pasien JKN ke BPJS sesudah SEP dibuat, dan Mobile JKN memakai layanan Rosela untuk mengambil antrean."
+	>
+		<form class="grid gap-3" onsubmit={saveAntrean}>
+			<label class="flex items-center gap-2 text-sm">
+				<input type="checkbox" bind:checked={antreanForm.enabled} />
+				Aktifkan antrean online
+			</label>
+			<div class="grid gap-3 sm:grid-cols-2">
+				<Field label="Alamat Antrean BPJS" id="antrean-url">
+					<Input id="antrean-url" bind:value={antreanForm.antrean_url} placeholder="https://" />
+				</Field>
+				<Field
+					label={antrean.has_user_key
+						? 'User key Antrean (kosongkan jika tidak diganti)'
+						: 'User key Antrean'}
+					id="antrean-key"
+				>
+					<Input
+						id="antrean-key"
+						type="password"
+						bind:value={antreanForm.user_key}
+						autocomplete="off"
+					/>
+				</Field>
+				<Field label="Username layanan untuk Mobile JKN" id="ws-user">
+					<Input id="ws-user" bind:value={antreanForm.ws_username} autocomplete="off" />
+				</Field>
+				<Field
+					label={antrean.has_ws_password
+						? 'Password layanan (kosongkan jika tidak diganti)'
+						: 'Password layanan (paling sedikit 12 karakter)'}
+					id="ws-password"
+				>
+					<Input
+						id="ws-password"
+						type="password"
+						bind:value={antreanForm.ws_password}
+						autocomplete="new-password"
+					/>
+				</Field>
+			</div>
+			<p class="text-sm text-muted-foreground">
+				Daftarkan ke BPJS alamat server ini diikuti <code class="font-mono">{antrean.ws_path}</code>
+				bersama username dan password layanan di atas.
+			</p>
+			<div class="flex items-center gap-3">
+				<Button type="submit">{t('action.save')}</Button>
+				{#if antreanSaved}<Badge tone="success">Tersimpan</Badge>{/if}
+			</div>
+		</form>
+	</Card>
+{/if}
 
 <div class="grid gap-4 lg:grid-cols-2">
 	<Card title="Kode poli BPJS" description="Poli dan IGD yang melayani pasien BPJS.">

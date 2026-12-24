@@ -715,6 +715,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/facilities/{facility_id}/bpjs/antrean": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["getAntreanSettings"];
+        /** Saves the Mobile JKN queue settings; the user key and password are kept when left empty */
+        put: operations["saveAntreanSettings"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/facilities/{facility_id}/bpjs/doctors/{employee_id}": {
         parameters: {
             query?: never;
@@ -2659,6 +2676,29 @@ export interface components {
         };
         /** @enum {string} */
         AllergySeverity: "mild" | "moderate" | "severe";
+        AntreanSettings: {
+            antrean_url?: string | null;
+            /** @description False until the VClaim settings are saved. */
+            available: boolean;
+            enabled: boolean;
+            has_user_key: boolean;
+            has_ws_password: boolean;
+            /**
+             * @description The path under which Mobile JKN calls this facility; BPJS needs the
+             *     full address (this server's public address and this path).
+             */
+            ws_path: string;
+            /** @description The user name Mobile JKN signs in with. */
+            ws_username?: string | null;
+        };
+        /** @description The user key and the password are kept when left empty. */
+        AntreanSettingsInput: {
+            antrean_url?: string | null;
+            enabled: boolean;
+            user_key?: string | null;
+            ws_password?: string | null;
+            ws_username?: string | null;
+        };
         /**
          * @description An arrival: an existing patient (`patient_id`) or one who cannot be
          *     identified yet (`unidentified`), exactly one of the two.
@@ -5569,7 +5609,7 @@ export interface components {
             reason: string;
         };
         /** @enum {string} */
-        VisitSource: "desk" | "kiosk";
+        VisitSource: "desk" | "kiosk" | "mobile_jkn";
         /**
          * @description Where a visit stands in the polyclinic queue.
          * @enum {string}
@@ -6874,6 +6914,76 @@ export interface operations {
                 };
             };
             404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    getAntreanSettings: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                facility_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AntreanSettings"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    saveAntreanSettings: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                facility_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AntreanSettingsInput"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AntreanSettings"];
+                };
+            };
+            409: {
                 headers: {
                     [name: string]: unknown;
                 };

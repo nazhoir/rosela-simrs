@@ -137,6 +137,8 @@ use utoipa::openapi::security::{ApiKey, ApiKeyValue, HttpAuthScheme, HttpBuilder
         routes::bpjs::create_sep,
         routes::bpjs::delete_sep,
         routes::bpjs::create_control,
+        routes::jkn::settings,
+        routes::jkn::save_settings,
         routes::emergency::arrive,
         routes::emergency::board,
         routes::emergency::get_one,

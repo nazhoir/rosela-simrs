@@ -81,6 +81,25 @@ impl Handler for SatusehatReport {
     }
 }
 
+/// `bpjs.antrean`: tells the Mobile JKN queue about a JKN visit (added,
+/// a step, cancelled). Refusals are recorded on the visit's queue entry.
+pub struct BpjsAntrean;
+
+impl Handler for BpjsAntrean {
+    fn send<'a>(&'a self, app: &'a App, message: &'a OutboxRow) -> HandlerFuture<'a> {
+        Box::pin(async move {
+            let facility = message
+                .facility_id
+                .ok_or_else(|| "message without facility".to_owned())?;
+            match rosela_app::usecase::jkn::send(app, facility, &message.payload).await {
+                Ok(rosela_app::usecase::jkn::Outcome::Done) => Ok(()),
+                Ok(rosela_app::usecase::jkn::Outcome::Retry(e)) => Err(e),
+                Err(e) => Err(e.to_string()),
+            }
+        })
+    }
+}
+
 #[derive(Clone, Default)]
 pub struct Handlers(HashMap<String, Arc<dyn Handler>>);
 
@@ -91,6 +110,7 @@ impl Handlers {
         h.add("system.ping", Ping);
         h.add(rosela_app::usecase::satusehat::KIND, SatusehatEncounter);
         h.add(rosela_app::usecase::satusehat::REPORT_KIND, SatusehatReport);
+        h.add(rosela_app::usecase::jkn::KIND, BpjsAntrean);
         h
     }
 
