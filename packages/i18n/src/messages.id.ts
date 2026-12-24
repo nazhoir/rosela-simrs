@@ -558,7 +558,37 @@ export const messages = {
 	'route.rectal': 'Rektal',
 	'route.vaginal': 'Vaginal',
 	'route.injection': 'Injeksi',
-	'route.other': 'Lainnya'
+	'route.other': 'Lainnya',
+
+	// Pharmacy store and stock (phase 2)
+	'nav.stock': 'Gudang farmasi',
+	'permission.pharmacy.stock.read': 'Melihat gudang, stok dan kartu stok obat',
+	'permission.pharmacy.stock.manage':
+		'Menerima, memindahkan dan menghitung stok, serta mengatur gudang dan pemasok',
+	'stock.quantity_invalid': 'Jumlah harus angka positif dengan paling banyak dua desimal.',
+	'stock.store_not_found': 'Gudang atau depo tidak ditemukan.',
+	'stock.store_inactive': 'Gudang atau depo ini sudah nonaktif.',
+	'stock.supplier_not_found': 'Pemasok tidak ditemukan atau tidak aktif.',
+	'stock.insufficient': 'Stok tidak cukup untuk jumlah ini.',
+	'stock.items_required': 'Isi paling sedikit satu baris, paling banyak 200 baris.',
+	'stock.date_in_future': 'Tanggal faktur tidak boleh setelah hari ini.',
+	'stock.expiry_passed': 'Tanggal kedaluwarsa sudah lewat. Obat kedaluwarsa tidak boleh diterima.',
+	'stock.same_store': 'Gudang asal dan tujuan harus berbeda.',
+	'stock.duplicate_line': 'Batch yang sama tercatat lebih dari satu kali.',
+	'stock.batch_not_found': 'Batch tidak ada di gudang ini.',
+	'stock.batch_expired': 'Batch ini sudah kedaluwarsa dan tidak boleh dipindahkan.',
+	'stock.reason_required': 'Tulis alasan bila hasil hitung berbeda dari stok sistem.',
+	'stock.document_not_found': 'Dokumen stok tidak ditemukan.',
+	'store.kind.warehouse': 'Gudang',
+	'store.kind.dispensary': 'Depo',
+	'movement.kind.receipt': 'Penerimaan',
+	'movement.kind.transfer_out': 'Mutasi keluar',
+	'movement.kind.transfer_in': 'Mutasi masuk',
+	'movement.kind.dispense': 'Penyerahan resep',
+	'movement.kind.adjustment': 'Penyesuaian stok opname',
+	'stock_document.receipt': 'Penerimaan barang',
+	'stock_document.transfer': 'Mutasi',
+	'stock_document.stock_count': 'Stok opname'
 } as const;
 
 export type MessageCode = keyof typeof messages;

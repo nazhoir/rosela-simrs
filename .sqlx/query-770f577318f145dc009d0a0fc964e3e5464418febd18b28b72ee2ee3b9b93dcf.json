@@ -1,0 +1,41 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT db.dispense_item_id, b.batch_no, b.expiry_date, db.quantity\n         FROM pharmacy.dispense_batch db\n         JOIN pharmacy.dispense_item di ON di.id = db.dispense_item_id\n         JOIN pharmacy.batch b ON b.id = db.batch_id\n         WHERE db.facility_id = $1 AND di.dispense_id = $2\n         ORDER BY b.expiry_date",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "dispense_item_id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 1,
+        "name": "batch_no",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 2,
+        "name": "expiry_date",
+        "type_info": "Date"
+      },
+      {
+        "ordinal": 3,
+        "name": "quantity",
+        "type_info": "Numeric"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false
+    ]
+  },
+  "hash": "770f577318f145dc009d0a0fc964e3e5464418febd18b28b72ee2ee3b9b93dcf"
+}

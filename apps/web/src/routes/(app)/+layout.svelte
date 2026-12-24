@@ -54,6 +54,12 @@
 					perm: 'pharmacy.prescription.read'
 				},
 				{
+					href: '/(app)/stock',
+					label: t('nav.stock'),
+					icon: 'stock',
+					perm: 'pharmacy.stock.read'
+				},
+				{
 					href: '/(app)/icd10',
 					label: t('nav.icd10'),
 					icon: 'icd10',

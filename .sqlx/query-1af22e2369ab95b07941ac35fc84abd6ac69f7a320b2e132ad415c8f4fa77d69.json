@@ -1,6 +1,6 @@
 {
   "db_name": "PostgreSQL",
-  "query": "SELECT id, facility_id, code, name, generic_name, form, strength, unit, price, kfa_code,\n                is_active\n         FROM pharmacy.drug\n         WHERE facility_id = $1\n           AND ($2::text IS NULL OR name ILIKE '%' || $2 || '%' OR generic_name ILIKE '%' || $2 || '%'\n                OR code = upper($2))\n           AND (NOT $3 OR is_active)\n         ORDER BY name\n         LIMIT $4",
+  "query": "SELECT id, facility_id, code, name, generic_name, form, strength, unit, price, kfa_code,\n                is_active, min_stock\n         FROM pharmacy.drug\n         WHERE facility_id = $1\n           AND ($2::text IS NULL OR name ILIKE '%' || $2 || '%' OR generic_name ILIKE '%' || $2 || '%'\n                OR code = upper($2))\n           AND (NOT $3 OR is_active)\n         ORDER BY name\n         LIMIT $4",
   "describe": {
     "columns": [
       {
@@ -57,6 +57,11 @@
         "ordinal": 10,
         "name": "is_active",
         "type_info": "Bool"
+      },
+      {
+        "ordinal": 11,
+        "name": "min_stock",
+        "type_info": "Numeric"
       }
     ],
     "parameters": {
@@ -78,8 +83,9 @@
       false,
       false,
       true,
+      false,
       false
     ]
   },
-  "hash": "e90c3e00f9ee12b23ad34f07af4c00668887cacca0cf9d75077bc88bb6ed0717"
+  "hash": "1af22e2369ab95b07941ac35fc84abd6ac69f7a320b2e132ad415c8f4fa77d69"
 }

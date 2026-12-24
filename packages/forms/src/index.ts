@@ -251,7 +251,13 @@ export const drugFormKind = z.enum([
 	'other'
 ]);
 
-/** A drug of the facility's formulary; stock comes in phase 2. */
+/** A quantity of stock: positive, at most two decimals. */
+export const stockQuantity = z
+	.string()
+	.trim()
+	.regex(/^\d{1,10}(\.\d{1,2})?$/, { message: 'stock.quantity_invalid' });
+
+/** A drug of the facility's formulary, with its minimum stock. */
 export const drugForm = z.object({
 	code,
 	name: required(200),
@@ -260,7 +266,24 @@ export const drugForm = z.object({
 	strength: optionalText(60),
 	unit: required(30),
 	price: rupiahAmount,
-	kfa_code: optionalText(30)
+	kfa_code: optionalText(30),
+	min_stock: stockQuantity.optional().or(z.literal('').transform(() => undefined))
+});
+
+export const storeKind = z.enum(['warehouse', 'dispensary']);
+
+export const storeForm = z.object({
+	code,
+	name: required(120),
+	kind: storeKind,
+	serves_outpatient: z.boolean()
+});
+
+export const supplierForm = z.object({
+	code,
+	name: required(200),
+	phone: optionalText(40),
+	address: optionalText(500)
 });
 
 export const telemetryForm = z.object({

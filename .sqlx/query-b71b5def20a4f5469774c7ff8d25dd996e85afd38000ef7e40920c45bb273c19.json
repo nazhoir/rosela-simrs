@@ -1,0 +1,24 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO pharmacy.document_counter (facility_id, kind, year, last_value)\n         VALUES ($1, $2, $3, 1)\n         ON CONFLICT (facility_id, kind, year)\n         DO UPDATE SET last_value = pharmacy.document_counter.last_value + 1\n         RETURNING last_value",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "last_value",
+        "type_info": "Int4"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Text",
+        "Int4"
+      ]
+    },
+    "nullable": [
+      false
+    ]
+  },
+  "hash": "b71b5def20a4f5469774c7ff8d25dd996e85afd38000ef7e40920c45bb273c19"
+}

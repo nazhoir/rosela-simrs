@@ -1,0 +1,54 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT s.store_id, s.batch_id, s.drug_id, b.batch_no, b.expiry_date, s.quantity\n         FROM pharmacy.stock s JOIN pharmacy.batch b ON b.id = s.batch_id\n         WHERE s.facility_id = $1 AND s.store_id = $2 AND s.batch_id = $3\n         FOR UPDATE OF s",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "store_id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 1,
+        "name": "batch_id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 2,
+        "name": "drug_id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 3,
+        "name": "batch_no",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 4,
+        "name": "expiry_date",
+        "type_info": "Date"
+      },
+      {
+        "ordinal": 5,
+        "name": "quantity",
+        "type_info": "Numeric"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid",
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      false
+    ]
+  },
+  "hash": "42cf7566d606c71ebba4f42e474454353abdee63945c726f8dfd442166b7b1d1"
+}

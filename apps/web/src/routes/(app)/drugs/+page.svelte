@@ -1,6 +1,6 @@
 <!-- SPDX-License-Identifier: AGPL-3.0-or-later -->
-<!-- The facility's formulary: what a doctor can prescribe and its price.
-     Stock and batches come with the pharmacy store in phase 2. -->
+<!-- The facility's formulary: what a doctor can prescribe, its price and
+     the minimum stock below which the pharmacy store shows it as low. -->
 <script lang="ts">
 	import type { Schemas } from '@rosela/api-client';
 	import { drugForm, drugFormKind } from '@rosela/forms';
@@ -20,7 +20,8 @@
 		strength: '',
 		unit: 'tablet',
 		price: '',
-		kfa_code: ''
+		kfa_code: '',
+		min_stock: ''
 	};
 	let items = $state<Schemas['Drug'][]>([]);
 	let q = $state('');
@@ -56,7 +57,8 @@
 			strength: d.strength ?? '',
 			unit: d.unit,
 			price: d.price,
-			kfa_code: d.kfa_code ?? ''
+			kfa_code: d.kfa_code ?? '',
+			min_stock: d.min_stock === '0' ? '' : d.min_stock
 		};
 	}
 
@@ -98,6 +100,7 @@
 				unit: d.unit,
 				price: d.price,
 				kfa_code: d.kfa_code ?? undefined,
+				min_stock: d.min_stock,
 				is_active: !d.is_active
 			}
 		});
@@ -141,6 +144,9 @@
 			</Field>
 			<Field label="Kode KFA" id="kfa_code" error={errors.kfa_code}>
 				<Input id="kfa_code" bind:value={form.kfa_code} />
+			</Field>
+			<Field label="Stok minimum" id="min_stock" error={errors.min_stock}>
+				<Input id="min_stock" bind:value={form.min_stock} inputmode="decimal" placeholder="0" />
 			</Field>
 			<div class="flex gap-2">
 				<Button type="submit" loading={busy}>{editing ? t('action.save') : t('action.add')}</Button>

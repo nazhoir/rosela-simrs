@@ -1,0 +1,73 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT d.id AS drug_id, d.code, d.name, d.strength, d.unit, d.min_stock,\n                coalesce(sum(s.quantity) FILTER (WHERE b.expiry_date >= $4), 0) AS \"quantity!\",\n                coalesce(sum(s.quantity) FILTER (WHERE b.expiry_date < $4), 0) AS \"expired!\",\n                min(b.expiry_date) FILTER (WHERE b.expiry_date >= $4 AND s.quantity > 0) AS nearest_expiry\n         FROM pharmacy.drug d\n         LEFT JOIN pharmacy.stock s ON s.drug_id = d.id AND s.quantity > 0\n              AND ($2::uuid IS NULL OR s.store_id = $2)\n         LEFT JOIN pharmacy.batch b ON b.id = s.batch_id\n         WHERE d.facility_id = $1 AND d.is_active\n           AND ($3::text IS NULL OR d.name ILIKE '%' || $3 || '%'\n                OR d.generic_name ILIKE '%' || $3 || '%' OR d.code = upper($3))\n         GROUP BY d.id\n         ORDER BY d.name\n         LIMIT 500",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "drug_id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 1,
+        "name": "code",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 2,
+        "name": "name",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 3,
+        "name": "strength",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 4,
+        "name": "unit",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 5,
+        "name": "min_stock",
+        "type_info": "Numeric"
+      },
+      {
+        "ordinal": 6,
+        "name": "quantity!",
+        "type_info": "Numeric"
+      },
+      {
+        "ordinal": 7,
+        "name": "expired!",
+        "type_info": "Numeric"
+      },
+      {
+        "ordinal": 8,
+        "name": "nearest_expiry",
+        "type_info": "Date"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid",
+        "Text",
+        "Date"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      true,
+      false,
+      false,
+      null,
+      null,
+      null
+    ]
+  },
+  "hash": "259122ec004dac0fdf8f0cc04599c922b25cac992d549bb2a4ffc01fec9ca463"
+}

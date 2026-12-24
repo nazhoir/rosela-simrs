@@ -4,8 +4,9 @@
 
 use super::{audit, validate};
 use crate::dto::{
-    Dispense, DispenseInput, DispensedItem, Drug, DrugInput, DrugPrice, PatientSummary,
-    PharmacyEntry, PharmacyPrescription, PharmacyQuery, PrescriptionReview, ReviewInput,
+    Dispense, DispenseInput, DispensedBatch, DispensedItem, Drug, DrugInput, DrugPrice,
+    PatientSummary, PharmacyEntry, PharmacyPrescription, PharmacyQuery, PrescriptionReview,
+    ReviewInput,
 };
 use crate::events::{Event, Topic};
 use crate::state::Tx;
@@ -37,6 +38,7 @@ fn drug_dto(d: DrugRow) -> Drug {
         price: d.price,
         kfa_code: d.kfa_code,
         is_active: d.is_active,
+        min_stock: d.min_stock,
     }
 }
 
@@ -52,6 +54,12 @@ fn fill(row: &mut DrugRow, input: &DrugInput) -> AppResult<()> {
     row.price = input.price.round_dp(2);
     row.kfa_code = validate::optional("kfa_code", input.kfa_code.as_deref(), 40)?;
     row.is_active = input.is_active;
+    if let Some(m) = input.min_stock {
+        if m.is_sign_negative() || m.scale() > 2 {
+            return Err(AppError::invalid("min_stock", "pharmacy.quantity_invalid"));
+        }
+        row.min_stock = m;
+    }
     Ok(())
 }
 
@@ -94,6 +102,7 @@ pub async fn create(
         price: rust_decimal::Decimal::ZERO,
         kfa_code: None,
         is_active: true,
+        min_stock: rust_decimal::Decimal::ZERO,
     };
     fill(&mut row, input)?;
     let mut tx = app.facility_tx(facility).await?;
@@ -205,10 +214,12 @@ async fn load(tx: &mut Tx, facility: Uuid, id: Uuid) -> AppResult<PharmacyPrescr
             continue;
         }
         if let Some(d) = repo::get_drug(tx, facility, item.drug_id).await? {
+            let available = crate::usecase::stock::outpatient_available(tx, facility, d.id).await?;
             prices.push(DrugPrice {
                 drug_id: d.id,
                 unit: d.unit,
                 price: d.price,
+                available,
             });
         }
     }
@@ -222,6 +233,7 @@ async fn load(tx: &mut Tx, facility: Uuid, id: Uuid) -> AppResult<PharmacyPrescr
     let dispense = match repo::dispense_of(tx, facility, id).await? {
         Some(d) => {
             let items = repo::dispense_items_of(tx, facility, d.id).await?;
+            let batches = rosela_db::repo::stock::dispense_batches(tx, facility, d.id).await?;
             Some(Dispense {
                 dispenser_name: d.dispenser_name,
                 dispensed_at: d.dispensed_at,
@@ -239,6 +251,15 @@ async fn load(tx: &mut Tx, facility: Uuid, id: Uuid) -> AppResult<PharmacyPrescr
                         quantity: i.quantity,
                         unit_price: i.unit_price,
                         short_reason: i.short_reason,
+                        batches: batches
+                            .iter()
+                            .filter(|b| b.dispense_item_id == i.id)
+                            .map(|b| DispensedBatch {
+                                batch_no: b.batch_no.clone(),
+                                expiry_date: b.expiry_date,
+                                quantity: b.quantity,
+                            })
+                            .collect(),
                     })
                     .collect(),
             })
@@ -469,6 +490,26 @@ pub async fn dispense(
         note,
     };
     repo::insert_dispense(&mut tx, &row, &items).await?;
+    let w = repo::work_row(&mut tx, facility, id)
+        .await?
+        .ok_or(AppError::NotFound("pharmacy.prescription_not_found"))?;
+    let reference = format!("{} {}", w.mrn, w.queue_code);
+    let takes: Vec<crate::usecase::stock::Take> = items
+        .iter()
+        .map(|i| crate::usecase::stock::Take {
+            dispense_item_id: i.id,
+            drug_id: i.drug_id,
+            quantity: i.quantity,
+        })
+        .collect();
+    crate::usecase::stock::take_for_dispense(
+        &mut tx,
+        facility,
+        p.user_id.0,
+        (row.id, &reference),
+        &takes,
+    )
+    .await?;
     let mut r = rx_audit(meta, p, facility, "pharmacy.prescription.dispense", id);
     r.details = serde_json::json!({ "items": items.len() });
     rosela_db::repo::audit::append(&mut tx, &r).await?;

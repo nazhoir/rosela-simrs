@@ -15,6 +15,7 @@ pub mod queue;
 pub mod satusehat;
 pub mod setup;
 pub mod sso;
+pub mod stock;
 pub mod telemetry;
 pub mod terminology;
 pub mod users;
