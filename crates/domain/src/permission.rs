@@ -43,6 +43,10 @@ pub mod codes {
     pub const TARIFF_ASSIGN: &str = "billing.tariff.assign";
     pub const GATEWAY_MANAGE: &str = "billing.gateway.manage";
     pub const RECONCILE: &str = "billing.statement.reconcile";
+    pub const ACCOUNT_MANAGE: &str = "finance.account.manage";
+    pub const JOURNAL_WRITE: &str = "finance.journal.write";
+    pub const FINANCE_REPORT: &str = "finance.report.read";
+    pub const PERIOD_CLOSE: &str = "finance.period.close";
     pub const SATUSEHAT_READ: &str = "integration.satusehat.read";
     pub const SATUSEHAT_MANAGE: &str = "integration.satusehat.manage";
     pub const STOCK_READ: &str = "pharmacy.stock.read";
@@ -117,6 +121,10 @@ pub mod codes {
         TARIFF_ASSIGN,
         GATEWAY_MANAGE,
         RECONCILE,
+        ACCOUNT_MANAGE,
+        JOURNAL_WRITE,
+        FINANCE_REPORT,
+        PERIOD_CLOSE,
         SATUSEHAT_READ,
         SATUSEHAT_MANAGE,
         STOCK_READ,

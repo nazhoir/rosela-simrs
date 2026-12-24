@@ -115,6 +115,12 @@
 					perm: 'billing.invoice.read'
 				},
 				{
+					href: '/(app)/finance',
+					label: t('nav.finance'),
+					icon: 'finance',
+					perm: 'finance.report.read'
+				},
+				{
 					href: '/(app)/bank',
 					label: t('nav.bank'),
 					icon: 'bank',

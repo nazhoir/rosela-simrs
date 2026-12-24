@@ -1,0 +1,61 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT j.id AS journal_id, j.number, j.entry_date, j.description, l.debit, l.credit,\n                l.memo\n         FROM finance.journal_line l JOIN finance.journal j ON j.id = l.journal_id\n         WHERE l.facility_id = $1 AND l.account_id = $2 AND j.entry_date BETWEEN $3 AND $4\n         ORDER BY j.entry_date, j.number, l.position\n         LIMIT 5000",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "journal_id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 1,
+        "name": "number",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 2,
+        "name": "entry_date",
+        "type_info": "Date"
+      },
+      {
+        "ordinal": 3,
+        "name": "description",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 4,
+        "name": "debit",
+        "type_info": "Numeric"
+      },
+      {
+        "ordinal": 5,
+        "name": "credit",
+        "type_info": "Numeric"
+      },
+      {
+        "ordinal": 6,
+        "name": "memo",
+        "type_info": "Text"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid",
+        "Date",
+        "Date"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      true
+    ]
+  },
+  "hash": "6ab88597bf09f0e4a1e5422c7ec8225d8b783c682af1675a6bf31822189dd513"
+}

@@ -527,6 +527,7 @@ pub async fn pay(
     if !repo::mark_paid(&mut tx, facility, inv.id).await? {
         return Err(AppError::Conflict("billing.invoice_paid"));
     }
+    crate::usecase::finance::queue_invoice(&mut tx, facility, inv.id, "paid").await?;
     let mut r = audit(
         meta,
         Some(p.user_id.0),
@@ -571,6 +572,7 @@ pub async fn void(
     if !repo::void(&mut tx, facility, id, p.user_id.0, &reason).await? {
         return Err(AppError::Conflict("billing.invoice_void"));
     }
+    crate::usecase::finance::queue_invoice(&mut tx, facility, id, "void").await?;
     let mut r = audit(
         meta,
         Some(p.user_id.0),

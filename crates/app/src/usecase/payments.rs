@@ -569,6 +569,7 @@ async fn settle(tx: &mut Tx, facility: Uuid, r: &RequestRow) -> AppResult<()> {
         )
         .await?;
         bill::mark_paid(tx, facility, r.invoice_id).await?;
+        crate::usecase::finance::queue_invoice(tx, facility, r.invoice_id, "paid").await?;
     }
     repo::set_status(tx, facility, r.id, "paid", !fits).await?;
     let mut a = audit(

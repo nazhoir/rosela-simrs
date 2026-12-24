@@ -9,6 +9,7 @@
 		queue: 'M4 5h10M4 10h10M4 15h6M17 13v8M14 18l3 3 3-3',
 		emergency: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM12 8v8M8 12h8',
 		inpatient: 'M3 7v13M3 14h18v6M21 14v-2a3 3 0 0 0-3-3h-7v5M7 11.5a1.5 1.5 0 1 0 0-.01',
+		finance: 'M4 20V10M10 20V4M16 20v-7M22 20H2',
 		bank: 'M3 10h18L12 4zM5 10v8M9 10v8M15 10v8M19 10v8M3 21h18',
 		nutrition: 'M4 11h16a8 8 0 0 1-16 0zM8 7c0-2 2-2 2-4M12 7c0-2 2-2 2-4M9 19v2h6v-2',
 		surgery: 'M14 4l6 6-9 9H5v-6zM12 6l6 6M4 21h7',

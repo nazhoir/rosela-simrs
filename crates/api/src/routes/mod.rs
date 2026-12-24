@@ -9,6 +9,7 @@ pub mod devices;
 pub mod emergency;
 pub mod events;
 pub mod facilities;
+pub mod finance;
 pub mod health;
 pub mod inpatient;
 pub mod jkn;
@@ -413,6 +414,62 @@ pub fn v1() -> Router<App> {
         .route(
             "/facilities/{facility_id}/inpatient/admissions/{visit_id}/discharge",
             post(inpatient::discharge),
+        )
+        .route(
+            "/facilities/{facility_id}/finance/accounts",
+            get(finance::list_accounts).post(finance::create_account),
+        )
+        .route(
+            "/facilities/{facility_id}/finance/accounts/basic",
+            post(finance::basic_chart),
+        )
+        .route(
+            "/facilities/{facility_id}/finance/accounts/{account_id}",
+            put(finance::update_account),
+        )
+        .route(
+            "/facilities/{facility_id}/finance/posting-rules",
+            get(finance::rules).put(finance::save_rules),
+        )
+        .route(
+            "/facilities/{facility_id}/finance/journals",
+            get(finance::journals).post(finance::create_journal),
+        )
+        .route(
+            "/facilities/{facility_id}/finance/journals/{journal_id}",
+            get(finance::journal),
+        )
+        .route(
+            "/facilities/{facility_id}/finance/journals/{journal_id}/reverse",
+            post(finance::reverse),
+        )
+        .route(
+            "/facilities/{facility_id}/finance/status",
+            get(finance::status),
+        )
+        .route(
+            "/facilities/{facility_id}/finance/catch-up",
+            post(finance::catch_up),
+        )
+        .route(
+            "/facilities/{facility_id}/finance/close",
+            post(finance::close),
+        )
+        .route(
+            "/facilities/{facility_id}/finance/reports/trial-balance",
+            get(finance::trial_balance),
+        )
+        .route(
+            "/facilities/{facility_id}/finance/reports/income-statement",
+            get(finance::income_statement),
+        )
+        .route(
+            "/facilities/{facility_id}/finance/reports/balance-sheet",
+            get(finance::balance_sheet),
+        )
+        .route(
+            "/facilities/{facility_id}/finance/reports/ledger",
+            get(finance::ledger),
         )
         .route(
             "/facilities/{facility_id}/payments/gateway",
