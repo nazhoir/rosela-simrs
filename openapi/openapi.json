@@ -2325,6 +2325,579 @@
         }
       }
     },
+    "/api/v1/facilities/{facility_id}/lab/orders": {
+      "get": {
+        "tags": [
+          "laboratory"
+        ],
+        "summary": "The laboratory's orders of a day, newest first",
+        "operationId": "listLabOrders",
+        "parameters": [
+          {
+            "name": "facility_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "date",
+            "in": "query",
+            "description": "Day of the visits (`YYYY-MM-DD`); today in the facility's time zone by default.",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          },
+          {
+            "name": "status",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "$ref": "#/components/schemas/LabOrderStatus"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/List_LabOrderEntry"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/facilities/{facility_id}/lab/orders/{order_id}": {
+      "get": {
+        "tags": [
+          "laboratory"
+        ],
+        "operationId": "getLabOrder",
+        "parameters": [
+          {
+            "name": "facility_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "order_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LabOrder"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/facilities/{facility_id}/lab/orders/{order_id}/cancel": {
+      "post": {
+        "tags": [
+          "laboratory"
+        ],
+        "summary": "Cancels an order without released results; it is not charged",
+        "operationId": "cancelLabOrder",
+        "parameters": [
+          {
+            "name": "facility_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "order_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CancelOrderInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LabOrder"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/facilities/{facility_id}/lab/orders/{order_id}/collect": {
+      "post": {
+        "tags": [
+          "laboratory"
+        ],
+        "summary": "The specimen was taken and labelled",
+        "operationId": "collectLabSpecimen",
+        "parameters": [
+          {
+            "name": "facility_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "order_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LabOrder"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/facilities/{facility_id}/lab/orders/{order_id}/results": {
+      "put": {
+        "tags": [
+          "laboratory"
+        ],
+        "summary": "Enters results; after validation each change is a correction with a reason",
+        "operationId": "enterLabResults",
+        "parameters": [
+          {
+            "name": "facility_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "order_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ResultsInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LabOrder"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/facilities/{facility_id}/lab/orders/{order_id}/validate": {
+      "post": {
+        "tags": [
+          "laboratory"
+        ],
+        "summary": "Validates and releases the results",
+        "operationId": "validateLabOrder",
+        "parameters": [
+          {
+            "name": "facility_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "order_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ValidateInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LabOrder"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/facilities/{facility_id}/lab/tests": {
+      "get": {
+        "tags": [
+          "laboratory"
+        ],
+        "operationId": "listLabTests",
+        "parameters": [
+          {
+            "name": "facility_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "all",
+            "in": "query",
+            "description": "Include tests that are no longer offered.",
+            "required": false,
+            "schema": {
+              "type": "boolean"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/List_LabTest"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "laboratory"
+        ],
+        "operationId": "createLabTest",
+        "parameters": [
+          {
+            "name": "facility_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LabTestInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LabTest"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/facilities/{facility_id}/lab/tests/{test_id}": {
+      "put": {
+        "tags": [
+          "laboratory"
+        ],
+        "operationId": "updateLabTest",
+        "parameters": [
+          {
+            "name": "facility_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "test_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LabTestInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LabTest"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/facilities/{facility_id}/notes/{note_id}/correct": {
       "post": {
         "tags": [
@@ -6268,6 +6841,136 @@
         }
       }
     },
+    "/api/v1/facilities/{facility_id}/visits/{visit_id}/lab-orders": {
+      "get": {
+        "tags": [
+          "laboratory"
+        ],
+        "summary": "The laboratory orders of a visit; results show once validated",
+        "operationId": "listVisitLabOrders",
+        "parameters": [
+          {
+            "name": "facility_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "visit_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/List_LabOrder"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "laboratory"
+        ],
+        "summary": "Orders laboratory tests for a visit during its examination",
+        "operationId": "orderLabTests",
+        "parameters": [
+          {
+            "name": "facility_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "visit_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LabOrderInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LabOrder"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/facilities/{facility_id}/visits/{visit_id}/note": {
       "put": {
         "tags": [
@@ -7529,6 +8232,17 @@
           "unit_id": {
             "type": "string",
             "format": "uuid"
+          }
+        }
+      },
+      "CancelOrderInput": {
+        "type": "object",
+        "required": [
+          "reason"
+        ],
+        "properties": {
+          "reason": {
+            "type": "string"
           }
         }
       },
@@ -9006,6 +9720,475 @@
           }
         }
       },
+      "LabOrder": {
+        "type": "object",
+        "required": [
+          "entry",
+          "has_critical",
+          "items"
+        ],
+        "properties": {
+          "cancelled_reason": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "clinical_note": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "collected_at": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
+          "collected_by_name": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "conclusion": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "entry": {
+            "$ref": "#/components/schemas/LabOrderEntry"
+          },
+          "has_critical": {
+            "type": "boolean",
+            "description": "A released result is critical: the ordering doctor must be told."
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/LabOrderItem"
+            }
+          },
+          "validated_at": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
+          "validated_by_name": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        }
+      },
+      "LabOrderEntry": {
+        "type": "object",
+        "description": "An order in the laboratory's work list.",
+        "required": [
+          "id",
+          "number",
+          "visit_id",
+          "patient_id",
+          "mrn",
+          "patient_name",
+          "sex",
+          "age_years",
+          "unit_name",
+          "queue_code",
+          "ordered_by_name",
+          "ordered_at",
+          "priority",
+          "status",
+          "item_count"
+        ],
+        "properties": {
+          "age_years": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "item_count": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "mrn": {
+            "type": "string"
+          },
+          "number": {
+            "type": "string"
+          },
+          "ordered_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "ordered_by_name": {
+            "type": "string"
+          },
+          "patient_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "patient_name": {
+            "type": "string"
+          },
+          "priority": {
+            "$ref": "#/components/schemas/Priority"
+          },
+          "queue_code": {
+            "type": "string"
+          },
+          "sex": {
+            "$ref": "#/components/schemas/Sex"
+          },
+          "status": {
+            "$ref": "#/components/schemas/LabOrderStatus"
+          },
+          "unit_name": {
+            "type": "string"
+          },
+          "visit_id": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      },
+      "LabOrderInput": {
+        "type": "object",
+        "description": "Tests ordered for a visit, during its examination.",
+        "required": [
+          "test_ids",
+          "priority"
+        ],
+        "properties": {
+          "clinical_note": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Clinical information for the laboratory: suspected diagnosis, drugs."
+          },
+          "priority": {
+            "$ref": "#/components/schemas/Priority"
+          },
+          "test_ids": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        }
+      },
+      "LabOrderItem": {
+        "type": "object",
+        "required": [
+          "id",
+          "test_id",
+          "test_name",
+          "section",
+          "specimen",
+          "value_type",
+          "replaced"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "reference": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "The reference as printed: \"12 - 16\" or \"Negatif\"."
+          },
+          "replaced": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/LabResult"
+            },
+            "description": "Earlier values this one replaced, newest first."
+          },
+          "result": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/LabResult",
+                "description": "The value in force."
+              }
+            ]
+          },
+          "section": {
+            "type": "string"
+          },
+          "specimen": {
+            "$ref": "#/components/schemas/Specimen"
+          },
+          "test_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "test_name": {
+            "type": "string"
+          },
+          "unit": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "value_type": {
+            "$ref": "#/components/schemas/ValueType"
+          }
+        }
+      },
+      "LabOrderStatus": {
+        "type": "string",
+        "description": "Where a laboratory order stands.",
+        "enum": [
+          "ordered",
+          "collected",
+          "resulted",
+          "validated",
+          "cancelled"
+        ]
+      },
+      "LabResult": {
+        "type": "object",
+        "required": [
+          "flag",
+          "entered_by_name",
+          "entered_at"
+        ],
+        "properties": {
+          "correction_reason": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Why a released value was changed."
+          },
+          "entered_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "entered_by_name": {
+            "type": "string"
+          },
+          "flag": {
+            "$ref": "#/components/schemas/ResultFlag"
+          },
+          "note": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "value_numeric": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "example": "13.2"
+          },
+          "value_text": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        }
+      },
+      "LabTest": {
+        "type": "object",
+        "required": [
+          "id",
+          "code",
+          "name",
+          "section",
+          "specimen",
+          "value_type",
+          "position",
+          "is_active"
+        ],
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "critical_high": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "example": "20"
+          },
+          "critical_low": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "example": "7"
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "is_active": {
+            "type": "boolean"
+          },
+          "loinc_code": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "name": {
+            "type": "string"
+          },
+          "position": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "reference_high": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "example": "16"
+          },
+          "reference_low": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "example": "12"
+          },
+          "reference_text": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "section": {
+            "type": "string",
+            "description": "Group on the order form and the report, for example Hematologi."
+          },
+          "specimen": {
+            "$ref": "#/components/schemas/Specimen"
+          },
+          "tariff_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
+          },
+          "unit": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "value_type": {
+            "$ref": "#/components/schemas/ValueType"
+          }
+        }
+      },
+      "LabTestInput": {
+        "type": "object",
+        "required": [
+          "code",
+          "name",
+          "section",
+          "specimen",
+          "value_type"
+        ],
+        "properties": {
+          "code": {
+            "type": "string",
+            "description": "Ignored when changing a test."
+          },
+          "critical_high": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "critical_low": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "is_active": {
+            "type": "boolean"
+          },
+          "loinc_code": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "name": {
+            "type": "string"
+          },
+          "position": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "reference_high": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "reference_low": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "reference_text": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "section": {
+            "type": "string"
+          },
+          "specimen": {
+            "$ref": "#/components/schemas/Specimen"
+          },
+          "tariff_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
+          },
+          "unit": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "value_type": {
+            "$ref": "#/components/schemas/ValueType"
+          }
+        }
+      },
       "LedgerLine": {
         "type": "object",
         "description": "One line of the stock card (kartu stok).",
@@ -9063,7 +10246,9 @@
           "registration",
           "consultation",
           "procedure",
-          "drug"
+          "drug",
+          "laboratory",
+          "radiology"
         ]
       },
       "List_Allergy": {
@@ -9641,6 +10826,278 @@
                 },
                 "unit_name": {
                   "type": "string"
+                }
+              }
+            }
+          }
+        }
+      },
+      "List_LabOrder": {
+        "type": "object",
+        "description": "Wrapper for list responses, leaving room for a cursor later.",
+        "required": [
+          "items"
+        ],
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "entry",
+                "has_critical",
+                "items"
+              ],
+              "properties": {
+                "cancelled_reason": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "clinical_note": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "collected_at": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "format": "date-time"
+                },
+                "collected_by_name": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "conclusion": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "entry": {
+                  "$ref": "#/components/schemas/LabOrderEntry"
+                },
+                "has_critical": {
+                  "type": "boolean",
+                  "description": "A released result is critical: the ordering doctor must be told."
+                },
+                "items": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/LabOrderItem"
+                  }
+                },
+                "validated_at": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "format": "date-time"
+                },
+                "validated_by_name": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      },
+      "List_LabOrderEntry": {
+        "type": "object",
+        "description": "Wrapper for list responses, leaving room for a cursor later.",
+        "required": [
+          "items"
+        ],
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "description": "An order in the laboratory's work list.",
+              "required": [
+                "id",
+                "number",
+                "visit_id",
+                "patient_id",
+                "mrn",
+                "patient_name",
+                "sex",
+                "age_years",
+                "unit_name",
+                "queue_code",
+                "ordered_by_name",
+                "ordered_at",
+                "priority",
+                "status",
+                "item_count"
+              ],
+              "properties": {
+                "age_years": {
+                  "type": "integer",
+                  "format": "int32"
+                },
+                "id": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "item_count": {
+                  "type": "integer",
+                  "format": "int64"
+                },
+                "mrn": {
+                  "type": "string"
+                },
+                "number": {
+                  "type": "string"
+                },
+                "ordered_at": {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                "ordered_by_name": {
+                  "type": "string"
+                },
+                "patient_id": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "patient_name": {
+                  "type": "string"
+                },
+                "priority": {
+                  "$ref": "#/components/schemas/Priority"
+                },
+                "queue_code": {
+                  "type": "string"
+                },
+                "sex": {
+                  "$ref": "#/components/schemas/Sex"
+                },
+                "status": {
+                  "$ref": "#/components/schemas/LabOrderStatus"
+                },
+                "unit_name": {
+                  "type": "string"
+                },
+                "visit_id": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            }
+          }
+        }
+      },
+      "List_LabTest": {
+        "type": "object",
+        "description": "Wrapper for list responses, leaving room for a cursor later.",
+        "required": [
+          "items"
+        ],
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "id",
+                "code",
+                "name",
+                "section",
+                "specimen",
+                "value_type",
+                "position",
+                "is_active"
+              ],
+              "properties": {
+                "code": {
+                  "type": "string"
+                },
+                "critical_high": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "example": "20"
+                },
+                "critical_low": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "example": "7"
+                },
+                "id": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "is_active": {
+                  "type": "boolean"
+                },
+                "loinc_code": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "name": {
+                  "type": "string"
+                },
+                "position": {
+                  "type": "integer",
+                  "format": "int32"
+                },
+                "reference_high": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "example": "16"
+                },
+                "reference_low": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "example": "12"
+                },
+                "reference_text": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "section": {
+                  "type": "string",
+                  "description": "Group on the order form and the report, for example Hematologi."
+                },
+                "specimen": {
+                  "$ref": "#/components/schemas/Specimen"
+                },
+                "tariff_id": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "format": "uuid"
+                },
+                "unit": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "value_type": {
+                  "$ref": "#/components/schemas/ValueType"
                 }
               }
             }
@@ -12586,6 +14043,13 @@
           "cancelled"
         ]
       },
+      "Priority": {
+        "type": "string",
+        "enum": [
+          "routine",
+          "urgent"
+        ]
+      },
       "Procedure": {
         "type": "object",
         "required": [
@@ -12883,6 +14347,66 @@
         "properties": {
           "reason": {
             "type": "string"
+          }
+        }
+      },
+      "ResultFlag": {
+        "type": "string",
+        "description": "How a result compares with its reference.",
+        "enum": [
+          "normal",
+          "low",
+          "high",
+          "critical_low",
+          "critical_high",
+          "abnormal"
+        ]
+      },
+      "ResultInput": {
+        "type": "object",
+        "required": [
+          "order_item_id",
+          "value"
+        ],
+        "properties": {
+          "abnormal": {
+            "type": "boolean",
+            "description": "For text results: outside the reference."
+          },
+          "note": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "order_item_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "value": {
+            "type": "string",
+            "description": "A number (`13.2`) for numeric tests, text otherwise."
+          }
+        }
+      },
+      "ResultsInput": {
+        "type": "object",
+        "description": "Values entered for some or all tests of a collected order. After\nvalidation, each changed value needs a correction reason.",
+        "required": [
+          "items"
+        ],
+        "properties": {
+          "correction_reason": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ResultInput"
+            }
           }
         }
       },
@@ -13338,6 +14862,20 @@
             "description": "Also finish the examination: the visit leaves the queue and the\nprescription goes to the pharmacy. Needs a primary diagnosis."
           }
         }
+      },
+      "Specimen": {
+        "type": "string",
+        "enum": [
+          "whole_blood",
+          "serum",
+          "plasma",
+          "urine",
+          "stool",
+          "sputum",
+          "swab",
+          "csf",
+          "other"
+        ]
       },
       "SsoIdentity": {
         "type": "object",
@@ -14266,6 +15804,25 @@
             "description": "The user's roles in this facility. Empty removes the user from it."
           }
         }
+      },
+      "ValidateInput": {
+        "type": "object",
+        "properties": {
+          "conclusion": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "The validator's interpretation, printed on the report."
+          }
+        }
+      },
+      "ValueType": {
+        "type": "string",
+        "enum": [
+          "numeric",
+          "text"
+        ]
       },
       "Visit": {
         "type": "object",

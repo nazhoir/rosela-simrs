@@ -7,6 +7,7 @@ pub mod devices;
 pub mod events;
 pub mod facilities;
 pub mod idempotency;
+pub mod lab;
 pub mod outbox;
 pub mod passkeys;
 pub mod patients;

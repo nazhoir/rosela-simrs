@@ -1,0 +1,16 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE lab.order SET status = 'collected', collected_at = now(), collected_by = $3\n         WHERE facility_id = $1 AND id = $2",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid",
+        "Uuid"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "d85382f1525a93cc5431ac813daa2e04607ec01b3cfe3f5ec9c23a9054fcd0bd"
+}

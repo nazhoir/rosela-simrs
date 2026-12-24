@@ -22,6 +22,8 @@ code_enum! {
         Consultation => "consultation",
         Procedure => "procedure",
         Drug => "drug",
+        Laboratory => "laboratory",
+        Radiology => "radiology",
     }
 }
 

@@ -56,6 +56,31 @@ impl Handler for SatusehatEncounter {
     }
 }
 
+/// `satusehat.diagnostic_report`: sends a validated laboratory order or a
+/// reported radiology study once its visit is in SATUSEHAT.
+pub struct SatusehatReport;
+
+impl Handler for SatusehatReport {
+    fn send<'a>(&'a self, app: &'a App, message: &'a OutboxRow) -> HandlerFuture<'a> {
+        Box::pin(async move {
+            let facility = message
+                .facility_id
+                .ok_or_else(|| "message without facility".to_owned())?;
+            let order: uuid::Uuid = message.payload["order_id"]
+                .as_str()
+                .and_then(|v| v.parse().ok())
+                .ok_or_else(|| "message without order_id".to_owned())?;
+            let corrected = message.payload["corrected"].as_bool().unwrap_or(false);
+            match rosela_app::usecase::satusehat::send_report(app, facility, order, corrected).await
+            {
+                Ok(rosela_app::usecase::satusehat::Outcome::Done) => Ok(()),
+                Ok(rosela_app::usecase::satusehat::Outcome::Retry(e)) => Err(e),
+                Err(e) => Err(e.to_string()),
+            }
+        })
+    }
+}
+
 #[derive(Clone, Default)]
 pub struct Handlers(HashMap<String, Arc<dyn Handler>>);
 
@@ -65,6 +90,7 @@ impl Handlers {
         let mut h = Self::default();
         h.add("system.ping", Ping);
         h.add(rosela_app::usecase::satusehat::KIND, SatusehatEncounter);
+        h.add(rosela_app::usecase::satusehat::REPORT_KIND, SatusehatReport);
         h
     }
 

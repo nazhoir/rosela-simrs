@@ -1,0 +1,71 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT r.id, r.order_item_id, r.value_numeric, r.value_text, r.flag, r.note,\n                a.display_name AS entered_by_name, r.entered_at, r.correction_reason\n         FROM lab.result r\n         JOIN lab.order_item i ON i.id = r.order_item_id\n         JOIN iam.user_account a ON a.id = r.entered_by\n         WHERE r.facility_id = $1 AND i.order_id = $2\n         ORDER BY r.entered_at DESC, r.id DESC",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 1,
+        "name": "order_item_id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 2,
+        "name": "value_numeric",
+        "type_info": "Numeric"
+      },
+      {
+        "ordinal": 3,
+        "name": "value_text",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 4,
+        "name": "flag",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 5,
+        "name": "note",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 6,
+        "name": "entered_by_name",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 7,
+        "name": "entered_at",
+        "type_info": "Timestamptz"
+      },
+      {
+        "ordinal": 8,
+        "name": "correction_reason",
+        "type_info": "Text"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      true,
+      true,
+      false,
+      true,
+      false,
+      false,
+      true
+    ]
+  },
+  "hash": "e23111d35f086047f885ae1bdebd82249f511a9955c5217043dc2b49cd663ad1"
+}
