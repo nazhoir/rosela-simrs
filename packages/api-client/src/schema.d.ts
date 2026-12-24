@@ -1834,6 +1834,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/telemetry/release": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * The newest Rosela release the registry reported, if the update check
+         *     is on; empty otherwise
+         */
+        get: operations["latestRelease"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/terminology/icd9cm": {
         parameters: {
             query?: never;
@@ -1907,13 +1927,13 @@ export interface components {
             /** Format: int64 */
             seq: number;
         };
-        /** @description Counts are reported as ranges such as `"100-499"`. */
+        /** @description Counts of one facility, reported as ranges such as `"100-499"`. */
         BasicStatsPayload: {
             active_users_range: string;
             bed_count_range: string;
             enabled_modules: string[];
-            /** Format: int32 */
-            facility_count: number;
+            /** Format: uuid */
+            facility_ref: string;
             /** Format: uuid */
             installation_id: string;
             monthly_visits_range: string;
@@ -2198,6 +2218,11 @@ export interface components {
             contact_email?: string | null;
             facility_kind: string;
             facility_name: string;
+            /**
+             * Format: uuid
+             * @description Stands for the facility without revealing its id, see [`facility_ref`].
+             */
+            facility_ref: string;
             /** Format: uuid */
             installation_id: string;
             province?: string | null;
@@ -3345,6 +3370,17 @@ export interface components {
         };
         RefreshRequest: {
             refresh_token: string;
+        };
+        /** @description The newest release the registry reported (only with the update check on). */
+        ReleaseInfo: {
+            /** Format: date-time */
+            checked_at: string;
+            current_version: string;
+            latest_version: string;
+            /** @description True when `latest_version` is newer than this installation. */
+            newer: boolean;
+            release_url?: string | null;
+            security: boolean;
         };
         /** @enum {string} */
         Religion: "islam" | "protestant" | "catholic" | "hindu" | "buddhist" | "confucian" | "other";
@@ -8018,6 +8054,33 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["TelemetryPreview"];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    latestRelease: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": null | components["schemas"]["ReleaseInfo"];
                 };
             };
             401: {

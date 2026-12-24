@@ -4,7 +4,9 @@ use crate::extract::{Auth, Meta};
 use axum::Json;
 use axum::extract::{Path, State};
 use rosela_app::App;
-use rosela_app::dto::{TelemetryPreview, TelemetrySettingsInput, TelemetrySettingsView};
+use rosela_app::dto::{
+    ReleaseInfo, TelemetryPreview, TelemetrySettingsInput, TelemetrySettingsView,
+};
 use rosela_app::usecase::telemetry as uc;
 use uuid::Uuid;
 
@@ -44,4 +46,12 @@ pub async fn preview(
     Path(facility_id): Path<Uuid>,
 ) -> ApiResult<Json<TelemetryPreview>> {
     Ok(Json(uc::preview(&app, &a.principal, facility_id).await?))
+}
+
+/// The newest Rosela release the registry reported, if the update check
+/// is on; empty otherwise
+#[utoipa::path(get, path = "/api/v1/telemetry/release", operation_id = "latestRelease", tag = "telemetry",
+    responses((status = 200, body = Option<ReleaseInfo>), (status = 401, body = ErrorBody)))]
+pub async fn release(State(app): State<App>, _a: Auth) -> ApiResult<Json<Option<ReleaseInfo>>> {
+    Ok(Json(uc::release(&app).await?))
 }

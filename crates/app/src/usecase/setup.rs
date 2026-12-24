@@ -36,6 +36,7 @@ pub async fn preview_telemetry(
     }
     check_token(app, &req.setup_token)?;
     let facts = rosela_telemetry::FacilityFacts {
+        facility_ref: Uuid::nil(),
         name: req.facility.name.trim().to_owned(),
         kind: req.facility.kind.as_str().to_owned(),
         regency: req.facility.regency.clone(),
@@ -43,7 +44,7 @@ pub async fn preview_telemetry(
         contact_email: validate::email(req.telemetry.contact_email.as_deref())?,
     };
     let usage = rosela_telemetry::UsageFacts {
-        facility_count: 1,
+        enabled_modules: crate::usecase::telemetry::modules(),
         active_users: 1,
         ..Default::default()
     };

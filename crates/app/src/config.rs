@@ -18,6 +18,17 @@ pub struct Config {
     pub passkey: PasskeyConfig,
     /// Single sign-on with OpenID Connect. Off until `issuer` is set.
     pub oidc: OidcConfig,
+    /// Where the opt-in registry messages go.
+    #[serde(default)]
+    pub telemetry: TelemetryConfig,
+}
+
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+#[serde(default)]
+pub struct TelemetryConfig {
+    /// Base URL of the Rosela registry, for example `https://registry.example`.
+    /// Nothing is sent while it is empty, whatever the facilities chose.
+    pub registry_url: Option<String>,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -160,6 +171,7 @@ impl Default for Config {
             },
             passkey: PasskeyConfig::default(),
             oidc: OidcConfig::default(),
+            telemetry: TelemetryConfig::default(),
         }
     }
 }

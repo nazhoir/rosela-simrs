@@ -1,0 +1,16 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO telemetry.delivery (key, facility_id, last_sent_at, payload_hash)\n         VALUES ($1, $2, now(), $3)\n         ON CONFLICT (key) DO UPDATE SET last_sent_at = now(), payload_hash = $3,\n                last_error = NULL, updated_at = now()",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Text",
+        "Uuid",
+        "Bytea"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "13252ace381ec0f2424823fbaad085f7624a17d992573b5c474b7a14a35f55d7"
+}

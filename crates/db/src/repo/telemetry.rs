@@ -105,3 +105,156 @@ pub async fn delete_installation(c: &mut PgConnection) -> sqlx::Result<()> {
         .await?;
     Ok(())
 }
+
+// ----- sending ----------------------------------------------------------------------
+
+/// A facility's choices, for the sender (system scope).
+#[derive(Debug, Clone)]
+pub struct ConsentRow {
+    pub facility_id: Uuid,
+    pub update_check: bool,
+    pub register_facility: bool,
+    pub public_listing: bool,
+    pub basic_stats: bool,
+    pub contact_email: Option<String>,
+}
+
+pub async fn list_consents(c: &mut PgConnection) -> sqlx::Result<Vec<ConsentRow>> {
+    sqlx::query_as!(
+        ConsentRow,
+        "SELECT s.facility_id, s.update_check, s.register_facility, s.public_listing,
+                s.basic_stats, s.contact_email
+         FROM telemetry.facility_setting s
+         JOIN core.facility f ON f.id = s.facility_id
+         WHERE f.is_active
+         ORDER BY s.facility_id"
+    )
+    .fetch_all(c)
+    .await
+}
+
+#[derive(Debug, Clone)]
+pub struct DeliveryRow {
+    pub key: String,
+    pub facility_id: Option<Uuid>,
+    pub last_sent_at: Option<OffsetDateTime>,
+    pub payload_hash: Option<Vec<u8>>,
+}
+
+pub async fn deliveries(c: &mut PgConnection) -> sqlx::Result<Vec<DeliveryRow>> {
+    sqlx::query_as!(
+        DeliveryRow,
+        "SELECT key, facility_id, last_sent_at, payload_hash FROM telemetry.delivery"
+    )
+    .fetch_all(c)
+    .await
+}
+
+pub async fn record_sent(
+    c: &mut PgConnection,
+    key: &str,
+    facility_id: Option<Uuid>,
+    payload_hash: &[u8],
+) -> sqlx::Result<()> {
+    sqlx::query!(
+        "INSERT INTO telemetry.delivery (key, facility_id, last_sent_at, payload_hash)
+         VALUES ($1, $2, now(), $3)
+         ON CONFLICT (key) DO UPDATE SET last_sent_at = now(), payload_hash = $3,
+                last_error = NULL, updated_at = now()",
+        key,
+        facility_id,
+        payload_hash
+    )
+    .execute(c)
+    .await?;
+    Ok(())
+}
+
+pub async fn record_error(
+    c: &mut PgConnection,
+    key: &str,
+    facility_id: Option<Uuid>,
+    error: &str,
+) -> sqlx::Result<()> {
+    sqlx::query!(
+        "INSERT INTO telemetry.delivery (key, facility_id, last_error)
+         VALUES ($1, $2, $3)
+         ON CONFLICT (key) DO UPDATE SET last_error = $3, updated_at = now()",
+        key,
+        facility_id,
+        error
+    )
+    .execute(c)
+    .await?;
+    Ok(())
+}
+
+pub async fn forget_delivery(c: &mut PgConnection, key: &str) -> sqlx::Result<()> {
+    sqlx::query!("DELETE FROM telemetry.delivery WHERE key = $1", key)
+        .execute(c)
+        .await?;
+    Ok(())
+}
+
+#[derive(Debug, Clone)]
+pub struct ReleaseRow {
+    pub latest_version: String,
+    pub release_url: Option<String>,
+    pub security: bool,
+    pub checked_at: OffsetDateTime,
+}
+
+pub async fn release(c: &mut PgConnection) -> sqlx::Result<Option<ReleaseRow>> {
+    sqlx::query_as!(
+        ReleaseRow,
+        "SELECT latest_version, release_url, security, checked_at FROM telemetry.release"
+    )
+    .fetch_optional(c)
+    .await
+}
+
+pub async fn set_release(
+    c: &mut PgConnection,
+    latest_version: &str,
+    release_url: Option<&str>,
+    security: bool,
+) -> sqlx::Result<()> {
+    sqlx::query!(
+        "INSERT INTO telemetry.release (latest_version, release_url, security)
+         VALUES ($1, $2, $3)
+         ON CONFLICT (singleton) DO UPDATE SET latest_version = $1, release_url = $2,
+                security = $3, checked_at = now()",
+        latest_version,
+        release_url,
+        security
+    )
+    .execute(c)
+    .await?;
+    Ok(())
+}
+
+/// Users holding a role in a facility.
+pub async fn facility_users(c: &mut PgConnection, facility_id: Uuid) -> sqlx::Result<i64> {
+    Ok(sqlx::query_scalar!(
+        "SELECT count(DISTINCT ur.user_id) FROM iam.user_role ur
+         JOIN iam.user_account a ON a.id = ur.user_id
+         WHERE ur.facility_id = $1 AND a.is_active",
+        facility_id
+    )
+    .fetch_one(c)
+    .await?
+    .unwrap_or(0))
+}
+
+/// Visits of a facility in the last 30 days.
+pub async fn recent_visits(c: &mut PgConnection, facility_id: Uuid) -> sqlx::Result<i64> {
+    Ok(sqlx::query_scalar!(
+        "SELECT count(*) FROM visit.visit
+         WHERE facility_id = $1 AND status <> 'cancelled'
+           AND registered_at > now() - interval '30 days'",
+        facility_id
+    )
+    .fetch_one(c)
+    .await?
+    .unwrap_or(0))
+}

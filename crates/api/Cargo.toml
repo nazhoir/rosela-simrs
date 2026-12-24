@@ -39,6 +39,7 @@ utoipa.workspace = true
 uuid.workspace = true
 
 [dev-dependencies]
+rosela-registry = { path = "../../apps/registry" }
 chrono = { version = "0.4", default-features = false, features = ["clock"] }
 openidconnect.workspace = true
 rsa = { version = "0.9", features = ["pem"] }

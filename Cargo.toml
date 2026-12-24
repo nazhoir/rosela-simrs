@@ -1,6 +1,6 @@
 [workspace]
 resolver = "3"
-members = ["crates/*"]
+members = ["crates/*", "apps/registry"]
 # Tauri shells are built by the Tauri CLI and need native WebView libraries,
 # so they are not part of the server workspace.
 exclude = ["apps/desktop/src-tauri", "apps/kiosk/src-tauri"]
@@ -61,7 +61,7 @@ tower-http = { version = "0.6", features = ["trace", "request-id", "cors", "time
 tracing = "0.1"
 tracing-subscriber = { version = "0.3", features = ["env-filter", "json"] }
 utoipa = { version = "5", features = ["uuid", "time", "decimal"] }
-uuid = { version = "1", features = ["v4", "v7", "serde"] }
+uuid = { version = "1", features = ["v4", "v5", "v7", "serde"] }
 # Passkeys. The ceremony state is kept in Redis between the two requests of
 # a ceremony, which needs the state to be serialisable.
 webauthn-rs = { version = "0.5", features = ["danger-allow-state-serialisation"] }

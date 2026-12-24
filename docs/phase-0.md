@@ -35,4 +35,4 @@ installation.
 
 ## Not done yet (phase 1 and later)
 
-- Registry submissions (phase 1) and the `apps/registry` service.
+- Registry submissions and the `apps/registry` service: done in phase 1.

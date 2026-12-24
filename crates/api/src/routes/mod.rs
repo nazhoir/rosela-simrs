@@ -284,6 +284,7 @@ pub fn v1() -> Router<App> {
             "/facilities/{facility_id}/satusehat/submissions/{visit_id}/resend",
             post(satusehat::resend),
         )
+        .route("/telemetry/release", get(telemetry::release))
         .route("/events", get(events::stream))
         .route("/permissions", get(users::permissions))
         .route("/auth/oidc", get(sso::status))
