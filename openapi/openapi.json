@@ -15914,7 +15914,8 @@
         "enum": [
           "newborn",
           "foreign_national",
-          "unidentified"
+          "unidentified",
+          "not_recorded"
         ]
       },
       "Note": {
@@ -19774,7 +19775,8 @@
         "enum": [
           "desk",
           "kiosk",
-          "mobile_jkn"
+          "mobile_jkn",
+          "import"
         ]
       },
       "VisitStatus": {

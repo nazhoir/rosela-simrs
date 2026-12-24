@@ -56,6 +56,9 @@ code_enum! {
         ForeignNational => "foreign_national",
         /// The patient cannot be identified yet (unconscious, no papers).
         Unidentified => "unidentified",
+        /// Imported from an old system that held no valid NIK; to be
+        /// completed at the next visit.
+        NotRecorded => "not_recorded",
     }
 }
 

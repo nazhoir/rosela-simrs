@@ -60,8 +60,25 @@ enum Command {
         #[arg(long)]
         retry_dead: bool,
     },
-    /// Import data from a SIMRS-Khanza database (planned for phase 2).
-    ImportKhanza,
+    /// Import a facility's data from its SIMRS-Khanza database. The source
+    /// is read from ROSELA_KHANZA_URL (mysql://user:password@host/db; use
+    /// an account with SELECT rights only). Without --apply this is a dry
+    /// run that keeps nothing.
+    ImportKhanza {
+        /// The facility to import into: its ID or its code.
+        #[arg(long)]
+        facility: String,
+        /// Keep what is imported. Without it nothing is written.
+        #[arg(long)]
+        apply: bool,
+        /// Run only these stages (master, patients, encounters,
+        /// medical_records); each needs the ones before it. All by default.
+        #[arg(long = "stage", value_name = "STAGE")]
+        stages: Vec<String>,
+        /// Write the refused rows to this CSV file.
+        #[arg(long)]
+        rejects: Option<PathBuf>,
+    },
 }
 
 #[tokio::main]
@@ -161,16 +178,78 @@ async fn main() -> anyhow::Result<()> {
                 println!("{:<32} {:<8} {}", c.kind, c.status, c.count);
             }
         }
-        Command::ImportKhanza => {
-            let stages: Vec<String> = rosela_migrate_khanza::STAGES
-                .iter()
-                .map(|s| format!("{s:?}"))
-                .collect();
-            eprintln!(
-                "Importing from SIMRS-Khanza is planned for phase 2 (stages: {}).",
-                stages.join(", ")
+        Command::ImportKhanza {
+            facility,
+            apply,
+            stages,
+            rejects,
+        } => {
+            let url = std::env::var("ROSELA_KHANZA_URL")
+                .context("set ROSELA_KHANZA_URL to the SIMRS-Khanza database (mysql://...)")?;
+            let app = App::from_config(Config::load()?).await?;
+            let facility_id: uuid::Uuid = match facility.parse() {
+                Ok(id) => id,
+                Err(_) => sqlx::query_scalar("SELECT id FROM core.facility WHERE code = $1")
+                    .bind(&facility)
+                    .fetch_optional(&app.db)
+                    .await?
+                    .with_context(|| format!("no facility with the code {facility}"))?,
+            };
+            let stages = if stages.is_empty() {
+                rosela_migrate_khanza::STAGES.to_vec()
+            } else {
+                stages
+                    .iter()
+                    .map(|s| {
+                        rosela_migrate_khanza::Stage::parse(s)
+                            .with_context(|| format!("unknown stage {s}"))
+                    })
+                    .collect::<anyhow::Result<Vec<_>>>()?
+            };
+            let source = rosela_migrate_khanza::source::connect(&url)
+                .await
+                .map_err(anyhow::Error::msg)?;
+            let opts = rosela_migrate_khanza::Options {
+                facility_id,
+                apply,
+                stages,
+            };
+            let report = rosela_migrate_khanza::run(&source, &app.db, &opts).await?;
+            println!(
+                "{}",
+                if report.dry_run {
+                    "Dry run: nothing was kept. Run again with --apply to import."
+                } else {
+                    "Imported."
+                }
             );
-            std::process::exit(1);
+            println!(
+                "{:<22} {:>9} {:>9} {:>9}",
+                "", "written", "earlier", "refused"
+            );
+            for c in &report.counts {
+                println!(
+                    "{:<22} {:>9} {:>9} {:>9}",
+                    c.entity, c.written, c.already, c.rejected
+                );
+            }
+            for n in &report.notes {
+                println!("{n}");
+            }
+            if let Some(path) = rejects {
+                std::fs::write(&path, report.rejects_csv()?)
+                    .with_context(|| format!("cannot write {}", path.display()))?;
+                println!(
+                    "{} refused rows written to {}.",
+                    report.rejected.len(),
+                    path.display()
+                );
+            } else if !report.rejected.is_empty() {
+                println!(
+                    "{} rows were refused; add --rejects refused.csv to list them.",
+                    report.rejected.len()
+                );
+            }
         }
     }
     Ok(())

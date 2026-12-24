@@ -83,7 +83,7 @@
 		'doctorate'
 	];
 	const maritals = ['single', 'married', 'divorced', 'widowed'];
-	const reasons = ['newborn', 'foreign_national', 'unidentified'];
+	const reasons = ['newborn', 'foreign_national', 'unidentified', 'not_recorded'];
 	const sexes = ['male', 'female', 'unknown'];
 </script>
 

@@ -29,6 +29,8 @@ code_enum! {
         Kiosk => "kiosk",
         /// Booked by the patient in Mobile JKN.
         MobileJkn => "mobile_jkn",
+        /// Imported from the facility's earlier system.
+        Import => "import",
     }
 }
 

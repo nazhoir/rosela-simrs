@@ -27,3 +27,5 @@ rosela-terminology.workspace = true
 anyhow.workspace = true
 clap.workspace = true
 tokio.workspace = true
+sqlx.workspace = true
+uuid.workspace = true

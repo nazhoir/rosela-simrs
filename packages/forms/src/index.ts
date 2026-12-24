@@ -177,7 +177,12 @@ const phone = z
 export const patientForm = z
 	.object({
 		nik: optionalNik,
-		nik_absent_reason: optionalEnum(['newborn', 'foreign_national', 'unidentified'] as const),
+		nik_absent_reason: optionalEnum([
+			'newborn',
+			'foreign_national',
+			'unidentified',
+			'not_recorded'
+		] as const),
 		other_identifier: optionalText(64),
 		full_name: required(200),
 		birth_place: optionalText(100),

@@ -4490,7 +4490,7 @@ export interface components {
          * @description Why a patient has no NIK on record.
          * @enum {string}
          */
-        NikAbsentReason: "newborn" | "foreign_national" | "unidentified";
+        NikAbsentReason: "newborn" | "foreign_national" | "unidentified" | "not_recorded";
         Note: {
             assessment?: string | null;
             author_name: string;
@@ -5669,7 +5669,7 @@ export interface components {
             reason: string;
         };
         /** @enum {string} */
-        VisitSource: "desk" | "kiosk" | "mobile_jkn";
+        VisitSource: "desk" | "kiosk" | "mobile_jkn" | "import";
         /**
          * @description Where a visit stands in the polyclinic queue.
          * @enum {string}
