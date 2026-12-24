@@ -1,0 +1,36 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT visit_date AS \"day!\",\n                  count(*) FILTER (WHERE status <> 'cancelled') AS \"visits!\",\n                  count(*) FILTER (WHERE status = 'cancelled') AS \"cancelled!\"\n           FROM visit.visit\n           WHERE facility_id = $1 AND visit_date BETWEEN $2 AND $3\n           GROUP BY visit_date ORDER BY visit_date",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "day!",
+        "type_info": "Date"
+      },
+      {
+        "ordinal": 1,
+        "name": "visits!",
+        "type_info": "Int8"
+      },
+      {
+        "ordinal": 2,
+        "name": "cancelled!",
+        "type_info": "Int8"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Date",
+        "Date"
+      ]
+    },
+    "nullable": [
+      false,
+      null,
+      null
+    ]
+  },
+  "hash": "ed8f5e9dc6ca3daf4547a1ae34c1d8eed1db9a950a3bbeb5fb555ec98ec0743d"
+}

@@ -1966,6 +1966,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/facilities/{facility_id}/statistics": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Visits, patients, diagnoses, the emergency department, orders and receipts over a range of days */
+        get: operations["getStatistics"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/facilities/{facility_id}/tariffs": {
         parameters: {
             query?: never;
@@ -2942,6 +2959,12 @@ export interface components {
             /** Format: uuid */
             unit_id: string;
         };
+        Count: {
+            /** Format: int64 */
+            count: number;
+            key: string;
+            label?: string | null;
+        };
         CountItemInput: {
             /** Format: uuid */
             batch_id: string;
@@ -2952,6 +2975,14 @@ export interface components {
             counted_qty: string;
             /** @description Required when the count differs from the system. */
             reason?: string | null;
+        };
+        DayCount: {
+            /** Format: int64 */
+            cancelled: number;
+            /** Format: date */
+            day: string;
+            /** Format: int64 */
+            visits: number;
         };
         Device: {
             /** Format: date-time */
@@ -5296,6 +5327,57 @@ export interface components {
             enabled: boolean;
             /** @description Provider name for the sign-in button. */
             label?: string | null;
+        };
+        Statistics: {
+            /** Format: int64 */
+            cancelled_visits: number;
+            /**
+             * Format: int64
+             * @description Prescriptions handed out by the pharmacy.
+             */
+            dispenses: number;
+            /** @description Emergency visits by disposition (`open` while still there). */
+            emergency_disposition: components["schemas"]["Count"][];
+            /** @description Emergency visits by triage level (`1` to `5`, `none`). */
+            emergency_triage: components["schemas"]["Count"][];
+            /** Format: date */
+            from: string;
+            /** Format: int64 */
+            lab_orders: number;
+            /**
+             * Format: int64
+             * @description Of those, patients whose first visit at the facility was in the range.
+             */
+            new_patients: number;
+            /**
+             * Format: int64
+             * @description Paid invoices and the sum received; only for those who may read
+             *     invoices.
+             */
+            paid_invoices?: number | null;
+            /**
+             * Format: int64
+             * @description Patients with at least one visit in the range.
+             */
+            patients: number;
+            per_day: components["schemas"]["DayCount"][];
+            /** @description Per payer code (`self_pay`, `bpjs`). */
+            per_payer: components["schemas"]["Count"][];
+            /** @description Per unit; `key` is the unit kind, `label` its name. */
+            per_unit: components["schemas"]["Count"][];
+            /** Format: int64 */
+            radiology_orders: number;
+            /** @example 1250000.00 */
+            receipts?: string | null;
+            /** Format: date */
+            to: string;
+            /** @description The ten most frequent diagnoses; `key` is the ICD-10 code. */
+            top_diagnoses: components["schemas"]["Count"][];
+            /**
+             * Format: int64
+             * @description Visits not cancelled.
+             */
+            visits: number;
         };
         /** @description A stock count (stok opname) of some batches of one store, posted at once. */
         StockCountInput: {
@@ -10372,6 +10454,51 @@ export interface operations {
                 content?: never;
             };
             404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    getStatistics: {
+        parameters: {
+            query?: {
+                /** @description First day (`YYYY-MM-DD`); 29 days before `to` by default. */
+                from?: string;
+                /**
+                 * @description Last day; today in the facility's time zone by default. At most 366
+                 *     days after `from`.
+                 */
+                to?: string;
+            };
+            header?: never;
+            path: {
+                facility_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Statistics"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            422: {
                 headers: {
                     [name: string]: unknown;
                 };

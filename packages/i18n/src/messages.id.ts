@@ -65,6 +65,7 @@ export const messages = {
 	'nav.employees': 'Pegawai',
 	'nav.tariffs': 'Tarif',
 	'nav.icd10': 'ICD-10',
+	'nav.statistics': 'Statistik',
 	'nav.audit': 'Log audit',
 	'nav.settings': 'Pengaturan',
 	'nav.registry': 'Registri dan statistik',
@@ -164,6 +165,8 @@ export const messages = {
 	'iam.role_not_found': 'Peran tidak ditemukan.',
 	'iam.roles_required': 'Pilih setidaknya satu peran.',
 	'iam.employee_taken': 'Pegawai ini sudah tertaut ke akun lain.',
+	'stats.range_reversed': 'Tanggal awal harus sebelum tanggal akhir.',
+	'stats.range_too_long': 'Rentang paling panjang 366 hari.',
 
 	// Navigation groups and the header
 	'nav.group.services': 'Pelayanan',

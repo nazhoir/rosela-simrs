@@ -161,3 +161,77 @@ async fn registry_keeps_only_what_was_sent_and_forgets(db: PgPool) {
     .await;
     assert_eq!(s, StatusCode::PAYLOAD_TOO_LARGE);
 }
+
+#[sqlx::test(migrations = "./migrations")]
+async fn the_summary_counts_and_folds_small_groups(db: PgPool) {
+    let app = app(db.clone());
+    // Four installations on 0.2.0 with a clinic each; one on 0.1.0 with a
+    // hospital, which is too small a group to show.
+    for i in 0..5 {
+        let inst = Uuid::new_v4();
+        let fac = Uuid::new_v4();
+        let version = if i < 4 { "0.2.0" } else { "0.1.0" };
+        call(
+            &app,
+            "POST",
+            "/v1/update-check",
+            Some(json!({ "schema_version": 2, "installation_id": inst, "rosela_version": version, "os": "linux" })),
+        )
+        .await;
+        call(
+            &app,
+            "POST",
+            "/v1/facilities",
+            Some(
+                json!({ "schema_version": 2, "installation_id": inst, "facility_ref": fac,
+                "facility_name": format!("Faskes Contoh {i}"),
+                "facility_kind": if i < 4 { "clinic" } else { "hospital_c" },
+                "regency": null, "province": "Jawa Tengah",
+                "contact_email": null, "public_listing": false }),
+            ),
+        )
+        .await;
+        call(
+            &app,
+            "POST",
+            "/v1/stats",
+            Some(
+                json!({ "schema_version": 2, "installation_id": inst, "facility_ref": fac,
+                "rosela_version": version, "enabled_modules": ["core", "outpatient"],
+                "active_users_range": "10-49", "monthly_visits_range": "100-499",
+                "bed_count_range": "0" }),
+            ),
+        )
+        .await;
+    }
+    let (s, b) = call(&app, "GET", "/v1/summary", None).await;
+    assert_eq!(s, StatusCode::OK);
+    assert_eq!(b["installations_active"], 5);
+    assert_eq!(b["facilities"], 5);
+    assert_eq!(b["versions"], json!([{ "key": "0.2.0", "count": 4 }]));
+    assert_eq!(
+        b["facility_kinds"],
+        json!([{ "key": "clinic", "count": 4 }])
+    );
+    assert_eq!(
+        b["provinces"],
+        json!([{ "key": "Jawa Tengah", "count": 5 }])
+    );
+    assert_eq!(b["reporting_facilities"], 5);
+    assert_eq!(b["modules"][0]["count"], 5);
+    // No names reach the summary.
+    assert!(!b.to_string().contains("Faskes"));
+
+    let res = app
+        .clone()
+        .oneshot(Request::builder().uri("/").body(Body::empty()).unwrap())
+        .await
+        .unwrap();
+    assert_eq!(res.status(), StatusCode::OK);
+    assert!(
+        res.headers()["content-security-policy"]
+            .to_str()
+            .unwrap()
+            .contains("default-src 'none'")
+    );
+}

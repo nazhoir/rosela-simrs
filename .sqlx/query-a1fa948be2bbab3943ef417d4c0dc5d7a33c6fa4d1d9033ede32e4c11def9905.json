@@ -1,0 +1,36 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "WITH f AS (SELECT time_zone FROM core.facility WHERE id = $1)\n           SELECT\n             (SELECT count(*) FROM lab.order o, f WHERE o.facility_id = $1 AND o.status <> 'cancelled'\n                AND (o.ordered_at AT TIME ZONE f.time_zone)::date BETWEEN $2 AND $3) AS \"lab_orders!\",\n             (SELECT count(*) FROM radiology.order o, f WHERE o.facility_id = $1 AND o.status <> 'cancelled'\n                AND (o.ordered_at AT TIME ZONE f.time_zone)::date BETWEEN $2 AND $3) AS \"radiology_orders!\",\n             (SELECT count(*) FROM pharmacy.dispense d, f WHERE d.facility_id = $1\n                AND (d.dispensed_at AT TIME ZONE f.time_zone)::date BETWEEN $2 AND $3) AS \"dispenses!\"",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "lab_orders!",
+        "type_info": "Int8"
+      },
+      {
+        "ordinal": 1,
+        "name": "radiology_orders!",
+        "type_info": "Int8"
+      },
+      {
+        "ordinal": 2,
+        "name": "dispenses!",
+        "type_info": "Int8"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Date",
+        "Date"
+      ]
+    },
+    "nullable": [
+      null,
+      null,
+      null
+    ]
+  },
+  "hash": "a1fa948be2bbab3943ef417d4c0dc5d7a33c6fa4d1d9033ede32e4c11def9905"
+}

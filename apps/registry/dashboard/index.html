@@ -1,0 +1,46 @@
+<!doctype html>
+<!-- SPDX-License-Identifier: AGPL-3.0-or-later -->
+<html lang="id">
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<title>Rosela-SIMRS: pemakaian</title>
+		<link rel="stylesheet" href="/dashboard.css" />
+		<script src="/dashboard.js" defer></script>
+	</head>
+	<body>
+		<header>
+			<h1>Rosela<span>-SIMRS</span></h1>
+			<p>
+				Pemakaian Rosela-SIMRS dari instalasi yang memilih ikut mengirim statistik. Hanya hitungan:
+				tanpa data pasien, dan kelompok yang lebih kecil dari tiga digabung ke "lainnya".
+			</p>
+		</header>
+		<main>
+			<section class="numbers" id="numbers" aria-live="polite"></section>
+			<section class="grid">
+				<article>
+					<h2>Versi</h2>
+					<div id="versions"></div>
+				</article>
+				<article>
+					<h2>Jenis fasilitas</h2>
+					<div id="kinds"></div>
+				</article>
+				<article>
+					<h2>Provinsi</h2>
+					<div id="provinces"></div>
+				</article>
+				<article>
+					<h2>Modul dipakai</h2>
+					<div id="modules"></div>
+				</article>
+				<article>
+					<h2>Kunjungan per bulan</h2>
+					<div id="visits"></div>
+				</article>
+			</section>
+			<p class="muted" id="month"></p>
+		</main>
+	</body>
+</html>

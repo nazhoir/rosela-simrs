@@ -135,6 +135,12 @@
 					icon: 'bpjs',
 					perm: 'integration.bpjs.manage'
 				},
+				{
+					href: '/(app)/statistics',
+					label: t('nav.statistics'),
+					icon: 'statistics',
+					perm: 'report.statistics.read'
+				},
 				{ href: '/(app)/audit', label: t('nav.audit'), icon: 'audit', perm: 'audit.event.read' },
 				{
 					href: '/(app)/settings/registry',
@@ -174,6 +180,11 @@
 			.join('')
 	);
 
+	// The menu has more routes than TypeScript checks a union of literals
+	// against resolve()'s overloads, so the route is typed as one of them.
+	const link = (route: (typeof groups)[number]['items'][number]['href']) =>
+		resolve(route as '/(app)');
+
 	async function logout() {
 		await session.logout();
 		goto(resolve('/login'));
@@ -201,11 +212,11 @@
 					<p class="mx-3 mt-3.5 mb-1 text-xs font-semibold text-muted-foreground">{group.label}</p>
 					{#each group.items as item (item.href)}
 						<a
-							href={resolve(item.href)}
-							aria-current={page.url.pathname === resolve(item.href) ? 'page' : undefined}
+							href={link(item.href)}
+							aria-current={page.url.pathname === link(item.href) ? 'page' : undefined}
 							onclick={() => (menuOpen = false)}
 							class="flex min-h-10 items-center gap-3 rounded-md px-3 text-sm {page.url.pathname ===
-							resolve(item.href)
+							link(item.href)
 								? 'bg-secondary font-semibold text-secondary-foreground'
 								: 'text-muted-foreground hover:bg-muted hover:text-foreground'}"
 						>
