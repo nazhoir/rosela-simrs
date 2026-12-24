@@ -392,3 +392,43 @@ pub async fn paired_device(admin: &mut Client, facility: &str, kind: &str) -> St
     assert_eq!(res.status, StatusCode::OK, "{}", res.body);
     format!("Device {}", res.body["device_token"].as_str().unwrap())
 }
+
+/// A few ICD-10 and ICD-9-CM codes as the active versions (the real code
+/// sets are imported by each installation).
+pub async fn seed_codes(pool: &PgPool) {
+    for (system, table, rows) in [
+        (
+            "icd10",
+            "terminology.icd10",
+            vec![
+                ("I10", "Essential (primary) hypertension"),
+                ("E11.9", "Type 2 diabetes mellitus without complications"),
+                ("J06.9", "Acute upper respiratory infection, unspecified"),
+            ],
+        ),
+        (
+            "icd9cm",
+            "terminology.icd9cm",
+            vec![
+                ("89.0", "Diagnostic interview, consultation and evaluation"),
+                ("96.04", "Insertion of endotracheal tube"),
+            ],
+        ),
+    ] {
+        for (code, display) in rows {
+            sqlx::query(&format!(
+                "INSERT INTO {table} (version, code, display) VALUES ('test', $1, $2)"
+            ))
+            .bind(code)
+            .bind(display)
+            .execute(pool)
+            .await
+            .unwrap();
+        }
+        sqlx::query("INSERT INTO terminology.active_version (system, version) VALUES ($1, 'test')")
+            .bind(system)
+            .execute(pool)
+            .await
+            .unwrap();
+    }
+}

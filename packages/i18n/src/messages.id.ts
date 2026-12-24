@@ -254,6 +254,12 @@ export const messages = {
 		'Memanggil, melewati dan memulai pemeriksaan pasien di antrean poli',
 	'permission.emr.record.read': 'Melihat rekam medis kunjungan',
 	'permission.emr.vital.record': 'Mencatat tanda-tanda vital',
+	'permission.emr.note.write': 'Menulis dan menandatangani CPPT',
+	'permission.emr.diagnosis.write': 'Mengode diagnosis dan tindakan',
+	'permission.emr.prescription.write': 'Menulis resep',
+	'permission.emr.allergy.write': 'Mencatat alergi pasien',
+	'permission.pharmacy.drug.read': 'Melihat daftar obat',
+	'permission.pharmacy.drug.manage': 'Mengubah daftar obat dan harga',
 
 	// Password change
 	'password.title': 'Ganti kata sandi',
@@ -416,7 +422,69 @@ export const messages = {
 		'Data tidak cocok. Periksa No. RM atau NIK dan tanggal lahir, atau datang ke loket pendaftaran.',
 
 	// Navigation: queue
-	'nav.queue': 'Antrean poli'
+	'nav.queue': 'Antrean poli',
+
+	// Errors: examination
+	'emr.record_closed':
+		'Rekam medis kunjungan ini sudah ditutup. Perbaikan hanya bisa dalam 2 x 24 jam setelah selesai.',
+	'emr.note_not_found': 'Belum ada draf CPPT Anda untuk kunjungan ini.',
+	'emr.note_empty': 'Isi paling sedikit satu bagian SOAP.',
+	'emr.note_not_correctable': 'Catatan ini sudah diperbaiki atau belum ditandatangani.',
+	'emr.correction_window_passed':
+		'Catatan hanya bisa diperbaiki dalam 2 x 24 jam setelah ditandatangani.',
+	'emr.code_unknown': 'Kode tidak ditemukan di versi kode yang aktif.',
+	'emr.diagnosis_exists': 'Diagnosis ini sudah dicatat untuk kunjungan ini.',
+	'emr.primary_exists': 'Diagnosis primer sudah ada. Tambahkan sebagai diagnosis sekunder.',
+	'emr.primary_diagnosis_required':
+		'Isi diagnosis primer (ICD-10) sebelum pemeriksaan diselesaikan.',
+	'emr.entry_not_found': 'Data tidak ditemukan atau sudah dikeluarkan.',
+	'emr.quantity_invalid': 'Jumlah harus lebih dari 0.',
+	'emr.prescription_too_long': 'Satu resep paling banyak 30 obat.',
+	'emr.prescription_not_draft': 'Resep sudah dikirim ke farmasi dan tidak bisa diubah lagi.',
+	'pharmacy.drug_not_found': 'Obat tidak ditemukan atau tidak aktif.',
+	'billing.tariff_not_found': 'Tarif tidak ditemukan atau tidak aktif.',
+
+	// Navigation: examination and pharmacy
+	'nav.drugs': 'Daftar obat',
+
+	// Examination values
+	'diagnosis.kind.primary': 'Primer',
+	'diagnosis.kind.secondary': 'Sekunder',
+	'diagnosis.case.new': 'Kasus baru',
+	'diagnosis.case.old': 'Kasus lama',
+	'allergy.severity.mild': 'Ringan',
+	'allergy.severity.moderate': 'Sedang',
+	'allergy.severity.severe': 'Berat',
+	'note.status.draft': 'Draf',
+	'note.status.signed': 'Ditandatangani',
+	'prescription.status.draft': 'Draf',
+	'prescription.status.submitted': 'Dikirim ke farmasi',
+	'prescription.status.reviewed': 'Ditelaah',
+	'prescription.status.dispensed': 'Diserahkan',
+	'prescription.status.cancelled': 'Batal',
+	'drug.form.tablet': 'Tablet',
+	'drug.form.capsule': 'Kapsul',
+	'drug.form.syrup': 'Sirup',
+	'drug.form.suspension': 'Suspensi',
+	'drug.form.injection': 'Injeksi',
+	'drug.form.infusion': 'Infus',
+	'drug.form.cream': 'Krim',
+	'drug.form.ointment': 'Salep',
+	'drug.form.drops': 'Tetes',
+	'drug.form.inhaler': 'Inhaler',
+	'drug.form.suppository': 'Supositoria',
+	'drug.form.powder': 'Puyer',
+	'drug.form.other': 'Lainnya',
+	'route.oral': 'Oral',
+	'route.topical': 'Topikal',
+	'route.inhalation': 'Inhalasi',
+	'route.ophthalmic': 'Mata',
+	'route.otic': 'Telinga',
+	'route.nasal': 'Hidung',
+	'route.rectal': 'Rektal',
+	'route.vaginal': 'Vaginal',
+	'route.injection': 'Injeksi',
+	'route.other': 'Lainnya'
 } as const;
 
 export type MessageCode = keyof typeof messages;

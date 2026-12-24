@@ -12,4 +12,5 @@ export { default as Field } from './components/field.svelte';
 export { default as Input } from './components/input.svelte';
 export { default as Label } from './components/label.svelte';
 export { default as Select } from './components/select.svelte';
+export { default as Textarea } from './components/textarea.svelte';
 export { cn } from './utils';

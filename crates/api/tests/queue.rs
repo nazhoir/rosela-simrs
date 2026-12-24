@@ -136,6 +136,18 @@ async fn triage_calls_and_examination(pool: PgPool) {
     let res = nurse.post(&step(&visits[1], "start"), json!({})).await;
     assert_eq!(res.body["status"], "in_exam");
     assert!(res.body["exam_started_at"].is_string());
+    // The examination cannot end without a primary diagnosis.
+    let res = nurse.post(&step(&visits[1], "finish"), json!({})).await;
+    assert_eq!(res.status, StatusCode::CONFLICT);
+    assert_eq!(res.body["error"]["code"], "emr.primary_diagnosis_required");
+    seed_codes(&pool).await;
+    let res = admin
+        .post(
+            &format!("/api/v1/facilities/{f}/visits/{}/diagnoses", visits[1]),
+            json!({ "code": "i10", "kind": "primary" }),
+        )
+        .await;
+    assert_eq!(res.status, StatusCode::CREATED, "{}", res.body);
     let res = nurse.post(&step(&visits[1], "finish"), json!({})).await;
     assert_eq!(res.body["status"], "finished");
     let res = nurse.post(&vitals, json!({ "pulse": 80 })).await;

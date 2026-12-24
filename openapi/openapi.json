@@ -1563,6 +1563,193 @@
         }
       }
     },
+    "/api/v1/facilities/{facility_id}/drugs": {
+      "get": {
+        "tags": [
+          "pharmacy"
+        ],
+        "operationId": "listDrugs",
+        "parameters": [
+          {
+            "name": "facility_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "q",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "all",
+            "in": "query",
+            "description": "Include drugs that are no longer used.",
+            "required": false,
+            "schema": {
+              "type": "boolean"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/List_Drug"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "pharmacy"
+        ],
+        "operationId": "createDrug",
+        "parameters": [
+          {
+            "name": "facility_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DrugInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Drug"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/facilities/{facility_id}/drugs/{drug_id}": {
+      "put": {
+        "tags": [
+          "pharmacy"
+        ],
+        "operationId": "updateDrug",
+        "parameters": [
+          {
+            "name": "facility_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "drug_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DrugInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Drug"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/facilities/{facility_id}/employees": {
       "get": {
         "tags": [
@@ -1719,6 +1906,77 @@
             }
           },
           "422": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/facilities/{facility_id}/notes/{note_id}/correct": {
+      "post": {
+        "tags": [
+          "clinical"
+        ],
+        "summary": "Corrects a signed note with a new one (author only, within 2 x 24 hours)",
+        "operationId": "correctNote",
+        "parameters": [
+          {
+            "name": "facility_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "note_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NoteCorrection"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Note"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "409": {
             "description": "",
             "content": {
               "application/json": {
@@ -1980,6 +2238,187 @@
             }
           },
           "422": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/facilities/{facility_id}/patients/{patient_id}/allergies": {
+      "get": {
+        "tags": [
+          "clinical"
+        ],
+        "operationId": "listAllergies",
+        "parameters": [
+          {
+            "name": "facility_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "patient_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/List_Allergy"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "clinical"
+        ],
+        "operationId": "addAllergy",
+        "parameters": [
+          {
+            "name": "facility_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "patient_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AllergyInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Allergy"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/facilities/{facility_id}/patients/{patient_id}/allergies/{allergy_id}/remove": {
+      "post": {
+        "tags": [
+          "clinical"
+        ],
+        "summary": "Sets an allergy aside (recorded by mistake); it stays in the record",
+        "operationId": "removeAllergy",
+        "parameters": [
+          {
+            "name": "facility_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "patient_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "allergy_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RemoveEntry"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": ""
+          },
+          "404": {
             "description": "",
             "content": {
               "application/json": {
@@ -3736,6 +4175,150 @@
         }
       }
     },
+    "/api/v1/facilities/{facility_id}/visits/{visit_id}/diagnoses": {
+      "post": {
+        "tags": [
+          "clinical"
+        ],
+        "summary": "Codes an ICD-10 diagnosis for the visit",
+        "operationId": "addDiagnosis",
+        "parameters": [
+          {
+            "name": "facility_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "visit_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DiagnosisInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Diagnosis"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/facilities/{facility_id}/visits/{visit_id}/diagnoses/{diagnosis_id}/remove": {
+      "post": {
+        "tags": [
+          "clinical"
+        ],
+        "summary": "Sets a diagnosis aside; it stays in the record with the reason",
+        "operationId": "removeDiagnosis",
+        "parameters": [
+          {
+            "name": "facility_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "visit_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "diagnosis_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RemoveEntry"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": ""
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/facilities/{facility_id}/visits/{visit_id}/finish": {
       "post": {
         "tags": [
@@ -3785,6 +4368,434 @@
             }
           },
           "422": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/facilities/{facility_id}/visits/{visit_id}/note": {
+      "put": {
+        "tags": [
+          "clinical"
+        ],
+        "summary": "Saves the signed-in user's draft CPPT/SOAP note of the visit",
+        "operationId": "saveNoteDraft",
+        "parameters": [
+          {
+            "name": "facility_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "visit_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NoteInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Note"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/facilities/{facility_id}/visits/{visit_id}/note/sign": {
+      "post": {
+        "tags": [
+          "clinical"
+        ],
+        "summary": "Signs the draft note; with `finish`, ends the examination",
+        "operationId": "signNote",
+        "parameters": [
+          {
+            "name": "facility_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "visit_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SignNote"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Visit"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/facilities/{facility_id}/visits/{visit_id}/prescription": {
+      "put": {
+        "tags": [
+          "clinical"
+        ],
+        "summary": "Replaces the draft prescription of the visit",
+        "operationId": "savePrescription",
+        "parameters": [
+          {
+            "name": "facility_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "visit_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PrescriptionInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Prescription"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/facilities/{facility_id}/visits/{visit_id}/procedures": {
+      "post": {
+        "tags": [
+          "clinical"
+        ],
+        "summary": "Codes an ICD-9-CM procedure for the visit",
+        "operationId": "addProcedure",
+        "parameters": [
+          {
+            "name": "facility_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "visit_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ProcedureInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Procedure"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/facilities/{facility_id}/visits/{visit_id}/procedures/{procedure_id}/remove": {
+      "post": {
+        "tags": [
+          "clinical"
+        ],
+        "summary": "Sets a procedure aside; it stays in the record with the reason",
+        "operationId": "removeProcedure",
+        "parameters": [
+          {
+            "name": "facility_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "visit_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "procedure_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RemoveEntry"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": ""
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/facilities/{facility_id}/visits/{visit_id}/record": {
+      "get": {
+        "tags": [
+          "clinical"
+        ],
+        "summary": "The record of a visit for the examination screen (recorded in the audit log)",
+        "operationId": "getClinicalRecord",
+        "parameters": [
+          {
+            "name": "facility_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "visit_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ClinicalRecord"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "404": {
             "description": "",
             "content": {
               "application/json": {
@@ -4245,10 +5256,134 @@
           }
         }
       }
+    },
+    "/api/v1/terminology/icd9cm": {
+      "get": {
+        "tags": [
+          "terminology"
+        ],
+        "summary": "Searches ICD-9-CM procedure codes",
+        "operationId": "searchIcd9cm",
+        "parameters": [
+          {
+            "name": "q",
+            "in": "query",
+            "description": "Code prefix (`J06`) or words from the description; at least 2 characters.",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/List_Icd10Code"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
     "schemas": {
+      "Allergy": {
+        "type": "object",
+        "required": [
+          "id",
+          "substance",
+          "recorded_at"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "reaction": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "recorded_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "severity": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/AllergySeverity"
+              }
+            ]
+          },
+          "substance": {
+            "type": "string"
+          }
+        }
+      },
+      "AllergyInput": {
+        "type": "object",
+        "required": [
+          "substance"
+        ],
+        "properties": {
+          "reaction": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "severity": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/AllergySeverity"
+              }
+            ]
+          },
+          "substance": {
+            "type": "string",
+            "description": "A drug, food or other substance, for example \"Amoxicillin\"."
+          }
+        }
+      },
+      "AllergySeverity": {
+        "type": "string",
+        "enum": [
+          "mild",
+          "moderate",
+          "severe"
+        ]
+      },
       "AuditEvent": {
         "type": "object",
         "required": [
@@ -4447,12 +5582,95 @@
           }
         }
       },
+      "CaseStatus": {
+        "type": "string",
+        "description": "A new case, or a control visit for a case already known.",
+        "enum": [
+          "new",
+          "old"
+        ]
+      },
       "ClientKind": {
         "type": "string",
         "enum": [
           "browser",
           "native"
         ]
+      },
+      "ClinicalRecord": {
+        "type": "object",
+        "description": "Everything the examination screen shows. Opening it is recorded in the\naudit log.",
+        "required": [
+          "visit",
+          "patient",
+          "allergies",
+          "vitals",
+          "notes",
+          "diagnoses",
+          "procedures",
+          "history",
+          "editable"
+        ],
+        "properties": {
+          "allergies": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Allergy"
+            }
+          },
+          "diagnoses": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Diagnosis"
+            }
+          },
+          "editable": {
+            "type": "boolean",
+            "description": "False once the visit is closed and the correction window has passed."
+          },
+          "history": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/HistoryVisit"
+            },
+            "description": "Earlier finished visits, newest first."
+          },
+          "notes": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Note"
+            }
+          },
+          "patient": {
+            "$ref": "#/components/schemas/PatientSummary"
+          },
+          "prescription": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/Prescription"
+              }
+            ]
+          },
+          "procedures": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Procedure"
+            }
+          },
+          "visit": {
+            "$ref": "#/components/schemas/Visit"
+          },
+          "vitals": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/VitalSigns"
+            },
+            "description": "Newest first; the first is the current entry."
+          }
+        }
       },
       "Device": {
         "type": "object",
@@ -4574,6 +5792,204 @@
             "$ref": "#/components/schemas/DeviceKind"
           },
           "name": {
+            "type": "string"
+          }
+        }
+      },
+      "Diagnosis": {
+        "type": "object",
+        "required": [
+          "id",
+          "code",
+          "display",
+          "code_version",
+          "kind",
+          "case_status",
+          "recorded_at"
+        ],
+        "properties": {
+          "case_status": {
+            "$ref": "#/components/schemas/CaseStatus"
+          },
+          "code": {
+            "type": "string"
+          },
+          "code_version": {
+            "type": "string"
+          },
+          "display": {
+            "type": "string"
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "kind": {
+            "$ref": "#/components/schemas/DiagnosisKind"
+          },
+          "recorded_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "removed_at": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
+          "removed_reason": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        }
+      },
+      "DiagnosisInput": {
+        "type": "object",
+        "required": [
+          "code",
+          "kind"
+        ],
+        "properties": {
+          "case_status": {
+            "$ref": "#/components/schemas/CaseStatus"
+          },
+          "code": {
+            "type": "string",
+            "description": "An ICD-10 code of the active version, for example \"I10\"."
+          },
+          "kind": {
+            "$ref": "#/components/schemas/DiagnosisKind"
+          }
+        }
+      },
+      "DiagnosisKind": {
+        "type": "string",
+        "enum": [
+          "primary",
+          "secondary"
+        ]
+      },
+      "Drug": {
+        "type": "object",
+        "required": [
+          "id",
+          "code",
+          "name",
+          "form",
+          "unit",
+          "price",
+          "is_active"
+        ],
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "form": {
+            "$ref": "#/components/schemas/DrugForm"
+          },
+          "generic_name": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "is_active": {
+            "type": "boolean"
+          },
+          "kfa_code": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "name": {
+            "type": "string"
+          },
+          "price": {
+            "type": "string",
+            "example": "1500.00"
+          },
+          "strength": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "unit": {
+            "type": "string"
+          }
+        }
+      },
+      "DrugForm": {
+        "type": "string",
+        "enum": [
+          "tablet",
+          "capsule",
+          "syrup",
+          "suspension",
+          "injection",
+          "infusion",
+          "cream",
+          "ointment",
+          "drops",
+          "inhaler",
+          "suppository",
+          "powder",
+          "other"
+        ]
+      },
+      "DrugInput": {
+        "type": "object",
+        "required": [
+          "code",
+          "name",
+          "form",
+          "unit",
+          "price"
+        ],
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "form": {
+            "$ref": "#/components/schemas/DrugForm"
+          },
+          "generic_name": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "is_active": {
+            "type": "boolean"
+          },
+          "kfa_code": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "name": {
+            "type": "string"
+          },
+          "price": {
+            "type": "string",
+            "example": "1500.00"
+          },
+          "strength": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "unit": {
             "type": "string"
           }
         }
@@ -4924,6 +6340,45 @@
           }
         }
       },
+      "HistoryVisit": {
+        "type": "object",
+        "required": [
+          "visit_id",
+          "visit_date",
+          "unit_name"
+        ],
+        "properties": {
+          "practitioner_name": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "primary_code": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "primary_display": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "unit_name": {
+            "type": "string"
+          },
+          "visit_date": {
+            "type": "string",
+            "format": "date"
+          },
+          "visit_id": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      },
       "Icd10Code": {
         "type": "object",
         "required": [
@@ -5097,6 +6552,55 @@
           "unit_id": {
             "type": "string",
             "format": "uuid"
+          }
+        }
+      },
+      "List_Allergy": {
+        "type": "object",
+        "description": "Wrapper for list responses, leaving room for a cursor later.",
+        "required": [
+          "items"
+        ],
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "id",
+                "substance",
+                "recorded_at"
+              ],
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "reaction": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "recorded_at": {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                "severity": {
+                  "oneOf": [
+                    {
+                      "type": "null"
+                    },
+                    {
+                      "$ref": "#/components/schemas/AllergySeverity"
+                    }
+                  ]
+                },
+                "substance": {
+                  "type": "string"
+                }
+              }
+            }
           }
         }
       },
@@ -5295,6 +6799,73 @@
                 "status": {
                   "type": "string",
                   "description": "`waiting` for a pairing code to be used, `paired`, or `revoked`."
+                }
+              }
+            }
+          }
+        }
+      },
+      "List_Drug": {
+        "type": "object",
+        "description": "Wrapper for list responses, leaving room for a cursor later.",
+        "required": [
+          "items"
+        ],
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "id",
+                "code",
+                "name",
+                "form",
+                "unit",
+                "price",
+                "is_active"
+              ],
+              "properties": {
+                "code": {
+                  "type": "string"
+                },
+                "form": {
+                  "$ref": "#/components/schemas/DrugForm"
+                },
+                "generic_name": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "id": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "is_active": {
+                  "type": "boolean"
+                },
+                "kfa_code": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "name": {
+                  "type": "string"
+                },
+                "price": {
+                  "type": "string",
+                  "example": "1500.00"
+                },
+                "strength": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "unit": {
+                  "type": "string"
                 }
               }
             }
@@ -6825,6 +8396,161 @@
           "unidentified"
         ]
       },
+      "Note": {
+        "type": "object",
+        "required": [
+          "id",
+          "visit_id",
+          "author_name",
+          "is_mine",
+          "status",
+          "created_at",
+          "updated_at"
+        ],
+        "properties": {
+          "assessment": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "author_name": {
+            "type": "string"
+          },
+          "author_profession": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "The author's practitioner kind (doctor, nurse, ...), if any."
+          },
+          "correction_reason": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "is_mine": {
+            "type": "boolean",
+            "description": "True for the signed-in user's own notes."
+          },
+          "objective": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "plan": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "replaced_by": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid",
+            "description": "Set when a later note corrected this one."
+          },
+          "replaces": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid",
+            "description": "The note this one corrects."
+          },
+          "signed_at": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
+          "status": {
+            "$ref": "#/components/schemas/NoteStatus"
+          },
+          "subjective": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "visit_id": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      },
+      "NoteCorrection": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/NoteInput"
+          },
+          {
+            "type": "object",
+            "required": [
+              "reason"
+            ],
+            "properties": {
+              "reason": {
+                "type": "string"
+              }
+            }
+          }
+        ]
+      },
+      "NoteInput": {
+        "type": "object",
+        "description": "SOAP text of a note. Empty parts may be left out.",
+        "properties": {
+          "assessment": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "objective": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "plan": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "subjective": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        }
+      },
+      "NoteStatus": {
+        "type": "string",
+        "enum": [
+          "draft",
+          "signed"
+        ]
+      },
       "NotificationKind": {
         "type": "string",
         "enum": [
@@ -7342,6 +9068,255 @@
           "other"
         ]
       },
+      "Prescription": {
+        "type": "object",
+        "required": [
+          "id",
+          "visit_id",
+          "status",
+          "items",
+          "created_at"
+        ],
+        "properties": {
+          "created_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PrescriptionItem"
+            }
+          },
+          "note": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "status": {
+            "$ref": "#/components/schemas/PrescriptionStatus"
+          },
+          "submitted_at": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
+          "visit_id": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      },
+      "PrescriptionInput": {
+        "type": "object",
+        "description": "The whole draft prescription; items replace the earlier list.",
+        "required": [
+          "items"
+        ],
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PrescriptionItemInput"
+            }
+          },
+          "note": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        }
+      },
+      "PrescriptionItem": {
+        "type": "object",
+        "required": [
+          "id",
+          "drug_id",
+          "drug_name",
+          "dose",
+          "frequency",
+          "route",
+          "quantity"
+        ],
+        "properties": {
+          "dose": {
+            "type": "string"
+          },
+          "drug_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "drug_name": {
+            "type": "string"
+          },
+          "frequency": {
+            "type": "string"
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "instructions": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "quantity": {
+            "type": "string",
+            "example": "30"
+          },
+          "route": {
+            "$ref": "#/components/schemas/Route"
+          }
+        }
+      },
+      "PrescriptionItemInput": {
+        "type": "object",
+        "required": [
+          "drug_id",
+          "dose",
+          "frequency",
+          "route",
+          "quantity"
+        ],
+        "properties": {
+          "dose": {
+            "type": "string",
+            "description": "\"500 mg\", \"1 tablet\""
+          },
+          "drug_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "frequency": {
+            "type": "string",
+            "description": "\"3 x 1\", \"1 x 1 pagi\""
+          },
+          "instructions": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "quantity": {
+            "type": "string",
+            "example": "30"
+          },
+          "route": {
+            "$ref": "#/components/schemas/Route"
+          }
+        }
+      },
+      "PrescriptionStatus": {
+        "type": "string",
+        "description": "Where a prescription stands between the doctor and the pharmacy.",
+        "enum": [
+          "draft",
+          "submitted",
+          "reviewed",
+          "dispensed",
+          "cancelled"
+        ]
+      },
+      "Procedure": {
+        "type": "object",
+        "required": [
+          "id",
+          "code",
+          "display",
+          "code_version",
+          "quantity",
+          "recorded_at"
+        ],
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "code_version": {
+            "type": "string"
+          },
+          "display": {
+            "type": "string"
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "note": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "quantity": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "recorded_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "removed_at": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
+          "removed_reason": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "tariff_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
+          }
+        }
+      },
+      "ProcedureInput": {
+        "type": "object",
+        "required": [
+          "code"
+        ],
+        "properties": {
+          "code": {
+            "type": "string",
+            "description": "An ICD-9-CM code of the active version, for example \"96.04\"."
+          },
+          "note": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "quantity": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "tariff_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid",
+            "description": "The tariff the cashier charges for it."
+          }
+        }
+      },
       "QueueEntry": {
         "type": "object",
         "description": "A visit in the polyclinic queue, with its current vital signs.",
@@ -7401,6 +9376,18 @@
           "confucian",
           "other"
         ]
+      },
+      "RemoveEntry": {
+        "type": "object",
+        "description": "Why an entry is set aside. It stays in the record.",
+        "required": [
+          "reason"
+        ],
+        "properties": {
+          "reason": {
+            "type": "string"
+          }
+        }
       },
       "RevokedSessions": {
         "type": "object",
@@ -7471,6 +9458,21 @@
             }
           }
         }
+      },
+      "Route": {
+        "type": "string",
+        "enum": [
+          "oral",
+          "topical",
+          "inhalation",
+          "ophthalmic",
+          "otic",
+          "nasal",
+          "rectal",
+          "vaginal",
+          "injection",
+          "other"
+        ]
       },
       "Schedule": {
         "type": "object",
@@ -7672,6 +9674,15 @@
           "female",
           "unknown"
         ]
+      },
+      "SignNote": {
+        "type": "object",
+        "properties": {
+          "finish": {
+            "type": "boolean",
+            "description": "Also finish the examination: the visit leaves the queue and the\nprescription goes to the pharmacy. Needs a primary diagnosis."
+          }
+        }
       },
       "SsoIdentity": {
         "type": "object",

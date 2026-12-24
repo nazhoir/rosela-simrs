@@ -205,7 +205,7 @@ async fn nobody_grants_a_permission_they_do_not_hold(pool: PgPool) {
     let res = admin
         .post(
             &roles_url,
-            json!({ "name": "Rusak", "permissions": ["emr.note.write"] }),
+            json!({ "name": "Rusak", "permissions": ["nowhere.thing.do"] }),
         )
         .await;
     assert_eq!(res.body["error"]["code"], "iam.permission_unknown");

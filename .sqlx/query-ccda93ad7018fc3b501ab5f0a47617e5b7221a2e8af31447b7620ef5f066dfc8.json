@@ -1,0 +1,15 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE emr.progress_note SET status = 'signed', signed_at = now(), updated_at = now()\n         WHERE facility_id = $1 AND id = $2 AND status = 'draft'",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "ccda93ad7018fc3b501ab5f0a47617e5b7221a2e8af31447b7620ef5f066dfc8"
+}

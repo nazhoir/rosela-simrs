@@ -694,6 +694,38 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/facilities/{facility_id}/drugs": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["listDrugs"];
+        put?: never;
+        post: operations["createDrug"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/facilities/{facility_id}/drugs/{drug_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: operations["updateDrug"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/facilities/{facility_id}/employees": {
         parameters: {
             query?: never;
@@ -720,6 +752,23 @@ export interface paths {
         get?: never;
         put: operations["updateEmployee"];
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/facilities/{facility_id}/notes/{note_id}/correct": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Corrects a signed note with a new one (author only, within 2 x 24 hours) */
+        post: operations["correctNote"];
         delete?: never;
         options?: never;
         head?: never;
@@ -756,6 +805,39 @@ export interface paths {
         /** Corrects a patient's identity; the medical record number stays */
         put: operations["updatePatient"];
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/facilities/{facility_id}/patients/{patient_id}/allergies": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["listAllergies"];
+        put?: never;
+        post: operations["addAllergy"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/facilities/{facility_id}/patients/{patient_id}/allergies/{allergy_id}/remove": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Sets an allergy aside (recorded by mistake); it stays in the record */
+        post: operations["removeAllergy"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1142,6 +1224,40 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/facilities/{facility_id}/visits/{visit_id}/diagnoses": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Codes an ICD-10 diagnosis for the visit */
+        post: operations["addDiagnosis"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/facilities/{facility_id}/visits/{visit_id}/diagnoses/{diagnosis_id}/remove": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Sets a diagnosis aside; it stays in the record with the reason */
+        post: operations["removeDiagnosis"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/facilities/{facility_id}/visits/{visit_id}/finish": {
         parameters: {
             query?: never;
@@ -1153,6 +1269,108 @@ export interface paths {
         put?: never;
         /** The examination is finished */
         post: operations["finishVisit"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/facilities/{facility_id}/visits/{visit_id}/note": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Saves the signed-in user's draft CPPT/SOAP note of the visit */
+        put: operations["saveNoteDraft"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/facilities/{facility_id}/visits/{visit_id}/note/sign": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Signs the draft note; with `finish`, ends the examination */
+        post: operations["signNote"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/facilities/{facility_id}/visits/{visit_id}/prescription": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Replaces the draft prescription of the visit */
+        put: operations["savePrescription"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/facilities/{facility_id}/visits/{visit_id}/procedures": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Codes an ICD-9-CM procedure for the visit */
+        post: operations["addProcedure"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/facilities/{facility_id}/visits/{visit_id}/procedures/{procedure_id}/remove": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Sets a procedure aside; it stays in the record with the reason */
+        post: operations["removeProcedure"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/facilities/{facility_id}/visits/{visit_id}/record": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The record of a visit for the examination screen (recorded in the audit log) */
+        get: operations["getClinicalRecord"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -1298,6 +1516,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/terminology/icd9cm": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Searches ICD-9-CM procedure codes */
+        get: operations["searchIcd9cm"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/terminology/icd10": {
         parameters: {
             query?: never;
@@ -1318,6 +1553,23 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        Allergy: {
+            /** Format: uuid */
+            id: string;
+            reaction?: string | null;
+            /** Format: date-time */
+            recorded_at: string;
+            severity?: null | components["schemas"]["AllergySeverity"];
+            substance: string;
+        };
+        AllergyInput: {
+            reaction?: string | null;
+            severity?: null | components["schemas"]["AllergySeverity"];
+            /** @description A drug, food or other substance, for example "Amoxicillin". */
+            substance: string;
+        };
+        /** @enum {string} */
+        AllergySeverity: "mild" | "moderate" | "severe";
         AuditEvent: {
             action: string;
             /** Format: uuid */
@@ -1373,8 +1625,32 @@ export interface components {
             /** Format: uuid */
             unit_id: string;
         };
+        /**
+         * @description A new case, or a control visit for a case already known.
+         * @enum {string}
+         */
+        CaseStatus: "new" | "old";
         /** @enum {string} */
         ClientKind: "browser" | "native";
+        /**
+         * @description Everything the examination screen shows. Opening it is recorded in the
+         *     audit log.
+         */
+        ClinicalRecord: {
+            allergies: components["schemas"]["Allergy"][];
+            diagnoses: components["schemas"]["Diagnosis"][];
+            /** @description False once the visit is closed and the correction window has passed. */
+            editable: boolean;
+            /** @description Earlier finished visits, newest first. */
+            history: components["schemas"]["HistoryVisit"][];
+            notes: components["schemas"]["Note"][];
+            patient: components["schemas"]["PatientSummary"];
+            prescription?: null | components["schemas"]["Prescription"];
+            procedures: components["schemas"]["Procedure"][];
+            visit: components["schemas"]["Visit"];
+            /** @description Newest first; the first is the current entry. */
+            vitals: components["schemas"]["VitalSigns"][];
+        };
         Device: {
             /** Format: date-time */
             created_at: string;
@@ -1413,6 +1689,56 @@ export interface components {
             id: string;
             kind: components["schemas"]["DeviceKind"];
             name: string;
+        };
+        Diagnosis: {
+            case_status: components["schemas"]["CaseStatus"];
+            code: string;
+            code_version: string;
+            display: string;
+            /** Format: uuid */
+            id: string;
+            kind: components["schemas"]["DiagnosisKind"];
+            /** Format: date-time */
+            recorded_at: string;
+            /** Format: date-time */
+            removed_at?: string | null;
+            removed_reason?: string | null;
+        };
+        DiagnosisInput: {
+            case_status?: components["schemas"]["CaseStatus"];
+            /** @description An ICD-10 code of the active version, for example "I10". */
+            code: string;
+            kind: components["schemas"]["DiagnosisKind"];
+        };
+        /** @enum {string} */
+        DiagnosisKind: "primary" | "secondary";
+        Drug: {
+            code: string;
+            form: components["schemas"]["DrugForm"];
+            generic_name?: string | null;
+            /** Format: uuid */
+            id: string;
+            is_active: boolean;
+            kfa_code?: string | null;
+            name: string;
+            /** @example 1500.00 */
+            price: string;
+            strength?: string | null;
+            unit: string;
+        };
+        /** @enum {string} */
+        DrugForm: "tablet" | "capsule" | "syrup" | "suspension" | "injection" | "infusion" | "cream" | "ointment" | "drops" | "inhaler" | "suppository" | "powder" | "other";
+        DrugInput: {
+            code: string;
+            form: components["schemas"]["DrugForm"];
+            generic_name?: string | null;
+            is_active?: boolean;
+            kfa_code?: string | null;
+            name: string;
+            /** @example 1500.00 */
+            price: string;
+            strength?: string | null;
+            unit: string;
         };
         /** @enum {string} */
         Education: "none" | "primary" | "junior_high" | "senior_high" | "diploma" | "bachelor" | "master" | "doctorate";
@@ -1507,6 +1833,16 @@ export interface components {
             status: string;
             version: string;
         };
+        HistoryVisit: {
+            practitioner_name?: string | null;
+            primary_code?: string | null;
+            primary_display?: string | null;
+            unit_name: string;
+            /** Format: date */
+            visit_date: string;
+            /** Format: uuid */
+            visit_id: string;
+        };
         Icd10Code: {
             code: string;
             display: string;
@@ -1572,6 +1908,18 @@ export interface components {
             unit_id: string;
         };
         /** @description Wrapper for list responses, leaving room for a cursor later. */
+        List_Allergy: {
+            items: {
+                /** Format: uuid */
+                id: string;
+                reaction?: string | null;
+                /** Format: date-time */
+                recorded_at: string;
+                severity?: null | components["schemas"]["AllergySeverity"];
+                substance: string;
+            }[];
+        };
+        /** @description Wrapper for list responses, leaving room for a cursor later. */
         List_AuditEvent: {
             items: {
                 action: string;
@@ -1623,6 +1971,23 @@ export interface components {
                 pairing_expires_at?: string | null;
                 /** @description `waiting` for a pairing code to be used, `paired`, or `revoked`. */
                 status: string;
+            }[];
+        };
+        /** @description Wrapper for list responses, leaving room for a cursor later. */
+        List_Drug: {
+            items: {
+                code: string;
+                form: components["schemas"]["DrugForm"];
+                generic_name?: string | null;
+                /** Format: uuid */
+                id: string;
+                is_active: boolean;
+                kfa_code?: string | null;
+                name: string;
+                /** @example 1500.00 */
+                price: string;
+                strength?: string | null;
+                unit: string;
             }[];
         };
         /** @description Wrapper for list responses, leaving room for a cursor later. */
@@ -2117,6 +2482,51 @@ export interface components {
          * @enum {string}
          */
         NikAbsentReason: "newborn" | "foreign_national" | "unidentified";
+        Note: {
+            assessment?: string | null;
+            author_name: string;
+            /** @description The author's practitioner kind (doctor, nurse, ...), if any. */
+            author_profession?: string | null;
+            correction_reason?: string | null;
+            /** Format: date-time */
+            created_at: string;
+            /** Format: uuid */
+            id: string;
+            /** @description True for the signed-in user's own notes. */
+            is_mine: boolean;
+            objective?: string | null;
+            plan?: string | null;
+            /**
+             * Format: uuid
+             * @description Set when a later note corrected this one.
+             */
+            replaced_by?: string | null;
+            /**
+             * Format: uuid
+             * @description The note this one corrects.
+             */
+            replaces?: string | null;
+            /** Format: date-time */
+            signed_at?: string | null;
+            status: components["schemas"]["NoteStatus"];
+            subjective?: string | null;
+            /** Format: date-time */
+            updated_at: string;
+            /** Format: uuid */
+            visit_id: string;
+        };
+        NoteCorrection: components["schemas"]["NoteInput"] & {
+            reason: string;
+        };
+        /** @description SOAP text of a note. Empty parts may be left out. */
+        NoteInput: {
+            assessment?: string | null;
+            objective?: string | null;
+            plan?: string | null;
+            subjective?: string | null;
+        };
+        /** @enum {string} */
+        NoteStatus: "draft" | "signed";
         /** @enum {string} */
         NotificationKind: "new_device_login" | "refresh_token_reused" | "account_locked" | "password_changed" | "password_reset";
         PairRequest: {
@@ -2258,6 +2668,83 @@ export interface components {
          * @enum {string}
          */
         PractitionerKind: "doctor" | "specialist" | "dentist" | "nurse" | "midwife" | "pharmacist" | "other";
+        Prescription: {
+            /** Format: date-time */
+            created_at: string;
+            /** Format: uuid */
+            id: string;
+            items: components["schemas"]["PrescriptionItem"][];
+            note?: string | null;
+            status: components["schemas"]["PrescriptionStatus"];
+            /** Format: date-time */
+            submitted_at?: string | null;
+            /** Format: uuid */
+            visit_id: string;
+        };
+        /** @description The whole draft prescription; items replace the earlier list. */
+        PrescriptionInput: {
+            items: components["schemas"]["PrescriptionItemInput"][];
+            note?: string | null;
+        };
+        PrescriptionItem: {
+            dose: string;
+            /** Format: uuid */
+            drug_id: string;
+            drug_name: string;
+            frequency: string;
+            /** Format: uuid */
+            id: string;
+            instructions?: string | null;
+            /** @example 30 */
+            quantity: string;
+            route: components["schemas"]["Route"];
+        };
+        PrescriptionItemInput: {
+            /** @description "500 mg", "1 tablet" */
+            dose: string;
+            /** Format: uuid */
+            drug_id: string;
+            /** @description "3 x 1", "1 x 1 pagi" */
+            frequency: string;
+            instructions?: string | null;
+            /** @example 30 */
+            quantity: string;
+            route: components["schemas"]["Route"];
+        };
+        /**
+         * @description Where a prescription stands between the doctor and the pharmacy.
+         * @enum {string}
+         */
+        PrescriptionStatus: "draft" | "submitted" | "reviewed" | "dispensed" | "cancelled";
+        Procedure: {
+            code: string;
+            code_version: string;
+            display: string;
+            /** Format: uuid */
+            id: string;
+            note?: string | null;
+            /** Format: int32 */
+            quantity: number;
+            /** Format: date-time */
+            recorded_at: string;
+            /** Format: date-time */
+            removed_at?: string | null;
+            removed_reason?: string | null;
+            /** Format: uuid */
+            tariff_id?: string | null;
+        };
+        ProcedureInput: {
+            /** @description An ICD-9-CM code of the active version, for example "96.04". */
+            code: string;
+            note?: string | null;
+            /** Format: int32 */
+            quantity?: number;
+            /**
+             * Format: uuid
+             * @description The tariff the cashier charges for it.
+             */
+            tariff_id?: string | null;
+        };
         /** @description A visit in the polyclinic queue, with its current vital signs. */
         QueueEntry: {
             visit: components["schemas"]["Visit"];
@@ -2272,6 +2759,10 @@ export interface components {
         };
         /** @enum {string} */
         Religion: "islam" | "protestant" | "catholic" | "hindu" | "buddhist" | "confucian" | "other";
+        /** @description Why an entry is set aside. It stays in the record. */
+        RemoveEntry: {
+            reason: string;
+        };
         RevokedSessions: {
             /** Format: int32 */
             ended: number;
@@ -2298,6 +2789,8 @@ export interface components {
             name: string;
             permissions: string[];
         };
+        /** @enum {string} */
+        Route: "oral" | "topical" | "inhalation" | "ophthalmic" | "otic" | "nasal" | "rectal" | "vaginal" | "injection" | "other";
         Schedule: {
             /**
              * Format: int64
@@ -2373,6 +2866,13 @@ export interface components {
         };
         /** @enum {string} */
         Sex: "male" | "female" | "unknown";
+        SignNote: {
+            /**
+             * @description Also finish the examination: the visit leaves the queue and the
+             *     prescription goes to the pharmacy. Needs a primary diagnosis.
+             */
+            finish?: boolean;
+        };
         SsoIdentity: {
             /** @description Verified e-mail address from the provider, if it gave one. */
             email?: string | null;
@@ -3843,6 +4343,122 @@ export interface operations {
             };
         };
     };
+    listDrugs: {
+        parameters: {
+            query?: {
+                /** @description Include drugs that are no longer used. */
+                all?: boolean;
+                q?: string;
+            };
+            header?: never;
+            path: {
+                facility_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["List_Drug"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    createDrug: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                facility_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DrugInput"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Drug"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    updateDrug: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                drug_id: string;
+                facility_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DrugInput"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Drug"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
     listEmployees: {
         parameters: {
             query?: {
@@ -3935,6 +4551,48 @@ export interface operations {
                 };
             };
             422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    correctNote: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                facility_id: string;
+                note_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["NoteCorrection"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Note"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            409: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -4098,6 +4756,111 @@ export interface operations {
                 };
             };
             422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    listAllergies: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                facility_id: string;
+                patient_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["List_Allergy"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    addAllergy: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                facility_id: string;
+                patient_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AllergyInput"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Allergy"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    removeAllergy: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                allergy_id: string;
+                facility_id: string;
+                patient_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RemoveEntry"];
+            };
+        };
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            404: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -5248,6 +6011,89 @@ export interface operations {
             };
         };
     };
+    addDiagnosis: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                facility_id: string;
+                visit_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DiagnosisInput"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Diagnosis"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    removeDiagnosis: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                diagnosis_id: string;
+                facility_id: string;
+                visit_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RemoveEntry"];
+            };
+        };
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
     finishVisit: {
         parameters: {
             query?: never;
@@ -5277,6 +6123,261 @@ export interface operations {
                 };
             };
             422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    saveNoteDraft: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                facility_id: string;
+                visit_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["NoteInput"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Note"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    signNote: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                facility_id: string;
+                visit_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SignNote"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Visit"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    savePrescription: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                facility_id: string;
+                visit_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PrescriptionInput"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Prescription"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    addProcedure: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                facility_id: string;
+                visit_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ProcedureInput"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Procedure"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    removeProcedure: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                facility_id: string;
+                procedure_id: string;
+                visit_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RemoveEntry"];
+            };
+        };
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    getClinicalRecord: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                facility_id: string;
+                visit_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ClinicalRecord"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            404: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -5558,6 +6659,37 @@ export interface operations {
                 };
             };
             401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    searchIcd9cm: {
+        parameters: {
+            query: {
+                limit?: number;
+                /** @description Code prefix (`J06`) or words from the description; at least 2 characters. */
+                q: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["List_Icd10Code"];
+                };
+            };
+            422: {
                 headers: {
                     [name: string]: unknown;
                 };

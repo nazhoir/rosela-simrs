@@ -276,6 +276,9 @@ pub async fn step(
         .ok_or(AppError::NotFound("visit.not_found"))?;
     let from = VisitStatus::parse(&v.status).unwrap_or(VisitStatus::Waiting);
     from.check_move(step.target())?;
+    if step == Step::Finish {
+        crate::usecase::clinical::check_can_finish(&mut tx, facility, visit_id).await?;
+    }
     if !repo::set_status(
         &mut tx,
         facility,
@@ -287,6 +290,9 @@ pub async fn step(
     .await?
     {
         return Err(AppError::Conflict("visit.changed"));
+    }
+    if step == Step::Finish {
+        crate::usecase::clinical::on_finish(&mut tx, facility, visit_id).await?;
     }
     let mut r = audit(
         meta,

@@ -7,6 +7,8 @@
 	import { errorText, t } from '@rosela/i18n';
 	import { Badge, Button, Card, Field, Input, Select } from '@rosela/ui';
 	import { onMount } from 'svelte';
+	import { goto } from '$app/navigation';
+	import { resolve } from '$app/paths';
 	import { api } from '#lib/api.js';
 	import FormError from '#lib/components/form-error.svelte';
 	import { connectEvents } from '#lib/events.js';
@@ -131,6 +133,10 @@
 						: await api.POST('/api/v1/facilities/{facility_id}/visits/{visit_id}/finish', params);
 		busy = null;
 		if (error) failure = errorText(error);
+		else if (path === 'start' && session.can('emr.record.read')) {
+			goto(resolve('/(app)/exam/[visitId]', { visitId: visit_id }));
+			return;
+		}
 		await load();
 	}
 
@@ -321,6 +327,14 @@
 						>
 							Selesai periksa
 						</Button>
+						{#if session.can('emr.record.read')}
+							<Button
+								variant="outline"
+								href={resolve('/(app)/exam/[visitId]', { visitId: calling.visit.id })}
+							>
+								Buka rekam medis
+							</Button>
+						{/if}
 					{/if}
 				</div>
 			{/if}

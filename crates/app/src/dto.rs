@@ -637,5 +637,7 @@ pub struct MfaMethods {
     pub csrf_token: String,
 }
 
+mod clinical;
 mod outpatient;
+pub use clinical::*;
 pub use outpatient::*;

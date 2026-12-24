@@ -1,0 +1,15 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE emr.prescription_item SET removed_at = now()\n         WHERE facility_id = $1 AND prescription_id = $2 AND removed_at IS NULL",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "9286d94f91f463e38de20c11582a6347b141b7543babd6aba2e0789f06152de0"
+}

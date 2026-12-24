@@ -44,6 +44,14 @@ enum Command {
         #[arg(long)]
         version: String,
     },
+    /// Import ICD-9-CM procedure codes from a CSV file (columns: code,display).
+    ImportIcd9cm {
+        #[arg(long)]
+        file: PathBuf,
+        /// Version label, for example "2010" or the publisher's edition.
+        #[arg(long)]
+        version: String,
+    },
     /// Check the audit log hash chain from the first event to the last.
     AuditVerify,
     /// Show outbox messages per kind and status.
@@ -103,6 +111,20 @@ async fn main() -> anyhow::Result<()> {
                 .map_err(|e| anyhow::anyhow!("{e}"))?;
             println!(
                 "Imported {n} ICD-10 codes as version {version} and made it the active version."
+            );
+        }
+        Command::ImportIcd9cm { file, version } => {
+            let reader = std::fs::File::open(&file)
+                .with_context(|| format!("opening {}", file.display()))?;
+            let rows = rosela_terminology::icd9cm::parse_csv(reader)?;
+            let pairs: Vec<(String, String)> =
+                rows.into_iter().map(|r| (r.code, r.display)).collect();
+            let app = App::from_config(Config::load()?).await?;
+            let n = rosela_app::usecase::terminology::import_icd9cm(&app, &version, &pairs)
+                .await
+                .map_err(|e| anyhow::anyhow!("{e}"))?;
+            println!(
+                "Imported {n} ICD-9-CM codes as version {version} and made it the active version."
             );
         }
         Command::AuditVerify => {
