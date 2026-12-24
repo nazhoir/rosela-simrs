@@ -400,6 +400,7 @@ export const messages = {
 	'marital.widowed': 'Cerai mati',
 	'nik_reason.newborn': 'Bayi baru lahir',
 	'nik_reason.foreign_national': 'Warga negara asing',
+	'nik_reason.not_recorded': 'Belum tercatat di data lama',
 	'nik_reason.unidentified': 'Belum dapat diidentifikasi',
 	'payer.self_pay': 'Umum (bayar sendiri)',
 	'payer.bpjs': 'BPJS Kesehatan (JKN)',
@@ -426,6 +427,8 @@ export const messages = {
 	'visit.status.cancelled': 'Batal',
 	'visit.source.desk': 'Loket',
 	'visit.source.kiosk': 'Kiosk',
+	'visit.source.mobile_jkn': 'Mobile JKN',
+	'visit.source.import': 'Data lama',
 
 	// Errors: queue, triage and kiosk
 	'visit.closed': 'Kunjungan ini sudah selesai atau dibatalkan.',

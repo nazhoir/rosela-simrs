@@ -59,11 +59,19 @@ jobs:
       redis:
         image: valkey/valkey:8-alpine
         ports: ['6379:6379']
+      # For the SIMRS-Khanza import test (a self-made sample database).
+      mariadb:
+        image: mariadb:11
+        env: { MARIADB_ROOT_PASSWORD: rosela }
+        ports: ['3306:3306']
+        options: >-
+          --health-cmd "healthcheck.sh --connect --innodb_initialized" --health-interval 5s --health-timeout 5s --health-retries 20
     env:
       # Compile against the committed .sqlx/ data; tests use the live database.
       SQLX_OFFLINE: 'true'
       DATABASE_URL: postgres://rosela:rosela@localhost:5432/rosela
       REDIS_URL: redis://localhost:6379
+      ROSELA_TEST_KHANZA_URL: mysql://root:rosela@127.0.0.1:3306/mysql
     steps:
       - uses: actions/checkout@v4
       - uses: dtolnay/rust-toolchain@stable

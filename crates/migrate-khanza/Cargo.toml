@@ -1,6 +1,6 @@
 [package]
 name = "rosela-migrate-khanza"
-description = "Import data from an existing SIMRS-Khanza database into Rosela-SIMRS (phase 2)"
+description = "Import a facility's data from its SIMRS-Khanza database into Rosela-SIMRS"
 license = "AGPL-3.0-or-later"
 version.workspace = true
 edition.workspace = true
@@ -13,4 +13,17 @@ publish = false
 workspace = true
 
 [dependencies]
+rosela-audit.workspace = true
+rosela-db.workspace = true
+rosela-domain.workspace = true
+csv.workspace = true
+rust_decimal.workspace = true
 serde.workspace = true
+serde_json.workspace = true
+sqlx = { workspace = true, features = ["mysql"] }
+thiserror.workspace = true
+time.workspace = true
+uuid.workspace = true
+
+[dev-dependencies]
+tokio.workspace = true

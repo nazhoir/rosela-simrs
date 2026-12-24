@@ -7,6 +7,7 @@
 - [BPJS VClaim: connecting a facility, SEP and control letters](bpjs.md)
 - [Desktop counter, kiosk and their devices](devices.md)
 - [Mobile app for doctors and nurses](mobile.md)
+- [Importing from SIMRS-Khanza](khanza-import.md)
 - [Architecture](architecture.md)
 - [Server installation](deploy.md)
 - [Licensing](licensing.md)

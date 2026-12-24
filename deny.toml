@@ -9,8 +9,10 @@ yanked = "deny"
 ignore = [
     # Marvin timing attack on RSA private-key operations. `rsa` comes in
     # through `openidconnect`, where Rosela only verifies ID token
-    # signatures with the provider's public key; no private key is used
-    # outside tests. Remove once openidconnect moves to rsa 0.10.
+    # signatures with the provider's public key, and through sqlx's MySQL
+    # driver (the SIMRS-Khanza import), which only encrypts a password with
+    # the server's public key. No private key is used outside tests. Remove
+    # once both move to rsa 0.10.
     { id = "RUSTSEC-2023-0071", reason = "only RSA public-key verification in production" },
     # chrono is unmaintained; it comes in through openidconnect's types.
     # Rosela itself uses `time`.
