@@ -98,6 +98,19 @@ pub struct VisitView {
     pub cancelled_reason: Option<String>,
 }
 
+/// Locks a visit until the transaction ends, for changes that must not
+/// overlap (two triage entries at the same moment).
+pub async fn lock(c: &mut PgConnection, facility_id: Uuid, id: Uuid) -> sqlx::Result<bool> {
+    Ok(sqlx::query_scalar!(
+        "SELECT id FROM visit.visit WHERE facility_id = $1 AND id = $2 FOR UPDATE",
+        facility_id,
+        id
+    )
+    .fetch_optional(c)
+    .await?
+    .is_some())
+}
+
 pub async fn get(
     c: &mut PgConnection,
     facility_id: Uuid,

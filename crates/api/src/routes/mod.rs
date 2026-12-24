@@ -6,6 +6,7 @@ pub mod events;
 pub mod facilities;
 pub mod health;
 pub mod patients;
+pub mod queue;
 pub mod setup;
 pub mod sso;
 pub mod telemetry;
@@ -112,6 +113,37 @@ pub fn v1() -> Router<App> {
             "/facilities/{facility_id}/visits/{visit_id}/cancel",
             post(visits::cancel),
         )
+        .route("/facilities/{facility_id}/queue", get(queue::list))
+        .route("/facilities/{facility_id}/queue/events", get(queue::events))
+        .route(
+            "/facilities/{facility_id}/queue/call-next",
+            post(queue::call_next),
+        )
+        .route(
+            "/facilities/{facility_id}/visits/{visit_id}/call",
+            post(queue::call),
+        )
+        .route(
+            "/facilities/{facility_id}/visits/{visit_id}/skip",
+            post(queue::skip),
+        )
+        .route(
+            "/facilities/{facility_id}/visits/{visit_id}/start",
+            post(queue::start),
+        )
+        .route(
+            "/facilities/{facility_id}/visits/{visit_id}/finish",
+            post(queue::finish),
+        )
+        .route(
+            "/facilities/{facility_id}/visits/{visit_id}/vitals",
+            get(queue::list_vitals).post(queue::record_vitals),
+        )
+        .route("/devices/display/board", get(queue::board))
+        .route("/devices/display/events", get(queue::display_events))
+        .route("/devices/kiosk/services", get(queue::kiosk_services))
+        .route("/devices/kiosk/identify", post(queue::kiosk_identify))
+        .route("/devices/kiosk/visits", post(queue::kiosk_register))
         .route(
             "/facilities/{facility_id}/tariffs",
             get(facilities::list_tariffs).post(facilities::create_tariff),

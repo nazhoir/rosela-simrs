@@ -8,6 +8,7 @@ pub mod idempotency;
 pub mod outbox;
 pub mod passkeys;
 pub mod patients;
+pub mod queue;
 pub mod setup;
 pub mod sso;
 pub mod telemetry;

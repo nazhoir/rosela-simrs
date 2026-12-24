@@ -250,6 +250,10 @@ export const messages = {
 	'permission.patient.patient.manage': 'Mendaftarkan pasien dan memperbaiki identitasnya',
 	'permission.visit.visit.read': 'Melihat kunjungan dan antrean',
 	'permission.visit.visit.manage': 'Mendaftarkan dan membatalkan kunjungan',
+	'permission.visit.queue.manage':
+		'Memanggil, melewati dan memulai pemeriksaan pasien di antrean poli',
+	'permission.emr.record.read': 'Melihat rekam medis kunjungan',
+	'permission.emr.vital.record': 'Mencatat tanda-tanda vital',
 
 	// Password change
 	'password.title': 'Ganti kata sandi',
@@ -400,7 +404,19 @@ export const messages = {
 	'visit.status.skipped': 'Dilewati',
 	'visit.status.cancelled': 'Batal',
 	'visit.source.desk': 'Loket',
-	'visit.source.kiosk': 'Kiosk'
+	'visit.source.kiosk': 'Kiosk',
+
+	// Errors: queue, triage and kiosk
+	'visit.closed': 'Kunjungan ini sudah selesai atau dibatalkan.',
+	'queue.empty': 'Tidak ada pasien yang menunggu di antrean ini.',
+	'emr.vital_out_of_range': 'Nilai di luar rentang yang wajar. Periksa kembali angkanya.',
+	'emr.blood_pressure_incomplete': 'Isi tekanan darah sistolik dan diastolik.',
+	'emr.vitals_empty': 'Isi paling sedikit satu tanda vital.',
+	'kiosk.patient_not_found':
+		'Data tidak cocok. Periksa No. RM atau NIK dan tanggal lahir, atau datang ke loket pendaftaran.',
+
+	// Navigation: queue
+	'nav.queue': 'Antrean poli'
 } as const;
 
 export type MessageCode = keyof typeof messages;

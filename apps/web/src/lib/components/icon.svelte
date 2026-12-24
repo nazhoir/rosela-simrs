@@ -6,6 +6,7 @@
 		registration:
 			'M15 19c0-2.8-2.7-5-6-5s-6 2.2-6 5M9 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7zM19 8v6M16 11h6',
 		visits: 'M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01',
+		queue: 'M4 5h10M4 10h10M4 15h6M17 13v8M14 18l3 3 3-3',
 		schedules: 'M4 6h16v14H4zM4 10h16M8 3v4M16 3v4M8 14h3',
 		units: 'M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z',
 		employees:

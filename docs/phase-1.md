@@ -16,11 +16,13 @@ QRIS, virtual accounts and bank reconciliation are phase 3.
 | Practice schedules | Practitioner, polyclinic, weekday, hours and an optional quota per session |
 | Visits | Registration for today with a queue number per polyclinic per day (`PD-015`, the unit's prefix), quota checks, one open visit per patient per polyclinic per day, cancellation with a reason; the facility's own time zone (WIB, WITA or WIT) decides the day |
 | Roles | New system roles: Petugas pendaftaran, Perawat, Dokter, Apoteker, Kasir |
-| Web | Pendaftaran (returning and new patients, polyclinic and today's schedules, queue ticket), patient record with corrections and visit history, today's visits, practice schedules, practitioner fields on employees, queue prefix on units |
+| Queue and triage | Vital signs at triage (blood pressure, pulse, respiration, temperature, SpO2, weight, height, BMI, pain) checked against plausible ranges, corrections kept as new entries; a patient becomes ready for the doctor after triage; call, call again, skip, call back, start and finish the examination; "call next" takes the first patient who is ready, otherwise the first waiting; live queue events over SSE (`/facilities/{id}/queue/events`) |
+| Queue display | `GET /devices/display/board` and live calls over SSE for paired queue displays, numbers and initials only; the call is spoken on the device in Indonesian (Web Speech), the last numbers stay on screen while offline |
+| Kiosk (APM) | Returning patients type their record number or NIK with their birth date (both must match; a wrong pair looks like an unknown patient; 20 tries a minute per kiosk), choose the polyclinic and the doctor of today, and print the queue ticket; new and BPJS patients go to the desk |
+| Web | Pendaftaran (returning and new patients, polyclinic and today's schedules, queue ticket), patient record with corrections and visit history, today's visits, Antrean poli with triage and calls (live), practice schedules, practitioner fields on employees, queue prefix on units |
 
 ## Not done yet
 
-- Polyclinic queue: triage, calling, the self-service kiosk and the queue display.
 - Examination: assessment, CPPT/SOAP, ICD-10 diagnoses, ICD-9-CM procedures, e-prescriptions.
 - Outpatient pharmacy, cashier (cash and EDC reference), SATUSEHAT submission.
 - Registry submissions and the `apps/registry` service.

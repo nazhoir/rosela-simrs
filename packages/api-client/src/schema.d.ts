@@ -462,6 +462,96 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/devices/display/board": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** What the queue display shows now (numbers and initials only) */
+        get: operations["displayBoard"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/devices/display/events": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Live calls for the queue display
+         * @description `queue.called` carries `unit_name`, `queue_code` and `initials` (announce
+         *     it); `queue.changed` means the board should be reloaded. The stream
+         *     sends `stream.ended` and closes when the device is revoked.
+         */
+        get: operations["displayEvents"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/devices/kiosk/identify": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Checks a returning patient's record number or NIK with their birth date */
+        post: operations["kioskIdentify"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/devices/kiosk/services": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Polyclinics with a doctor's schedule today */
+        get: operations["kioskServices"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/devices/kiosk/visits": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** A returning patient takes a queue number */
+        post: operations["kioskRegister"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/devices/me": {
         parameters: {
             query?: never;
@@ -681,6 +771,62 @@ export interface paths {
         };
         /** The patient's latest visits */
         get: operations["listPatientVisits"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/facilities/{facility_id}/queue": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Today's queue of one polyclinic, in queue order */
+        get: operations["listQueue"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/facilities/{facility_id}/queue/call-next": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Calls the next patient: the first ready for the doctor, else the first waiting */
+        post: operations["callNext"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/facilities/{facility_id}/queue/events": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Live queue changes of the facility
+         * @description `queue.changed` carries `unit_id`, `visit_id` and `status`: reload that
+         *     unit's queue. `queue.called` carries the number and initials of a call.
+         *     Events missed while disconnected are not repeated.
+         */
+        get: operations["queueEvents"];
         put?: never;
         post?: never;
         delete?: never;
@@ -962,6 +1108,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/facilities/{facility_id}/visits/{visit_id}/call": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Calls the patient (again) */
+        post: operations["callVisit"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/facilities/{facility_id}/visits/{visit_id}/cancel": {
         parameters: {
             query?: never;
@@ -973,6 +1136,75 @@ export interface paths {
         put?: never;
         /** Cancels a visit that has not reached the doctor yet */
         post: operations["cancelVisit"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/facilities/{facility_id}/visits/{visit_id}/finish": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** The examination is finished */
+        post: operations["finishVisit"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/facilities/{facility_id}/visits/{visit_id}/skip": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Skips a called patient who did not come; they can be called back later */
+        post: operations["skipVisit"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/facilities/{facility_id}/visits/{visit_id}/start": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** The patient is with the doctor */
+        post: operations["startVisit"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/facilities/{facility_id}/visits/{visit_id}/vitals": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Vital signs of a visit, newest first */
+        get: operations["listVitals"];
+        put?: never;
+        /** Records vital signs at triage; a waiting patient becomes ready */
+        post: operations["recordVitals"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1119,6 +1351,28 @@ export interface components {
             /** Format: int32 */
             schema_version: number;
         };
+        BoardTicket: {
+            /** @description "S. A." for Siti Aminah. */
+            initials: string;
+            queue_code: string;
+        };
+        /** @description One polyclinic on the queue display: numbers and initials only. */
+        BoardUnit: {
+            calling?: null | components["schemas"]["BoardTicket"];
+            /** @description The next numbers, at most five. */
+            next: components["schemas"]["BoardTicket"][];
+            /** Format: uuid */
+            unit_id: string;
+            unit_name: string;
+            /** Format: int64 */
+            waiting: number;
+        };
+        CallNext: {
+            /** Format: uuid */
+            practitioner_id?: string | null;
+            /** Format: uuid */
+            unit_id: string;
+        };
         /** @enum {string} */
         ClientKind: "browser" | "native";
         Device: {
@@ -1257,6 +1511,66 @@ export interface components {
             code: string;
             display: string;
         };
+        /**
+         * @description A returning patient identifies with their record number or NIK and
+         *     their birth date; both must match.
+         */
+        KioskIdentify: {
+            /** Format: date */
+            birth_date: string;
+            /** @description Medical record number or NIK. */
+            identifier: string;
+        };
+        KioskPatient: {
+            /** @description Initials and masked name only; the kiosk screen is public. */
+            initials: string;
+            mrn: string;
+        };
+        KioskSchedule: {
+            /** @example 12:00 */
+            ends_at: string;
+            practitioner_name: string;
+            /**
+             * Format: int64
+             * @description Places left; absent when the schedule has no quota.
+             */
+            remaining?: number | null;
+            /** Format: uuid */
+            schedule_id: string;
+            /** @example 08:00 */
+            starts_at: string;
+        };
+        /** @description A polyclinic open today, as the kiosk offers it. */
+        KioskService: {
+            schedules: components["schemas"]["KioskSchedule"][];
+            /** Format: uuid */
+            unit_id: string;
+            unit_name: string;
+        };
+        /** @description What the kiosk prints. */
+        KioskTicket: {
+            /**
+             * Format: int64
+             * @description Patients ahead in the queue at the time of printing.
+             */
+            ahead: number;
+            initials: string;
+            mrn: string;
+            practitioner_name?: string | null;
+            queue_code: string;
+            unit_name: string;
+            /** Format: date */
+            visit_date: string;
+        };
+        KioskVisitRequest: {
+            /** Format: date */
+            birth_date: string;
+            identifier: string;
+            /** Format: uuid */
+            schedule_id?: string | null;
+            /** Format: uuid */
+            unit_id: string;
+        };
         /** @description Wrapper for list responses, leaving room for a cursor later. */
         List_AuditEvent: {
             items: {
@@ -1277,6 +1591,19 @@ export interface components {
                 resource_type: string;
                 /** Format: int64 */
                 seq: number;
+            }[];
+        };
+        /** @description Wrapper for list responses, leaving room for a cursor later. */
+        List_BoardUnit: {
+            items: {
+                calling?: null | components["schemas"]["BoardTicket"];
+                /** @description The next numbers, at most five. */
+                next: components["schemas"]["BoardTicket"][];
+                /** Format: uuid */
+                unit_id: string;
+                unit_name: string;
+                /** Format: int64 */
+                waiting: number;
             }[];
         };
         /** @description Wrapper for list responses, leaving room for a cursor later. */
@@ -1357,6 +1684,15 @@ export interface components {
             }[];
         };
         /** @description Wrapper for list responses, leaving room for a cursor later. */
+        List_KioskService: {
+            items: {
+                schedules: components["schemas"]["KioskSchedule"][];
+                /** Format: uuid */
+                unit_id: string;
+                unit_name: string;
+            }[];
+        };
+        /** @description Wrapper for list responses, leaving room for a cursor later. */
         List_PasskeyInfo: {
             items: {
                 /** Format: date-time */
@@ -1389,6 +1725,13 @@ export interface components {
                 code: string;
                 /** @description English description from the catalogue; clients show their own text. */
                 description: string;
+            }[];
+        };
+        /** @description Wrapper for list responses, leaving room for a cursor later. */
+        List_QueueEntry: {
+            items: {
+                visit: components["schemas"]["Visit"];
+                vitals?: null | components["schemas"]["VitalSigns"];
             }[];
         };
         /** @description Wrapper for list responses, leaving room for a cursor later. */
@@ -1565,6 +1908,41 @@ export interface components {
                 unit_name: string;
                 /** Format: date */
                 visit_date: string;
+            }[];
+        };
+        /** @description Wrapper for list responses, leaving room for a cursor later. */
+        List_VitalSigns: {
+            items: {
+                /**
+                 * Format: double
+                 * @description Body mass index from weight and height, when both are known.
+                 */
+                bmi?: number | null;
+                /** Format: int32 */
+                diastolic?: number | null;
+                height?: string | null;
+                /** Format: uuid */
+                id: string;
+                /** @description False when a later entry corrected this one. */
+                is_current: boolean;
+                note?: string | null;
+                /** Format: int32 */
+                oxygen_saturation?: number | null;
+                /** Format: int32 */
+                pain_score?: number | null;
+                /** Format: int32 */
+                pulse?: number | null;
+                /** Format: date-time */
+                recorded_at: string;
+                recorded_by_name: string;
+                /** Format: int32 */
+                respiratory_rate?: number | null;
+                /** Format: int32 */
+                systolic?: number | null;
+                temperature?: string | null;
+                /** Format: uuid */
+                visit_id: string;
+                weight?: string | null;
             }[];
         };
         LoginRequest: {
@@ -1880,6 +2258,11 @@ export interface components {
          * @enum {string}
          */
         PractitionerKind: "doctor" | "specialist" | "dentist" | "nurse" | "midwife" | "pharmacist" | "other";
+        /** @description A visit in the polyclinic queue, with its current vital signs. */
+        QueueEntry: {
+            visit: components["schemas"]["Visit"];
+            vitals?: null | components["schemas"]["VitalSigns"];
+        };
         RecoveryCodes: {
             /** @description Shown once. Each code works one time. */
             codes: string[];
@@ -2144,6 +2527,87 @@ export interface components {
          * @enum {string}
          */
         VisitStatus: "waiting" | "ready" | "called" | "in_exam" | "finished" | "skipped" | "cancelled";
+        VitalSigns: {
+            /**
+             * Format: double
+             * @description Body mass index from weight and height, when both are known.
+             */
+            bmi?: number | null;
+            /** Format: int32 */
+            diastolic?: number | null;
+            height?: string | null;
+            /** Format: uuid */
+            id: string;
+            /** @description False when a later entry corrected this one. */
+            is_current: boolean;
+            note?: string | null;
+            /** Format: int32 */
+            oxygen_saturation?: number | null;
+            /** Format: int32 */
+            pain_score?: number | null;
+            /** Format: int32 */
+            pulse?: number | null;
+            /** Format: date-time */
+            recorded_at: string;
+            recorded_by_name: string;
+            /** Format: int32 */
+            respiratory_rate?: number | null;
+            /** Format: int32 */
+            systolic?: number | null;
+            temperature?: string | null;
+            /** Format: uuid */
+            visit_id: string;
+            weight?: string | null;
+        };
+        /** @description Vital signs taken at triage. Every field is optional; send what was measured. */
+        VitalSignsInput: {
+            /**
+             * Format: int32
+             * @description mmHg
+             */
+            diastolic?: number | null;
+            /**
+             * @description Centimetres, one decimal.
+             * @example 158
+             */
+            height?: string | null;
+            note?: string | null;
+            /**
+             * Format: int32
+             * @description Percent.
+             */
+            oxygen_saturation?: number | null;
+            /**
+             * Format: int32
+             * @description 0 to 10.
+             */
+            pain_score?: number | null;
+            /**
+             * Format: int32
+             * @description Beats per minute.
+             */
+            pulse?: number | null;
+            /**
+             * Format: int32
+             * @description Breaths per minute.
+             */
+            respiratory_rate?: number | null;
+            /**
+             * Format: int32
+             * @description mmHg
+             */
+            systolic?: number | null;
+            /**
+             * @description Degrees Celsius, one decimal, as a string such as "36.8".
+             * @example 36.8
+             */
+            temperature?: string | null;
+            /**
+             * @description Kilograms, one decimal.
+             * @example 62.5
+             */
+            weight?: string | null;
+        };
     };
     responses: never;
     parameters: never;
@@ -2873,6 +3337,190 @@ export interface operations {
             };
         };
     };
+    displayBoard: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["List_BoardUnit"];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    displayEvents: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Event stream */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "text/event-stream": unknown;
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    kioskIdentify: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["KioskIdentify"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["KioskPatient"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    kioskServices: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["List_KioskService"];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    kioskRegister: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["KioskVisitRequest"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["KioskTicket"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
     deviceSelf: {
         parameters: {
             query?: never;
@@ -3477,6 +4125,109 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["List_Visit"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    listQueue: {
+        parameters: {
+            query: {
+                practitioner_id?: string;
+                unit_id: string;
+            };
+            header?: never;
+            path: {
+                facility_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["List_QueueEntry"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    callNext: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                facility_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CallNext"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Visit"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    queueEvents: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                facility_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Event stream */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "text/event-stream": unknown;
                 };
             };
             403: {
@@ -4401,6 +5152,52 @@ export interface operations {
             };
         };
     };
+    callVisit: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                facility_id: string;
+                visit_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Visit"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
     cancelVisit: {
         parameters: {
             query?: never;
@@ -4431,6 +5228,192 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    finishVisit: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                facility_id: string;
+                visit_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Visit"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    skipVisit: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                facility_id: string;
+                visit_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Visit"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    startVisit: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                facility_id: string;
+                visit_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Visit"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    listVitals: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                facility_id: string;
+                visit_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["List_VitalSigns"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    recordVitals: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                facility_id: string;
+                visit_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["VitalSignsInput"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VitalSigns"];
                 };
             };
             409: {

@@ -39,8 +39,14 @@ export function parseEvents(chunk: string): { events: LiveEvent[]; rest: string 
 	return { events, rest };
 }
 
-/** Starts the stream; the returned function stops it. */
-export function connectEvents(handlers: LiveEventHandlers): () => void {
+/**
+ * Starts a stream (the user's own events, or another stream such as a
+ * facility's queue); the returned function stops it.
+ */
+export function connectEvents(
+	handlers: LiveEventHandlers,
+	path: string = '/api/v1/events'
+): () => void {
 	const abort = new AbortController();
 	let stopped = false;
 	void (async () => {
@@ -51,7 +57,7 @@ export function connectEvents(handlers: LiveEventHandlers): () => void {
 				// A cheap call first, so the desktop shell refreshes its token.
 				const me = await api.GET('/api/v1/auth/me');
 				if (me.response.status === 401) return;
-				const res = await fetch(`${apiBase}/api/v1/events`, {
+				const res = await fetch(`${apiBase}${path}`, {
 					headers: { Accept: 'text/event-stream', ...authHeaders() },
 					credentials: 'include',
 					signal: abort.signal

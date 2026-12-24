@@ -26,6 +26,9 @@ pub mod codes {
     pub const PATIENT_MANAGE: &str = "patient.patient.manage";
     pub const VISIT_READ: &str = "visit.visit.read";
     pub const VISIT_MANAGE: &str = "visit.visit.manage";
+    pub const QUEUE_MANAGE: &str = "visit.queue.manage";
+    pub const EMR_READ: &str = "emr.record.read";
+    pub const VITAL_RECORD: &str = "emr.vital.record";
 
     /// Every code above, used by tests that compare against the seed data.
     pub const ALL: &[&str] = &[
@@ -49,6 +52,9 @@ pub mod codes {
         PATIENT_MANAGE,
         VISIT_READ,
         VISIT_MANAGE,
+        QUEUE_MANAGE,
+        EMR_READ,
+        VITAL_RECORD,
     ];
 }
 

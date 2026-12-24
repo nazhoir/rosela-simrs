@@ -62,6 +62,20 @@ use utoipa::openapi::security::{ApiKey, ApiKeyValue, HttpAuthScheme, HttpBuilder
         routes::visits::create,
         routes::visits::get,
         routes::visits::cancel,
+        routes::queue::list,
+        routes::queue::events,
+        routes::queue::call_next,
+        routes::queue::call,
+        routes::queue::skip,
+        routes::queue::start,
+        routes::queue::finish,
+        routes::queue::list_vitals,
+        routes::queue::record_vitals,
+        routes::queue::board,
+        routes::queue::display_events,
+        routes::queue::kiosk_services,
+        routes::queue::kiosk_identify,
+        routes::queue::kiosk_register,
         routes::audit::list,
         routes::telemetry::get_settings,
         routes::telemetry::update_settings,
@@ -110,6 +124,13 @@ impl utoipa::Modify for SecurityAddon {
             SecurityScheme::ApiKey(ApiKey::Cookie(ApiKeyValue::with_description(
                 "__Host-rosela_session",
                 "Browser session. Requests that change data also need the X-CSRF-Token header.",
+            ))),
+        );
+        components.add_security_scheme(
+            "device",
+            SecurityScheme::ApiKey(ApiKey::Header(ApiKeyValue::with_description(
+                "Authorization",
+                "Paired kiosk or queue display: `Authorization: Device <token>`.",
             ))),
         );
         components.add_security_scheme(

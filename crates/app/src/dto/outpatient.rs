@@ -306,3 +306,171 @@ pub struct VisitQuery {
 pub struct VisitCancel {
     pub reason: String,
 }
+
+// ----- queue and triage ------------------------------------------------------
+
+/// Vital signs taken at triage. Every field is optional; send what was measured.
+#[derive(Debug, Default, Deserialize, ToSchema)]
+pub struct VitalSignsInput {
+    /// mmHg
+    pub systolic: Option<i16>,
+    /// mmHg
+    pub diastolic: Option<i16>,
+    /// Beats per minute.
+    pub pulse: Option<i16>,
+    /// Breaths per minute.
+    pub respiratory_rate: Option<i16>,
+    /// Degrees Celsius, one decimal, as a string such as "36.8".
+    #[schema(value_type = Option<String>, example = "36.8")]
+    #[serde(default, with = "rust_decimal::serde::str_option")]
+    pub temperature: Option<rust_decimal::Decimal>,
+    /// Percent.
+    pub oxygen_saturation: Option<i16>,
+    /// Kilograms, one decimal.
+    #[schema(value_type = Option<String>, example = "62.5")]
+    #[serde(default, with = "rust_decimal::serde::str_option")]
+    pub weight: Option<rust_decimal::Decimal>,
+    /// Centimetres, one decimal.
+    #[schema(value_type = Option<String>, example = "158")]
+    #[serde(default, with = "rust_decimal::serde::str_option")]
+    pub height: Option<rust_decimal::Decimal>,
+    /// 0 to 10.
+    pub pain_score: Option<i16>,
+    pub note: Option<String>,
+}
+
+#[derive(Debug, Serialize, ToSchema)]
+pub struct VitalSigns {
+    pub id: Uuid,
+    pub visit_id: Uuid,
+    pub systolic: Option<i16>,
+    pub diastolic: Option<i16>,
+    pub pulse: Option<i16>,
+    pub respiratory_rate: Option<i16>,
+    #[schema(value_type = Option<String>)]
+    #[serde(with = "rust_decimal::serde::str_option")]
+    pub temperature: Option<rust_decimal::Decimal>,
+    pub oxygen_saturation: Option<i16>,
+    #[schema(value_type = Option<String>)]
+    #[serde(with = "rust_decimal::serde::str_option")]
+    pub weight: Option<rust_decimal::Decimal>,
+    #[schema(value_type = Option<String>)]
+    #[serde(with = "rust_decimal::serde::str_option")]
+    pub height: Option<rust_decimal::Decimal>,
+    /// Body mass index from weight and height, when both are known.
+    pub bmi: Option<f64>,
+    pub pain_score: Option<i16>,
+    pub note: Option<String>,
+    #[serde(with = "time::serde::rfc3339")]
+    pub recorded_at: OffsetDateTime,
+    pub recorded_by_name: String,
+    /// False when a later entry corrected this one.
+    pub is_current: bool,
+}
+
+/// A visit in the polyclinic queue, with its current vital signs.
+#[derive(Debug, Serialize, ToSchema)]
+pub struct QueueEntry {
+    pub visit: Visit,
+    pub vitals: Option<VitalSigns>,
+}
+
+#[derive(Debug, Deserialize, IntoParams)]
+#[into_params(parameter_in = Query)]
+pub struct QueueQuery {
+    pub unit_id: Uuid,
+    pub practitioner_id: Option<Uuid>,
+}
+
+// ----- queue display and kiosk (devices) -------------------------------------
+
+/// One polyclinic on the queue display: numbers and initials only.
+#[derive(Debug, Serialize, ToSchema)]
+pub struct BoardUnit {
+    pub unit_id: Uuid,
+    pub unit_name: String,
+    /// The number called last, if any.
+    pub calling: Option<BoardTicket>,
+    /// The next numbers, at most five.
+    pub next: Vec<BoardTicket>,
+    pub waiting: i64,
+}
+
+#[derive(Debug, Serialize, ToSchema)]
+pub struct BoardTicket {
+    pub queue_code: String,
+    /// "S. A." for Siti Aminah.
+    pub initials: String,
+}
+
+/// A polyclinic open today, as the kiosk offers it.
+#[derive(Debug, Serialize, ToSchema)]
+pub struct KioskService {
+    pub unit_id: Uuid,
+    pub unit_name: String,
+    pub schedules: Vec<KioskSchedule>,
+}
+
+#[derive(Debug, Serialize, ToSchema)]
+pub struct KioskSchedule {
+    pub schedule_id: Uuid,
+    pub practitioner_name: String,
+    #[schema(value_type = String, example = "08:00")]
+    #[serde(with = "hh_mm")]
+    pub starts_at: Time,
+    #[schema(value_type = String, example = "12:00")]
+    #[serde(with = "hh_mm")]
+    pub ends_at: Time,
+    /// Places left; absent when the schedule has no quota.
+    pub remaining: Option<i64>,
+}
+
+/// A returning patient identifies with their record number or NIK and
+/// their birth date; both must match.
+#[derive(Debug, Deserialize, ToSchema)]
+pub struct KioskIdentify {
+    /// Medical record number or NIK.
+    pub identifier: String,
+    #[schema(value_type = String, format = Date)]
+    #[serde(with = "iso_date")]
+    pub birth_date: Date,
+}
+
+#[derive(Debug, Serialize, ToSchema)]
+pub struct KioskPatient {
+    /// Initials and masked name only; the kiosk screen is public.
+    pub initials: String,
+    pub mrn: String,
+}
+
+#[derive(Debug, Deserialize, ToSchema)]
+pub struct KioskVisitRequest {
+    pub identifier: String,
+    #[schema(value_type = String, format = Date)]
+    #[serde(with = "iso_date")]
+    pub birth_date: Date,
+    pub unit_id: Uuid,
+    pub schedule_id: Option<Uuid>,
+}
+
+/// What the kiosk prints.
+#[derive(Debug, Serialize, ToSchema)]
+pub struct KioskTicket {
+    pub queue_code: String,
+    pub unit_name: String,
+    pub practitioner_name: Option<String>,
+    pub initials: String,
+    pub mrn: String,
+    #[schema(value_type = String, format = Date)]
+    #[serde(with = "iso_date")]
+    pub visit_date: Date,
+    /// Patients ahead in the queue at the time of printing.
+    pub ahead: i64,
+}
+
+#[derive(Debug, Deserialize, ToSchema)]
+pub struct CallNext {
+    pub unit_id: Uuid,
+    #[serde(default)]
+    pub practitioner_id: Option<Uuid>,
+}
