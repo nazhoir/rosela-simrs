@@ -115,6 +115,12 @@
 					perm: 'billing.invoice.read'
 				},
 				{
+					href: '/(app)/claims',
+					label: t('nav.claims'),
+					icon: 'claim',
+					perm: 'claim.claim.read'
+				},
+				{
 					href: '/(app)/finance',
 					label: t('nav.finance'),
 					icon: 'finance',

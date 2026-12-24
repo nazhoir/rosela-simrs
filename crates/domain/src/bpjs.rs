@@ -15,6 +15,9 @@ code_enum! {
         Control => "control",
         /// An emergency, which needs no referral.
         Emergency => "emergency",
+        /// An inpatient admission, on the order letter (SPRI) and referred
+        /// from the SEP of the visit the patient came from.
+        Admission => "admission",
     }
 }
 
@@ -22,6 +25,18 @@ code_enum! {
     pub enum SepService {
         Outpatient => "outpatient",
         Emergency => "emergency",
+        Inpatient => "inpatient",
+    }
+}
+
+impl SepService {
+    /// `jnsPelayanan` of VClaim: 1 inpatient, 2 outpatient (emergency
+    /// included).
+    pub fn vclaim_code(self) -> &'static str {
+        match self {
+            SepService::Inpatient => "1",
+            _ => "2",
+        }
     }
 }
 

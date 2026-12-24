@@ -638,7 +638,7 @@
 			</Card>
 
 			{#if current.visit.payer === 'bpjs'}
-				<BpjsVisit visitId={current.visit.id} />
+				<BpjsVisit visitId={current.visit.id} inpatient />
 			{/if}
 
 			{#if action}

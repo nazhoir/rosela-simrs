@@ -13,5 +13,6 @@
 //! always verified.
 
 pub mod bpjs;
+pub mod eklaim;
 pub mod resilience;
 pub mod satusehat;

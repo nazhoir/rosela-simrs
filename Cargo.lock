@@ -2983,6 +2983,7 @@ dependencies = [
  "axum",
  "base64 0.22.1",
  "cbc",
+ "hex",
  "hmac 0.12.1",
  "http",
  "lz-str",
@@ -2990,9 +2991,11 @@ dependencies = [
  "serde",
  "serde_json",
  "sha2 0.10.9",
+ "subtle",
  "thiserror 2.0.24",
  "tokio",
  "url",
+ "uuid",
 ]
 
 [[package]]

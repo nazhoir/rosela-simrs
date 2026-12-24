@@ -1,0 +1,38 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO claim.claim (id, facility_id, visit_id, patient_id, sep_number, card_number,\n                care_kind, admitted_on, discharged_on, care_class, discharge_status, dpjp_name,\n                diagnoses, procedures, tariffs, total, created_by)\n         VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17)\n         ON CONFLICT (visit_id) DO UPDATE SET sep_number = EXCLUDED.sep_number,\n             card_number = EXCLUDED.card_number, care_kind = EXCLUDED.care_kind,\n             admitted_on = EXCLUDED.admitted_on, discharged_on = EXCLUDED.discharged_on,\n             care_class = EXCLUDED.care_class, discharge_status = EXCLUDED.discharge_status,\n             dpjp_name = EXCLUDED.dpjp_name, diagnoses = EXCLUDED.diagnoses,\n             procedures = EXCLUDED.procedures, tariffs = EXCLUDED.tariffs,\n             total = EXCLUDED.total, status = 'draft', cbg_code = NULL,\n             cbg_description = NULL, cbg_tariff = NULL, grouped_at = NULL, updated_at = now()\n           WHERE claim.status IN ('draft', 'grouped')\n         RETURNING id",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid",
+        "Uuid",
+        "Uuid",
+        "Text",
+        "Text",
+        "Text",
+        "Date",
+        "Date",
+        "Int2",
+        "Int2",
+        "Text",
+        "Text",
+        "Text",
+        "Jsonb",
+        "Numeric",
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false
+    ]
+  },
+  "hash": "b1c42558a6f3644f1154ce6296c481b124bee9ed314af9a743c8d10a0a0dbbc4"
+}

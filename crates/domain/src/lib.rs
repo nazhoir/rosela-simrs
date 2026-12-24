@@ -7,6 +7,7 @@
 
 pub mod billing;
 pub mod bpjs;
+pub mod claim;
 mod code_enum;
 pub mod emergency;
 pub mod emr;

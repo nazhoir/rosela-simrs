@@ -1,0 +1,193 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT k.id, k.facility_id, k.visit_id, k.patient_id, p.full_name AS patient_name,\n                p.mrn, p.birth_date, p.sex, k.sep_number, k.card_number, k.care_kind, k.status,\n                k.registered, k.admitted_on, k.discharged_on, k.care_class, k.discharge_status,\n                k.dpjp_name, k.diagnoses, k.procedures, k.tariffs, k.total, k.cbg_code,\n                k.cbg_description, k.cbg_tariff, k.grouped_at, k.final_at, k.sent_at,\n                k.updated_at\n         FROM claim.claim k JOIN patient.patient p ON p.id = k.patient_id\n         WHERE k.facility_id = $1 AND ($2::text IS NULL OR k.status = $2)\n           AND k.discharged_on BETWEEN $3 AND $4\n         ORDER BY k.discharged_on DESC, k.updated_at DESC\n         LIMIT 500",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 1,
+        "name": "facility_id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 2,
+        "name": "visit_id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 3,
+        "name": "patient_id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 4,
+        "name": "patient_name",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 5,
+        "name": "mrn",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 6,
+        "name": "birth_date",
+        "type_info": "Date"
+      },
+      {
+        "ordinal": 7,
+        "name": "sex",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 8,
+        "name": "sep_number",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 9,
+        "name": "card_number",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 10,
+        "name": "care_kind",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 11,
+        "name": "status",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 12,
+        "name": "registered",
+        "type_info": "Bool"
+      },
+      {
+        "ordinal": 13,
+        "name": "admitted_on",
+        "type_info": "Date"
+      },
+      {
+        "ordinal": 14,
+        "name": "discharged_on",
+        "type_info": "Date"
+      },
+      {
+        "ordinal": 15,
+        "name": "care_class",
+        "type_info": "Int2"
+      },
+      {
+        "ordinal": 16,
+        "name": "discharge_status",
+        "type_info": "Int2"
+      },
+      {
+        "ordinal": 17,
+        "name": "dpjp_name",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 18,
+        "name": "diagnoses",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 19,
+        "name": "procedures",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 20,
+        "name": "tariffs",
+        "type_info": "Jsonb"
+      },
+      {
+        "ordinal": 21,
+        "name": "total",
+        "type_info": "Numeric"
+      },
+      {
+        "ordinal": 22,
+        "name": "cbg_code",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 23,
+        "name": "cbg_description",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 24,
+        "name": "cbg_tariff",
+        "type_info": "Numeric"
+      },
+      {
+        "ordinal": 25,
+        "name": "grouped_at",
+        "type_info": "Timestamptz"
+      },
+      {
+        "ordinal": 26,
+        "name": "final_at",
+        "type_info": "Timestamptz"
+      },
+      {
+        "ordinal": 27,
+        "name": "sent_at",
+        "type_info": "Timestamptz"
+      },
+      {
+        "ordinal": 28,
+        "name": "updated_at",
+        "type_info": "Timestamptz"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Text",
+        "Date",
+        "Date"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      false
+    ]
+  },
+  "hash": "2883b2be0b73524d319422df821889c81f0e42c2a12210e03e039c53d4c4e35a"
+}

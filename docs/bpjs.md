@@ -110,3 +110,39 @@ user key is used). The consumer id, secret and PPK code are the VClaim ones.
 
 The same counts per class, without any patient data, appear on the Rawat inap page and at the
 bottom of the queue display in the lobby (`GET /api/v1/devices/display/beds`).
+
+## Inpatient SEP
+
+An inpatient stay of a BPJS participant gets its own SEP on the Rawat inap page, with
+`jnsPelayanan` 1, no destination polyclinic (`poli.tujuan` empty) and the attending doctor as
+DPJP. Its basis is usually **Rawat inap (SPRI)**: the referral is the SEP of the emergency or
+outpatient visit the patient came from (`asalRujukan` 2, the hospital's own PPK code) and the
+number of the admission order letter (SPRI) goes into `skdp.noSurat`. A direct admission uses a
+primary care or hospital referral instead. The SPRI itself is issued in VClaim for now.
+
+## INA-CBG claims (E-Klaim)
+
+Claims are grouped with the hospital's own E-Klaim installation (the INA-CBG grouper from the
+Ministry of Health), which runs on the hospital's network and sends the claims on to BPJS. Turn
+it on in **Klaim INA-CBG → Pengaturan E-Klaim**: the address of its web service (for example
+`http://eklaim.local/E-Klaim/ws.php`), the encryption key from the E-Klaim setup (64 hex
+characters, stored encrypted and never shown again), the NIK of the coder registered in E-Klaim
+and the hospital's INA-CBG tariff code.
+
+- Every request is `{"metadata": {"method": ...}, "data": {...}}`, encrypted with AES-256-CBC
+  under the key with a random IV, signed with the first 10 bytes of HMAC-SHA256 of the ciphertext
+  and sent as Base64 between `----BEGIN ENCRYPTED DATA----` and `----END ENCRYPTED DATA----`.
+  Answers are read the same way; `metadata.code` 200 is success.
+- **Grouping** calls `new_claim` the first time, then `set_claim_data` (dates, `jenis_rawat`,
+  `kelas_rawat`, `discharge_status`, diagnoses and procedures joined with `#`, `tarif_rs` in the
+  18 categories, the DPJP, `kode_tarif`, `payor_cd` JKN and the coder's NIK) and `grouper` with
+  stage 1. Rosela keeps `cbg.code`, `cbg.description` and `cbg.tariff`.
+- **Finalkan** calls `claim_final`, **Buka kembali** `reedit_claim` and **Kirim ke BPJS**
+  `send_claim_individual`.
+- The hospital's charges are taken from the invoice lines of the visit and, for an admission, of
+  the visit before it: registration, consultations and doctors' visits go to `konsultasi`,
+  procedures to `prosedur_non_bedah`, operations to `prosedur_bedah`, drugs to `obat`,
+  laboratory to `laboratorium`, radiology to `radiologi` and beds to `kamar`.
+- Method names, field names and the encryption follow the published E-Klaim web service manual
+  and were checked only against a mock server in the tests. Check them in the hospital's own
+  E-Klaim test installation before the first real claim.

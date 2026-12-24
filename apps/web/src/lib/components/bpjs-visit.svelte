@@ -1,7 +1,7 @@
 <!-- SPDX-License-Identifier: AGPL-3.0-or-later -->
 <!-- The BPJS side of a visit: checking the participant, issuing the SEP
-     from a referral, a control letter or an emergency, deleting it, and
-     control letters for the next visit. -->
+     from a referral, a control letter, an emergency or an admission order
+     letter (SPRI), deleting it, and control letters for the next visit. -->
 <script lang="ts">
 	import type { Schemas } from '@rosela/api-client';
 	import { errorText, formatDateTime, t } from '@rosela/i18n';
@@ -11,7 +11,16 @@
 	import { formatDate } from '#lib/format.js';
 	import { session } from '#lib/session.svelte.js';
 
-	let { visitId, emergency = false }: { visitId: string; emergency?: boolean } = $props();
+	let {
+		visitId,
+		emergency = false,
+		inpatient = false
+	}: { visitId: string; emergency?: boolean; inpatient?: boolean } = $props();
+	const bases = $derived(
+		inpatient
+			? ['admission', 'primary_referral', 'hospital_referral']
+			: ['primary_referral', 'hospital_referral', 'control']
+	);
 
 	const facility_id = session.facilityId!;
 	const can = {
@@ -46,7 +55,7 @@
 
 	$effect(() => {
 		void visitId;
-		basis = emergency ? 'emergency' : 'primary_referral';
+		basis = emergency ? 'emergency' : inpatient ? 'admission' : 'primary_referral';
 		load();
 	});
 
@@ -112,7 +121,7 @@
 				referral_number: usesReferral ? referral?.number : undefined,
 				referral_date: usesReferral ? referral?.date : undefined,
 				referral_ppk: usesReferral ? referral?.from_code : undefined,
-				control_number: basis === 'control' ? controlNumber : undefined,
+				control_number: basis === 'control' || basis === 'admission' ? controlNumber : undefined,
 				diagnosis_code: diagnosis,
 				phone,
 				note: note || undefined
@@ -171,8 +180,11 @@
 				<p class="text-muted-foreground">
 					{t(`bpjs.basis.${data.sep.basis}`)}
 					{data.sep.referral_number ? `· rujukan ${data.sep.referral_number}` : ''}
-					{data.sep.control_number ? `· surat kontrol ${data.sep.control_number}` : ''} · poli
-					{data.sep.poli_code} · diagnosis awal {data.sep.diagnosis_code}
+					{data.sep.control_number
+						? `· ${data.sep.basis === 'admission' ? 'SPRI' : 'surat kontrol'} ${data.sep.control_number}`
+						: ''}
+					{data.sep.poli_code ? `· poli ${data.sep.poli_code}` : ''} · diagnosis awal
+					{data.sep.diagnosis_code}
 				</p>
 			</div>
 			{#if can.sep}
@@ -248,7 +260,7 @@
 			<form class="grid gap-3" onsubmit={issue}>
 				{#if !emergency}
 					<div class="flex flex-wrap gap-1.5" role="radiogroup" aria-label="Dasar SEP">
-						{#each ['primary_referral', 'hospital_referral', 'control'] as b (b)}
+						{#each bases as b (b)}
 							<Button
 								size="sm"
 								variant={basis === b ? 'default' : 'outline'}
@@ -260,7 +272,14 @@
 							</Button>
 						{/each}
 					</div>
-					{#if basis === 'control'}
+					{#if basis === 'admission'}
+						<p class="text-sm text-muted-foreground">
+							Rujukan diambil dari SEP kunjungan asal pasien (IGD atau poliklinik).
+						</p>
+						<Field label="Nomor surat perintah rawat inap (SPRI)" id="spri-number">
+							<Input id="spri-number" bind:value={controlNumber} />
+						</Field>
+					{:else if basis === 'control'}
 						{#if data.open_control_letters.length > 0}
 							<ul class="grid gap-1">
 								{#each data.open_control_letters as c (c.id)}

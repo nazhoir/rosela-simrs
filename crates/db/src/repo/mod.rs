@@ -3,6 +3,7 @@ pub mod aplicares;
 pub mod audit;
 pub mod billing;
 pub mod bpjs;
+pub mod claim;
 pub mod core;
 pub mod emergency;
 pub mod emr;

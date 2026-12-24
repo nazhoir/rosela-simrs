@@ -1,0 +1,15 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE claim.claim SET status = 'grouped', final_at = NULL, final_by = NULL,\n                updated_at = now()\n         WHERE facility_id = $1 AND id = $2 AND status = 'final'",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "ba801e42ec7c3331c5f54acab580d4aad6d6af2fb764d326b2bc2a44811e77ff"
+}

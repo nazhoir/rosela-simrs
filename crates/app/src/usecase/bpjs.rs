@@ -17,7 +17,7 @@ use crate::dto::{
 use crate::{App, AppError, AppResult, RequestMeta};
 use rosela_auth::authz::Principal;
 use rosela_db::repo::bpjs::{self as repo, ControlRow, NewControl, SepRow, SettingRow};
-use rosela_db::repo::{core, emergency, terminology, visit as visits};
+use rosela_db::repo::{core, emergency, inpatient, terminology, visit as visits};
 use rosela_domain::bpjs::{SepBasis, SepService, check_card, check_dpjp_code, check_poli_code};
 use rosela_domain::facility::UnitKind;
 use rosela_domain::ids::FacilityId;
@@ -515,20 +515,40 @@ async fn plan_sep(
     {
         return Err(AppError::Conflict("bpjs.sep_exists"));
     }
-    let service = if emergency::is_arrival(&mut tx, facility, visit_id).await? {
+    let admission = inpatient::get_admission(&mut tx, facility, visit_id).await?;
+    let service = if admission.is_some() {
+        SepService::Inpatient
+    } else if emergency::is_arrival(&mut tx, facility, visit_id).await? {
         SepService::Emergency
     } else {
         SepService::Outpatient
     };
-    if (service == SepService::Emergency) != (input.basis == SepBasis::Emergency) {
+    let basis_fits = match service {
+        SepService::Inpatient => matches!(
+            input.basis,
+            SepBasis::Admission | SepBasis::PrimaryReferral | SepBasis::HospitalReferral
+        ),
+        SepService::Emergency => input.basis == SepBasis::Emergency,
+        SepService::Outpatient => matches!(
+            input.basis,
+            SepBasis::PrimaryReferral | SepBasis::HospitalReferral | SepBasis::Control
+        ),
+    };
+    if !basis_fits {
         return Err(AppError::invalid("basis", "bpjs.basis_invalid"));
     }
-    let poli_code = repo::poli_code(&mut tx, facility, v.unit_id)
-        .await?
-        .ok_or(AppError::Conflict("bpjs.poli_unmapped"))?;
-    let practitioner = v
-        .practitioner_id
-        .ok_or(AppError::Conflict("bpjs.doctor_missing"))?;
+    // An inpatient SEP has no destination polyclinic; its DPJP is the
+    // attending doctor of the admission.
+    let (poli_code, practitioner) = match &admission {
+        Some(a) => (String::new(), Some(a.attending_id)),
+        None => (
+            repo::poli_code(&mut tx, facility, v.unit_id)
+                .await?
+                .ok_or(AppError::Conflict("bpjs.poli_unmapped"))?,
+            v.practitioner_id,
+        ),
+    };
+    let practitioner = practitioner.ok_or(AppError::Conflict("bpjs.doctor_missing"))?;
     let dpjp_code = repo::dpjp_code(&mut tx, facility, practitioner)
         .await?
         .ok_or(AppError::Conflict("bpjs.doctor_unmapped"))?;
@@ -584,6 +604,23 @@ async fn plan_sep(
                 .referral_level();
             control_number = Some(number);
         }
+        SepBasis::Admission => {
+            // The admission is referred from the SEP of the emergency or
+            // outpatient visit the patient came from.
+            let origin = admission
+                .as_ref()
+                .and_then(|a| a.origin_visit_id)
+                .ok_or(AppError::invalid("basis", "bpjs.admission_origin_missing"))?;
+            let earlier = repo::active_sep(&mut tx, facility, origin)
+                .await?
+                .ok_or(AppError::invalid("basis", "bpjs.admission_origin_missing"))?;
+            let spri = validate::optional("control_number", input.control_number.as_deref(), 40)?
+                .ok_or(AppError::invalid("control_number", "bpjs.spri_required"))?;
+            referral_number = Some(earlier.number);
+            referral_date = Some(earlier.sep_date);
+            control_number = Some(spri);
+            referral_level = "2";
+        }
         SepBasis::Emergency => {}
     }
     Ok(SepPlan {
@@ -624,8 +661,12 @@ pub async fn create_sep(
                 "bpjs.diagnosis_invalid",
             ))?;
     }
-    let plan = plan_sep(app, facility, visit_id, input).await?;
+    let mut plan = plan_sep(app, facility, visit_id, input).await?;
     let c = connect(app, facility).await?;
+    if input.basis == SepBasis::Admission {
+        // The facility refers its own patient to the ward.
+        plan.referral_ppk = Some(c.ppk_code.clone());
+    }
     let day = plan.visit.visit_date;
     let person = lookup(&c, Some(&card), None, day).await?;
     if !person.active {
@@ -651,7 +692,7 @@ pub async fn create_sep(
         "noKartu": card,
         "tglSep": iso(day),
         "ppkPelayanan": c.ppk_code,
-        "jnsPelayanan": "2",
+        "jnsPelayanan": plan.service.vclaim_code(),
         "klsRawat": {
             "klsRawatHak": person.class_code.clone().unwrap_or_default(),
             "klsRawatNaik": "", "pembiayaan": "", "penanggungJawab": ""

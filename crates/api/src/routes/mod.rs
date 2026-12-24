@@ -4,6 +4,7 @@ pub mod audit;
 pub mod auth;
 pub mod billing;
 pub mod bpjs;
+pub mod claim;
 pub mod clinical;
 pub mod devices;
 pub mod emergency;
@@ -470,6 +471,34 @@ pub fn v1() -> Router<App> {
         .route(
             "/facilities/{facility_id}/finance/reports/ledger",
             get(finance::ledger),
+        )
+        .route(
+            "/facilities/{facility_id}/claims",
+            get(claim::overview).post(claim::prepare),
+        )
+        .route(
+            "/facilities/{facility_id}/claims/eklaim",
+            get(claim::settings).put(claim::save_settings),
+        )
+        .route(
+            "/facilities/{facility_id}/claims/{claim_id}",
+            get(claim::get),
+        )
+        .route(
+            "/facilities/{facility_id}/claims/{claim_id}/group",
+            post(claim::group),
+        )
+        .route(
+            "/facilities/{facility_id}/claims/{claim_id}/final",
+            post(claim::finalise),
+        )
+        .route(
+            "/facilities/{facility_id}/claims/{claim_id}/reopen",
+            post(claim::reopen),
+        )
+        .route(
+            "/facilities/{facility_id}/claims/{claim_id}/send",
+            post(claim::send),
         )
         .route(
             "/facilities/{facility_id}/payments/gateway",
