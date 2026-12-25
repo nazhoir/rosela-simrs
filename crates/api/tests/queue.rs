@@ -122,6 +122,7 @@ async fn triage_calls_and_examination(pool: PgPool) {
     let called = called.expect("queue.called event");
     assert_eq!(called["queue_code"], "PD-002");
     assert_eq!(called["initials"], "S. C.");
+    assert_eq!(called["call_voice"], "devices");
     assert!(!called.to_string().contains("Siti"));
 
     let step = |v: &str, s: &str| format!("/api/v1/facilities/{f}/visits/{v}/{s}");
@@ -506,5 +507,52 @@ async fn devices_serve_only_the_units_they_are_placed_at(pool: PgPool) {
         2,
         "{}",
         res.body
+    );
+}
+
+#[sqlx::test(migrator = "rosela_db::MIGRATOR")]
+async fn a_unit_can_have_its_calls_said_by_its_staff_computers(pool: PgPool) {
+    let (app, router) = app(pool.clone()).await;
+    let mut admin = Client::new(router);
+    let f = setup_and_login(&mut admin).await;
+    let (unit, _doctor, schedule) = clinic(&mut admin, &pool, &f, 10).await;
+    let visits = queue_of(&mut admin, &f, &unit, &schedule, 1).await;
+    let mut nurse = user_with_role(&mut admin, &f, "perawat", "nurse").await;
+    let path = format!("/api/v1/facilities/{f}/units/{unit}/call-voice");
+    let body = json!({ "call_voice": "workstation" });
+
+    let res = nurse.send("PUT", &path, Some(body.clone()), true).await;
+    assert_eq!(res.status, StatusCode::FORBIDDEN);
+    let res = admin.send("PUT", &path, Some(body), true).await;
+    assert_eq!(res.status, StatusCode::OK, "{}", res.body);
+    assert_eq!(res.body["call_voice"], "workstation");
+    let res = admin.get(&format!("/api/v1/facilities/{f}/units")).await;
+    assert_eq!(res.body["items"][0]["call_voice"], "workstation");
+
+    let mut events = app
+        .events
+        .subscribe_facility_queue(f.parse().unwrap())
+        .await
+        .unwrap();
+    nurse
+        .post(
+            &format!("/api/v1/facilities/{f}/visits/{}/call", visits[0]),
+            json!({}),
+        )
+        .await;
+    let mut called = None;
+    for _ in 0..4 {
+        let e = tokio::time::timeout(std::time::Duration::from_secs(2), events.next())
+            .await
+            .unwrap()
+            .unwrap();
+        if e.name == "queue.called" {
+            called = Some(e.data);
+            break;
+        }
+    }
+    assert_eq!(
+        called.expect("queue.called event")["call_voice"],
+        "workstation"
     );
 }

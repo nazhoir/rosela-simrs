@@ -969,7 +969,7 @@
           "devices"
         ],
         "summary": "Live calls for the queue display",
-        "description": "`queue.called` carries `unit_name`, `queue_code` and `initials` (announce\nit); `queue.changed` means the board should be reloaded. Only events of\nthe units the display serves are sent. `device.changed` means an admin\nchanged this display's units or mode: read `/devices/me` again. The\nstream sends `stream.ended` and closes when the device is revoked.",
+        "description": "`queue.called` carries `unit_name`, `queue_code` and `initials`; announce\nit unless its `call_voice` is `workstation` (the unit's staff computers\nsay it). `queue.changed` means the board should be reloaded. Only events of\nthe units the display serves are sent. `device.changed` means an admin\nchanged this display's units or mode: read `/devices/me` again. The\nstream sends `stream.ended` and closes when the device is revoked.",
         "operationId": "displayEvents",
         "responses": {
           "200": {
@@ -13708,6 +13708,77 @@
         }
       }
     },
+    "/api/v1/facilities/{facility_id}/units/{unit_id}/call-voice": {
+      "put": {
+        "tags": [
+          "facilities"
+        ],
+        "summary": "Sets where the calls of a unit are said out loud",
+        "operationId": "setUnitCallVoice",
+        "parameters": [
+          {
+            "name": "facility_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "unit_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UnitCallVoice"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Unit"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/facilities/{facility_id}/users": {
       "get": {
         "tags": [
@@ -19566,6 +19637,15 @@
             "format": "uuid"
           }
         }
+      },
+      "CallVoice": {
+        "type": "string",
+        "description": "Where the calls of a unit are said out loud.",
+        "enum": [
+          "devices",
+          "workstation",
+          "both"
+        ]
       },
       "CancelBookingInput": {
         "type": "object",
@@ -27743,9 +27823,13 @@
                 "code",
                 "name",
                 "kind",
+                "call_voice",
                 "is_active"
               ],
               "properties": {
+                "call_voice": {
+                  "$ref": "#/components/schemas/CallVoice"
+                },
                 "code": {
                   "type": "string"
                 },
@@ -28851,6 +28935,9 @@
           "kind"
         ],
         "properties": {
+          "call_voice": {
+            "$ref": "#/components/schemas/CallVoice"
+          },
           "code": {
             "type": "string"
           },
@@ -34479,9 +34566,13 @@
           "code",
           "name",
           "kind",
+          "call_voice",
           "is_active"
         ],
         "properties": {
+          "call_voice": {
+            "$ref": "#/components/schemas/CallVoice"
+          },
           "code": {
             "type": "string"
           },
@@ -34508,6 +34599,17 @@
               "null"
             ],
             "description": "Prefix of queue numbers (PD gives PD-001). Empty: the letters of the code."
+          }
+        }
+      },
+      "UnitCallVoice": {
+        "type": "object",
+        "required": [
+          "call_voice"
+        ],
+        "properties": {
+          "call_voice": {
+            "$ref": "#/components/schemas/CallVoice"
           }
         }
       },

@@ -7,8 +7,9 @@
 	import { goto } from '$app/navigation';
 	import { page } from '$app/state';
 	import { t } from '@rosela/i18n';
-	import { onMount } from 'svelte';
+	import { onMount, untrack } from 'svelte';
 	import { api } from '#lib/api.js';
+	import { callVoice } from '#lib/call-voice.svelte.js';
 	import Brand from '#lib/components/brand.svelte';
 	import Icon, { type IconName } from '#lib/components/icon.svelte';
 	import PasswordForm from '#lib/components/password-form.svelte';
@@ -24,6 +25,14 @@
 		const { data } = await api.GET('/api/v1/setup/status');
 		goto(resolve(data?.needs_setup ? '/setup' : '/login'));
 	});
+
+	// Queue calls said on this computer, for the units chosen on it.
+	$effect(() => {
+		const facility = session.facilityId;
+		const allowed = session.can('visit.visit.read');
+		untrack(() => callVoice.attach(facility, allowed));
+	});
+	$effect(() => () => callVoice.detach());
 
 	// Signed out from another device or the session expired: back to sign-in.
 	$effect(() => {
@@ -263,6 +272,12 @@
 	}
 </script>
 
+<svelte:window
+	onpointerdown={() => {
+		if (callVoice.units.length && callVoice.locked) void callVoice.unlock();
+	}}
+/>
+
 {#if session.me}
 	<div class="flex min-h-dvh bg-background text-foreground">
 		<!-- Side menu: always visible from 1024 px, a drawer below that. -->
@@ -379,6 +394,17 @@
 			<main
 				class="mx-auto box-border flex w-full max-w-310 flex-1 flex-col gap-6 px-4 pt-7 pb-10 lg:px-6"
 			>
+				{#if callVoice.units.length && callVoice.locked}
+					<!-- Browsers only play sound after the page is clicked. -->
+					<button
+						type="button"
+						class="flex items-center justify-between gap-3 rounded-lg border border-primary/40 bg-primary/10 px-4 py-2 text-left text-sm"
+						onclick={() => callVoice.unlock()}
+					>
+						<span>{t('call_voice.locked')}</span>
+						<span class="font-semibold">{t('call_voice.enable')}</span>
+					</button>
+				{/if}
 				{#if session.me.must_change_password}
 					<PasswordForm required />
 				{:else if session.facilityId}

@@ -254,6 +254,7 @@ pub(crate) async fn publish_step(app: &App, facility: Uuid, v: &VisitView, step:
                     &v.unit_name,
                     &v.queue_code,
                     &public_initials(&v.patient_name),
+                    &v.unit_call_voice,
                 ),
             )
             .await;

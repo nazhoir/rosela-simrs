@@ -31,6 +31,20 @@
 	}
 	onMount(load);
 
+	/** Units whose calls can be said out loud: those with queue numbers. */
+	const callable = (u: Schemas['Unit']) => u.kind === 'outpatient';
+	const VOICES: Schemas['CallVoice'][] = ['devices', 'workstation', 'both'];
+
+	async function setVoice(u: Schemas['Unit'], call_voice: Schemas['CallVoice']) {
+		failure = null;
+		const { error } = await api.PUT('/api/v1/facilities/{facility_id}/units/{unit_id}/call-voice', {
+			params: { path: { facility_id, unit_id: u.id } },
+			body: { call_voice }
+		});
+		if (error) failure = errorText(error);
+		await load();
+	}
+
 	async function add(e: SubmitEvent) {
 		e.preventDefault();
 		failure = null;
@@ -94,13 +108,32 @@
 <FormError message={failure} />
 
 <Card>
-	<DataTable columns={['Kode', 'Nama', 'Jenis', 'Antrean', 'Status']} rows={items}>
+	<p class="mb-3 max-w-2xl text-sm text-muted-foreground">{t('unit.call_voice_help')}</p>
+	<DataTable
+		columns={['Kode', 'Nama', 'Jenis', 'Antrean', t('unit.call_voice'), 'Status']}
+		rows={items}
+	>
 		{#snippet row(u)}
 			<td class="px-3 py-2 font-mono text-xs">{u.code}</td>
 			<td class="px-3 py-2">{u.name}</td>
 			<td class="px-3 py-2">{t(`unit.kind.${u.kind}`)}</td>
 			<td class="px-3 py-2 font-mono text-xs">
 				{u.kind === 'outpatient' ? `${u.queue_prefix ?? '(kode)'}-001` : '-'}
+			</td>
+			<td class="px-3 py-2">
+				{#if !callable(u)}
+					-
+				{:else if session.can('core.unit.manage')}
+					<Select
+						aria-label={`${t('unit.call_voice')} ${u.name}`}
+						value={u.call_voice}
+						onchange={(e) => setVoice(u, e.currentTarget.value as Schemas['CallVoice'])}
+					>
+						{#each VOICES as v (v)}<option value={v}>{t(`unit.call_voice.${v}`)}</option>{/each}
+					</Select>
+				{:else}
+					{t(`unit.call_voice.${u.call_voice}`)}
+				{/if}
 			</td>
 			<td class="px-3 py-2">
 				<Badge tone={u.is_active ? 'success' : 'neutral'}>

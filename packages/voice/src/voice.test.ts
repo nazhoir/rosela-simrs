@@ -4,7 +4,7 @@
 // decoded once, calls play one after another, and each clip is a slice of
 // the same buffer.
 import { afterAll, beforeAll, expect, test } from 'bun:test';
-import manifest from '../../static/voice/manifest.json';
+import manifest from '../pack/manifest.json';
 
 type Started = { when: number; offset: number; duration: number; buffer: unknown };
 

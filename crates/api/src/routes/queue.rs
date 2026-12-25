@@ -294,8 +294,9 @@ pub async fn board(State(app): State<App>, d: DeviceAuth) -> ApiResult<Json<List
 
 /// Live calls for the queue display
 ///
-/// `queue.called` carries `unit_name`, `queue_code` and `initials` (announce
-/// it); `queue.changed` means the board should be reloaded. Only events of
+/// `queue.called` carries `unit_name`, `queue_code` and `initials`; announce
+/// it unless its `call_voice` is `workstation` (the unit's staff computers
+/// say it). `queue.changed` means the board should be reloaded. Only events of
 /// the units the display serves are sent. `device.changed` means an admin
 /// changed this display's units or mode: read `/devices/me` again. The
 /// stream sends `stream.ended` and closes when the device is revoked.
@@ -391,7 +392,7 @@ mod tests {
     fn a_display_hears_only_its_units_and_its_own_changes() {
         let (mine, other) = (Uuid::now_v7(), Uuid::now_v7());
         let d = display(vec![mine]);
-        let called = |unit| AppEvent::queue_called(unit, "Poli", "P-001", "S. C.");
+        let called = |unit| AppEvent::queue_called(unit, "Poli", "P-001", "S. C.", "devices");
         assert!(matches!(pass_for_device(&d, &called(mine)), Pass::Send));
         assert!(matches!(pass_for_device(&d, &called(other)), Pass::Skip));
         assert!(matches!(

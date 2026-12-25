@@ -64,13 +64,31 @@ A change takes effect at once: a display reads its settings again as soon as the
 kiosk does so when it goes back to its start screen. Only queue displays have a mode; a kiosk always
 shows its screen.
 
+## Calls said by a staff computer
+
+Not every room needs a queue display. Under **Unit**, **Suara panggilan** chooses who says the
+calls of an outpatient unit out loud:
+
+- **Layar antrean** (default): the queue displays that serve the unit.
+- **Komputer petugas**: a computer in the unit that already runs Rosela, for example the PC on the
+  doctor's desk. Displays still show the call, but do not say it.
+- **Layar dan komputer petugas**: both.
+
+On the computer that should speak, open **Antrean**, choose the unit and tick **Bunyikan panggilan
+... di komputer ini**. The choice is kept on that computer only; tick it on one computer per room,
+so a call is not heard twice. From then on the computer says every call of that unit, whoever
+makes it (the doctor, a nurse at triage), on any page of Rosela, as long as Rosela is open there.
+Browsers play sound only after the page is clicked: after each start Rosela shows **Aktifkan
+suara** until someone clicks anywhere on the page. The desktop app uses the same voice pack as the
+displays.
+
 ## Queue display voice
 
 The queue display says each call out loud, for example "Nomor antrean P D lima belas, silakan ke
 Poli Penyakit Dalam", after a two-tone chime. A call made again with **Panggil ulang** is said
 again.
 
-The voice is a small pack that ships with the kiosk app (`apps/kiosk/static/voice/`): one
+The voice is a small pack in `packages/voice/pack/`, built into the kiosk app and the web app: one
 `manifest.json` and one audio file (Opus, with MP3 for devices that cannot play Opus) that holds
 about 125 short clips back to back: the fixed phrases, the letters, the numbers 0 to 11 with the
 number words (belas, puluh, ratus, ribu) and the common words of unit names (poli, loket, gigi,
@@ -106,12 +124,12 @@ is only needed to fill clips you have not recorded, and running the build withou
 whole pack with eSpeak NG (it sounds synthetic, but needs no account).
 
 ```sh
-cd apps/kiosk
+cd packages/voice
 bun run voice:build -- --list > clips.tsv     # id and text of every clip
 # record each line as <id>.wav (or .mp3, .m4a, .ogg) into one folder, for example
 #   call_number.wav "Nomor antrean", letter_p.wav "pe", n5.wav "lima", w_poli.wav "poli"
 bun run voice:build -- --from ~/rekaman-suara --source "Recorded by ..."
-bun run build                                   # or rebuild the kiosk app
+# then rebuild the kiosk app and the web app
 ```
 
 Tips for recording: a quiet room, the same distance from the microphone for every clip, each clip
@@ -120,12 +138,12 @@ trimmed and evened out by the build. To add a word of a unit name, add a file `w
 (`w_melati.wav`, or `w_rawat_jalan.wav` for a phrase); it is used for every unit name that has the
 word. A phrase clip covers up to three words and is preferred over its single words. An
 abbreviation can be recorded as one clip too, so it is not spelled from separate letters:
-`w_tht.wav` saying "Te, Ha, Te" is used for "Poli THT". Add new words to `WORDS` in `apps/kiosk/src/lib/voice-clips.ts` too, so they stay in the list
+`w_tht.wav` saying "Te, Ha, Te" is used for "Poli THT". Add new words to `WORDS` in `packages/voice/src/voice-clips.ts` too, so they stay in the list
 the next time the pack is built. Options for eSpeak NG clips: `--voice id+f3` (an eSpeak NG voice)
 and `--speed 140` (words per minute).
 
-To serve a pack from somewhere else, build the kiosk with `VITE_ROSELA_VOICE_URL` set to the URL
-of its `manifest.json`.
+To serve a pack from somewhere else, build the kiosk app and the web app with
+`VITE_ROSELA_VOICE_URL` set to the URL of its `manifest.json` (its audio files next to it).
 
 Make sure you have the right to use a recording in the hospital and to share it if you publish
 your pack.

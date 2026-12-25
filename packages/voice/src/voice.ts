@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
-// Plays calls on the queue display from one small voice pack: a manifest and
+// Plays queue calls from one small voice pack: a manifest and
 // one compressed audio file holding every clip back to back. The file is
 // fetched and decoded once; each call then only schedules slices of that
 // one buffer, so a call costs no network, no decoding and no new memory.
@@ -17,8 +17,12 @@ export type VoiceManifest = {
 	aliases?: Record<string, string>;
 };
 
-/** Where the kiosk app serves its voice pack. */
-export const VOICE_URL = import.meta.env.VITE_ROSELA_VOICE_URL ?? '/voice/manifest.json';
+/**
+ * A voice pack: the URL of its manifest (audio files relative to it), or a
+ * manifest with the URLs of its audio files, as a bundler gives them.
+ */
+export type VoiceSource =
+	string | { manifest: VoiceManifest; files: { ogg?: string; mp3?: string } };
 
 /** Gap between two clips of a call, in seconds. */
 const GAP = 0.05;
@@ -61,7 +65,7 @@ function speakNative(text: string): Promise<void> {
 }
 
 export class Announcer {
-	#url: string;
+	#source: VoiceSource;
 	#ctx: AudioContext | null = null;
 	#buffer: AudioBuffer | null = null;
 	#manifest: VoiceManifest | null = null;
@@ -70,8 +74,8 @@ export class Announcer {
 	#busy = false;
 	#current: string | null = null;
 
-	constructor(url = VOICE_URL) {
-		this.#url = url;
+	constructor(source: VoiceSource) {
+		this.#source = source;
 	}
 
 	/** Whether the voice pack is loaded and decoded. */
@@ -120,16 +124,23 @@ export class Announcer {
 		const ctx = this.#context();
 		if (!ctx) return false;
 		try {
-			const res = await fetch(this.#url);
-			if (!res.ok) return false;
-			const manifest = (await res.json()) as VoiceManifest;
+			let manifest: VoiceManifest;
+			let files: { ogg?: string; mp3?: string };
+			if (typeof this.#source === 'string') {
+				const res = await fetch(this.#source);
+				if (!res.ok) return false;
+				manifest = (await res.json()) as VoiceManifest;
+				const at = new URL(this.#source, location.href);
+				const near = (f?: string) => (f ? new URL(f, at).href : undefined);
+				files = { ogg: near(manifest.files.ogg), mp3: near(manifest.files.mp3) };
+			} else {
+				({ manifest, files } = this.#source);
+			}
 			const probe = typeof Audio === 'undefined' ? null : new Audio();
 			const file =
-				manifest.files.ogg && probe?.canPlayType('audio/ogg; codecs=opus')
-					? manifest.files.ogg
-					: manifest.files.mp3;
+				files.ogg && probe?.canPlayType('audio/ogg; codecs=opus') ? files.ogg : files.mp3;
 			if (!file) return false;
-			const audio = await fetch(new URL(file, new URL(this.#url, location.href)));
+			const audio = await fetch(file);
 			if (!audio.ok) return false;
 			this.#buffer = await ctx.decodeAudioData(await audio.arrayBuffer());
 			this.#manifest = manifest;
@@ -236,6 +247,3 @@ function chime(ctx: AudioContext, at: number): number {
 	}
 	return at + 1.35;
 }
-
-/** The display's one announcer. */
-export const announcer = new Announcer();

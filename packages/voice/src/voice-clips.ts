@@ -10,7 +10,7 @@
 //   w_*      words of unit names; `w_rawat_jalan` covers "rawat jalan"
 //
 // To add a word, add it here (or record `w_<word>.wav` for a custom pack)
-// and rebuild the pack with `bun run voice:build` in apps/kiosk.
+// and rebuild the pack with `bun run voice:build` in packages/voice.
 
 export const PHRASES: Record<string, string> = {
 	call_number: 'Nomor antrean',

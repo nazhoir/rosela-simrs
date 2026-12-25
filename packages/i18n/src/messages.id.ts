@@ -332,6 +332,18 @@ export const messages = {
 	'devices.confirm_revoke': 'Cabut {name}? Perangkat langsung tidak bisa dipakai.',
 	'devices.last_seen': 'Terakhir aktif',
 	'devices.empty': 'Belum ada perangkat.',
+	'unit.call_voice': 'Suara panggilan',
+	'unit.call_voice.devices': 'Layar antrean',
+	'unit.call_voice.workstation': 'Komputer petugas',
+	'unit.call_voice.both': 'Layar dan komputer petugas',
+	'unit.call_voice_help':
+		'Komputer petugas: panggilan disuarakan oleh komputer di unit itu, misalnya komputer di meja dokter, tanpa perlu layar antrean.',
+	'call_voice.here': 'Bunyikan panggilan {unit} di komputer ini',
+	'call_voice.here_help':
+		'Nyalakan di satu komputer per ruangan, misalnya komputer di meja dokter, agar panggilan tidak terdengar dua kali.',
+	'call_voice.devices_only': 'Panggilan {unit} disuarakan oleh layar antrean.',
+	'call_voice.locked': 'Suara panggilan belum bisa diputar di komputer ini.',
+	'call_voice.enable': 'Aktifkan suara',
 	'devices.units': 'Unit yang dilayani',
 	'devices.units_all': 'Semua unit',
 	'devices.units_help':

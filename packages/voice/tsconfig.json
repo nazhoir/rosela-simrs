@@ -1,0 +1,10 @@
+{
+	"extends": "@rosela/config/tsconfig.base.json",
+	"compilerOptions": {
+		"types": ["bun", "vite/client"],
+		"noEmit": true,
+		"allowImportingTsExtensions": true,
+		"noUncheckedIndexedAccess": false
+	},
+	"include": ["src", "scripts"]
+}

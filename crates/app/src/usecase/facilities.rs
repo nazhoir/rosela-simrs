@@ -2,9 +2,10 @@
 //! Facilities and their master data: units, employees and tariffs.
 
 use super::{audit, validate};
+use crate::dto::CallVoice;
 use crate::dto::{
     Employee, EmployeeUpdate, Facility, NewEmployee, NewFacility, NewSchedule, NewTariff, NewUnit,
-    Schedule, Tariff, Unit,
+    Schedule, Tariff, Unit, UnitCallVoice,
 };
 use crate::{App, AppError, AppResult, RequestMeta};
 use rosela_auth::authz::Principal;
@@ -131,16 +132,53 @@ pub async fn list_units(app: &App, p: &Principal, facility: Uuid) -> AppResult<V
     Ok(core::list_units(&mut conn, facility)
         .await?
         .into_iter()
-        .map(|u| Unit {
-            id: u.id,
-            facility_id: u.facility_id,
-            code: u.code,
-            name: u.name,
-            kind: UnitKind::parse(&u.kind).unwrap_or(UnitKind::Other),
-            queue_prefix: u.queue_prefix,
-            is_active: u.is_active,
-        })
+        .map(unit_dto)
         .collect())
+}
+
+fn unit_dto(u: UnitRow) -> Unit {
+    Unit {
+        id: u.id,
+        facility_id: u.facility_id,
+        code: u.code,
+        name: u.name,
+        kind: UnitKind::parse(&u.kind).unwrap_or(UnitKind::Other),
+        queue_prefix: u.queue_prefix,
+        call_voice: CallVoice::parse(&u.call_voice).unwrap_or_default(),
+        is_active: u.is_active,
+    }
+}
+
+/// Chooses where the calls of a unit are said: its queue displays, its
+/// staff computers, or both.
+pub async fn set_unit_call_voice(
+    app: &App,
+    meta: &RequestMeta,
+    p: &Principal,
+    facility: Uuid,
+    unit_id: Uuid,
+    input: &UnitCallVoice,
+) -> AppResult<Unit> {
+    p.require(FacilityId(facility), codes::UNIT_MANAGE)?;
+    let mut tx = app.facility_tx(facility).await?;
+    if !core::set_unit_call_voice(&mut tx, facility, unit_id, input.call_voice.as_str()).await? {
+        return Err(AppError::NotFound("core.unit_not_found"));
+    }
+    let mut r = audit(
+        meta,
+        Some(p.user_id.0),
+        Some(facility),
+        "core.unit.call_voice",
+        "unit",
+    );
+    r.resource_id = Some(unit_id.to_string());
+    r.details = serde_json::json!({ "call_voice": input.call_voice.as_str() });
+    rosela_db::repo::audit::append(&mut tx, &r).await?;
+    let row = core::get_unit(&mut tx, facility, unit_id)
+        .await?
+        .ok_or(AppError::NotFound("core.unit_not_found"))?;
+    tx.commit().await?;
+    Ok(unit_dto(row))
 }
 
 fn queue_prefix(value: Option<&str>) -> AppResult<Option<String>> {
@@ -177,6 +215,7 @@ pub async fn create_unit(
         name: validate::required("name", &input.name, 200)?,
         kind: input.kind.as_str().to_owned(),
         queue_prefix: queue_prefix(input.queue_prefix.as_deref())?,
+        call_voice: input.call_voice.as_str().to_owned(),
         is_active: true,
     };
     let mut tx = app.facility_tx(facility).await?;
@@ -192,15 +231,7 @@ pub async fn create_unit(
     r.details = serde_json::json!({ "code": row.code });
     rosela_db::repo::audit::append(&mut tx, &r).await?;
     tx.commit().await?;
-    Ok(Unit {
-        id: row.id,
-        facility_id: row.facility_id,
-        code: row.code,
-        name: row.name,
-        kind: input.kind,
-        queue_prefix: row.queue_prefix,
-        is_active: row.is_active,
-    })
+    Ok(unit_dto(row))
 }
 
 fn employee_dto(e: EmployeeRow) -> Employee {
