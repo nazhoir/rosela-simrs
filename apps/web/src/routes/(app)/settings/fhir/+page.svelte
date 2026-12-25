@@ -25,8 +25,20 @@
 	let busy = $state(false);
 	let secret = $state<{ client_id: string; secret: string } | null>(null);
 	let editing = $state<string | null>(null);
-	let form = $state({ client_id: '', name: '', purpose: '', resource_types: [] as string[] });
-	let edit = $state({ name: '', purpose: '', resource_types: [] as string[], is_active: true });
+	let form = $state({
+		client_id: '',
+		name: '',
+		purpose: '',
+		resource_types: [] as string[],
+		include_contact: false
+	});
+	let edit = $state({
+		name: '',
+		purpose: '',
+		resource_types: [] as string[],
+		include_contact: false,
+		is_active: true
+	});
 	const base = typeof window === 'undefined' ? '' : `${window.location.origin}/fhir/r4`;
 
 	function toggle(list: string[], key: string, on: boolean) {
@@ -56,7 +68,7 @@
 			return;
 		}
 		secret = { client_id: data.client.client_id, secret: data.client_secret };
-		form = { client_id: '', name: '', purpose: '', resource_types: [] };
+		form = { client_id: '', name: '', purpose: '', resource_types: [], include_contact: false };
 		await load();
 	}
 
@@ -66,6 +78,7 @@
 			name: c.name,
 			purpose: c.purpose,
 			resource_types: [...c.resource_types],
+			include_contact: c.include_contact,
 			is_active: c.is_active
 		};
 	}
@@ -156,6 +169,9 @@
 							{/each}
 						</div>
 						<label class="flex items-center gap-2 text-sm">
+							<Checkbox bind:checked={edit.include_contact} /> Sertakan telepon dan alamat pasien
+						</label>
+						<label class="flex items-center gap-2 text-sm">
 							<Checkbox bind:checked={edit.is_active} /> Aktif
 						</label>
 						<p class="text-xs text-muted-foreground">
@@ -171,6 +187,7 @@
 					<p class="mt-1 text-sm">{c.purpose}</p>
 					<div class="mt-2 flex flex-wrap gap-1">
 						{#each c.resource_types as r (r)}<Badge>{r}</Badge>{/each}
+						{#if c.include_contact}<Badge tone="primary">Telepon dan alamat</Badge>{/if}
 					</div>
 					<div class="mt-2 flex gap-2">
 						<Button variant="outline" onclick={() => startEdit(c)}>Ubah</Button>
@@ -204,6 +221,13 @@
 				</label>
 			{/each}
 		</div>
+		<label class="flex items-start gap-2 text-sm">
+			<Checkbox class="mt-0.5" bind:checked={form.include_contact} />
+			<span>
+				Sertakan telepon dan alamat pasien. Biarkan tidak dicentang bila pihak ini cukup tahu
+				identitas pasien.
+			</span>
+		</label>
 		<div><Button type="submit" loading={busy}>Daftarkan</Button></div>
 	</form>
 </Card>

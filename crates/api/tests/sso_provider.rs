@@ -261,11 +261,6 @@ async fn applications_sign_staff_in_with_rosela(pool: PgPool) {
     assert_eq!(claims["nonce"], "n-123");
     assert_eq!(claims["preferred_username"], "perawat");
     let access = body["access_token"].as_str().unwrap().to_owned();
-    // A code works once.
-    let (status, body) = token(&admin, &form, Some(("lab-app", &secret))).await;
-    assert_eq!(status, StatusCode::BAD_REQUEST);
-    assert_eq!(body["error"], "invalid_grant");
-
     let mut app_server = Client::new(router.clone());
     let res = userinfo(&mut app_server, &access).await;
     assert_eq!(res.status, StatusCode::OK, "{}", res.body);
@@ -273,6 +268,147 @@ async fn applications_sign_staff_in_with_rosela(pool: PgPool) {
     assert_eq!(res.body["preferred_username"], "perawat");
     let res = userinfo(&mut app_server, "bukan-token").await;
     assert_eq!(res.status, StatusCode::UNAUTHORIZED);
+
+    // A code works once, and presenting it again ends the token it gave.
+    let (status, body) = token(&admin, &form, Some(("lab-app", &secret))).await;
+    assert_eq!(status, StatusCode::BAD_REQUEST);
+    assert_eq!(body["error"], "invalid_grant");
+    let res = userinfo(&mut app_server, &access).await;
+    assert_eq!(res.status, StatusCode::UNAUTHORIZED);
+    let replays: i64 =
+        sqlx::query_scalar("SELECT count(*) FROM audit.event WHERE action = 'sso.code_replayed'")
+            .fetch_one(&pool)
+            .await
+            .unwrap();
+    assert_eq!(replays, 1);
+
+    // prompt=login and max_age ask for a fresh sign-in.
+    let res = nurse
+        .get(&authorize("lab-app", lab_cb, "&scope=openid&prompt=login"))
+        .await;
+    let to = location(&res);
+    assert!(to.starts_with("/login?next="), "{to}");
+    let next = url::form_urlencoded::parse(to.split_once('?').unwrap().1.as_bytes())
+        .find(|(k, _)| k == "next")
+        .unwrap()
+        .1
+        .into_owned();
+    assert!(!next.contains("prompt"), "{next}");
+    assert!(next.contains("max_age=600"), "{next}");
+    // Signed in less than ten minutes ago: the request comes back with a code.
+    let res = nurse.get(&next).await;
+    assert!(
+        query(&location(&res), "code").is_some(),
+        "{}",
+        location(&res)
+    );
+    let res = nurse
+        .get(&authorize(
+            "lab-app",
+            lab_cb,
+            "&scope=openid&prompt=login%20none",
+        ))
+        .await;
+    assert_eq!(
+        query(&location(&res), "error").as_deref(),
+        Some("invalid_request")
+    );
+    tokio::time::sleep(std::time::Duration::from_millis(1100)).await;
+    let res = nurse
+        .get(&authorize(
+            "lab-app",
+            lab_cb,
+            "&scope=openid&max_age=0&prompt=none",
+        ))
+        .await;
+    assert_eq!(
+        query(&location(&res), "error").as_deref(),
+        Some("login_required")
+    );
+
+    // An application that is not the hospital's own asks first.
+    let res = admin
+        .post(
+            "/api/v1/sso/clients",
+            json!({ "client_id": "vendor-lab", "name": "Lab Rekanan",
+                    "redirect_uris": ["https://vendor.example/cb"], "confidential": true,
+                    "first_party": false }),
+        )
+        .await;
+    assert_eq!(res.body["client"]["first_party"], false, "{}", res.body);
+    let vendor_secret = res.body["client_secret"].as_str().unwrap().to_owned();
+    let vendor_cb = "https://vendor.example/cb";
+    let start = authorize("vendor-lab", vendor_cb, "&scope=openid%20profile&state=v1");
+    let res = nurse
+        .get(&authorize(
+            "vendor-lab",
+            vendor_cb,
+            "&scope=openid&prompt=none",
+        ))
+        .await;
+    assert_eq!(
+        query(&location(&res), "error").as_deref(),
+        Some("consent_required")
+    );
+    let res = nurse.get(&start).await;
+    let page = location(&res);
+    assert!(page.starts_with("/sso/consent?"), "{page}");
+    let res = nurse
+        .get("/api/v1/sso/consent?client_id=vendor-lab&scope=openid%20profile")
+        .await;
+    assert_eq!(res.body["name"], "Lab Rekanan", "{}", res.body);
+    assert_eq!(res.body["scopes"], json!(["openid", "profile"]));
+    let request: serde_json::Map<String, Value> =
+        url::form_urlencoded::parse(page.split_once('?').unwrap().1.as_bytes())
+            .map(|(k, v)| (k.into_owned(), json!(v)))
+            .collect();
+    let res = nurse
+        .post(
+            "/api/v1/sso/consent",
+            json!({ "request": request, "approve": false }),
+        )
+        .await;
+    let denied = res.body["redirect"].as_str().unwrap().to_owned();
+    assert!(denied.starts_with(vendor_cb), "{}", res.body);
+    assert_eq!(query(&denied, "error").as_deref(), Some("access_denied"));
+    assert_eq!(query(&denied, "state").as_deref(), Some("v1"));
+    let res = nurse
+        .post(
+            "/api/v1/sso/consent",
+            json!({ "request": request, "approve": true }),
+        )
+        .await;
+    let back = res.body["redirect"].as_str().unwrap().to_owned();
+    assert!(back.starts_with("/api/v1/sso/authorize?"), "{}", res.body);
+    let res = nurse.get(&back).await;
+    let code = query(&location(&res), "code").unwrap();
+    let (status, _) = token(
+        &admin,
+        &[
+            ("grant_type", "authorization_code"),
+            ("code", code.as_str()),
+            ("redirect_uri", vendor_cb),
+        ],
+        Some(("vendor-lab", &vendor_secret)),
+    )
+    .await;
+    assert_eq!(status, StatusCode::OK);
+    // Once allowed, it is not asked again, unless the request says so.
+    let res = nurse.get(&start).await;
+    assert!(
+        query(&location(&res), "code").is_some(),
+        "{}",
+        location(&res)
+    );
+    let res = nurse
+        .get(&authorize(
+            "vendor-lab",
+            vendor_cb,
+            "&scope=openid&prompt=consent",
+        ))
+        .await;
+    assert!(location(&res).starts_with("/sso/consent?"));
+    assert!(!location(&res).contains("prompt"));
 
     // A public client proves itself with PKCE.
     let verifier = "dBjftJeZ4CVP-mB92K27uhbUJU1p1r_wW1gFWFOEjXk-rosela";

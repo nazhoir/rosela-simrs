@@ -16894,10 +16894,20 @@
           {
             "name": "prompt",
             "in": "query",
-            "description": "`none` asks for no sign-in page: an error comes back instead.",
+            "description": "`none` asks for no sign-in page: an error comes back instead.\n`login` asks the user to sign in again, `consent` to be asked again.",
             "required": false,
             "schema": {
               "type": "string"
+            }
+          },
+          {
+            "name": "max_age",
+            "in": "query",
+            "description": "Seconds since the user last signed in after which they sign in again.",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
             }
           }
         ],
@@ -17098,6 +17108,114 @@
             }
           },
           "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/sso/consent": {
+      "get": {
+        "tags": [
+          "sso"
+        ],
+        "summary": "The application and scopes the consent page asks about",
+        "operationId": "getSsoConsent",
+        "parameters": [
+          {
+            "name": "client_id",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "scope",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SsoConsentInfo"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "sso"
+        ],
+        "summary": "The signed-in user's answer on the consent page",
+        "operationId": "decideSsoConsent",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SsoConsentDecision"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SsoConsentResult"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "422": {
             "description": "",
             "content": {
               "application/json": {
@@ -18359,6 +18477,74 @@
           "seq": {
             "type": "integer",
             "format": "int64"
+          }
+        }
+      },
+      "AuthorizeQuery": {
+        "type": "object",
+        "properties": {
+          "client_id": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "code_challenge": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "code_challenge_method": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "max_age": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int64",
+            "description": "Seconds since the user last signed in after which they sign in again."
+          },
+          "nonce": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "prompt": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "`none` asks for no sign-in page: an error comes back instead.\n`login` asks the user to sign in again, `consent` to be asked again."
+          },
+          "redirect_uri": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "response_type": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "scope": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "state": {
+            "type": [
+              "string",
+              "null"
+            ]
           }
         }
       },
@@ -21728,6 +21914,7 @@
           "name",
           "purpose",
           "resource_types",
+          "include_contact",
           "is_active",
           "created_at"
         ],
@@ -21742,6 +21929,10 @@
           "id": {
             "type": "string",
             "format": "uuid"
+          },
+          "include_contact": {
+            "type": "boolean",
+            "description": "Whether Patient carries the patient's telephone and address."
           },
           "is_active": {
             "type": "boolean"
@@ -21779,6 +21970,9 @@
         "properties": {
           "client_id": {
             "type": "string"
+          },
+          "include_contact": {
+            "type": "boolean"
           },
           "name": {
             "type": "string"
@@ -21819,6 +22013,9 @@
           "is_active"
         ],
         "properties": {
+          "include_contact": {
+            "type": "boolean"
+          },
           "is_active": {
             "type": "boolean"
           },
@@ -24662,6 +24859,7 @@
                 "name",
                 "purpose",
                 "resource_types",
+                "include_contact",
                 "is_active",
                 "created_at"
               ],
@@ -24676,6 +24874,10 @@
                 "id": {
                   "type": "string",
                   "format": "uuid"
+                },
+                "include_contact": {
+                  "type": "boolean",
+                  "description": "Whether Patient carries the patient's telephone and address."
                 },
                 "is_active": {
                   "type": "boolean"
@@ -26630,6 +26832,7 @@
                 "confidential",
                 "redirect_uris",
                 "is_active",
+                "first_party",
                 "created_at"
               ],
               "properties": {
@@ -26643,6 +26846,10 @@
                 "created_at": {
                   "type": "string",
                   "format": "date-time"
+                },
+                "first_party": {
+                  "type": "boolean",
+                  "description": "The hospital's own application: no consent page is shown."
                 },
                 "id": {
                   "type": "string",
@@ -32566,6 +32773,7 @@
           "confidential",
           "redirect_uris",
           "is_active",
+          "first_party",
           "created_at"
         ],
         "properties": {
@@ -32579,6 +32787,10 @@
           "created_at": {
             "type": "string",
             "format": "date-time"
+          },
+          "first_party": {
+            "type": "boolean",
+            "description": "The hospital's own application: no consent page is shown."
           },
           "id": {
             "type": "string",
@@ -32614,6 +32826,10 @@
           "confidential": {
             "type": "boolean",
             "description": "A server-side application gets a secret; a native or single-page\none does not and must use PKCE."
+          },
+          "first_party": {
+            "type": "boolean",
+            "description": "False for an application that is not the hospital's own, whose users\nare asked before it gets their name."
           },
           "name": {
             "type": "string"
@@ -32652,6 +32868,9 @@
           "is_active"
         ],
         "properties": {
+          "first_party": {
+            "type": "boolean"
+          },
           "is_active": {
             "type": "boolean"
           },
@@ -32663,6 +32882,57 @@
             "items": {
               "type": "string"
             }
+          }
+        }
+      },
+      "SsoConsentDecision": {
+        "type": "object",
+        "description": "The user's answer on the consent page, with the request it answers.",
+        "required": [
+          "request",
+          "approve"
+        ],
+        "properties": {
+          "approve": {
+            "type": "boolean"
+          },
+          "request": {
+            "$ref": "#/components/schemas/AuthorizeQuery"
+          }
+        }
+      },
+      "SsoConsentInfo": {
+        "type": "object",
+        "description": "What the consent page shows: which application asks for what.",
+        "required": [
+          "client_id",
+          "name",
+          "scopes"
+        ],
+        "properties": {
+          "client_id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "scopes": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      },
+      "SsoConsentResult": {
+        "type": "object",
+        "description": "Where the browser goes after the consent page.",
+        "required": [
+          "redirect"
+        ],
+        "properties": {
+          "redirect": {
+            "type": "string"
           }
         }
       },

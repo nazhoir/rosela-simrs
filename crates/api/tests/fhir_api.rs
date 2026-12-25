@@ -238,6 +238,9 @@ async fn outside_parties_read_records_through_fhir(pool: PgPool) {
     assert_eq!(p["name"][0]["text"], "Lina Contoh");
     assert_eq!(p["birthDate"], birth.as_str());
     assert!(p["identifier"].to_string().contains("3301010101010007"));
+    // Telephone and address only go to parties that were given them.
+    assert!(p.get("telecom").is_none(), "{p}");
+    assert!(p.get("address").is_none(), "{p}");
     let (_, b) = fhir
         .get(
             "Patient?identifier=https://fhir.kemkes.go.id/id/nik|3301010101010007",
@@ -401,7 +404,8 @@ async fn outside_parties_read_records_through_fhir(pool: PgPool) {
             &api(&format!("fhir/clients/{rujukan}")),
             Some(
                 json!({ "name": "RS Rujukan Contoh", "purpose": "Melanjutkan perawatan",
-                         "resource_types": ["Patient"], "is_active": true }),
+                         "resource_types": ["Patient"], "include_contact": true,
+                         "is_active": true }),
             ),
             true,
         )
@@ -420,6 +424,9 @@ async fn outside_parties_read_records_through_fhir(pool: PgPool) {
     let token = body["access_token"].as_str().unwrap().to_owned();
     let (status, _) = fhir.get(&format!("Encounter/{visit}"), Some(&token)).await;
     assert_eq!(status, StatusCode::FORBIDDEN);
+    let (_, p) = fhir.get(&format!("Patient/{lina}"), Some(&token)).await;
+    assert_eq!(p["telecom"][0]["value"], "081200000001", "{p}");
+    assert_eq!(p["address"][0]["city"], "Kabupaten Contoh");
 }
 
 #[sqlx::test(migrator = "rosela_db::MIGRATOR")]

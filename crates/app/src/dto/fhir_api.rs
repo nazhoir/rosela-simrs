@@ -15,6 +15,8 @@ pub struct FhirClient {
     pub purpose: String,
     /// The FHIR resource types the party may read.
     pub resource_types: Vec<String>,
+    /// Whether Patient carries the patient's telephone and address.
+    pub include_contact: bool,
     pub is_active: bool,
     #[serde(with = "time::serde::rfc3339")]
     pub created_at: OffsetDateTime,
@@ -28,6 +30,8 @@ pub struct FhirClientInput {
     pub name: String,
     pub purpose: String,
     pub resource_types: Vec<String>,
+    #[serde(default)]
+    pub include_contact: bool,
 }
 
 #[derive(Debug, Deserialize, ToSchema)]
@@ -35,6 +39,8 @@ pub struct FhirClientUpdate {
     pub name: String,
     pub purpose: String,
     pub resource_types: Vec<String>,
+    #[serde(default)]
+    pub include_contact: bool,
     pub is_active: bool,
 }
 

@@ -1,0 +1,16 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO iam.sso_consent (user_id, client_id, scope) VALUES ($1, $2, $3)\n         ON CONFLICT (user_id, client_id) DO UPDATE SET scope = EXCLUDED.scope,\n             granted_at = now()",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid",
+        "Text"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "e3fab5ab85adb89120fe665777c3c54c06a5be87772606af04610990692ac6a5"
+}

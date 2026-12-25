@@ -57,6 +57,10 @@ pub fn v1() -> Router<App> {
         .route("/sso/authorize", get(sso_provider::authorize))
         .route("/sso/token", post(sso_provider::token))
         .route(
+            "/sso/consent",
+            get(sso_provider::consent_info).post(sso_provider::decide_consent),
+        )
+        .route(
             "/sso/userinfo",
             get(sso_provider::userinfo).post(sso_provider::userinfo),
         )

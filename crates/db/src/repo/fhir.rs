@@ -17,6 +17,8 @@ pub struct ClientRow {
     pub purpose: String,
     pub secret_digest: String,
     pub resource_types: Vec<String>,
+    /// Whether Patient carries telephone and address.
+    pub include_contact: bool,
     pub is_active: bool,
     pub created_at: OffsetDateTime,
     pub last_used_at: Option<OffsetDateTime>,
@@ -26,7 +28,7 @@ pub async fn clients(c: &mut PgConnection, facility_id: Uuid) -> sqlx::Result<Ve
     sqlx::query_as!(
         ClientRow,
         "SELECT id, facility_id, client_id, name, purpose, secret_digest, resource_types,
-                is_active, created_at, last_used_at
+                include_contact, is_active, created_at, last_used_at
          FROM fhir.client WHERE facility_id = $1 ORDER BY name",
         facility_id
     )
@@ -42,7 +44,7 @@ pub async fn client(
     sqlx::query_as!(
         ClientRow,
         "SELECT id, facility_id, client_id, name, purpose, secret_digest, resource_types,
-                is_active, created_at, last_used_at
+                include_contact, is_active, created_at, last_used_at
          FROM fhir.client WHERE facility_id = $1 AND id = $2",
         facility_id,
         id
@@ -60,7 +62,7 @@ pub async fn client_by_client_id(
     sqlx::query_as!(
         ClientRow,
         "SELECT id, facility_id, client_id, name, purpose, secret_digest, resource_types,
-                is_active, created_at, last_used_at
+                include_contact, is_active, created_at, last_used_at
          FROM fhir.client WHERE client_id = $1",
         client_id
     )
@@ -76,6 +78,7 @@ pub struct NewClient<'a> {
     pub purpose: &'a str,
     pub secret_digest: &'a str,
     pub resource_types: &'a [String],
+    pub include_contact: bool,
     pub created_by: Uuid,
 }
 
@@ -83,8 +86,8 @@ pub struct NewClient<'a> {
 pub async fn insert_client(c: &mut PgConnection, n: &NewClient<'_>) -> sqlx::Result<bool> {
     let done = sqlx::query!(
         "INSERT INTO fhir.client (id, facility_id, client_id, name, purpose, secret_digest,
-                resource_types, created_by)
-         VALUES ($1, $2, $3, $4, $5, $6, $7, $8)
+                resource_types, include_contact, created_by)
+         VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)
          ON CONFLICT (client_id) DO NOTHING",
         n.id,
         n.facility_id,
@@ -93,6 +96,7 @@ pub async fn insert_client(c: &mut PgConnection, n: &NewClient<'_>) -> sqlx::Res
         n.purpose,
         n.secret_digest,
         n.resource_types,
+        n.include_contact,
         n.created_by
     )
     .execute(c)
@@ -101,6 +105,7 @@ pub async fn insert_client(c: &mut PgConnection, n: &NewClient<'_>) -> sqlx::Res
 }
 
 /// Changes a client; narrowing it or turning it off ends its tokens.
+#[allow(clippy::too_many_arguments)]
 pub async fn update_client(
     c: &mut PgConnection,
     facility_id: Uuid,
@@ -108,16 +113,19 @@ pub async fn update_client(
     name: &str,
     purpose: &str,
     resource_types: &[String],
+    include_contact: bool,
     is_active: bool,
 ) -> sqlx::Result<bool> {
     let done = sqlx::query!(
-        "UPDATE fhir.client SET name = $3, purpose = $4, resource_types = $5, is_active = $6
+        "UPDATE fhir.client SET name = $3, purpose = $4, resource_types = $5,
+                include_contact = $6, is_active = $7
          WHERE facility_id = $1 AND id = $2",
         facility_id,
         id,
         name,
         purpose,
         resource_types,
+        include_contact,
         is_active
     )
     .execute(&mut *c)
@@ -188,7 +196,7 @@ pub async fn token_client(c: &mut PgConnection, digest: &str) -> sqlx::Result<Op
     sqlx::query_as!(
         ClientRow,
         "SELECT c.id, c.facility_id, c.client_id, c.name, c.purpose, c.secret_digest,
-                c.resource_types, c.is_active, c.created_at, c.last_used_at
+                c.resource_types, c.include_contact, c.is_active, c.created_at, c.last_used_at
          FROM fhir.token t JOIN fhir.client c ON c.id = t.client_id
          WHERE t.token_digest = $1 AND t.expires_at > now() AND c.is_active",
         digest

@@ -4399,6 +4399,24 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/sso/consent": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The application and scopes the consent page asks about */
+        get: operations["getSsoConsent"];
+        put?: never;
+        /** The signed-in user's answer on the consent page */
+        post: operations["decideSsoConsent"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/sso/jwks": {
         parameters: {
             query?: never;
@@ -4833,6 +4851,26 @@ export interface components {
             resource_type: string;
             /** Format: int64 */
             seq: number;
+        };
+        AuthorizeQuery: {
+            client_id?: string | null;
+            code_challenge?: string | null;
+            code_challenge_method?: string | null;
+            /**
+             * Format: int64
+             * @description Seconds since the user last signed in after which they sign in again.
+             */
+            max_age?: number | null;
+            nonce?: string | null;
+            /**
+             * @description `none` asks for no sign-in page: an error comes back instead.
+             *     `login` asks the user to sign in again, `consent` to be asked again.
+             */
+            prompt?: string | null;
+            redirect_uri?: string | null;
+            response_type?: string | null;
+            scope?: string | null;
+            state?: string | null;
         };
         BalanceRow: {
             /** Format: uuid */
@@ -5875,6 +5913,8 @@ export interface components {
             created_at: string;
             /** Format: uuid */
             id: string;
+            /** @description Whether Patient carries the patient's telephone and address. */
+            include_contact: boolean;
             is_active: boolean;
             /** Format: date-time */
             last_used_at?: string | null;
@@ -5885,6 +5925,7 @@ export interface components {
         };
         FhirClientInput: {
             client_id: string;
+            include_contact?: boolean;
             name: string;
             purpose: string;
             resource_types: string[];
@@ -5895,6 +5936,7 @@ export interface components {
             client_secret: string;
         };
         FhirClientUpdate: {
+            include_contact?: boolean;
             is_active: boolean;
             name: string;
             purpose: string;
@@ -6717,6 +6759,8 @@ export interface components {
                 created_at: string;
                 /** Format: uuid */
                 id: string;
+                /** @description Whether Patient carries the patient's telephone and address. */
+                include_contact: boolean;
                 is_active: boolean;
                 /** Format: date-time */
                 last_used_at?: string | null;
@@ -7296,6 +7340,8 @@ export interface components {
                 confidential: boolean;
                 /** Format: date-time */
                 created_at: string;
+                /** @description The hospital's own application: no consent page is shown. */
+                first_party: boolean;
                 /** Format: uuid */
                 id: string;
                 is_active: boolean;
@@ -9088,6 +9134,8 @@ export interface components {
             confidential: boolean;
             /** Format: date-time */
             created_at: string;
+            /** @description The hospital's own application: no consent page is shown. */
+            first_party: boolean;
             /** Format: uuid */
             id: string;
             is_active: boolean;
@@ -9102,6 +9150,11 @@ export interface components {
              *     one does not and must use PKCE.
              */
             confidential: boolean;
+            /**
+             * @description False for an application that is not the hospital's own, whose users
+             *     are asked before it gets their name.
+             */
+            first_party?: boolean;
             name: string;
             redirect_uris: string[];
         };
@@ -9111,9 +9164,25 @@ export interface components {
             client_secret?: string | null;
         };
         SsoClientUpdate: {
+            first_party?: boolean;
             is_active: boolean;
             name: string;
             redirect_uris: string[];
+        };
+        /** @description The user's answer on the consent page, with the request it answers. */
+        SsoConsentDecision: {
+            approve: boolean;
+            request: components["schemas"]["AuthorizeQuery"];
+        };
+        /** @description What the consent page shows: which application asks for what. */
+        SsoConsentInfo: {
+            client_id: string;
+            name: string;
+            scopes: string[];
+        };
+        /** @description Where the browser goes after the consent page. */
+        SsoConsentResult: {
+            redirect: string;
         };
         SsoIdentity: {
             /** @description Verified e-mail address from the provider, if it gave one. */
@@ -20793,8 +20862,13 @@ export interface operations {
                 client_id?: string;
                 code_challenge?: string;
                 code_challenge_method?: string;
+                /** @description Seconds since the user last signed in after which they sign in again. */
+                max_age?: number;
                 nonce?: string;
-                /** @description `none` asks for no sign-in page: an error comes back instead. */
+                /**
+                 * @description `none` asks for no sign-in page: an error comes back instead.
+                 *     `login` asks the user to sign in again, `consent` to be asked again.
+                 */
                 prompt?: string;
                 redirect_uri?: string;
                 response_type?: string;
@@ -20958,6 +21032,83 @@ export interface operations {
                 };
             };
             409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    getSsoConsent: {
+        parameters: {
+            query: {
+                client_id: string;
+                scope?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SsoConsentInfo"];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    decideSsoConsent: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SsoConsentDecision"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SsoConsentResult"];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            422: {
                 headers: {
                     [name: string]: unknown;
                 };

@@ -1,0 +1,20 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE fhir.client SET name = $3, purpose = $4, resource_types = $5,\n                include_contact = $6, is_active = $7\n         WHERE facility_id = $1 AND id = $2",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid",
+        "Text",
+        "Text",
+        "TextArray",
+        "Bool",
+        "Bool"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "435e86dcfd517da73925eb228c454dea7e5dd1c966b961c153430858aaf954d9"
+}

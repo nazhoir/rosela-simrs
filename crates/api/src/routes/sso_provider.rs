@@ -5,7 +5,7 @@
 
 use crate::error::{ApiResult, ErrorBody};
 use crate::extract::{Auth, Meta, session_token};
-use axum::extract::{OriginalUri, Path, Query, State};
+use axum::extract::{Path, Query, State};
 use axum::response::{IntoResponse, Redirect, Response};
 use axum::{Form, Json};
 use base64::Engine;
@@ -13,8 +13,9 @@ use base64::engine::general_purpose::STANDARD;
 use http::{HeaderMap, HeaderValue, StatusCode, header};
 use rosela_app::App;
 use rosela_app::dto::{
-    AuthorizeQuery, List, SsoClient, SsoClientInput, SsoClientSecret, SsoClientUpdate, TokenError,
-    TokenRequest, TokenResponse, UserInfo,
+    AuthorizeQuery, List, SsoClient, SsoClientInput, SsoClientSecret, SsoClientUpdate,
+    SsoConsentDecision, SsoConsentInfo, SsoConsentResult, TokenError, TokenRequest, TokenResponse,
+    UserInfo,
 };
 use rosela_app::usecase::auth;
 use rosela_app::usecase::sso_provider::{self as uc, Authorize};
@@ -44,7 +45,6 @@ pub async fn authorize(
     State(app): State<App>,
     Meta(meta): Meta,
     headers: HeaderMap,
-    OriginalUri(uri): OriginalUri,
     Query(q): Query<AuthorizeQuery>,
 ) -> ApiResult<Response> {
     let user = match session_token(&headers, app.config.cookie_name()) {
@@ -56,11 +56,7 @@ pub async fn authorize(
     };
     Ok(match uc::authorize(&app, &meta, user, &q).await? {
         Authorize::Redirect(to) => Redirect::to(&to).into_response(),
-        Authorize::Login => {
-            let back = uri
-                .path_and_query()
-                .map(|p| p.as_str().to_owned())
-                .unwrap_or_default();
+        Authorize::Login(back) => {
             let next: String = url::form_urlencoded::byte_serialize(back.as_bytes()).collect();
             Redirect::to(&format!(
                 "{}?next={next}",
@@ -68,6 +64,7 @@ pub async fn authorize(
             ))
             .into_response()
         }
+        Authorize::Consent(page) => Redirect::to(&page).into_response(),
     })
 }
 
@@ -188,5 +185,41 @@ pub async fn rotate_secret(
 ) -> ApiResult<Json<SsoClientSecret>> {
     Ok(Json(
         uc::rotate_secret(&app, &meta, &a.principal, id).await?,
+    ))
+}
+
+#[derive(Debug, serde::Deserialize, utoipa::IntoParams)]
+#[into_params(parameter_in = Query)]
+pub struct ConsentQuery {
+    pub client_id: String,
+    pub scope: Option<String>,
+}
+
+/// The application and scopes the consent page asks about
+#[utoipa::path(get, path = "/api/v1/sso/consent", operation_id = "getSsoConsent", tag = "sso",
+    params(ConsentQuery),
+    responses((status = 200, body = SsoConsentInfo), (status = 401, body = ErrorBody), (status = 422, body = ErrorBody)))]
+pub async fn consent_info(
+    State(app): State<App>,
+    _a: Auth,
+    Query(q): Query<ConsentQuery>,
+) -> ApiResult<Json<SsoConsentInfo>> {
+    Ok(Json(
+        uc::consent_info(&app, &q.client_id, q.scope.as_deref()).await?,
+    ))
+}
+
+/// The signed-in user's answer on the consent page
+#[utoipa::path(post, path = "/api/v1/sso/consent", operation_id = "decideSsoConsent", tag = "sso",
+    request_body = SsoConsentDecision,
+    responses((status = 200, body = SsoConsentResult), (status = 401, body = ErrorBody), (status = 422, body = ErrorBody)))]
+pub async fn decide_consent(
+    State(app): State<App>,
+    Meta(meta): Meta,
+    a: Auth,
+    Json(req): Json<SsoConsentDecision>,
+) -> ApiResult<Json<SsoConsentResult>> {
+    Ok(Json(
+        uc::decide_consent(&app, &meta, a.principal.user_id.0, &req).await?,
     ))
 }

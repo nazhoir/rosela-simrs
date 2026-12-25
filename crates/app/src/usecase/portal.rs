@@ -34,6 +34,9 @@ use time::{Duration, OffsetDateTime};
 use uuid::Uuid;
 
 const ATTEMPTS_PER_IP: u64 = 30;
+/// Attempts on one account from all addresses together, per hour.
+const ATTEMPTS_PER_ACCOUNT: u64 = 50;
+const ACCOUNT_WINDOW_SECS: i64 = 60 * 60;
 const WINDOW_SECS: i64 = 15 * 60;
 const CODE_DAYS: i64 = 7;
 const IDLE_MINUTES: i32 = 30;
@@ -158,11 +161,25 @@ pub async fn facilities(app: &App) -> AppResult<Vec<PortalFacility>> {
         .collect())
 }
 
-fn lock_key(facility: Uuid, mrn: &str) -> String {
-    format!("portal:{facility}:{mrn}")
+/// The lock of an account is kept per address. Record numbers are given
+/// out in order, so a lock shared by every address would let anyone keep a
+/// patient out by guessing at their number; the patient's own address stays
+/// usable while the per-account cap below still bounds guessing from many.
+fn lock_key(meta: &RequestMeta, facility: Uuid, mrn: &str) -> String {
+    format!(
+        "portal:{facility}:{mrn}:ip:{}",
+        meta.ip.as_deref().unwrap_or("unknown")
+    )
 }
 
-async fn guard(app: &App, meta: &RequestMeta, what: &str, key: &str) -> AppResult<()> {
+async fn guard(
+    app: &App,
+    meta: &RequestMeta,
+    what: &str,
+    facility: Uuid,
+    mrn: &str,
+    key: &str,
+) -> AppResult<()> {
     let ip_key = format!(
         "portal:{what}:ip:{}",
         meta.ip.as_deref().unwrap_or("unknown")
@@ -170,6 +187,14 @@ async fn guard(app: &App, meta: &RequestMeta, what: &str, key: &str) -> AppResul
     if !app
         .limiter
         .hit(&ip_key, ATTEMPTS_PER_IP, WINDOW_SECS)
+        .await?
+    {
+        return Err(AppError::RateLimited);
+    }
+    let account_key = format!("portal:{what}:account:{facility}:{mrn}");
+    if !app
+        .limiter
+        .hit(&account_key, ATTEMPTS_PER_ACCOUNT, ACCOUNT_WINDOW_SECS)
         .await?
     {
         return Err(AppError::RateLimited);
@@ -256,8 +281,8 @@ pub async fn activate(
 ) -> AppResult<(String, PortalSessionInfo)> {
     let facility = input.facility_id;
     let mrn = input.mrn.trim().to_owned();
-    let key = lock_key(facility, &mrn);
-    guard(app, meta, "activate", &key).await?;
+    let key = lock_key(meta, facility, &mrn);
+    guard(app, meta, "activate", facility, &mrn, &key).await?;
     let password = hash(app, &input.password).await?;
     let found = {
         let mut tx = app.facility_tx(facility).await?;
@@ -304,8 +329,8 @@ pub async fn login(
 ) -> AppResult<(String, PortalSessionInfo)> {
     let facility = input.facility_id;
     let mrn = input.mrn.trim().to_owned();
-    let key = lock_key(facility, &mrn);
-    guard(app, meta, "login", &key).await?;
+    let key = lock_key(meta, facility, &mrn);
+    guard(app, meta, "login", facility, &mrn, &key).await?;
     let found = {
         let mut tx = app.facility_tx(facility).await?;
         repo::account_by_mrn(&mut tx, facility, &mrn).await?

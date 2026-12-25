@@ -1,0 +1,18 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE iam.sso_client SET name = $2, redirect_uris = $3, is_active = $4,\n                first_party = $5, updated_at = now()\n         WHERE id = $1",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Text",
+        "TextArray",
+        "Bool",
+        "Bool"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "7b24f088632799c4ac0947a9045da8938086a0e91b8212fa6cd6843770ebc2bf"
+}
