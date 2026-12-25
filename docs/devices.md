@@ -95,7 +95,9 @@ Tips for recording: a quiet room, the same distance from the microphone for ever
 said on its own in a steady, neutral tone (not rising as in a question). Edges and levels are
 trimmed and evened out by the build. To add a word of a unit name, add a file `w_<word>.wav`
 (`w_melati.wav`, or `w_rawat_jalan.wav` for a phrase); it is used for every unit name that has the
-word. Add new words to `WORDS` in `apps/kiosk/src/lib/voice-clips.ts` too, so they stay in the list
+word. A phrase clip covers up to three words and is preferred over its single words. An
+abbreviation can be recorded as one clip too, so it is not spelled from separate letters:
+`w_tht.wav` saying "Te, Ha, Te" is used for "Poli THT". Add new words to `WORDS` in `apps/kiosk/src/lib/voice-clips.ts` too, so they stay in the list
 the next time the pack is built. Options for eSpeak NG clips: `--voice id+f3` (an eSpeak NG voice)
 and `--speed 140` (words per minute).
 
