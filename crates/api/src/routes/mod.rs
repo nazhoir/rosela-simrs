@@ -10,6 +10,7 @@ pub mod devices;
 pub mod emergency;
 pub mod events;
 pub mod facilities;
+pub mod fhir_api;
 pub mod finance;
 pub mod health;
 pub mod hr;
@@ -67,6 +68,18 @@ pub fn v1() -> Router<App> {
         .route(
             "/sso/clients/{client_id}/secret",
             post(sso_provider::rotate_secret),
+        )
+        .route(
+            "/facilities/{facility_id}/fhir/clients",
+            get(fhir_api::clients).post(fhir_api::create_client),
+        )
+        .route(
+            "/facilities/{facility_id}/fhir/clients/{client_id}",
+            put(fhir_api::update_client),
+        )
+        .route(
+            "/facilities/{facility_id}/fhir/clients/{client_id}/secret",
+            post(fhir_api::rotate_secret),
         )
         .route("/portal/facilities", get(portal::facilities))
         .route("/portal/activate", post(portal::activate))

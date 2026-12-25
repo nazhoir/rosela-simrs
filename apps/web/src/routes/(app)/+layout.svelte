@@ -209,6 +209,12 @@
 					perm: 'telemetry.setting.manage'
 				},
 				{
+					href: '/(app)/settings/fhir',
+					label: t('nav.fhir_clients'),
+					icon: 'registry',
+					perm: 'fhir.client.manage'
+				},
+				{
 					href: '/(app)/settings/sso',
 					label: t('nav.sso_clients'),
 					icon: 'key',

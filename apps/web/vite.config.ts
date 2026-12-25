@@ -29,6 +29,10 @@ export default defineConfig({
 				target: process.env.ROSELA_API_URL ?? 'http://localhost:8080',
 				changeOrigin: false
 			},
+			'/fhir': {
+				target: process.env.ROSELA_API_URL ?? 'http://localhost:8080',
+				changeOrigin: false
+			},
 			'/.well-known/openid-configuration': {
 				target: process.env.ROSELA_API_URL ?? 'http://localhost:8080',
 				changeOrigin: false

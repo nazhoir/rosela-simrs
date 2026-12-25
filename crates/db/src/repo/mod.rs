@@ -7,6 +7,7 @@ pub mod claim;
 pub mod core;
 pub mod emergency;
 pub mod emr;
+pub mod fhir;
 pub mod finance;
 pub mod hr;
 pub mod iam;

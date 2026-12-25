@@ -25,6 +25,30 @@ pub struct Config {
     /// applications. Off until `issuer` is set.
     #[serde(default)]
     pub sso_provider: SsoProviderConfig,
+    #[serde(default)]
+    pub fhir: FhirConfig,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(default)]
+pub struct FhirConfig {
+    /// Public base of the FHIR API, without a trailing slash, for example
+    /// `https://simrs.rs.example/fhir/r4`. The API is off while it is empty.
+    pub base_url: Option<String>,
+    /// Lifetime of access tokens.
+    pub token_minutes: i64,
+    /// Requests each client may make per minute.
+    pub requests_per_minute: u64,
+}
+
+impl Default for FhirConfig {
+    fn default() -> Self {
+        Self {
+            base_url: None,
+            token_minutes: 15,
+            requests_per_minute: 300,
+        }
+    }
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -201,6 +225,7 @@ impl Default for Config {
             oidc: OidcConfig::default(),
             telemetry: TelemetryConfig::default(),
             sso_provider: SsoProviderConfig::default(),
+            fhir: FhirConfig::default(),
         }
     }
 }
