@@ -89,6 +89,28 @@ impl RateLimiter {
             .query_async::<()>(&mut conn)
             .await
     }
+
+    /// Remembers `key` for `secs` seconds, such as a device that signed in
+    /// to an account. Remembering it again starts the time anew.
+    pub async fn remember(&self, key: &str, secs: u64) -> redis::RedisResult<()> {
+        let mut conn = self.redis.clone();
+        redis::cmd("SET")
+            .arg(format!("{}known:{key}", self.prefix))
+            .arg(1)
+            .arg("EX")
+            .arg(secs)
+            .query_async::<()>(&mut conn)
+            .await
+    }
+
+    /// Whether `key` is remembered now.
+    pub async fn remembers(&self, key: &str) -> redis::RedisResult<bool> {
+        let mut conn = self.redis.clone();
+        redis::cmd("EXISTS")
+            .arg(format!("{}known:{key}", self.prefix))
+            .query_async(&mut conn)
+            .await
+    }
 }
 
 /// Failures before the first lock.

@@ -3,12 +3,12 @@
 //! patient's own sign-in and record.
 
 use crate::error::{ApiResult, ErrorBody};
-use crate::extract::{Auth, Meta, PORTAL_COOKIE, PortalAuth};
+use crate::extract::{Auth, Meta, PORTAL_COOKIE, PORTAL_DEVICE_COOKIE, PortalAuth, cookie};
 use crate::routes::auth::cookie_header;
 use axum::Json;
 use axum::extract::{Path, State};
 use axum::response::{IntoResponse, Response};
-use http::{StatusCode, header};
+use http::{HeaderMap, StatusCode, header};
 use rosela_app::App;
 use rosela_app::dto::{
     List, PortalAccess, PortalActivateInput, PortalFacility, PortalInvite, PortalInvoice,
@@ -20,14 +20,26 @@ use uuid::Uuid;
 
 /// Eight hours, the longest a portal session lives.
 const COOKIE_SECS: u64 = 8 * 3600;
+/// The device cookie outlives the time the server remembers the browser
+/// (90 days after its last sign-in), like the staff device cookie.
+const DEVICE_COOKIE_SECS: u64 = 400 * 86_400;
 
-fn signed_in(app: &App, token: &str, info: PortalSessionInfo) -> Response {
-    let mut res = Json(info).into_response();
-    res.headers_mut().insert(
+fn signed_in(app: &App, s: uc::PortalSignIn) -> Response {
+    let mut res = Json(s.info).into_response();
+    let headers = res.headers_mut();
+    headers.append(
         header::SET_COOKIE,
-        cookie_header(app, PORTAL_COOKIE, token, COOKIE_SECS),
+        cookie_header(app, PORTAL_COOKIE, &s.token, COOKIE_SECS),
+    );
+    headers.append(
+        header::SET_COOKIE,
+        cookie_header(app, PORTAL_DEVICE_COOKIE, &s.device, DEVICE_COOKIE_SECS),
     );
     res
+}
+
+fn device(headers: &HeaderMap) -> Option<String> {
+    cookie(headers, PORTAL_DEVICE_COOKIE).filter(|d| !d.is_empty())
 }
 
 #[utoipa::path(get, path = "/api/v1/facilities/{facility_id}/patients/{patient_id}/portal", operation_id = "getPortalAccess", tag = "portal",
@@ -89,10 +101,11 @@ pub async fn facilities(State(app): State<App>) -> ApiResult<Json<List<PortalFac
 pub async fn activate(
     State(app): State<App>,
     Meta(meta): Meta,
+    headers: HeaderMap,
     Json(req): Json<PortalActivateInput>,
 ) -> ApiResult<Response> {
-    let (token, info) = uc::activate(&app, &meta, &req).await?;
-    Ok(signed_in(&app, &token, info))
+    let done = uc::activate(&app, &meta, &req, device(&headers).as_deref()).await?;
+    Ok(signed_in(&app, done))
 }
 
 #[utoipa::path(post, path = "/api/v1/portal/login", operation_id = "portalLogin", tag = "portal",
@@ -101,10 +114,11 @@ pub async fn activate(
 pub async fn login(
     State(app): State<App>,
     Meta(meta): Meta,
+    headers: HeaderMap,
     Json(req): Json<PortalLoginInput>,
 ) -> ApiResult<Response> {
-    let (token, info) = uc::login(&app, &meta, &req).await?;
-    Ok(signed_in(&app, &token, info))
+    let done = uc::login(&app, &meta, &req, device(&headers).as_deref()).await?;
+    Ok(signed_in(&app, done))
 }
 
 #[utoipa::path(post, path = "/api/v1/portal/logout", operation_id = "portalLogout", tag = "portal",
