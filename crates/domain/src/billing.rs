@@ -24,6 +24,10 @@ code_enum! {
         Drug => "drug",
         Laboratory => "laboratory",
         Radiology => "radiology",
+        /// Days in a bed of a care class.
+        Room => "room",
+        /// A doctor's daily visit to an inpatient (visite).
+        DoctorVisit => "doctor_visit",
     }
 }
 

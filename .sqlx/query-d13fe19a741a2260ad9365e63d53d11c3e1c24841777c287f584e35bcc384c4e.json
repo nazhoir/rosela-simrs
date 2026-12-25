@@ -1,0 +1,24 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO inpatient.admission (visit_id, facility_id, patient_id, origin,\n                origin_visit_id, attending_id, care_class, entitled_class, admission_diagnosis,\n                admission_note, admitted_by)\n         VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11)",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid",
+        "Uuid",
+        "Text",
+        "Uuid",
+        "Uuid",
+        "Text",
+        "Text",
+        "Text",
+        "Text",
+        "Uuid"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "d13fe19a741a2260ad9365e63d53d11c3e1c24841777c287f584e35bcc384c4e"
+}

@@ -76,7 +76,7 @@ pub async fn list_locations(
         r#"SELECT u.id AS unit_id, u.name AS unit_name, l.location_id AS "location_id?"
            FROM core.unit u
            LEFT JOIN integration.satusehat_location l ON l.unit_id = u.id
-           WHERE u.facility_id = $1 AND u.kind IN ('outpatient', 'emergency')
+           WHERE u.facility_id = $1 AND u.kind IN ('outpatient', 'emergency', 'inpatient')
            ORDER BY u.code"#,
         facility_id
     )

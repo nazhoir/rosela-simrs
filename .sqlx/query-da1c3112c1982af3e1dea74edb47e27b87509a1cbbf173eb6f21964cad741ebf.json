@@ -1,6 +1,6 @@
 {
   "db_name": "PostgreSQL",
-  "query": "SELECT u.id AS unit_id, u.name AS unit_name,\n                  t.registration_tariff_id AS \"registration_tariff_id?\",\n                  t.consultation_tariff_id AS \"consultation_tariff_id?\"\n           FROM core.unit u\n           LEFT JOIN billing.unit_tariff t ON t.unit_id = u.id\n           WHERE u.facility_id = $1 AND u.kind = 'outpatient'\n           ORDER BY u.code",
+  "query": "SELECT u.id AS unit_id, u.name AS unit_name,\n                  t.registration_tariff_id AS \"registration_tariff_id?\",\n                  t.consultation_tariff_id AS \"consultation_tariff_id?\"\n           FROM core.unit u\n           LEFT JOIN billing.unit_tariff t ON t.unit_id = u.id\n           WHERE u.facility_id = $1 AND u.kind IN ('outpatient', 'inpatient')\n           ORDER BY u.code",
   "describe": {
     "columns": [
       {
@@ -36,5 +36,5 @@
       true
     ]
   },
-  "hash": "a554c27a61c0efe0b0182af9ef0b358aae992dbaa6385154b47193ddd08268a1"
+  "hash": "da1c3112c1982af3e1dea74edb47e27b87509a1cbbf173eb6f21964cad741ebf"
 }

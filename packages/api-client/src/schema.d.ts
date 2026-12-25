@@ -1029,6 +1029,224 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/facilities/{facility_id}/inpatient/admissions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Patients in the wards, and those discharged in the last 7 days */
+        get: operations["listAdmissions"];
+        put?: never;
+        /** Admits a patient to a free bed */
+        post: operations["admitPatient"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/facilities/{facility_id}/inpatient/admissions/{visit_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["getAdmission"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/facilities/{facility_id}/inpatient/admissions/{visit_id}/attending": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Hands the patient to another attending doctor (DPJP) */
+        put: operations["setAttendingDoctor"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/facilities/{facility_id}/inpatient/admissions/{visit_id}/discharge": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Discharges the patient with the discharge summary */
+        post: operations["dischargePatient"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/facilities/{facility_id}/inpatient/admissions/{visit_id}/transfer": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Moves the patient to another free bed */
+        post: operations["transferPatient"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/facilities/{facility_id}/inpatient/beds/{bed_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Changes a bed's status (cleaned, out of use) or takes it out of use */
+        put: operations["updateBed"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/facilities/{facility_id}/inpatient/board": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Every bed of the wards with its status and patient */
+        get: operations["bedBoard"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/facilities/{facility_id}/inpatient/class-tariffs": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The daily tariff of each care class */
+        get: operations["listClassTariffs"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/facilities/{facility_id}/inpatient/class-tariffs/{care_class}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: operations["setClassTariff"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/facilities/{facility_id}/inpatient/pending": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Emergency patients admitted by the doctor who have no bed yet */
+        get: operations["pendingAdmissions"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/facilities/{facility_id}/inpatient/rooms": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Rooms of the wards with their beds */
+        get: operations["listRooms"];
+        put?: never;
+        post: operations["createRoom"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/facilities/{facility_id}/inpatient/rooms/{room_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: operations["updateRoom"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/facilities/{facility_id}/inpatient/rooms/{room_id}/beds": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["addBed"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/facilities/{facility_id}/invoices/{invoice_id}": {
         parameters: {
             query?: never;
@@ -2395,6 +2613,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/facilities/{facility_id}/visits/{visit_id}/prescription/submit": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Sends the draft prescription of an inpatient to the pharmacy now */
+        post: operations["submitPrescription"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/facilities/{facility_id}/visits/{visit_id}/procedures": {
         parameters: {
             query?: never;
@@ -2693,6 +2928,68 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        Admission: {
+            admission_diagnosis: string;
+            admission_note?: string | null;
+            /** Format: date-time */
+            admitted_at: string;
+            admitted_by_name: string;
+            /** Format: uuid */
+            attending_id: string;
+            attending_name: string;
+            bed_code?: string | null;
+            /** Format: uuid */
+            bed_id?: string | null;
+            care_class: components["schemas"]["CareClass"];
+            discharge?: null | components["schemas"]["Discharge"];
+            entitled_class?: null | components["schemas"]["EntitledClass"];
+            /**
+             * Format: int64
+             * @description Days so far, or of the whole stay once discharged.
+             */
+            length_of_stay: number;
+            origin: components["schemas"]["AdmissionOrigin"];
+            /** Format: uuid */
+            origin_visit_id?: string | null;
+            room_name?: string | null;
+            /**
+             * @description Every bed of the stay, oldest first; filled when one admission is
+             *     opened.
+             */
+            stays: components["schemas"]["BedStay"][];
+            visit: components["schemas"]["Visit"];
+        };
+        AdmissionInput: {
+            /** @description The working diagnosis on admission. */
+            admission_diagnosis: string;
+            /**
+             * Format: uuid
+             * @description Dokter penanggung jawab pelayanan (DPJP).
+             */
+            attending_id: string;
+            /**
+             * Format: uuid
+             * @description A free bed; its room gives the ward and the care class.
+             */
+            bed_id: string;
+            entitled_class?: null | components["schemas"]["EntitledClass"];
+            note?: string | null;
+            origin: components["schemas"]["AdmissionOrigin"];
+            /**
+             * Format: uuid
+             * @description The emergency visit with the disposition "admitted", or the
+             *     outpatient visit the doctor admitted from.
+             */
+            origin_visit_id?: string | null;
+            /** Format: uuid */
+            patient_id: string;
+            payer?: components["schemas"]["Payer"];
+        };
+        /**
+         * @description Where the patient came from.
+         * @enum {string}
+         */
+        AdmissionOrigin: "emergency" | "outpatient" | "direct";
         Allergy: {
             /** Format: uuid */
             id: string;
@@ -2761,6 +3058,10 @@ export interface components {
          * @enum {string}
          */
         ArrivalMode: "walk_in" | "ambulance" | "referral" | "police" | "other";
+        AttendingInput: {
+            /** Format: uuid */
+            attending_id: string;
+        };
         AuditEvent: {
             action: string;
             /** Format: uuid */
@@ -2800,11 +3101,94 @@ export interface components {
             /** @example 20 */
             quantity: string;
         };
+        Bed: {
+            code: string;
+            /** Format: uuid */
+            id: string;
+            is_active: boolean;
+            status: components["schemas"]["BedStatus"];
+            /** Format: date-time */
+            status_at: string;
+        };
+        BedInput: {
+            code: string;
+        };
+        BedOccupant: {
+            /** Format: date-time */
+            admitted_at: string;
+            attending_name: string;
+            /**
+             * Format: int64
+             * @description Days since admission, as counted for the length of stay.
+             */
+            length_of_stay: number;
+            mrn: string;
+            /** Format: uuid */
+            patient_id: string;
+            patient_name: string;
+            payer: components["schemas"]["Payer"];
+            sex: components["schemas"]["Sex"];
+            /** Format: uuid */
+            visit_id: string;
+        };
+        /** @enum {string} */
+        BedStatus: "available" | "occupied" | "cleaning" | "maintenance";
+        BedStay: {
+            bed_code: string;
+            /** Format: uuid */
+            bed_id: string;
+            care_class: components["schemas"]["CareClass"];
+            /** Format: date-time */
+            ended_at?: string | null;
+            /** Format: uuid */
+            id: string;
+            moved_by_name: string;
+            reason?: string | null;
+            room_name: string;
+            /** Format: date-time */
+            started_at: string;
+            unit_name: string;
+        };
+        BedTransferInput: {
+            /**
+             * Format: uuid
+             * @description A free bed, in the same ward or another.
+             */
+            bed_id: string;
+            reason: string;
+        };
+        /**
+         * @description Cleaning to available, available or cleaning to maintenance,
+         *     maintenance to available, or taking a free bed out of use.
+         */
+        BedUpdate: {
+            is_active?: boolean | null;
+            status?: null | components["schemas"]["BedStatus"];
+        };
         /**
          * @description What a visit still waits for before the cashier can take payment.
          * @enum {string}
          */
         BillingWait: "examination" | "pharmacy";
+        /** @description One bed on the board. */
+        BoardBed: {
+            bed_code: string;
+            /** Format: uuid */
+            bed_id: string;
+            care_class: components["schemas"]["CareClass"];
+            occupant?: null | components["schemas"]["BedOccupant"];
+            room_code: string;
+            /** Format: uuid */
+            room_id: string;
+            room_name: string;
+            room_sex: components["schemas"]["RoomSex"];
+            status: components["schemas"]["BedStatus"];
+            /** Format: date-time */
+            status_at: string;
+            /** Format: uuid */
+            unit_id: string;
+            unit_name: string;
+        };
         BoardTicket: {
             /** @description "S. A." for Siti Aminah. */
             initials: string;
@@ -2874,6 +3258,11 @@ export interface components {
         CancelOrderInput: {
             reason: string;
         };
+        /**
+         * @description The care class of a room (kelas perawatan).
+         * @enum {string}
+         */
+        CareClass: "vvip" | "vip" | "class_1" | "class_2" | "class_3" | "icu" | "iccu" | "nicu" | "picu" | "hcu" | "isolation";
         /** @enum {string} */
         CaseKind: "trauma" | "non_trauma";
         /**
@@ -2909,6 +3298,20 @@ export interface components {
             visit_status: components["schemas"]["VisitStatus"];
             waiting_for?: null | components["schemas"]["BillingWait"];
         };
+        ClassTariff: {
+            amount?: string | null;
+            care_class: components["schemas"]["CareClass"];
+            /** Format: uuid */
+            tariff_id?: string | null;
+            tariff_name?: string | null;
+        };
+        ClassTariffInput: {
+            /**
+             * Format: uuid
+             * @description The daily tariff of the class; empty to charge nothing for it.
+             */
+            tariff_id?: string | null;
+        };
         /** @enum {string} */
         ClientKind: "browser" | "native";
         /**
@@ -2918,10 +3321,20 @@ export interface components {
         ClinicalRecord: {
             allergies: components["schemas"]["Allergy"][];
             diagnoses: components["schemas"]["Diagnosis"][];
+            /**
+             * @description For an inpatient: the prescriptions written before the latest one,
+             *     newest first.
+             */
+            earlier_prescriptions: components["schemas"]["Prescription"][];
             /** @description False once the visit is closed and the correction window has passed. */
             editable: boolean;
             /** @description Earlier finished visits, newest first. */
             history: components["schemas"]["HistoryVisit"][];
+            /**
+             * @description True for an inpatient stay: prescriptions go to the pharmacy one by
+             *     one, and only the discharge ends the visit.
+             */
+            inpatient: boolean;
             notes: components["schemas"]["Note"][];
             patient: components["schemas"]["PatientSummary"];
             prescription?: null | components["schemas"]["Prescription"];
@@ -3045,6 +3458,46 @@ export interface components {
         };
         /** @enum {string} */
         DiagnosisKind: "primary" | "secondary";
+        Discharge: {
+            condition: components["schemas"]["DischargeCondition"];
+            /** Format: date-time */
+            discharged_at: string;
+            discharged_by_name?: string | null;
+            follow_up?: string | null;
+            hospital_course?: string | null;
+            instructions?: string | null;
+            kind: components["schemas"]["DischargeKind"];
+            reason?: string | null;
+            referred_to?: string | null;
+            /** Format: date-time */
+            time_of_death?: string | null;
+        };
+        /**
+         * @description The patient's state at discharge (keadaan keluar).
+         * @enum {string}
+         */
+        DischargeCondition: "recovered" | "improved" | "not_improved" | "died";
+        DischargeInput: {
+            condition: components["schemas"]["DischargeCondition"];
+            /** @description The follow-up visit, for example the polyclinic and date. */
+            follow_up?: string | null;
+            /** @description The course of the stay (ringkasan perawatan). */
+            hospital_course: string;
+            /** @description Instructions for the patient at home. */
+            instructions?: string | null;
+            kind: components["schemas"]["DischargeKind"];
+            /** @description Why the patient was referred or left against advice. */
+            reason?: string | null;
+            /** @description The facility, for a referral. */
+            referred_to?: string | null;
+            /** Format: date-time */
+            time_of_death?: string | null;
+        };
+        /**
+         * @description How the patient left (cara keluar).
+         * @enum {string}
+         */
+        DischargeKind: "on_advice" | "against_advice" | "referred" | "absconded" | "died";
         Dispense: {
             counselled: boolean;
             /** Format: date-time */
@@ -3220,6 +3673,11 @@ export interface components {
             practitioner_kind?: null | components["schemas"]["PractitionerKind"];
             profession: string;
         };
+        /**
+         * @description The class a BPJS participant is entitled to (hak kelas).
+         * @enum {string}
+         */
+        EntitledClass: "class_1" | "class_2" | "class_3";
         ErrorBody: {
             error: components["schemas"]["ErrorDetail"];
         };
@@ -3555,7 +4013,41 @@ export interface components {
             user_name: string;
         };
         /** @enum {string} */
-        LineKind: "registration" | "consultation" | "procedure" | "drug" | "laboratory" | "radiology";
+        LineKind: "registration" | "consultation" | "procedure" | "drug" | "laboratory" | "radiology" | "room" | "doctor_visit";
+        /** @description Wrapper for list responses, leaving room for a cursor later. */
+        List_Admission: {
+            items: {
+                admission_diagnosis: string;
+                admission_note?: string | null;
+                /** Format: date-time */
+                admitted_at: string;
+                admitted_by_name: string;
+                /** Format: uuid */
+                attending_id: string;
+                attending_name: string;
+                bed_code?: string | null;
+                /** Format: uuid */
+                bed_id?: string | null;
+                care_class: components["schemas"]["CareClass"];
+                discharge?: null | components["schemas"]["Discharge"];
+                entitled_class?: null | components["schemas"]["EntitledClass"];
+                /**
+                 * Format: int64
+                 * @description Days so far, or of the whole stay once discharged.
+                 */
+                length_of_stay: number;
+                origin: components["schemas"]["AdmissionOrigin"];
+                /** Format: uuid */
+                origin_visit_id?: string | null;
+                room_name?: string | null;
+                /**
+                 * @description Every bed of the stay, oldest first; filled when one admission is
+                 *     opened.
+                 */
+                stays: components["schemas"]["BedStay"][];
+                visit: components["schemas"]["Visit"];
+            }[];
+        };
         /** @description Wrapper for list responses, leaving room for a cursor later. */
         List_Allergy: {
             items: {
@@ -3591,6 +4083,27 @@ export interface components {
             }[];
         };
         /** @description Wrapper for list responses, leaving room for a cursor later. */
+        List_BoardBed: {
+            items: {
+                bed_code: string;
+                /** Format: uuid */
+                bed_id: string;
+                care_class: components["schemas"]["CareClass"];
+                occupant?: null | components["schemas"]["BedOccupant"];
+                room_code: string;
+                /** Format: uuid */
+                room_id: string;
+                room_name: string;
+                room_sex: components["schemas"]["RoomSex"];
+                status: components["schemas"]["BedStatus"];
+                /** Format: date-time */
+                status_at: string;
+                /** Format: uuid */
+                unit_id: string;
+                unit_name: string;
+            }[];
+        };
+        /** @description Wrapper for list responses, leaving room for a cursor later. */
         List_BoardUnit: {
             items: {
                 calling?: null | components["schemas"]["BoardTicket"];
@@ -3601,6 +4114,16 @@ export interface components {
                 unit_name: string;
                 /** Format: int64 */
                 waiting: number;
+            }[];
+        };
+        /** @description Wrapper for list responses, leaving room for a cursor later. */
+        List_ClassTariff: {
+            items: {
+                amount?: string | null;
+                care_class: components["schemas"]["CareClass"];
+                /** Format: uuid */
+                tariff_id?: string | null;
+                tariff_name?: string | null;
             }[];
         };
         /** @description Wrapper for list responses, leaving room for a cursor later. */
@@ -3881,6 +4404,28 @@ export interface components {
             }[];
         };
         /** @description Wrapper for list responses, leaving room for a cursor later. */
+        List_PendingAdmission: {
+            items: {
+                /** @description The ward the emergency doctor wrote down. */
+                destination?: string | null;
+                /** @description The primary diagnosis of the emergency visit, if any. */
+                diagnosis?: string | null;
+                /** Format: date-time */
+                disposition_at: string;
+                mrn: string;
+                /** Format: uuid */
+                patient_id: string;
+                patient_name: string;
+                payer: components["schemas"]["Payer"];
+                /** Format: uuid */
+                practitioner_id?: string | null;
+                practitioner_name?: string | null;
+                sex: components["schemas"]["Sex"];
+                /** Format: uuid */
+                visit_id: string;
+            }[];
+        };
+        /** @description Wrapper for list responses, leaving room for a cursor later. */
         List_Permission: {
             items: {
                 code: string;
@@ -4020,6 +4565,25 @@ export interface components {
                  * @description Users holding this role in the facility.
                  */
                 user_count: number;
+            }[];
+        };
+        /** @description Wrapper for list responses, leaving room for a cursor later. */
+        List_Room: {
+            items: {
+                beds: components["schemas"]["Bed"][];
+                care_class: components["schemas"]["CareClass"];
+                code: string;
+                /** Format: uuid */
+                id: string;
+                is_active: boolean;
+                name: string;
+                sex: components["schemas"]["RoomSex"];
+                /**
+                 * Format: uuid
+                 * @description The ward (a unit of kind inpatient).
+                 */
+                unit_id: string;
+                unit_name: string;
             }[];
         };
         /** @description Wrapper for list responses, leaving room for a cursor later. */
@@ -4745,6 +5309,29 @@ export interface components {
         };
         /** @enum {string} */
         PaymentMethod: "cash" | "edc" | "bpjs";
+        /**
+         * @description An emergency patient whose disposition was "admitted" and who has no
+         *     bed yet.
+         */
+        PendingAdmission: {
+            /** @description The ward the emergency doctor wrote down. */
+            destination?: string | null;
+            /** @description The primary diagnosis of the emergency visit, if any. */
+            diagnosis?: string | null;
+            /** Format: date-time */
+            disposition_at: string;
+            mrn: string;
+            /** Format: uuid */
+            patient_id: string;
+            patient_name: string;
+            payer: components["schemas"]["Payer"];
+            /** Format: uuid */
+            practitioner_id?: string | null;
+            practitioner_name?: string | null;
+            sex: components["schemas"]["Sex"];
+            /** Format: uuid */
+            visit_id: string;
+        };
         PerformInput: {
             /** @description Contrast, exposure or anything the radiologist should know. */
             note?: string | null;
@@ -5119,6 +5706,40 @@ export interface components {
         RoleInput: {
             name: string;
             permissions: string[];
+        };
+        Room: {
+            beds: components["schemas"]["Bed"][];
+            care_class: components["schemas"]["CareClass"];
+            code: string;
+            /** Format: uuid */
+            id: string;
+            is_active: boolean;
+            name: string;
+            sex: components["schemas"]["RoomSex"];
+            /**
+             * Format: uuid
+             * @description The ward (a unit of kind inpatient).
+             */
+            unit_id: string;
+            unit_name: string;
+        };
+        RoomInput: {
+            /** @description Codes of the beds to create with the room, for example A, B, C. */
+            beds?: string[];
+            care_class: components["schemas"]["CareClass"];
+            code: string;
+            name: string;
+            sex?: components["schemas"]["RoomSex"];
+            /** Format: uuid */
+            unit_id: string;
+        };
+        /** @enum {string} */
+        RoomSex: "male" | "female" | "mixed";
+        RoomUpdate: {
+            care_class: components["schemas"]["CareClass"];
+            is_active: boolean;
+            name: string;
+            sex: components["schemas"]["RoomSex"];
         };
         RoundPatient: {
             /** Format: date-time */
@@ -7954,6 +8575,591 @@ export interface operations {
                 };
             };
             422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    listAdmissions: {
+        parameters: {
+            query?: {
+                /** @description Also patients discharged in the last 7 days. */
+                recent?: boolean;
+                /** @description Only this ward. */
+                unit_id?: string;
+            };
+            header?: never;
+            path: {
+                facility_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["List_Admission"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    admitPatient: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                facility_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AdmissionInput"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Admission"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    getAdmission: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                facility_id: string;
+                visit_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Admission"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    setAttendingDoctor: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                facility_id: string;
+                visit_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AttendingInput"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Admission"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    dischargePatient: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                facility_id: string;
+                visit_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DischargeInput"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Admission"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    transferPatient: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                facility_id: string;
+                visit_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["BedTransferInput"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Admission"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    updateBed: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                bed_id: string;
+                facility_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["BedUpdate"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Room"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    bedBoard: {
+        parameters: {
+            query?: {
+                /** @description Also patients discharged in the last 7 days. */
+                recent?: boolean;
+                /** @description Only this ward. */
+                unit_id?: string;
+            };
+            header?: never;
+            path: {
+                facility_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["List_BoardBed"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    listClassTariffs: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                facility_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["List_ClassTariff"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    setClassTariff: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                care_class: components["schemas"]["CareClass"];
+                facility_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ClassTariffInput"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["List_ClassTariff"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    pendingAdmissions: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                facility_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["List_PendingAdmission"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    listRooms: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                facility_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["List_Room"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    createRoom: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                facility_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RoomInput"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Room"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    updateRoom: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                facility_id: string;
+                room_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RoomUpdate"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Room"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    addBed: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                facility_id: string;
+                room_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["BedInput"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Room"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            409: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -11657,6 +12863,44 @@ export interface operations {
                 "application/json": components["schemas"]["PrescriptionInput"];
             };
         };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Prescription"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    submitPrescription: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                facility_id: string;
+                visit_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
         responses: {
             200: {
                 headers: {

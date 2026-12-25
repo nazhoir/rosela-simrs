@@ -1,0 +1,24 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE inpatient.admission SET discharged_at = now(), discharge_kind = $3,\n                discharge_condition = $4, time_of_death = $5, referred_to = $6,\n                discharge_reason = $7, hospital_course = $8, discharge_instructions = $9,\n                follow_up = $10, discharged_by = $11\n         WHERE facility_id = $1 AND visit_id = $2 AND discharged_at IS NULL",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid",
+        "Text",
+        "Text",
+        "Timestamptz",
+        "Text",
+        "Text",
+        "Text",
+        "Text",
+        "Text",
+        "Uuid"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "bfb649bb1211d84d696ba30425e589133235279ba6c98204bc20015c0617960f"
+}

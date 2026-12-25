@@ -1,0 +1,83 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT v.id AS visit_id, p.id AS patient_id, p.mrn, p.full_name AS patient_name, p.sex,\n                  v.payer, ea.destination, ea.disposition_at AS \"disposition_at!\",\n                  v.practitioner_id, e.full_name AS \"practitioner_name?\",\n                  (SELECT d.code || ' ' || d.display FROM emr.diagnosis d\n                   WHERE d.visit_id = v.id AND d.kind = 'primary' AND d.removed_at IS NULL\n                   LIMIT 1) AS diagnosis\n           FROM emergency.arrival ea\n           JOIN visit.visit v ON v.id = ea.visit_id\n           JOIN patient.patient p ON p.id = v.patient_id\n           LEFT JOIN core.employee e ON e.id = v.practitioner_id\n           WHERE ea.facility_id = $1 AND ea.disposition = 'admitted' AND ea.disposition_at >= $2\n             AND NOT EXISTS (SELECT FROM inpatient.admission a WHERE a.origin_visit_id = v.id)\n             AND NOT EXISTS (SELECT FROM inpatient.admission a\n                             WHERE a.patient_id = v.patient_id AND a.discharged_at IS NULL)\n           ORDER BY ea.disposition_at",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "visit_id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 1,
+        "name": "patient_id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 2,
+        "name": "mrn",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 3,
+        "name": "patient_name",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 4,
+        "name": "sex",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 5,
+        "name": "payer",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 6,
+        "name": "destination",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 7,
+        "name": "disposition_at!",
+        "type_info": "Timestamptz"
+      },
+      {
+        "ordinal": 8,
+        "name": "practitioner_id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 9,
+        "name": "practitioner_name?",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 10,
+        "name": "diagnosis",
+        "type_info": "Text"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Timestamptz"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      true,
+      true,
+      true,
+      false,
+      null
+    ]
+  },
+  "hash": "81359feca476199886ce5c57e0dacfc4f8e0e170d5fcac15045f9f214db855d3"
+}

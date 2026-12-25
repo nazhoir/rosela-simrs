@@ -287,7 +287,14 @@ pub struct ClinicalRecord {
     pub notes: Vec<Note>,
     pub diagnoses: Vec<Diagnosis>,
     pub procedures: Vec<Procedure>,
+    /// The latest prescription.
     pub prescription: Option<Prescription>,
+    /// For an inpatient: the prescriptions written before the latest one,
+    /// newest first.
+    pub earlier_prescriptions: Vec<Prescription>,
+    /// True for an inpatient stay: prescriptions go to the pharmacy one by
+    /// one, and only the discharge ends the visit.
+    pub inpatient: bool,
     /// Earlier finished visits, newest first.
     pub history: Vec<HistoryVisit>,
     /// False once the visit is closed and the correction window has passed.

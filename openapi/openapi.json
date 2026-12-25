@@ -2967,6 +2967,946 @@
         }
       }
     },
+    "/api/v1/facilities/{facility_id}/inpatient/admissions": {
+      "get": {
+        "tags": [
+          "inpatient"
+        ],
+        "summary": "Patients in the wards, and those discharged in the last 7 days",
+        "operationId": "listAdmissions",
+        "parameters": [
+          {
+            "name": "facility_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "unit_id",
+            "in": "query",
+            "description": "Only this ward.",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "recent",
+            "in": "query",
+            "description": "Also patients discharged in the last 7 days.",
+            "required": false,
+            "schema": {
+              "type": "boolean"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/List_Admission"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "inpatient"
+        ],
+        "summary": "Admits a patient to a free bed",
+        "operationId": "admitPatient",
+        "parameters": [
+          {
+            "name": "facility_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AdmissionInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Admission"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/facilities/{facility_id}/inpatient/admissions/{visit_id}": {
+      "get": {
+        "tags": [
+          "inpatient"
+        ],
+        "operationId": "getAdmission",
+        "parameters": [
+          {
+            "name": "facility_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "visit_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Admission"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/facilities/{facility_id}/inpatient/admissions/{visit_id}/attending": {
+      "put": {
+        "tags": [
+          "inpatient"
+        ],
+        "summary": "Hands the patient to another attending doctor (DPJP)",
+        "operationId": "setAttendingDoctor",
+        "parameters": [
+          {
+            "name": "facility_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "visit_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AttendingInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Admission"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/facilities/{facility_id}/inpatient/admissions/{visit_id}/discharge": {
+      "post": {
+        "tags": [
+          "inpatient"
+        ],
+        "summary": "Discharges the patient with the discharge summary",
+        "operationId": "dischargePatient",
+        "parameters": [
+          {
+            "name": "facility_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "visit_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DischargeInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Admission"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/facilities/{facility_id}/inpatient/admissions/{visit_id}/transfer": {
+      "post": {
+        "tags": [
+          "inpatient"
+        ],
+        "summary": "Moves the patient to another free bed",
+        "operationId": "transferPatient",
+        "parameters": [
+          {
+            "name": "facility_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "visit_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BedTransferInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Admission"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/facilities/{facility_id}/inpatient/beds/{bed_id}": {
+      "put": {
+        "tags": [
+          "inpatient"
+        ],
+        "summary": "Changes a bed's status (cleaned, out of use) or takes it out of use",
+        "operationId": "updateBed",
+        "parameters": [
+          {
+            "name": "facility_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "bed_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BedUpdate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Room"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/facilities/{facility_id}/inpatient/board": {
+      "get": {
+        "tags": [
+          "inpatient"
+        ],
+        "summary": "Every bed of the wards with its status and patient",
+        "operationId": "bedBoard",
+        "parameters": [
+          {
+            "name": "facility_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "unit_id",
+            "in": "query",
+            "description": "Only this ward.",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "recent",
+            "in": "query",
+            "description": "Also patients discharged in the last 7 days.",
+            "required": false,
+            "schema": {
+              "type": "boolean"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/List_BoardBed"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/facilities/{facility_id}/inpatient/class-tariffs": {
+      "get": {
+        "tags": [
+          "inpatient"
+        ],
+        "summary": "The daily tariff of each care class",
+        "operationId": "listClassTariffs",
+        "parameters": [
+          {
+            "name": "facility_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/List_ClassTariff"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/facilities/{facility_id}/inpatient/class-tariffs/{care_class}": {
+      "put": {
+        "tags": [
+          "inpatient"
+        ],
+        "operationId": "setClassTariff",
+        "parameters": [
+          {
+            "name": "facility_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "care_class",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/CareClass"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ClassTariffInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/List_ClassTariff"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/facilities/{facility_id}/inpatient/pending": {
+      "get": {
+        "tags": [
+          "inpatient"
+        ],
+        "summary": "Emergency patients admitted by the doctor who have no bed yet",
+        "operationId": "pendingAdmissions",
+        "parameters": [
+          {
+            "name": "facility_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/List_PendingAdmission"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/facilities/{facility_id}/inpatient/rooms": {
+      "get": {
+        "tags": [
+          "inpatient"
+        ],
+        "summary": "Rooms of the wards with their beds",
+        "operationId": "listRooms",
+        "parameters": [
+          {
+            "name": "facility_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/List_Room"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "inpatient"
+        ],
+        "operationId": "createRoom",
+        "parameters": [
+          {
+            "name": "facility_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RoomInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Room"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/facilities/{facility_id}/inpatient/rooms/{room_id}": {
+      "put": {
+        "tags": [
+          "inpatient"
+        ],
+        "operationId": "updateRoom",
+        "parameters": [
+          {
+            "name": "facility_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "room_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RoomUpdate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Room"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/facilities/{facility_id}/inpatient/rooms/{room_id}/beds": {
+      "post": {
+        "tags": [
+          "inpatient"
+        ],
+        "operationId": "addBed",
+        "parameters": [
+          {
+            "name": "facility_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "room_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BedInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Room"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/facilities/{facility_id}/invoices/{invoice_id}": {
       "get": {
         "tags": [
@@ -8903,6 +9843,67 @@
         }
       }
     },
+    "/api/v1/facilities/{facility_id}/visits/{visit_id}/prescription/submit": {
+      "post": {
+        "tags": [
+          "clinical"
+        ],
+        "summary": "Sends the draft prescription of an inpatient to the pharmacy now",
+        "operationId": "submitPrescription",
+        "parameters": [
+          {
+            "name": "facility_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "visit_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Prescription"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/facilities/{facility_id}/visits/{visit_id}/procedures": {
       "post": {
         "tags": [
@@ -9920,6 +10921,183 @@
   },
   "components": {
     "schemas": {
+      "Admission": {
+        "type": "object",
+        "required": [
+          "visit",
+          "origin",
+          "admitted_at",
+          "attending_id",
+          "attending_name",
+          "care_class",
+          "admission_diagnosis",
+          "admitted_by_name",
+          "length_of_stay",
+          "stays"
+        ],
+        "properties": {
+          "admission_diagnosis": {
+            "type": "string"
+          },
+          "admission_note": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "admitted_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "admitted_by_name": {
+            "type": "string"
+          },
+          "attending_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "attending_name": {
+            "type": "string"
+          },
+          "bed_code": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "bed_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
+          },
+          "care_class": {
+            "$ref": "#/components/schemas/CareClass"
+          },
+          "discharge": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/Discharge"
+              }
+            ]
+          },
+          "entitled_class": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/EntitledClass"
+              }
+            ]
+          },
+          "length_of_stay": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Days so far, or of the whole stay once discharged."
+          },
+          "origin": {
+            "$ref": "#/components/schemas/AdmissionOrigin"
+          },
+          "origin_visit_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
+          },
+          "room_name": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "stays": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/BedStay"
+            },
+            "description": "Every bed of the stay, oldest first; filled when one admission is\nopened."
+          },
+          "visit": {
+            "$ref": "#/components/schemas/Visit"
+          }
+        }
+      },
+      "AdmissionInput": {
+        "type": "object",
+        "required": [
+          "patient_id",
+          "bed_id",
+          "attending_id",
+          "origin",
+          "admission_diagnosis"
+        ],
+        "properties": {
+          "admission_diagnosis": {
+            "type": "string",
+            "description": "The working diagnosis on admission."
+          },
+          "attending_id": {
+            "type": "string",
+            "format": "uuid",
+            "description": "Dokter penanggung jawab pelayanan (DPJP)."
+          },
+          "bed_id": {
+            "type": "string",
+            "format": "uuid",
+            "description": "A free bed; its room gives the ward and the care class."
+          },
+          "entitled_class": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/EntitledClass",
+                "description": "For a BPJS participant: the class they are entitled to."
+              }
+            ]
+          },
+          "note": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "origin": {
+            "$ref": "#/components/schemas/AdmissionOrigin"
+          },
+          "origin_visit_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid",
+            "description": "The emergency visit with the disposition \"admitted\", or the\noutpatient visit the doctor admitted from."
+          },
+          "patient_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "payer": {
+            "$ref": "#/components/schemas/Payer"
+          }
+        }
+      },
+      "AdmissionOrigin": {
+        "type": "string",
+        "description": "Where the patient came from.",
+        "enum": [
+          "emergency",
+          "outpatient",
+          "direct"
+        ]
+      },
       "Allergy": {
         "type": "object",
         "required": [
@@ -10148,6 +11326,18 @@
           "other"
         ]
       },
+      "AttendingInput": {
+        "type": "object",
+        "required": [
+          "attending_id"
+        ],
+        "properties": {
+          "attending_id": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      },
       "AuditEvent": {
         "type": "object",
         "required": [
@@ -10286,6 +11476,197 @@
           }
         }
       },
+      "Bed": {
+        "type": "object",
+        "required": [
+          "id",
+          "code",
+          "status",
+          "status_at",
+          "is_active"
+        ],
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "is_active": {
+            "type": "boolean"
+          },
+          "status": {
+            "$ref": "#/components/schemas/BedStatus"
+          },
+          "status_at": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "BedInput": {
+        "type": "object",
+        "required": [
+          "code"
+        ],
+        "properties": {
+          "code": {
+            "type": "string"
+          }
+        }
+      },
+      "BedOccupant": {
+        "type": "object",
+        "required": [
+          "visit_id",
+          "patient_id",
+          "mrn",
+          "patient_name",
+          "sex",
+          "admitted_at",
+          "attending_name",
+          "payer",
+          "length_of_stay"
+        ],
+        "properties": {
+          "admitted_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "attending_name": {
+            "type": "string"
+          },
+          "length_of_stay": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Days since admission, as counted for the length of stay."
+          },
+          "mrn": {
+            "type": "string"
+          },
+          "patient_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "patient_name": {
+            "type": "string"
+          },
+          "payer": {
+            "$ref": "#/components/schemas/Payer"
+          },
+          "sex": {
+            "$ref": "#/components/schemas/Sex"
+          },
+          "visit_id": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      },
+      "BedStatus": {
+        "type": "string",
+        "enum": [
+          "available",
+          "occupied",
+          "cleaning",
+          "maintenance"
+        ]
+      },
+      "BedStay": {
+        "type": "object",
+        "required": [
+          "id",
+          "bed_id",
+          "bed_code",
+          "room_name",
+          "unit_name",
+          "care_class",
+          "started_at",
+          "moved_by_name"
+        ],
+        "properties": {
+          "bed_code": {
+            "type": "string"
+          },
+          "bed_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "care_class": {
+            "$ref": "#/components/schemas/CareClass"
+          },
+          "ended_at": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "moved_by_name": {
+            "type": "string"
+          },
+          "reason": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "room_name": {
+            "type": "string"
+          },
+          "started_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "unit_name": {
+            "type": "string"
+          }
+        }
+      },
+      "BedTransferInput": {
+        "type": "object",
+        "required": [
+          "bed_id",
+          "reason"
+        ],
+        "properties": {
+          "bed_id": {
+            "type": "string",
+            "format": "uuid",
+            "description": "A free bed, in the same ward or another."
+          },
+          "reason": {
+            "type": "string"
+          }
+        }
+      },
+      "BedUpdate": {
+        "type": "object",
+        "description": "Cleaning to available, available or cleaning to maintenance,\nmaintenance to available, or taking a free bed out of use.",
+        "properties": {
+          "is_active": {
+            "type": [
+              "boolean",
+              "null"
+            ]
+          },
+          "status": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/BedStatus"
+              }
+            ]
+          }
+        }
+      },
       "BillingWait": {
         "type": "string",
         "description": "What a visit still waits for before the cashier can take payment.",
@@ -10293,6 +11674,72 @@
           "examination",
           "pharmacy"
         ]
+      },
+      "BoardBed": {
+        "type": "object",
+        "description": "One bed on the board.",
+        "required": [
+          "bed_id",
+          "bed_code",
+          "status",
+          "status_at",
+          "room_id",
+          "room_code",
+          "room_name",
+          "care_class",
+          "room_sex",
+          "unit_id",
+          "unit_name"
+        ],
+        "properties": {
+          "bed_code": {
+            "type": "string"
+          },
+          "bed_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "care_class": {
+            "$ref": "#/components/schemas/CareClass"
+          },
+          "occupant": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/BedOccupant"
+              }
+            ]
+          },
+          "room_code": {
+            "type": "string"
+          },
+          "room_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "room_name": {
+            "type": "string"
+          },
+          "room_sex": {
+            "$ref": "#/components/schemas/RoomSex"
+          },
+          "status": {
+            "$ref": "#/components/schemas/BedStatus"
+          },
+          "status_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "unit_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "unit_name": {
+            "type": "string"
+          }
+        }
       },
       "BoardTicket": {
         "type": "object",
@@ -10539,6 +11986,23 @@
           }
         }
       },
+      "CareClass": {
+        "type": "string",
+        "description": "The care class of a room (kelas perawatan).",
+        "enum": [
+          "vvip",
+          "vip",
+          "class_1",
+          "class_2",
+          "class_3",
+          "icu",
+          "iccu",
+          "nicu",
+          "picu",
+          "hcu",
+          "isolation"
+        ]
+      },
       "CaseKind": {
         "type": "string",
         "enum": [
@@ -10674,6 +12138,49 @@
           }
         }
       },
+      "ClassTariff": {
+        "type": "object",
+        "required": [
+          "care_class"
+        ],
+        "properties": {
+          "amount": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "care_class": {
+            "$ref": "#/components/schemas/CareClass"
+          },
+          "tariff_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
+          },
+          "tariff_name": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        }
+      },
+      "ClassTariffInput": {
+        "type": "object",
+        "properties": {
+          "tariff_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid",
+            "description": "The daily tariff of the class; empty to charge nothing for it."
+          }
+        }
+      },
       "ClientKind": {
         "type": "string",
         "enum": [
@@ -10692,6 +12199,8 @@
           "notes",
           "diagnoses",
           "procedures",
+          "earlier_prescriptions",
+          "inpatient",
           "history",
           "editable"
         ],
@@ -10708,6 +12217,13 @@
               "$ref": "#/components/schemas/Diagnosis"
             }
           },
+          "earlier_prescriptions": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Prescription"
+            },
+            "description": "For an inpatient: the prescriptions written before the latest one,\nnewest first."
+          },
           "editable": {
             "type": "boolean",
             "description": "False once the visit is closed and the correction window has passed."
@@ -10718,6 +12234,10 @@
               "$ref": "#/components/schemas/HistoryVisit"
             },
             "description": "Earlier finished visits, newest first."
+          },
+          "inpatient": {
+            "type": "boolean",
+            "description": "True for an inpatient stay: prescriptions go to the pharmacy one by\none, and only the discharge ends the visit."
           },
           "notes": {
             "type": "array",
@@ -10734,7 +12254,8 @@
                 "type": "null"
               },
               {
-                "$ref": "#/components/schemas/Prescription"
+                "$ref": "#/components/schemas/Prescription",
+                "description": "The latest prescription."
               }
             ]
           },
@@ -11120,6 +12641,145 @@
         "enum": [
           "primary",
           "secondary"
+        ]
+      },
+      "Discharge": {
+        "type": "object",
+        "required": [
+          "kind",
+          "condition",
+          "discharged_at"
+        ],
+        "properties": {
+          "condition": {
+            "$ref": "#/components/schemas/DischargeCondition"
+          },
+          "discharged_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "discharged_by_name": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "follow_up": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "hospital_course": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "instructions": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "kind": {
+            "$ref": "#/components/schemas/DischargeKind"
+          },
+          "reason": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "referred_to": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "time_of_death": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          }
+        }
+      },
+      "DischargeCondition": {
+        "type": "string",
+        "description": "The patient's state at discharge (keadaan keluar).",
+        "enum": [
+          "recovered",
+          "improved",
+          "not_improved",
+          "died"
+        ]
+      },
+      "DischargeInput": {
+        "type": "object",
+        "required": [
+          "kind",
+          "condition",
+          "hospital_course"
+        ],
+        "properties": {
+          "condition": {
+            "$ref": "#/components/schemas/DischargeCondition"
+          },
+          "follow_up": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "The follow-up visit, for example the polyclinic and date."
+          },
+          "hospital_course": {
+            "type": "string",
+            "description": "The course of the stay (ringkasan perawatan)."
+          },
+          "instructions": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Instructions for the patient at home."
+          },
+          "kind": {
+            "$ref": "#/components/schemas/DischargeKind"
+          },
+          "reason": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Why the patient was referred or left against advice."
+          },
+          "referred_to": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "The facility, for a referral."
+          },
+          "time_of_death": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          }
+        }
+      },
+      "DischargeKind": {
+        "type": "string",
+        "description": "How the patient left (cara keluar).",
+        "enum": [
+          "on_advice",
+          "against_advice",
+          "referred",
+          "absconded",
+          "died"
         ]
       },
       "Dispense": {
@@ -11747,6 +13407,15 @@
             "type": "string"
           }
         }
+      },
+      "EntitledClass": {
+        "type": "string",
+        "description": "The class a BPJS participant is entitled to (hak kelas).",
+        "enum": [
+          "class_1",
+          "class_2",
+          "class_3"
+        ]
       },
       "ErrorBody": {
         "type": "object",
@@ -12857,8 +14526,129 @@
           "procedure",
           "drug",
           "laboratory",
-          "radiology"
+          "radiology",
+          "room",
+          "doctor_visit"
         ]
+      },
+      "List_Admission": {
+        "type": "object",
+        "description": "Wrapper for list responses, leaving room for a cursor later.",
+        "required": [
+          "items"
+        ],
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "visit",
+                "origin",
+                "admitted_at",
+                "attending_id",
+                "attending_name",
+                "care_class",
+                "admission_diagnosis",
+                "admitted_by_name",
+                "length_of_stay",
+                "stays"
+              ],
+              "properties": {
+                "admission_diagnosis": {
+                  "type": "string"
+                },
+                "admission_note": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "admitted_at": {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                "admitted_by_name": {
+                  "type": "string"
+                },
+                "attending_id": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "attending_name": {
+                  "type": "string"
+                },
+                "bed_code": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "bed_id": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "format": "uuid"
+                },
+                "care_class": {
+                  "$ref": "#/components/schemas/CareClass"
+                },
+                "discharge": {
+                  "oneOf": [
+                    {
+                      "type": "null"
+                    },
+                    {
+                      "$ref": "#/components/schemas/Discharge"
+                    }
+                  ]
+                },
+                "entitled_class": {
+                  "oneOf": [
+                    {
+                      "type": "null"
+                    },
+                    {
+                      "$ref": "#/components/schemas/EntitledClass"
+                    }
+                  ]
+                },
+                "length_of_stay": {
+                  "type": "integer",
+                  "format": "int64",
+                  "description": "Days so far, or of the whole stay once discharged."
+                },
+                "origin": {
+                  "$ref": "#/components/schemas/AdmissionOrigin"
+                },
+                "origin_visit_id": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "format": "uuid"
+                },
+                "room_name": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "stays": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/BedStay"
+                  },
+                  "description": "Every bed of the stay, oldest first; filled when one admission is\nopened."
+                },
+                "visit": {
+                  "$ref": "#/components/schemas/Visit"
+                }
+              }
+            }
+          }
+        }
       },
       "List_Allergy": {
         "type": "object",
@@ -12994,6 +14784,84 @@
           }
         }
       },
+      "List_BoardBed": {
+        "type": "object",
+        "description": "Wrapper for list responses, leaving room for a cursor later.",
+        "required": [
+          "items"
+        ],
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "description": "One bed on the board.",
+              "required": [
+                "bed_id",
+                "bed_code",
+                "status",
+                "status_at",
+                "room_id",
+                "room_code",
+                "room_name",
+                "care_class",
+                "room_sex",
+                "unit_id",
+                "unit_name"
+              ],
+              "properties": {
+                "bed_code": {
+                  "type": "string"
+                },
+                "bed_id": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "care_class": {
+                  "$ref": "#/components/schemas/CareClass"
+                },
+                "occupant": {
+                  "oneOf": [
+                    {
+                      "type": "null"
+                    },
+                    {
+                      "$ref": "#/components/schemas/BedOccupant"
+                    }
+                  ]
+                },
+                "room_code": {
+                  "type": "string"
+                },
+                "room_id": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "room_name": {
+                  "type": "string"
+                },
+                "room_sex": {
+                  "$ref": "#/components/schemas/RoomSex"
+                },
+                "status": {
+                  "$ref": "#/components/schemas/BedStatus"
+                },
+                "status_at": {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                "unit_id": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "unit_name": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      },
       "List_BoardUnit": {
         "type": "object",
         "description": "Wrapper for list responses, leaving room for a cursor later.",
@@ -13041,6 +14909,48 @@
                 "waiting": {
                   "type": "integer",
                   "format": "int64"
+                }
+              }
+            }
+          }
+        }
+      },
+      "List_ClassTariff": {
+        "type": "object",
+        "description": "Wrapper for list responses, leaving room for a cursor later.",
+        "required": [
+          "items"
+        ],
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "care_class"
+              ],
+              "properties": {
+                "amount": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "care_class": {
+                  "$ref": "#/components/schemas/CareClass"
+                },
+                "tariff_id": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "format": "uuid"
+                },
+                "tariff_name": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
                 }
               }
             }
@@ -14019,6 +15929,84 @@
           }
         }
       },
+      "List_PendingAdmission": {
+        "type": "object",
+        "description": "Wrapper for list responses, leaving room for a cursor later.",
+        "required": [
+          "items"
+        ],
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "description": "An emergency patient whose disposition was \"admitted\" and who has no\nbed yet.",
+              "required": [
+                "visit_id",
+                "patient_id",
+                "mrn",
+                "patient_name",
+                "sex",
+                "payer",
+                "disposition_at"
+              ],
+              "properties": {
+                "destination": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "description": "The ward the emergency doctor wrote down."
+                },
+                "diagnosis": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "description": "The primary diagnosis of the emergency visit, if any."
+                },
+                "disposition_at": {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                "mrn": {
+                  "type": "string"
+                },
+                "patient_id": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "patient_name": {
+                  "type": "string"
+                },
+                "payer": {
+                  "$ref": "#/components/schemas/Payer"
+                },
+                "practitioner_id": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "format": "uuid"
+                },
+                "practitioner_name": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "sex": {
+                  "$ref": "#/components/schemas/Sex"
+                },
+                "visit_id": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            }
+          }
+        }
+      },
       "List_Permission": {
         "type": "object",
         "description": "Wrapper for list responses, leaving room for a cursor later.",
@@ -14513,6 +16501,67 @@
                   "type": "integer",
                   "format": "int64",
                   "description": "Users holding this role in the facility."
+                }
+              }
+            }
+          }
+        }
+      },
+      "List_Room": {
+        "type": "object",
+        "description": "Wrapper for list responses, leaving room for a cursor later.",
+        "required": [
+          "items"
+        ],
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "id",
+                "unit_id",
+                "unit_name",
+                "code",
+                "name",
+                "care_class",
+                "sex",
+                "is_active",
+                "beds"
+              ],
+              "properties": {
+                "beds": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Bed"
+                  }
+                },
+                "care_class": {
+                  "$ref": "#/components/schemas/CareClass"
+                },
+                "code": {
+                  "type": "string"
+                },
+                "id": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "is_active": {
+                  "type": "boolean"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "sex": {
+                  "$ref": "#/components/schemas/RoomSex"
+                },
+                "unit_id": {
+                  "type": "string",
+                  "format": "uuid",
+                  "description": "The ward (a unit of kind inpatient)."
+                },
+                "unit_name": {
+                  "type": "string"
                 }
               }
             }
@@ -16841,6 +18890,72 @@
           "bpjs"
         ]
       },
+      "PendingAdmission": {
+        "type": "object",
+        "description": "An emergency patient whose disposition was \"admitted\" and who has no\nbed yet.",
+        "required": [
+          "visit_id",
+          "patient_id",
+          "mrn",
+          "patient_name",
+          "sex",
+          "payer",
+          "disposition_at"
+        ],
+        "properties": {
+          "destination": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "The ward the emergency doctor wrote down."
+          },
+          "diagnosis": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "The primary diagnosis of the emergency visit, if any."
+          },
+          "disposition_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "mrn": {
+            "type": "string"
+          },
+          "patient_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "patient_name": {
+            "type": "string"
+          },
+          "payer": {
+            "$ref": "#/components/schemas/Payer"
+          },
+          "practitioner_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
+          },
+          "practitioner_name": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "sex": {
+            "$ref": "#/components/schemas/Sex"
+          },
+          "visit_id": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      },
       "PerformInput": {
         "type": "object",
         "properties": {
@@ -18077,6 +20192,120 @@
             "items": {
               "type": "string"
             }
+          }
+        }
+      },
+      "Room": {
+        "type": "object",
+        "required": [
+          "id",
+          "unit_id",
+          "unit_name",
+          "code",
+          "name",
+          "care_class",
+          "sex",
+          "is_active",
+          "beds"
+        ],
+        "properties": {
+          "beds": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Bed"
+            }
+          },
+          "care_class": {
+            "$ref": "#/components/schemas/CareClass"
+          },
+          "code": {
+            "type": "string"
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "is_active": {
+            "type": "boolean"
+          },
+          "name": {
+            "type": "string"
+          },
+          "sex": {
+            "$ref": "#/components/schemas/RoomSex"
+          },
+          "unit_id": {
+            "type": "string",
+            "format": "uuid",
+            "description": "The ward (a unit of kind inpatient)."
+          },
+          "unit_name": {
+            "type": "string"
+          }
+        }
+      },
+      "RoomInput": {
+        "type": "object",
+        "required": [
+          "unit_id",
+          "code",
+          "name",
+          "care_class"
+        ],
+        "properties": {
+          "beds": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Codes of the beds to create with the room, for example A, B, C."
+          },
+          "care_class": {
+            "$ref": "#/components/schemas/CareClass"
+          },
+          "code": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "sex": {
+            "$ref": "#/components/schemas/RoomSex"
+          },
+          "unit_id": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      },
+      "RoomSex": {
+        "type": "string",
+        "enum": [
+          "male",
+          "female",
+          "mixed"
+        ]
+      },
+      "RoomUpdate": {
+        "type": "object",
+        "required": [
+          "name",
+          "care_class",
+          "sex",
+          "is_active"
+        ],
+        "properties": {
+          "care_class": {
+            "$ref": "#/components/schemas/CareClass"
+          },
+          "is_active": {
+            "type": "boolean"
+          },
+          "name": {
+            "type": "string"
+          },
+          "sex": {
+            "$ref": "#/components/schemas/RoomSex"
           }
         }
       },

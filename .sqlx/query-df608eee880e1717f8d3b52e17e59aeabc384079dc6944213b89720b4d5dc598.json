@@ -1,0 +1,95 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT b.id, b.facility_id, b.room_id, r.name AS room_name, r.is_active AS room_active,\n                r.unit_id, u.name AS unit_name, r.care_class, r.sex AS room_sex, b.code, b.status,\n                b.status_at, b.is_active\n         FROM inpatient.bed b\n         JOIN inpatient.room r ON r.id = b.room_id\n         JOIN core.unit u ON u.id = r.unit_id\n         WHERE b.facility_id = $1 AND b.id = $2",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 1,
+        "name": "facility_id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 2,
+        "name": "room_id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 3,
+        "name": "room_name",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 4,
+        "name": "room_active",
+        "type_info": "Bool"
+      },
+      {
+        "ordinal": 5,
+        "name": "unit_id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 6,
+        "name": "unit_name",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 7,
+        "name": "care_class",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 8,
+        "name": "room_sex",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 9,
+        "name": "code",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 10,
+        "name": "status",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 11,
+        "name": "status_at",
+        "type_info": "Timestamptz"
+      },
+      {
+        "ordinal": 12,
+        "name": "is_active",
+        "type_info": "Bool"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false
+    ]
+  },
+  "hash": "df608eee880e1717f8d3b52e17e59aeabc384079dc6944213b89720b4d5dc598"
+}

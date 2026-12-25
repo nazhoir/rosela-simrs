@@ -63,6 +63,9 @@ pub mod codes {
     pub const BPJS_SEP_MANAGE: &str = "bpjs.sep.manage";
     pub const BPJS_CONTROL_CREATE: &str = "bpjs.control.create";
     pub const REPORT_STATISTICS: &str = "report.statistics.read";
+    pub const WARD_MANAGE: &str = "inpatient.ward.manage";
+    pub const ADMISSION_MANAGE: &str = "inpatient.admission.manage";
+    pub const DISCHARGE_RECORD: &str = "inpatient.discharge.record";
 
     /// Every code above, used by tests that compare against the seed data.
     pub const ALL: &[&str] = &[
@@ -123,6 +126,9 @@ pub mod codes {
         BPJS_SEP_MANAGE,
         BPJS_CONTROL_CREATE,
         REPORT_STATISTICS,
+        WARD_MANAGE,
+        ADMISSION_MANAGE,
+        DISCHARGE_RECORD,
     ];
 }
 

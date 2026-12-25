@@ -54,7 +54,17 @@
 	const open = $derived(
 		!!rec && ['waiting', 'ready', 'called', 'in_exam'].includes(rec.visit.status)
 	);
-	const rxEditable = $derived(open && (!rec?.prescription || rec.prescription.status === 'draft'));
+	// An inpatient writes one prescription after another; the latest one,
+	// once sent, joins the earlier ones and the form starts empty.
+	const rxSent = $derived(
+		rec?.prescription && rec.prescription.status !== 'draft' ? rec.prescription : null
+	);
+	const rxEditable = $derived(open && (!rxSent || !!rec?.inpatient));
+	const earlierRx = $derived(
+		rec?.inpatient && rxSent
+			? [rxSent, ...(rec?.earlier_prescriptions ?? [])]
+			: (rec?.earlier_prescriptions ?? [])
+	);
 	const can = {
 		note: session.can('emr.note.write'),
 		dx: session.can('emr.diagnosis.write'),
@@ -84,7 +94,9 @@
 			savedAt = draft.updated_at;
 		}
 		if (!rxDirty) {
-			items = (data.prescription?.items ?? []).map((i) => ({
+			const current =
+				data.inpatient && data.prescription?.status !== 'draft' ? null : data.prescription;
+			items = (current?.items ?? []).map((i) => ({
 				drug_id: i.drug_id,
 				drug_name: i.drug_name,
 				dose: i.dose,
@@ -93,7 +105,7 @@
 				quantity: i.quantity,
 				instructions: i.instructions ?? ''
 			}));
-			rxNote = data.prescription?.note ?? '';
+			rxNote = current?.note ?? '';
 		}
 	}
 	$effect(() => {
@@ -147,6 +159,28 @@
 		}
 		rxDirty = false;
 		return true;
+	}
+
+	// Inpatient: the draft goes to the pharmacy now.
+	async function submitPrescription() {
+		failure = null;
+		busy = true;
+		if (!(await savePrescription())) {
+			busy = false;
+			return;
+		}
+		const { error } = await api.POST(
+			'/api/v1/facilities/{facility_id}/visits/{visit_id}/prescription/submit',
+			{ params: { path: { facility_id, visit_id } } }
+		);
+		busy = false;
+		if (error) {
+			failure = errorText(error);
+			return;
+		}
+		items = [];
+		rxNote = '';
+		await load(visit_id);
 	}
 
 	async function signAndFinish(finish: boolean) {
@@ -483,8 +517,12 @@
 
 			<section class="grid gap-3 rounded-xl border bg-card p-5">
 				<div class="flex flex-wrap items-center justify-between gap-2">
-					<h2 class="text-lg font-bold">Resep elektronik ke Farmasi rawat jalan</h2>
-					{#if rec.prescription}
+					<h2 class="text-lg font-bold">
+						{rec.inpatient
+							? 'Resep elektronik rawat inap'
+							: 'Resep elektronik ke Farmasi rawat jalan'}
+					</h2>
+					{#if rec.prescription && !(rec.inpatient && rxSent)}
 						<Badge>{t(`prescription.status.${rec.prescription.status}`)}</Badge>
 					{/if}
 				</div>
@@ -584,6 +622,38 @@
 							<Input id="rx_note" bind:value={rxNote} oninput={() => (rxDirty = true)} />
 						</Field>
 					</div>
+					{#if rec.inpatient}
+						<div class="flex flex-wrap items-center gap-3">
+							<Button loading={busy} disabled={items.length === 0} onclick={submitPrescription}>
+								Kirim resep ke farmasi
+							</Button>
+							<span class="text-sm text-muted-foreground">
+								Resep berikutnya ditulis sebagai resep baru.
+							</span>
+						</div>
+					{/if}
+				{/if}
+				{#if earlierRx.length > 0}
+					<div class="grid gap-2 border-t pt-3">
+						<h3 class="text-sm font-semibold">Resep sebelumnya</h3>
+						<ul class="grid gap-2 text-sm">
+							{#each earlierRx as r (r.id)}
+								<li class="rounded-md border p-2">
+									<span class="flex flex-wrap items-center justify-between gap-2">
+										<span class="text-muted-foreground">
+											{r.submitted_at
+												? formatDateTime(r.submitted_at)
+												: formatDateTime(r.created_at)}
+										</span>
+										<Badge>{t(`prescription.status.${r.status}`)}</Badge>
+									</span>
+									<span class="block">
+										{r.items.map((i) => `${i.drug_name} ${i.dose} ${i.frequency}`).join('; ')}
+									</span>
+								</li>
+							{/each}
+						</ul>
+					</div>
 				{/if}
 			</section>
 
@@ -595,7 +665,9 @@
 						{#if dirty}Menyimpan…{:else if savedAt}Tersimpan otomatis {formatTime(
 								savedAt
 							)}{:else}Draf belum dibuat{/if}
-						· encounter dikirim ke SATUSEHAT setelah ditandatangani
+						· {rec.inpatient
+							? 'pasien rawat inap dipulangkan di halaman Rawat inap'
+							: 'encounter dikirim ke SATUSEHAT setelah ditandatangani'}
 					</p>
 					<div class="flex flex-wrap gap-2">
 						<Button
@@ -606,7 +678,7 @@
 						>
 							Tanda tangani catatan
 						</Button>
-						{#if can.finish && open}
+						{#if can.finish && open && !rec.inpatient}
 							<Button loading={busy} disabled={!hasPrimary} onclick={() => signAndFinish(true)}>
 								Tanda tangani dan selesai
 							</Button>

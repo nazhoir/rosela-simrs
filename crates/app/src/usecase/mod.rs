@@ -9,6 +9,7 @@ pub mod emergency;
 pub mod events;
 pub mod facilities;
 pub mod idempotency;
+pub mod inpatient;
 pub mod jkn;
 pub mod lab;
 pub mod outbox;

@@ -9,6 +9,7 @@ pub mod emergency;
 pub mod events;
 pub mod facilities;
 pub mod health;
+pub mod inpatient;
 pub mod jkn;
 pub mod lab;
 pub mod patients;
@@ -208,6 +209,10 @@ pub fn v1() -> Router<App> {
             put(clinical::save_prescription),
         )
         .route(
+            "/facilities/{facility_id}/visits/{visit_id}/prescription/submit",
+            post(clinical::submit_prescription),
+        )
+        .route(
             "/facilities/{facility_id}/patients/{patient_id}/allergies",
             get(clinical::list_allergies).post(clinical::add_allergy),
         )
@@ -336,6 +341,58 @@ pub fn v1() -> Router<App> {
         .route("/jkn/{facility_id}/antrean/checkin", post(jkn::checkin))
         .route("/facilities/{facility_id}/rounds", get(rounds::list))
         .route("/facilities/{facility_id}/statistics", get(statistics::get))
+        .route(
+            "/facilities/{facility_id}/inpatient/rooms",
+            get(inpatient::list_rooms).post(inpatient::create_room),
+        )
+        .route(
+            "/facilities/{facility_id}/inpatient/rooms/{room_id}",
+            put(inpatient::update_room),
+        )
+        .route(
+            "/facilities/{facility_id}/inpatient/rooms/{room_id}/beds",
+            post(inpatient::add_bed),
+        )
+        .route(
+            "/facilities/{facility_id}/inpatient/beds/{bed_id}",
+            put(inpatient::update_bed),
+        )
+        .route(
+            "/facilities/{facility_id}/inpatient/class-tariffs",
+            get(inpatient::class_tariffs),
+        )
+        .route(
+            "/facilities/{facility_id}/inpatient/class-tariffs/{care_class}",
+            put(inpatient::set_class_tariff),
+        )
+        .route(
+            "/facilities/{facility_id}/inpatient/board",
+            get(inpatient::board),
+        )
+        .route(
+            "/facilities/{facility_id}/inpatient/pending",
+            get(inpatient::pending),
+        )
+        .route(
+            "/facilities/{facility_id}/inpatient/admissions",
+            get(inpatient::list_admissions).post(inpatient::admit),
+        )
+        .route(
+            "/facilities/{facility_id}/inpatient/admissions/{visit_id}",
+            get(inpatient::get_admission),
+        )
+        .route(
+            "/facilities/{facility_id}/inpatient/admissions/{visit_id}/transfer",
+            post(inpatient::transfer),
+        )
+        .route(
+            "/facilities/{facility_id}/inpatient/admissions/{visit_id}/attending",
+            put(inpatient::set_attending),
+        )
+        .route(
+            "/facilities/{facility_id}/inpatient/admissions/{visit_id}/discharge",
+            post(inpatient::discharge),
+        )
         .route(
             "/facilities/{facility_id}/emergency/arrivals",
             post(emergency::arrive),

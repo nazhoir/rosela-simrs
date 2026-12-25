@@ -280,3 +280,25 @@ pub async fn set_practitioner_if_empty(
     .await?;
     Ok(())
 }
+
+/// Moves an open visit to another unit and doctor in charge: an inpatient
+/// who changes ward or attending doctor.
+pub async fn set_unit_and_practitioner(
+    c: &mut PgConnection,
+    facility_id: Uuid,
+    id: Uuid,
+    unit_id: Uuid,
+    practitioner_id: Uuid,
+) -> sqlx::Result<()> {
+    sqlx::query!(
+        "UPDATE visit.visit SET unit_id = $3, practitioner_id = $4
+         WHERE facility_id = $1 AND id = $2",
+        facility_id,
+        id,
+        unit_id,
+        practitioner_id
+    )
+    .execute(c)
+    .await?;
+    Ok(())
+}

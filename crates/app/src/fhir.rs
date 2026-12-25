@@ -73,9 +73,28 @@ pub struct Visit {
     pub procedures: Vec<Procedure>,
     pub vitals: Option<Vitals>,
     pub medications: Vec<Medication>,
-    /// Set for an emergency visit: the HL7 discharge disposition code and
-    /// display. The Encounter is then of class EMER.
-    pub emergency_disposition: Option<(&'static str, &'static str)>,
+    /// The Encounter class: ambulatory, emergency or inpatient.
+    pub class: EncounterClass,
+    /// For an emergency visit or an inpatient stay: the HL7 discharge
+    /// disposition code and display.
+    pub discharge_disposition: Option<(&'static str, &'static str)>,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum EncounterClass {
+    Ambulatory,
+    Emergency,
+    Inpatient,
+}
+
+impl EncounterClass {
+    fn code(self) -> (&'static str, &'static str) {
+        match self {
+            EncounterClass::Ambulatory => ("AMB", "ambulatory"),
+            EncounterClass::Emergency => ("EMER", "emergency"),
+            EncounterClass::Inpatient => ("IMP", "inpatient encounter"),
+        }
+    }
 }
 
 fn at(t: OffsetDateTime) -> String {
@@ -153,11 +172,7 @@ pub fn bundle(v: &Visit) -> Value {
             })
         })
         .collect();
-    let class = if v.emergency_disposition.is_some() {
-        ("EMER", "emergency")
-    } else {
-        ("AMB", "ambulatory")
-    };
+    let class = v.class.code();
     let mut encounter = json!({
         "resourceType": "Encounter",
         "identifier": [{
@@ -192,7 +207,7 @@ pub fn bundle(v: &Visit) -> Value {
         ],
         "serviceProvider": { "reference": format!("Organization/{}", v.organization_id) }
     });
-    if let Some((code, display)) = v.emergency_disposition {
+    if let Some((code, display)) = v.discharge_disposition {
         encounter["hospitalization"] = json!({ "dischargeDisposition": { "coding": [{
             "system": "http://terminology.hl7.org/CodeSystem/discharge-disposition",
             "code": code, "display": display
@@ -547,7 +562,8 @@ mod tests {
                 quantity: Decimal::from(10),
                 unit: "tablet".into(),
             }],
-            emergency_disposition: None,
+            class: EncounterClass::Ambulatory,
+            discharge_disposition: None,
         }
     }
 
@@ -605,7 +621,8 @@ mod tests {
     #[test]
     fn emergency_encounter_has_class_and_disposition() {
         let mut v = visit();
-        v.emergency_disposition = Some(("other-hcf", "Other healthcare facility"));
+        v.class = EncounterClass::Emergency;
+        v.discharge_disposition = Some(("other-hcf", "Other healthcare facility"));
         let b = bundle(&v);
         let enc = &b["entry"][0]["resource"];
         assert_eq!(enc["class"]["code"], "EMER");
