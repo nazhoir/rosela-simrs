@@ -2824,6 +2824,7 @@ version = "0.1.0"
 dependencies = [
  "anyhow",
  "axum",
+ "base64 0.22.1",
  "chrono",
  "clap",
  "futures-util",
@@ -2831,12 +2832,15 @@ dependencies = [
  "http-body-util",
  "openidconnect",
  "redis",
+ "reqwest",
+ "ring",
  "rosela-app",
  "rosela-audit",
  "rosela-auth",
  "rosela-db",
  "rosela-domain",
  "rosela-integrations",
+ "rosela-payments-snap",
  "rosela-registry",
  "rosela-worker",
  "rsa",
@@ -2873,6 +2877,8 @@ dependencies = [
  "rosela-db",
  "rosela-domain",
  "rosela-integrations",
+ "rosela-payments-core",
+ "rosela-payments-snap",
  "rosela-telemetry",
  "rust_decimal",
  "serde",
@@ -3013,6 +3019,28 @@ version = "0.1.0"
 dependencies = [
  "serde",
  "thiserror 2.0.24",
+]
+
+[[package]]
+name = "rosela-payments-snap"
+version = "0.1.0"
+dependencies = [
+ "axum",
+ "base64 0.22.1",
+ "hex",
+ "hmac 0.12.1",
+ "reqwest",
+ "ring",
+ "rosela-payments-core",
+ "serde",
+ "serde_json",
+ "sha2 0.10.9",
+ "subtle",
+ "thiserror 2.0.24",
+ "time",
+ "tokio",
+ "url",
+ "uuid",
 ]
 
 [[package]]

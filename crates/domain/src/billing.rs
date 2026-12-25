@@ -40,6 +40,10 @@ code_enum! {
         Edc => "edc",
         /// Guaranteed by BPJS under the visit's SEP; claimed later.
         Bpjs => "bpjs",
+        /// Transferred to a closed-amount virtual account (SNAP BI).
+        VirtualAccount => "virtual_account",
+        /// Paid by scanning a dynamic QRIS code (SNAP BI).
+        Qris => "qris",
     }
 }
 
@@ -97,6 +101,34 @@ pub fn cash_change(total: Decimal, tendered: Decimal) -> Result<Decimal, DomainE
         });
     }
     Ok(tendered - total)
+}
+
+code_enum! {
+    /// How a self-paying patient pays through the bank.
+    pub enum BankMethod {
+        VirtualAccount => "virtual_account",
+        Qris => "qris",
+    }
+}
+
+code_enum! {
+    pub enum BankPaymentStatus {
+        /// Waiting for the payer.
+        Pending => "pending",
+        /// Confirmed by the bank's status inquiry.
+        Paid => "paid",
+        Expired => "expired",
+        Cancelled => "cancelled",
+    }
+}
+
+impl BankMethod {
+    pub fn payment_method(self) -> PaymentMethod {
+        match self {
+            BankMethod::VirtualAccount => PaymentMethod::VirtualAccount,
+            BankMethod::Qris => PaymentMethod::Qris,
+        }
+    }
 }
 
 #[cfg(test)]

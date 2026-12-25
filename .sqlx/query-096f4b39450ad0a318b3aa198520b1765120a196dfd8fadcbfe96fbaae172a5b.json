@@ -1,0 +1,14 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE billing.statement_line l SET request_id = m.request_id, matched_at = now()\n         FROM (\n             SELECT DISTINCT ON (l2.id) l2.id AS line_id, r.id AS request_id\n             FROM billing.statement_line l2\n             JOIN billing.payment_request r\n               ON r.facility_id = l2.facility_id AND r.status = 'paid' AND r.amount = l2.amount\n              AND (position(r.reference IN l2.description) > 0\n                   OR (r.virtual_account_no IS NOT NULL\n                       AND position(btrim(r.virtual_account_no) IN l2.description) > 0)\n                   OR position(r.provider_reference IN l2.description) > 0)\n             WHERE l2.facility_id = $1 AND l2.request_id IS NULL AND l2.amount > 0\n               AND NOT EXISTS (SELECT FROM billing.statement_line x WHERE x.request_id = r.id)\n             ORDER BY l2.id, r.paid_at\n         ) m\n         WHERE l.id = m.line_id",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "096f4b39450ad0a318b3aa198520b1765120a196dfd8fadcbfe96fbaae172a5b"
+}

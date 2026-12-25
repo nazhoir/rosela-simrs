@@ -41,6 +41,8 @@ pub mod codes {
     pub const INVOICE_MANAGE: &str = "billing.invoice.manage";
     pub const INVOICE_VOID: &str = "billing.invoice.void";
     pub const TARIFF_ASSIGN: &str = "billing.tariff.assign";
+    pub const GATEWAY_MANAGE: &str = "billing.gateway.manage";
+    pub const RECONCILE: &str = "billing.statement.reconcile";
     pub const SATUSEHAT_READ: &str = "integration.satusehat.read";
     pub const SATUSEHAT_MANAGE: &str = "integration.satusehat.manage";
     pub const STOCK_READ: &str = "pharmacy.stock.read";
@@ -113,6 +115,8 @@ pub mod codes {
         INVOICE_MANAGE,
         INVOICE_VOID,
         TARIFF_ASSIGN,
+        GATEWAY_MANAGE,
+        RECONCILE,
         SATUSEHAT_READ,
         SATUSEHAT_MANAGE,
         STOCK_READ,

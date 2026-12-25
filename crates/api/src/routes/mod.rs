@@ -15,6 +15,7 @@ pub mod jkn;
 pub mod lab;
 pub mod nutrition;
 pub mod patients;
+pub mod payments;
 pub mod pharmacy;
 pub mod queue;
 pub mod radiology;
@@ -412,6 +413,46 @@ pub fn v1() -> Router<App> {
         .route(
             "/facilities/{facility_id}/inpatient/admissions/{visit_id}/discharge",
             post(inpatient::discharge),
+        )
+        .route(
+            "/facilities/{facility_id}/payments/gateway",
+            get(payments::settings).put(payments::save_settings),
+        )
+        .route(
+            "/facilities/{facility_id}/invoices/{invoice_id}/bank-payments",
+            post(payments::issue),
+        )
+        .route(
+            "/facilities/{facility_id}/bank-payments",
+            get(payments::list),
+        )
+        .route(
+            "/facilities/{facility_id}/bank-payments/{payment_id}",
+            get(payments::get_one),
+        )
+        .route(
+            "/facilities/{facility_id}/bank-payments/{payment_id}/check",
+            post(payments::check),
+        )
+        .route(
+            "/facilities/{facility_id}/bank-payments/{payment_id}/cancel",
+            post(payments::cancel),
+        )
+        .route(
+            "/payments/snap/{facility_id}/notify",
+            post(payments::notify),
+        )
+        .route(
+            "/facilities/{facility_id}/payments/reconciliation",
+            get(payments::reconciliation),
+        )
+        .route(
+            "/facilities/{facility_id}/payments/statement",
+            post(payments::fetch_statement),
+        )
+        .route(
+            "/facilities/{facility_id}/payments/statement/{line_id}/match",
+            put(payments::match_line),
         )
         .route(
             "/facilities/{facility_id}/nutrition/diets",

@@ -114,6 +114,12 @@
 					icon: 'cashier',
 					perm: 'billing.invoice.read'
 				},
+				{
+					href: '/(app)/bank',
+					label: t('nav.bank'),
+					icon: 'bank',
+					perm: 'billing.statement.reconcile'
+				},
 				{ href: '/(app)/units', label: t('nav.units'), icon: 'units', perm: 'core.unit.read' },
 				{
 					href: '/(app)/employees',

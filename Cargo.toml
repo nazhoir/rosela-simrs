@@ -25,6 +25,7 @@ rosela-escpos = { path = "crates/escpos" }
 rosela-integrations = { path = "crates/integrations" }
 rosela-migrate-khanza = { path = "crates/migrate-khanza" }
 rosela-payments-core = { path = "crates/payments-core" }
+rosela-payments-snap = { path = "crates/payments-snap" }
 rosela-telemetry = { path = "crates/telemetry" }
 rosela-terminology = { path = "crates/terminology" }
 rosela-worker = { path = "crates/worker" }
@@ -50,6 +51,8 @@ lz-str = "0.2"
 openidconnect = { version = "4", default-features = false, features = ["reqwest", "rustls-tls"] }
 http = "1"
 rand = "0.9"
+# RSA signature of the SNAP BI access token request (constant-time signing).
+ring = "0.17"
 # HTTP client of the integrations (SATUSEHAT); TLS certificates always verified.
 reqwest = { version = "0.12", default-features = false, features = ["rustls-tls", "json"] }
 redis = { version = "0.32", default-features = false, features = ["tokio-comp", "connection-manager", "streams", "aio"] }

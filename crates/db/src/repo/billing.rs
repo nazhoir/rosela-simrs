@@ -430,6 +430,9 @@ pub struct PaymentRow {
     pub tendered: Option<Decimal>,
     pub change: Option<Decimal>,
     pub edc_reference: Option<String>,
+    /// The virtual account number or QRIS reference of a bank payment.
+    pub bank_reference: Option<String>,
+    pub request_id: Option<Uuid>,
     pub received_by: Uuid,
     pub receiver_name: String,
     pub received_at: OffsetDateTime,
@@ -438,8 +441,8 @@ pub struct PaymentRow {
 pub async fn insert_payment(c: &mut PgConnection, p: &PaymentRow) -> sqlx::Result<()> {
     sqlx::query!(
         "INSERT INTO billing.payment (id, facility_id, invoice_id, method, amount, tendered,
-                change, edc_reference, received_by)
-         VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)",
+                change, edc_reference, bank_reference, request_id, received_by)
+         VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11)",
         p.id,
         p.facility_id,
         p.invoice_id,
@@ -448,6 +451,8 @@ pub async fn insert_payment(c: &mut PgConnection, p: &PaymentRow) -> sqlx::Resul
         p.tendered,
         p.change,
         p.edc_reference,
+        p.bank_reference,
+        p.request_id,
         p.received_by
     )
     .execute(c)
@@ -463,7 +468,8 @@ pub async fn payment_of(
     sqlx::query_as!(
         PaymentRow,
         "SELECT p.id, p.facility_id, p.invoice_id, p.method, p.amount, p.tendered, p.change,
-                p.edc_reference, p.received_by, a.display_name AS receiver_name, p.received_at
+                p.edc_reference, p.bank_reference, p.request_id, p.received_by,
+                a.display_name AS receiver_name, p.received_at
          FROM billing.payment p JOIN iam.user_account a ON a.id = p.received_by
          WHERE p.facility_id = $1 AND p.invoice_id = $2",
         facility_id,

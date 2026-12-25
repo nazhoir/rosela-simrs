@@ -107,6 +107,8 @@ pub struct Payment {
     #[serde(with = "rust_decimal::serde::str_option")]
     pub change: Option<Decimal>,
     pub edc_reference: Option<String>,
+    /// The virtual account number or QRIS reference of a bank payment.
+    pub bank_reference: Option<String>,
     pub receiver_name: String,
     #[serde(with = "time::serde::rfc3339")]
     pub received_at: OffsetDateTime,

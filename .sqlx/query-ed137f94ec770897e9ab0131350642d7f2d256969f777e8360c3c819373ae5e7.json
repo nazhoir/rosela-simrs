@@ -1,0 +1,22 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO billing.payment_reference_counter (facility_id, last_value) VALUES ($1, 1)\n         ON CONFLICT (facility_id)\n         DO UPDATE SET last_value = billing.payment_reference_counter.last_value + 1\n         RETURNING last_value",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "last_value",
+        "type_info": "Int8"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false
+    ]
+  },
+  "hash": "ed137f94ec770897e9ab0131350642d7f2d256969f777e8360c3c819373ae5e7"
+}

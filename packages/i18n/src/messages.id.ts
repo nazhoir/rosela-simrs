@@ -945,7 +945,41 @@ export const messages = {
 	'nutrition.no_diet': 'Pasien ini belum punya diet untuk jam makan tersebut.',
 	'nutrition.not_in_bed': 'Pasien tidak dirawat inap pada tanggal itu.',
 	'nutrition.not_served': 'Catat sisa makanan hanya untuk makanan yang disajikan.',
-	'nutrition.start_in_past': 'Diet dimulai hari ini atau sesudahnya.'
+	'nutrition.start_in_past': 'Diet dimulai hari ini atau sesudahnya.',
+	// Bank payments
+	'nav.bank': 'Pembayaran bank',
+	'permission.billing.gateway.manage': 'Mengatur pembayaran lewat bank (SNAP)',
+	'permission.billing.statement.reconcile':
+		'Mengambil mutasi rekening dan merekonsiliasi pembayaran',
+	'payment.method.virtual_account': 'Virtual account',
+	'payment.method.qris': 'QRIS',
+	'bank.method.virtual_account': 'Virtual account',
+	'bank.method.qris': 'QRIS',
+	'bank.status.pending': 'Menunggu pembayaran',
+	'bank.status.paid': 'Lunas',
+	'bank.status.expired': 'Kedaluwarsa',
+	'bank.status.cancelled': 'Dibatalkan',
+	'billing.method_bank_only':
+		'Virtual account dan QRIS dibuat lewat tombol pembayaran bank, bukan dicatat manual.',
+	'payments.account_missing': 'Isi nomor rekening untuk mutasi di pengaturan bank.',
+	'payments.amount_invalid': 'Jumlah tagihan tidak bisa dibayar lewat bank.',
+	'payments.bank_refused': 'Bank menolak permintaan ini.',
+	'payments.line_not_found': 'Baris mutasi tidak ditemukan.',
+	'payments.method_disabled': 'Metode ini belum diaktifkan di pengaturan bank.',
+	'payments.not_configured': 'Pembayaran lewat bank belum diatur atau belum aktif.',
+	'payments.not_paid': 'Pilih pembayaran yang sudah lunas.',
+	'payments.not_pending': 'Pembayaran ini tidak lagi menunggu.',
+	'payments.notification_invalid': 'Notifikasi bank tidak bisa dibaca.',
+	'payments.partner_service_id_invalid': 'Kode perusahaan VA hanya angka, paling banyak 8 digit.',
+	'payments.private_key_invalid': 'Private key harus kunci RSA dalam format PKCS#8 PEM.',
+	'payments.qris_limit': 'QRIS hanya sampai Rp10.000.000 per transaksi. Pakai virtual account.',
+	'payments.request_not_found': 'Pembayaran bank tidak ditemukan.',
+	'payments.request_pending':
+		'Masih ada virtual account atau QRIS yang menunggu untuk tagihan ini.',
+	'payments.secret_unreadable': 'Rahasia bank tidak bisa dibaca. Simpan ulang pengaturan bank.',
+	'payments.signature_invalid': 'Tanda tangan notifikasi bank tidak cocok.',
+	'payments.url_invalid': 'Alamat API bank harus memakai https.',
+	'payments.valid_minutes_invalid': 'Masa berlaku antara 5 menit dan 7 hari.'
 } as const;
 
 export type MessageCode = keyof typeof messages;

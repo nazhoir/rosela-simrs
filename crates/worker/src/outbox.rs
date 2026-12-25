@@ -118,6 +118,25 @@ impl Handler for BpjsAplicares {
     }
 }
 
+/// Confirms a bank payment after the bank's notification.
+pub struct PaymentConfirm;
+
+impl Handler for PaymentConfirm {
+    fn send<'a>(&'a self, app: &'a App, message: &'a OutboxRow) -> HandlerFuture<'a> {
+        Box::pin(async move {
+            let facility = message
+                .facility_id
+                .ok_or_else(|| "message without facility".to_owned())?;
+            match rosela_app::usecase::payments::confirm_job(app, facility, &message.payload).await
+            {
+                Ok(rosela_app::usecase::jkn::Outcome::Done) => Ok(()),
+                Ok(rosela_app::usecase::jkn::Outcome::Retry(e)) => Err(e),
+                Err(e) => Err(e.to_string()),
+            }
+        })
+    }
+}
+
 #[derive(Clone, Default)]
 pub struct Handlers(HashMap<String, Arc<dyn Handler>>);
 
@@ -130,6 +149,7 @@ impl Handlers {
         h.add(rosela_app::usecase::satusehat::REPORT_KIND, SatusehatReport);
         h.add(rosela_app::usecase::jkn::KIND, BpjsAntrean);
         h.add(rosela_app::usecase::aplicares::KIND, BpjsAplicares);
+        h.add(rosela_app::usecase::payments::KIND, PaymentConfirm);
         h
     }
 

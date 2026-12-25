@@ -1403,6 +1403,227 @@
         }
       }
     },
+    "/api/v1/facilities/{facility_id}/bank-payments": {
+      "get": {
+        "tags": [
+          "payments"
+        ],
+        "operationId": "listBankPayments",
+        "parameters": [
+          {
+            "name": "facility_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "invoice_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "date",
+            "in": "query",
+            "description": "Day (`YYYY-MM-DD`) the requests were made.",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/List_BankPayment"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/facilities/{facility_id}/bank-payments/{payment_id}": {
+      "get": {
+        "tags": [
+          "payments"
+        ],
+        "operationId": "getBankPayment",
+        "parameters": [
+          {
+            "name": "facility_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "payment_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BankPayment"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/facilities/{facility_id}/bank-payments/{payment_id}/cancel": {
+      "post": {
+        "tags": [
+          "payments"
+        ],
+        "operationId": "cancelBankPayment",
+        "parameters": [
+          {
+            "name": "facility_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "payment_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BankPayment"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/facilities/{facility_id}/bank-payments/{payment_id}/check": {
+      "post": {
+        "tags": [
+          "payments"
+        ],
+        "summary": "Asks the bank how the payment stands; settles the invoice once paid",
+        "operationId": "checkBankPayment",
+        "parameters": [
+          {
+            "name": "facility_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "payment_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BankPayment"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/facilities/{facility_id}/billing/day": {
       "get": {
         "tags": [
@@ -4231,6 +4452,87 @@
         }
       }
     },
+    "/api/v1/facilities/{facility_id}/invoices/{invoice_id}/bank-payments": {
+      "post": {
+        "tags": [
+          "payments"
+        ],
+        "summary": "Issues a virtual account or a dynamic QRIS for the invoice's total",
+        "operationId": "issueBankPayment",
+        "parameters": [
+          {
+            "name": "facility_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "invoice_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BankPaymentInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BankPayment"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/facilities/{facility_id}/invoices/{invoice_id}/pay": {
       "post": {
         "tags": [
@@ -5738,6 +6040,280 @@
             }
           },
           "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/facilities/{facility_id}/payments/gateway": {
+      "get": {
+        "tags": [
+          "payments"
+        ],
+        "operationId": "getPaymentGateway",
+        "parameters": [
+          {
+            "name": "facility_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PaymentGatewaySettings"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "payments"
+        ],
+        "summary": "Saves the facility's SNAP settings; secrets left empty are kept",
+        "operationId": "savePaymentGateway",
+        "parameters": [
+          {
+            "name": "facility_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PaymentGatewayInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PaymentGatewaySettings"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/facilities/{facility_id}/payments/reconciliation": {
+      "get": {
+        "tags": [
+          "payments"
+        ],
+        "operationId": "getReconciliation",
+        "parameters": [
+          {
+            "name": "facility_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "date",
+            "in": "query",
+            "description": "Day (`YYYY-MM-DD`); today in the facility's time zone by default.",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Reconciliation"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/facilities/{facility_id}/payments/statement": {
+      "post": {
+        "tags": [
+          "payments"
+        ],
+        "summary": "Reads the account statement of a day from the bank and matches it",
+        "operationId": "fetchBankStatement",
+        "parameters": [
+          {
+            "name": "facility_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/StatementFetchInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Reconciliation"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/facilities/{facility_id}/payments/statement/{line_id}/match": {
+      "put": {
+        "tags": [
+          "payments"
+        ],
+        "operationId": "matchStatementLine",
+        "parameters": [
+          {
+            "name": "facility_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "line_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MatchInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Reconciliation"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "422": {
             "description": "",
             "content": {
               "application/json": {
@@ -12261,6 +12837,58 @@
         }
       }
     },
+    "/api/v1/payments/snap/{facility_id}/notify": {
+      "post": {
+        "tags": [
+          "payments"
+        ],
+        "summary": "Notification from the bank (SNAP); signed with the notification secret",
+        "operationId": "snapNotify",
+        "parameters": [
+          {
+            "name": "facility_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/permissions": {
       "get": {
         "tags": [
@@ -13261,6 +13889,179 @@
           "seq": {
             "type": "integer",
             "format": "int64"
+          }
+        }
+      },
+      "BankMethod": {
+        "type": "string",
+        "description": "How a self-paying patient pays through the bank.",
+        "enum": [
+          "virtual_account",
+          "qris"
+        ]
+      },
+      "BankPayment": {
+        "type": "object",
+        "required": [
+          "id",
+          "invoice_id",
+          "invoice_number",
+          "visit_id",
+          "patient_name",
+          "reference",
+          "method",
+          "amount",
+          "status",
+          "expires_at",
+          "created_at",
+          "mismatch"
+        ],
+        "properties": {
+          "amount": {
+            "type": "string",
+            "example": "409000.00"
+          },
+          "checked_at": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "expires_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "invoice_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "invoice_number": {
+            "type": "string"
+          },
+          "method": {
+            "$ref": "#/components/schemas/BankMethod"
+          },
+          "mismatch": {
+            "type": "boolean",
+            "description": "Paid at the bank, but the invoice total had changed: the cashier\nsettles the difference."
+          },
+          "paid_at": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
+          "patient_name": {
+            "type": "string"
+          },
+          "qr_content": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "The QRIS payload to draw as a QR code."
+          },
+          "reference": {
+            "type": "string"
+          },
+          "status": {
+            "$ref": "#/components/schemas/BankPaymentStatus"
+          },
+          "virtual_account_no": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "visit_id": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      },
+      "BankPaymentInput": {
+        "type": "object",
+        "required": [
+          "method",
+          "expected_total"
+        ],
+        "properties": {
+          "expected_total": {
+            "type": "string",
+            "description": "The total the cashier sees; refused when the invoice changed since.",
+            "example": "409000.00"
+          },
+          "method": {
+            "$ref": "#/components/schemas/BankMethod"
+          }
+        }
+      },
+      "BankPaymentStatus": {
+        "type": "string",
+        "enum": [
+          "pending",
+          "paid",
+          "expired",
+          "cancelled"
+        ]
+      },
+      "BankStatementLine": {
+        "type": "object",
+        "required": [
+          "id",
+          "bank_reference",
+          "booked_at",
+          "amount",
+          "description"
+        ],
+        "properties": {
+          "amount": {
+            "type": "string",
+            "description": "Positive for money in.",
+            "example": "409000.00"
+          },
+          "bank_reference": {
+            "type": "string"
+          },
+          "booked_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "description": {
+            "type": "string"
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "invoice_number": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "request_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
+          },
+          "request_reference": {
+            "type": [
+              "string",
+              "null"
+            ]
           }
         }
       },
@@ -17244,6 +18045,107 @@
           }
         }
       },
+      "List_BankPayment": {
+        "type": "object",
+        "description": "Wrapper for list responses, leaving room for a cursor later.",
+        "required": [
+          "items"
+        ],
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "id",
+                "invoice_id",
+                "invoice_number",
+                "visit_id",
+                "patient_name",
+                "reference",
+                "method",
+                "amount",
+                "status",
+                "expires_at",
+                "created_at",
+                "mismatch"
+              ],
+              "properties": {
+                "amount": {
+                  "type": "string",
+                  "example": "409000.00"
+                },
+                "checked_at": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "format": "date-time"
+                },
+                "created_at": {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                "expires_at": {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                "id": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "invoice_id": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "invoice_number": {
+                  "type": "string"
+                },
+                "method": {
+                  "$ref": "#/components/schemas/BankMethod"
+                },
+                "mismatch": {
+                  "type": "boolean",
+                  "description": "Paid at the bank, but the invoice total had changed: the cashier\nsettles the difference."
+                },
+                "paid_at": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "format": "date-time"
+                },
+                "patient_name": {
+                  "type": "string"
+                },
+                "qr_content": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "description": "The QRIS payload to draw as a QR code."
+                },
+                "reference": {
+                  "type": "string"
+                },
+                "status": {
+                  "$ref": "#/components/schemas/BankPaymentStatus"
+                },
+                "virtual_account_no": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "visit_id": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            }
+          }
+        }
+      },
       "List_BedAvailability": {
         "type": "object",
         "description": "Wrapper for list responses, leaving room for a cursor later.",
@@ -20596,6 +21498,19 @@
           "widowed"
         ]
       },
+      "MatchInput": {
+        "type": "object",
+        "properties": {
+          "request_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid",
+            "description": "The bank payment the line belongs to; none removes the match."
+          }
+        }
+      },
       "Me": {
         "type": "object",
         "required": [
@@ -22076,6 +22991,13 @@
             "type": "string",
             "example": "409000.00"
           },
+          "bank_reference": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "The virtual account number or QRIS reference of a bank payment."
+          },
           "change": {
             "type": [
               "string",
@@ -22105,6 +23027,158 @@
               "null"
             ],
             "example": "500000.00"
+          }
+        }
+      },
+      "PaymentGatewayInput": {
+        "type": "object",
+        "required": [
+          "enabled",
+          "bank_name",
+          "base_url",
+          "client_key",
+          "channel_id",
+          "partner_service_id",
+          "va_enabled",
+          "qris_enabled",
+          "valid_minutes"
+        ],
+        "properties": {
+          "account_no": {
+            "type": "string"
+          },
+          "bank_name": {
+            "type": "string"
+          },
+          "base_url": {
+            "type": "string"
+          },
+          "channel_id": {
+            "type": "string"
+          },
+          "client_key": {
+            "type": "string"
+          },
+          "client_secret": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Empty keeps the stored value."
+          },
+          "enabled": {
+            "type": "boolean"
+          },
+          "merchant_id": {
+            "type": "string"
+          },
+          "notify_secret": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Empty keeps the stored value."
+          },
+          "partner_service_id": {
+            "type": "string"
+          },
+          "private_key": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "PKCS#8 PEM; empty keeps the stored key."
+          },
+          "qris_enabled": {
+            "type": "boolean"
+          },
+          "va_enabled": {
+            "type": "boolean"
+          },
+          "valid_minutes": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
+      },
+      "PaymentGatewaySettings": {
+        "type": "object",
+        "required": [
+          "configured",
+          "enabled",
+          "bank_name",
+          "base_url",
+          "client_key",
+          "channel_id",
+          "partner_service_id",
+          "merchant_id",
+          "account_no",
+          "va_enabled",
+          "qris_enabled",
+          "valid_minutes",
+          "has_client_secret",
+          "has_private_key",
+          "has_notify_secret",
+          "notify_path"
+        ],
+        "properties": {
+          "account_no": {
+            "type": "string"
+          },
+          "bank_name": {
+            "type": "string"
+          },
+          "base_url": {
+            "type": "string"
+          },
+          "channel_id": {
+            "type": "string"
+          },
+          "client_key": {
+            "type": "string"
+          },
+          "configured": {
+            "type": "boolean"
+          },
+          "enabled": {
+            "type": "boolean"
+          },
+          "has_client_secret": {
+            "type": "boolean"
+          },
+          "has_notify_secret": {
+            "type": "boolean"
+          },
+          "has_private_key": {
+            "type": "boolean"
+          },
+          "merchant_id": {
+            "type": "string"
+          },
+          "notify_path": {
+            "type": "string",
+            "description": "Where the bank sends its notifications, relative to Rosela's address."
+          },
+          "partner_service_id": {
+            "type": "string",
+            "description": "The bank's prefix of the facility's virtual accounts."
+          },
+          "qris_enabled": {
+            "type": "boolean"
+          },
+          "updated_at": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
+          "va_enabled": {
+            "type": "boolean"
+          },
+          "valid_minutes": {
+            "type": "integer",
+            "format": "int32"
           }
         }
       },
@@ -22144,7 +23218,9 @@
         "enum": [
           "cash",
           "edc",
-          "bpjs"
+          "bpjs",
+          "virtual_account",
+          "qris"
         ]
       },
       "PendingAdmission": {
@@ -23121,6 +24197,41 @@
           "family",
           "other"
         ]
+      },
+      "Reconciliation": {
+        "type": "object",
+        "required": [
+          "date",
+          "lines",
+          "unmatched_payments",
+          "money_in",
+          "matched"
+        ],
+        "properties": {
+          "date": {
+            "type": "string",
+            "format": "date"
+          },
+          "lines": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/BankStatementLine"
+            }
+          },
+          "matched": {
+            "type": "string"
+          },
+          "money_in": {
+            "type": "string"
+          },
+          "unmatched_payments": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/BankPayment"
+            },
+            "description": "Bank payments confirmed that day that no statement line matches yet."
+          }
+        }
       },
       "RecoveryCodes": {
         "type": "object",
@@ -24342,6 +25453,18 @@
               "null"
             ],
             "description": "Provider name for the sign-in button."
+          }
+        }
+      },
+      "StatementFetchInput": {
+        "type": "object",
+        "required": [
+          "date"
+        ],
+        "properties": {
+          "date": {
+            "type": "string",
+            "format": "date"
           }
         }
       },

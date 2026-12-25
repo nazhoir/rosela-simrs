@@ -660,6 +660,71 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/facilities/{facility_id}/bank-payments": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["listBankPayments"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/facilities/{facility_id}/bank-payments/{payment_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["getBankPayment"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/facilities/{facility_id}/bank-payments/{payment_id}/cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["cancelBankPayment"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/facilities/{facility_id}/bank-payments/{payment_id}/check": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Asks the bank how the payment stands; settles the invoice once paid */
+        post: operations["checkBankPayment"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/facilities/{facility_id}/billing/day": {
         parameters: {
             query?: never;
@@ -1349,6 +1414,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/facilities/{facility_id}/invoices/{invoice_id}/bank-payments": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Issues a virtual account or a dynamic QRIS for the invoice's total */
+        post: operations["issueBankPayment"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/facilities/{facility_id}/invoices/{invoice_id}/pay": {
         parameters: {
             query?: never;
@@ -1661,6 +1743,72 @@ export interface paths {
         /** The patient's latest visits */
         get: operations["listPatientVisits"];
         put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/facilities/{facility_id}/payments/gateway": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["getPaymentGateway"];
+        /** Saves the facility's SNAP settings; secrets left empty are kept */
+        put: operations["savePaymentGateway"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/facilities/{facility_id}/payments/reconciliation": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["getReconciliation"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/facilities/{facility_id}/payments/statement": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Reads the account statement of a day from the bank and matches it */
+        post: operations["fetchBankStatement"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/facilities/{facility_id}/payments/statement/{line_id}/match": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: operations["matchStatementLine"];
         post?: never;
         delete?: never;
         options?: never;
@@ -3196,6 +3344,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/payments/snap/{facility_id}/notify": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Notification from the bank (SNAP); signed with the notification secret */
+        post: operations["snapNotify"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/permissions": {
         parameters: {
             query?: never;
@@ -3554,6 +3719,69 @@ export interface components {
             resource_type: string;
             /** Format: int64 */
             seq: number;
+        };
+        /**
+         * @description How a self-paying patient pays through the bank.
+         * @enum {string}
+         */
+        BankMethod: "virtual_account" | "qris";
+        BankPayment: {
+            /** @example 409000.00 */
+            amount: string;
+            /** Format: date-time */
+            checked_at?: string | null;
+            /** Format: date-time */
+            created_at: string;
+            /** Format: date-time */
+            expires_at: string;
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            invoice_id: string;
+            invoice_number: string;
+            method: components["schemas"]["BankMethod"];
+            /**
+             * @description Paid at the bank, but the invoice total had changed: the cashier
+             *     settles the difference.
+             */
+            mismatch: boolean;
+            /** Format: date-time */
+            paid_at?: string | null;
+            patient_name: string;
+            /** @description The QRIS payload to draw as a QR code. */
+            qr_content?: string | null;
+            reference: string;
+            status: components["schemas"]["BankPaymentStatus"];
+            virtual_account_no?: string | null;
+            /** Format: uuid */
+            visit_id: string;
+        };
+        BankPaymentInput: {
+            /**
+             * @description The total the cashier sees; refused when the invoice changed since.
+             * @example 409000.00
+             */
+            expected_total: string;
+            method: components["schemas"]["BankMethod"];
+        };
+        /** @enum {string} */
+        BankPaymentStatus: "pending" | "paid" | "expired" | "cancelled";
+        BankStatementLine: {
+            /**
+             * @description Positive for money in.
+             * @example 409000.00
+             */
+            amount: string;
+            bank_reference: string;
+            /** Format: date-time */
+            booked_at: string;
+            description: string;
+            /** Format: uuid */
+            id: string;
+            invoice_number?: string | null;
+            /** Format: uuid */
+            request_id?: string | null;
+            request_reference?: string | null;
         };
         /** @description Counts of one facility, reported as ranges such as `"100-499"`. */
         BasicStatsPayload: {
@@ -4748,6 +4976,40 @@ export interface components {
             }[];
         };
         /** @description Wrapper for list responses, leaving room for a cursor later. */
+        List_BankPayment: {
+            items: {
+                /** @example 409000.00 */
+                amount: string;
+                /** Format: date-time */
+                checked_at?: string | null;
+                /** Format: date-time */
+                created_at: string;
+                /** Format: date-time */
+                expires_at: string;
+                /** Format: uuid */
+                id: string;
+                /** Format: uuid */
+                invoice_id: string;
+                invoice_number: string;
+                method: components["schemas"]["BankMethod"];
+                /**
+                 * @description Paid at the bank, but the invoice total had changed: the cashier
+                 *     settles the difference.
+                 */
+                mismatch: boolean;
+                /** Format: date-time */
+                paid_at?: string | null;
+                patient_name: string;
+                /** @description The QRIS payload to draw as a QR code. */
+                qr_content?: string | null;
+                reference: string;
+                status: components["schemas"]["BankPaymentStatus"];
+                virtual_account_no?: string | null;
+                /** Format: uuid */
+                visit_id: string;
+            }[];
+        };
+        /** @description Wrapper for list responses, leaving room for a cursor later. */
         List_BedAvailability: {
             items: {
                 /** Format: int64 */
@@ -5739,6 +6001,13 @@ export interface components {
         LoginStatus: "ok" | "mfa_required";
         /** @enum {string} */
         MaritalStatus: "single" | "married" | "divorced" | "widowed";
+        MatchInput: {
+            /**
+             * Format: uuid
+             * @description The bank payment the line belongs to; none removes the match.
+             */
+            request_id?: string | null;
+        };
         Me: {
             csrf_token: string;
             display_name: string;
@@ -6150,6 +6419,8 @@ export interface components {
         Payment: {
             /** @example 409000.00 */
             amount: string;
+            /** @description The virtual account number or QRIS reference of a bank payment. */
+            bank_reference?: string | null;
             /** @example 91000.00 */
             change?: string | null;
             edc_reference?: string | null;
@@ -6159,6 +6430,49 @@ export interface components {
             receiver_name: string;
             /** @example 500000.00 */
             tendered?: string | null;
+        };
+        PaymentGatewayInput: {
+            account_no?: string;
+            bank_name: string;
+            base_url: string;
+            channel_id: string;
+            client_key: string;
+            /** @description Empty keeps the stored value. */
+            client_secret?: string | null;
+            enabled: boolean;
+            merchant_id?: string;
+            /** @description Empty keeps the stored value. */
+            notify_secret?: string | null;
+            partner_service_id: string;
+            /** @description PKCS#8 PEM; empty keeps the stored key. */
+            private_key?: string | null;
+            qris_enabled: boolean;
+            va_enabled: boolean;
+            /** Format: int32 */
+            valid_minutes: number;
+        };
+        PaymentGatewaySettings: {
+            account_no: string;
+            bank_name: string;
+            base_url: string;
+            channel_id: string;
+            client_key: string;
+            configured: boolean;
+            enabled: boolean;
+            has_client_secret: boolean;
+            has_notify_secret: boolean;
+            has_private_key: boolean;
+            merchant_id: string;
+            /** @description Where the bank sends its notifications, relative to Rosela's address. */
+            notify_path: string;
+            /** @description The bank's prefix of the facility's virtual accounts. */
+            partner_service_id: string;
+            qris_enabled: boolean;
+            /** Format: date-time */
+            updated_at?: string | null;
+            va_enabled: boolean;
+            /** Format: int32 */
+            valid_minutes: number;
         };
         /**
          * @description Payment in full. Cash needs what the patient handed over; a card needs
@@ -6177,7 +6491,7 @@ export interface components {
             tendered?: string | null;
         };
         /** @enum {string} */
-        PaymentMethod: "cash" | "edc" | "bpjs";
+        PaymentMethod: "cash" | "edc" | "bpjs" | "virtual_account" | "qris";
         /**
          * @description An emergency patient whose disposition was "admitted" and who has no
          *     bed yet.
@@ -6469,6 +6783,15 @@ export interface components {
          * @enum {string}
          */
         ReceiverRelation: "patient" | "family" | "other";
+        Reconciliation: {
+            /** Format: date */
+            date: string;
+            lines: components["schemas"]["BankStatementLine"][];
+            matched: string;
+            money_in: string;
+            /** @description Bank payments confirmed that day that no statement line matches yet. */
+            unmatched_payments: components["schemas"]["BankPayment"][];
+        };
         RecoveryCodes: {
             /** @description Shown once. Each code works one time. */
             codes: string[];
@@ -6851,6 +7174,10 @@ export interface components {
             enabled: boolean;
             /** @description Provider name for the sign-in button. */
             label?: string | null;
+        };
+        StatementFetchInput: {
+            /** Format: date */
+            date: string;
         };
         Statistics: {
             /** Format: int64 */
@@ -8563,6 +8890,137 @@ export interface operations {
                 };
             };
             403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    listBankPayments: {
+        parameters: {
+            query?: {
+                /** @description Day (`YYYY-MM-DD`) the requests were made. */
+                date?: string;
+                invoice_id?: string;
+            };
+            header?: never;
+            path: {
+                facility_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["List_BankPayment"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    getBankPayment: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                facility_id: string;
+                payment_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BankPayment"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    cancelBankPayment: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                facility_id: string;
+                payment_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BankPayment"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    checkBankPayment: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                facility_id: string;
+                payment_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BankPayment"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            502: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -10367,6 +10825,56 @@ export interface operations {
             };
         };
     };
+    issueBankPayment: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                facility_id: string;
+                invoice_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["BankPaymentInput"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BankPayment"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            502: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
     payInvoice: {
         parameters: {
             query?: never;
@@ -11285,6 +11793,183 @@ export interface operations {
                 };
             };
             403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    getPaymentGateway: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                facility_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaymentGatewaySettings"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    savePaymentGateway: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                facility_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PaymentGatewayInput"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaymentGatewaySettings"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    getReconciliation: {
+        parameters: {
+            query?: {
+                /** @description Day (`YYYY-MM-DD`); today in the facility's time zone by default. */
+                date?: string;
+            };
+            header?: never;
+            path: {
+                facility_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Reconciliation"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    fetchBankStatement: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                facility_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["StatementFetchInput"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Reconciliation"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            502: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    matchStatementLine: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                facility_id: string;
+                line_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MatchInput"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Reconciliation"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            422: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -15366,6 +16051,39 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Health"];
+                };
+            };
+        };
+    };
+    snapNotify: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                facility_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": Record<string, never>;
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": Record<string, never>;
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
                 };
             };
         };
