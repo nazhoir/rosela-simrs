@@ -53,6 +53,15 @@ impl Event {
         }
     }
 
+    /// A queue ticket of a service unit (cashier, pharmacy, laboratory) was
+    /// given or moved; screens reload that unit.
+    pub fn ticket_changed(unit_id: Uuid, ticket_id: Uuid, status: &str) -> Self {
+        Self {
+            name: "queue.changed",
+            data: serde_json::json!({ "unit_id": unit_id, "ticket_id": ticket_id, "status": status }),
+        }
+    }
+
     /// A patient is called. Public screens get the number and initials
     /// only, never the full name. `call_voice` says who says the call out
     /// loud: the unit's queue displays (`devices`), its staff computers

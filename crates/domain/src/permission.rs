@@ -27,6 +27,7 @@ pub mod codes {
     pub const VISIT_READ: &str = "visit.visit.read";
     pub const VISIT_MANAGE: &str = "visit.visit.manage";
     pub const QUEUE_MANAGE: &str = "visit.queue.manage";
+    pub const TICKET_MANAGE: &str = "visit.ticket.manage";
     pub const EMR_READ: &str = "emr.record.read";
     pub const VITAL_RECORD: &str = "emr.vital.record";
     pub const NOTE_WRITE: &str = "emr.note.write";
@@ -116,6 +117,7 @@ pub mod codes {
         VISIT_READ,
         VISIT_MANAGE,
         QUEUE_MANAGE,
+        TICKET_MANAGE,
         EMR_READ,
         VITAL_RECORD,
         NOTE_WRITE,

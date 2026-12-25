@@ -32,7 +32,8 @@
 	onMount(load);
 
 	/** Units whose calls can be said out loud: those with queue numbers. */
-	const callable = (u: Schemas['Unit']) => u.kind === 'outpatient';
+	const QUEUED: Schemas['UnitKind'][] = ['outpatient', 'cashier', 'pharmacy', 'laboratory'];
+	const callable = (u: Schemas['Unit']) => QUEUED.includes(u.kind);
 	const VOICES: Schemas['CallVoice'][] = ['devices', 'workstation', 'both'];
 
 	async function setVoice(u: Schemas['Unit'], call_voice: Schemas['CallVoice']) {
@@ -85,7 +86,7 @@
 					{#each unitKind.options as k (k)}<option value={k}>{t(`unit.kind.${k}`)}</option>{/each}
 				</Select>
 			</Field>
-			{#if form.kind === 'outpatient'}
+			{#if QUEUED.includes(form.kind)}
 				<Field
 					label="Awalan antrean"
 					id="queue_prefix"
@@ -118,7 +119,7 @@
 			<td class="px-3 py-2">{u.name}</td>
 			<td class="px-3 py-2">{t(`unit.kind.${u.kind}`)}</td>
 			<td class="px-3 py-2 font-mono text-xs">
-				{u.kind === 'outpatient' ? `${u.queue_prefix ?? '(kode)'}-001` : '-'}
+				{callable(u) ? `${u.queue_prefix ?? '(kode)'}-001` : '-'}
 			</td>
 			<td class="px-3 py-2">
 				{#if !callable(u)}

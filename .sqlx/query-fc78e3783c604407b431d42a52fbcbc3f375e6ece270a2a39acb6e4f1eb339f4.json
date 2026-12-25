@@ -1,0 +1,16 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE visit.service_ticket\n         SET status = $3, served_at = CASE WHEN $3 = 'served' THEN now() ELSE served_at END\n         WHERE facility_id = $1 AND id = $2 AND status = 'called'",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid",
+        "Text"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "fc78e3783c604407b431d42a52fbcbc3f375e6ece270a2a39acb6e4f1eb339f4"
+}

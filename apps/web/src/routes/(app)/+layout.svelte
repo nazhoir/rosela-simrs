@@ -58,6 +58,12 @@
 				},
 				{ href: '/(app)/queue', label: t('nav.queue'), icon: 'queue', perm: 'visit.visit.read' },
 				{
+					href: '/(app)/service-queue',
+					label: t('nav.service_queue'),
+					icon: 'queue',
+					perm: 'visit.ticket.manage'
+				},
+				{
 					href: '/(app)/emergency',
 					label: t('nav.emergency'),
 					icon: 'emergency',

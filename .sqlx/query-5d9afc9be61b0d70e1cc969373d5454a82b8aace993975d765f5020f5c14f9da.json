@@ -1,0 +1,126 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT t.id, t.facility_id, t.unit_id, u.name AS unit_name,\n                  u.call_voice AS unit_call_voice, t.ticket_date, t.number, t.code, t.visit_id,\n                  p.full_name AS \"patient_name?\", p.mrn AS \"mrn?\", t.status, t.counter,\n                  t.call_count, t.source, t.issued_at, t.called_at, t.served_at\n           FROM visit.service_ticket t\n           JOIN core.unit u ON u.id = t.unit_id\n           LEFT JOIN visit.visit v ON v.id = t.visit_id\n           LEFT JOIN patient.patient p ON p.id = v.patient_id\n           WHERE t.facility_id = $1 AND t.ticket_date = $2\n             AND ($3::uuid IS NULL OR t.unit_id = $3)\n           ORDER BY t.unit_id, t.number",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 1,
+        "name": "facility_id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 2,
+        "name": "unit_id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 3,
+        "name": "unit_name",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 4,
+        "name": "unit_call_voice",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 5,
+        "name": "ticket_date",
+        "type_info": "Date"
+      },
+      {
+        "ordinal": 6,
+        "name": "number",
+        "type_info": "Int4"
+      },
+      {
+        "ordinal": 7,
+        "name": "code",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 8,
+        "name": "visit_id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 9,
+        "name": "patient_name?",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 10,
+        "name": "mrn?",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 11,
+        "name": "status",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 12,
+        "name": "counter",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 13,
+        "name": "call_count",
+        "type_info": "Int4"
+      },
+      {
+        "ordinal": 14,
+        "name": "source",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 15,
+        "name": "issued_at",
+        "type_info": "Timestamptz"
+      },
+      {
+        "ordinal": 16,
+        "name": "called_at",
+        "type_info": "Timestamptz"
+      },
+      {
+        "ordinal": 17,
+        "name": "served_at",
+        "type_info": "Timestamptz"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Date",
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      true,
+      false,
+      false,
+      false,
+      true,
+      false,
+      false,
+      false,
+      true,
+      true
+    ]
+  },
+  "hash": "5d9afc9be61b0d70e1cc969373d5454a82b8aace993975d765f5020f5c14f9da"
+}

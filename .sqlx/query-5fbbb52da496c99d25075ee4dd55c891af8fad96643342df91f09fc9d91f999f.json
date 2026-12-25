@@ -1,0 +1,24 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT id FROM visit.service_ticket\n         WHERE facility_id = $1 AND unit_id = $2 AND ticket_date = $3 AND status = 'waiting'\n         ORDER BY number LIMIT 1\n         FOR UPDATE SKIP LOCKED",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid",
+        "Date"
+      ]
+    },
+    "nullable": [
+      false
+    ]
+  },
+  "hash": "5fbbb52da496c99d25075ee4dd55c891af8fad96643342df91f09fc9d91f999f"
+}

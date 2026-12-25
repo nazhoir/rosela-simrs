@@ -29,4 +29,5 @@ pub mod stock;
 pub mod surgery;
 pub mod telemetry;
 pub mod terminology;
+pub mod ticket;
 pub mod visit;

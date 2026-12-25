@@ -64,17 +64,41 @@ A change takes effect at once: a display reads its settings again as soon as the
 kiosk does so when it goes back to its start screen. Only queue displays have a mode; a kiosk always
 shows its screen.
 
+## Queue numbers of the cashier, pharmacy and laboratory
+
+Units of kind cashier (kasir), pharmacy (farmasi) and laboratory have queue numbers of their own,
+for example K-001 for the cashier, with the unit's queue prefix (set under **Unit**) and counted
+per day:
+
+- **At a kiosk** placed at the unit (Perangkat, **Atur unit**): the start screen shows **Antrean
+  Kasir** and the patient takes a printed number with one touch, without typing a record number.
+  A kiosk placed at both a polyclinic and the cashier shows both. A kiosk prints at most 30 such
+  numbers a minute.
+- **By staff**, with **Nomor baru** on **Antrean layanan**, for example for a patient at the counter.
+  Through the API a number can belong to a visit; the display then shows the patient's initials.
+
+On **Antrean layanan** (Pelayanan) the counter chooses the unit and types its **Loket** number once
+(kept on that computer). **Panggil berikutnya** calls the first waiting number to that counter:
+the display and the voice say "Nomor antrean K satu, silakan ke Kasir Loket dua". Two counters
+pressing at the same moment get two different numbers. **Panggil ulang** calls again,
+**Tidak datang** sets a number aside (it can still be called later) and **Selesai** ends it. Staff
+need the permission to give and call these numbers, which cashiers, pharmacists and laboratory
+analysts have.
+
+A queue display placed at the unit shows its numbers like a polyclinic's; the unit's
+**Suara panggilan** chooses whether the display or the counter's computer says the call.
+
 ## Calls said by a staff computer
 
 Not every room needs a queue display. Under **Unit**, **Suara panggilan** chooses who says the
-calls of an outpatient unit out loud:
+calls of a polyclinic, the cashier, the pharmacy or the laboratory out loud:
 
 - **Layar antrean** (default): the queue displays that serve the unit.
 - **Komputer petugas**: a computer in the unit that already runs Rosela, for example the PC on the
   doctor's desk. Displays still show the call, but do not say it.
 - **Layar dan komputer petugas**: both.
 
-On the computer that should speak, open **Antrean**, choose the unit and tick **Bunyikan panggilan
+On the computer that should speak, open **Antrean** (or **Antrean layanan**), choose the unit and tick **Bunyikan panggilan
 ... di komputer ini**. The choice is kept on that computer only; tick it on one computer per room,
 so a call is not heard twice. From then on the computer says every call of that unit, whoever
 makes it (the doctor, a nurse at triage), on any page of Rosela, as long as Rosela is open there.

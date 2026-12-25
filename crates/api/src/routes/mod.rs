@@ -35,6 +35,7 @@ pub mod stock;
 pub mod surgery;
 pub mod telemetry;
 pub mod terminology;
+pub mod tickets;
 pub mod users;
 pub mod visits;
 
@@ -230,6 +231,28 @@ pub fn v1() -> Router<App> {
         .route("/devices/kiosk/services", get(queue::kiosk_services))
         .route("/devices/kiosk/identify", post(queue::kiosk_identify))
         .route("/devices/kiosk/visits", post(queue::kiosk_register))
+        .route("/devices/kiosk/menu", get(tickets::kiosk_menu))
+        .route("/devices/kiosk/service-tickets", post(tickets::kiosk_issue))
+        .route(
+            "/facilities/{facility_id}/service-tickets",
+            get(tickets::list).post(tickets::create),
+        )
+        .route(
+            "/facilities/{facility_id}/service-tickets/call-next",
+            post(tickets::call_next),
+        )
+        .route(
+            "/facilities/{facility_id}/service-tickets/{ticket_id}/call",
+            post(tickets::call),
+        )
+        .route(
+            "/facilities/{facility_id}/service-tickets/{ticket_id}/skip",
+            post(tickets::skip),
+        )
+        .route(
+            "/facilities/{facility_id}/service-tickets/{ticket_id}/serve",
+            post(tickets::serve),
+        )
         .route(
             "/facilities/{facility_id}/tariffs",
             get(facilities::list_tariffs).post(facilities::create_tariff),

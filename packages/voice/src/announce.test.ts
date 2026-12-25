@@ -34,6 +34,9 @@ test('queue codes spell the letters and say the number', () => {
 test('unit names use the longest known phrase, numbers and spelled capitals', () => {
 	expect(nameClips('Poli Penyakit Dalam', pack)).toEqual(['w_poli', 'w_penyakit_dalam']);
 	expect(nameClips('Loket 2', pack)).toEqual(['w_loket', 'n2']);
+	// A service counter call: the unit, then its counter.
+	expect(nameClips('Kasir Loket 2', pack)).toEqual(['w_kasir', 'w_loket', 'n2']);
+	expect(nameClips('Laboratorium Loket 1', pack)).toEqual(['w_laboratorium', 'w_loket', 'n1']);
 	expect(nameClips('Poli THT', pack)).toEqual(['w_poli', 'letter_t', 'letter_h', 'letter_t']);
 	expect(nameClips('POLI ORTHOPEDI', pack)).toEqual(['w_poli', 'w_ortopedi']);
 	expect(nameClips('Poli Gigi & Mulut', pack)).toEqual(['w_poli', 'w_gigi', 'w_mulut']);
