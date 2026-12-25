@@ -23,10 +23,11 @@ use uuid::Uuid;
 /// How often a stream checks that its session or device is still valid.
 const CHECK_EVERY: Duration = Duration::from_secs(60);
 
-/// What keeps a stream open: a staff session or a device token.
+/// What keeps a stream open: a staff session, or a device token with the
+/// device as it was last read (its units decide which events it hears).
 pub(crate) enum Holder {
     Session(Uuid),
-    Device(String),
+    Device(String, Box<rosela_app::dto::DeviceSelf>),
 }
 
 pub(crate) struct StreamState {
@@ -38,9 +39,41 @@ pub(crate) struct StreamState {
 async fn still_valid(app: &App, holder: &Holder) -> bool {
     match holder {
         Holder::Session(id) => app.sessions.alive(*id).await.unwrap_or(true),
-        Holder::Device(token) => rosela_app::usecase::devices::authenticate(app, token)
+        Holder::Device(token, _) => rosela_app::usecase::devices::authenticate(app, token)
             .await
             .is_ok(),
+    }
+}
+
+/// What a device stream does with an event.
+enum Pass {
+    Send,
+    Skip,
+    /// This device was changed: read it again, then send the event.
+    Reload,
+}
+
+fn pass_for_device(
+    device: &rosela_app::dto::DeviceSelf,
+    event: &rosela_app::events::Event,
+) -> Pass {
+    let id = |key: &str| {
+        event
+            .data
+            .get(key)
+            .and_then(|v| v.as_str())
+            .and_then(|v| Uuid::parse_str(v).ok())
+    };
+    if event.name == "device.changed" {
+        return if id("device_id") == Some(device.id) {
+            Pass::Reload
+        } else {
+            Pass::Skip
+        };
+    }
+    match id("unit_id") {
+        Some(unit) if !device.serves(unit) => Pass::Skip,
+        _ => Pass::Send,
     }
 }
 
@@ -51,6 +84,21 @@ pub(crate) fn event_stream(state: StreamState) -> impl Stream<Item = Result<Even
             tokio::select! {
                 next = st.subscription.next() => {
                     let event = next?;
+                    if let Holder::Device(token, device) = &mut st.holder {
+                        match pass_for_device(device, &event) {
+                            Pass::Send => {}
+                            Pass::Skip => continue,
+                            Pass::Reload => {
+                                match rosela_app::usecase::devices::authenticate(&st.app, token).await {
+                                    Ok(fresh) => **device = fresh,
+                                    Err(_) => {
+                                        let end = Event::default().event("stream.ended").data("{}");
+                                        return Some((Ok(end), None));
+                                    }
+                                }
+                            }
+                        }
+                    }
                     let sse = Event::default().event(event.name).data(event.data.to_string());
                     return Some((Ok(sse), Some(st)));
                 }
@@ -247,8 +295,10 @@ pub async fn board(State(app): State<App>, d: DeviceAuth) -> ApiResult<Json<List
 /// Live calls for the queue display
 ///
 /// `queue.called` carries `unit_name`, `queue_code` and `initials` (announce
-/// it); `queue.changed` means the board should be reloaded. The stream
-/// sends `stream.ended` and closes when the device is revoked.
+/// it); `queue.changed` means the board should be reloaded. Only events of
+/// the units the display serves are sent. `device.changed` means an admin
+/// changed this display's units or mode: read `/devices/me` again. The
+/// stream sends `stream.ended` and closes when the device is revoked.
 #[utoipa::path(get, path = "/api/v1/devices/display/events", operation_id = "displayEvents", tag = "devices",
     responses((status = 200, description = "Event stream", content_type = "text/event-stream"), (status = 401, body = ErrorBody)),
     security(("device" = [])))]
@@ -267,7 +317,7 @@ pub async fn display_events(
         .to_owned();
     let state = StreamState {
         app,
-        holder: Holder::Device(token),
+        holder: Holder::Device(token, Box::new(d.0)),
         subscription,
     };
     Ok(
@@ -317,4 +367,45 @@ pub async fn kiosk_register(
         StatusCode::CREATED,
         Json(uc::kiosk_register(&app, &meta, &d.0, &req).await?),
     ))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use rosela_app::dto::{DeviceKind, DeviceMode, DeviceSelf};
+    use rosela_app::events::Event as AppEvent;
+
+    fn display(units: Vec<Uuid>) -> DeviceSelf {
+        DeviceSelf {
+            id: Uuid::now_v7(),
+            name: "Layar kasir".into(),
+            kind: DeviceKind::QueueDisplay,
+            mode: DeviceMode::DisplayVoice,
+            unit_ids: units,
+            facility_id: Uuid::now_v7(),
+            facility_name: "RS Contoh".into(),
+        }
+    }
+
+    #[test]
+    fn a_display_hears_only_its_units_and_its_own_changes() {
+        let (mine, other) = (Uuid::now_v7(), Uuid::now_v7());
+        let d = display(vec![mine]);
+        let called = |unit| AppEvent::queue_called(unit, "Poli", "P-001", "S. C.");
+        assert!(matches!(pass_for_device(&d, &called(mine)), Pass::Send));
+        assert!(matches!(pass_for_device(&d, &called(other)), Pass::Skip));
+        assert!(matches!(
+            pass_for_device(&d, &AppEvent::device_changed(d.id)),
+            Pass::Reload
+        ));
+        assert!(matches!(
+            pass_for_device(&d, &AppEvent::device_changed(Uuid::now_v7())),
+            Pass::Skip
+        ));
+        // A display without units hears every unit.
+        assert!(matches!(
+            pass_for_device(&display(vec![]), &called(other)),
+            Pass::Send
+        ));
+    }
 }

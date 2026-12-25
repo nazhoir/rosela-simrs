@@ -16,11 +16,12 @@ pub struct Event {
 }
 
 impl Event {
-    pub const NAMES: [&'static str; 6] = [
+    pub const NAMES: [&'static str; 7] = [
         "notification",
         "session.ended",
         "queue.changed",
         "queue.called",
+        "device.changed",
         "pharmacy.changed",
         "billing.changed",
     ];
@@ -63,6 +64,17 @@ impl Event {
                 "queue_code": queue_code,
                 "initials": initials,
             }),
+        }
+    }
+}
+
+impl Event {
+    /// An admin moved a device or changed its mode; that device reloads
+    /// its settings.
+    pub fn device_changed(device_id: Uuid) -> Self {
+        Self {
+            name: "device.changed",
+            data: serde_json::json!({ "device_id": device_id }),
         }
     }
 }

@@ -601,11 +601,53 @@ impl DeviceKind {
     }
 }
 
+/// What a queue display does with a call. A kiosk always uses `display_voice`.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize, ToSchema)]
+#[serde(rename_all = "snake_case")]
+pub enum DeviceMode {
+    /// Shows the calls and says them out loud.
+    #[default]
+    DisplayVoice,
+    /// Shows the calls without sound.
+    DisplayOnly,
+    /// Says the calls; the screen only shows that the device is listening.
+    VoiceOnly,
+}
+
+impl DeviceMode {
+    pub fn as_str(self) -> &'static str {
+        match self {
+            DeviceMode::DisplayVoice => "display_voice",
+            DeviceMode::DisplayOnly => "display_only",
+            DeviceMode::VoiceOnly => "voice_only",
+        }
+    }
+
+    pub fn parse(value: &str) -> Option<Self> {
+        match value {
+            "display_voice" => Some(DeviceMode::DisplayVoice),
+            "display_only" => Some(DeviceMode::DisplayOnly),
+            "voice_only" => Some(DeviceMode::VoiceOnly),
+            _ => None,
+        }
+    }
+}
+
+/// A unit a device serves.
+#[derive(Debug, Serialize, ToSchema)]
+pub struct DeviceUnit {
+    pub id: Uuid,
+    pub name: String,
+}
+
 #[derive(Debug, Serialize, ToSchema)]
 pub struct Device {
     pub id: Uuid,
     pub name: String,
     pub kind: DeviceKind,
+    pub mode: DeviceMode,
+    /// The units the device serves. Empty: every unit of the facility.
+    pub units: Vec<DeviceUnit>,
     /// `waiting` for a pairing code to be used, `paired`, or `revoked`.
     pub status: String,
     pub pairing_expires_at: Option<OffsetDateTime>,
@@ -618,6 +660,19 @@ pub struct Device {
 pub struct NewDevice {
     pub name: String,
     pub kind: DeviceKind,
+    #[serde(default)]
+    pub mode: DeviceMode,
+    /// The units it serves. Empty or left out: every unit.
+    #[serde(default)]
+    pub unit_ids: Vec<Uuid>,
+}
+
+/// Where a device stands and what it does there.
+#[derive(Debug, Deserialize, ToSchema)]
+pub struct DevicePlacement {
+    pub mode: DeviceMode,
+    /// The units it serves. Empty: every unit.
+    pub unit_ids: Vec<Uuid>,
 }
 
 #[derive(Debug, Serialize, ToSchema)]
@@ -640,13 +695,23 @@ pub struct DevicePaired {
     pub device: DeviceSelf,
 }
 
-#[derive(Debug, Serialize, ToSchema)]
+#[derive(Debug, Clone, Serialize, ToSchema)]
 pub struct DeviceSelf {
     pub id: Uuid,
     pub name: String,
     pub kind: DeviceKind,
+    pub mode: DeviceMode,
+    /// The units the device serves. Empty: every unit of the facility.
+    pub unit_ids: Vec<Uuid>,
     pub facility_id: Uuid,
     pub facility_name: String,
+}
+
+impl DeviceSelf {
+    /// Whether the device serves a unit.
+    pub fn serves(&self, unit_id: Uuid) -> bool {
+        self.unit_ids.is_empty() || self.unit_ids.contains(&unit_id)
+    }
 }
 
 #[derive(Debug, Serialize, ToSchema)]

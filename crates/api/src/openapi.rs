@@ -327,6 +327,7 @@ use utoipa::openapi::security::{ApiKey, ApiKeyValue, HttpAuthScheme, HttpBuilder
         routes::devices::list,
         routes::devices::create,
         routes::devices::renew,
+        routes::devices::place,
         routes::devices::revoke,
         routes::devices::pair,
         routes::devices::me,

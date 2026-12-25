@@ -47,6 +47,8 @@
 	});
 
 	function reset() {
+		// Picks up units an admin changed while the kiosk was in use.
+		if (step !== 'start') void device.refresh();
 		step = 'start';
 		identifier = day = month = year = '';
 		focus = 'identifier';

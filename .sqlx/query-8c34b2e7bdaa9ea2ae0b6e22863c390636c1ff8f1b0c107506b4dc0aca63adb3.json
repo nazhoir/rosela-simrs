@@ -1,0 +1,16 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE iam.device SET mode = $3\n         WHERE id = $2 AND facility_id = $1 AND revoked_at IS NULL",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid",
+        "Text"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "8c34b2e7bdaa9ea2ae0b6e22863c390636c1ff8f1b0c107506b4dc0aca63adb3"
+}

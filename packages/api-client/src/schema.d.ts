@@ -506,8 +506,10 @@ export interface paths {
         /**
          * Live calls for the queue display
          * @description `queue.called` carries `unit_name`, `queue_code` and `initials` (announce
-         *     it); `queue.changed` means the board should be reloaded. The stream
-         *     sends `stream.ended` and closes when the device is revoked.
+         *     it); `queue.changed` means the board should be reloaded. Only events of
+         *     the units the display serves are sent. `device.changed` means an admin
+         *     changed this display's units or mode: read `/devices/me` again. The
+         *     stream sends `stream.ended` and closes when the device is revoked.
          */
         get: operations["displayEvents"];
         put?: never;
@@ -576,7 +578,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Called by the device: who it is and which facility it serves */
+        /** Called by the device: who it is, which facility and units it serves and its mode */
         get: operations["deviceSelf"];
         put?: never;
         post?: never;
@@ -1127,6 +1129,23 @@ export interface paths {
         put?: never;
         /** A new pairing code; the device's current token stops working */
         post: operations["renewDevicePairing"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/facilities/{facility_id}/devices/{device_id}/placement": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Sets the units a device serves and, for a queue display, its mode */
+        put: operations["placeDevice"];
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -5480,6 +5499,7 @@ export interface components {
             kind: components["schemas"]["DeviceKind"];
             /** Format: date-time */
             last_seen_at?: string | null;
+            mode: components["schemas"]["DeviceMode"];
             name: string;
             /** Format: date-time */
             paired_at?: string | null;
@@ -5487,9 +5507,16 @@ export interface components {
             pairing_expires_at?: string | null;
             /** @description `waiting` for a pairing code to be used, `paired`, or `revoked`. */
             status: string;
+            /** @description The units the device serves. Empty: every unit of the facility. */
+            units: components["schemas"]["DeviceUnit"][];
         };
         /** @enum {string} */
         DeviceKind: "kiosk" | "queue_display";
+        /**
+         * @description What a queue display does with a call. A kiosk always uses `display_voice`.
+         * @enum {string}
+         */
+        DeviceMode: "display_voice" | "display_only" | "voice_only";
         DevicePaired: {
             device: components["schemas"]["DeviceSelf"];
             /** @description Kept by the device and sent as `Authorization: Device <token>`. */
@@ -5502,6 +5529,12 @@ export interface components {
             /** @description Type this code on the device within 15 minutes. Shown once. */
             pairing_code: string;
         };
+        /** @description Where a device stands and what it does there. */
+        DevicePlacement: {
+            mode: components["schemas"]["DeviceMode"];
+            /** @description The units it serves. Empty: every unit. */
+            unit_ids: string[];
+        };
         DeviceSelf: {
             /** Format: uuid */
             facility_id: string;
@@ -5509,6 +5542,15 @@ export interface components {
             /** Format: uuid */
             id: string;
             kind: components["schemas"]["DeviceKind"];
+            mode: components["schemas"]["DeviceMode"];
+            name: string;
+            /** @description The units the device serves. Empty: every unit of the facility. */
+            unit_ids: string[];
+        };
+        /** @description A unit a device serves. */
+        DeviceUnit: {
+            /** Format: uuid */
+            id: string;
             name: string;
         };
         Diagnosis: {
@@ -6611,6 +6653,7 @@ export interface components {
                 kind: components["schemas"]["DeviceKind"];
                 /** Format: date-time */
                 last_seen_at?: string | null;
+                mode: components["schemas"]["DeviceMode"];
                 name: string;
                 /** Format: date-time */
                 paired_at?: string | null;
@@ -6618,6 +6661,8 @@ export interface components {
                 pairing_expires_at?: string | null;
                 /** @description `waiting` for a pairing code to be used, `paired`, or `revoked`. */
                 status: string;
+                /** @description The units the device serves. Empty: every unit of the facility. */
+                units: components["schemas"]["DeviceUnit"][];
             }[];
         };
         /** @description Wrapper for list responses, leaving room for a cursor later. */
@@ -7865,7 +7910,10 @@ export interface components {
         };
         NewDevice: {
             kind: components["schemas"]["DeviceKind"];
+            mode?: components["schemas"]["DeviceMode"];
             name: string;
+            /** @description The units it serves. Empty or left out: every unit. */
+            unit_ids?: string[];
         };
         NewEmployee: {
             employee_number: string;
@@ -12233,6 +12281,56 @@ export interface operations {
                 };
             };
             404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    placeDevice: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                device_id: string;
+                facility_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DevicePlacement"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Device"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            422: {
                 headers: {
                     [name: string]: unknown;
                 };

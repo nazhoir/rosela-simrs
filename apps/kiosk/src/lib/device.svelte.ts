@@ -31,6 +31,23 @@ class DeviceState {
 		this.checked = true;
 	}
 
+	/**
+	 * Reads the device's units and mode again after an admin changed them.
+	 * Keeps what it had when the network is down.
+	 */
+	async refresh() {
+		const token = localStorage.getItem(TOKEN_KEY);
+		if (!token) return;
+		try {
+			const res = await fetch(`${base}/api/v1/devices/me`, {
+				headers: { Authorization: `Device ${token}` }
+			});
+			if (res.ok) this.me = (await res.json()) as Schemas['DeviceSelf'];
+		} catch {
+			// Offline: the next event or start tries again.
+		}
+	}
+
 	/** Returns an Indonesian error message, or null when paired. */
 	async pair(code: string): Promise<string | null> {
 		try {
