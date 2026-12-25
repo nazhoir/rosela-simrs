@@ -45,6 +45,10 @@ pub fn router(app: App) -> Router {
         ))
         .layer(cors);
     Router::new()
+        .route(
+            "/.well-known/openid-configuration",
+            axum::routing::get(routes::sso_provider::discovery),
+        )
         .nest("/api/v1", routes::v1())
         .layer(axum::middleware::from_fn_with_state(
             app.clone(),

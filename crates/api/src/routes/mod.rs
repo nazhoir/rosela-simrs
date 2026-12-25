@@ -28,6 +28,7 @@ pub mod rounds;
 pub mod satusehat;
 pub mod setup;
 pub mod sso;
+pub mod sso_provider;
 pub mod statistics;
 pub mod stock;
 pub mod surgery;
@@ -47,6 +48,26 @@ pub fn v1() -> Router<App> {
         .route("/setup", post(setup::initialize))
         .route("/setup/telemetry-preview", post(setup::telemetry_preview))
         .route("/auth/login", post(auth::login))
+        .route(
+            "/sso/.well-known/openid-configuration",
+            get(sso_provider::discovery),
+        )
+        .route("/sso/jwks", get(sso_provider::jwks))
+        .route("/sso/authorize", get(sso_provider::authorize))
+        .route("/sso/token", post(sso_provider::token))
+        .route(
+            "/sso/userinfo",
+            get(sso_provider::userinfo).post(sso_provider::userinfo),
+        )
+        .route(
+            "/sso/clients",
+            get(sso_provider::clients).post(sso_provider::create_client),
+        )
+        .route("/sso/clients/{client_id}", put(sso_provider::update_client))
+        .route(
+            "/sso/clients/{client_id}/secret",
+            post(sso_provider::rotate_secret),
+        )
         .route("/portal/facilities", get(portal::facilities))
         .route("/portal/activate", post(portal::activate))
         .route("/portal/login", post(portal::login))

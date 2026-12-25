@@ -25,6 +25,17 @@
 	let failure = $state<string | null>(session.ended ? t('login.session_ended') : null);
 	let busy = $state(false);
 
+	/**
+	 * After signing in, go back to an application that asked Rosela to sign
+	 * its user in. Only Rosela's own authorization endpoint is accepted, so
+	 * the page cannot be used to send people to another site.
+	 */
+	function done() {
+		const next = new URLSearchParams(window.location.search).get('next');
+		if (next && next.startsWith('/api/v1/sso/authorize?')) window.location.assign(next);
+		else goto(resolve('/(app)'));
+	}
+
 	/** Name of the single sign-on provider, when one is set up. */
 	let ssoLabel = $state<string | null>(null);
 
@@ -72,7 +83,7 @@
 			methods = data.mfa_methods ?? [];
 			showCode = !(methods.includes('passkey') && passkeysSupported());
 			step = 'mfa';
-		} else goto(resolve('/(app)'));
+		} else done();
 	}
 
 	async function signInWithPasskey() {
@@ -99,7 +110,7 @@
 				return;
 			}
 			rememberLogin(data);
-			goto(resolve('/(app)'));
+			done();
 		} finally {
 			busy = false;
 		}
@@ -119,7 +130,7 @@
 			return;
 		}
 		rememberLogin(data);
-		goto(resolve('/(app)'));
+		done();
 	}
 </script>
 

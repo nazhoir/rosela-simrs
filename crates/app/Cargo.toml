@@ -24,6 +24,7 @@ rosela-telemetry.workspace = true
 anyhow.workspace = true
 base64.workspace = true
 sha2.workspace = true
+url.workspace = true
 figment.workspace = true
 futures-util.workspace = true
 openidconnect.workspace = true
