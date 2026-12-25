@@ -40,3 +40,60 @@ the screen.
 USB barcode scanners need no setup: they type like a keyboard and end with Enter. On the
 registration page, a scan anywhere outside a field (a patient card, a BPJS card) fills the search
 and looks the patient up. A scan into a field works as typing.
+
+## Queue display voice
+
+The queue display says each call out loud, for example "Nomor antrean P D lima belas, silakan ke
+Poli Penyakit Dalam", after a two-tone chime. A call made again with **Panggil ulang** is said
+again.
+
+The voice is a small pack that ships with the kiosk app (`apps/kiosk/static/voice/`): one
+`manifest.json` and one audio file (Opus, with MP3 for devices that cannot play Opus) that holds
+about 125 short clips back to back: the fixed phrases, the letters, the numbers 0 to 11 with the
+number words (belas, puluh, ratus, ribu) and the common words of unit names (poli, loket, gigi,
+penyakit dalam, rawat jalan, ...). Every call is put together from these clips, so the pack never
+grows with the number of patients or units. The display fetches and decodes the pack once
+(about 230 KB to download, about 6 MB of memory); after that a call needs no network and no
+decoding, only a few slices of the same buffer. The chime is made by the device, without a file.
+
+How a unit name is said:
+
+- words and phrases in the pack, the longest that fits ("penyakit dalam" before "penyakit");
+- numbers ("Loket 2") with the number clips;
+- short capitals that are not words ("THT", "KIA", "IGD") letter by letter;
+- anything else (for example "Ruang Melati") with the device's own Indonesian voice when it has
+  one; otherwise the call ends with "silakan menuju ruangan yang tertera di layar", and the unit
+  name stays on the screen.
+
+Browsers only play sound after a touch or click, so the display shows **Aktifkan suara** until
+someone taps it once after each start; it then says "Suara panggilan aktif". The kiosk app, and
+Chrome started with `--autoplay-policy=no-user-gesture-required`, turn sound on by themselves.
+
+### Changing the voice
+
+The default clips are made with [eSpeak NG](https://github.com/espeak-ng/espeak-ng) and sound
+synthetic. To use a recorded voice (a staff member, a voice actor), record one file per clip and
+rebuild the pack. You need ffmpeg; eSpeak NG is only needed to fill clips you have not recorded.
+
+```sh
+cd apps/kiosk
+bun run voice:build -- --list > clips.tsv     # id and text of every clip
+# record each line as <id>.wav (or .mp3, .m4a, .ogg) into one folder, for example
+#   call_number.wav "Nomor antrean", letter_p.wav "pe", n5.wav "lima", w_poli.wav "poli"
+bun run voice:build -- --from ~/rekaman-suara
+bun run build                                   # or rebuild the kiosk app
+```
+
+Tips for recording: a quiet room, the same distance from the microphone for every clip, each clip
+said on its own in a steady, neutral tone (not rising as in a question). Edges and levels are
+trimmed and evened out by the build. To add a word of a unit name, add a file `w_<word>.wav`
+(`w_melati.wav`, or `w_rawat_jalan.wav` for a phrase); it is used for every unit name that has the
+word. With the default voice, add the word to `WORDS` in `apps/kiosk/src/lib/voice-clips.ts`
+instead. Options for the default voice: `--voice id+f3` (an eSpeak NG voice) and `--speed 140`
+(words per minute).
+
+To serve a pack from somewhere else, build the kiosk with `VITE_ROSELA_VOICE_URL` set to the URL
+of its `manifest.json`.
+
+Make sure you have the right to use a recording in the hospital and to share it if you publish
+your pack.
