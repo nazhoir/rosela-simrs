@@ -1,0 +1,19 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE hr.leave_request SET status = $4,\n                decided_by = CASE WHEN $4 IN ('approved', 'rejected') THEN $5::uuid END,\n                decided_at = CASE WHEN $4 IN ('approved', 'rejected') THEN now() END,\n                decision_note = COALESCE($6, decision_note)\n         WHERE facility_id = $1 AND id = $2 AND status = $3",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid",
+        "Text",
+        "Text",
+        "Uuid",
+        "Text"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "abe3b38881fb9a124046afe457c7d119430ad28a61814e6a08e3b00dce22805e"
+}

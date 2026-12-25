@@ -8,6 +8,7 @@ pub mod core;
 pub mod emergency;
 pub mod emr;
 pub mod finance;
+pub mod hr;
 pub mod iam;
 pub mod inpatient;
 pub mod jkn;

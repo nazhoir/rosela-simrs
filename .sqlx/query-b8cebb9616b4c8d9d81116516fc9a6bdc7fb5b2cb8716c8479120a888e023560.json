@@ -1,0 +1,97 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT a.id, a.employee_id, e.full_name AS employee_name, a.day, a.shift_id,\n                  s.code AS \"shift_code?\", a.clock_in_at, a.clock_out_at, a.late_minutes,\n                  a.early_minutes, a.source, a.note, a.correction\n           FROM hr.attendance a\n           JOIN core.employee e ON e.id = a.employee_id\n           LEFT JOIN hr.shift s ON s.id = a.shift_id\n           WHERE a.facility_id = $1 AND a.day BETWEEN $2 AND $3\n             AND ($4::uuid IS NULL OR a.employee_id = $4)\n           ORDER BY a.day DESC, e.full_name",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 1,
+        "name": "employee_id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 2,
+        "name": "employee_name",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 3,
+        "name": "day",
+        "type_info": "Date"
+      },
+      {
+        "ordinal": 4,
+        "name": "shift_id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 5,
+        "name": "shift_code?",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 6,
+        "name": "clock_in_at",
+        "type_info": "Timestamptz"
+      },
+      {
+        "ordinal": 7,
+        "name": "clock_out_at",
+        "type_info": "Timestamptz"
+      },
+      {
+        "ordinal": 8,
+        "name": "late_minutes",
+        "type_info": "Int4"
+      },
+      {
+        "ordinal": 9,
+        "name": "early_minutes",
+        "type_info": "Int4"
+      },
+      {
+        "ordinal": 10,
+        "name": "source",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 11,
+        "name": "note",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 12,
+        "name": "correction",
+        "type_info": "Text"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Date",
+        "Date",
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false,
+      true,
+      false,
+      false,
+      true,
+      false,
+      false,
+      false,
+      true,
+      true
+    ]
+  },
+  "hash": "b8cebb9616b4c8d9d81116516fc9a6bdc7fb5b2cb8716c8479120a888e023560"
+}

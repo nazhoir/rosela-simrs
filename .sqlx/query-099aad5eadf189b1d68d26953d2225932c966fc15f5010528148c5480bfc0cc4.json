@@ -1,0 +1,19 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO hr.attendance (id, facility_id, employee_id, day, shift_id, clock_in_at,\n                late_minutes, source, note)\n         SELECT $1, $2, $3, $4, s.id, now(),\n                COALESCE(GREATEST(0, floor(extract(epoch FROM\n                    now() - (($4::date + s.starts_at) AT TIME ZONE f.time_zone)) / 60)::int\n                    - s.grace_minutes), 0),\n                $5, $6\n         FROM core.facility f\n         LEFT JOIN hr.roster r ON r.employee_id = $3 AND r.day = $4\n         LEFT JOIN hr.shift s ON s.id = r.shift_id\n         WHERE f.id = $2\n         ON CONFLICT (employee_id, day) DO NOTHING",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid",
+        "Uuid",
+        "Date",
+        "Text",
+        "Text"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "099aad5eadf189b1d68d26953d2225932c966fc15f5010528148c5480bfc0cc4"
+}

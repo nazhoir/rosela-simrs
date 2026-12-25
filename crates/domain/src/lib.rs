@@ -14,6 +14,7 @@ pub mod emr;
 pub mod error;
 pub mod facility;
 pub mod finance;
+pub mod hr;
 pub mod ids;
 pub mod inpatient;
 pub mod integration;

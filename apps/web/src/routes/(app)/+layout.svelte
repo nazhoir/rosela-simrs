@@ -36,6 +36,12 @@
 			items: [
 				{ href: '/(app)', label: t('nav.home'), icon: 'home', perm: null },
 				{
+					href: '/(app)/attendance',
+					label: t('nav.attendance'),
+					icon: 'clock',
+					perm: 'hr.attendance.record'
+				},
+				{
 					href: '/(app)/registration',
 					label: t('nav.registration'),
 					icon: 'registration',
@@ -119,6 +125,12 @@
 					label: t('nav.claims'),
 					icon: 'claim',
 					perm: 'claim.claim.read'
+				},
+				{
+					href: '/(app)/hr',
+					label: t('nav.hr'),
+					icon: 'hr',
+					perm: 'hr.attendance.read'
 				},
 				{
 					href: '/(app)/finance',

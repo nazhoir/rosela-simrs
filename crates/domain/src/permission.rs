@@ -85,6 +85,10 @@ pub mod codes {
     pub const CLAIM_CODE: &str = "claim.claim.code";
     pub const CLAIM_SUBMIT: &str = "claim.claim.submit";
     pub const EKLAIM_MANAGE: &str = "claim.setting.manage";
+    pub const HR_RECORD: &str = "hr.attendance.record";
+    pub const HR_READ: &str = "hr.attendance.read";
+    pub const ROSTER_MANAGE: &str = "hr.roster.manage";
+    pub const LEAVE_APPROVE: &str = "hr.leave.approve";
 
     /// Every code above, used by tests that compare against the seed data.
     pub const ALL: &[&str] = &[
@@ -167,6 +171,10 @@ pub mod codes {
         CLAIM_CODE,
         CLAIM_SUBMIT,
         EKLAIM_MANAGE,
+        HR_RECORD,
+        HR_READ,
+        ROSTER_MANAGE,
+        LEAVE_APPROVE,
     ];
 }
 

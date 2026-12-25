@@ -1,0 +1,19 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE hr.attendance a SET\n             clock_in_at = COALESCE($3, a.clock_in_at),\n             clock_out_at = COALESCE($4, now()),\n             late_minutes = COALESCE((SELECT GREATEST(0, floor(extract(epoch FROM\n                 COALESCE($3, a.clock_in_at) - ((a.day + s.starts_at) AT TIME ZONE f.time_zone))\n                 / 60)::int - s.grace_minutes)\n                 FROM hr.shift s, core.facility f WHERE s.id = a.shift_id AND f.id = a.facility_id), 0),\n             early_minutes = COALESCE((SELECT GREATEST(0, ceil(extract(epoch FROM\n                 ((a.day + s.ends_at + CASE WHEN s.ends_at <= s.starts_at THEN interval '1 day'\n                                            ELSE interval '0' END) AT TIME ZONE f.time_zone)\n                 - COALESCE($4, now())) / 60)::int)\n                 FROM hr.shift s, core.facility f WHERE s.id = a.shift_id AND f.id = a.facility_id), 0),\n             correction = COALESCE($5, a.correction),\n             corrected_by = COALESCE($6, a.corrected_by)\n         WHERE a.facility_id = $1 AND a.id = $2\n           AND COALESCE($4, now()) >= COALESCE($3, a.clock_in_at)",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid",
+        "Timestamptz",
+        "Timestamptz",
+        "Text",
+        "Uuid"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "776f6290f0b9eb6a49fdd58b6692469d4fd565efbd4548c4794cae39c9ae8746"
+}
