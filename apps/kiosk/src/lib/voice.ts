@@ -84,7 +84,7 @@ export class Announcer {
 		if (typeof AudioContext === 'undefined') return null;
 		try {
 			// Speech needs no more than the pack's rate; a low rate keeps the
-			// decoded buffer small (about 4 MB for the default pack).
+			// decoded buffer small (about 7 MB for the default pack).
 			this.#ctx = new AudioContext({ sampleRate: 16_000, latencyHint: 'playback' });
 		} catch {
 			this.#ctx = new AudioContext({ latencyHint: 'playback' });

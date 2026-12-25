@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // Builds the voice pack of the queue display: every clip trimmed, levelled
 // and put back to back in one audio file (Opus and MP3), with a manifest of
-// where each clip starts. Needs ffmpeg; the default voice also needs eSpeak NG.
+// where each clip starts. Needs ffmpeg; clips without a recording need eSpeak NG.
 //
-//   bun voice/build.ts                     default voice, made with eSpeak NG
+//   bun voice/build.ts                     a whole pack made with eSpeak NG
 //   bun voice/build.ts --from ~/rekaman    your own recordings, one file per clip
 //   bun voice/build.ts --list              the clips to record, id and text
 //
@@ -36,6 +36,8 @@ const outDir = resolve(opt('--out') ?? join(import.meta.dir, '../static/voice'))
 const fromDir = opt('--from');
 const espeakVoice = opt('--voice') ?? 'id+f3';
 const espeakSpeed = opt('--speed') ?? '140';
+/** Where the recordings come from, kept in the manifest (for example a voice and its service). */
+const sourceNote = opt('--source');
 
 const clips = defaultClips();
 
@@ -185,11 +187,15 @@ try {
 const manifest = {
 	version: 1,
 	sampleRate: RATE,
-	source: fromDir
+	source: sourceNote
 		? synthesized.length > 0
-			? `recordings, with ${synthesized.length} clips from eSpeak NG (${espeakVoice})`
-			: 'recordings'
-		: `eSpeak NG (${espeakVoice}, speed ${espeakSpeed})`,
+			? `${sourceNote}, with ${synthesized.length} clips from eSpeak NG (${espeakVoice})`
+			: sourceNote
+		: fromDir
+			? synthesized.length > 0
+				? `recordings, with ${synthesized.length} clips from eSpeak NG (${espeakVoice})`
+				: 'recordings'
+			: `eSpeak NG (${espeakVoice}, speed ${espeakSpeed})`,
 	files: { ogg: 'voice.ogg', mp3: 'voice.mp3' },
 	aliases: ALIASES,
 	clips: manifestClips
