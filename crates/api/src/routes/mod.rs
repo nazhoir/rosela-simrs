@@ -21,6 +21,7 @@ pub mod payments;
 pub mod pharmacy;
 pub mod queue;
 pub mod radiology;
+pub mod report;
 pub mod rounds;
 pub mod satusehat;
 pub mod setup;
@@ -471,6 +472,18 @@ pub fn v1() -> Router<App> {
         .route(
             "/facilities/{facility_id}/finance/reports/ledger",
             get(finance::ledger),
+        )
+        .route(
+            "/facilities/{facility_id}/reports/inpatient",
+            get(report::inpatient),
+        )
+        .route(
+            "/facilities/{facility_id}/reports/morbidity",
+            get(report::morbidity),
+        )
+        .route(
+            "/facilities/{facility_id}/reports/outpatient",
+            get(report::outpatient),
         )
         .route(
             "/facilities/{facility_id}/claims",

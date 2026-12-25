@@ -23,6 +23,7 @@ pub mod payments;
 pub mod pharmacy;
 pub mod queue;
 pub mod radiology;
+pub mod report;
 pub mod rounds;
 pub mod satusehat;
 pub mod setup;

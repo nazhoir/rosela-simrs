@@ -2642,6 +2642,57 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/facilities/{facility_id}/reports/inpatient": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The inpatient census of each ward with BOR, ALOS, TOI, BTO, GDR and NDR */
+        get: operations["inpatientReport"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/facilities/{facility_id}/reports/morbidity": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Cases by ICD-10 code, age group and sex */
+        get: operations["morbidityReport"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/facilities/{facility_id}/reports/outpatient": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Outpatient and emergency visits per unit by new and returning patients */
+        get: operations["outpatientReport"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/facilities/{facility_id}/roles": {
         parameters: {
             query?: never;
@@ -3932,6 +3983,11 @@ export interface components {
          * @enum {string}
          */
         AdmissionOrigin: "emergency" | "outpatient" | "direct";
+        /**
+         * @description The age groups of the morbidity reports.
+         * @enum {string}
+         */
+        AgeGroup: "d0_6" | "d7_28" | "d29_1y" | "y1_4" | "y5_14" | "y15_24" | "y25_44" | "y45_64" | "y65";
         Allergy: {
             /** Format: uuid */
             id: string;
@@ -5150,6 +5206,16 @@ export interface components {
             revenue_total: string;
             /** Format: date */
             to: string;
+        };
+        InpatientReport: {
+            /** Format: int64 */
+            days: number;
+            /** Format: date */
+            from: string;
+            /** Format: date */
+            to: string;
+            total: components["schemas"]["WardCensus"];
+            wards: components["schemas"]["WardCensus"][];
         };
         /**
          * @description How much of a served tray was eaten.
@@ -6739,6 +6805,38 @@ export interface components {
          */
         Modality: "CR" | "DX" | "CT" | "MR" | "US" | "MG" | "FL" | "OT";
         /**
+         * @description Which patients a morbidity report covers.
+         * @enum {string}
+         */
+        MorbidityCare: "inpatient" | "outpatient";
+        MorbidityReport: {
+            age_groups: components["schemas"]["AgeGroup"][];
+            care: components["schemas"]["MorbidityCare"];
+            /** Format: date */
+            from: string;
+            /** @description Codes by number of cases, most first. */
+            rows: components["schemas"]["MorbidityRow"][];
+            /** Format: date */
+            to: string;
+        };
+        MorbidityRow: {
+            /** @description Cases per age group, in the order of `age_groups`. */
+            by_age: number[];
+            code: string;
+            /**
+             * Format: int64
+             * @description Inpatients who died (always 0 for outpatients).
+             */
+            died: number;
+            display: string;
+            /** Format: int64 */
+            female: number;
+            /** Format: int64 */
+            male: number;
+            /** Format: int64 */
+            total: number;
+        };
+        /**
          * @description One line of the stock ledger (kartu stok).
          * @enum {string}
          */
@@ -6916,6 +7014,19 @@ export interface components {
             preoperative_diagnosis: string;
             procedure_performed: string;
             specimen?: string | null;
+        };
+        OutpatientReport: {
+            /** Format: date */
+            from: string;
+            /** Format: int64 */
+            new_patients: number;
+            /** Format: int64 */
+            returning: number;
+            /** Format: date */
+            to: string;
+            /** Format: int64 */
+            total: number;
+            units: components["schemas"]["UnitVisits"][];
         };
         PairRequest: {
             pairing_code: string;
@@ -8276,6 +8387,19 @@ export interface components {
             /** Format: uuid */
             registration_tariff_id?: string | null;
         };
+        UnitVisits: {
+            /** Format: int64 */
+            new_patients: number;
+            /** Format: int64 */
+            returning: number;
+            /** Format: int64 */
+            total: number;
+            /** Format: uuid */
+            unit_id: string;
+            /** @description `outpatient` or `emergency`. */
+            unit_kind: string;
+            unit_name: string;
+        };
         UpdateCheckPayload: {
             /** Format: uuid */
             installation_id: string;
@@ -8447,6 +8571,64 @@ export interface components {
         };
         VoidInvoice: {
             reason: string;
+        };
+        /** @description The census of a ward, or of the hospital when `unit_id` is empty. */
+        WardCensus: {
+            /** Format: int64 */
+            admitted: number;
+            /**
+             * Format: double
+             * @description Average length of stay, days.
+             */
+            alos?: number | null;
+            /** Format: int64 */
+            beds: number;
+            /**
+             * Format: double
+             * @description Bed occupancy rate, percent.
+             */
+            bor?: number | null;
+            /**
+             * Format: double
+             * @description Bed turn over, times in the period.
+             */
+            bto?: number | null;
+            /** Format: int64 */
+            died_after_48h: number;
+            /** Format: int64 */
+            died_before_48h: number;
+            /** Format: int64 */
+            discharged_alive: number;
+            /**
+             * Format: double
+             * @description Gross death rate, per 1000 discharges.
+             */
+            gdr?: number | null;
+            /** Format: int64 */
+            length_of_stay_days: number;
+            /**
+             * Format: double
+             * @description Net death rate, per 1000 discharges.
+             */
+            ndr?: number | null;
+            /** Format: int64 */
+            patient_days: number;
+            /** Format: int64 */
+            patients_at_end: number;
+            /** Format: int64 */
+            patients_at_start: number;
+            /**
+             * Format: double
+             * @description Turn over interval, days.
+             */
+            toi?: number | null;
+            /** Format: int64 */
+            transferred_in: number;
+            /** Format: int64 */
+            transferred_out: number;
+            /** Format: uuid */
+            unit_id?: string | null;
+            unit_name: string;
         };
         /**
          * @description MST question 1: has the patient lost weight recently without trying,
@@ -14866,6 +15048,131 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["RadiologySettings"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    inpatientReport: {
+        parameters: {
+            query?: {
+                /** @description First day (`YYYY-MM-DD`); the first of this month by default. */
+                from?: string;
+                /** @description Last day; today by default. At most 366 days after `from`. */
+                to?: string;
+            };
+            header?: never;
+            path: {
+                facility_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["InpatientReport"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    morbidityReport: {
+        parameters: {
+            query: {
+                care: components["schemas"]["MorbidityCare"];
+                from?: string;
+                to?: string;
+            };
+            header?: never;
+            path: {
+                facility_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MorbidityReport"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    outpatientReport: {
+        parameters: {
+            query?: {
+                /** @description First day (`YYYY-MM-DD`); the first of this month by default. */
+                from?: string;
+                /** @description Last day; today by default. At most 366 days after `from`. */
+                to?: string;
+            };
+            header?: never;
+            path: {
+                facility_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OutpatientReport"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
                 };
             };
             422: {

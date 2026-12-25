@@ -18,6 +18,7 @@ pub mod patient;
 pub mod payments;
 pub mod pharmacy;
 pub mod radiology;
+pub mod report;
 pub mod satusehat;
 pub mod stats;
 pub mod stock;

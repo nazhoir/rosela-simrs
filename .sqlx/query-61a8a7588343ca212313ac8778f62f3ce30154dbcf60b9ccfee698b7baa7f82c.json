@@ -1,0 +1,48 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT u.id AS unit_id, u.name, u.kind,\n                  count(*) FILTER (WHERE NOT EXISTS (\n                      SELECT 1 FROM visit.visit e\n                      WHERE e.patient_id = v.patient_id AND e.facility_id = v.facility_id\n                        AND e.status <> 'cancelled'\n                        AND (e.registered_at, e.id) < (v.registered_at, v.id))) AS \"new_patients!\",\n                  count(*) FILTER (WHERE EXISTS (\n                      SELECT 1 FROM visit.visit e\n                      WHERE e.patient_id = v.patient_id AND e.facility_id = v.facility_id\n                        AND e.status <> 'cancelled'\n                        AND (e.registered_at, e.id) < (v.registered_at, v.id))) AS \"returning!\"\n           FROM visit.visit v\n           JOIN core.unit u ON u.id = v.unit_id\n           WHERE v.facility_id = $1 AND v.visit_date BETWEEN $2 AND $3\n             AND v.status <> 'cancelled' AND u.kind IN ('outpatient', 'emergency')\n           GROUP BY u.id, u.name, u.kind\n           ORDER BY u.kind DESC, u.name",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "unit_id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 1,
+        "name": "name",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 2,
+        "name": "kind",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 3,
+        "name": "new_patients!",
+        "type_info": "Int8"
+      },
+      {
+        "ordinal": 4,
+        "name": "returning!",
+        "type_info": "Int8"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Date",
+        "Date"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      null,
+      null
+    ]
+  },
+  "hash": "61a8a7588343ca212313ac8778f62f3ce30154dbcf60b9ccfee698b7baa7f82c"
+}
