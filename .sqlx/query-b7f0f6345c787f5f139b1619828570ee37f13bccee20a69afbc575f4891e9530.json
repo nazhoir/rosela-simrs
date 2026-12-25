@@ -1,0 +1,59 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT id, assessment, diagnosis, intervention, monitoring, author_name, written_at\n         FROM nutrition.care_note WHERE facility_id = $1 AND visit_id = $2\n         ORDER BY written_at DESC",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 1,
+        "name": "assessment",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 2,
+        "name": "diagnosis",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 3,
+        "name": "intervention",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 4,
+        "name": "monitoring",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 5,
+        "name": "author_name",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 6,
+        "name": "written_at",
+        "type_info": "Timestamptz"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false,
+      true,
+      false,
+      false
+    ]
+  },
+  "hash": "b7f0f6345c787f5f139b1619828570ee37f13bccee20a69afbc575f4891e9530"
+}

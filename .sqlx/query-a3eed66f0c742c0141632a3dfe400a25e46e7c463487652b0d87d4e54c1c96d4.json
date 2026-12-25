@@ -1,0 +1,20 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE nutrition.diet SET name = $3, kind = $4, energy_kcal = $5, description = $6,\n                is_active = $7\n         WHERE facility_id = $1 AND id = $2",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid",
+        "Text",
+        "Text",
+        "Int4",
+        "Text",
+        "Bool"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "a3eed66f0c742c0141632a3dfe400a25e46e7c463487652b0d87d4e54c1c96d4"
+}

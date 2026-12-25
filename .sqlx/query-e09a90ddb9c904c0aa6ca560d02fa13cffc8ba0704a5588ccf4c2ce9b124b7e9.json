@@ -1,0 +1,65 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT id, weight_loss, poor_appetite, score, at_risk, note, recorded_by_name, recorded_at\n         FROM nutrition.screening WHERE facility_id = $1 AND visit_id = $2\n         ORDER BY recorded_at DESC",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 1,
+        "name": "weight_loss",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 2,
+        "name": "poor_appetite",
+        "type_info": "Bool"
+      },
+      {
+        "ordinal": 3,
+        "name": "score",
+        "type_info": "Int2"
+      },
+      {
+        "ordinal": 4,
+        "name": "at_risk",
+        "type_info": "Bool"
+      },
+      {
+        "ordinal": 5,
+        "name": "note",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 6,
+        "name": "recorded_by_name",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 7,
+        "name": "recorded_at",
+        "type_info": "Timestamptz"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      true,
+      false,
+      false
+    ]
+  },
+  "hash": "e09a90ddb9c904c0aa6ca560d02fa13cffc8ba0704a5588ccf4c2ce9b124b7e9"
+}

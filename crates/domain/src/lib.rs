@@ -18,6 +18,7 @@ pub mod integration;
 pub mod jkn;
 pub mod lab;
 pub mod nik;
+pub mod nutrition;
 pub mod patient;
 pub mod permission;
 pub mod radiology;

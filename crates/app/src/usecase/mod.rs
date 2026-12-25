@@ -13,6 +13,7 @@ pub mod idempotency;
 pub mod inpatient;
 pub mod jkn;
 pub mod lab;
+pub mod nutrition;
 pub mod outbox;
 pub mod passkeys;
 pub mod patients;

@@ -1,0 +1,53 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT m.day, m.meal, d.name AS diet_name, m.status, m.intake, m.served_at\n         FROM nutrition.meal m JOIN nutrition.diet d ON d.id = m.diet_id\n         WHERE m.facility_id = $1 AND m.visit_id = $2\n         ORDER BY m.day DESC,\n                  array_position(ARRAY['breakfast', 'lunch', 'dinner'], m.meal) DESC",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "day",
+        "type_info": "Date"
+      },
+      {
+        "ordinal": 1,
+        "name": "meal",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 2,
+        "name": "diet_name",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 3,
+        "name": "status",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 4,
+        "name": "intake",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 5,
+        "name": "served_at",
+        "type_info": "Timestamptz"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false,
+      true,
+      false
+    ]
+  },
+  "hash": "46ccbc5f749e8adab794196462540168acb5aef09fca8cee4a5f2f4dc70b3f47"
+}

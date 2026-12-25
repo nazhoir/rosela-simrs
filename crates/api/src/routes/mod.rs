@@ -13,6 +13,7 @@ pub mod health;
 pub mod inpatient;
 pub mod jkn;
 pub mod lab;
+pub mod nutrition;
 pub mod patients;
 pub mod pharmacy;
 pub mod queue;
@@ -411,6 +412,42 @@ pub fn v1() -> Router<App> {
         .route(
             "/facilities/{facility_id}/inpatient/admissions/{visit_id}/discharge",
             post(inpatient::discharge),
+        )
+        .route(
+            "/facilities/{facility_id}/nutrition/diets",
+            get(nutrition::list_diets).post(nutrition::create_diet),
+        )
+        .route(
+            "/facilities/{facility_id}/nutrition/diets/{diet_id}",
+            put(nutrition::update_diet),
+        )
+        .route(
+            "/facilities/{facility_id}/nutrition/meal-list",
+            get(nutrition::meal_list),
+        )
+        .route(
+            "/facilities/{facility_id}/visits/{visit_id}/nutrition",
+            get(nutrition::record),
+        )
+        .route(
+            "/facilities/{facility_id}/visits/{visit_id}/nutrition/diet-orders",
+            post(nutrition::order),
+        )
+        .route(
+            "/facilities/{facility_id}/visits/{visit_id}/nutrition/screenings",
+            post(nutrition::screen),
+        )
+        .route(
+            "/facilities/{facility_id}/visits/{visit_id}/nutrition/care-notes",
+            post(nutrition::care_note),
+        )
+        .route(
+            "/facilities/{facility_id}/visits/{visit_id}/nutrition/meals",
+            post(nutrition::serve),
+        )
+        .route(
+            "/facilities/{facility_id}/visits/{visit_id}/nutrition/intake",
+            post(nutrition::intake),
         )
         .route(
             "/facilities/{facility_id}/surgery/theatres",
