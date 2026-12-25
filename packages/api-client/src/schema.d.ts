@@ -1162,6 +1162,236 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/facilities/{facility_id}/finance/accounts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["listAccounts"];
+        put?: never;
+        post: operations["createAccount"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/facilities/{facility_id}/finance/accounts/{account_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Changes an account's name or whether it is in use */
+        put: operations["updateAccount"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/facilities/{facility_id}/finance/accounts/basic": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Adds the basic hospital chart of accounts and posting rules */
+        post: operations["useBasicChart"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/facilities/{facility_id}/finance/catch-up": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Journalises paid and voided invoices that have no journal yet */
+        post: operations["financeCatchUp"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/facilities/{facility_id}/finance/close": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Closes the books up to a day */
+        post: operations["closeBooks"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/facilities/{facility_id}/finance/journals": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["listJournals"];
+        put?: never;
+        /** Posts a balanced manual journal */
+        post: operations["createJournal"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/facilities/{facility_id}/finance/journals/{journal_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["getJournal"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/facilities/{facility_id}/finance/journals/{journal_id}/reverse": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Reverses a manual journal */
+        post: operations["reverseJournal"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/facilities/{facility_id}/finance/posting-rules": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["listPostingRules"];
+        put: operations["savePostingRules"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/facilities/{facility_id}/finance/reports/balance-sheet": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["balanceSheet"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/facilities/{facility_id}/finance/reports/income-statement": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["incomeStatement"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/facilities/{facility_id}/finance/reports/ledger": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["accountLedger"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/facilities/{facility_id}/finance/reports/trial-balance": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["trialBalance"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/facilities/{facility_id}/finance/status": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["financeStatus"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/facilities/{facility_id}/inpatient/admissions": {
         parameters: {
             query?: never;
@@ -3505,6 +3735,23 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        Account: {
+            code: string;
+            /** Format: uuid */
+            id: string;
+            is_active: boolean;
+            kind: components["schemas"]["AccountKind"];
+            name: string;
+        };
+        AccountInput: {
+            /** @description Ignored when changing an account, like its kind. */
+            code: string;
+            is_active?: boolean;
+            kind: components["schemas"]["AccountKind"];
+            name: string;
+        };
+        /** @enum {string} */
+        AccountKind: "asset" | "liability" | "equity" | "revenue" | "expense";
         Admission: {
             admission_diagnosis: string;
             admission_note?: string | null;
@@ -3719,6 +3966,32 @@ export interface components {
             resource_type: string;
             /** Format: int64 */
             seq: number;
+        };
+        BalanceRow: {
+            /** Format: uuid */
+            account_id: string;
+            /** @description On the account's normal side. */
+            balance: string;
+            code: string;
+            credit: string;
+            debit: string;
+            kind: components["schemas"]["AccountKind"];
+            name: string;
+        };
+        BalanceSheet: {
+            assets: components["schemas"]["BalanceRow"][];
+            assets_total: string;
+            equity: components["schemas"]["BalanceRow"][];
+            liabilities: components["schemas"]["BalanceRow"][];
+            /** @description Liabilities, equity and retained earnings: equal to the assets. */
+            liabilities_and_equity_total: string;
+            /**
+             * @description Revenue less expense of all time up to the day, not yet closed into
+             *     equity.
+             */
+            retained_earnings: string;
+            /** Format: date */
+            to: string;
         };
         /**
          * @description How a self-paying patient pays through the bank.
@@ -4143,6 +4416,10 @@ export interface components {
             visit: components["schemas"]["Visit"];
             /** @description Newest first; the first is the current entry. */
             vitals: components["schemas"]["VitalSigns"][];
+        };
+        CloseInput: {
+            /** Format: date */
+            closed_to: string;
         };
         ConnectionCheck: {
             detail?: string | null;
@@ -4608,6 +4885,13 @@ export interface components {
             role_ids: string[];
             username: string;
         };
+        FinanceStatus: {
+            /** Format: date */
+            closed_to?: string | null;
+            has_accounts: boolean;
+            /** @description Invoices not journalised yet, and why. */
+            pending: components["schemas"]["PendingPosting"][];
+        };
         Health: {
             status: string;
             version: string;
@@ -4625,6 +4909,18 @@ export interface components {
         Icd10Code: {
             code: string;
             display: string;
+        };
+        IncomeStatement: {
+            expense: components["schemas"]["BalanceRow"][];
+            expense_total: string;
+            /** Format: date */
+            from: string;
+            /** @description Revenue less expense. */
+            net: string;
+            revenue: components["schemas"]["BalanceRow"][];
+            revenue_total: string;
+            /** Format: date */
+            to: string;
         };
         /**
          * @description How much of a served tray was eaten.
@@ -4669,6 +4965,55 @@ export interface components {
         };
         /** @enum {string} */
         InvoiceStatus: "open" | "paid" | "void";
+        Journal: {
+            description: string;
+            /** Format: date */
+            entry_date: string;
+            /** Format: uuid */
+            id: string;
+            lines: components["schemas"]["JournalLine"][];
+            /** @description JU-2026-000001. */
+            number: string;
+            /** Format: date-time */
+            posted_at: string;
+            /** @description None for journals made by Rosela itself. */
+            posted_by_name?: string | null;
+            /** Format: uuid */
+            reversed_by?: string | null;
+            source: components["schemas"]["JournalSource"];
+            /**
+             * Format: uuid
+             * @description The invoice, or the journal a reversal reverses.
+             */
+            source_id?: string | null;
+            total: string;
+        };
+        JournalInput: {
+            description: string;
+            /** Format: date */
+            entry_date: string;
+            lines: components["schemas"]["JournalLineInput"][];
+        };
+        JournalLine: {
+            account_code: string;
+            /** Format: uuid */
+            account_id: string;
+            account_name: string;
+            credit: string;
+            debit: string;
+            memo?: string | null;
+        };
+        JournalLineInput: {
+            /** Format: uuid */
+            account_id: string;
+            /** @example 0 */
+            credit?: string;
+            /** @example 150000.00 */
+            debit?: string;
+            memo?: string | null;
+        };
+        /** @enum {string} */
+        JournalSource: "manual" | "invoice" | "invoice_void" | "reversal";
         /**
          * @description A returning patient identifies with their record number or NIK and
          *     their birth date; both must match.
@@ -4854,6 +5199,29 @@ export interface components {
             unit?: string | null;
             value_type: components["schemas"]["ValueType"];
         };
+        Ledger: {
+            account: components["schemas"]["Account"];
+            closing: string;
+            entries: components["schemas"]["LedgerEntry"][];
+            /** Format: date */
+            from: string;
+            opening: string;
+            /** Format: date */
+            to: string;
+        };
+        LedgerEntry: {
+            /** @description Running balance on the account's normal side. */
+            balance: string;
+            credit: string;
+            debit: string;
+            description: string;
+            /** Format: date */
+            entry_date: string;
+            /** Format: uuid */
+            journal_id: string;
+            memo?: string | null;
+            number: string;
+        };
         /** @description One line of the stock card (kartu stok). */
         LedgerLine: {
             /**
@@ -4879,6 +5247,17 @@ export interface components {
         };
         /** @enum {string} */
         LineKind: "registration" | "consultation" | "procedure" | "drug" | "laboratory" | "radiology" | "room" | "doctor_visit" | "surgery";
+        /** @description Wrapper for list responses, leaving room for a cursor later. */
+        List_Account: {
+            items: {
+                code: string;
+                /** Format: uuid */
+                id: string;
+                is_active: boolean;
+                kind: components["schemas"]["AccountKind"];
+                name: string;
+            }[];
+        };
         /** @description Wrapper for list responses, leaving room for a cursor later. */
         List_Admission: {
             items: {
@@ -5230,6 +5609,32 @@ export interface components {
             }[];
         };
         /** @description Wrapper for list responses, leaving room for a cursor later. */
+        List_Journal: {
+            items: {
+                description: string;
+                /** Format: date */
+                entry_date: string;
+                /** Format: uuid */
+                id: string;
+                lines: components["schemas"]["JournalLine"][];
+                /** @description JU-2026-000001. */
+                number: string;
+                /** Format: date-time */
+                posted_at: string;
+                /** @description None for journals made by Rosela itself. */
+                posted_by_name?: string | null;
+                /** Format: uuid */
+                reversed_by?: string | null;
+                source: components["schemas"]["JournalSource"];
+                /**
+                 * Format: uuid
+                 * @description The invoice, or the journal a reversal reverses.
+                 */
+                source_id?: string | null;
+                total: string;
+            }[];
+        };
+        /** @description Wrapper for list responses, leaving room for a cursor later. */
         List_KioskService: {
             items: {
                 schedules: components["schemas"]["KioskSchedule"][];
@@ -5449,6 +5854,18 @@ export interface components {
                 unit_name: string;
                 /** Format: uuid */
                 visit_id: string;
+            }[];
+        };
+        /** @description Wrapper for list responses, leaving room for a cursor later. */
+        List_PostingRule: {
+            items: {
+                /**
+                 * Format: uuid
+                 * @description None: not posted yet.
+                 */
+                account_id?: string | null;
+                /** @description `payment.cash`, `line.drug`, ... */
+                key: string;
             }[];
         };
         /** @description Wrapper for list responses, leaving room for a cursor later. */
@@ -6515,6 +6932,17 @@ export interface components {
             /** Format: uuid */
             visit_id: string;
         };
+        PendingPosting: {
+            /** @description `paid` or `void`. */
+            event: string;
+            /** Format: uuid */
+            invoice_id: string;
+            invoice_number: string;
+            /** Format: date-time */
+            noted_at: string;
+            /** @description The posting rule key that is missing. */
+            reason: string;
+        };
         PerformInput: {
             /** @description Contrast, exposure or anything the radiologist should know. */
             note?: string | null;
@@ -6564,6 +6992,18 @@ export interface components {
             /** @description Current price of each drug, by drug id, for the handover total. */
             prices: components["schemas"]["DrugPrice"][];
             review?: null | components["schemas"]["PrescriptionReview"];
+        };
+        PostingRule: {
+            /**
+             * Format: uuid
+             * @description None: not posted yet.
+             */
+            account_id?: string | null;
+            /** @description `payment.cash`, `line.drug`, ... */
+            key: string;
+        };
+        PostingRulesInput: {
+            rules: components["schemas"]["PostingRule"][];
         };
         /**
          * @description Clinical role of an employee who serves patients, if any.
@@ -6870,6 +7310,14 @@ export interface components {
         ResultsInput: {
             correction_reason?: string | null;
             items: components["schemas"]["ResultInput"][];
+        };
+        ReverseInput: {
+            /**
+             * Format: date
+             * @description The date of the reversal; the original's date when left out.
+             */
+            entry_date?: string | null;
+            reason: string;
         };
         /** @description The pharmacist's checks (telaah resep). Each must be confirmed. */
         ReviewInput: {
@@ -7538,6 +7986,13 @@ export interface components {
              */
             level: number;
             note?: string | null;
+        };
+        TrialBalance: {
+            credit_total: string;
+            debit_total: string;
+            rows: components["schemas"]["BalanceRow"][];
+            /** Format: date */
+            to: string;
         };
         /**
          * @description A patient who cannot be identified yet. Registered on arrival with an
@@ -10164,6 +10619,686 @@ export interface operations {
                 };
             };
             404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    listAccounts: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                facility_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["List_Account"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    createAccount: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                facility_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AccountInput"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Account"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    updateAccount: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                account_id: string;
+                facility_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AccountInput"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Account"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    useBasicChart: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                facility_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["List_Account"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    financeCatchUp: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                facility_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FinanceStatus"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    closeBooks: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                facility_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CloseInput"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FinanceStatus"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    listJournals: {
+        parameters: {
+            query?: {
+                /** @description First day (`YYYY-MM-DD`); the first of this month by default. */
+                from?: string;
+                /** @description Last day (`YYYY-MM-DD`); today by default. */
+                to?: string;
+            };
+            header?: never;
+            path: {
+                facility_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["List_Journal"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    createJournal: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                facility_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["JournalInput"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Journal"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    getJournal: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                facility_id: string;
+                journal_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Journal"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    reverseJournal: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                facility_id: string;
+                journal_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReverseInput"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Journal"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    listPostingRules: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                facility_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["List_PostingRule"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    savePostingRules: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                facility_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PostingRulesInput"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["List_PostingRule"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    balanceSheet: {
+        parameters: {
+            query?: {
+                /** @description First day (`YYYY-MM-DD`); the first of this month by default. */
+                from?: string;
+                /** @description Last day (`YYYY-MM-DD`); today by default. */
+                to?: string;
+            };
+            header?: never;
+            path: {
+                facility_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BalanceSheet"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    incomeStatement: {
+        parameters: {
+            query?: {
+                /** @description First day (`YYYY-MM-DD`); the first of this month by default. */
+                from?: string;
+                /** @description Last day (`YYYY-MM-DD`); today by default. */
+                to?: string;
+            };
+            header?: never;
+            path: {
+                facility_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["IncomeStatement"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    accountLedger: {
+        parameters: {
+            query: {
+                account_id: string;
+                from?: string;
+                to?: string;
+            };
+            header?: never;
+            path: {
+                facility_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Ledger"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    trialBalance: {
+        parameters: {
+            query?: {
+                /** @description First day (`YYYY-MM-DD`); the first of this month by default. */
+                from?: string;
+                /** @description Last day (`YYYY-MM-DD`); today by default. */
+                to?: string;
+            };
+            header?: never;
+            path: {
+                facility_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TrialBalance"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    financeStatus: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                facility_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FinanceStatus"];
+                };
+            };
+            403: {
                 headers: {
                     [name: string]: unknown;
                 };

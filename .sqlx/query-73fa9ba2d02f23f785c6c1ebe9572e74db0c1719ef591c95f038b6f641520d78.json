@@ -1,0 +1,54 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT a.id AS account_id, a.code, a.name, a.kind,\n                  coalesce(sum(l.debit), 0) AS \"debit!\", coalesce(sum(l.credit), 0) AS \"credit!\"\n           FROM finance.account a\n           LEFT JOIN finance.journal_line l ON l.account_id = a.id\n               AND EXISTS (SELECT FROM finance.journal j\n                           WHERE j.id = l.journal_id\n                             AND ($2::date IS NULL OR j.entry_date >= $2) AND j.entry_date <= $3)\n           WHERE a.facility_id = $1\n           GROUP BY a.id, a.code, a.name, a.kind\n           ORDER BY a.code",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "account_id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 1,
+        "name": "code",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 2,
+        "name": "name",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 3,
+        "name": "kind",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 4,
+        "name": "debit!",
+        "type_info": "Numeric"
+      },
+      {
+        "ordinal": 5,
+        "name": "credit!",
+        "type_info": "Numeric"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Date",
+        "Date"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false,
+      null,
+      null
+    ]
+  },
+  "hash": "73fa9ba2d02f23f785c6c1ebe9572e74db0c1719ef591c95f038b6f641520d78"
+}

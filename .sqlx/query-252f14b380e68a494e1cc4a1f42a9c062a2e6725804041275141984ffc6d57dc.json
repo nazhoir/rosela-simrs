@@ -1,0 +1,30 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT coalesce(sum(l.debit), 0) AS \"debit!\", coalesce(sum(l.credit), 0) AS \"credit!\"\n           FROM finance.journal_line l JOIN finance.journal j ON j.id = l.journal_id\n           WHERE l.facility_id = $1 AND l.account_id = $2 AND j.entry_date < $3",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "debit!",
+        "type_info": "Numeric"
+      },
+      {
+        "ordinal": 1,
+        "name": "credit!",
+        "type_info": "Numeric"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid",
+        "Date"
+      ]
+    },
+    "nullable": [
+      null,
+      null
+    ]
+  },
+  "hash": "252f14b380e68a494e1cc4a1f42a9c062a2e6725804041275141984ffc6d57dc"
+}

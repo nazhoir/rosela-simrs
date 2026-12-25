@@ -6,6 +6,7 @@ pub mod bpjs;
 pub mod core;
 pub mod emergency;
 pub mod emr;
+pub mod finance;
 pub mod iam;
 pub mod inpatient;
 pub mod jkn;

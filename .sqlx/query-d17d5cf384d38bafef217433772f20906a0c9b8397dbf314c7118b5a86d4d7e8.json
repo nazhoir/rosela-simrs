@@ -1,0 +1,29 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT kind, sum(amount) AS \"amount!\" FROM billing.invoice_line\n           WHERE facility_id = $1 AND invoice_id = $2 AND removed_at IS NULL\n           GROUP BY kind ORDER BY kind",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "kind",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 1,
+        "name": "amount!",
+        "type_info": "Numeric"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false,
+      null
+    ]
+  },
+  "hash": "d17d5cf384d38bafef217433772f20906a0c9b8397dbf314c7118b5a86d4d7e8"
+}

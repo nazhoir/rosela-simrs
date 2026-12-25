@@ -1,0 +1,16 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "DELETE FROM finance.pending_posting\n         WHERE facility_id = $1 AND invoice_id = $2 AND event = $3",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid",
+        "Text"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "1517b8d7161a79aa5406e81ce97aa134253caaef11a1f0de267cf464170f1247"
+}

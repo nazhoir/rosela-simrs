@@ -979,7 +979,38 @@ export const messages = {
 	'payments.secret_unreadable': 'Rahasia bank tidak bisa dibaca. Simpan ulang pengaturan bank.',
 	'payments.signature_invalid': 'Tanda tangan notifikasi bank tidak cocok.',
 	'payments.url_invalid': 'Alamat API bank harus memakai https.',
-	'payments.valid_minutes_invalid': 'Masa berlaku antara 5 menit dan 7 hari.'
+	'payments.valid_minutes_invalid': 'Masa berlaku antara 5 menit dan 7 hari.',
+	// Finance
+	'nav.finance': 'Keuangan',
+	'permission.finance.account.manage': 'Mengatur bagan akun dan aturan posting',
+	'permission.finance.journal.write': 'Membuat dan membalik jurnal manual',
+	'permission.finance.report.read': 'Melihat jurnal, buku besar dan laporan keuangan',
+	'permission.finance.period.close': 'Menutup buku sampai tanggal tertentu',
+	'account.kind.asset': 'Aset',
+	'account.kind.liability': 'Kewajiban',
+	'account.kind.equity': 'Ekuitas',
+	'account.kind.revenue': 'Pendapatan',
+	'account.kind.expense': 'Beban',
+	'journal.source.manual': 'Manual',
+	'journal.source.invoice': 'Tagihan',
+	'journal.source.invoice_void': 'Pembatalan tagihan',
+	'journal.source.reversal': 'Pembalik',
+	'finance.account_code_invalid': 'Kode akun berupa angka dan titik, misalnya 5.1.05.',
+	'finance.account_not_found': 'Pilih akun yang aktif.',
+	'finance.already_reversed': 'Jurnal ini sudah dibalik.',
+	'finance.chart_exists': 'Fasyankes ini sudah punya bagan akun.',
+	'finance.close_backwards': 'Tanggal tutup buku harus sesudah tutup buku sebelumnya.',
+	'finance.close_future': 'Buku hanya bisa ditutup sampai kemarin.',
+	'finance.journal_not_found': 'Jurnal tidak ditemukan.',
+	'finance.line_invalid': 'Tiap baris diisi debit atau kredit saja, dengan nominal sampai sen.',
+	'finance.lines_too_few': 'Jurnal paling sedikit dua baris.',
+	'finance.not_manual': 'Jurnal otomatis dibalik dengan membatalkan tagihannya.',
+	'finance.period_closed': 'Tanggal ini ada di periode yang sudah ditutup.',
+	'finance.period_invalid': 'Tanggal awal harus sebelum tanggal akhir.',
+	'finance.rule_kind_mismatch':
+		'Cara bayar memakai akun aset dan rincian tagihan memakai akun pendapatan.',
+	'finance.rule_unknown': 'Aturan posting ini tidak dikenal.',
+	'finance.unbalanced': 'Jumlah debit dan kredit harus sama.'
 } as const;
 
 export type MessageCode = keyof typeof messages;

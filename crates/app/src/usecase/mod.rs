@@ -9,6 +9,7 @@ pub mod devices;
 pub mod emergency;
 pub mod events;
 pub mod facilities;
+pub mod finance;
 pub mod idempotency;
 pub mod inpatient;
 pub mod jkn;
