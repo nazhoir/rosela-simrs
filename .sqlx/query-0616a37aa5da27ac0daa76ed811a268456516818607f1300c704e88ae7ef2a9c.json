@@ -1,0 +1,112 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT r.id AS room_id, r.code, r.name, u.name AS unit_name, r.care_class, r.sex,\n                  r.is_active,\n                  (SELECT count(*) FROM inpatient.bed b\n                   WHERE b.room_id = r.id AND b.is_active) AS \"capacity!\",\n                  (SELECT count(*) FROM inpatient.bed b\n                   WHERE b.room_id = r.id AND b.is_active AND b.status = 'available') AS \"available!\",\n                  a.registered AS \"registered?\", a.class_code, a.status AS \"status?\",\n                  a.capacity AS sent_capacity, a.available AS sent_available, a.sent_at,\n                  a.last_error\n           FROM inpatient.room r\n           JOIN core.unit u ON u.id = r.unit_id\n           LEFT JOIN integration.aplicares_room a ON a.room_id = r.id\n           WHERE r.facility_id = $1\n           ORDER BY u.code, r.code",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "room_id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 1,
+        "name": "code",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 2,
+        "name": "name",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 3,
+        "name": "unit_name",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 4,
+        "name": "care_class",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 5,
+        "name": "sex",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 6,
+        "name": "is_active",
+        "type_info": "Bool"
+      },
+      {
+        "ordinal": 7,
+        "name": "capacity!",
+        "type_info": "Int8"
+      },
+      {
+        "ordinal": 8,
+        "name": "available!",
+        "type_info": "Int8"
+      },
+      {
+        "ordinal": 9,
+        "name": "registered?",
+        "type_info": "Bool"
+      },
+      {
+        "ordinal": 10,
+        "name": "class_code",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 11,
+        "name": "status?",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 12,
+        "name": "sent_capacity",
+        "type_info": "Int4"
+      },
+      {
+        "ordinal": 13,
+        "name": "sent_available",
+        "type_info": "Int4"
+      },
+      {
+        "ordinal": 14,
+        "name": "sent_at",
+        "type_info": "Timestamptz"
+      },
+      {
+        "ordinal": 15,
+        "name": "last_error",
+        "type_info": "Text"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      null,
+      null,
+      false,
+      true,
+      false,
+      true,
+      true,
+      true,
+      true
+    ]
+  },
+  "hash": "0616a37aa5da27ac0daa76ed811a268456516818607f1300c704e88ae7ef2a9c"
+}

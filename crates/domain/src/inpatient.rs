@@ -41,6 +41,27 @@ impl CareClass {
     }
 }
 
+impl CareClass {
+    /// The class code Rosela assumes for BPJS bed availability (Aplicares)
+    /// when the facility sets none. Check against the reference list of the
+    /// facility's Aplicares documentation; each code can be changed.
+    pub fn aplicares_code(self) -> &'static str {
+        match self {
+            CareClass::Vvip => "VVP",
+            CareClass::Vip => "VIP",
+            CareClass::Class1 => "KL1",
+            CareClass::Class2 => "KL2",
+            CareClass::Class3 => "KL3",
+            CareClass::Icu => "ICU",
+            CareClass::Iccu => "ICC",
+            CareClass::Nicu => "NIC",
+            CareClass::Picu => "PIC",
+            CareClass::Hcu => "HCU",
+            CareClass::Isolation => "ISO",
+        }
+    }
+}
+
 code_enum! {
     /// The class a BPJS participant is entitled to (hak kelas).
     pub enum EntitledClass {

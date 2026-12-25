@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 //! BPJS Kesehatan bridging: VClaim (participants, referrals, SEP, control
-//! letters) and the Mobile JKN online queue (Antrean).
+//! letters), the Mobile JKN online queue (Antrean) and bed availability
+//! (Aplicares).
 //!
 //! Every request carries the consumer id, a Unix timestamp, an
 //! HMAC-SHA256 signature of `cons_id&timestamp` keyed with the consumer
@@ -8,6 +9,7 @@
 //! `metadata`) and `response`; VClaim 2.0 and Antrean encrypt `response`
 //! with AES-256-CBC (key: SHA-256 of `cons_id + secret + timestamp`, IV:
 //! its first 16 bytes) over an LZ-String (encoded URI component) payload.
+//! Aplicares answers in plain JSON and reports success with code 1.
 //!
 //! This scheme follows how bridging libraries in use describe it. Check
 //! it against the TrustMark documentation BPJS gives each facility with
@@ -27,6 +29,7 @@ use sha2::{Digest, Sha256};
 pub enum Service {
     VClaim,
     Antrean,
+    Aplicares,
 }
 
 /// Credentials of one facility for one service.
@@ -210,7 +213,7 @@ impl Client {
             // VClaim reads the JSON text with a form content type.
             let kind = match self.service {
                 Service::VClaim => "Application/x-www-form-urlencoded",
-                Service::Antrean => "application/json",
+                Service::Antrean | Service::Aplicares => "application/json",
             };
             req = req.header("Content-Type", kind).body(b.to_string());
         }
@@ -238,7 +241,8 @@ impl Client {
             serde_json::Value::Number(n) => n.to_string(),
             _ => String::new(),
         };
-        if code != "200" {
+        let ok = code == "200" || (self.service == Service::Aplicares && code == "1");
+        if !ok {
             return Err(Error::Refused {
                 code,
                 message: meta["message"].as_str().unwrap_or_default().to_owned(),

@@ -462,6 +462,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/devices/display/beds": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Beds per care class for the lobby display (counts only) */
+        get: operations["displayBeds"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/devices/display/board": {
         parameters: {
             query?: never;
@@ -726,6 +743,57 @@ export interface paths {
         /** Saves the Mobile JKN queue settings; the user key and password are kept when left empty */
         put: operations["saveAntreanSettings"];
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/facilities/{facility_id}/bpjs/aplicares": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["getAplicaresSettings"];
+        /** Turns bed availability for BPJS on or off and sets the class codes */
+        put: operations["saveAplicaresSettings"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/facilities/{facility_id}/bpjs/aplicares/rooms": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Every room with what BPJS was last told */
+        get: operations["listAplicaresRooms"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/facilities/{facility_id}/bpjs/aplicares/send": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Sends every room to BPJS again */
+        post: operations["sendAplicaresRooms"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1108,6 +1176,23 @@ export interface paths {
         put?: never;
         /** Moves the patient to another free bed */
         post: operations["transferPatient"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/facilities/{facility_id}/inpatient/availability": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Beds per care class: capacity, free and occupied */
+        get: operations["bedAvailability"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -3030,6 +3115,61 @@ export interface components {
             ws_password?: string | null;
             ws_username?: string | null;
         };
+        AplicaresClass: {
+            care_class: components["schemas"]["CareClass"];
+            /** @description The code sent to BPJS. */
+            code: string;
+            /** @description The code Rosela assumes when none is set. */
+            default_code: string;
+        };
+        AplicaresClassInput: {
+            care_class: components["schemas"]["CareClass"];
+            /** @description Empty to go back to the default code. */
+            code?: string | null;
+        };
+        AplicaresRoom: {
+            /** Format: int64 */
+            available: number;
+            /** Format: int64 */
+            capacity: number;
+            care_class: components["schemas"]["CareClass"];
+            class_code: string;
+            code: string;
+            is_active: boolean;
+            last_error?: string | null;
+            name: string;
+            /** Format: uuid */
+            room_id: string;
+            /** Format: date-time */
+            sent_at?: string | null;
+            /** Format: int32 */
+            sent_available?: number | null;
+            /**
+             * Format: int32
+             * @description What BPJS was last told.
+             */
+            sent_capacity?: number | null;
+            status?: null | components["schemas"]["AplicaresStatus"];
+            unit_name: string;
+        };
+        AplicaresSettings: {
+            aplicares_url?: string | null;
+            /** @description False until the VClaim settings are saved. */
+            available: boolean;
+            classes: components["schemas"]["AplicaresClass"][];
+            enabled: boolean;
+            /** @description False when the VClaim user key is used. */
+            has_user_key: boolean;
+        };
+        /** @description The user key is kept when left empty. */
+        AplicaresSettingsInput: {
+            aplicares_url?: string | null;
+            classes?: components["schemas"]["AplicaresClassInput"][];
+            enabled: boolean;
+            user_key?: string | null;
+        };
+        /** @enum {string} */
+        AplicaresStatus: "pending" | "sent" | "failed" | "deleted";
         /**
          * @description An arrival: an existing patient (`patient_id`) or one who cannot be
          *     identified yet (`unidentified`), exactly one of the two.
@@ -3109,6 +3249,16 @@ export interface components {
             status: components["schemas"]["BedStatus"];
             /** Format: date-time */
             status_at: string;
+        };
+        /** @description Beds of a care class, without any patient data. */
+        BedAvailability: {
+            /** Format: int64 */
+            available: number;
+            /** Format: int64 */
+            capacity: number;
+            care_class: components["schemas"]["CareClass"];
+            /** Format: int64 */
+            occupied: number;
         };
         BedInput: {
             code: string;
@@ -4061,6 +4211,34 @@ export interface components {
             }[];
         };
         /** @description Wrapper for list responses, leaving room for a cursor later. */
+        List_AplicaresRoom: {
+            items: {
+                /** Format: int64 */
+                available: number;
+                /** Format: int64 */
+                capacity: number;
+                care_class: components["schemas"]["CareClass"];
+                class_code: string;
+                code: string;
+                is_active: boolean;
+                last_error?: string | null;
+                name: string;
+                /** Format: uuid */
+                room_id: string;
+                /** Format: date-time */
+                sent_at?: string | null;
+                /** Format: int32 */
+                sent_available?: number | null;
+                /**
+                 * Format: int32
+                 * @description What BPJS was last told.
+                 */
+                sent_capacity?: number | null;
+                status?: null | components["schemas"]["AplicaresStatus"];
+                unit_name: string;
+            }[];
+        };
+        /** @description Wrapper for list responses, leaving room for a cursor later. */
         List_AuditEvent: {
             items: {
                 action: string;
@@ -4080,6 +4258,18 @@ export interface components {
                 resource_type: string;
                 /** Format: int64 */
                 seq: number;
+            }[];
+        };
+        /** @description Wrapper for list responses, leaving room for a cursor later. */
+        List_BedAvailability: {
+            items: {
+                /** Format: int64 */
+                available: number;
+                /** Format: int64 */
+                capacity: number;
+                care_class: components["schemas"]["CareClass"];
+                /** Format: int64 */
+                occupied: number;
             }[];
         };
         /** @description Wrapper for list responses, leaving room for a cursor later. */
@@ -7191,6 +7381,41 @@ export interface operations {
             };
         };
     };
+    displayBeds: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["List_BedAvailability"];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
     displayBoard: {
         parameters: {
             query?: never;
@@ -7755,6 +7980,134 @@ export interface operations {
                 };
             };
             422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    getAplicaresSettings: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                facility_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AplicaresSettings"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    saveAplicaresSettings: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                facility_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AplicaresSettingsInput"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AplicaresSettings"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    listAplicaresRooms: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                facility_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["List_AplicaresRoom"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    sendAplicaresRooms: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                facility_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["List_AplicaresRoom"];
+                };
+            };
+            409: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -8838,6 +9191,35 @@ export interface operations {
                 };
             };
             422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    bedAvailability: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                facility_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["List_BedAvailability"];
+                };
+            };
+            403: {
                 headers: {
                     [name: string]: unknown;
                 };

@@ -15,8 +15,8 @@ use crate::dto::{
     DischargeInput, PendingAdmission, Room, RoomInput, RoomUpdate, WardQuery,
 };
 use crate::state::Tx;
-use crate::usecase::clinical;
 use crate::usecase::visits::visit_dto;
+use crate::usecase::{aplicares, clinical};
 use crate::{App, AppError, AppResult, RequestMeta};
 use rosela_auth::authz::Principal;
 use rosela_db::repo::inpatient::{self as repo, AdmissionRow, BedRow, Discharge as DischargeRow};
@@ -162,6 +162,7 @@ pub async fn create_room(
     for c in &bed_codes {
         repo::insert_bed(&mut tx, facility, Uuid::now_v7(), id, c).await?;
     }
+    aplicares::room_changed(&mut tx, facility, id).await?;
     let mut r = audit(
         meta,
         Some(p.user_id.0),
@@ -208,6 +209,7 @@ pub async fn update_room(
         input.is_active,
     )
     .await?;
+    aplicares::room_changed(&mut tx, facility, id).await?;
     let mut r = audit(
         meta,
         Some(p.user_id.0),
@@ -238,6 +240,7 @@ pub async fn add_bed(
         .ok_or(AppError::NotFound("inpatient.room_not_found"))?;
     let id = Uuid::now_v7();
     repo::insert_bed(&mut tx, facility, id, room_id, &bed_code).await?;
+    aplicares::room_changed(&mut tx, facility, room_id).await?;
     let mut r = audit(
         meta,
         Some(p.user_id.0),
@@ -286,6 +289,7 @@ pub async fn update_bed(
             }
         }
     }
+    aplicares::room_changed(&mut tx, facility, bed.room_id).await?;
     let mut r = audit(
         meta,
         Some(p.user_id.0),
@@ -749,6 +753,7 @@ pub async fn admit(
     {
         return Err(AppError::Conflict("inpatient.bed_unavailable"));
     }
+    aplicares::room_changed(&mut tx, facility, bed.room_id).await?;
     let mut r = record(meta, p, facility, "inpatient.admission.create", visit_id);
     r.details = serde_json::json!({
         "origin": input.origin.as_str(),
@@ -776,8 +781,8 @@ async fn open_admission(tx: &mut Tx, facility: Uuid, visit_id: Uuid) -> AppResul
 
 /// Ends the current bed stay and leaves the bed to be cleaned.
 async fn leave_bed(tx: &mut Tx, facility: Uuid, visit_id: Uuid) -> AppResult<()> {
-    if let Some(bed) = repo::end_stay(tx, facility, visit_id).await?
-        && !repo::set_bed_status(
+    if let Some(bed) = repo::end_stay(tx, facility, visit_id).await? {
+        if !repo::set_bed_status(
             tx,
             facility,
             bed,
@@ -785,8 +790,12 @@ async fn leave_bed(tx: &mut Tx, facility: Uuid, visit_id: Uuid) -> AppResult<()>
             BedStatus::Cleaning.as_str(),
         )
         .await?
-    {
-        return Err(AppError::Conflict("inpatient.bed_changed"));
+        {
+            return Err(AppError::Conflict("inpatient.bed_changed"));
+        }
+        if let Some(b) = repo::get_bed(tx, facility, bed).await? {
+            aplicares::room_changed(tx, facility, b.room_id).await?;
+        }
     }
     Ok(())
 }
@@ -835,6 +844,7 @@ pub async fn transfer(
         return Err(AppError::Conflict("inpatient.bed_unavailable"));
     }
     repo::set_care_class(&mut tx, facility, visit_id, &bed.care_class).await?;
+    aplicares::room_changed(&mut tx, facility, bed.room_id).await?;
     visits::set_unit_and_practitioner(&mut tx, facility, visit_id, bed.unit_id, a.attending_id)
         .await?;
     let mut r = record(meta, p, facility, "inpatient.admission.transfer", visit_id);

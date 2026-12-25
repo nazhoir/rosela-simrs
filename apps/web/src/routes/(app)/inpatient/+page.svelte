@@ -47,6 +47,7 @@
 	let beds = $state<BoardBed[]>([]);
 	let census = $state<Admission[]>([]);
 	let pending = $state<Schemas['PendingAdmission'][]>([]);
+	let availability = $state<Schemas['BedAvailability'][]>([]);
 	let current = $state<Admission | null>(null);
 	let failure = $state<string | null>(null);
 	let busy = $state(false);
@@ -122,7 +123,7 @@
 
 	async function reload() {
 		const query = { unit_id: wardId || undefined, recent };
-		const [b, c, p] = await Promise.all([
+		const [b, c, p, av] = await Promise.all([
 			api.GET('/api/v1/facilities/{facility_id}/inpatient/board', {
 				params: { path: { facility_id }, query }
 			}),
@@ -131,8 +132,12 @@
 			}),
 			api.GET('/api/v1/facilities/{facility_id}/inpatient/pending', {
 				params: { path: { facility_id } }
+			}),
+			api.GET('/api/v1/facilities/{facility_id}/inpatient/availability', {
+				params: { path: { facility_id } }
 			})
 		]);
+		if (av.data) availability = av.data.items;
 		if (b.data) beds = b.data.items;
 		else failure = errorText(b.error);
 		if (c.data) census = c.data.items;
@@ -306,6 +311,17 @@
 </div>
 
 <FormError message={failure} />
+
+{#if availability.length > 0}
+	<ul class="flex flex-wrap gap-2" aria-label="Tempat tidur kosong per kelas">
+		{#each availability as a (a.care_class)}
+			<li class="rounded-lg border bg-card px-3 py-2 text-sm">
+				<span class="font-semibold">{t(`care_class.${a.care_class}`)}</span>
+				<span class="tabular-nums"> · {a.available} kosong dari {a.capacity}</span>
+			</li>
+		{/each}
+	</ul>
+{/if}
 
 {#if wards.length === 0}
 	<Card>

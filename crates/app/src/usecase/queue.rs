@@ -359,6 +359,11 @@ fn require_kind(d: &DeviceSelf, kind: DeviceKind) -> AppResult<()> {
     }
 }
 
+/// Only a paired queue display may call this.
+pub(crate) fn require_display(d: &DeviceSelf) -> AppResult<()> {
+    require_kind(d, DeviceKind::QueueDisplay)
+}
+
 /// What the queue display shows: per polyclinic the number called last and
 /// the next ones, with initials only.
 pub async fn board(app: &App, d: &DeviceSelf) -> AppResult<Vec<BoardUnit>> {

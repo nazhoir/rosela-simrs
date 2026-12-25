@@ -1,0 +1,58 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT aplicares_enabled AS enabled, aplicares_url AS url, aplicares_user_key AS user_key,\n                cons_id, secret, user_key AS vclaim_user_key, ppk_code\n         FROM integration.bpjs_setting WHERE facility_id = $1",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "enabled",
+        "type_info": "Bool"
+      },
+      {
+        "ordinal": 1,
+        "name": "url",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 2,
+        "name": "user_key",
+        "type_info": "Bytea"
+      },
+      {
+        "ordinal": 3,
+        "name": "cons_id",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 4,
+        "name": "secret",
+        "type_info": "Bytea"
+      },
+      {
+        "ordinal": 5,
+        "name": "vclaim_user_key",
+        "type_info": "Bytea"
+      },
+      {
+        "ordinal": 6,
+        "name": "ppk_code",
+        "type_info": "Text"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false,
+      true,
+      true,
+      false,
+      false,
+      false,
+      false
+    ]
+  },
+  "hash": "2b8ce3e0be9b91aed6f6824e85d211da203181df48c8eea8d581ece32bbe604b"
+}

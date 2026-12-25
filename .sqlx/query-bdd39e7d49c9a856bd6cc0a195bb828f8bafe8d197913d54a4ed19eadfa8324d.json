@@ -1,0 +1,15 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO integration.aplicares_room (room_id, facility_id) VALUES ($1, $2)\n         ON CONFLICT (room_id) DO UPDATE SET status = 'pending', updated_at = now()",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "bdd39e7d49c9a856bd6cc0a195bb828f8bafe8d197913d54a4ed19eadfa8324d"
+}

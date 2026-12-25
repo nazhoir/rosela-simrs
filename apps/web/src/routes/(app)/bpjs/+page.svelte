@@ -8,6 +8,7 @@
 	import { Badge, Button, Card, Field, Input, Select } from '@rosela/ui';
 	import { onMount } from 'svelte';
 	import { api } from '#lib/api.js';
+	import AplicaresCard from '#lib/components/aplicares-card.svelte';
 	import FormError from '#lib/components/form-error.svelte';
 	import { session } from '#lib/session.svelte.js';
 
@@ -259,6 +260,10 @@
 			</div>
 		</form>
 	</Card>
+{/if}
+
+{#if current?.configured}
+	<AplicaresCard facilityId={facility_id} />
 {/if}
 
 <div class="grid gap-4 lg:grid-cols-2">

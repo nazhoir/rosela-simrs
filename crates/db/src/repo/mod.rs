@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
+pub mod aplicares;
 pub mod audit;
 pub mod billing;
 pub mod bpjs;

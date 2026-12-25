@@ -4,6 +4,7 @@
      loud; when the network drops, the last numbers stay on screen. -->
 <script lang="ts">
 	import type { Schemas } from '@rosela/api-client';
+	import { t } from '@rosela/i18n';
 	import { onMount } from 'svelte';
 	import { callText, speak } from '#lib/announce.js';
 	import { call, follow } from '#lib/api.js';
@@ -13,6 +14,7 @@
 	type Called = { unit_id: string; unit_name: string; queue_code: string; initials: string };
 	const time = clock();
 	let board = $state<Schemas['BoardUnit'][]>([]);
+	let beds = $state<Schemas['BedAvailability'][]>([]);
 	let latest = $state<Called | null>(null);
 	let online = $state(false);
 	let soundOn = $state(false);
@@ -23,8 +25,16 @@
 		if (r.data) board = r.data.items;
 	}
 
+	// Free beds per care class, for hospitals with wards; counts only.
+	async function loadBeds() {
+		const r = await call<{ items: Schemas['BedAvailability'][] }>('/api/v1/devices/display/beds');
+		if (r.data) beds = r.data.items;
+	}
+
 	onMount(() => {
 		void load();
+		void loadBeds();
+		const bedTimer = setInterval(loadBeds, 60_000);
 		let timer: ReturnType<typeof setTimeout> | undefined;
 		const stop = follow(
 			'/api/v1/devices/display/events',
@@ -45,6 +55,7 @@
 		);
 		return () => {
 			stop();
+			clearInterval(bedTimer);
 			clearTimeout(timer);
 		};
 	});
@@ -109,5 +120,18 @@
 		{/each}
 	</section>
 
-	<footer class="text-center opacity-60">Rosela-SIMRS</footer>
+	<footer class="grid gap-3 text-center">
+		{#if beds.length > 0}
+			<p class="flex flex-wrap justify-center gap-x-8 gap-y-2 text-2xl">
+				<span class="opacity-70">Tempat tidur kosong</span>
+				{#each beds as b (b.care_class)}
+					<span>
+						<span class="font-semibold">{t(`care_class.${b.care_class}`)}</span>
+						<span class="tabular-nums">{b.available}</span>
+					</span>
+				{/each}
+			</p>
+		{/if}
+		<p class="opacity-60">Rosela-SIMRS</p>
+	</footer>
 </main>
