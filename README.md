@@ -47,7 +47,7 @@ packages/
   config/      shared tsconfig and ESLint
 migrations/    ordered SQL files (sqlx migrate)
 openapi/       generated openapi.json (committed)
-infra/         Docker Compose, Dockerfiles, Caddy
+infra/         Docker Compose, Dockerfiles, Caddy, native/ for servers without Docker
 docs/          architecture, ADRs, development, deployment, licensing
 brand/         logo, icons, their generator and usage guide (brand/DESIGN.md)
 ```
@@ -55,7 +55,8 @@ brand/         logo, icons, their generator and usage guide (brand/DESIGN.md)
 ## Quick start
 
 Local development is described in [CONTRIBUTING.md](CONTRIBUTING.md#running-the-project). Server
-installation is described in [docs/deploy.md](docs/deploy.md).
+installation is described in [docs/deploy.md](docs/deploy.md) (Docker Compose) and
+[docs/deploy-native.md](docs/deploy-native.md) (without Docker).
 
 ## Principles
 
