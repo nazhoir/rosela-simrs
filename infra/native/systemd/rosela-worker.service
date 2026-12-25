@@ -1,0 +1,41 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# The Rosela background worker, logging in as rosela_api (no schema changes).
+[Unit]
+Description=Rosela-SIMRS background worker
+After=rosela-migrate.service redis-server.service valkey-server.service
+Requires=rosela-migrate.service
+PartOf=rosela.target
+
+[Service]
+User=rosela
+Group=rosela
+WorkingDirectory=/var/lib/rosela
+Environment=ROSELA_CONFIG=/etc/rosela/rosela.toml
+EnvironmentFile=/etc/rosela/rosela.env
+ExecStart=/opt/rosela/bin/rosela-api worker
+Restart=on-failure
+RestartSec=5
+TimeoutStopSec=30
+MemoryDenyWriteExecute=yes
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectKernelLogs=yes
+ProtectControlGroups=yes
+ProtectClock=yes
+ProtectHostname=yes
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+RestrictNamespaces=yes
+RestrictRealtime=yes
+RestrictSUIDSGID=yes
+LockPersonality=yes
+SystemCallArchitectures=native
+CapabilityBoundingSet=
+UMask=0077
+
+[Install]
+WantedBy=rosela.target

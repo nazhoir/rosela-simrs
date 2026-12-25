@@ -1,0 +1,14 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# One pgBackRest backup (full on Sundays, differential otherwise).
+[Unit]
+Description=Rosela-SIMRS database backup
+After=postgresql.service
+Requires=postgresql.service
+
+[Service]
+Type=oneshot
+User=postgres
+Group=postgres
+Nice=10
+IOSchedulingClass=idle
+ExecStart=/opt/rosela/bin/rosela-backup

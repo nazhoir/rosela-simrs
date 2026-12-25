@@ -1,0 +1,13 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Backup time, server local time. Change it with
+#   systemctl edit rosela-backup.timer
+[Unit]
+Description=Daily Rosela-SIMRS database backup
+
+[Timer]
+OnCalendar=*-*-* 01:00:00
+Persistent=true
+RandomizedDelaySec=10min
+
+[Install]
+WantedBy=timers.target

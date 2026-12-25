@@ -68,25 +68,51 @@ pub async fn ensure_runtime_login(
         return Err(RoleError::WeakPassword);
     }
     let mut tx = pool.begin().await?;
-    let exists: bool = sqlx::query_scalar!(
-        r#"SELECT EXISTS (SELECT FROM pg_roles WHERE rolname = $1) AS "exists!""#,
-        role
+    // A schema owner that is not a superuser (a server without Docker) may
+    // only name the attributes it holds itself, so leave out the others and
+    // refuse a runtime role that has one of them.
+    let (owner_super, owner_bypass, owner_createdb): (bool, bool, bool) = sqlx::query_as(
+        "SELECT rolsuper, rolbypassrls, rolcreatedb FROM pg_roles WHERE rolname = current_user",
     )
     .fetch_one(&mut *tx)
     .await?;
+    let existing: Option<(bool, bool, bool)> = sqlx::query_as(
+        "SELECT rolsuper, rolbypassrls, rolcreatedb FROM pg_roles WHERE rolname = $1",
+    )
+    .bind(role)
+    .fetch_optional(&mut *tx)
+    .await?;
+    let mut attributes = vec!["LOGIN", "NOCREATEROLE"];
+    if owner_super {
+        attributes.push("NOSUPERUSER");
+    }
+    if owner_bypass || owner_super {
+        attributes.push("NOBYPASSRLS");
+    }
+    if owner_createdb || owner_super {
+        attributes.push("NOCREATEDB");
+    }
+    if let Some((is_super, bypass, createdb)) = existing
+        && ((is_super && !owner_super)
+            || (bypass && !owner_bypass && !owner_super)
+            || (createdb && !owner_createdb && !owner_super))
+    {
+        return Err(RoleError::TooPowerful);
+    }
+    let attributes = attributes.join(" ");
     // format() quotes the name and the password, so neither can inject SQL.
-    let statements = if exists {
+    let statements = if existing.is_some() {
         vec![
-            "SELECT format('ALTER ROLE %I LOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE NOBYPASSRLS PASSWORD %L', $1::text, $2::text)",
-            "SELECT format('GRANT rosela_runtime TO %I', $1::text, $2::text)",
+            format!("SELECT format('ALTER ROLE %I {attributes} PASSWORD %L', $1::text, $2::text)"),
+            "SELECT format('GRANT rosela_runtime TO %I', $1::text, $2::text)".to_owned(),
         ]
     } else {
-        vec![
-            "SELECT format('CREATE ROLE %I LOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE NOBYPASSRLS PASSWORD %L IN ROLE rosela_runtime', $1::text, $2::text)",
-        ]
+        vec![format!(
+            "SELECT format('CREATE ROLE %I {attributes} PASSWORD %L IN ROLE rosela_runtime', $1::text, $2::text)"
+        )]
     };
     for template in statements {
-        let sql: String = sqlx::query_scalar(template)
+        let sql: String = sqlx::query_scalar(&template)
             .bind(role)
             .bind(password)
             .fetch_one(&mut *tx)
@@ -113,6 +139,10 @@ pub enum RoleError {
     InvalidRoleName,
     #[error("runtime role password must be at least 16 characters")]
     WeakPassword,
+    #[error(
+        "the runtime role is a superuser, can bypass row-level security or can create databases; remove that as a PostgreSQL superuser"
+    )]
+    TooPowerful,
     #[error(transparent)]
     Database(#[from] sqlx::Error),
 }

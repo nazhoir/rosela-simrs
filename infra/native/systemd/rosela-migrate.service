@@ -1,0 +1,41 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Applies pending migrations as the schema owner and keeps the rosela_api
+# login role up to date; the API and worker start only after it succeeds.
+[Unit]
+Description=Rosela-SIMRS database migrations
+After=network-online.target postgresql.service
+Wants=network-online.target
+Requires=postgresql.service
+PartOf=rosela.target
+
+[Service]
+Type=oneshot
+# Stays active so that the API and worker, which require it, keep running.
+RemainAfterExit=yes
+User=rosela
+Group=rosela
+WorkingDirectory=/var/lib/rosela
+Environment=ROSELA_CONFIG=/etc/rosela/rosela.toml
+EnvironmentFile=/etc/rosela/rosela.env
+EnvironmentFile=/etc/rosela/owner.env
+ExecStart=/opt/rosela/bin/rosela-api migrate
+MemoryDenyWriteExecute=yes
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectKernelLogs=yes
+ProtectControlGroups=yes
+ProtectClock=yes
+ProtectHostname=yes
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+RestrictNamespaces=yes
+RestrictRealtime=yes
+RestrictSUIDSGID=yes
+LockPersonality=yes
+SystemCallArchitectures=native
+CapabilityBoundingSet=
+UMask=0077

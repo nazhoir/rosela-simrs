@@ -1,0 +1,8 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Starts and stops Rosela as a whole: systemctl restart rosela.target
+[Unit]
+Description=Rosela-SIMRS
+Wants=rosela-migrate.service rosela-api.service rosela-worker.service rosela-web.service
+
+[Install]
+WantedBy=multi-user.target
