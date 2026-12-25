@@ -1,0 +1,18 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE surgery.booking SET status = $4,\n                started_at = CASE WHEN $4 = 'in_progress' THEN now() ELSE started_at END,\n                ended_at = CASE WHEN $4 = 'completed' THEN now() ELSE ended_at END,\n                cancelled_reason = CASE WHEN $4 = 'cancelled' THEN $5 ELSE cancelled_reason END\n         WHERE facility_id = $1 AND id = $2 AND status = $3",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid",
+        "Text",
+        "Text",
+        "Text"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "ee5abe7dcc3715658f6dd3f8b1bcf4ac16fca7b249c03fa3dac6276dc0371e38"
+}

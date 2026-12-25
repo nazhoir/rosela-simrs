@@ -23,6 +23,7 @@ pub mod setup;
 pub mod sso;
 pub mod statistics;
 pub mod stock;
+pub mod surgery;
 pub mod telemetry;
 pub mod terminology;
 pub mod users;
@@ -410,6 +411,47 @@ pub fn v1() -> Router<App> {
         .route(
             "/facilities/{facility_id}/inpatient/admissions/{visit_id}/discharge",
             post(inpatient::discharge),
+        )
+        .route(
+            "/facilities/{facility_id}/surgery/theatres",
+            get(surgery::list_theatres).post(surgery::create_theatre),
+        )
+        .route(
+            "/facilities/{facility_id}/surgery/theatres/{theatre_id}",
+            put(surgery::update_theatre),
+        )
+        .route("/surgery/checklist", get(surgery::checklist_items))
+        .route(
+            "/facilities/{facility_id}/surgery/bookings",
+            get(surgery::list).post(surgery::book),
+        )
+        .route(
+            "/facilities/{facility_id}/surgery/bookings/{booking_id}",
+            get(surgery::get_one),
+        )
+        .route(
+            "/facilities/{facility_id}/surgery/bookings/{booking_id}/schedule",
+            put(surgery::reschedule),
+        )
+        .route(
+            "/facilities/{facility_id}/surgery/bookings/{booking_id}/checklist",
+            post(surgery::checklist),
+        )
+        .route(
+            "/facilities/{facility_id}/surgery/bookings/{booking_id}/start",
+            post(surgery::start),
+        )
+        .route(
+            "/facilities/{facility_id}/surgery/bookings/{booking_id}/report",
+            post(surgery::report),
+        )
+        .route(
+            "/facilities/{facility_id}/surgery/bookings/{booking_id}/complete",
+            post(surgery::complete),
+        )
+        .route(
+            "/facilities/{facility_id}/surgery/bookings/{booking_id}/cancel",
+            post(surgery::cancel),
         )
         .route(
             "/facilities/{facility_id}/emergency/arrivals",

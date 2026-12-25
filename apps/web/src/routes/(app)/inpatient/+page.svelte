@@ -21,6 +21,7 @@
 	const can = {
 		admit: session.can('inpatient.admission.manage'),
 		discharge: session.can('inpatient.discharge.record'),
+		surgery: session.can('surgery.booking.manage'),
 		record: session.can('emr.record.read')
 	};
 	const kinds: Schemas['DischargeKind'][] = [
@@ -614,6 +615,14 @@
 							<Button size="sm" variant="outline" onclick={() => (action = 'attending')}>
 								Ganti DPJP
 							</Button>
+						{/if}
+						{#if can.surgery}
+							<a
+								class="inline-flex h-8 items-center rounded-md border px-3 text-sm font-medium hover:bg-muted"
+								href="{resolve('/(app)/surgery')}?visit={current.visit.id}"
+							>
+								Jadwalkan operasi
+							</a>
 						{/if}
 						{#if can.discharge}
 							<Button size="sm" onclick={() => (action = 'discharge')}>Pulangkan</Button>

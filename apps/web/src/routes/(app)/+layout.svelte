@@ -54,6 +54,12 @@
 					icon: 'inpatient',
 					perm: 'visit.visit.read'
 				},
+				{
+					href: '/(app)/surgery',
+					label: t('nav.surgery'),
+					icon: 'surgery',
+					perm: 'visit.visit.read'
+				},
 				{ href: '/(app)/visits', label: t('nav.visits'), icon: 'visits', perm: 'visit.visit.read' }
 			]
 		},

@@ -1,0 +1,47 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT k.phase, k.answers, k.note, u.display_name AS recorded_by_name, k.recorded_at\n         FROM surgery.checklist k JOIN iam.user_account u ON u.id = k.recorded_by\n         WHERE k.facility_id = $1 AND k.booking_id = $2\n         ORDER BY k.recorded_at",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "phase",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 1,
+        "name": "answers",
+        "type_info": "Jsonb"
+      },
+      {
+        "ordinal": 2,
+        "name": "note",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 3,
+        "name": "recorded_by_name",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 4,
+        "name": "recorded_at",
+        "type_info": "Timestamptz"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      true,
+      false,
+      false
+    ]
+  },
+  "hash": "ffcff1b4cdf18a4161386522c320d1c10d90174abcee36160fdc38de31e8a23f"
+}

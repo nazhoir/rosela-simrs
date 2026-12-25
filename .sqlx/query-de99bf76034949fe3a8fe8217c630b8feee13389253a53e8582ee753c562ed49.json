@@ -1,0 +1,41 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT b.id, t.name, b.number, t.amount\n         FROM surgery.booking b JOIN core.tariff t ON t.id = b.tariff_id\n         WHERE b.facility_id = $1 AND b.visit_id = $2 AND b.status = 'completed'\n         ORDER BY b.ended_at",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 1,
+        "name": "name",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 2,
+        "name": "number",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 3,
+        "name": "amount",
+        "type_info": "Numeric"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false
+    ]
+  },
+  "hash": "de99bf76034949fe3a8fe8217c630b8feee13389253a53e8582ee753c562ed49"
+}

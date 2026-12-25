@@ -25,6 +25,7 @@ pub mod setup;
 pub mod sso;
 pub mod statistics;
 pub mod stock;
+pub mod surgery;
 pub mod telemetry;
 pub mod terminology;
 pub mod users;
