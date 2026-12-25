@@ -23,7 +23,7 @@ use rosela_auth::authz::Principal;
 use rosela_db::repo::jkn::{self as repo, QueueRow};
 use rosela_db::repo::visit::{self as visits, NewVisit};
 use rosela_db::repo::{bpjs, core, emergency, patient};
-use rosela_domain::bpjs::SepBasis;
+use rosela_domain::bpjs::{SepBasis, SepService};
 use rosela_domain::ids::FacilityId;
 use rosela_domain::jkn::{
     booking_code, format_hours, parse_hours, task, utc_offset_hours, visit_kind,
@@ -167,7 +167,11 @@ pub(crate) async fn on_sep(
     visit: &visits::VisitView,
     sep: &bpjs::SepRow,
 ) -> AppResult<()> {
-    if !enabled(tx, facility).await? || emergency::is_arrival(tx, facility, visit.id).await? {
+    // Online queue tasks are for polyclinic visits only.
+    if sep.service != SepService::Outpatient.as_str()
+        || !enabled(tx, facility).await?
+        || emergency::is_arrival(tx, facility, visit.id).await?
+    {
         return Ok(());
     }
     let basis = SepBasis::parse(&sep.basis).unwrap_or(SepBasis::PrimaryReferral);

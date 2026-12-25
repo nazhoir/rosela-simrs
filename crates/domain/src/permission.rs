@@ -81,6 +81,10 @@ pub mod codes {
     pub const MEAL_SERVE: &str = "nutrition.meal.serve";
     pub const NUTRITION_SCREEN: &str = "nutrition.screening.record";
     pub const NUTRITION_CARE: &str = "nutrition.care.write";
+    pub const CLAIM_READ: &str = "claim.claim.read";
+    pub const CLAIM_CODE: &str = "claim.claim.code";
+    pub const CLAIM_SUBMIT: &str = "claim.claim.submit";
+    pub const EKLAIM_MANAGE: &str = "claim.setting.manage";
 
     /// Every code above, used by tests that compare against the seed data.
     pub const ALL: &[&str] = &[
@@ -159,6 +163,10 @@ pub mod codes {
         MEAL_SERVE,
         NUTRITION_SCREEN,
         NUTRITION_CARE,
+        CLAIM_READ,
+        CLAIM_CODE,
+        CLAIM_SUBMIT,
+        EKLAIM_MANAGE,
     ];
 }
 

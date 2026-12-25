@@ -660,6 +660,7 @@ pub struct MfaMethods {
 
 mod billing;
 mod bpjs;
+mod claim;
 mod clinical;
 mod emergency;
 mod finance;
@@ -678,6 +679,7 @@ mod stock;
 mod surgery;
 pub use billing::*;
 pub use bpjs::*;
+pub use claim::*;
 pub use clinical::*;
 pub use emergency::*;
 pub use finance::*;

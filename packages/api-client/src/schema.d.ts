@@ -964,6 +964,124 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/facilities/{facility_id}/claims": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Claims of a period, their totals and the visits ready to be claimed */
+        get: operations["claimOverview"];
+        put?: never;
+        /** Prepares the claim of a visit from its record, or prepares it again */
+        post: operations["prepareClaim"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/facilities/{facility_id}/claims/{claim_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["getClaim"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/facilities/{facility_id}/claims/{claim_id}/final": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Confirms a grouped claim in E-Klaim */
+        post: operations["finaliseClaim"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/facilities/{facility_id}/claims/{claim_id}/group": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Sends the claim's data to E-Klaim and runs the INA-CBG grouper */
+        post: operations["groupClaim"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/facilities/{facility_id}/claims/{claim_id}/reopen": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Opens a final claim for changes again */
+        post: operations["reopenClaim"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/facilities/{facility_id}/claims/{claim_id}/send": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Sends a final claim to BPJS Kesehatan through E-Klaim */
+        post: operations["sendClaim"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/facilities/{facility_id}/claims/eklaim": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["getEklaimSettings"];
+        put: operations["saveEklaimSettings"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/facilities/{facility_id}/devices": {
         parameters: {
             query?: never;
@@ -4284,6 +4402,8 @@ export interface components {
          * @enum {string}
          */
         CareClass: "vvip" | "vip" | "class_1" | "class_2" | "class_3" | "icu" | "iccu" | "nicu" | "picu" | "hcu" | "isolation";
+        /** @enum {string} */
+        CareKind: "inpatient" | "outpatient";
         /**
          * @description A dietitian's note in the assessment, diagnosis, intervention and
          *     monitoring steps.
@@ -4371,6 +4491,90 @@ export interface components {
         ChecklistPhaseItems: {
             items: components["schemas"]["ChecklistItem"][];
             phase: components["schemas"]["ChecklistPhase"];
+        };
+        Claim: {
+            /** Format: date */
+            admitted_on: string;
+            card_number: string;
+            /**
+             * Format: int32
+             * @description Care class of the claim, 1 to 3.
+             */
+            care_class: number;
+            care_kind: components["schemas"]["CareKind"];
+            cbg_code?: string | null;
+            cbg_description?: string | null;
+            cbg_tariff?: string | null;
+            /** @description ICD-10 codes, primary first. */
+            diagnoses: string[];
+            /**
+             * Format: int32
+             * @description E-Klaim's discharge status, 1 to 5.
+             */
+            discharge_status: number;
+            /** Format: date */
+            discharged_on: string;
+            dpjp_name: string;
+            /** Format: date-time */
+            final_at?: string | null;
+            /** Format: date-time */
+            grouped_at?: string | null;
+            /** Format: uuid */
+            id: string;
+            mrn: string;
+            /** Format: uuid */
+            patient_id: string;
+            patient_name: string;
+            /** @description ICD-9-CM codes. */
+            procedures: string[];
+            /** Format: date-time */
+            sent_at?: string | null;
+            sep_number: string;
+            status: components["schemas"]["ClaimStatus"];
+            tariffs: components["schemas"]["ClaimTariff"][];
+            /** @description The hospital's charges (tarif rumah sakit). */
+            total: string;
+            /** Format: uuid */
+            visit_id: string;
+        };
+        ClaimCandidate: {
+            /**
+             * Format: date
+             * @description Day of discharge, or of the visit.
+             */
+            day: string;
+            mrn: string;
+            patient_name: string;
+            sep_number: string;
+            service: components["schemas"]["SepService"];
+            /** Format: uuid */
+            visit_id: string;
+        };
+        ClaimOverview: {
+            candidates: components["schemas"]["ClaimCandidate"][];
+            claims: components["schemas"]["Claim"][];
+            /** Format: date */
+            from: string;
+            /** Format: date */
+            to: string;
+            totals: components["schemas"]["ClaimTotal"][];
+        };
+        ClaimPrepareInput: {
+            /** Format: uuid */
+            visit_id: string;
+        };
+        /** @enum {string} */
+        ClaimStatus: "draft" | "grouped" | "final" | "sent";
+        ClaimTariff: {
+            amount: string;
+            category: components["schemas"]["TariffCategory"];
+        };
+        ClaimTotal: {
+            cbg_tariff: string;
+            /** Format: int64 */
+            count: number;
+            status: components["schemas"]["ClaimStatus"];
+            total: string;
         };
         ClassTariff: {
             amount?: string | null;
@@ -4747,6 +4951,31 @@ export interface components {
         };
         /** @enum {string} */
         Education: "none" | "primary" | "junior_high" | "senior_high" | "diploma" | "bachelor" | "master" | "doctorate";
+        EklaimSettings: {
+            coder_nik: string;
+            configured: boolean;
+            enabled: boolean;
+            has_key: boolean;
+            tariff_code: string;
+            /** Format: date-time */
+            updated_at?: string | null;
+            url: string;
+        };
+        EklaimSettingsInput: {
+            coder_nik: string;
+            enabled: boolean;
+            /**
+             * @description The encryption key of E-Klaim (64 hex characters); empty keeps the
+             *     stored key.
+             */
+            encryption_key?: string | null;
+            tariff_code: string;
+            /**
+             * @description The web service of the hospital's E-Klaim, for example
+             *     `http://eklaim.local/E-Klaim/ws.php`.
+             */
+            url: string;
+        };
         EmergencyVisit: {
             arrival_mode: components["schemas"]["ArrivalMode"];
             /** Format: date-time */
@@ -7542,7 +7771,7 @@ export interface components {
          * @description What a visit's SEP rests on.
          * @enum {string}
          */
-        SepBasis: "primary_referral" | "hospital_referral" | "control" | "emergency";
+        SepBasis: "primary_referral" | "hospital_referral" | "control" | "emergency" | "admission";
         SepDeleteInput: {
             reason: string;
         };
@@ -7562,7 +7791,7 @@ export interface components {
             referral_ppk?: string | null;
         };
         /** @enum {string} */
-        SepService: "outpatient" | "emergency";
+        SepService: "outpatient" | "emergency" | "inpatient";
         ServeInput: {
             /** Format: date */
             day: string;
@@ -7907,6 +8136,11 @@ export interface components {
             is_active: boolean;
             name: string;
         };
+        /**
+         * @description The tariff categories (`tarif_rs`) of E-Klaim.
+         * @enum {string}
+         */
+        TariffCategory: "non_surgical_procedure" | "surgical_procedure" | "consultation" | "specialist" | "nursing" | "support" | "radiology" | "laboratory" | "blood" | "rehabilitation" | "room" | "intensive_care" | "drug" | "chronic_drug" | "chemotherapy_drug" | "medical_device" | "consumable" | "equipment_rental";
         /**
          * @description Exactly what would be sent for the current settings. `None` means that
          *     message is not sent. Shown to admins through "Lihat contoh data".
@@ -10054,6 +10288,353 @@ export interface operations {
                 };
             };
             404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    claimOverview: {
+        parameters: {
+            query?: {
+                /**
+                 * @description First discharge day (`YYYY-MM-DD`); the first of this month by
+                 *     default.
+                 */
+                from?: string;
+                status?: components["schemas"]["ClaimStatus"];
+                /** @description Last discharge day (`YYYY-MM-DD`); today by default. */
+                to?: string;
+            };
+            header?: never;
+            path: {
+                facility_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ClaimOverview"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    prepareClaim: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                facility_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ClaimPrepareInput"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Claim"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    getClaim: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                claim_id: string;
+                facility_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Claim"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    finaliseClaim: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                claim_id: string;
+                facility_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Claim"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    groupClaim: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                claim_id: string;
+                facility_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Claim"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    reopenClaim: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                claim_id: string;
+                facility_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Claim"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    sendClaim: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                claim_id: string;
+                facility_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Claim"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    getEklaimSettings: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                facility_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EklaimSettings"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    saveEklaimSettings: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                facility_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["EklaimSettingsInput"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EklaimSettings"];
+                };
+            };
+            403: {
                 headers: {
                     [name: string]: unknown;
                 };

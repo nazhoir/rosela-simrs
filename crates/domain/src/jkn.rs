@@ -23,7 +23,8 @@ pub mod task {
 /// `jeniskunjungan` of a visit by what its SEP rests on.
 pub fn visit_kind(basis: SepBasis) -> i16 {
     match basis {
-        SepBasis::PrimaryReferral | SepBasis::Emergency => 1,
+        // Emergency and admission SEPs never reach the online queue.
+        SepBasis::PrimaryReferral | SepBasis::Emergency | SepBasis::Admission => 1,
         SepBasis::Control => 3,
         SepBasis::HospitalReferral => 4,
     }

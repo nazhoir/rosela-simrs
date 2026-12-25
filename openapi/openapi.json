@@ -2515,6 +2515,550 @@
         }
       }
     },
+    "/api/v1/facilities/{facility_id}/claims": {
+      "get": {
+        "tags": [
+          "claims"
+        ],
+        "summary": "Claims of a period, their totals and the visits ready to be claimed",
+        "operationId": "claimOverview",
+        "parameters": [
+          {
+            "name": "facility_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "status",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "$ref": "#/components/schemas/ClaimStatus"
+            }
+          },
+          {
+            "name": "from",
+            "in": "query",
+            "description": "First discharge day (`YYYY-MM-DD`); the first of this month by\ndefault.",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          },
+          {
+            "name": "to",
+            "in": "query",
+            "description": "Last discharge day (`YYYY-MM-DD`); today by default.",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ClaimOverview"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "claims"
+        ],
+        "summary": "Prepares the claim of a visit from its record, or prepares it again",
+        "operationId": "prepareClaim",
+        "parameters": [
+          {
+            "name": "facility_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ClaimPrepareInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Claim"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/facilities/{facility_id}/claims/eklaim": {
+      "get": {
+        "tags": [
+          "claims"
+        ],
+        "operationId": "getEklaimSettings",
+        "parameters": [
+          {
+            "name": "facility_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EklaimSettings"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "claims"
+        ],
+        "operationId": "saveEklaimSettings",
+        "parameters": [
+          {
+            "name": "facility_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EklaimSettingsInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EklaimSettings"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/facilities/{facility_id}/claims/{claim_id}": {
+      "get": {
+        "tags": [
+          "claims"
+        ],
+        "operationId": "getClaim",
+        "parameters": [
+          {
+            "name": "facility_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "claim_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Claim"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/facilities/{facility_id}/claims/{claim_id}/final": {
+      "post": {
+        "tags": [
+          "claims"
+        ],
+        "summary": "Confirms a grouped claim in E-Klaim",
+        "operationId": "finaliseClaim",
+        "parameters": [
+          {
+            "name": "facility_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "claim_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Claim"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/facilities/{facility_id}/claims/{claim_id}/group": {
+      "post": {
+        "tags": [
+          "claims"
+        ],
+        "summary": "Sends the claim's data to E-Klaim and runs the INA-CBG grouper",
+        "operationId": "groupClaim",
+        "parameters": [
+          {
+            "name": "facility_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "claim_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Claim"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/facilities/{facility_id}/claims/{claim_id}/reopen": {
+      "post": {
+        "tags": [
+          "claims"
+        ],
+        "summary": "Opens a final claim for changes again",
+        "operationId": "reopenClaim",
+        "parameters": [
+          {
+            "name": "facility_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "claim_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Claim"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/facilities/{facility_id}/claims/{claim_id}/send": {
+      "post": {
+        "tags": [
+          "claims"
+        ],
+        "summary": "Sends a final claim to BPJS Kesehatan through E-Klaim",
+        "operationId": "sendClaim",
+        "parameters": [
+          {
+            "name": "facility_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "claim_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Claim"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/facilities/{facility_id}/devices": {
       "get": {
         "tags": [
@@ -15991,6 +16535,13 @@
           "isolation"
         ]
       },
+      "CareKind": {
+        "type": "string",
+        "enum": [
+          "inpatient",
+          "outpatient"
+        ]
+      },
       "CareNote": {
         "type": "object",
         "description": "A dietitian's note in the assessment, diagnosis, intervention and\nmonitoring steps.",
@@ -16295,6 +16846,277 @@
           },
           "phase": {
             "$ref": "#/components/schemas/ChecklistPhase"
+          }
+        }
+      },
+      "Claim": {
+        "type": "object",
+        "required": [
+          "id",
+          "visit_id",
+          "patient_id",
+          "patient_name",
+          "mrn",
+          "sep_number",
+          "card_number",
+          "care_kind",
+          "status",
+          "admitted_on",
+          "discharged_on",
+          "care_class",
+          "discharge_status",
+          "dpjp_name",
+          "diagnoses",
+          "procedures",
+          "tariffs",
+          "total"
+        ],
+        "properties": {
+          "admitted_on": {
+            "type": "string",
+            "format": "date"
+          },
+          "card_number": {
+            "type": "string"
+          },
+          "care_class": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Care class of the claim, 1 to 3."
+          },
+          "care_kind": {
+            "$ref": "#/components/schemas/CareKind"
+          },
+          "cbg_code": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "cbg_description": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "cbg_tariff": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "diagnoses": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "ICD-10 codes, primary first."
+          },
+          "discharge_status": {
+            "type": "integer",
+            "format": "int32",
+            "description": "E-Klaim's discharge status, 1 to 5."
+          },
+          "discharged_on": {
+            "type": "string",
+            "format": "date"
+          },
+          "dpjp_name": {
+            "type": "string"
+          },
+          "final_at": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
+          "grouped_at": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "mrn": {
+            "type": "string"
+          },
+          "patient_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "patient_name": {
+            "type": "string"
+          },
+          "procedures": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "ICD-9-CM codes."
+          },
+          "sent_at": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
+          "sep_number": {
+            "type": "string"
+          },
+          "status": {
+            "$ref": "#/components/schemas/ClaimStatus"
+          },
+          "tariffs": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ClaimTariff"
+            }
+          },
+          "total": {
+            "type": "string",
+            "description": "The hospital's charges (tarif rumah sakit)."
+          },
+          "visit_id": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      },
+      "ClaimCandidate": {
+        "type": "object",
+        "required": [
+          "visit_id",
+          "patient_name",
+          "mrn",
+          "sep_number",
+          "service",
+          "day"
+        ],
+        "properties": {
+          "day": {
+            "type": "string",
+            "format": "date",
+            "description": "Day of discharge, or of the visit."
+          },
+          "mrn": {
+            "type": "string"
+          },
+          "patient_name": {
+            "type": "string"
+          },
+          "sep_number": {
+            "type": "string"
+          },
+          "service": {
+            "$ref": "#/components/schemas/SepService"
+          },
+          "visit_id": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      },
+      "ClaimOverview": {
+        "type": "object",
+        "required": [
+          "from",
+          "to",
+          "totals",
+          "claims",
+          "candidates"
+        ],
+        "properties": {
+          "candidates": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ClaimCandidate"
+            }
+          },
+          "claims": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Claim"
+            }
+          },
+          "from": {
+            "type": "string",
+            "format": "date"
+          },
+          "to": {
+            "type": "string",
+            "format": "date"
+          },
+          "totals": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ClaimTotal"
+            }
+          }
+        }
+      },
+      "ClaimPrepareInput": {
+        "type": "object",
+        "required": [
+          "visit_id"
+        ],
+        "properties": {
+          "visit_id": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      },
+      "ClaimStatus": {
+        "type": "string",
+        "enum": [
+          "draft",
+          "grouped",
+          "final",
+          "sent"
+        ]
+      },
+      "ClaimTariff": {
+        "type": "object",
+        "required": [
+          "category",
+          "amount"
+        ],
+        "properties": {
+          "amount": {
+            "type": "string"
+          },
+          "category": {
+            "$ref": "#/components/schemas/TariffCategory"
+          }
+        }
+      },
+      "ClaimTotal": {
+        "type": "object",
+        "required": [
+          "status",
+          "count",
+          "total",
+          "cbg_tariff"
+        ],
+        "properties": {
+          "cbg_tariff": {
+            "type": "string"
+          },
+          "count": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "status": {
+            "$ref": "#/components/schemas/ClaimStatus"
+          },
+          "total": {
+            "type": "string"
           }
         }
       },
@@ -17531,6 +18353,75 @@
           "master",
           "doctorate"
         ]
+      },
+      "EklaimSettings": {
+        "type": "object",
+        "required": [
+          "configured",
+          "enabled",
+          "url",
+          "coder_nik",
+          "tariff_code",
+          "has_key"
+        ],
+        "properties": {
+          "coder_nik": {
+            "type": "string"
+          },
+          "configured": {
+            "type": "boolean"
+          },
+          "enabled": {
+            "type": "boolean"
+          },
+          "has_key": {
+            "type": "boolean"
+          },
+          "tariff_code": {
+            "type": "string"
+          },
+          "updated_at": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
+          "url": {
+            "type": "string"
+          }
+        }
+      },
+      "EklaimSettingsInput": {
+        "type": "object",
+        "required": [
+          "enabled",
+          "url",
+          "coder_nik",
+          "tariff_code"
+        ],
+        "properties": {
+          "coder_nik": {
+            "type": "string"
+          },
+          "enabled": {
+            "type": "boolean"
+          },
+          "encryption_key": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "The encryption key of E-Klaim (64 hex characters); empty keeps the\nstored key."
+          },
+          "tariff_code": {
+            "type": "string"
+          },
+          "url": {
+            "type": "string",
+            "description": "The web service of the hospital's E-Klaim, for example\n`http://eklaim.local/E-Klaim/ws.php`."
+          }
+        }
       },
       "EmergencyVisit": {
         "type": "object",
@@ -26951,7 +27842,8 @@
           "primary_referral",
           "hospital_referral",
           "control",
-          "emergency"
+          "emergency",
+          "admission"
         ]
       },
       "SepDeleteInput": {
@@ -27026,7 +27918,8 @@
         "type": "string",
         "enum": [
           "outpatient",
-          "emergency"
+          "emergency",
+          "inpatient"
         ]
       },
       "ServeInput": {
@@ -28058,6 +28951,30 @@
             "type": "string"
           }
         }
+      },
+      "TariffCategory": {
+        "type": "string",
+        "description": "The tariff categories (`tarif_rs`) of E-Klaim.",
+        "enum": [
+          "non_surgical_procedure",
+          "surgical_procedure",
+          "consultation",
+          "specialist",
+          "nursing",
+          "support",
+          "radiology",
+          "laboratory",
+          "blood",
+          "rehabilitation",
+          "room",
+          "intensive_care",
+          "drug",
+          "chronic_drug",
+          "chemotherapy_drug",
+          "medical_device",
+          "consumable",
+          "equipment_rental"
+        ]
       },
       "TelemetryPreview": {
         "type": "object",
