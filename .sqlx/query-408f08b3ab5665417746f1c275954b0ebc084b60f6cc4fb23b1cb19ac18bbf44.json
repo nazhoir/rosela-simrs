@@ -1,0 +1,59 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT v.id, v.visit_date, u.name AS unit_name, e.full_name AS \"practitioner_name?\",\n                  v.status, v.payer,\n                  ARRAY(SELECT d.code || ' ' || d.display FROM emr.diagnosis d\n                        WHERE d.visit_id = v.id AND d.removed_at IS NULL\n                        ORDER BY (d.kind = 'primary') DESC, d.recorded_at) AS \"diagnoses!\"\n           FROM visit.visit v\n           JOIN core.unit u ON u.id = v.unit_id\n           LEFT JOIN core.employee e ON e.id = v.practitioner_id\n           WHERE v.facility_id = $1 AND v.patient_id = $2 AND v.status <> 'cancelled'\n           ORDER BY v.visit_date DESC, v.registered_at DESC\n           LIMIT 100",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 1,
+        "name": "visit_date",
+        "type_info": "Date"
+      },
+      {
+        "ordinal": 2,
+        "name": "unit_name",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 3,
+        "name": "practitioner_name?",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 4,
+        "name": "status",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 5,
+        "name": "payer",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 6,
+        "name": "diagnoses!",
+        "type_info": "TextArray"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      null
+    ]
+  },
+  "hash": "408f08b3ab5665417746f1c275954b0ebc084b60f6cc4fb23b1cb19ac18bbf44"
+}

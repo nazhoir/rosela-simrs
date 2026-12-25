@@ -89,6 +89,7 @@ pub mod codes {
     pub const HR_READ: &str = "hr.attendance.read";
     pub const ROSTER_MANAGE: &str = "hr.roster.manage";
     pub const LEAVE_APPROVE: &str = "hr.leave.approve";
+    pub const PORTAL_MANAGE: &str = "portal.access.manage";
 
     /// Every code above, used by tests that compare against the seed data.
     pub const ALL: &[&str] = &[
@@ -175,6 +176,7 @@ pub mod codes {
         HR_READ,
         ROSTER_MANAGE,
         LEAVE_APPROVE,
+        PORTAL_MANAGE,
     ];
 }
 

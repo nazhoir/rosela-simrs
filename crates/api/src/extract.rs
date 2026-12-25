@@ -181,3 +181,38 @@ impl FromRequestParts<App> for DeviceAuth {
         ))
     }
 }
+
+/// The cookie of a patient portal session.
+pub const PORTAL_COOKIE: &str = "rosela_portal";
+
+/// A patient signed in to the portal (cookie only; requests that change
+/// data carry the portal session's CSRF token).
+pub struct PortalAuth {
+    pub token: String,
+    pub session: rosela_app::usecase::portal::PortalSession,
+}
+
+impl FromRequestParts<App> for PortalAuth {
+    type Rejection = ApiError;
+
+    async fn from_request_parts(parts: &mut Parts, app: &App) -> Result<Self, Self::Rejection> {
+        let token = cookie(&parts.headers, PORTAL_COOKIE)
+            .filter(|t| !t.is_empty())
+            .ok_or(AppError::Unauthenticated("portal.session_missing"))?;
+        let session = rosela_app::usecase::portal::authenticate(app, &token).await?;
+        if !is_safe(&parts.method) {
+            let sent = parts
+                .headers
+                .get(CSRF_HEADER)
+                .and_then(|v| v.to_str().ok())
+                .unwrap_or_default();
+            if !rosela_auth::token::constant_time_eq(sent, &session.csrf_token) {
+                return Err(AppError::Forbidden {
+                    permission: "csrf".into(),
+                }
+                .into());
+            }
+        }
+        Ok(PortalAuth { token, session })
+    }
+}

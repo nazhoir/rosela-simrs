@@ -24,6 +24,7 @@ pub mod nik;
 pub mod nutrition;
 pub mod patient;
 pub mod permission;
+pub mod portal;
 pub mod radiology;
 pub mod report;
 pub mod stock;

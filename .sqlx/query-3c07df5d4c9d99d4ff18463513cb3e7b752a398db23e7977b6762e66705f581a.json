@@ -1,0 +1,15 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE portal.account SET last_login_at = now()\n         WHERE facility_id = $1 AND patient_id = $2",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "3c07df5d4c9d99d4ff18463513cb3e7b752a398db23e7977b6762e66705f581a"
+}

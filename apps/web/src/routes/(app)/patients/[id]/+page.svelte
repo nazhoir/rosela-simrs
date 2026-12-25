@@ -10,6 +10,7 @@
 	import { api } from '#lib/api.js';
 	import FormError from '#lib/components/form-error.svelte';
 	import PatientForm, { fromPatient } from '#lib/components/patient-form.svelte';
+	import PortalAccess from '#lib/components/portal-access.svelte';
 	import { validate } from '#lib/forms.js';
 	import { formatDate } from '#lib/format.js';
 	import { session } from '#lib/session.svelte.js';
@@ -152,6 +153,10 @@
 				)}.
 			</p>
 		</Card>
+	{/if}
+
+	{#if session.can('portal.access.manage')}
+		<PortalAccess patientId={patient_id} />
 	{/if}
 
 	<Card title="Riwayat kunjungan">
