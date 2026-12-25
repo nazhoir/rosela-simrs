@@ -1,6 +1,6 @@
 {
   "db_name": "PostgreSQL",
-  "query": "SELECT id, facility_id, client_id, name, purpose, secret_digest, resource_types,\n                is_active, created_at, last_used_at\n         FROM fhir.client WHERE facility_id = $1 AND id = $2",
+  "query": "SELECT id, facility_id, client_id, name, purpose, secret_digest, resource_types,\n                include_contact, is_active, created_at, last_used_at\n         FROM fhir.client WHERE client_id = $1",
   "describe": {
     "columns": [
       {
@@ -40,24 +40,28 @@
       },
       {
         "ordinal": 7,
-        "name": "is_active",
+        "name": "include_contact",
         "type_info": "Bool"
       },
       {
         "ordinal": 8,
+        "name": "is_active",
+        "type_info": "Bool"
+      },
+      {
+        "ordinal": 9,
         "name": "created_at",
         "type_info": "Timestamptz"
       },
       {
-        "ordinal": 9,
+        "ordinal": 10,
         "name": "last_used_at",
         "type_info": "Timestamptz"
       }
     ],
     "parameters": {
       "Left": [
-        "Uuid",
-        "Uuid"
+        "Text"
       ]
     },
     "nullable": [
@@ -70,8 +74,9 @@
       false,
       false,
       false,
+      false,
       true
     ]
   },
-  "hash": "330d174185d3f8d53d0cbabce2537c691188a3fbaea3e7ef99a7d0c9c955fa24"
+  "hash": "9ffe72080f2d03c12961162fd617ea8f1b1971ecf1c11a21b7f567e427b23036"
 }

@@ -14,6 +14,8 @@ pub struct ClientRow {
     pub secret_digest: Option<String>,
     pub redirect_uris: Vec<String>,
     pub is_active: bool,
+    /// The hospital's own application, which needs no consent page.
+    pub first_party: bool,
     pub created_at: OffsetDateTime,
     pub updated_at: OffsetDateTime,
 }
@@ -21,7 +23,8 @@ pub struct ClientRow {
 pub async fn clients(c: &mut PgConnection) -> sqlx::Result<Vec<ClientRow>> {
     sqlx::query_as!(
         ClientRow,
-        "SELECT id, client_id, name, secret_digest, redirect_uris, is_active, created_at, updated_at
+        "SELECT id, client_id, name, secret_digest, redirect_uris, is_active, first_party,
+                created_at, updated_at
          FROM iam.sso_client ORDER BY name"
     )
     .fetch_all(c)
@@ -34,7 +37,8 @@ pub async fn client_by_client_id(
 ) -> sqlx::Result<Option<ClientRow>> {
     sqlx::query_as!(
         ClientRow,
-        "SELECT id, client_id, name, secret_digest, redirect_uris, is_active, created_at, updated_at
+        "SELECT id, client_id, name, secret_digest, redirect_uris, is_active, first_party,
+                created_at, updated_at
          FROM iam.sso_client WHERE client_id = $1",
         client_id
     )
@@ -45,7 +49,8 @@ pub async fn client_by_client_id(
 pub async fn client(c: &mut PgConnection, id: Uuid) -> sqlx::Result<Option<ClientRow>> {
     sqlx::query_as!(
         ClientRow,
-        "SELECT id, client_id, name, secret_digest, redirect_uris, is_active, created_at, updated_at
+        "SELECT id, client_id, name, secret_digest, redirect_uris, is_active, first_party,
+                created_at, updated_at
          FROM iam.sso_client WHERE id = $1",
         id
     )
@@ -54,6 +59,7 @@ pub async fn client(c: &mut PgConnection, id: Uuid) -> sqlx::Result<Option<Clien
 }
 
 /// Inserts a client; false when the client id is taken.
+#[allow(clippy::too_many_arguments)]
 pub async fn insert_client(
     c: &mut PgConnection,
     id: Uuid,
@@ -61,16 +67,19 @@ pub async fn insert_client(
     name: &str,
     secret_digest: Option<&str>,
     redirect_uris: &[String],
+    first_party: bool,
     by: Uuid,
 ) -> sqlx::Result<bool> {
     let done = sqlx::query!(
-        "INSERT INTO iam.sso_client (id, client_id, name, secret_digest, redirect_uris, created_by)
-         VALUES ($1, $2, $3, $4, $5, $6) ON CONFLICT (client_id) DO NOTHING",
+        "INSERT INTO iam.sso_client (id, client_id, name, secret_digest, redirect_uris,
+                first_party, created_by)
+         VALUES ($1, $2, $3, $4, $5, $6, $7) ON CONFLICT (client_id) DO NOTHING",
         id,
         client_id,
         name,
         secret_digest,
         redirect_uris,
+        first_party,
         by
     )
     .execute(c)
@@ -84,15 +93,17 @@ pub async fn update_client(
     name: &str,
     redirect_uris: &[String],
     is_active: bool,
+    first_party: bool,
 ) -> sqlx::Result<bool> {
     let done = sqlx::query!(
         "UPDATE iam.sso_client SET name = $2, redirect_uris = $3, is_active = $4,
-                updated_at = now()
+                first_party = $5, updated_at = now()
          WHERE id = $1",
         id,
         name,
         redirect_uris,
-        is_active
+        is_active,
+        first_party
     )
     .execute(&mut *c)
     .await?;
@@ -226,16 +237,71 @@ pub async fn insert_token(
     client_id: Uuid,
     user_id: Uuid,
     scope: &str,
+    code_digest: &str,
     expires_at: OffsetDateTime,
 ) -> sqlx::Result<()> {
     sqlx::query!(
-        "INSERT INTO iam.sso_token (token_digest, client_id, user_id, scope, expires_at)
-         VALUES ($1, $2, $3, $4, $5)",
+        "INSERT INTO iam.sso_token (token_digest, client_id, user_id, scope, code_digest,
+                expires_at)
+         VALUES ($1, $2, $3, $4, $5, $6)",
         digest,
         client_id,
         user_id,
         scope,
+        code_digest,
         expires_at
+    )
+    .execute(c)
+    .await?;
+    Ok(())
+}
+
+/// When a code that was already used comes back, ends the tokens it gave
+/// and returns how many there were; None when the code was never used.
+pub async fn replayed_code(c: &mut PgConnection, digest: &str) -> sqlx::Result<Option<u64>> {
+    let used = sqlx::query_scalar!(
+        "SELECT used_at IS NOT NULL AS \"used!\" FROM iam.sso_code WHERE code_digest = $1",
+        digest
+    )
+    .fetch_optional(&mut *c)
+    .await?;
+    if used != Some(true) {
+        return Ok(None);
+    }
+    let done = sqlx::query!("DELETE FROM iam.sso_token WHERE code_digest = $1", digest)
+        .execute(c)
+        .await?;
+    Ok(Some(done.rows_affected()))
+}
+
+/// The scopes the user allowed the application, if they were asked.
+pub async fn consent(
+    c: &mut PgConnection,
+    user_id: Uuid,
+    client_id: Uuid,
+) -> sqlx::Result<Option<String>> {
+    sqlx::query_scalar!(
+        "SELECT scope FROM iam.sso_consent WHERE user_id = $1 AND client_id = $2",
+        user_id,
+        client_id
+    )
+    .fetch_optional(c)
+    .await
+}
+
+pub async fn save_consent(
+    c: &mut PgConnection,
+    user_id: Uuid,
+    client_id: Uuid,
+    scope: &str,
+) -> sqlx::Result<()> {
+    sqlx::query!(
+        "INSERT INTO iam.sso_consent (user_id, client_id, scope) VALUES ($1, $2, $3)
+         ON CONFLICT (user_id, client_id) DO UPDATE SET scope = EXCLUDED.scope,
+             granted_at = now()",
+        user_id,
+        client_id,
+        scope
     )
     .execute(c)
     .await?;

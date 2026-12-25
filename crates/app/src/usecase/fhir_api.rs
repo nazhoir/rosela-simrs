@@ -131,6 +131,7 @@ fn client_dto(c: ClientRow) -> FhirClient {
         name: c.name,
         purpose: c.purpose,
         resource_types: c.resource_types,
+        include_contact: c.include_contact,
         is_active: c.is_active,
         created_at: c.created_at,
         last_used_at: c.last_used_at,
@@ -196,6 +197,7 @@ pub async fn create_client(
             purpose: &purpose,
             secret_digest: &token::digest(&secret),
             resource_types: &types,
+            include_contact: input.include_contact,
             created_by: p.user_id.0,
         },
     )
@@ -214,7 +216,8 @@ pub async fn create_client(
         "fhir_client",
     );
     r.resource_id = Some(id.to_string());
-    r.details = json!({ "client_id": client_id, "resource_types": types, "purpose": purpose });
+    r.details = json!({ "client_id": client_id, "resource_types": types, "purpose": purpose,
+                        "include_contact": input.include_contact });
     rosela_db::repo::audit::append(&mut tx, &r).await?;
     let row = repo::client(&mut tx, facility, id)
         .await?
@@ -246,6 +249,7 @@ pub async fn update_client(
         &name,
         &purpose,
         &types,
+        input.include_contact,
         input.is_active,
     )
     .await?
@@ -260,8 +264,8 @@ pub async fn update_client(
         "fhir_client",
     );
     r.resource_id = Some(id.to_string());
-    r.details =
-        json!({ "resource_types": types, "is_active": input.is_active, "purpose": purpose });
+    r.details = json!({ "resource_types": types, "is_active": input.is_active, "purpose": purpose,
+                "include_contact": input.include_contact });
     rosela_db::repo::audit::append(&mut tx, &r).await?;
     let row = repo::client(&mut tx, facility, id)
         .await?
@@ -543,7 +547,9 @@ fn reference(kind: &str, id: Uuid) -> Value {
     json!({ "reference": format!("{kind}/{id}") })
 }
 
-pub fn patient(base: &str, p: &PatientRow) -> Value {
+/// A patient. Telephone and address are left out unless the party was
+/// given them, since most parties only need to know who the patient is.
+pub fn patient(base: &str, p: &PatientRow, contact: bool) -> Value {
     let mut identifier = vec![json!({
         "use": "usual",
         "type": { "coding": [{
@@ -568,10 +574,10 @@ pub fn patient(base: &str, p: &PatientRow) -> Value {
         "gender": match p.sex.as_str() { "male" => "male", "female" => "female", _ => "unknown" },
         "birthDate": p.birth_date.to_string(),
     });
-    if let Some(phone) = &p.phone {
+    if let Some(phone) = p.phone.as_ref().filter(|_| contact) {
         r["telecom"] = json!([{ "system": "phone", "value": phone, "use": "mobile" }]);
     }
-    if p.address.is_some() || p.regency.is_some() || p.province.is_some() {
+    if contact && (p.address.is_some() || p.regency.is_some() || p.province.is_some()) {
         let mut a = json!({ "use": "home", "country": "ID" });
         for (k, v) in [
             ("text", &p.address),
@@ -975,7 +981,7 @@ pub async fn read(
     let found = match kind {
         "Patient" => repo::patient(&mut tx, f, id)
             .await?
-            .map(|p| patient(&base, &p)),
+            .map(|p| patient(&base, &p, client.include_contact)),
         "Encounter" => repo::encounters(&mut tx, f, None, Some(id), None, 1, 0)
             .await?
             .first()
@@ -1097,7 +1103,10 @@ pub async fn search(
             };
             // Patient searches are not paged: they find a handful at most.
             let s = Search { offset: 0, ..s };
-            let found = rows.iter().map(|p| patient(&base, p)).collect();
+            let found = rows
+                .iter()
+                .map(|p| patient(&base, p, client.include_contact))
+                .collect();
             let only = (rows.len() == 1).then(|| rows[0].id);
             (s, found, only)
         }

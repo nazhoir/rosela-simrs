@@ -1,6 +1,6 @@
 {
   "db_name": "PostgreSQL",
-  "query": "SELECT id, client_id, name, secret_digest, redirect_uris, is_active, created_at, updated_at\n         FROM iam.sso_client WHERE id = $1",
+  "query": "SELECT id, client_id, name, secret_digest, redirect_uris, is_active, first_party,\n                created_at, updated_at\n         FROM iam.sso_client WHERE id = $1",
   "describe": {
     "columns": [
       {
@@ -35,11 +35,16 @@
       },
       {
         "ordinal": 6,
+        "name": "first_party",
+        "type_info": "Bool"
+      },
+      {
+        "ordinal": 7,
         "name": "created_at",
         "type_info": "Timestamptz"
       },
       {
-        "ordinal": 7,
+        "ordinal": 8,
         "name": "updated_at",
         "type_info": "Timestamptz"
       }
@@ -57,8 +62,9 @@
       false,
       false,
       false,
+      false,
       false
     ]
   },
-  "hash": "99c96512e570d7daa715c70342d1b67aa06c0c6c793d45e262c4368861dcc7f9"
+  "hash": "dce2cf3fb3a6c441e91bc2835fd7d778ee8accb2e61924db78a479944be1b4d9"
 }

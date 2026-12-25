@@ -11,8 +11,9 @@
 
 use super::audit;
 use crate::dto::{
-    AuthorizeQuery, SsoClient, SsoClientInput, SsoClientSecret, SsoClientUpdate, TokenError,
-    TokenRequest, TokenResponse, UserInfo,
+    AuthorizeQuery, SsoClient, SsoClientInput, SsoClientSecret, SsoClientUpdate,
+    SsoConsentDecision, SsoConsentInfo, SsoConsentResult, TokenError, TokenRequest, TokenResponse,
+    UserInfo,
 };
 use crate::{App, AppError, AppResult, RequestMeta};
 use base64::Engine;
@@ -116,6 +117,7 @@ fn client_dto(c: ClientRow) -> SsoClient {
         confidential: c.secret_digest.is_some(),
         redirect_uris: c.redirect_uris,
         is_active: c.is_active,
+        first_party: c.first_party,
         created_at: c.created_at,
     }
 }
@@ -181,6 +183,7 @@ pub async fn create_client(
         &name,
         secret.as_deref().map(token::digest).as_deref(),
         &uris,
+        input.first_party,
         p.user_id.0,
     )
     .await?
@@ -195,7 +198,8 @@ pub async fn create_client(
         "sso_client",
     );
     r.resource_id = Some(id.to_string());
-    r.details = json!({ "client_id": client_id, "redirect_uris": uris });
+    r.details = json!({ "client_id": client_id, "redirect_uris": uris,
+                        "first_party": input.first_party });
     rosela_db::repo::audit::append(&mut tx, &r).await?;
     let row = repo::client(&mut tx, id)
         .await?
@@ -218,7 +222,16 @@ pub async fn update_client(
     let name = super::validate::required("name", &input.name, 100)?;
     let uris = check_redirects(&input.redirect_uris)?;
     let mut tx = app.system_tx().await?;
-    if !repo::update_client(&mut tx, id, &name, &uris, input.is_active).await? {
+    if !repo::update_client(
+        &mut tx,
+        id,
+        &name,
+        &uris,
+        input.is_active,
+        input.first_party,
+    )
+    .await?
+    {
         return Err(AppError::NotFound("sso.client_not_found"));
     }
     let mut r = audit(
@@ -229,7 +242,8 @@ pub async fn update_client(
         "sso_client",
     );
     r.resource_id = Some(id.to_string());
-    r.details = json!({ "redirect_uris": uris, "is_active": input.is_active });
+    r.details = json!({ "redirect_uris": uris, "is_active": input.is_active,
+                        "first_party": input.first_party });
     rosela_db::repo::audit::append(&mut tx, &r).await?;
     let row = repo::client(&mut tx, id)
         .await?
@@ -273,10 +287,62 @@ pub async fn rotate_secret(
 
 /// What the authorization endpoint does next.
 pub enum Authorize {
-    /// Nobody is signed in: show the sign-in page, then come back.
-    Login,
+    /// Nobody is signed in, or the request wants a fresh sign-in: show the
+    /// sign-in page, then come back to this path of the authorization
+    /// endpoint.
+    Login(String),
+    /// Ask the user whether the application may have their name, on the
+    /// web app's consent page at this path.
+    Consent(String),
     /// Go back to the application, with a code or an error.
     Redirect(String),
+}
+
+/// The authorization request as a query string, without empty fields.
+fn query_string(q: &AuthorizeQuery) -> String {
+    let mut out = url::form_urlencoded::Serializer::new(String::new());
+    let fields = [
+        ("response_type", q.response_type.clone()),
+        ("client_id", q.client_id.clone()),
+        ("redirect_uri", q.redirect_uri.clone()),
+        ("scope", q.scope.clone()),
+        ("state", q.state.clone()),
+        ("nonce", q.nonce.clone()),
+        ("code_challenge", q.code_challenge.clone()),
+        ("code_challenge_method", q.code_challenge_method.clone()),
+        ("prompt", q.prompt.clone()),
+        ("max_age", q.max_age.map(|m| m.to_string())),
+    ];
+    for (k, v) in fields {
+        if let Some(v) = v.filter(|v| !v.is_empty()) {
+            out.append_pair(k, &v);
+        }
+    }
+    out.finish()
+}
+
+/// The request with one prompt value taken out, so that the round trip
+/// through the sign-in or consent page does not ask again.
+fn without_prompt(q: &AuthorizeQuery, value: &str) -> AuthorizeQuery {
+    let rest: Vec<&str> = q
+        .prompt
+        .as_deref()
+        .unwrap_or_default()
+        .split(' ')
+        .filter(|p| !p.is_empty() && *p != value)
+        .collect();
+    AuthorizeQuery {
+        prompt: (!rest.is_empty()).then(|| rest.join(" ")),
+        ..q.clone()
+    }
+}
+
+/// How recent a sign-in must be after `prompt=login`: long enough for the
+/// trip through the sign-in page, short enough to mean "just now".
+const FRESH_LOGIN_SECS: i64 = 600;
+
+fn authorize_path(q: &AuthorizeQuery) -> String {
+    format!("/api/v1/sso/authorize?{}", query_string(q))
 }
 
 fn back(redirect: &str, params: &[(&str, Option<&str>)]) -> AppResult<Authorize> {
@@ -369,12 +435,63 @@ pub async fn authorize(
         }
         None => None,
     };
+    let prompts: Vec<&str> = q
+        .prompt
+        .as_deref()
+        .unwrap_or_default()
+        .split(' ')
+        .filter(|p| !p.is_empty())
+        .collect();
+    let silent = prompts.contains(&"none");
+    if silent && prompts.len() > 1 {
+        return fail("invalid_request", "prompt=none cannot be combined");
+    }
+    if q.max_age.is_some_and(|m| m < 0) {
+        return fail("invalid_request", "max_age must not be negative");
+    }
     let Some((user_id, auth_time)) = user else {
-        if q.prompt.as_deref() == Some("none") {
+        if silent {
             return fail("login_required", "nobody is signed in");
         }
-        return Ok(Authorize::Login);
+        return Ok(Authorize::Login(authorize_path(q)));
     };
+    let age = OffsetDateTime::now_utc().unix_timestamp() - auth_time;
+    let too_old = q.max_age.is_some_and(|m| age > m);
+    if prompts.contains(&"login") || too_old {
+        if silent {
+            return fail("login_required", "a fresh sign-in is needed");
+        }
+        // After signing in again the request comes back without
+        // prompt=login, but still asks for a recent sign-in.
+        let mut next = without_prompt(q, "login");
+        if prompts.contains(&"login") {
+            next.max_age = Some(q.max_age.unwrap_or(FRESH_LOGIN_SECS).min(FRESH_LOGIN_SECS));
+        }
+        return Ok(Authorize::Login(authorize_path(&next)));
+    }
+    if !client.first_party {
+        let mut tx = app.system_tx().await?;
+        let allowed = repo::consent(&mut tx, user_id, client.id).await?;
+        drop(tx);
+        let covered = allowed.is_some_and(|a| {
+            scope
+                .split(' ')
+                .all(|s| a.split(' ').any(|granted| granted == s))
+        });
+        if prompts.contains(&"consent") || !covered {
+            if silent {
+                return fail(
+                    "consent_required",
+                    "the user has not allowed this application",
+                );
+            }
+            let next = without_prompt(q, "consent");
+            return Ok(Authorize::Consent(format!(
+                "/sso/consent?{}",
+                query_string(&next)
+            )));
+        }
+    }
     let code = token::random_token(32);
     let mut tx = app.system_tx().await?;
     repo::insert_code(
@@ -471,10 +588,23 @@ pub async fn token(
         .code
         .as_deref()
         .ok_or_else(|| token_error(400, "invalid_request", "code is missing"))?;
-    let grant = repo::take_code(&mut tx, &token::digest(code))
+    let code_digest = token::digest(code);
+    let grant = repo::take_code(&mut tx, &code_digest)
         .await?
-        .filter(|g| g.client_id == client.id)
-        .ok_or_else(|| token_error(400, "invalid_grant", "code is invalid or used"))?;
+        .filter(|g| g.client_id == client.id);
+    let Some(grant) = grant else {
+        // A code that comes back after it was used may have been stolen:
+        // the tokens it gave end too.
+        if let Some(revoked) = repo::replayed_code(&mut tx, &code_digest).await? {
+            let mut r = audit(meta, None, None, "sso.code_replayed", "sso_client");
+            r.outcome = rosela_audit::Outcome::Failure;
+            r.resource_id = Some(client.id.to_string());
+            r.details = json!({ "client_id": client.client_id, "tokens_revoked": revoked });
+            rosela_db::repo::audit::append(&mut tx, &r).await?;
+        }
+        tx.commit().await?;
+        return Err(token_error(400, "invalid_grant", "code is invalid or used"));
+    };
     // The code is spent now, whatever happens next.
     tx.commit().await?;
     if req.redirect_uri.as_deref() != Some(grant.redirect_uri.as_str()) {
@@ -514,6 +644,7 @@ pub async fn token(
         client.id,
         grant.user_id,
         &grant.scope,
+        &code_digest,
         now + Duration::minutes(minutes),
     )
     .await?;
@@ -563,4 +694,94 @@ pub async fn userinfo(app: &App, bearer: &str) -> AppResult<UserInfo> {
         name: profile.then_some(t.display_name),
         preferred_username: profile.then_some(t.username),
     })
+}
+
+fn granted_scope(requested: Option<&str>) -> String {
+    let asked: Vec<&str> = requested.unwrap_or_default().split(' ').collect();
+    SCOPES
+        .iter()
+        .filter(|s| asked.contains(s))
+        .copied()
+        .collect::<Vec<_>>()
+        .join(" ")
+}
+
+/// What the consent page shows the signed-in user.
+pub async fn consent_info(
+    app: &App,
+    client_id: &str,
+    scope: Option<&str>,
+) -> AppResult<SsoConsentInfo> {
+    issuer(app)?;
+    let mut tx = app.system_tx().await?;
+    let client = repo::client_by_client_id(&mut tx, client_id)
+        .await?
+        .filter(|c| c.is_active)
+        .ok_or(AppError::invalid("client_id", "sso.client_invalid"))?;
+    Ok(SsoConsentInfo {
+        client_id: client.client_id,
+        name: client.name,
+        scopes: granted_scope(scope)
+            .split(' ')
+            .filter(|s| !s.is_empty())
+            .map(str::to_owned)
+            .collect(),
+    })
+}
+
+/// Records the user's answer on the consent page. Yes goes back to the
+/// authorization endpoint, which then gives a code; no goes back to the
+/// application with `access_denied`.
+pub async fn decide_consent(
+    app: &App,
+    meta: &RequestMeta,
+    user_id: Uuid,
+    d: &SsoConsentDecision,
+) -> AppResult<SsoConsentResult> {
+    issuer(app)?;
+    let q = &d.request;
+    let mut tx = app.system_tx().await?;
+    let client = repo::client_by_client_id(&mut tx, q.client_id.as_deref().unwrap_or_default())
+        .await?
+        .filter(|c| c.is_active)
+        .ok_or(AppError::invalid("client_id", "sso.client_invalid"))?;
+    let redirect = q
+        .redirect_uri
+        .as_deref()
+        .filter(|r| client.redirect_uris.iter().any(|u| u == r))
+        .ok_or(AppError::invalid(
+            "redirect_uri",
+            "sso.redirect_uri_invalid",
+        ))?;
+    let scope = granted_scope(q.scope.as_deref());
+    let action = if d.approve {
+        repo::save_consent(&mut tx, user_id, client.id, &scope).await?;
+        "sso.consent.grant"
+    } else {
+        "sso.consent.deny"
+    };
+    let mut r = audit(meta, Some(user_id), None, action, "sso_client");
+    r.resource_id = Some(client.id.to_string());
+    r.details = json!({ "client_id": client.client_id, "scope": scope });
+    rosela_db::repo::audit::append(&mut tx, &r).await?;
+    tx.commit().await?;
+    let to = if d.approve {
+        authorize_path(&without_prompt(q, "consent"))
+    } else {
+        match back(
+            redirect,
+            &[
+                ("error", Some("access_denied")),
+                (
+                    "error_description",
+                    Some("the user did not allow the application"),
+                ),
+                ("state", q.state.as_deref()),
+            ],
+        )? {
+            Authorize::Redirect(u) => u,
+            _ => unreachable!("back always redirects"),
+        }
+    };
+    Ok(SsoConsentResult { redirect: to })
 }

@@ -20,7 +20,7 @@ const PASSWORD: &str = "kunjungan-sehat-teh-hangat";
 
 #[sqlx::test(migrator = "rosela_db::MIGRATOR")]
 async fn patients_read_their_own_record(pool: PgPool) {
-    let (_app, router) = app(pool.clone()).await;
+    let (_app, router) = app_with(pool.clone(), |c| c.server.trust_proxy_headers = true).await;
     let mut admin = Client::new(router.clone());
     let f = setup_and_login(&mut admin).await;
     seed_codes(&pool).await;
@@ -229,6 +229,23 @@ async fn patients_read_their_own_record(pool: PgPool) {
     let last = last.unwrap();
     assert_eq!(last.status, StatusCode::TOO_MANY_REQUESTS, "{}", last.body);
     assert!(last.headers.contains_key(http::header::RETRY_AFTER));
+    // The lock holds for that address only, so guessing elsewhere does not
+    // keep the patient out of their own account.
+    let mut at_home = Client::new(router.clone());
+    let res = at_home
+        .send_with(
+            "POST",
+            "/api/v1/portal/login",
+            Some(login(PASSWORD)),
+            false,
+            &[("x-forwarded-for", "203.0.113.9")],
+        )
+        .await;
+    assert_eq!(res.status, StatusCode::OK, "{}", res.body);
+    let res = other
+        .send("POST", "/api/v1/portal/login", Some(login(PASSWORD)), false)
+        .await;
+    assert_eq!(res.status, StatusCode::TOO_MANY_REQUESTS, "{}", res.body);
     let res = desk.get(&portal).await;
     assert!(res.body["last_login_at"].is_string(), "{}", res.body);
 

@@ -16,8 +16,14 @@ pub struct SsoClient {
     pub confidential: bool,
     pub redirect_uris: Vec<String>,
     pub is_active: bool,
+    /// The hospital's own application: no consent page is shown.
+    pub first_party: bool,
     #[serde(with = "time::serde::rfc3339")]
     pub created_at: OffsetDateTime,
+}
+
+fn yes() -> bool {
+    true
 }
 
 #[derive(Debug, Deserialize, ToSchema)]
@@ -29,6 +35,10 @@ pub struct SsoClientInput {
     /// A server-side application gets a secret; a native or single-page
     /// one does not and must use PKCE.
     pub confidential: bool,
+    /// False for an application that is not the hospital's own, whose users
+    /// are asked before it gets their name.
+    #[serde(default = "yes")]
+    pub first_party: bool,
 }
 
 #[derive(Debug, Deserialize, ToSchema)]
@@ -36,6 +46,8 @@ pub struct SsoClientUpdate {
     pub name: String,
     pub redirect_uris: Vec<String>,
     pub is_active: bool,
+    #[serde(default = "yes")]
+    pub first_party: bool,
 }
 
 /// A client with its secret, shown only when it is made.
@@ -45,7 +57,7 @@ pub struct SsoClientSecret {
     pub client_secret: Option<String>,
 }
 
-#[derive(Debug, Deserialize, IntoParams)]
+#[derive(Debug, Clone, Default, Serialize, Deserialize, IntoParams, ToSchema)]
 #[into_params(parameter_in = Query)]
 pub struct AuthorizeQuery {
     pub response_type: Option<String>,
@@ -57,7 +69,31 @@ pub struct AuthorizeQuery {
     pub code_challenge: Option<String>,
     pub code_challenge_method: Option<String>,
     /// `none` asks for no sign-in page: an error comes back instead.
+    /// `login` asks the user to sign in again, `consent` to be asked again.
     pub prompt: Option<String>,
+    /// Seconds since the user last signed in after which they sign in again.
+    pub max_age: Option<i64>,
+}
+
+/// What the consent page shows: which application asks for what.
+#[derive(Debug, Serialize, ToSchema)]
+pub struct SsoConsentInfo {
+    pub client_id: String,
+    pub name: String,
+    pub scopes: Vec<String>,
+}
+
+/// The user's answer on the consent page, with the request it answers.
+#[derive(Debug, Deserialize, ToSchema)]
+pub struct SsoConsentDecision {
+    pub request: AuthorizeQuery,
+    pub approve: bool,
+}
+
+/// Where the browser goes after the consent page.
+#[derive(Debug, Serialize, ToSchema)]
+pub struct SsoConsentResult {
+    pub redirect: String,
 }
 
 #[derive(Debug, Deserialize, ToSchema)]

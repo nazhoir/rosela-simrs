@@ -14,8 +14,14 @@
 	let busy = $state(false);
 	let secret = $state<{ client_id: string; secret: string } | null>(null);
 	let editing = $state<string | null>(null);
-	let form = $state({ client_id: '', name: '', redirect_uris: '', confidential: true });
-	let edit = $state({ name: '', redirect_uris: '', is_active: true });
+	let form = $state({
+		client_id: '',
+		name: '',
+		redirect_uris: '',
+		confidential: true,
+		first_party: true
+	});
+	let edit = $state({ name: '', redirect_uris: '', is_active: true, first_party: true });
 
 	const lines = (s: string) =>
 		s
@@ -45,13 +51,18 @@
 		}
 		if (data.client_secret)
 			secret = { client_id: data.client.client_id, secret: data.client_secret };
-		form = { client_id: '', name: '', redirect_uris: '', confidential: true };
+		form = { client_id: '', name: '', redirect_uris: '', confidential: true, first_party: true };
 		await load();
 	}
 
 	function startEdit(c: Schemas['SsoClient']) {
 		editing = c.id;
-		edit = { name: c.name, redirect_uris: c.redirect_uris.join('\n'), is_active: c.is_active };
+		edit = {
+			name: c.name,
+			redirect_uris: c.redirect_uris.join('\n'),
+			is_active: c.is_active,
+			first_party: c.first_party
+		};
 	}
 
 	async function save(id: string) {
@@ -108,6 +119,7 @@
 					<Badge tone={c.confidential ? 'primary' : 'neutral'}>
 						{c.confidential ? 'Dengan secret' : 'Publik (PKCE)'}
 					</Badge>
+					{#if !c.first_party}<Badge>Aplikasi luar, minta izin</Badge>{/if}
 					{#if !c.is_active}<Badge tone="danger">Nonaktif</Badge>{/if}
 					<span class="ml-auto text-xs text-muted-foreground">
 						Didaftarkan {formatDateTime(c.created_at)}
@@ -124,6 +136,10 @@
 						<label class="flex items-center gap-2 text-sm">
 							<Checkbox bind:checked={edit.is_active} /> Aktif (menonaktifkan langsung mengakhiri token
 							aplikasi ini)
+						</label>
+						<label class="flex items-center gap-2 text-sm">
+							<Checkbox bind:checked={edit.first_party} /> Aplikasi internal rumah sakit (pengguna tidak
+							ditanya izin)
 						</label>
 						<div class="flex gap-2">
 							<Button onclick={() => save(c.id)}>{t('action.save')}</Button>
@@ -163,6 +179,13 @@
 			<span>
 				Aplikasi server dengan client secret. Hapus centang untuk aplikasi mobile atau desktop, yang
 				wajib memakai PKCE.
+			</span>
+		</label>
+		<label class="flex items-start gap-2 text-sm">
+			<Checkbox class="mt-0.5" bind:checked={form.first_party} />
+			<span>
+				Aplikasi internal rumah sakit. Hapus centang untuk aplikasi pihak luar; penggunanya akan
+				ditanya izin sebelum aplikasi mendapat nama mereka.
 			</span>
 		</label>
 		<div><Button type="submit" loading={busy}>Daftarkan</Button></div>

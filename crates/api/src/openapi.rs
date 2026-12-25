@@ -207,6 +207,8 @@ use utoipa::openapi::security::{ApiKey, ApiKeyValue, HttpAuthScheme, HttpBuilder
         routes::sso_provider::authorize,
         routes::sso_provider::token,
         routes::sso_provider::userinfo,
+        routes::sso_provider::consent_info,
+        routes::sso_provider::decide_consent,
         routes::sso_provider::clients,
         routes::sso_provider::create_client,
         routes::sso_provider::update_client,
