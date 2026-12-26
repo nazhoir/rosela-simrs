@@ -69,6 +69,39 @@ fn add_dir(
     Ok(())
 }
 
+/// Creates the backup folder (and missing parents) readable by the user
+/// only. A folder that already exists, such as one the user picked on a USB
+/// disk, keeps its permissions; the backup file itself is private anyway.
+fn create_private_dir(dir: &Path) -> std::io::Result<()> {
+    #[cfg(unix)]
+    {
+        use std::os::unix::fs::DirBuilderExt;
+        std::fs::DirBuilder::new()
+            .recursive(true)
+            .mode(0o700)
+            .create(dir)
+    }
+    #[cfg(not(unix))]
+    {
+        std::fs::create_dir_all(dir)
+    }
+}
+
+/// Creates a backup file that only the user can read: it carries the
+/// secrets file (database passwords, data key) and every patient record.
+fn create_private_file(path: &Path) -> std::io::Result<File> {
+    let mut options = std::fs::OpenOptions::new();
+    options.write(true).create(true).truncate(true);
+    #[cfg(unix)]
+    {
+        use std::os::unix::fs::OpenOptionsExt;
+        options.mode(0o600);
+    }
+    // On Windows the file takes the folder's permissions; the default
+    // folder is in the user's own profile.
+    options.open(path)
+}
+
 fn stamp(at: OffsetDateTime) -> String {
     at.format(format_description!(
         "[year][month][day]-[hour][minute][second]Z"
@@ -87,8 +120,7 @@ pub fn create(
     if data_dir.join("postmaster.pid").exists() {
         bail!("PostgreSQL must be stopped before a backup");
     }
-    std::fs::create_dir_all(backup_dir)
-        .with_context(|| format!("creating {}", backup_dir.display()))?;
+    create_private_dir(backup_dir).with_context(|| format!("creating {}", backup_dir.display()))?;
     let now = OffsetDateTime::now_utc();
     let mut file_name = format!("{PREFIX}{}{SUFFIX}", stamp(now));
     let mut n = 1;
@@ -99,7 +131,7 @@ pub fn create(
     let final_path = backup_dir.join(&file_name);
     let partial = backup_dir.join(format!("{file_name}.partial"));
     let result = (|| -> anyhow::Result<()> {
-        let file = File::create(&partial)?;
+        let file = create_private_file(&partial)?;
         let gz = flate2::write::GzEncoder::new(file, flate2::Compression::default());
         let mut builder = tar::Builder::new(gz);
         builder.follow_symlinks(false);

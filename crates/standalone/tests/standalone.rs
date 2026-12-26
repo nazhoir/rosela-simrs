@@ -20,6 +20,15 @@ fn backup_and_restore_round_trip() {
 
     let first = backup::create(&data, &secrets, &backups, 2).unwrap();
     assert!(first.size_bytes > 0);
+    #[cfg(unix)]
+    {
+        use std::os::unix::fs::PermissionsExt;
+        // The backup carries the secrets: other users of the computer must
+        // not be able to read it, whatever the umask.
+        let mode = |p: &std::path::Path| std::fs::metadata(p).unwrap().permissions().mode() & 0o777;
+        assert_eq!(mode(&first.path), 0o600);
+        assert_eq!(mode(&backups), 0o700);
+    }
     // A running server's lock file makes a cold copy impossible.
     std::fs::write(data.join("postmaster.pid"), b"1").unwrap();
     assert!(backup::create(&data, &secrets, &backups, 2).is_err());
