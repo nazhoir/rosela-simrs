@@ -1,7 +1,8 @@
 # Server installation
 
 The default shape is Docker Compose on one hospital server. Only Caddy (ports 80/443) is exposed;
-the API, PostgreSQL and Redis sit on Docker's internal network.
+the API, PostgreSQL and Redis sit on Docker's internal network. To install without Docker, with
+the distribution's packages and systemd, see [deploy-native.md](deploy-native.md).
 
 ```sh
 cp infra/.env.example infra/.env
