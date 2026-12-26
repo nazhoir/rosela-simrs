@@ -5,6 +5,7 @@ import {
 	type NativeTokens,
 	type Schemas
 } from '@rosela/api-client';
+import { desktop as desktopApp } from './desktop.js';
 
 let csrfToken: string | null = null;
 
@@ -44,7 +45,11 @@ export function authHeaders(): Record<string, string> {
 	return headers;
 }
 
-export const apiBase = import.meta.env.VITE_ROSELA_API_URL ?? '';
+/**
+ * The desktop app gives the address at run time: the hospital's server, or
+ * the single-PC server on this computer. Older builds set it at build time.
+ */
+export const apiBase = desktopApp.apiUrl ?? import.meta.env.VITE_ROSELA_API_URL ?? '';
 
 export function forgetLogin() {
 	setCsrfToken(null);
@@ -53,8 +58,7 @@ export function forgetLogin() {
 
 /**
  * The API is same-origin behind Caddy (and behind the Vite proxy during
- * development). The desktop build sets the hospital's API address at build
- * time (VITE_ROSELA_API_URL).
+ * development). The desktop app uses `apiBase` (see above).
  */
 export const api = createRoselaClient({
 	baseUrl: apiBase,

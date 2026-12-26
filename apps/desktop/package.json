@@ -7,6 +7,7 @@
 	"scripts": {
 		"dev": "tauri dev",
 		"build": "tauri build",
+		"fetch-postgres": "bun scripts/fetch-postgres.ts",
 		"icons": "tauri icon ../../brand/svg/rosela-app-icon.svg"
 	},
 	"devDependencies": {

@@ -51,9 +51,15 @@ jobs:
       - uses: dtolnay/rust-toolchain@stable
       - uses: oven-sh/setup-bun@v2
       - run: bun install --frozen-lockfile
+      # PostgreSQL for the single-PC mode, into src-tauri/resources/postgres.
+      - run: bun run fetch-postgres
+        working-directory: apps/desktop
+        shell: bash
       # Code signing (Windows certificate, Apple notarisation) and the Tauri
       # updater key are configured as repository secrets before the first release.
       - uses: tauri-apps/tauri-action@v0
+        env:
+          SQLX_OFFLINE: 'true'
         with:
           projectPath: apps/desktop
           tauriScript: bunx tauri

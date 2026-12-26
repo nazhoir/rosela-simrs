@@ -9,6 +9,7 @@
 	import { Alert, Button, Card, Checkbox, Field, Input, Select } from '@rosela/ui';
 	import { onMount } from 'svelte';
 	import { api } from '#lib/api.js';
+	import { desktop, localServer } from '#lib/desktop.js';
 	import Brand from '#lib/components/brand.svelte';
 	import FormError from '#lib/components/form-error.svelte';
 	import ThemeToggle from '#lib/components/theme-toggle.svelte';
@@ -26,6 +27,8 @@
 
 	let step = $state(0);
 	let token = $state('');
+	/** The single-PC mode knows its own token: no need to type it. */
+	let tokenKnown = $state(false);
 	let facility = $state({
 		code: '',
 		name: '',
@@ -50,6 +53,14 @@
 	onMount(async () => {
 		const { data } = await api.GET('/api/v1/setup/status');
 		if (data && !data.needs_setup) goto(resolve('/login'));
+		if (desktop.isLocal) {
+			const status = await localServer.status().catch(() => null);
+			if (status?.setup_token) {
+				token = status.setup_token;
+				tokenKnown = true;
+				facility.kind = 'clinic';
+			}
+		}
 	});
 
 	function next() {
@@ -159,14 +170,16 @@
 				description="Buat fasyankes pertama. Fasyankes lain bisa ditambah nanti dari aplikasi."
 			>
 				<div class="grid gap-4">
-					<Field
-						label="Token pemasangan"
-						id="token"
-						hint="Tertulis di log API saat pertama kali dijalankan (setup_token)."
-						error={errors.token}
-					>
-						<Input id="token" bind:value={token} autocomplete="off" invalid={!!errors.token} />
-					</Field>
+					{#if !tokenKnown}
+						<Field
+							label="Token pemasangan"
+							id="token"
+							hint="Tertulis di log API saat pertama kali dijalankan (setup_token)."
+							error={errors.token}
+						>
+							<Input id="token" bind:value={token} autocomplete="off" invalid={!!errors.token} />
+						</Field>
+					{/if}
 					<div class="grid gap-4 sm:grid-cols-2">
 						<Field label="Kode fasyankes" id="code" hint="Contoh: RSUD-SEHAT" error={errors.code}>
 							<Input id="code" bind:value={facility.code} invalid={!!errors.code} />
