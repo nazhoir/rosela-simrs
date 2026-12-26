@@ -12,6 +12,7 @@
 - [Importing from SIMRS-Khanza](khanza-import.md)
 - [Architecture](architecture.md)
 - [Server installation](deploy.md)
+- [Single-PC mode: the desktop app runs everything on one computer](single-pc.md)
 - [Licensing](licensing.md)
 - [Registry and statistics](telemetry.md)
 - [Terminology data (ICD-10 and others)](terminology-data.md)

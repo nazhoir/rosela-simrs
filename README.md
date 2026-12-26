@@ -19,7 +19,7 @@ Compose file, or use it as a managed service.
 ```
 apps/
   web/        SvelteKit 5 + Tailwind, for staff and admins (adapter-node on Bun)
-  desktop/    Tauri 2 wrapping the static web build (receipt printers, scanners)
+  desktop/    Tauri 2 wrapping the static web build (receipt printers, scanners, single-PC mode)
   mobile/     Expo (React Native) + Expo Router, for doctors and nurses
   kiosk/      full-screen SvelteKit: self-service kiosk (APM) and queue display, plus a Tauri shell
   patient/    patient portal (phase 3)
@@ -38,6 +38,8 @@ crates/
   payments-core/  bank payment, VA and QRIS interfaces (Apache-2.0)
   migrate-khanza/ import from a SIMRS-Khanza database (phase 2)
   cli/            roselactl
+  standalone/     single-PC mode: PostgreSQL, API and worker on one computer, for the desktop app
+  local-kv/       small Redis-compatible store inside the desktop app (single-PC mode)
 packages/
   api-client/  TypeScript client generated from OpenAPI (Apache-2.0)
   ui/          shadcn-svelte style components
@@ -56,7 +58,9 @@ brand/         logo, icons, their generator and usage guide (brand/DESIGN.md)
 
 Local development is described in [CONTRIBUTING.md](CONTRIBUTING.md#running-the-project). Server
 installation is described in [docs/deploy.md](docs/deploy.md) (Docker Compose) and
-[docs/deploy-native.md](docs/deploy-native.md) (without Docker).
+[docs/deploy-native.md](docs/deploy-native.md) (without Docker). A small practice with one
+computer can install only the desktop app, which then runs everything itself: see
+[docs/single-pc.md](docs/single-pc.md).
 
 ## Principles
 

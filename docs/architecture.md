@@ -85,7 +85,9 @@ sign-in page when the session is ended from another device.
 ## Clients
 
 Web, desktop and kiosk use SvelteKit 5 and `@rosela/ui`. Desktop loads the static web build
-(`ROSELA_BUILD=static`). Mobile uses Expo and shares `@rosela/api-client`, `@rosela/forms`,
+(`ROSELA_BUILD=static`) and learns the API address at run time (`window.__ROSELA_DESKTOP__`); in
+the single-PC mode it runs PostgreSQL, the API and the worker itself, with `crates/local-kv` in
+place of Redis ([single-pc.md](single-pc.md), [ADR 0007](adr/0007-single-pc-mode.md)). Mobile uses Expo and shares `@rosela/api-client`, `@rosela/forms`,
 `@rosela/i18n` and `@rosela/tokens`. Shared packages are plain TypeScript.
 
 ## Authentication
