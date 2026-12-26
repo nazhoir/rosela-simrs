@@ -655,7 +655,9 @@ impl Store {
                     );
                 }
                 None => {
-                    return Reply::err("ERR Invalid stream ID specified as stream command argument");
+                    return Reply::err(
+                        "ERR Invalid stream ID specified as stream command argument",
+                    );
                 }
             }
         };
