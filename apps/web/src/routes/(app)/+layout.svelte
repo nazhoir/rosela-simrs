@@ -14,6 +14,7 @@
 	import Icon, { type IconName } from '#lib/components/icon.svelte';
 	import PasswordForm from '#lib/components/password-form.svelte';
 	import ThemeToggle from '#lib/components/theme-toggle.svelte';
+	import { desktop } from '#lib/desktop.js';
 	import { device } from '#lib/device.js';
 	import { session } from '#lib/session.svelte.js';
 
@@ -241,6 +242,12 @@
 					icon: 'printer',
 					perm: 'device:desktop'
 				},
+				{
+					href: '/(app)/settings/local-server',
+					label: t('nav.local_server'),
+					icon: 'database',
+					perm: 'device:local'
+				},
 				{ href: '/(app)/settings/security', label: t('nav.security'), icon: 'security', perm: null }
 			]
 		}
@@ -253,7 +260,11 @@
 			.map((g) => ({
 				...g,
 				items: g.items.filter((i) =>
-					i.perm === 'device:desktop' ? device.isDesktop() : !i.perm || session.can(i.perm)
+					i.perm === 'device:desktop'
+						? device.isDesktop()
+						: i.perm === 'device:local'
+							? desktop.isLocal && session.can('iam.user.manage')
+							: !i.perm || session.can(i.perm)
 				)
 			}))
 			.filter((g) => g.items.length > 0)

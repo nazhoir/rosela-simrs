@@ -10,11 +10,9 @@
 		"beforeBuildCommand": "bun run --cwd ../web build:static"
 	},
 	"app": {
-		"windows": [
-			{ "title": "Rosela-SIMRS", "width": 1280, "height": 800, "minWidth": 1024, "minHeight": 640 }
-		],
+		"windows": [],
 		"security": {
-			"csp": "default-src 'self'; connect-src 'self' https: ipc: http://ipc.localhost; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self'"
+			"csp": "default-src 'self'; connect-src 'self' https: http://127.0.0.1:* ipc: http://ipc.localhost; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self'"
 		}
 	},
 	"bundle": {
@@ -27,6 +25,9 @@
 			"icons/icon.icns",
 			"icons/icon.ico"
 		],
-		"licenseFile": "../../../LICENSE"
+		"licenseFile": "../../../LICENSE",
+		"resources": {
+			"resources/postgres/": "postgres/"
+		}
 	}
 }

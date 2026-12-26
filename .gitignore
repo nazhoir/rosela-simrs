@@ -2,6 +2,9 @@
 /target/
 apps/*/src-tauri/target/
 apps/*/src-tauri/gen/schemas/
+# PostgreSQL for the single-PC mode, downloaded by apps/desktop/scripts/fetch-postgres.ts
+apps/desktop/src-tauri/resources/postgres/*
+!apps/desktop/src-tauri/resources/postgres/README.md
 
 # Bun / Node
 node_modules/

@@ -1,0 +1,95 @@
+<!-- SPDX-License-Identifier: AGPL-3.0-or-later -->
+<!-- In the desktop app: sends a first start to the mode choice, and in the
+     single-PC mode waits until the server on this computer is ready. In a
+     browser it only shows the page. -->
+<script lang="ts">
+	import { resolve } from '$app/paths';
+	import { goto } from '$app/navigation';
+	import { page } from '$app/state';
+	import { Alert, Button, Card } from '@rosela/ui';
+	import type { Snippet } from 'svelte';
+	import { onMount } from 'svelte';
+	import Brand from '#lib/components/brand.svelte';
+	import { desktop, localServer, restartApp, type LocalStatus } from '#lib/desktop.js';
+
+	let { children }: { children: Snippet } = $props();
+
+	const onModePage = $derived(page.url.pathname.startsWith('/desktop'));
+	let status = $state<LocalStatus | null>(null);
+	let waited = $state(0);
+
+	onMount(() => {
+		if (desktop.needsMode && !onModePage) goto(resolve('/desktop'));
+		if (!desktop.isLocal) return;
+		let stopped = false;
+		const poll = async () => {
+			while (!stopped) {
+				try {
+					status = await localServer.status();
+				} catch {
+					status = null;
+				}
+				if (status && status.state !== 'starting') return;
+				waited += 1;
+				await new Promise((r) => setTimeout(r, 500));
+			}
+		};
+		poll();
+		return () => {
+			stopped = true;
+		};
+	});
+
+	const ready = $derived(!desktop.isLocal || status?.state === 'ready');
+</script>
+
+{#if ready || onModePage}
+	{@render children()}
+{:else}
+	<main class="grid min-h-dvh place-items-center bg-muted/40 px-4">
+		<div class="w-full max-w-md space-y-6">
+			<Brand size={36} />
+			{#if status?.state === 'failed' || status?.state === 'stopped'}
+				<Card title="Server di komputer ini belum berjalan">
+					<div class="space-y-4">
+						<Alert tone="danger">
+							{status.state === 'failed'
+								? 'Database dan server Rosela gagal dinyalakan.'
+								: 'Server dihentikan. Mulai ulang aplikasi untuk memakainya lagi.'}
+						</Alert>
+						{#if status.error}
+							<details class="text-xs text-muted-foreground">
+								<summary class="cursor-pointer">Rincian teknis</summary>
+								<pre class="mt-2 max-h-48 overflow-auto whitespace-pre-wrap">{status.error}</pre>
+							</details>
+						{/if}
+						<p class="text-sm text-muted-foreground">
+							Data tetap aman di {status.data_dir}. Catatan lengkap ada di folder logs di dalamnya.
+						</p>
+						<div class="flex flex-wrap gap-2">
+							<Button onclick={() => restartApp()}>Coba lagi</Button>
+							<Button variant="outline" href={resolve('/desktop')}>Pilih cara lain</Button>
+						</div>
+					</div>
+				</Card>
+			{:else}
+				<Card title="Menyiapkan Rosela di komputer ini">
+					<div class="space-y-3" aria-live="polite">
+						<div class="h-2 overflow-hidden rounded-full bg-muted">
+							<div class="h-full w-1/3 animate-pulse rounded-full bg-primary"></div>
+						</div>
+						<p class="text-sm text-muted-foreground">
+							Menyalakan database dan server. Pada pemakaian pertama dan saat ada cadangan harian,
+							ini bisa memakan waktu sekitar satu menit.
+						</p>
+						{#if waited > 120}
+							<p class="text-sm text-muted-foreground">
+								Masih berjalan, mohon tunggu sebentar lagi.
+							</p>
+						{/if}
+					</div>
+				</Card>
+			{/if}
+		</div>
+	</main>
+{/if}

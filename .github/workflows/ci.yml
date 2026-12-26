@@ -176,7 +176,7 @@ jobs:
 
   desktop:
     needs: changes
-    if: needs.changes.outputs.frontend == 'true'
+    if: needs.changes.outputs.frontend == 'true' || needs.changes.outputs.rust == 'true'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -186,7 +186,9 @@ jobs:
       - uses: dtolnay/rust-toolchain@stable
       - uses: Swatinem/rust-cache@v2
         with: { workspaces: 'apps/desktop/src-tauri -> target' }
+      # The desktop app compiles the server crates (single-PC mode).
       - run: cargo check --manifest-path apps/desktop/src-tauri/Cargo.toml --locked
+        env: { SQLX_OFFLINE: 'true' }
       - run: cargo check --manifest-path apps/kiosk/src-tauri/Cargo.toml
 
   backup:

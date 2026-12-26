@@ -90,7 +90,9 @@ const dirLicense: [string, string][] = [
 ].sort((a, b) => b[0].length - a[0].length);
 const licenseFor = (file: string) =>
 	dirLicense.find(([d]) => d && file.startsWith(`${d}/`))?.[1] ?? 'AGPL-3.0-or-later';
-const ignored = /(^|\/)(node_modules|target|build|build-static|dist|\.svelte-kit|\.expo|gen)\//;
+// resources/postgres: PostgreSQL's own files, fetched for the desktop build.
+const ignored =
+	/(^|\/)(node_modules|target|build|build-static|dist|\.svelte-kit|\.expo|gen|resources\/postgres)\//;
 for await (const file of new Glob('**/*.{rs,ts,tsx,svelte,sql,js}').scan({
 	cwd: root,
 	dot: false
