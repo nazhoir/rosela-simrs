@@ -365,8 +365,8 @@ pub(crate) fn require_display(d: &DeviceSelf) -> AppResult<()> {
     require_kind(d, DeviceKind::QueueDisplay)
 }
 
-/// What the queue display shows: per polyclinic the number called last and
-/// the next ones, with initials only.
+/// What the queue display shows: per polyclinic and service unit the number
+/// called last and the next ones, with initials only.
 pub async fn board(app: &App, d: &DeviceSelf) -> AppResult<Vec<BoardUnit>> {
     require_kind(d, DeviceKind::QueueDisplay)?;
     let facility = d.facility_id;
@@ -378,8 +378,8 @@ pub async fn board(app: &App, d: &DeviceSelf) -> AppResult<Vec<BoardUnit>> {
         queue_code: v.queue_code.clone(),
         initials: public_initials(&v.patient_name),
     };
-    Ok(units
-        .into_iter()
+    let mut board: Vec<BoardUnit> = units
+        .iter()
         .filter(|u| u.is_active && u.kind == UnitKind::Outpatient.as_str() && d.serves(u.id))
         .map(|u| {
             let mine: Vec<&VisitView> = visits.iter().filter(|v| v.unit_id == u.id).collect();
@@ -394,13 +394,17 @@ pub async fn board(app: &App, d: &DeviceSelf) -> AppResult<Vec<BoardUnit>> {
                 .collect();
             BoardUnit {
                 unit_id: u.id,
-                unit_name: u.name,
+                unit_name: u.name.clone(),
                 calling,
                 next: queued.iter().take(5).map(|v| ticket(v)).collect(),
                 waiting: queued.len() as i64,
             }
         })
-        .collect())
+        .collect();
+    // Then the cashier, pharmacy and laboratory numbers.
+    board.extend(crate::usecase::tickets::board_units(&mut tx, d, &units, day).await?);
+    tx.commit().await?;
+    Ok(board)
 }
 
 /// Polyclinics with a schedule today, as the kiosk offers them.

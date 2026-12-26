@@ -394,10 +394,10 @@ async fn devices_serve_only_the_units_they_are_placed_at(pool: PgPool) {
     let res = admin
         .post(
             &format!("/api/v1/facilities/{f}/units"),
-            json!({ "code": "KASIR", "name": "Kasir", "kind": "cashier" }),
+            json!({ "code": "TU", "name": "Tata Usaha", "kind": "administration" }),
         )
         .await;
-    let cashier = res.body["id"].as_str().unwrap().to_owned();
+    let office = res.body["id"].as_str().unwrap().to_owned();
 
     // A voice-only display at the dental clinic.
     let display = paired_device_with(
@@ -483,7 +483,7 @@ async fn devices_serve_only_the_units_they_are_placed_at(pool: PgPool) {
         .send(
             "PUT",
             &path,
-            Some(json!({ "mode": "display_voice", "unit_ids": [cashier] })),
+            Some(json!({ "mode": "display_voice", "unit_ids": [office] })),
             true,
         )
         .await;

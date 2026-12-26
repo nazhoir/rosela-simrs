@@ -1052,6 +1052,108 @@
         ]
       }
     },
+    "/api/v1/devices/kiosk/menu": {
+      "get": {
+        "tags": [
+          "devices"
+        ],
+        "summary": "What the kiosk offers on its start screen",
+        "operationId": "kioskMenu",
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/KioskMenu"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "device": []
+          }
+        ]
+      }
+    },
+    "/api/v1/devices/kiosk/service-tickets": {
+      "post": {
+        "tags": [
+          "devices"
+        ],
+        "summary": "A patient takes a number of the cashier, pharmacy or laboratory",
+        "operationId": "kioskServiceTicket",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/KioskTicketRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/KioskServiceTicket"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "device": []
+          }
+        ]
+      }
+    },
     "/api/v1/devices/kiosk/services": {
       "get": {
         "tags": [
@@ -12540,6 +12642,352 @@
         }
       }
     },
+    "/api/v1/facilities/{facility_id}/service-tickets": {
+      "get": {
+        "tags": [
+          "queue"
+        ],
+        "summary": "Today's queue numbers of a service unit",
+        "operationId": "listServiceTickets",
+        "parameters": [
+          {
+            "name": "facility_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "unit_id",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/List_ServiceTicket"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "queue"
+        ],
+        "summary": "Gives a new number of a service unit",
+        "operationId": "createServiceTicket",
+        "parameters": [
+          {
+            "name": "facility_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NewServiceTicket"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ServiceTicket"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/facilities/{facility_id}/service-tickets/call-next": {
+      "post": {
+        "tags": [
+          "queue"
+        ],
+        "summary": "Calls the first waiting number of a service unit to a counter",
+        "operationId": "callNextServiceTicket",
+        "parameters": [
+          {
+            "name": "facility_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TicketCallNext"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ServiceTicket"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/facilities/{facility_id}/service-tickets/{ticket_id}/call": {
+      "post": {
+        "tags": [
+          "queue"
+        ],
+        "summary": "Calls a number (again), also one that was skipped",
+        "operationId": "callServiceTicket",
+        "parameters": [
+          {
+            "name": "facility_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "ticket_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TicketCall"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ServiceTicket"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/facilities/{facility_id}/service-tickets/{ticket_id}/serve": {
+      "post": {
+        "tags": [
+          "queue"
+        ],
+        "summary": "The patient of a called number was served",
+        "operationId": "serveServiceTicket",
+        "parameters": [
+          {
+            "name": "facility_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "ticket_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ServiceTicket"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/facilities/{facility_id}/service-tickets/{ticket_id}/skip": {
+      "post": {
+        "tags": [
+          "queue"
+        ],
+        "summary": "Nobody came to a called number; it can be called again later",
+        "operationId": "skipServiceTicket",
+        "parameters": [
+          {
+            "name": "facility_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "ticket_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ServiceTicket"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/facilities/{facility_id}/statistics": {
       "get": {
         "tags": [
@@ -22830,6 +23278,27 @@
           }
         }
       },
+      "KioskMenu": {
+        "type": "object",
+        "description": "What a kiosk offers on its start screen.",
+        "required": [
+          "outpatient",
+          "ticket_units"
+        ],
+        "properties": {
+          "outpatient": {
+            "type": "boolean",
+            "description": "Whether it registers returning patients at polyclinics."
+          },
+          "ticket_units": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/KioskTicketUnit"
+            },
+            "description": "Service units it gives queue numbers for."
+          }
+        }
+      },
       "KioskPatient": {
         "type": "object",
         "required": [
@@ -22904,6 +23373,33 @@
           }
         }
       },
+      "KioskServiceTicket": {
+        "type": "object",
+        "description": "The number printed at a kiosk; nothing about the patient.",
+        "required": [
+          "queue_code",
+          "unit_name",
+          "ticket_date",
+          "ahead"
+        ],
+        "properties": {
+          "ahead": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Numbers ahead at the time of printing."
+          },
+          "queue_code": {
+            "type": "string"
+          },
+          "ticket_date": {
+            "type": "string",
+            "format": "date"
+          },
+          "unit_name": {
+            "type": "string"
+          }
+        }
+      },
       "KioskTicket": {
         "type": "object",
         "description": "What the kiosk prints.",
@@ -22942,6 +23438,40 @@
           "visit_date": {
             "type": "string",
             "format": "date"
+          }
+        }
+      },
+      "KioskTicketRequest": {
+        "type": "object",
+        "required": [
+          "unit_id"
+        ],
+        "properties": {
+          "unit_id": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      },
+      "KioskTicketUnit": {
+        "type": "object",
+        "required": [
+          "unit_id",
+          "unit_name",
+          "waiting"
+        ],
+        "properties": {
+          "unit_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "unit_name": {
+            "type": "string"
+          },
+          "waiting": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Numbers waiting now."
           }
         }
       },
@@ -26951,6 +27481,115 @@
           }
         }
       },
+      "List_ServiceTicket": {
+        "type": "object",
+        "description": "Wrapper for list responses, leaving room for a cursor later.",
+        "required": [
+          "items"
+        ],
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "description": "A queue number of a service unit, as staff see it.",
+              "required": [
+                "id",
+                "unit_id",
+                "unit_name",
+                "ticket_date",
+                "number",
+                "queue_code",
+                "status",
+                "call_count",
+                "source",
+                "issued_at"
+              ],
+              "properties": {
+                "call_count": {
+                  "type": "integer",
+                  "format": "int32"
+                },
+                "called_at": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "format": "date-time"
+                },
+                "counter": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "description": "The counter it was called to, for example \"2\" (Loket 2)."
+                },
+                "id": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "issued_at": {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                "mrn": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "number": {
+                  "type": "integer",
+                  "format": "int32"
+                },
+                "patient_name": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "description": "The visit's patient, when the ticket belongs to a visit."
+                },
+                "queue_code": {
+                  "type": "string",
+                  "description": "K-007 for the cashier's seventh number of the day."
+                },
+                "served_at": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "format": "date-time"
+                },
+                "source": {
+                  "type": "string",
+                  "description": "`kiosk` or `staff`."
+                },
+                "status": {
+                  "$ref": "#/components/schemas/TicketStatus"
+                },
+                "ticket_date": {
+                  "type": "string",
+                  "format": "date"
+                },
+                "unit_id": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "unit_name": {
+                  "type": "string"
+                },
+                "visit_id": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "format": "uuid"
+                }
+              }
+            }
+          }
+        }
+      },
       "List_SessionInfo": {
         "type": "object",
         "description": "Wrapper for list responses, leaving room for a cursor later.",
@@ -28904,6 +29543,26 @@
           "weekday": {
             "type": "integer",
             "format": "int32"
+          }
+        }
+      },
+      "NewServiceTicket": {
+        "type": "object",
+        "required": [
+          "unit_id"
+        ],
+        "properties": {
+          "unit_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "visit_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid",
+            "description": "The visit the patient came for, when known."
           }
         }
       },
@@ -32844,6 +33503,103 @@
           }
         }
       },
+      "ServiceTicket": {
+        "type": "object",
+        "description": "A queue number of a service unit, as staff see it.",
+        "required": [
+          "id",
+          "unit_id",
+          "unit_name",
+          "ticket_date",
+          "number",
+          "queue_code",
+          "status",
+          "call_count",
+          "source",
+          "issued_at"
+        ],
+        "properties": {
+          "call_count": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "called_at": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
+          "counter": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "The counter it was called to, for example \"2\" (Loket 2)."
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "issued_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "mrn": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "number": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "patient_name": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "The visit's patient, when the ticket belongs to a visit."
+          },
+          "queue_code": {
+            "type": "string",
+            "description": "K-007 for the cashier's seventh number of the day."
+          },
+          "served_at": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
+          "source": {
+            "type": "string",
+            "description": "`kiosk` or `staff`."
+          },
+          "status": {
+            "$ref": "#/components/schemas/TicketStatus"
+          },
+          "ticket_date": {
+            "type": "string",
+            "format": "date"
+          },
+          "unit_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "unit_name": {
+            "type": "string"
+          },
+          "visit_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
+          }
+        }
+      },
       "SessionInfo": {
         "type": "object",
         "description": "One signed-in device of the current user.",
@@ -34319,6 +35075,46 @@
             "type": "string"
           }
         }
+      },
+      "TicketCall": {
+        "type": "object",
+        "properties": {
+          "counter": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "The counter calling; left out keeps the one of the last call."
+          }
+        }
+      },
+      "TicketCallNext": {
+        "type": "object",
+        "required": [
+          "unit_id"
+        ],
+        "properties": {
+          "counter": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "The counter calling, for example \"2\"; said and shown with the call."
+          },
+          "unit_id": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      },
+      "TicketStatus": {
+        "type": "string",
+        "enum": [
+          "waiting",
+          "called",
+          "served",
+          "skipped"
+        ]
       },
       "TokenError": {
         "type": "object",

@@ -17,8 +17,8 @@
 
 	/** Unit kinds each device kind can serve; the API checks the same. */
 	const PLACEABLE: Record<Kind, Schemas['UnitKind'][]> = {
-		kiosk: ['outpatient'],
-		queue_display: ['outpatient']
+		kiosk: ['outpatient', 'cashier', 'pharmacy', 'laboratory'],
+		queue_display: ['outpatient', 'cashier', 'pharmacy', 'laboratory']
 	};
 	const MODES: Mode[] = ['display_voice', 'voice_only', 'display_only'];
 

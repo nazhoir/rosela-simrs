@@ -37,6 +37,7 @@ pub mod stock;
 pub mod surgery;
 pub mod telemetry;
 pub mod terminology;
+pub mod tickets;
 pub mod users;
 pub mod visits;
 

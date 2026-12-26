@@ -32,8 +32,12 @@ const MAX_UNITS: usize = 30;
 /// it can show or issue.
 pub fn placeable(kind: DeviceKind) -> &'static [UnitKind] {
     match kind {
-        DeviceKind::Kiosk => &[UnitKind::Outpatient],
-        DeviceKind::QueueDisplay => &[UnitKind::Outpatient],
+        DeviceKind::Kiosk | DeviceKind::QueueDisplay => &[
+            UnitKind::Outpatient,
+            UnitKind::Cashier,
+            UnitKind::Pharmacy,
+            UnitKind::Laboratory,
+        ],
     }
 }
 

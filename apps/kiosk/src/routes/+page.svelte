@@ -2,8 +2,10 @@
 <!-- APM (anjungan pendaftaran mandiri). A returning patient types their
      medical record number or NIK and birth date, chooses the polyclinic and
      doctor, and takes a printed queue number. New patients and BPJS
-     patients go to the registration desk. The screen is public: it shows
-     initials, never a full name. -->
+     patients go to the registration desk. A kiosk placed at the cashier,
+     pharmacy or laboratory also gives their queue numbers with one touch,
+     without asking who you are. The screen is public: it shows initials,
+     never a full name. -->
 <script lang="ts">
 	import type { Schemas } from '@rosela/api-client';
 	import { Button } from '@rosela/ui';
@@ -26,6 +28,8 @@
 	let who = $state<Schemas['KioskPatient'] | null>(null);
 	let services = $state<Schemas['KioskService'][]>([]);
 	let ticket = $state<Schemas['KioskTicket'] | null>(null);
+	let serviceTicket = $state<Schemas['KioskServiceTicket'] | null>(null);
+	let menu = $state<Schemas['KioskMenu'] | null>(null);
 	let failure = $state<string | null>(null);
 	let busy = $state(false);
 	let lastTouch = $state(Date.now());
@@ -36,7 +40,13 @@
 			: ''
 	);
 
+	async function loadMenu() {
+		const r = await call<Schemas['KioskMenu']>('/api/v1/devices/kiosk/menu');
+		if (r.data) menu = r.data;
+	}
+
 	onMount(() => {
+		void loadMenu();
 		// Back to the start when nobody touched the screen for a while.
 		const id = setInterval(() => {
 			if (step !== 'start' && Date.now() - lastTouch > (step === 'ticket' ? 20_000 : IDLE_MS)) {
@@ -48,12 +58,13 @@
 
 	function reset() {
 		// Picks up units an admin changed while the kiosk was in use.
-		if (step !== 'start') void device.refresh();
+		if (step !== 'start') void device.refresh().then(loadMenu);
 		step = 'start';
 		identifier = day = month = year = '';
 		focus = 'identifier';
 		who = null;
 		ticket = null;
+		serviceTicket = null;
 		failure = null;
 	}
 
@@ -128,6 +139,52 @@
 		}
 	}
 
+	async function printServiceTicket(t: Schemas['KioskServiceTicket']) {
+		const invoke = (
+			window as unknown as {
+				__TAURI_INTERNALS__?: {
+					invoke: (cmd: string, args?: Record<string, unknown>) => Promise<unknown>;
+				};
+			}
+		).__TAURI_INTERNALS__?.invoke;
+		if (!invoke) {
+			setTimeout(() => window.print(), 300);
+			return;
+		}
+		try {
+			await invoke('print_ticket', {
+				lines: [
+					`## ${device.me?.facility_name ?? 'Rosela-SIMRS'}`,
+					`^ Nomor antrean ${t.unit_name}`,
+					`# ${t.queue_code}`,
+					'---',
+					`${t.ahead} nomor di depan Anda`,
+					'---',
+					'^ Simpan tiket ini sampai dipanggil.'
+				]
+			});
+		} catch {
+			// No printer answered: the ticket stays on the screen.
+		}
+	}
+
+	/** A number of the cashier, pharmacy or laboratory; no identity needed. */
+	async function takeService(unit_id: string) {
+		busy = true;
+		failure = null;
+		const r = await call<Schemas['KioskServiceTicket']>('/api/v1/devices/kiosk/service-tickets', {
+			unit_id
+		});
+		busy = false;
+		if (r.error !== null) {
+			failure = r.error;
+			return;
+		}
+		serviceTicket = r.data;
+		step = 'ticket';
+		printServiceTicket(r.data);
+	}
+
 	async function take(unit_id: string, schedule_id: string) {
 		busy = true;
 		const r = await call<Schemas['KioskTicket']>('/api/v1/devices/kiosk/visits', {
@@ -182,18 +239,42 @@
 		<section class="grid flex-1 place-content-center gap-10 text-center">
 			<div class="grid gap-3">
 				<h1 class="text-5xl font-extrabold">Selamat datang</h1>
-				<p class="text-2xl text-muted-foreground">Ambil nomor antrean poli untuk pasien lama.</p>
+				{#if menu?.outpatient ?? true}
+					<p class="text-2xl text-muted-foreground">Ambil nomor antrean poli untuk pasien lama.</p>
+				{:else}
+					<p class="text-2xl text-muted-foreground">Sentuh untuk mengambil nomor antrean.</p>
+				{/if}
 			</div>
-			<button
-				type="button"
-				onclick={() => (step = 'identify')}
-				class="mx-auto rounded-2xl bg-primary px-16 py-10 font-heading text-4xl font-extrabold text-primary-foreground shadow-lg active:scale-[0.98]"
-			>
-				Ambil nomor antrean
-			</button>
-			<p class="text-xl text-muted-foreground">
-				Pasien baru atau pasien BPJS, silakan ke loket pendaftaran.
-			</p>
+			<div class="mx-auto grid w-full max-w-3xl gap-5">
+				{#if menu?.outpatient ?? true}
+					<button
+						type="button"
+						onclick={() => (step = 'identify')}
+						class="rounded-2xl bg-primary px-16 py-10 font-heading text-4xl font-extrabold text-primary-foreground shadow-lg active:scale-[0.98]"
+					>
+						Ambil nomor antrean poli
+					</button>
+				{/if}
+				{#each menu?.ticket_units ?? [] as u (u.unit_id)}
+					<button
+						type="button"
+						disabled={busy}
+						onclick={() => takeService(u.unit_id)}
+						class="grid gap-1 rounded-2xl px-16 py-8 font-heading shadow-lg active:scale-[0.98] disabled:opacity-60 {menu?.outpatient
+							? 'border-2 border-primary bg-card text-foreground'
+							: 'bg-primary text-primary-foreground'}"
+					>
+						<span class="text-4xl font-extrabold">Antrean {u.unit_name}</span>
+						<span class="text-xl font-semibold opacity-80">{u.waiting} menunggu</span>
+					</button>
+				{/each}
+			</div>
+			{#if failure}<p class="text-xl text-destructive" role="alert">{failure}</p>{/if}
+			{#if menu?.outpatient ?? true}
+				<p class="text-xl text-muted-foreground">
+					Pasien baru atau pasien BPJS, silakan ke loket pendaftaran.
+				</p>
+			{/if}
 		</section>
 	{:else if step === 'identify'}
 		<section class="mx-auto grid w-full max-w-3xl flex-1 content-center gap-6">
@@ -281,6 +362,21 @@
 			{/each}
 			{#if failure}<p class="text-center text-xl text-destructive" role="alert">{failure}</p>{/if}
 			<Button variant="outline" size="lg" onclick={reset}>Batal</Button>
+		</section>
+	{:else if serviceTicket}
+		<section class="mx-auto grid w-full max-w-xl flex-1 content-center gap-6 text-center">
+			<div class="grid gap-2 rounded-2xl border bg-card p-8 print:border-0 print:p-0">
+				<p class="text-xl">{device.me?.facility_name}</p>
+				<p class="text-2xl text-muted-foreground">Nomor antrean {serviceTicket.unit_name}</p>
+				<p class="font-heading text-8xl font-extrabold text-primary tabular-nums">
+					{serviceTicket.queue_code}
+				</p>
+				<p class="text-lg text-muted-foreground">{serviceTicket.ahead} nomor di depan Anda</p>
+			</div>
+			<p class="text-xl text-muted-foreground print:hidden">
+				Ambil tiket Anda dan tunggu nomor dipanggil.
+			</p>
+			<Button size="lg" class="print:hidden" onclick={reset}>Selesai</Button>
 		</section>
 	{:else if ticket}
 		<section class="mx-auto grid w-full max-w-xl flex-1 content-center gap-6 text-center">

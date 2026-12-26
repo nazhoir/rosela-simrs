@@ -1,0 +1,17 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE visit.service_ticket\n         SET status = 'called', counter = COALESCE($3, counter), call_count = call_count + 1,\n             called_at = now(), called_by = $4\n         WHERE facility_id = $1 AND id = $2 AND status IN ('waiting', 'called', 'skipped')",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid",
+        "Text",
+        "Uuid"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "9ea45a193618ca1c5b3a9a72edc37d12581f4dd522859ba715c4fced2da463e0"
+}

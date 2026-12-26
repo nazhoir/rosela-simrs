@@ -538,6 +538,40 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/devices/kiosk/menu": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** What the kiosk offers on its start screen */
+        get: operations["kioskMenu"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/devices/kiosk/service-tickets": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** A patient takes a number of the cashier, pharmacy or laboratory */
+        post: operations["kioskServiceTicket"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/devices/kiosk/services": {
         parameters: {
             query?: never;
@@ -3211,6 +3245,92 @@ export interface paths {
         /** Turns a practice schedule on or off */
         put: operations["setScheduleActive"];
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/facilities/{facility_id}/service-tickets": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Today's queue numbers of a service unit */
+        get: operations["listServiceTickets"];
+        put?: never;
+        /** Gives a new number of a service unit */
+        post: operations["createServiceTicket"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/facilities/{facility_id}/service-tickets/{ticket_id}/call": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Calls a number (again), also one that was skipped */
+        post: operations["callServiceTicket"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/facilities/{facility_id}/service-tickets/{ticket_id}/serve": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** The patient of a called number was served */
+        post: operations["serveServiceTicket"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/facilities/{facility_id}/service-tickets/{ticket_id}/skip": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Nobody came to a called number; it can be called again later */
+        post: operations["skipServiceTicket"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/facilities/{facility_id}/service-tickets/call-next": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Calls the first waiting number of a service unit to a counter */
+        post: operations["callNextServiceTicket"];
         delete?: never;
         options?: never;
         head?: never;
@@ -6174,6 +6294,13 @@ export interface components {
             /** @description Medical record number or NIK. */
             identifier: string;
         };
+        /** @description What a kiosk offers on its start screen. */
+        KioskMenu: {
+            /** @description Whether it registers returning patients at polyclinics. */
+            outpatient: boolean;
+            /** @description Service units it gives queue numbers for. */
+            ticket_units: components["schemas"]["KioskTicketUnit"][];
+        };
         KioskPatient: {
             /** @description Initials and masked name only; the kiosk screen is public. */
             initials: string;
@@ -6200,6 +6327,18 @@ export interface components {
             unit_id: string;
             unit_name: string;
         };
+        /** @description The number printed at a kiosk; nothing about the patient. */
+        KioskServiceTicket: {
+            /**
+             * Format: int64
+             * @description Numbers ahead at the time of printing.
+             */
+            ahead: number;
+            queue_code: string;
+            /** Format: date */
+            ticket_date: string;
+            unit_name: string;
+        };
         /** @description What the kiosk prints. */
         KioskTicket: {
             /**
@@ -6214,6 +6353,20 @@ export interface components {
             unit_name: string;
             /** Format: date */
             visit_date: string;
+        };
+        KioskTicketRequest: {
+            /** Format: uuid */
+            unit_id: string;
+        };
+        KioskTicketUnit: {
+            /** Format: uuid */
+            unit_id: string;
+            unit_name: string;
+            /**
+             * Format: int64
+             * @description Numbers waiting now.
+             */
+            waiting: number;
         };
         KioskVisitRequest: {
             /** Format: date */
@@ -7366,6 +7519,40 @@ export interface components {
             }[];
         };
         /** @description Wrapper for list responses, leaving room for a cursor later. */
+        List_ServiceTicket: {
+            items: {
+                /** Format: int32 */
+                call_count: number;
+                /** Format: date-time */
+                called_at?: string | null;
+                /** @description The counter it was called to, for example "2" (Loket 2). */
+                counter?: string | null;
+                /** Format: uuid */
+                id: string;
+                /** Format: date-time */
+                issued_at: string;
+                mrn?: string | null;
+                /** Format: int32 */
+                number: number;
+                /** @description The visit's patient, when the ticket belongs to a visit. */
+                patient_name?: string | null;
+                /** @description K-007 for the cashier's seventh number of the day. */
+                queue_code: string;
+                /** Format: date-time */
+                served_at?: string | null;
+                /** @description `kiosk` or `staff`. */
+                source: string;
+                status: components["schemas"]["TicketStatus"];
+                /** Format: date */
+                ticket_date: string;
+                /** Format: uuid */
+                unit_id: string;
+                unit_name: string;
+                /** Format: uuid */
+                visit_id?: string | null;
+            }[];
+        };
+        /** @description Wrapper for list responses, leaving room for a cursor later. */
         List_SessionInfo: {
             items: {
                 /** Format: date-time */
@@ -7967,6 +8154,15 @@ export interface components {
             unit_id: string;
             /** Format: int32 */
             weekday: number;
+        };
+        NewServiceTicket: {
+            /** Format: uuid */
+            unit_id: string;
+            /**
+             * Format: uuid
+             * @description The visit the patient came for, when known.
+             */
+            visit_id?: string | null;
         };
         NewTariff: {
             /** @example 150000.00 */
@@ -9138,6 +9334,38 @@ export interface components {
             meal: components["schemas"]["Meal"];
             status: components["schemas"]["MealStatus"];
         };
+        /** @description A queue number of a service unit, as staff see it. */
+        ServiceTicket: {
+            /** Format: int32 */
+            call_count: number;
+            /** Format: date-time */
+            called_at?: string | null;
+            /** @description The counter it was called to, for example "2" (Loket 2). */
+            counter?: string | null;
+            /** Format: uuid */
+            id: string;
+            /** Format: date-time */
+            issued_at: string;
+            mrn?: string | null;
+            /** Format: int32 */
+            number: number;
+            /** @description The visit's patient, when the ticket belongs to a visit. */
+            patient_name?: string | null;
+            /** @description K-007 for the cashier's seventh number of the day. */
+            queue_code: string;
+            /** Format: date-time */
+            served_at?: string | null;
+            /** @description `kiosk` or `staff`. */
+            source: string;
+            status: components["schemas"]["TicketStatus"];
+            /** Format: date */
+            ticket_date: string;
+            /** Format: uuid */
+            unit_id: string;
+            unit_name: string;
+            /** Format: uuid */
+            visit_id?: string | null;
+        };
         /** @description One signed-in device of the current user. */
         SessionInfo: {
             /** Format: date-time */
@@ -9617,6 +9845,18 @@ export interface components {
             is_active?: boolean;
             name: string;
         };
+        TicketCall: {
+            /** @description The counter calling; left out keeps the one of the last call. */
+            counter?: string | null;
+        };
+        TicketCallNext: {
+            /** @description The counter calling, for example "2"; said and shown with the call. */
+            counter?: string | null;
+            /** Format: uuid */
+            unit_id: string;
+        };
+        /** @enum {string} */
+        TicketStatus: "waiting" | "called" | "served" | "skipped";
         /** @description An error of the token endpoint, as OAuth 2.0 defines it. */
         TokenError: {
             error: string;
@@ -10834,6 +11074,80 @@ export interface operations {
                 };
             };
             404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    kioskMenu: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["KioskMenu"];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    kioskServiceTicket: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["KioskTicketRequest"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["KioskServiceTicket"];
+                };
+            };
+            422: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -18155,6 +18469,221 @@ export interface operations {
                 content?: never;
             };
             404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    listServiceTickets: {
+        parameters: {
+            query: {
+                unit_id: string;
+            };
+            header?: never;
+            path: {
+                facility_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["List_ServiceTicket"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    createServiceTicket: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                facility_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["NewServiceTicket"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ServiceTicket"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    callServiceTicket: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                facility_id: string;
+                ticket_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TicketCall"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ServiceTicket"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    serveServiceTicket: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                facility_id: string;
+                ticket_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ServiceTicket"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    skipServiceTicket: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                facility_id: string;
+                ticket_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ServiceTicket"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    callNextServiceTicket: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                facility_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TicketCallNext"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ServiceTicket"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            422: {
                 headers: {
                     [name: string]: unknown;
                 };

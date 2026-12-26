@@ -476,6 +476,41 @@ export const messages = {
 
 	// Navigation: queue
 	'nav.queue': 'Antrean poli',
+	'nav.service_queue': 'Antrean layanan',
+	'permission.visit.ticket.manage':
+		'Memberi, memanggil dan menyelesaikan nomor antrean kasir, farmasi dan laboratorium',
+	'ticket.not_found': 'Nomor antrean tidak ditemukan.',
+	'ticket.unit_not_service':
+		'Nomor antrean layanan hanya untuk unit kasir, farmasi dan laboratorium yang aktif.',
+	'ticket.status_invalid': 'Nomor ini sudah berubah statusnya. Muat ulang daftar antrean.',
+	'ticket.counter_invalid': 'Loket berisi huruf atau angka, paling banyak 10 karakter.',
+	'ticket.unit': 'Unit',
+	'ticket.counter': 'Loket',
+	'ticket.counter_hint': 'Misalnya 2; ikut disebut saat memanggil',
+	'ticket.waiting': '{count} nomor menunggu',
+	'ticket.no_units':
+		'Belum ada unit kasir, farmasi atau laboratorium yang aktif. Tambahkan di menu Unit.',
+	'ticket.calling': 'Sedang dipanggil',
+	'ticket.call_count': 'dipanggil {count} kali',
+	'ticket.call_again': 'Panggil ulang',
+	'ticket.call': 'Panggil',
+	'ticket.skip': 'Tidak datang',
+	'ticket.serve': 'Selesai',
+	'ticket.none_called': 'Belum ada nomor yang dipanggil di loket ini.',
+	'ticket.new': 'Nomor baru',
+	'ticket.given': 'Nomor {code} diberikan.',
+	'ticket.call_next': 'Panggil berikutnya: {code}',
+	'ticket.empty': 'Antrean kosong',
+	'ticket.number': 'No.',
+	'ticket.patient': 'Pasien',
+	'ticket.taken': 'Diambil',
+	'ticket.none_today': 'Belum ada nomor hari ini.',
+	'ticket.source.kiosk': 'APM',
+	'ticket.source.staff': 'petugas',
+	'ticket.status.waiting': 'Menunggu',
+	'ticket.status.called': 'Dipanggil',
+	'ticket.status.served': 'Selesai',
+	'ticket.status.skipped': 'Tidak datang',
 
 	// Errors: examination
 	'emr.record_closed':
