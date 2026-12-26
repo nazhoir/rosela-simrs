@@ -15,7 +15,7 @@ The Plus Jakarta Sans font files in brand/source/fonts are licensed under the
 SIL Open Font License 1.1 (see brand/source/fonts/OFL.txt), Copyright 2020 The
 Plus Jakarta Sans Project Authors. The font is only used to build the logo.
 
-The default voice clips of the queue display in apps/kiosk/static/voice were
+The default voice clips of queue calls in packages/voice/pack were
 generated with ElevenLabs (voice "Kalila - Clear Indonesian Female" from the
 ElevenLabs Voice Library, model eleven_multilingual_v2) on a paid ElevenLabs
 plan. ElevenLabs' terms allow commercial use of output made on a paid plan and

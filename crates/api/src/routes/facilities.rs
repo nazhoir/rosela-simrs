@@ -8,6 +8,7 @@ use rosela_app::App;
 use rosela_app::dto::{
     Employee, EmployeeUpdate, Facility, FacilityTimeZoneInput, List, NewEmployee, NewFacility,
     NewSchedule, NewTariff, NewUnit, Schedule, ScheduleActive, ScheduleQuery, Tariff, Unit,
+    UnitCallVoice,
 };
 use rosela_app::usecase::facilities as uc;
 use serde::Deserialize;
@@ -77,6 +78,22 @@ pub async fn create_unit(
     Ok((
         StatusCode::CREATED,
         Json(uc::create_unit(&app, &meta, &a.principal, facility_id, &req).await?),
+    ))
+}
+
+/// Sets where the calls of a unit are said out loud
+#[utoipa::path(put, path = "/api/v1/facilities/{facility_id}/units/{unit_id}/call-voice", operation_id = "setUnitCallVoice", tag = "facilities",
+    params(("facility_id" = Uuid, Path), ("unit_id" = Uuid, Path)), request_body = UnitCallVoice,
+    responses((status = 200, body = Unit), (status = 403, body = ErrorBody), (status = 404, body = ErrorBody)))]
+pub async fn set_unit_call_voice(
+    State(app): State<App>,
+    Meta(meta): Meta,
+    a: Auth,
+    Path((facility_id, unit_id)): Path<(Uuid, Uuid)>,
+    Json(req): Json<UnitCallVoice>,
+) -> ApiResult<Json<Unit>> {
+    Ok(Json(
+        uc::set_unit_call_voice(&app, &meta, &a.principal, facility_id, unit_id, &req).await?,
     ))
 }
 

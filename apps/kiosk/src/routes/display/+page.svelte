@@ -1,7 +1,7 @@
 <!-- SPDX-License-Identifier: AGPL-3.0-or-later -->
 <!-- Queue call display for the waiting room. Shows queue numbers and
      initials only, never full names or diagnoses. A call is announced out
-     loud from the voice pack (lib/voice.ts); when the network drops, the
+     loud from the voice pack (@rosela/voice); when the network drops, the
      last numbers stay on screen.
 
      An admin chooses the units the display serves and its mode (Perangkat):
@@ -15,10 +15,18 @@
 	import { call, follow } from '#lib/api.js';
 	import { clock } from '#lib/clock.svelte.js';
 	import { device } from '#lib/device.svelte.js';
-	import { announcer } from '#lib/voice.js';
+	import { createAnnouncer } from '@rosela/voice';
 
-	type Called = { unit_id: string; unit_name: string; queue_code: string; initials: string };
+	type Called = {
+		unit_id: string;
+		unit_name: string;
+		queue_code: string;
+		initials: string;
+		/** `workstation`: the unit's staff computers say the call, not displays. */
+		call_voice?: string;
+	};
 	const time = clock();
+	const announcer = createAnnouncer();
 	let board = $state<Schemas['BoardUnit'][]>([]);
 	let beds = $state<Schemas['BedAvailability'][]>([]);
 	let latest = $state<Called | null>(null);
@@ -85,7 +93,8 @@
 						clearTimeout(timer);
 						timer = setTimeout(() => (flash = false), 8_000);
 					}
-					if (speaks && soundOn) void announcer.call(latest.queue_code, latest.unit_name);
+					if (speaks && soundOn && latest.call_voice !== 'workstation')
+						void announcer.call(latest.queue_code, latest.unit_name);
 				}
 				if (name === 'queue.changed' || name === 'queue.called') void load();
 			},

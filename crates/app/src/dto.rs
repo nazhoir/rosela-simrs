@@ -307,6 +307,38 @@ pub struct FacilityTimeZoneInput {
     pub time_zone: FacilityTimeZone,
 }
 
+/// Where the calls of a unit are said out loud.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize, ToSchema)]
+#[serde(rename_all = "snake_case")]
+pub enum CallVoice {
+    /// By the queue displays that serve the unit.
+    #[default]
+    Devices,
+    /// By the unit's staff computers that have the call voice turned on.
+    Workstation,
+    /// By both.
+    Both,
+}
+
+impl CallVoice {
+    pub fn as_str(self) -> &'static str {
+        match self {
+            CallVoice::Devices => "devices",
+            CallVoice::Workstation => "workstation",
+            CallVoice::Both => "both",
+        }
+    }
+
+    pub fn parse(value: &str) -> Option<Self> {
+        match value {
+            "devices" => Some(CallVoice::Devices),
+            "workstation" => Some(CallVoice::Workstation),
+            "both" => Some(CallVoice::Both),
+            _ => None,
+        }
+    }
+}
+
 #[derive(Debug, Serialize, ToSchema)]
 pub struct Unit {
     pub id: Uuid,
@@ -316,7 +348,13 @@ pub struct Unit {
     pub kind: UnitKind,
     /// Prefix of queue numbers (PD gives PD-001). Empty: the letters of the code.
     pub queue_prefix: Option<String>,
+    pub call_voice: CallVoice,
     pub is_active: bool,
+}
+
+#[derive(Debug, Deserialize, ToSchema)]
+pub struct UnitCallVoice {
+    pub call_voice: CallVoice,
 }
 
 #[derive(Debug, Deserialize, ToSchema)]
@@ -327,6 +365,8 @@ pub struct NewUnit {
     /// One to four capital letters.
     #[serde(default)]
     pub queue_prefix: Option<String>,
+    #[serde(default)]
+    pub call_voice: CallVoice,
 }
 
 #[derive(Debug, Serialize, ToSchema)]

@@ -103,19 +103,21 @@ pub struct UnitRow {
     pub name: String,
     pub kind: String,
     pub queue_prefix: Option<String>,
+    pub call_voice: String,
     pub is_active: bool,
 }
 
 pub async fn insert_unit(c: &mut PgConnection, row: &UnitRow) -> sqlx::Result<()> {
     sqlx::query!(
-        "INSERT INTO core.unit (id, facility_id, code, name, kind, queue_prefix, is_active)
-         VALUES ($1, $2, $3, $4, $5, $6, $7)",
+        "INSERT INTO core.unit (id, facility_id, code, name, kind, queue_prefix, call_voice, is_active)
+         VALUES ($1, $2, $3, $4, $5, $6, $7, $8)",
         row.id,
         row.facility_id,
         row.code,
         row.name,
         row.kind,
         row.queue_prefix,
+        row.call_voice,
         row.is_active
     )
     .execute(c)
@@ -126,7 +128,7 @@ pub async fn insert_unit(c: &mut PgConnection, row: &UnitRow) -> sqlx::Result<()
 pub async fn list_units(c: &mut PgConnection, facility_id: Uuid) -> sqlx::Result<Vec<UnitRow>> {
     sqlx::query_as!(
         UnitRow,
-        "SELECT id, facility_id, code, name, kind, queue_prefix, is_active
+        "SELECT id, facility_id, code, name, kind, queue_prefix, call_voice, is_active
          FROM core.unit WHERE facility_id = $1 ORDER BY code",
         facility_id
     )
@@ -241,13 +243,32 @@ pub async fn get_unit(
 ) -> sqlx::Result<Option<UnitRow>> {
     sqlx::query_as!(
         UnitRow,
-        "SELECT id, facility_id, code, name, kind, queue_prefix, is_active
+        "SELECT id, facility_id, code, name, kind, queue_prefix, call_voice, is_active
          FROM core.unit WHERE facility_id = $1 AND id = $2",
         facility_id,
         id
     )
     .fetch_optional(c)
     .await
+}
+
+/// Sets where the calls of a unit are said. Returns false for an unknown unit.
+pub async fn set_unit_call_voice(
+    c: &mut PgConnection,
+    facility_id: Uuid,
+    id: Uuid,
+    call_voice: &str,
+) -> sqlx::Result<bool> {
+    Ok(sqlx::query!(
+        "UPDATE core.unit SET call_voice = $3 WHERE facility_id = $1 AND id = $2",
+        facility_id,
+        id,
+        call_voice
+    )
+    .execute(c)
+    .await?
+    .rows_affected()
+        == 1)
 }
 
 /// The facility's calendar day and ISO weekday now, in its own time zone.

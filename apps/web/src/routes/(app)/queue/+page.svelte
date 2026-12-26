@@ -10,6 +10,7 @@
 	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
 	import { api } from '#lib/api.js';
+	import CallVoiceToggle from '#lib/components/call-voice-toggle.svelte';
 	import FormError from '#lib/components/form-error.svelte';
 	import { connectEvents } from '#lib/events.js';
 	import { formatTime, sexShort } from '#lib/format.js';
@@ -267,6 +268,8 @@
 </div>
 
 <FormError message={failure} />
+
+{#if unit && canQueue}<CallVoiceToggle {unit} />{/if}
 
 {#if units.length === 0}
 	<Card><p class="text-sm text-muted-foreground">Belum ada poli rawat jalan yang aktif.</p></Card>

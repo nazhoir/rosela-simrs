@@ -25,6 +25,7 @@
 		"@rosela/i18n": "workspace:*",
 		"@rosela/tokens": "workspace:*",
 		"@rosela/ui": "workspace:*",
+		"@rosela/voice": "workspace:*",
 		"qrcode": "^1.5.4",
 		"zod": "^4.6.7"
 	},

@@ -155,6 +155,10 @@ pub fn v1() -> Router<App> {
             get(facilities::list_units).post(facilities::create_unit),
         )
         .route(
+            "/facilities/{facility_id}/units/{unit_id}/call-voice",
+            put(facilities::set_unit_call_voice),
+        )
+        .route(
             "/facilities/{facility_id}/employees",
             get(facilities::list_employees).post(facilities::create_employee),
         )

@@ -81,6 +81,8 @@ pub struct VisitView {
     pub birth_date: Date,
     pub unit_id: Uuid,
     pub unit_name: String,
+    /// Where the unit's calls are said (`devices`, `workstation`, `both`).
+    pub unit_call_voice: String,
     pub practitioner_id: Option<Uuid>,
     pub practitioner_name: Option<String>,
     pub schedule_id: Option<Uuid>,
@@ -119,7 +121,7 @@ pub async fn get(
     sqlx::query_as!(
         VisitView,
         "SELECT v.id, v.facility_id, v.patient_id, p.mrn, p.full_name AS patient_name, p.sex,
-                p.birth_date, v.unit_id, u.name AS unit_name, v.practitioner_id,
+                p.birth_date, v.unit_id, u.name AS unit_name, u.call_voice AS unit_call_voice, v.practitioner_id,
                 e.full_name AS \"practitioner_name?\", v.schedule_id, v.visit_date, v.payer,
                 v.queue_number, v.queue_code, v.status, v.source, v.registered_at, v.called_at,
                 v.call_count, v.exam_started_at, v.finished_at, v.cancelled_reason
@@ -147,7 +149,7 @@ pub async fn list_day(
     sqlx::query_as!(
         VisitView,
         "SELECT v.id, v.facility_id, v.patient_id, p.mrn, p.full_name AS patient_name, p.sex,
-                p.birth_date, v.unit_id, u.name AS unit_name, v.practitioner_id,
+                p.birth_date, v.unit_id, u.name AS unit_name, u.call_voice AS unit_call_voice, v.practitioner_id,
                 e.full_name AS \"practitioner_name?\", v.schedule_id, v.visit_date, v.payer,
                 v.queue_number, v.queue_code, v.status, v.source, v.registered_at, v.called_at,
                 v.call_count, v.exam_started_at, v.finished_at, v.cancelled_reason
@@ -178,7 +180,7 @@ pub async fn list_for_patient(
     sqlx::query_as!(
         VisitView,
         "SELECT v.id, v.facility_id, v.patient_id, p.mrn, p.full_name AS patient_name, p.sex,
-                p.birth_date, v.unit_id, u.name AS unit_name, v.practitioner_id,
+                p.birth_date, v.unit_id, u.name AS unit_name, u.call_voice AS unit_call_voice, v.practitioner_id,
                 e.full_name AS \"practitioner_name?\", v.schedule_id, v.visit_date, v.payer,
                 v.queue_number, v.queue_code, v.status, v.source, v.registered_at, v.called_at,
                 v.call_count, v.exam_started_at, v.finished_at, v.cancelled_reason

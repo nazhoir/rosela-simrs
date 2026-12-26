@@ -14,14 +14,14 @@
 		"check": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json",
 		"lint": "eslint .",
 		"test": "bun test src",
-		"tauri": "tauri",
-		"voice:build": "bun voice/build.ts"
+		"tauri": "tauri"
 	},
 	"dependencies": {
 		"@rosela/api-client": "workspace:*",
 		"@rosela/i18n": "workspace:*",
 		"@rosela/tokens": "workspace:*",
-		"@rosela/ui": "workspace:*"
+		"@rosela/ui": "workspace:*",
+		"@rosela/voice": "workspace:*"
 	},
 	"devDependencies": {
 		"@rosela/config": "workspace:*",

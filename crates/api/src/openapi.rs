@@ -45,6 +45,7 @@ use utoipa::openapi::security::{ApiKey, ApiKeyValue, HttpAuthScheme, HttpBuilder
         routes::facilities::set_time_zone,
         routes::facilities::list_units,
         routes::facilities::create_unit,
+        routes::facilities::set_unit_call_voice,
         routes::facilities::list_employees,
         routes::facilities::create_employee,
         routes::facilities::list_tariffs,

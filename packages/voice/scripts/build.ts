@@ -1,11 +1,11 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
-// Builds the voice pack of the queue display: every clip trimmed, levelled
+// Builds the voice pack of queue calls: every clip trimmed, levelled
 // and put back to back in one audio file (Opus and MP3), with a manifest of
 // where each clip starts. Needs ffmpeg; clips without a recording need eSpeak NG.
 //
-//   bun voice/build.ts                     a whole pack made with eSpeak NG
-//   bun voice/build.ts --from ~/rekaman    your own recordings, one file per clip
-//   bun voice/build.ts --list              the clips to record, id and text
+//   bun scripts/build.ts                     a whole pack made with eSpeak NG
+//   bun scripts/build.ts --from ~/rekaman    your own recordings, one file per clip
+//   bun scripts/build.ts --list              the clips to record, id and text
 //
 // Recordings are named after the clip id: `call_number.wav`, `letter_a.wav`,
 // `n7.wav`, `w_poli.wav` (see --list). Numbers are built from n0..n11 and
@@ -16,7 +16,7 @@
 import { mkdirSync, mkdtempSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, parse, resolve } from 'node:path';
-import { ALIASES, defaultClips, requiredClipIds } from '../src/lib/voice-clips.ts';
+import { ALIASES, defaultClips, requiredClipIds } from '../src/voice-clips.ts';
 
 const RATE = 16_000;
 /** Silence kept around each clip in the file, in seconds. */
@@ -32,7 +32,7 @@ const opt = (name: string) => {
 	const i = args.indexOf(name);
 	return i >= 0 ? args[i + 1] : undefined;
 };
-const outDir = resolve(opt('--out') ?? join(import.meta.dir, '../static/voice'));
+const outDir = resolve(opt('--out') ?? join(import.meta.dir, '../pack'));
 const fromDir = opt('--from');
 const espeakVoice = opt('--voice') ?? 'id+f3';
 const espeakSpeed = opt('--speed') ?? '140';

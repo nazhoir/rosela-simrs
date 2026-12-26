@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 /// <reference types="bun" />
 import { expect, test } from 'bun:test';
-import manifest from '../../static/voice/manifest.json';
+import manifest from '../pack/manifest.json';
 import { callPlan, callText, codeClips, nameClips, numberClips, type Lexicon } from './announce';
 import { defaultClips, requiredClipIds } from './voice-clips';
 

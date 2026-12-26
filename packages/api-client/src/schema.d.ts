@@ -505,8 +505,9 @@ export interface paths {
         };
         /**
          * Live calls for the queue display
-         * @description `queue.called` carries `unit_name`, `queue_code` and `initials` (announce
-         *     it); `queue.changed` means the board should be reloaded. Only events of
+         * @description `queue.called` carries `unit_name`, `queue_code` and `initials`; announce
+         *     it unless its `call_voice` is `workstation` (the unit's staff computers
+         *     say it). `queue.changed` means the board should be reloaded. Only events of
          *     the units the display serves are sent. `device.changed` means an admin
          *     changed this display's units or mode: read `/devices/me` again. The
          *     stream sends `stream.ended` and closes when the device is revoked.
@@ -3480,6 +3481,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/facilities/{facility_id}/units/{unit_id}/call-voice": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Sets where the calls of a unit are said out loud */
+        put: operations["setUnitCallVoice"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/facilities/{facility_id}/users": {
         parameters: {
             query?: never;
@@ -5197,6 +5215,11 @@ export interface components {
             /** Format: uuid */
             unit_id: string;
         };
+        /**
+         * @description Where the calls of a unit are said out loud.
+         * @enum {string}
+         */
+        CallVoice: "devices" | "workstation" | "both";
         CancelBookingInput: {
             reason: string;
         };
@@ -7601,6 +7624,7 @@ export interface components {
         /** @description Wrapper for list responses, leaving room for a cursor later. */
         List_Unit: {
             items: {
+                call_voice: components["schemas"]["CallVoice"];
                 code: string;
                 /** Format: uuid */
                 facility_id: string;
@@ -7951,6 +7975,7 @@ export interface components {
             name: string;
         };
         NewUnit: {
+            call_voice?: components["schemas"]["CallVoice"];
             code: string;
             kind: components["schemas"]["UnitKind"];
             name: string;
@@ -9667,6 +9692,7 @@ export interface components {
             sex: components["schemas"]["Sex"];
         };
         Unit: {
+            call_voice: components["schemas"]["CallVoice"];
             code: string;
             /** Format: uuid */
             facility_id: string;
@@ -9677,6 +9703,9 @@ export interface components {
             name: string;
             /** @description Prefix of queue numbers (PD gives PD-001). Empty: the letters of the code. */
             queue_prefix?: string | null;
+        };
+        UnitCallVoice: {
+            call_voice: components["schemas"]["CallVoice"];
         };
         /**
          * @description Kind of service unit inside a facility.
@@ -18872,6 +18901,48 @@ export interface operations {
                 };
             };
             409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    setUnitCallVoice: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                facility_id: string;
+                unit_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UnitCallVoice"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Unit"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            404: {
                 headers: {
                     [name: string]: unknown;
                 };

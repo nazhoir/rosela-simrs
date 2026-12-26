@@ -1,6 +1,6 @@
 {
   "db_name": "PostgreSQL",
-  "query": "SELECT id, facility_id, code, name, kind, queue_prefix, is_active\n         FROM core.unit WHERE facility_id = $1 ORDER BY code",
+  "query": "SELECT id, facility_id, code, name, kind, queue_prefix, call_voice, is_active\n         FROM core.unit WHERE facility_id = $1 ORDER BY code",
   "describe": {
     "columns": [
       {
@@ -35,6 +35,11 @@
       },
       {
         "ordinal": 6,
+        "name": "call_voice",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 7,
         "name": "is_active",
         "type_info": "Bool"
       }
@@ -51,8 +56,9 @@
       false,
       false,
       true,
+      false,
       false
     ]
   },
-  "hash": "e1a803b98830dc69b5f403e9ba3f54e410bc1d8b3f791cb3e2dd093ca020837b"
+  "hash": "4ab54bb02280e57df8513653c02b8ea31ed522e06500e6561c1fcdcf8aba82d2"
 }

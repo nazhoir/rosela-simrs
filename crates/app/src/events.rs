@@ -54,8 +54,16 @@ impl Event {
     }
 
     /// A patient is called. Public screens get the number and initials
-    /// only, never the full name.
-    pub fn queue_called(unit_id: Uuid, unit_name: &str, queue_code: &str, initials: &str) -> Self {
+    /// only, never the full name. `call_voice` says who says the call out
+    /// loud: the unit's queue displays (`devices`), its staff computers
+    /// (`workstation`), or `both`.
+    pub fn queue_called(
+        unit_id: Uuid,
+        unit_name: &str,
+        queue_code: &str,
+        initials: &str,
+        call_voice: &str,
+    ) -> Self {
         Self {
             name: "queue.called",
             data: serde_json::json!({
@@ -63,6 +71,7 @@ impl Event {
                 "unit_name": unit_name,
                 "queue_code": queue_code,
                 "initials": initials,
+                "call_voice": call_voice,
             }),
         }
     }
