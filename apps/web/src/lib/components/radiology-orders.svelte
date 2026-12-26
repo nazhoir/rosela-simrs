@@ -4,8 +4,9 @@
 <script lang="ts">
 	import type { Schemas } from '@rosela/api-client';
 	import { errorText, formatDateTime, t } from '@rosela/i18n';
-	import { Badge, Button, Card, Select, Textarea } from '@rosela/ui';
+	import { Badge, Button, Card, Dialog, Field, Select, Textarea } from '@rosela/ui';
 	import { api } from '#lib/api.js';
+	import FormActions from '#lib/components/form-actions.svelte';
 	import FormError from '#lib/components/form-error.svelte';
 	import { session } from '#lib/session.svelte.js';
 
@@ -19,6 +20,14 @@
 	let note = $state('');
 	let failure = $state<string | null>(null);
 	let busy = $state(false);
+	let ordering = $state(false);
+	function start() {
+		failure = null;
+		chosen = [];
+		priority = 'routine';
+		note = '';
+		ordering = true;
+	}
 
 	async function load() {
 		const res = await api.GET(
@@ -52,35 +61,18 @@
 		if (error) failure = errorText(error);
 		else {
 			failure = null;
-			chosen = [];
-			note = '';
+			ordering = false;
 			await load();
 		}
 	}
 </script>
 
 <Card title="Radiologi" description="Ekspertise tampil setelah dokter radiologi menulisnya.">
-	<FormError message={failure} />
+	<FormError message={ordering ? null : failure} />
 	{#if canOrder && open && exams.length > 0}
-		<form class="mb-4 grid gap-3" onsubmit={order}>
-			<fieldset class="grid gap-1">
-				<legend class="sr-only">Pemeriksaan radiologi</legend>
-				{#each exams as exam (exam.id)}
-					<label class="flex items-center gap-2 text-sm">
-						<input type="checkbox" value={exam.id} bind:group={chosen} />
-						{exam.name} <span class="text-xs text-muted-foreground">{exam.modality}</span>
-					</label>
-				{/each}
-			</fieldset>
-			<Select bind:value={priority} aria-label="Prioritas">
-				<option value="routine">{t('lab.priority.routine')}</option>
-				<option value="urgent">{t('lab.priority.urgent')}</option>
-			</Select>
-			<Textarea bind:value={note} rows={2} placeholder="Informasi klinis untuk radiologi" />
-			<Button type="submit" size="sm" loading={busy} disabled={chosen.length === 0}>
-				Kirim permintaan radiologi
-			</Button>
-		</form>
+		<Button class="mb-4" size="sm" variant="outline" onclick={start}>
+			Minta pemeriksaan radiologi
+		</Button>
 	{/if}
 	<ul class="grid gap-3 text-sm">
 		{#each orders as o (o.id)}
@@ -115,3 +107,38 @@
 		{/each}
 	</ul>
 </Card>
+
+<Dialog
+	bind:open={ordering}
+	title="Permintaan radiologi"
+	size="lg"
+	error={failure}
+	onclose={() => (failure = null)}
+>
+	<form class="grid gap-4" onsubmit={order}>
+		<fieldset class="grid gap-1">
+			<legend class="sr-only">Pemeriksaan radiologi</legend>
+			{#each exams as exam (exam.id)}
+				<label class="flex items-center gap-2 text-sm">
+					<input type="checkbox" value={exam.id} bind:group={chosen} />
+					{exam.name} <span class="text-xs text-muted-foreground">{exam.modality}</span>
+				</label>
+			{/each}
+		</fieldset>
+		<Field label="Prioritas" id="radiology-orders-priority">
+			<Select id="radiology-orders-priority" bind:value={priority}>
+				<option value="routine">{t('lab.priority.routine')}</option>
+				<option value="urgent">{t('lab.priority.urgent')}</option>
+			</Select>
+		</Field>
+		<Field label="Informasi klinis (opsional)" id="radiology-orders-note">
+			<Textarea id="radiology-orders-note" bind:value={note} rows={2} />
+		</Field>
+		<FormActions
+			label="Kirim permintaan"
+			loading={busy}
+			disabled={chosen.length === 0}
+			oncancel={() => (ordering = false)}
+		/>
+	</form>
+</Dialog>

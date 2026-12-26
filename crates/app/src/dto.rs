@@ -600,7 +600,9 @@ pub struct SsoIdentity {
     pub issuer: String,
     /// Verified e-mail address from the provider, if it gave one.
     pub email: Option<String>,
+    #[serde(with = "time::serde::rfc3339")]
     pub linked_at: OffsetDateTime,
+    #[serde(with = "time::serde::rfc3339::option")]
     pub last_used_at: Option<OffsetDateTime>,
 }
 
@@ -690,9 +692,13 @@ pub struct Device {
     pub units: Vec<DeviceUnit>,
     /// `waiting` for a pairing code to be used, `paired`, or `revoked`.
     pub status: String,
+    #[serde(with = "time::serde::rfc3339::option")]
     pub pairing_expires_at: Option<OffsetDateTime>,
+    #[serde(with = "time::serde::rfc3339::option")]
     pub paired_at: Option<OffsetDateTime>,
+    #[serde(with = "time::serde::rfc3339::option")]
     pub last_seen_at: Option<OffsetDateTime>,
+    #[serde(with = "time::serde::rfc3339")]
     pub created_at: OffsetDateTime,
 }
 
@@ -720,6 +726,7 @@ pub struct DevicePairing {
     pub device: Device,
     /// Type this code on the device within 15 minutes. Shown once.
     pub pairing_code: String,
+    #[serde(with = "time::serde::rfc3339")]
     pub expires_at: OffsetDateTime,
 }
 

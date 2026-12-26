@@ -10,7 +10,6 @@
 	import type { Schemas } from '@rosela/api-client';
 	import { Button } from '@rosela/ui';
 	import { onMount } from 'svelte';
-	import { resolve } from '$app/paths';
 	import { call } from '#lib/api.js';
 	import { clock } from '#lib/clock.svelte.js';
 	import { device } from '#lib/device.svelte.js';
@@ -397,8 +396,4 @@
 			<Button size="lg" class="print:hidden" onclick={reset}>Selesai</Button>
 		</section>
 	{/if}
-
-	<footer class="text-center text-sm text-muted-foreground print:hidden">
-		<a href={resolve('/display')}>Layar panggil</a>
-	</footer>
 </main>

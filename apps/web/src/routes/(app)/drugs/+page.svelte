@@ -5,8 +5,9 @@
 	import type { Schemas } from '@rosela/api-client';
 	import { drugForm, drugFormKind } from '@rosela/forms';
 	import { errorText, formatRupiah, t } from '@rosela/i18n';
-	import { Badge, Button, Card, DataTable, Field, Input, Select } from '@rosela/ui';
+	import { Badge, Button, Card, DataTable, Dialog, Field, Input, Select } from '@rosela/ui';
 	import { api } from '#lib/api.js';
+	import FormActions from '#lib/components/form-actions.svelte';
 	import FormError from '#lib/components/form-error.svelte';
 	import { validate } from '#lib/forms.js';
 	import { session } from '#lib/session.svelte.js';
@@ -27,6 +28,7 @@
 	let q = $state('');
 	let all = $state(false);
 	let form = $state({ ...empty });
+	/** `new` for a new drug, a drug ID while changing one, null otherwise. */
 	let editing = $state<string | null>(null);
 	let errors = $state<Record<string, string>>({});
 	let failure = $state<string | null>(null);
@@ -47,7 +49,16 @@
 		return () => clearTimeout(timer);
 	});
 
+	function add() {
+		failure = null;
+		errors = {};
+		form = { ...empty };
+		editing = 'new';
+	}
+
 	function edit(d: Schemas['Drug']) {
+		failure = null;
+		errors = {};
 		editing = d.id;
 		form = {
 			code: d.code,
@@ -70,19 +81,19 @@
 		if (!v.data) return;
 		busy = true;
 		const current = items.find((d) => d.id === editing);
-		const { error } = editing
-			? await api.PUT('/api/v1/facilities/{facility_id}/drugs/{drug_id}', {
-					params: { path: { facility_id, drug_id: editing } },
-					body: { ...v.data, is_active: current?.is_active ?? true }
-				})
-			: await api.POST('/api/v1/facilities/{facility_id}/drugs', {
-					params: { path: { facility_id } },
-					body: v.data
-				});
+		const { error } =
+			editing && editing !== 'new'
+				? await api.PUT('/api/v1/facilities/{facility_id}/drugs/{drug_id}', {
+						params: { path: { facility_id, drug_id: editing } },
+						body: { ...v.data, is_active: current?.is_active ?? true }
+					})
+				: await api.POST('/api/v1/facilities/{facility_id}/drugs', {
+						params: { path: { facility_id } },
+						body: v.data
+					});
 		busy = false;
 		if (error) failure = errorText(error);
 		else {
-			form = { ...empty };
 			editing = null;
 			await load();
 		}
@@ -109,14 +120,25 @@
 	}
 </script>
 
-<h1 class="text-2xl font-extrabold">{t('nav.drugs')}</h1>
+<div class="flex flex-wrap items-center justify-between gap-3">
+	<h1 class="text-2xl font-extrabold">{t('nav.drugs')}</h1>
+	{#if canManage}
+		<Button onclick={add}>Tambah obat</Button>
+	{/if}
+</div>
 
-{#if canManage}
-	<Card
-		title={editing ? 'Ubah obat' : 'Tambah obat'}
-		description="Harga per satuan dalam Rupiah, tanpa titik ribuan. Kode KFA dipakai saat mengirim resep ke SATUSEHAT."
-	>
-		<form class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4 lg:items-end" onsubmit={save} novalidate>
+<Dialog
+	open={!!editing}
+	error={failure}
+	onclose={() => {
+		editing = null;
+		failure = null;
+	}}
+	title={editing && editing !== 'new' ? 'Ubah obat' : 'Tambah obat'}
+	description="Harga per satuan dalam Rupiah, tanpa titik ribuan. Kode KFA dipakai saat mengirim resep ke SATUSEHAT."
+>
+	<form class="grid gap-4" onsubmit={save} novalidate>
+		<div class="grid gap-4 sm:grid-cols-2">
 			<Field label="Kode" id="code" error={errors.code}>
 				<Input id="code" bind:value={form.code} invalid={!!errors.code} />
 			</Field>
@@ -148,25 +170,16 @@
 			<Field label="Stok minimum" id="min_stock" error={errors.min_stock}>
 				<Input id="min_stock" bind:value={form.min_stock} inputmode="decimal" placeholder="0" />
 			</Field>
-			<div class="flex gap-2">
-				<Button type="submit" loading={busy}>{editing ? t('action.save') : t('action.add')}</Button>
-				{#if editing}
-					<Button
-						variant="outline"
-						onclick={() => {
-							editing = null;
-							form = { ...empty };
-						}}
-					>
-						{t('action.cancel')}
-					</Button>
-				{/if}
-			</div>
-		</form>
-	</Card>
-{/if}
+		</div>
+		<FormActions
+			label={editing === 'new' ? t('action.add') : t('action.save')}
+			loading={busy}
+			oncancel={() => (editing = null)}
+		/>
+	</form>
+</Dialog>
 
-<FormError message={failure} />
+<FormError message={editing ? null : failure} />
 
 <Card>
 	<div class="mb-3 flex flex-wrap items-end gap-3">

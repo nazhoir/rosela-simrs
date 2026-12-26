@@ -5,9 +5,10 @@
 	import type { Schemas } from '@rosela/api-client';
 	import { scheduleForm } from '@rosela/forms';
 	import { errorText, t } from '@rosela/i18n';
-	import { Badge, Button, Card, DataTable, Field, Input, Select } from '@rosela/ui';
+	import { Badge, Button, Card, DataTable, Dialog, Field, Input, Select } from '@rosela/ui';
 	import { onMount } from 'svelte';
 	import { api } from '#lib/api.js';
+	import FormActions from '#lib/components/form-actions.svelte';
 	import FormError from '#lib/components/form-error.svelte';
 	import { validate } from '#lib/forms.js';
 	import { session } from '#lib/session.svelte.js';
@@ -27,6 +28,7 @@
 	let errors = $state<Record<string, string>>({});
 	let failure = $state<string | null>(null);
 	let busy = $state(false);
+	let adding = $state(false);
 
 	async function load() {
 		const { data, error } = await api.GET('/api/v1/facilities/{facility_id}/schedules', {
@@ -48,6 +50,13 @@
 		await load();
 	});
 
+	function start() {
+		failure = null;
+		errors = {};
+		form.quota = '';
+		adding = true;
+	}
+
 	async function add(e: SubmitEvent) {
 		e.preventDefault();
 		failure = null;
@@ -61,7 +70,10 @@
 		});
 		busy = false;
 		if (error) failure = errorText(error);
-		else await load();
+		else {
+			adding = false;
+			await load();
+		}
 	}
 
 	async function toggle(s: Schemas['Schedule']) {
@@ -74,18 +86,22 @@
 	}
 </script>
 
-<h1 class="text-2xl font-extrabold">{t('nav.schedules')}</h1>
+<div class="flex flex-wrap items-center justify-between gap-3">
+	<h1 class="text-2xl font-extrabold">{t('nav.schedules')}</h1>
+	{#if session.can('core.schedule.manage')}
+		<Button onclick={start}>Tambah jadwal</Button>
+	{/if}
+</div>
 
-{#if session.can('core.schedule.manage')}
-	<Card
-		title="Tambah jadwal"
-		description="Hanya pegawai yang ditandai sebagai tenaga medis yang bisa dipilih. Kosongkan kuota bila tidak dibatasi."
-	>
-		<form
-			class="grid gap-4 sm:grid-cols-3 lg:grid-cols-[1fr_1fr_9rem_7rem_7rem_6rem_auto] lg:items-end"
-			onsubmit={add}
-			novalidate
-		>
+<Dialog
+	bind:open={adding}
+	error={failure}
+	onclose={() => (failure = null)}
+	title="Tambah jadwal"
+	description="Hanya pegawai yang ditandai sebagai tenaga medis yang bisa dipilih. Kosongkan kuota bila tidak dibatasi."
+>
+	<form class="grid gap-4" onsubmit={add} novalidate>
+		<div class="grid gap-4 sm:grid-cols-2">
 			<Field label="Poli" id="unit_id" error={errors.unit_id}>
 				<Select id="unit_id" bind:value={form.unit_id}>
 					<option value="">Pilih poli</option>
@@ -114,12 +130,12 @@
 			<Field label="Kuota" id="quota" error={errors.quota}>
 				<Input id="quota" bind:value={form.quota} inputmode="numeric" />
 			</Field>
-			<Button type="submit" loading={busy}>{t('action.add')}</Button>
-		</form>
-	</Card>
-{/if}
+		</div>
+		<FormActions label={t('action.add')} loading={busy} oncancel={() => (adding = false)} />
+	</form>
+</Dialog>
 
-<FormError message={failure} />
+<FormError message={adding ? null : failure} />
 
 <Card>
 	<DataTable columns={['Hari', 'Poli', 'Tenaga medis', 'Jam', 'Kuota', 'Status', '']} rows={items}>

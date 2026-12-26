@@ -6,11 +6,12 @@
 <script lang="ts">
 	import type { Schemas } from '@rosela/api-client';
 	import { errorText, formatDateTime, t } from '@rosela/i18n';
-	import { Badge, Button, Card, Field, Input, Select, Textarea } from '@rosela/ui';
+	import { Badge, Button, Card, Dialog, Field, Input, Select, Textarea } from '@rosela/ui';
 	import { onMount } from 'svelte';
 	import { resolve } from '$app/paths';
 	import { api } from '#lib/api.js';
 	import BpjsVisit from '#lib/components/bpjs-visit.svelte';
+	import FormActions from '#lib/components/form-actions.svelte';
 	import FormError from '#lib/components/form-error.svelte';
 	import { sexShort } from '#lib/format.js';
 	import { session } from '#lib/session.svelte.js';
@@ -57,7 +58,7 @@
 	let admitting = $state(false);
 	let q = $state('');
 	let results = $state<Schemas['PatientSummary'][]>([]);
-	let admission = $state({
+	const emptyAdmission = {
 		patient_id: '',
 		patient_name: '',
 		bed_id: '',
@@ -68,13 +69,17 @@
 		entitled_class: '' as Schemas['EntitledClass'] | '',
 		admission_diagnosis: '',
 		note: ''
-	});
+	};
+	let admission = $state({ ...emptyAdmission });
 
 	// Actions on the open admission.
 	let action = $state<'transfer' | 'attending' | 'discharge' | null>(null);
-	let move = $state({ bed_id: '', reason: '' });
+	/** The visit the texts below were typed for; they never carry over to another. */
+	let typedFor = '';
+	const emptyMove = { bed_id: '', reason: '' };
+	let move = $state({ ...emptyMove });
 	let attending = $state('');
-	let out = $state({
+	const emptyOut = {
 		kind: 'on_advice' as Schemas['DischargeKind'],
 		condition: 'improved' as Schemas['DischargeCondition'],
 		time_of_death: '',
@@ -83,7 +88,8 @@
 		hospital_course: '',
 		instructions: '',
 		follow_up: ''
-	});
+	};
+	let out = $state({ ...emptyOut });
 
 	const freeBeds = $derived(beds.filter((b) => b.status === 'available'));
 	const rooms = $derived.by(() => {
@@ -173,10 +179,30 @@
 		else failure = errorText(error);
 	}
 
+	function startAdmission() {
+		failure = null;
+		admission = { ...emptyAdmission };
+		q = '';
+		results = [];
+		admitting = true;
+	}
+
+	function startAction(which: NonNullable<typeof action>) {
+		failure = null;
+		attending = current?.attending_id ?? '';
+		if (current && typedFor !== current.visit.id) {
+			typedFor = current.visit.id;
+			move = { ...emptyMove };
+			out = { ...emptyOut };
+		}
+		action = which;
+	}
+
 	function fromEmergency(p: Schemas['PendingAdmission']) {
+		failure = null;
 		admitting = true;
 		admission = {
-			...admission,
+			...emptyAdmission,
 			patient_id: p.patient_id,
 			patient_name: `${p.patient_name} · No. RM ${p.mrn}`,
 			origin: 'emergency',
@@ -211,9 +237,6 @@
 		if (data) {
 			failure = null;
 			admitting = false;
-			results = [];
-			q = '';
-			admission = { ...admission, patient_id: '', patient_name: '', bed_id: '', note: '' };
 			current = data;
 			await reload();
 		} else failure = errorText(error);
@@ -267,7 +290,7 @@
 			failure = null;
 			current = res.data;
 			action = null;
-			move = { bed_id: '', reason: '' };
+			typedFor = '';
 			await reload();
 		} else failure = errorText(res.error);
 	}
@@ -306,12 +329,12 @@
 			</Button>
 		</div>
 		{#if can.admit}
-			<Button size="sm" onclick={() => (admitting = !admitting)}>Pasien masuk</Button>
+			<Button size="sm" onclick={startAdmission}>Pasien masuk</Button>
 		{/if}
 	</div>
 </div>
 
-<FormError message={failure} />
+<FormError message={admitting || action ? null : failure} />
 
 {#if availability.length > 0}
 	<ul class="flex flex-wrap gap-2" aria-label="Tempat tidur kosong per kelas">
@@ -359,113 +382,6 @@
 				</li>
 			{/each}
 		</ul>
-	</Card>
-{/if}
-
-{#if admitting}
-	<Card title="Pasien masuk rawat inap">
-		<form class="grid gap-3" onsubmit={admit}>
-			{#if admission.patient_id}
-				<p class="text-sm">
-					<strong>{admission.patient_name}</strong>
-					{#if admission.origin === 'emergency'}<Badge>
-							{t('admission.origin.emergency')}
-						</Badge>{/if}
-					<Button
-						size="sm"
-						variant="link"
-						onclick={() =>
-							(admission = { ...admission, patient_id: '', origin: 'direct', origin_visit_id: '' })}
-					>
-						Ganti
-					</Button>
-				</p>
-			{:else}
-				<div class="flex flex-wrap items-end gap-2">
-					<Field label="Nama, No. RM atau NIK" id="q">
-						<Input id="q" bind:value={q} />
-					</Field>
-					<Button size="sm" variant="outline" onclick={search}>Cari</Button>
-				</div>
-				<ul class="grid gap-1">
-					{#each results as r (r.id)}
-						<li>
-							<button
-								type="button"
-								class="w-full rounded-md px-3 py-2 text-left text-sm hover:bg-muted"
-								onclick={() =>
-									(admission = {
-										...admission,
-										patient_id: r.id,
-										patient_name: `${r.full_name} · No. RM ${r.mrn}`
-									})}
-							>
-								<strong>{r.full_name}</strong> · {r.mrn} · {sexShort(r.sex)}
-							</button>
-						</li>
-					{/each}
-				</ul>
-			{/if}
-			<div class="grid gap-3 sm:grid-cols-2">
-				<Field label="Tempat tidur" id="bed">
-					<Select id="bed" bind:value={admission.bed_id}>
-						<option value="">Pilih tempat tidur kosong</option>
-						{#each freeBeds as b (b.bed_id)}
-							<option value={b.bed_id}>
-								{b.unit_name} · {b.room_name}
-								{b.bed_code} · {t(`care_class.${b.care_class}`)}
-								{b.room_sex !== 'mixed' ? `· ${t(`room_sex.${b.room_sex}`)}` : ''}
-							</option>
-						{/each}
-					</Select>
-				</Field>
-				<Field label="Dokter penanggung jawab (DPJP)" id="dpjp">
-					<Select id="dpjp" bind:value={admission.attending_id}>
-						<option value="">Pilih dokter</option>
-						{#each doctors as d (d.id)}<option value={d.id}>{d.full_name}</option>{/each}
-					</Select>
-				</Field>
-				{#if admission.origin !== 'emergency'}
-					<Field label="Asal" id="origin">
-						<Select id="origin" bind:value={admission.origin}>
-							<option value="direct">{t('admission.origin.direct')}</option>
-							<option value="outpatient">{t('admission.origin.outpatient')}</option>
-						</Select>
-					</Field>
-				{/if}
-				<Field label="Penjamin" id="payer">
-					<Select id="payer" bind:value={admission.payer}>
-						<option value="self_pay">{t('payer.self_pay')}</option>
-						<option value="bpjs">{t('payer.bpjs')}</option>
-					</Select>
-				</Field>
-				{#if admission.payer === 'bpjs'}
-					<Field label="Hak kelas peserta" id="entitled">
-						<Select id="entitled" bind:value={admission.entitled_class}>
-							<option value="">Belum diketahui</option>
-							{#each ['class_1', 'class_2', 'class_3'] as c (c)}
-								<option value={c}>{t(`care_class.${c}`)}</option>
-							{/each}
-						</Select>
-					</Field>
-				{/if}
-			</div>
-			<Field label="Diagnosis masuk" id="adx">
-				<Input id="adx" bind:value={admission.admission_diagnosis} />
-			</Field>
-			<Field label="Catatan (opsional)" id="anote">
-				<Textarea id="anote" rows={2} bind:value={admission.note} />
-			</Field>
-			<div>
-				<Button
-					type="submit"
-					loading={busy}
-					disabled={!admission.patient_id || !admission.bed_id || !admission.attending_id}
-				>
-					Terima pasien
-				</Button>
-			</div>
-		</form>
 	</Card>
 {/if}
 
@@ -609,10 +525,10 @@
 				{#if !current.discharge}
 					<div class="mt-3 flex flex-wrap gap-2">
 						{#if can.admit}
-							<Button size="sm" variant="outline" onclick={() => (action = 'transfer')}>
+							<Button size="sm" variant="outline" onclick={() => startAction('transfer')}>
 								Pindah tempat tidur
 							</Button>
-							<Button size="sm" variant="outline" onclick={() => (action = 'attending')}>
+							<Button size="sm" variant="outline" onclick={() => startAction('attending')}>
 								Ganti DPJP
 							</Button>
 						{/if}
@@ -631,7 +547,7 @@
 							</a>
 						{/if}
 						{#if can.discharge}
-							<Button size="sm" onclick={() => (action = 'discharge')}>Pulangkan</Button>
+							<Button size="sm" onclick={() => startAction('discharge')}>Pulangkan</Button>
 						{/if}
 					</div>
 				{/if}
@@ -639,93 +555,6 @@
 
 			{#if current.visit.payer === 'bpjs'}
 				<BpjsVisit visitId={current.visit.id} inpatient />
-			{/if}
-
-			{#if action}
-				<Card
-					title={action === 'transfer'
-						? 'Pindah tempat tidur'
-						: action === 'attending'
-							? 'Ganti DPJP'
-							: 'Pulangkan pasien'}
-					description={action === 'discharge'
-						? 'Diagnosis utama diisi dulu di rekam medis. Resep draf terakhir ikut dikirim ke farmasi.'
-						: undefined}
-				>
-					<form class="grid gap-3" onsubmit={act}>
-						{#if action === 'transfer'}
-							<Field label="Tempat tidur tujuan" id="to">
-								<Select id="to" bind:value={move.bed_id}>
-									<option value="">Pilih tempat tidur kosong</option>
-									{#each freeBeds as b (b.bed_id)}
-										<option value={b.bed_id}>
-											{b.unit_name} · {b.room_name}
-											{b.bed_code} · {t(`care_class.${b.care_class}`)}
-										</option>
-									{/each}
-								</Select>
-							</Field>
-							<Field label="Alasan pindah" id="why">
-								<Input id="why" bind:value={move.reason} />
-							</Field>
-						{:else if action === 'attending'}
-							<Field label="DPJP baru" id="new-dpjp">
-								<Select id="new-dpjp" bind:value={attending}>
-									{#each doctors as d (d.id)}<option value={d.id}>{d.full_name}</option>{/each}
-								</Select>
-							</Field>
-						{:else}
-							<div class="grid gap-3 sm:grid-cols-2">
-								<Field label="Cara keluar" id="kind">
-									<Select id="kind" bind:value={out.kind}>
-										{#each kinds as k (k)}<option value={k}>
-												{t(`discharge.kind.${k}`)}
-											</option>{/each}
-									</Select>
-								</Field>
-								<Field label="Keadaan keluar" id="cond">
-									<Select id="cond" bind:value={out.condition}>
-										{#each conditions as c (c)}<option value={c}>
-												{t(`discharge.condition.${c}`)}
-											</option>{/each}
-									</Select>
-								</Field>
-								{#if out.kind === 'referred'}
-									<Field label="Faskes tujuan" id="ref">
-										<Input id="ref" bind:value={out.referred_to} />
-									</Field>
-								{/if}
-								{#if out.kind === 'died'}
-									<Field label="Waktu meninggal" id="tod">
-										<Input id="tod" type="datetime-local" bind:value={out.time_of_death} />
-									</Field>
-								{/if}
-							</div>
-							{#if out.kind === 'referred' || out.kind === 'against_advice'}
-								<Field label="Alasan" id="reason">
-									<Textarea id="reason" rows={2} bind:value={out.reason} />
-								</Field>
-							{/if}
-							<Field label="Ringkasan perawatan" id="course">
-								<Textarea id="course" rows={4} bind:value={out.hospital_course} />
-							</Field>
-							<Field label="Instruksi di rumah (opsional)" id="instr">
-								<Textarea id="instr" rows={2} bind:value={out.instructions} />
-							</Field>
-							<Field label="Kontrol (opsional)" id="fu">
-								<Input
-									id="fu"
-									placeholder="Poli penyakit dalam, 1 minggu"
-									bind:value={out.follow_up}
-								/>
-							</Field>
-						{/if}
-						<div class="flex gap-2">
-							<Button type="submit" loading={busy}>Simpan</Button>
-							<Button variant="ghost" onclick={() => (action = null)}>Batal</Button>
-						</div>
-					</form>
-				</Card>
 			{/if}
 
 			{#if current.discharge}
@@ -791,3 +620,204 @@
 		{/if}
 	</section>
 </div>
+
+<Dialog
+	bind:open={admitting}
+	title="Pasien masuk rawat inap"
+	size="lg"
+	error={failure}
+	onclose={() => (failure = null)}
+>
+	<form class="grid gap-3" onsubmit={admit}>
+		{#if admission.patient_id}
+			<p class="text-sm">
+				<strong>{admission.patient_name}</strong>
+				{#if admission.origin === 'emergency'}<Badge>
+						{t('admission.origin.emergency')}
+					</Badge>{/if}
+				<Button
+					size="sm"
+					variant="link"
+					onclick={() =>
+						(admission = { ...admission, patient_id: '', origin: 'direct', origin_visit_id: '' })}
+				>
+					Ganti
+				</Button>
+			</p>
+		{:else}
+			<div class="flex flex-wrap items-end gap-2">
+				<Field label="Nama, No. RM atau NIK" id="q">
+					<Input
+						id="q"
+						bind:value={q}
+						onkeydown={(e: KeyboardEvent) => e.key === 'Enter' && search(e)}
+					/>
+				</Field>
+				<Button size="sm" variant="outline" onclick={search}>Cari</Button>
+			</div>
+			<ul class="grid gap-1">
+				{#each results as r (r.id)}
+					<li>
+						<button
+							type="button"
+							class="w-full rounded-md px-3 py-2 text-left text-sm hover:bg-muted"
+							onclick={() =>
+								(admission = {
+									...admission,
+									patient_id: r.id,
+									patient_name: `${r.full_name} · No. RM ${r.mrn}`
+								})}
+						>
+							<strong>{r.full_name}</strong> · {r.mrn} · {sexShort(r.sex)}
+						</button>
+					</li>
+				{/each}
+			</ul>
+		{/if}
+		<div class="grid gap-3 sm:grid-cols-2">
+			<Field label="Tempat tidur" id="bed">
+				<Select id="bed" bind:value={admission.bed_id}>
+					<option value="">Pilih tempat tidur kosong</option>
+					{#each freeBeds as b (b.bed_id)}
+						<option value={b.bed_id}>
+							{b.unit_name} · {b.room_name}
+							{b.bed_code} · {t(`care_class.${b.care_class}`)}
+							{b.room_sex !== 'mixed' ? `· ${t(`room_sex.${b.room_sex}`)}` : ''}
+						</option>
+					{/each}
+				</Select>
+			</Field>
+			<Field label="Dokter penanggung jawab (DPJP)" id="dpjp">
+				<Select id="dpjp" bind:value={admission.attending_id}>
+					<option value="">Pilih dokter</option>
+					{#each doctors as d (d.id)}<option value={d.id}>{d.full_name}</option>{/each}
+				</Select>
+			</Field>
+			{#if admission.origin !== 'emergency'}
+				<Field label="Asal" id="origin">
+					<Select id="origin" bind:value={admission.origin}>
+						<option value="direct">{t('admission.origin.direct')}</option>
+						<option value="outpatient">{t('admission.origin.outpatient')}</option>
+					</Select>
+				</Field>
+			{/if}
+			<Field label="Penjamin" id="payer">
+				<Select id="payer" bind:value={admission.payer}>
+					<option value="self_pay">{t('payer.self_pay')}</option>
+					<option value="bpjs">{t('payer.bpjs')}</option>
+				</Select>
+			</Field>
+			{#if admission.payer === 'bpjs'}
+				<Field label="Hak kelas peserta" id="entitled">
+					<Select id="entitled" bind:value={admission.entitled_class}>
+						<option value="">Belum diketahui</option>
+						{#each ['class_1', 'class_2', 'class_3'] as c (c)}
+							<option value={c}>{t(`care_class.${c}`)}</option>
+						{/each}
+					</Select>
+				</Field>
+			{/if}
+		</div>
+		<Field label="Diagnosis masuk" id="adx">
+			<Input id="adx" bind:value={admission.admission_diagnosis} />
+		</Field>
+		<Field label="Catatan (opsional)" id="anote">
+			<Textarea id="anote" rows={2} bind:value={admission.note} />
+		</Field>
+		<FormActions
+			label="Terima pasien"
+			loading={busy}
+			disabled={!admission.patient_id || !admission.bed_id || !admission.attending_id}
+			oncancel={() => (admitting = false)}
+		/>
+	</form>
+</Dialog>
+
+<Dialog
+	open={!!action}
+	title={action === 'transfer'
+		? 'Pindah tempat tidur'
+		: action === 'attending'
+			? 'Ganti DPJP'
+			: 'Pulangkan pasien'}
+	description={action === 'discharge'
+		? 'Diagnosis utama diisi dulu di rekam medis. Resep draf terakhir ikut dikirim ke farmasi.'
+		: current?.visit.patient_name}
+	size={action === 'discharge' ? 'lg' : 'md'}
+	error={failure}
+	onclose={() => {
+		action = null;
+		failure = null;
+	}}
+>
+	<form class="grid gap-3" onsubmit={act}>
+		{#if action === 'transfer'}
+			<Field label="Tempat tidur tujuan" id="to">
+				<Select id="to" bind:value={move.bed_id}>
+					<option value="">Pilih tempat tidur kosong</option>
+					{#each freeBeds as b (b.bed_id)}
+						<option value={b.bed_id}>
+							{b.unit_name} · {b.room_name}
+							{b.bed_code} · {t(`care_class.${b.care_class}`)}
+						</option>
+					{/each}
+				</Select>
+			</Field>
+			<Field label="Alasan pindah" id="why">
+				<Input id="why" bind:value={move.reason} />
+			</Field>
+		{:else if action === 'attending'}
+			<Field label="DPJP baru" id="new-dpjp">
+				<Select id="new-dpjp" bind:value={attending}>
+					{#each doctors as d (d.id)}<option value={d.id}>{d.full_name}</option>{/each}
+				</Select>
+			</Field>
+		{:else}
+			<div class="grid gap-3 sm:grid-cols-2">
+				<Field label="Cara keluar" id="kind">
+					<Select id="kind" bind:value={out.kind}>
+						{#each kinds as k (k)}<option value={k}>
+								{t(`discharge.kind.${k}`)}
+							</option>{/each}
+					</Select>
+				</Field>
+				<Field label="Keadaan keluar" id="cond">
+					<Select id="cond" bind:value={out.condition}>
+						{#each conditions as c (c)}<option value={c}>
+								{t(`discharge.condition.${c}`)}
+							</option>{/each}
+					</Select>
+				</Field>
+				{#if out.kind === 'referred'}
+					<Field label="Faskes tujuan" id="ref">
+						<Input id="ref" bind:value={out.referred_to} />
+					</Field>
+				{/if}
+				{#if out.kind === 'died'}
+					<Field label="Waktu meninggal" id="tod">
+						<Input id="tod" type="datetime-local" bind:value={out.time_of_death} />
+					</Field>
+				{/if}
+			</div>
+			{#if out.kind === 'referred' || out.kind === 'against_advice'}
+				<Field label="Alasan" id="reason">
+					<Textarea id="reason" rows={2} bind:value={out.reason} />
+				</Field>
+			{/if}
+			<Field label="Ringkasan perawatan" id="course">
+				<Textarea id="course" rows={4} bind:value={out.hospital_course} />
+			</Field>
+			<Field label="Instruksi di rumah (opsional)" id="instr">
+				<Textarea id="instr" rows={2} bind:value={out.instructions} />
+			</Field>
+			<Field label="Kontrol (opsional)" id="fu">
+				<Input id="fu" placeholder="Poli penyakit dalam, 1 minggu" bind:value={out.follow_up} />
+			</Field>
+		{/if}
+		<FormActions
+			label={action === 'discharge' ? 'Pulangkan pasien' : t('action.save')}
+			loading={busy}
+			oncancel={() => (action = null)}
+		/>
+	</form>
+</Dialog>

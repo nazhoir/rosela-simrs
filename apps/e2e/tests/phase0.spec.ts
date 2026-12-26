@@ -54,9 +54,12 @@ test('a wrong password is refused with an Indonesian message', async ({ page }) 
 test('a unit is added and listed', async ({ page }) => {
 	await signIn(page, ADMIN.username, ADMIN.password);
 	await page.getByRole('link', { name: 'Unit' }).click();
-	await page.getByLabel('Kode').fill('poli-umum');
-	await page.getByLabel('Nama', { exact: true }).fill('Poli Umum');
-	await page.getByRole('button', { name: 'Tambah' }).click();
+	await page.getByRole('button', { name: 'Tambah unit' }).click();
+	const dialog = page.getByRole('dialog', { name: 'Tambah unit' });
+	await dialog.getByLabel('Kode').fill('poli-umum');
+	await dialog.getByLabel('Nama', { exact: true }).fill('Poli Umum');
+	await dialog.getByRole('button', { name: 'Tambah' }).click();
+	await expect(dialog).toBeHidden();
 	await expect(page.getByRole('cell', { name: 'POLI-UMUM' })).toBeVisible();
 });
 
@@ -64,11 +67,12 @@ test('a new user must replace the temporary password first', async ({ page }) =>
 	await signIn(page, ADMIN.username, ADMIN.password);
 	await page.getByRole('link', { name: 'Pengguna' }).click();
 	await page.getByRole('button', { name: 'Tambah pengguna' }).click();
-	await page.getByLabel('Nama pengguna').fill(NURSE.username);
-	await page.getByLabel('Nama tampilan').fill('Sari Perawat');
-	await page.getByLabel('Kata sandi sementara').fill(NURSE.temporary);
-	await page.getByLabel('Petugas', { exact: true }).check();
-	await page.getByRole('button', { name: 'Simpan' }).click();
+	const dialog = page.getByRole('dialog');
+	await dialog.getByLabel('Nama pengguna').fill(NURSE.username);
+	await dialog.getByLabel('Nama tampilan').fill('Sari Perawat');
+	await dialog.getByLabel('Kata sandi sementara').fill(NURSE.temporary);
+	await dialog.getByLabel('Petugas', { exact: true }).check();
+	await dialog.getByRole('button', { name: 'Simpan' }).click();
 	await expect(page.getByText('Pengguna Sari Perawat dibuat.')).toBeVisible();
 	await expect(page.getByText('Belum ganti kata sandi')).toBeVisible();
 

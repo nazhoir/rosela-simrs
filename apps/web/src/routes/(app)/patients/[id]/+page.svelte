@@ -5,9 +5,10 @@
 	import type { Schemas } from '@rosela/api-client';
 	import { patientForm } from '@rosela/forms';
 	import { errorText, formatDateTime, t } from '@rosela/i18n';
-	import { Badge, Button, Card, DataTable } from '@rosela/ui';
+	import { Badge, Button, Card, DataTable, Dialog } from '@rosela/ui';
 	import { page } from '$app/state';
 	import { api } from '#lib/api.js';
+	import FormActions from '#lib/components/form-actions.svelte';
 	import FormError from '#lib/components/form-error.svelte';
 	import PatientForm, { fromPatient } from '#lib/components/patient-form.svelte';
 	import PortalAccess from '#lib/components/portal-access.svelte';
@@ -45,13 +46,25 @@
 		load(patient_id);
 	});
 
+	function start() {
+		if (!patient) return;
+		form = fromPatient(patient);
+		errors = {};
+		failure = null;
+		saved = false;
+		editing = true;
+	}
+
 	async function save(e: SubmitEvent) {
 		e.preventDefault();
 		failure = null;
 		saved = false;
 		const v = validate(patientForm, form);
 		errors = v.errors ?? {};
-		if (!v.data) return;
+		if (!v.data) {
+			failure = 'Periksa isian yang ditandai.';
+			return;
+		}
 		busy = true;
 		const { data, error } = await api.PUT(
 			'/api/v1/facilities/{facility_id}/patients/{patient_id}',
@@ -108,52 +121,30 @@
 		<p class="text-sm text-muted-foreground">Pasien › {patient?.mrn ?? ''}</p>
 		<h1 class="text-3xl font-extrabold tracking-tight">{patient?.full_name ?? 'Pasien'}</h1>
 	</div>
-	{#if patient && session.can('patient.patient.manage') && !editing}
-		<Button variant="outline" onclick={() => (editing = true)}>Perbaiki identitas</Button>
+	{#if patient && session.can('patient.patient.manage')}
+		<Button variant="outline" onclick={start}>Perbaiki identitas</Button>
 	{/if}
 </div>
 
-<FormError message={failure} />
+<FormError message={editing ? null : failure} />
 {#if saved}<p class="text-sm text-accent-foreground" role="status">Perubahan disimpan.</p>{/if}
 
 {#if patient}
-	{#if editing}
-		<form class="grid gap-4" onsubmit={save} novalidate>
-			<PatientForm bind:value={form} {errors} />
-			<div class="flex gap-2">
-				<Button type="submit" loading={busy}>{t('action.save')}</Button>
-				<Button
-					variant="outline"
-					onclick={() => {
-						editing = false;
-						form = fromPatient(patient!);
-						errors = {};
-					}}
-				>
-					{t('action.cancel')}
-				</Button>
-			</div>
-			<p class="text-sm text-muted-foreground">
-				Nomor rekam medis tidak berubah. Setiap perbaikan tercatat di log audit.
-			</p>
-		</form>
-	{:else}
-		<Card title="Identitas">
-			<dl class="grid gap-x-6 gap-y-3 text-sm sm:grid-cols-2 lg:grid-cols-3">
-				{#each facts as [label, value] (label)}
-					<div class="grid gap-0.5">
-						<dt class="text-muted-foreground">{label}</dt>
-						<dd class={label === 'No. RM' || label === 'NIK' ? 'font-mono' : ''}>{value}</dd>
-					</div>
-				{/each}
-			</dl>
-			<p class="mt-4 text-xs text-muted-foreground">
-				Didaftarkan {formatDateTime(patient.created_at)}, terakhir diubah {formatDateTime(
-					patient.updated_at
-				)}.
-			</p>
-		</Card>
-	{/if}
+	<Card title="Identitas">
+		<dl class="grid gap-x-6 gap-y-3 text-sm sm:grid-cols-2 lg:grid-cols-3">
+			{#each facts as [label, value] (label)}
+				<div class="grid gap-0.5">
+					<dt class="text-muted-foreground">{label}</dt>
+					<dd class={label === 'No. RM' || label === 'NIK' ? 'font-mono' : ''}>{value}</dd>
+				</div>
+			{/each}
+		</dl>
+		<p class="mt-4 text-xs text-muted-foreground">
+			Didaftarkan {formatDateTime(patient.created_at)}, terakhir diubah {formatDateTime(
+				patient.updated_at
+			)}.
+		</p>
+	</Card>
 
 	{#if session.can('portal.access.manage')}
 		<PortalAccess patientId={patient_id} />
@@ -171,3 +162,17 @@
 		</DataTable>
 	</Card>
 {/if}
+
+<Dialog
+	bind:open={editing}
+	title="Perbaiki identitas"
+	description="Nomor rekam medis tidak berubah. Setiap perbaikan tercatat di log audit."
+	size="xl"
+	error={failure}
+	onclose={() => (failure = null)}
+>
+	<form class="grid gap-6" onsubmit={save} novalidate>
+		<PatientForm bind:value={form} {errors} />
+		<FormActions loading={busy} oncancel={() => (editing = false)} />
+	</form>
+</Dialog>

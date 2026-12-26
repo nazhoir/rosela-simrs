@@ -5,11 +5,22 @@
 <script lang="ts">
 	import type { Schemas } from '@rosela/api-client';
 	import { errorText, formatDateTime, formatRupiah, t } from '@rosela/i18n';
-	import { Badge, Button, Card, Checkbox, Field, Input, Select, Textarea } from '@rosela/ui';
+	import {
+		Badge,
+		Button,
+		Card,
+		Checkbox,
+		Dialog,
+		Field,
+		Input,
+		Select,
+		Textarea
+	} from '@rosela/ui';
 	import { api } from '#lib/api.js';
+	import FormActions from '#lib/components/form-actions.svelte';
 	import FormError from '#lib/components/form-error.svelte';
 	import { connectEvents } from '#lib/events.js';
-	import { formatDate, formatTime, sexShort } from '#lib/format.js';
+	import { formatDate, formatDay, formatTime, sexShort } from '#lib/format.js';
 	import { session } from '#lib/session.svelte.js';
 
 	type Status = 'submitted' | 'reviewed' | 'dispensed';
@@ -22,6 +33,12 @@
 	let rx = $state<Schemas['PharmacyPrescription'] | null>(null);
 	let failure = $state<string | null>(null);
 	let busy = $state(false);
+	let dialog = $state<'review' | 'dispense' | null>(null);
+	function openDialog(which: 'review' | 'dispense') {
+		failure = null;
+		if (rx) show(rx);
+		dialog = which;
+	}
 	let checks = $state({ administrative: false, pharmaceutical: false, clinical: false, note: '' });
 	let given = $state<Record<string, { quantity: string; short_reason: string }>>({});
 	let handover = $state({
@@ -101,7 +118,7 @@
 					if (e.name !== 'pharmacy.changed') return;
 					void loadList();
 					const data = e.data as { prescription_id?: string };
-					if (data.prescription_id && data.prescription_id === selectedId && !busy)
+					if (data.prescription_id && data.prescription_id === selectedId && !busy && !dialog)
 						void open(data.prescription_id);
 				},
 				onReconnect: () => void loadList()
@@ -132,6 +149,7 @@
 			failure = errorText(error);
 			return;
 		}
+		dialog = null;
 		show(data);
 		await loadList();
 	}
@@ -163,6 +181,7 @@
 			failure = errorText(error);
 			return;
 		}
+		dialog = null;
 		rx = data;
 		await loadList();
 	}
@@ -210,7 +229,7 @@
 	</div>
 </div>
 
-<FormError message={failure} />
+<FormError message={dialog ? null : failure} />
 
 <div class="flex flex-wrap items-start gap-4">
 	<section class="grid min-w-72 flex-[1_1_320px] gap-2 print:hidden" aria-label="Daftar resep">
@@ -286,9 +305,6 @@
 								<th class="px-2 py-2 font-medium">Aturan pakai</th>
 								<th class="px-2 py-2 font-medium">Diresepkan</th>
 								<th class="px-2 py-2 font-medium">Harga satuan</th>
-								{#if rx.entry.status === 'reviewed' && canDispense}
-									<th class="px-2 py-2 font-medium">Diserahkan</th>
-								{/if}
 							</tr>
 						</thead>
 						<tbody class="divide-y">
@@ -320,23 +336,6 @@
 									<td class="px-2 py-2 tabular-nums">
 										{priceOf(i.drug_id) ? formatRupiah(priceOf(i.drug_id)!.price) : '-'}
 									</td>
-									{#if rx.entry.status === 'reviewed' && canDispense}
-										<td class="grid gap-1 px-2 py-2">
-											<Input
-												bind:value={given[i.id].quantity}
-												inputmode="decimal"
-												class="w-24"
-												aria-label="Jumlah diserahkan {i.drug_name}"
-											/>
-											{#if short(i.id, i.quantity)}
-												<Input
-													bind:value={given[i.id].short_reason}
-													placeholder="Alasan kurang, misal stok kosong"
-													aria-label="Alasan kurang {i.drug_name}"
-												/>
-											{/if}
-										</td>
-									{/if}
 								</tr>
 							{/each}
 						</tbody>
@@ -349,7 +348,7 @@
 						<div class="break-inside-avoid rounded border border-black p-3 text-sm text-black">
 							<p class="font-bold">{session.facility?.facility.name ?? ''}</p>
 							<p>
-								{formatDate(rx.entry.submitted_at?.slice(0, 10) ?? '')} · No. RM {rx.patient.mrn}
+								{formatDay(rx.entry.submitted_at)} · No. RM {rx.patient.mrn}
 							</p>
 							<p class="font-semibold">{rx.patient.full_name}</p>
 							<p class="mt-1 text-base font-bold">{i.drug_name}</p>
@@ -362,37 +361,9 @@
 
 			{#if rx.entry.status === 'submitted'}
 				{#if canDispense}
-					<Card
-						title="Telaah resep"
-						description="Bila ada yang tidak sesuai, hubungi dokter penulis resep sebelum melanjutkan."
-					>
-						<form class="grid gap-3" onsubmit={review}>
-							<label class="flex items-start gap-2 text-sm">
-								<Checkbox bind:checked={checks.administrative} class="mt-0.5" />
-								<span>Administratif sesuai: identitas pasien, dokter, tanggal resep</span>
-							</label>
-							<label class="flex items-start gap-2 text-sm">
-								<Checkbox bind:checked={checks.pharmaceutical} class="mt-0.5" />
-								<span>Farmasetik sesuai: bentuk sediaan, kekuatan, stabilitas, kompatibilitas</span>
-							</label>
-							<label class="flex items-start gap-2 text-sm">
-								<Checkbox bind:checked={checks.clinical} class="mt-0.5" />
-								<span>Klinis sesuai: dosis, duplikasi, interaksi, alergi, kontraindikasi</span>
-							</label>
-							<Field label="Catatan telaah" id="review_note">
-								<Textarea id="review_note" bind:value={checks.note} rows={2} />
-							</Field>
-							<div>
-								<Button
-									type="submit"
-									loading={busy}
-									disabled={!checks.administrative || !checks.pharmaceutical || !checks.clinical}
-								>
-									Simpan telaah
-								</Button>
-							</div>
-						</form>
-					</Card>
+					<div class="print:hidden">
+						<Button onclick={() => openDialog('review')}>Telaah resep</Button>
+					</div>
 				{/if}
 			{:else if rx.review}
 				<p class="text-sm text-muted-foreground print:hidden">
@@ -403,45 +374,10 @@
 			{/if}
 
 			{#if rx.entry.status === 'reviewed' && canDispense}
-				<Card title="Penyerahan obat">
-					<form class="grid gap-3" onsubmit={dispense}>
-						<div class="grid gap-3 sm:grid-cols-2">
-							<Field label="Diterima oleh" id="received_by">
-								<Input id="received_by" bind:value={handover.received_by} required />
-							</Field>
-							<Field label="Hubungan dengan pasien" id="relation">
-								<Select id="relation" bind:value={handover.receiver_relation}>
-									{#each ['patient', 'family', 'other'] as r (r)}
-										<option value={r}>{t(`receiver.${r}`)}</option>
-									{/each}
-								</Select>
-							</Field>
-						</div>
-						<label class="flex items-start gap-2 text-sm">
-							<Checkbox bind:checked={handover.counselled} class="mt-0.5" />
-							<span>
-								Informasi obat (PIO) sudah diberikan: cara pakai, waktu, efek samping, penyimpanan
-							</span>
-						</label>
-						<Field label="Catatan" id="handover_note">
-							<Input id="handover_note" bind:value={handover.note} />
-						</Field>
-						<div class="flex flex-wrap items-center justify-between gap-3">
-							<p class="text-sm">
-								Perkiraan biaya obat <strong class="tabular-nums">
-									{formatRupiah(total.toFixed(2))}
-								</strong>
-								<span class="text-muted-foreground">· dibayar di kasir</span>
-							</p>
-							<div class="flex gap-2">
-								<Button variant="outline" onclick={() => window.print()}>Cetak etiket</Button>
-								<Button type="submit" loading={busy} disabled={!handover.counselled}>
-									Serahkan obat
-								</Button>
-							</div>
-						</div>
-					</form>
-				</Card>
+				<div class="flex flex-wrap gap-2 print:hidden">
+					<Button onclick={() => openDialog('dispense')}>Serahkan obat</Button>
+					<Button variant="outline" onclick={() => window.print()}>Cetak etiket</Button>
+				</div>
 			{/if}
 
 			{#if rx.dispense}
@@ -485,3 +421,119 @@
 		{/if}
 	</section>
 </div>
+
+<Dialog
+	open={dialog === 'review'}
+	title="Telaah resep"
+	description="Bila ada yang tidak sesuai, hubungi dokter penulis resep sebelum melanjutkan."
+	error={failure}
+	onclose={() => {
+		dialog = null;
+		failure = null;
+	}}
+>
+	<form class="grid gap-3" onsubmit={review}>
+		<label class="flex items-start gap-2 text-sm">
+			<Checkbox bind:checked={checks.administrative} class="mt-0.5" />
+			<span>Administratif sesuai: identitas pasien, dokter, tanggal resep</span>
+		</label>
+		<label class="flex items-start gap-2 text-sm">
+			<Checkbox bind:checked={checks.pharmaceutical} class="mt-0.5" />
+			<span>Farmasetik sesuai: bentuk sediaan, kekuatan, stabilitas, kompatibilitas</span>
+		</label>
+		<label class="flex items-start gap-2 text-sm">
+			<Checkbox bind:checked={checks.clinical} class="mt-0.5" />
+			<span>Klinis sesuai: dosis, duplikasi, interaksi, alergi, kontraindikasi</span>
+		</label>
+		<Field label="Catatan telaah" id="review_note">
+			<Textarea id="review_note" bind:value={checks.note} rows={2} />
+		</Field>
+		<FormActions
+			label="Simpan telaah"
+			loading={busy}
+			disabled={!checks.administrative || !checks.pharmaceutical || !checks.clinical}
+			oncancel={() => (dialog = null)}
+		/>
+	</form>
+</Dialog>
+
+<Dialog
+	open={dialog === 'dispense'}
+	title="Penyerahan obat"
+	description={rx ? `${rx.patient.full_name} · No. RM ${rx.patient.mrn}` : undefined}
+	size="lg"
+	error={failure}
+	onclose={() => {
+		dialog = null;
+		failure = null;
+	}}
+>
+	{#if rx}
+		<form class="grid gap-4" onsubmit={dispense}>
+			<ul class="grid gap-3">
+				{#each rx.prescription.items as i (i.id)}
+					{#if given[i.id]}
+						<li class="grid gap-3 rounded-lg border p-3 sm:grid-cols-[1fr_auto]">
+							<div class="text-sm">
+								<p class="font-medium">{i.drug_name}</p>
+								<p class="text-muted-foreground">
+									{i.dose}, {i.frequency} · diresepkan {Number(i.quantity)}
+									{priceOf(i.drug_id)?.unit ?? ''}
+									{priceOf(i.drug_id)?.available != null
+										? `· stok depo ${Number(priceOf(i.drug_id)!.available)}`
+										: ''}
+								</p>
+							</div>
+							<Input
+								bind:value={given[i.id].quantity}
+								inputmode="decimal"
+								class="sm:w-24"
+								aria-label="Jumlah diserahkan {i.drug_name}"
+							/>
+							{#if short(i.id, i.quantity)}
+								<div class="sm:col-span-2">
+									<Input
+										bind:value={given[i.id].short_reason}
+										placeholder="Alasan kurang, misal stok kosong"
+										aria-label="Alasan kurang {i.drug_name}"
+									/>
+								</div>
+							{/if}
+						</li>
+					{/if}
+				{/each}
+			</ul>
+			<div class="grid gap-3 sm:grid-cols-2">
+				<Field label="Diterima oleh" id="received_by">
+					<Input id="received_by" bind:value={handover.received_by} required />
+				</Field>
+				<Field label="Hubungan dengan pasien" id="relation">
+					<Select id="relation" bind:value={handover.receiver_relation}>
+						{#each ['patient', 'family', 'other'] as r (r)}
+							<option value={r}>{t(`receiver.${r}`)}</option>
+						{/each}
+					</Select>
+				</Field>
+			</div>
+			<label class="flex items-start gap-2 text-sm">
+				<Checkbox bind:checked={handover.counselled} class="mt-0.5" />
+				<span>
+					Informasi obat (PIO) sudah diberikan: cara pakai, waktu, efek samping, penyimpanan
+				</span>
+			</label>
+			<Field label="Catatan" id="handover_note">
+				<Input id="handover_note" bind:value={handover.note} />
+			</Field>
+			<p class="text-sm">
+				Perkiraan biaya obat <strong class="tabular-nums">{formatRupiah(total.toFixed(2))}</strong>
+				<span class="text-muted-foreground">· dibayar di kasir</span>
+			</p>
+			<FormActions
+				label="Serahkan obat"
+				loading={busy}
+				disabled={!handover.counselled}
+				oncancel={() => (dialog = null)}
+			/>
+		</form>
+	{/if}
+</Dialog>

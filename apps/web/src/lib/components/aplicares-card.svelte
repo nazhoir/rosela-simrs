@@ -5,9 +5,11 @@
 <script lang="ts">
 	import type { Schemas } from '@rosela/api-client';
 	import { errorText, formatDateTime, t } from '@rosela/i18n';
-	import { Badge, Button, Card, Field, Input } from '@rosela/ui';
+	import { Badge, Button, Card, Dialog, Field, Input } from '@rosela/ui';
 	import { onMount } from 'svelte';
 	import { api } from '#lib/api.js';
+	import FormActions from '#lib/components/form-actions.svelte';
+	import Facts from '#lib/components/facts.svelte';
 	import FormError from '#lib/components/form-error.svelte';
 
 	let { facilityId }: { facilityId: string } = $props();
@@ -19,6 +21,7 @@
 	let failure = $state<string | null>(null);
 	let saved = $state(false);
 	let busy = $state(false);
+	let editing = $state(false);
 	const tone = (s: Schemas['AplicaresStatus'] | null | undefined) =>
 		s === 'sent' ? 'success' : s === 'failed' ? 'danger' : 'neutral';
 	const statusText: Record<Schemas['AplicaresStatus'], string> = {
@@ -30,8 +33,19 @@
 
 	function take(s: Schemas['AplicaresSettings']) {
 		current = s;
-		form = { enabled: s.enabled, aplicares_url: s.aplicares_url ?? '', user_key: '' };
-		codes = Object.fromEntries(s.classes.map((c) => [c.care_class, c.code]));
+	}
+
+	function start() {
+		if (!current) return;
+		failure = null;
+		saved = false;
+		form = {
+			enabled: current.enabled,
+			aplicares_url: current.aplicares_url ?? '',
+			user_key: ''
+		};
+		codes = Object.fromEntries(current.classes.map((c) => [c.care_class, c.code]));
+		editing = true;
 	}
 
 	async function load() {
@@ -68,6 +82,7 @@
 		if (data) {
 			failure = null;
 			saved = true;
+			editing = false;
 			take(data);
 			await load();
 		} else failure = errorText(error);
@@ -89,51 +104,33 @@
 		title="Ketersediaan tempat tidur (Aplicares)"
 		description="Setiap kali tempat tidur di sebuah kamar berubah, jumlah kapasitas dan yang kosong dikirim ke BPJS."
 	>
-		<FormError message={failure} />
-		<form class="grid gap-3" onsubmit={save}>
-			<label class="flex items-center gap-2 text-sm">
-				<input type="checkbox" bind:checked={form.enabled} /> Kirim ketersediaan tempat tidur ke BPJS
-			</label>
-			<div class="grid gap-3 sm:grid-cols-2">
-				<Field label="Alamat Aplicares" id="apl-url">
-					<Input id="apl-url" bind:value={form.aplicares_url} placeholder="https://…" />
-				</Field>
-				<Field
-					label={current.has_user_key
-						? 'User key Aplicares (kosongkan jika tidak diganti)'
-						: 'User key Aplicares (kosongkan untuk memakai user key VClaim)'}
-					id="apl-key"
-				>
-					<Input id="apl-key" type="password" bind:value={form.user_key} autocomplete="off" />
-				</Field>
-			</div>
-			<details class="text-sm">
-				<summary class="cursor-pointer font-medium">Kode kelas BPJS</summary>
-				<p class="my-2 text-muted-foreground">
-					Cocokkan dengan referensi kelas Aplicares dari BPJS. Kosongkan untuk memakai kode bawaan.
-				</p>
-				<div class="grid gap-2 sm:grid-cols-3">
-					{#each current.classes as c (c.care_class)}
-						<Field label={t(`care_class.${c.care_class}`)} id={`apl-${c.care_class}`}>
-							<Input
-								id={`apl-${c.care_class}`}
-								bind:value={codes[c.care_class]}
-								placeholder={c.default_code}
-							/>
-						</Field>
-					{/each}
-				</div>
-			</details>
-			<div class="flex flex-wrap items-center gap-3">
-				<Button type="submit" loading={busy}>{t('action.save')}</Button>
-				{#if current.enabled}
-					<Button variant="outline" loading={busy} onclick={sendAll}>
+		{#snippet actions()}
+			<div class="flex flex-wrap items-center gap-2">
+				<Badge tone={current?.enabled ? 'success' : 'neutral'}>
+					{current?.enabled ? 'Aktif' : 'Nonaktif'}
+				</Badge>
+				{#if current?.enabled}
+					<Button size="sm" variant="outline" loading={busy} onclick={sendAll}>
 						Kirim ulang semua kamar
 					</Button>
 				{/if}
-				{#if saved}<Badge tone="success">Tersimpan</Badge>{/if}
+				<Button size="sm" variant="outline" onclick={start}>Ubah pengaturan</Button>
 			</div>
-		</form>
+		{/snippet}
+		<FormError message={editing ? null : failure} />
+		<Facts
+			items={[
+				['Alamat Aplicares', current.aplicares_url],
+				['User key', current.has_user_key ? 'Tersimpan' : 'Memakai user key VClaim'],
+				[
+					'Kode kelas',
+					current.classes
+						.map((c) => `${t(`care_class.${c.care_class}`)} ${c.code || c.default_code}`)
+						.join(', ')
+				]
+			]}
+		/>
+		{#if saved}<p class="mt-3 text-sm text-success" role="status">Tersimpan.</p>{/if}
 		{#if rooms.length > 0}
 			<div class="mt-4 overflow-x-auto">
 				<table class="w-full text-left text-sm">
@@ -174,4 +171,48 @@
 			</div>
 		{/if}
 	</Card>
+
+	<Dialog
+		bind:open={editing}
+		title="Ketersediaan tempat tidur (Aplicares)"
+		error={failure}
+		onclose={() => (failure = null)}
+	>
+		<form class="grid gap-3" onsubmit={save}>
+			<label class="flex items-center gap-2 text-sm">
+				<input type="checkbox" bind:checked={form.enabled} /> Kirim ketersediaan tempat tidur ke BPJS
+			</label>
+			<div class="grid gap-3 sm:grid-cols-2">
+				<Field label="Alamat Aplicares" id="apl-url">
+					<Input id="apl-url" bind:value={form.aplicares_url} placeholder="https://…" />
+				</Field>
+				<Field
+					label={current.has_user_key
+						? 'User key Aplicares (kosongkan jika tidak diganti)'
+						: 'User key Aplicares (kosongkan untuk memakai user key VClaim)'}
+					id="apl-key"
+				>
+					<Input id="apl-key" type="password" bind:value={form.user_key} autocomplete="off" />
+				</Field>
+			</div>
+			<details class="text-sm">
+				<summary class="cursor-pointer font-medium">Kode kelas BPJS</summary>
+				<p class="my-2 text-muted-foreground">
+					Cocokkan dengan referensi kelas Aplicares dari BPJS. Kosongkan untuk memakai kode bawaan.
+				</p>
+				<div class="grid gap-2 sm:grid-cols-3">
+					{#each current.classes as c (c.care_class)}
+						<Field label={t(`care_class.${c.care_class}`)} id={`apl-${c.care_class}`}>
+							<Input
+								id={`apl-${c.care_class}`}
+								bind:value={codes[c.care_class]}
+								placeholder={c.default_code}
+							/>
+						</Field>
+					{/each}
+				</div>
+			</details>
+			<FormActions loading={busy} oncancel={() => (editing = false)} />
+		</form>
+	</Dialog>
 {/if}

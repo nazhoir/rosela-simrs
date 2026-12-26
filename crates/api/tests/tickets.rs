@@ -146,6 +146,11 @@ async fn cashier_numbers_from_kiosk_to_counter(pool: PgPool) {
     assert_eq!(res.status, StatusCode::OK, "{}", res.body);
     assert_eq!(res.body["queue_code"], "K-001");
     assert_eq!(res.body["counter"], "2");
+    // Times are RFC 3339 text, which the pages can read.
+    for time in ["issued_at", "called_at"] {
+        let time = &res.body[time];
+        assert!(time.as_str().is_some_and(|t| t.contains('T')), "{time}");
+    }
     let first = res.body["id"].as_str().unwrap().to_owned();
     let mut called = None;
     for _ in 0..4 {

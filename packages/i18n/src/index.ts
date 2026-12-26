@@ -26,11 +26,18 @@ export function isApiErrorBody(value: unknown): value is ApiErrorBody {
 	);
 }
 
-/** Indonesian text for any error value returned by the API client. */
-export function errorText(value: unknown): string {
+/**
+ * Indonesian text for any error value returned by the API client. A general
+ * message ("this field is required") names its field, unless `bare` is set
+ * because the text already stands under that field.
+ */
+export function errorText(value: unknown, { bare = false } = {}): string {
 	if (isApiErrorBody(value)) {
-		const known = value.error.code in messages;
-		return known ? t(value.error.code, value.error.params) : t('common.internal');
+		const { code, params } = value.error;
+		if (!(code in messages)) return t('common.internal');
+		const field = `field.${params?.field}`;
+		const named = !bare && code.startsWith('common.') && field in messages;
+		return named ? `${t(field)}: ${t(code, params)}` : t(code, params);
 	}
 	return t('common.network');
 }

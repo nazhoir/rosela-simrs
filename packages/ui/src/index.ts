@@ -8,6 +8,7 @@ export { default as Button, buttonVariants } from './components/button.svelte';
 export { default as Card } from './components/card.svelte';
 export { default as Checkbox } from './components/checkbox.svelte';
 export { default as DataTable } from './components/data-table.svelte';
+export { default as Dialog } from './components/dialog.svelte';
 export { default as Field } from './components/field.svelte';
 export { default as Input } from './components/input.svelte';
 export { default as Label } from './components/label.svelte';

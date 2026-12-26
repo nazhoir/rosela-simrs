@@ -6,12 +6,13 @@
 <script lang="ts">
 	import type { Schemas } from '@rosela/api-client';
 	import { errorText, formatDateTime, t } from '@rosela/i18n';
-	import { Badge, Button, Card, Field, Input, Select, Textarea } from '@rosela/ui';
+	import { Badge, Button, Card, Dialog, Field, Input, Select, Textarea } from '@rosela/ui';
 	import { onMount } from 'svelte';
 	import { page } from '$app/state';
 	import { api } from '#lib/api.js';
+	import FormActions from '#lib/components/form-actions.svelte';
 	import FormError from '#lib/components/form-error.svelte';
-	import { formatDate, formatTime, sexShort } from '#lib/format.js';
+	import { formatDate, formatTime, readNumber, sexShort } from '#lib/format.js';
 	import { session } from '#lib/session.svelte.js';
 
 	type Booking = Schemas['SurgeryBooking'];
@@ -27,7 +28,8 @@
 	};
 	const today = () => new Date().toLocaleDateString('sv-SE', { timeZone: 'Asia/Jakarta' });
 
-	let view = $state<'schedule' | 'book' | 'theatres'>('schedule');
+	let view = $state<'schedule' | 'theatres'>('schedule');
+	let dialog = $state<'book' | 'checklist' | 'report' | 'move' | 'cancel' | 'theatre' | null>(null);
 	let day = $state(today());
 	let bookings = $state<Booking[]>([]);
 	let current = $state<Booking | null>(null);
@@ -163,9 +165,15 @@
 		busy = false;
 		if (res.data) {
 			failure = null;
+			dialog = null;
 			take(res.data);
 			await loadDay();
 		} else failure = errorText(res.error);
+	}
+
+	function openDialog(which: NonNullable<typeof dialog>) {
+		failure = null;
+		dialog = which;
 	}
 
 	const path = () => ({ facility_id, booking_id: current!.id });
@@ -215,7 +223,7 @@
 					procedure_performed: report.procedure_performed,
 					findings: blank(report.findings),
 					complications: blank(report.complications),
-					blood_loss_ml: report.blood_loss_ml === '' ? undefined : Number(report.blood_loss_ml),
+					blood_loss_ml: readNumber(report.blood_loss_ml),
 					specimen: blank(report.specimen),
 					implant: blank(report.implant)
 				}
@@ -223,7 +231,8 @@
 		);
 	}
 
-	async function cancel() {
+	async function cancel(e: SubmitEvent) {
+		e.preventDefault();
 		busy = true;
 		await after(
 			await api.POST('/api/v1/facilities/{facility_id}/surgery/bookings/{booking_id}/cancel', {
@@ -268,12 +277,12 @@
 	let form = $state({ ...emptyForm });
 
 	async function openBooking() {
-		view = 'book';
+		form = { ...emptyForm, theatre_id: active[0]?.id ?? '' };
+		openDialog('book');
 		const { data } = await api.GET('/api/v1/facilities/{facility_id}/inpatient/admissions', {
 			params: { path: { facility_id }, query: {} }
 		});
 		admissions = data?.items ?? [];
-		form = { ...emptyForm, theatre_id: active[0]?.id ?? '' };
 	}
 
 	async function book(e: SubmitEvent) {
@@ -306,6 +315,7 @@
 				? new Date(data.scheduled_at).toLocaleDateString('sv-SE', { timeZone: 'Asia/Jakarta' })
 				: day;
 			view = 'schedule';
+			dialog = null;
 			take(data);
 			await loadDay();
 		} else failure = errorText(error);
@@ -314,6 +324,12 @@
 	// ----- theatres -----------------------------------------------------------------
 	let theatre = $state({ code: '', name: '' });
 	let theatreEdit = $state<string | null>(null);
+
+	function startTheatre(x?: Schemas['Theatre']) {
+		theatreEdit = x?.id ?? null;
+		theatre = { code: x?.code ?? '', name: x?.name ?? '' };
+		openDialog('theatre');
+	}
 
 	async function saveTheatre(e: SubmitEvent) {
 		e.preventDefault();
@@ -331,8 +347,7 @@
 		if (error) failure = errorText(error);
 		else {
 			failure = null;
-			theatre = { code: '', name: '' };
-			theatreEdit = null;
+			dialog = null;
 			await loadReference();
 		}
 	}
@@ -367,9 +382,7 @@
 			Jadwal
 		</Button>
 		{#if can.book}
-			<Button size="sm" variant={view === 'book' ? 'default' : 'outline'} onclick={openBooking}>
-				Jadwalkan operasi
-			</Button>
+			<Button size="sm" variant="outline" onclick={openBooking}>Jadwalkan operasi</Button>
 		{/if}
 		{#if can.manage}
 			<Button
@@ -383,7 +396,7 @@
 	</div>
 </div>
 
-<FormError message={failure} />
+<FormError message={dialog ? null : failure} />
 
 {#if view === 'schedule'}
 	<div class="flex flex-wrap items-end gap-3 print:hidden">
@@ -534,42 +547,9 @@
 						{/each}
 					</ol>
 					{#if nextPhase && can.checklist}
-						<form
-							class="mt-4 grid gap-3 border-t pt-4 print:hidden"
-							onsubmit={saveChecklist}
-							novalidate
-						>
-							<p class="font-semibold">{t(`surgery.phase.${nextPhase}`)}</p>
-							{#each nextItems as i (i.code)}
-								<fieldset class="flex flex-wrap items-center gap-3 text-sm">
-									<legend class="sr-only">{t(`surgery.item.${i.code}`)}</legend>
-									<span class="min-w-64 flex-1">{t(`surgery.item.${i.code}`)}</span>
-									<label class="flex items-center gap-1">
-										<input type="radio" name={i.code} value="yes" bind:group={answers[i.code]} />
-										Ya
-									</label>
-									{#if i.may_not_apply}
-										<label class="flex items-center gap-1">
-											<input
-												type="radio"
-												name={i.code}
-												value="not_applicable"
-												bind:group={answers[i.code]}
-											/>
-											Tidak berlaku
-										</label>
-									{/if}
-								</fieldset>
-							{/each}
-							<Field label="Catatan" id="ck-note">
-								<Input id="ck-note" bind:value={checklistNote} />
-							</Field>
-							<div>
-								<Button type="submit" loading={busy}>
-									Simpan {t(`surgery.phase.${nextPhase}`)}
-								</Button>
-							</div>
-						</form>
+						<Button class="mt-4 print:hidden" onclick={() => openDialog('checklist')}>
+							Isi {t(`surgery.phase.${nextPhase}`)}
+						</Button>
 					{/if}
 				</Card>
 
@@ -622,38 +602,11 @@
 						</p>
 					</Card>
 				{:else if current.status === 'in_progress' && can.report}
-					<Card title="Tulis laporan operasi" class="print:hidden">
-						<form class="grid gap-3 sm:grid-cols-2" onsubmit={saveReport} novalidate>
-							<Field label="Diagnosis pra operasi" id="r-pre">
-								<Input id="r-pre" bind:value={report.preoperative_diagnosis} />
-							</Field>
-							<Field label="Diagnosis pasca operasi" id="r-post">
-								<Input id="r-post" bind:value={report.postoperative_diagnosis} />
-							</Field>
-							<div class="sm:col-span-2">
-								<Field label="Tindakan yang dikerjakan" id="r-proc">
-									<Textarea id="r-proc" bind:value={report.procedure_performed} rows={3} />
-								</Field>
-							</div>
-							<div class="sm:col-span-2">
-								<Field label="Temuan" id="r-find">
-									<Textarea id="r-find" bind:value={report.findings} rows={3} />
-								</Field>
-							</div>
-							<Field label="Komplikasi" id="r-comp">
-								<Input id="r-comp" bind:value={report.complications} />
-							</Field>
-							<Field label="Perdarahan (ml)" id="r-blood">
-								<Input id="r-blood" type="number" min="0" bind:value={report.blood_loss_ml} />
-							</Field>
-							<Field label="Spesimen" id="r-spec">
-								<Input id="r-spec" bind:value={report.specimen} />
-							</Field>
-							<Field label="Implan" id="r-impl">
-								<Input id="r-impl" bind:value={report.implant} />
-							</Field>
-							<div><Button type="submit" loading={busy}>Simpan laporan</Button></div>
-						</form>
+					<Card title="Laporan operasi" class="print:hidden">
+						<p class="mb-3 text-sm text-muted-foreground">
+							Laporan operasi wajib diisi sebelum operasi diselesaikan.
+						</p>
+						<Button onclick={() => openDialog('report')}>Tulis laporan operasi</Button>
 					</Card>
 				{/if}
 
@@ -676,37 +629,14 @@
 							Selesaikan operasi
 						</Button>
 					{/if}
+					{#if current.status === 'scheduled' && can.book}
+						<Button variant="outline" onclick={() => openDialog('move')}>Ubah jadwal</Button>
+						<Button variant="ghost" onclick={() => openDialog('cancel')}>Batalkan operasi</Button>
+					{/if}
 					{#if current.report}
 						<Button variant="outline" onclick={() => window.print()}>Cetak laporan</Button>
 					{/if}
 				</div>
-
-				{#if current.status === 'scheduled' && can.book}
-					<Card title="Ubah jadwal atau batalkan" class="print:hidden">
-						<form class="flex flex-wrap items-end gap-3" onsubmit={reschedule} novalidate>
-							<Field label="Kamar" id="m-theatre">
-								<Select id="m-theatre" bind:value={move.theatre_id}>
-									{#each active as x (x.id)}<option value={x.id}>{x.name}</option>{/each}
-								</Select>
-							</Field>
-							<Field label="Waktu" id="m-at">
-								<Input id="m-at" type="datetime-local" bind:value={move.scheduled_at} />
-							</Field>
-							<Field label="Perkiraan durasi (menit)" id="m-min">
-								<Input id="m-min" type="number" min="10" bind:value={move.expected_minutes} />
-							</Field>
-							<Button type="submit" variant="outline" loading={busy}>Simpan jadwal</Button>
-						</form>
-						<div class="mt-4 flex flex-wrap items-end gap-3">
-							<Field label="Alasan batal" id="cancel-reason">
-								<Input id="cancel-reason" bind:value={cancelReason} />
-							</Field>
-							<Button variant="ghost" disabled={!cancelReason.trim()} onclick={cancel}>
-								Batalkan operasi
-							</Button>
-						</div>
-					</Card>
-				{/if}
 			{:else}
 				<p class="rounded-xl border bg-card p-6 text-muted-foreground">
 					Pilih operasi di jadwal untuk mengisi checklist atau laporan operasi.
@@ -714,12 +644,43 @@
 			{/if}
 		</section>
 	</div>
-{:else if view === 'book'}
-	<Card
-		title="Jadwalkan operasi"
-		description="Operasi dijadwalkan untuk pasien rawat inap yang sedang dirawat, atau untuk kunjungan yang dibuka dari IGD."
-	>
-		<form class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3" onsubmit={book} novalidate>
+{:else}
+	<div><Button onclick={() => startTheatre()}>Tambah kamar operasi</Button></div>
+	<Card>
+		<ul class="grid gap-2">
+			{#each theatres as x (x.id)}
+				<li class="flex flex-wrap items-center justify-between gap-2 text-sm">
+					<span><span class="font-mono text-xs">{x.code}</span> · {x.name}</span>
+					<span class="flex items-center gap-2">
+						<Badge tone={x.is_active ? 'success' : 'neutral'}>
+							{x.is_active ? 'Aktif' : 'Nonaktif'}
+						</Badge>
+						<Button size="sm" variant="ghost" onclick={() => startTheatre(x)}>Ubah</Button>
+						<Button size="sm" variant="ghost" onclick={() => toggleTheatre(x)}>
+							{x.is_active ? 'Nonaktifkan' : 'Aktifkan'}
+						</Button>
+					</span>
+				</li>
+			{:else}
+				<li class="text-sm text-muted-foreground">Belum ada kamar operasi.</li>
+			{/each}
+		</ul>
+	</Card>
+{/if}
+
+<Dialog
+	open={dialog === 'book'}
+	title="Jadwalkan operasi"
+	description="Untuk pasien rawat inap yang sedang dirawat, atau kunjungan yang dibuka dari IGD."
+	size="lg"
+	error={failure}
+	onclose={() => {
+		dialog = null;
+		failure = null;
+	}}
+>
+	<form class="grid gap-4" onsubmit={book} novalidate>
+		<div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
 			<div class="sm:col-span-2 lg:col-span-3">
 				<Field label="Pasien" id="b-visit">
 					<Select id="b-visit" bind:value={form.visit_id}>
@@ -804,57 +765,158 @@
 					<Textarea id="b-note" bind:value={form.note} rows={2} />
 				</Field>
 			</div>
-			<div><Button type="submit" loading={busy}>Simpan jadwal</Button></div>
-		</form>
-	</Card>
-{:else}
-	<Card title={theatreEdit ? 'Ubah kamar operasi' : 'Tambah kamar operasi'}>
-		<form class="flex flex-wrap items-end gap-3" onsubmit={saveTheatre} novalidate>
-			<Field label="Kode" id="t-code">
-				<Input id="t-code" bind:value={theatre.code} disabled={!!theatreEdit} />
+		</div>
+		<FormActions label="Simpan jadwal" loading={busy} oncancel={() => (dialog = null)} />
+	</form>
+</Dialog>
+
+<Dialog
+	open={dialog === 'checklist' && !!nextPhase}
+	title={nextPhase ? t(`surgery.phase.${nextPhase}`) : ''}
+	description={current ? `${current.patient_name} · ${current.planned_procedure}` : undefined}
+	error={failure}
+	onclose={() => {
+		dialog = null;
+		failure = null;
+	}}
+>
+	<form class="grid gap-3" onsubmit={saveChecklist} novalidate>
+		{#each nextItems as i (i.code)}
+			<fieldset class="flex flex-wrap items-center gap-3 text-sm">
+				<legend class="sr-only">{t(`surgery.item.${i.code}`)}</legend>
+				<span class="min-w-64 flex-1">{t(`surgery.item.${i.code}`)}</span>
+				<label class="flex items-center gap-1">
+					<input type="radio" name={i.code} value="yes" bind:group={answers[i.code]} />
+					Ya
+				</label>
+				{#if i.may_not_apply}
+					<label class="flex items-center gap-1">
+						<input type="radio" name={i.code} value="not_applicable" bind:group={answers[i.code]} />
+						Tidak berlaku
+					</label>
+				{/if}
+			</fieldset>
+		{/each}
+		<Field label="Catatan" id="ck-note">
+			<Input id="ck-note" bind:value={checklistNote} />
+		</Field>
+		<FormActions label="Simpan checklist" loading={busy} oncancel={() => (dialog = null)} />
+	</form>
+</Dialog>
+
+<Dialog
+	open={dialog === 'report'}
+	title="Laporan operasi"
+	description={current?.patient_name}
+	size="lg"
+	error={failure}
+	onclose={() => {
+		dialog = null;
+		failure = null;
+	}}
+>
+	<form class="grid gap-4" onsubmit={saveReport} novalidate>
+		<div class="grid gap-4 sm:grid-cols-2">
+			<Field label="Diagnosis pra operasi" id="r-pre">
+				<Input id="r-pre" bind:value={report.preoperative_diagnosis} />
 			</Field>
-			<Field label="Nama" id="t-name"><Input id="t-name" bind:value={theatre.name} /></Field>
-			<Button type="submit">{theatreEdit ? t('action.save') : t('action.add')}</Button>
-			{#if theatreEdit}
-				<Button
-					variant="outline"
-					onclick={() => {
-						theatreEdit = null;
-						theatre = { code: '', name: '' };
-					}}
-				>
-					{t('action.cancel')}
-				</Button>
-			{/if}
-		</form>
-	</Card>
-	<Card>
-		<ul class="grid gap-2">
-			{#each theatres as x (x.id)}
-				<li class="flex flex-wrap items-center justify-between gap-2 text-sm">
-					<span><span class="font-mono text-xs">{x.code}</span> · {x.name}</span>
-					<span class="flex items-center gap-2">
-						<Badge tone={x.is_active ? 'success' : 'neutral'}>
-							{x.is_active ? 'Aktif' : 'Nonaktif'}
-						</Badge>
-						<Button
-							size="sm"
-							variant="ghost"
-							onclick={() => {
-								theatreEdit = x.id;
-								theatre = { code: x.code, name: x.name };
-							}}
-						>
-							Ubah
-						</Button>
-						<Button size="sm" variant="ghost" onclick={() => toggleTheatre(x)}>
-							{x.is_active ? 'Nonaktifkan' : 'Aktifkan'}
-						</Button>
-					</span>
-				</li>
-			{:else}
-				<li class="text-sm text-muted-foreground">Belum ada kamar operasi.</li>
-			{/each}
-		</ul>
-	</Card>
-{/if}
+			<Field label="Diagnosis pasca operasi" id="r-post">
+				<Input id="r-post" bind:value={report.postoperative_diagnosis} />
+			</Field>
+			<div class="sm:col-span-2">
+				<Field label="Tindakan yang dikerjakan" id="r-proc">
+					<Textarea id="r-proc" bind:value={report.procedure_performed} rows={3} />
+				</Field>
+			</div>
+			<div class="sm:col-span-2">
+				<Field label="Temuan" id="r-find">
+					<Textarea id="r-find" bind:value={report.findings} rows={3} />
+				</Field>
+			</div>
+			<Field label="Komplikasi" id="r-comp">
+				<Input id="r-comp" bind:value={report.complications} />
+			</Field>
+			<Field label="Perdarahan (ml)" id="r-blood">
+				<Input id="r-blood" type="number" min="0" bind:value={report.blood_loss_ml} />
+			</Field>
+			<Field label="Spesimen" id="r-spec">
+				<Input id="r-spec" bind:value={report.specimen} />
+			</Field>
+			<Field label="Implan" id="r-impl">
+				<Input id="r-impl" bind:value={report.implant} />
+			</Field>
+		</div>
+		<FormActions label="Simpan laporan" loading={busy} oncancel={() => (dialog = null)} />
+	</form>
+</Dialog>
+
+<Dialog
+	open={dialog === 'move'}
+	title="Ubah jadwal operasi"
+	size="sm"
+	error={failure}
+	onclose={() => {
+		dialog = null;
+		failure = null;
+	}}
+>
+	<form class="grid gap-4" onsubmit={reschedule} novalidate>
+		<Field label="Kamar" id="m-theatre">
+			<Select id="m-theatre" bind:value={move.theatre_id}>
+				{#each active as x (x.id)}<option value={x.id}>{x.name}</option>{/each}
+			</Select>
+		</Field>
+		<Field label="Waktu" id="m-at">
+			<Input id="m-at" type="datetime-local" bind:value={move.scheduled_at} />
+		</Field>
+		<Field label="Perkiraan durasi (menit)" id="m-min">
+			<Input id="m-min" type="number" min="10" bind:value={move.expected_minutes} />
+		</Field>
+		<FormActions label="Simpan jadwal" loading={busy} oncancel={() => (dialog = null)} />
+	</form>
+</Dialog>
+
+<Dialog
+	open={dialog === 'cancel'}
+	title="Batalkan operasi"
+	size="sm"
+	error={failure}
+	onclose={() => {
+		dialog = null;
+		failure = null;
+	}}
+>
+	<form class="grid gap-4" onsubmit={cancel}>
+		<Field label="Alasan batal" id="cancel-reason">
+			<Input id="cancel-reason" bind:value={cancelReason} />
+		</Field>
+		<FormActions
+			label="Batalkan operasi"
+			loading={busy}
+			disabled={!cancelReason.trim()}
+			oncancel={() => (dialog = null)}
+		/>
+	</form>
+</Dialog>
+
+<Dialog
+	open={dialog === 'theatre'}
+	title={theatreEdit ? 'Ubah kamar operasi' : 'Tambah kamar operasi'}
+	size="sm"
+	error={failure}
+	onclose={() => {
+		dialog = null;
+		failure = null;
+	}}
+>
+	<form class="grid gap-4" onsubmit={saveTheatre} novalidate>
+		<Field label="Kode" id="t-code">
+			<Input id="t-code" bind:value={theatre.code} disabled={!!theatreEdit} />
+		</Field>
+		<Field label="Nama" id="t-name"><Input id="t-name" bind:value={theatre.name} /></Field>
+		<FormActions
+			label={theatreEdit ? t('action.save') : t('action.add')}
+			oncancel={() => (dialog = null)}
+		/>
+	</form>
+</Dialog>

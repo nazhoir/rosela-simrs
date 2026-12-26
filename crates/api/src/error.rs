@@ -4,6 +4,8 @@
 //! the Indonesian text for `code` from `@rosela/i18n`.
 
 use axum::Json;
+use axum::extract::Request;
+use axum::middleware::Next;
 use axum::response::{IntoResponse, Response};
 use http::StatusCode;
 use rosela_app::AppError;
@@ -76,3 +78,35 @@ impl IntoResponse for ApiError {
 }
 
 pub type ApiResult<T> = Result<T, ApiError>;
+
+/// Gives refusals of the framework's extractors (a body or query that does
+/// not parse) the uniform error body. They are plain text otherwise, which
+/// clients cannot tell from a broken connection.
+pub async fn uniform_rejections(req: Request, next: Next) -> Response {
+    let res = next.run(req).await;
+    let code = match res.status() {
+        StatusCode::BAD_REQUEST
+        | StatusCode::UNPROCESSABLE_ENTITY
+        | StatusCode::UNSUPPORTED_MEDIA_TYPE => "common.request_invalid",
+        StatusCode::PAYLOAD_TOO_LARGE => "common.body_too_large",
+        _ => return res,
+    };
+    let plain = res
+        .headers()
+        .get(http::header::CONTENT_TYPE)
+        .is_some_and(|v| v.as_bytes().starts_with(b"text/plain"));
+    if !plain {
+        return res;
+    }
+    let status = res.status();
+    let message = axum::body::to_bytes(res.into_body(), 4096)
+        .await
+        .map(|b| String::from_utf8_lossy(&b).into_owned())
+        .unwrap_or_default();
+    let error = ErrorDetail {
+        code: code.to_owned(),
+        message,
+        params: BTreeMap::new(),
+    };
+    (status, Json(ErrorBody { error })).into_response()
+}

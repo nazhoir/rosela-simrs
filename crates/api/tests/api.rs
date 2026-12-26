@@ -88,6 +88,12 @@ async fn login_csrf_master_data_and_audit(pool: PgPool) {
     assert_eq!(res.status, StatusCode::CREATED, "{}", res.body);
     assert_eq!(res.body["code"], "POLI-UMUM");
     assert_eq!(c.post(&units, unit).await.status, StatusCode::CONFLICT);
+    // A body that does not parse still gets the uniform error body.
+    let res = c
+        .post(&units, json!({ "code": "X", "name": "X", "kind": "" }))
+        .await;
+    assert_eq!(res.status, StatusCode::UNPROCESSABLE_ENTITY);
+    assert_eq!(res.body["error"]["code"], "common.request_invalid");
     assert_eq!(
         c.get(&units).await.body["items"].as_array().unwrap().len(),
         1

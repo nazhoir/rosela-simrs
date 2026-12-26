@@ -3,9 +3,10 @@
 	import type { Schemas } from '@rosela/api-client';
 	import { employeeForm, practitionerKind } from '@rosela/forms';
 	import { errorText, t } from '@rosela/i18n';
-	import { Badge, Button, Card, DataTable, Field, Input, Select } from '@rosela/ui';
+	import { Badge, Button, Card, DataTable, Dialog, Field, Input, Select } from '@rosela/ui';
 	import { onMount } from 'svelte';
 	import { api } from '#lib/api.js';
+	import FormActions from '#lib/components/form-actions.svelte';
 	import FormError from '#lib/components/form-error.svelte';
 	import { validate } from '#lib/forms.js';
 	import { session } from '#lib/session.svelte.js';
@@ -32,6 +33,7 @@
 	let errors = $state<Record<string, string>>({});
 	let failure = $state<string | null>(null);
 	let busy = $state(false);
+	let adding = $state(false);
 
 	async function load() {
 		const { data, error } = await api.GET('/api/v1/facilities/{facility_id}/employees', {
@@ -41,6 +43,13 @@
 		else failure = errorText(error);
 	}
 	onMount(load);
+
+	function start() {
+		failure = null;
+		errors = {};
+		form = { employee_number: '', full_name: '', profession: '', practitioner_kind: '', nik: '' };
+		adding = true;
+	}
 
 	async function add(e: SubmitEvent) {
 		e.preventDefault();
@@ -56,12 +65,13 @@
 		busy = false;
 		if (error) failure = errorText(error);
 		else {
-			form = { employee_number: '', full_name: '', profession: '', practitioner_kind: '', nik: '' };
+			adding = false;
 			await load();
 		}
 	}
 
 	function startEdit(e: Schemas['Employee']) {
+		failure = null;
 		editing = e;
 		edit = {
 			full_name: e.full_name,
@@ -98,15 +108,16 @@
 	}
 </script>
 
-<h1 class="text-2xl font-extrabold">{t('nav.employees')}</h1>
+<div class="flex flex-wrap items-center justify-between gap-3">
+	<h1 class="text-2xl font-extrabold">{t('nav.employees')}</h1>
+	{#if session.can('core.employee.manage')}
+		<Button onclick={start}>Tambah pegawai</Button>
+	{/if}
+</div>
 
-{#if session.can('core.employee.manage')}
-	<Card title="Tambah pegawai">
-		<form
-			class="grid gap-4 sm:grid-cols-2 lg:grid-cols-[10rem_1fr_12rem_12rem_12rem_auto] lg:items-end"
-			onsubmit={add}
-			novalidate
-		>
+<Dialog bind:open={adding} title="Tambah pegawai" error={failure} onclose={() => (failure = null)}>
+	<form class="grid gap-4" onsubmit={add} novalidate>
+		<div class="grid gap-4 sm:grid-cols-2">
 			<Field label="NIP / nomor pegawai" id="employee_number" error={errors.employee_number}>
 				<Input
 					id="employee_number"
@@ -136,14 +147,22 @@
 			<Field label="NIK (untuk SATUSEHAT)" id="nik" error={errors.nik}>
 				<Input id="nik" bind:value={form.nik} inputmode="numeric" invalid={!!errors.nik} />
 			</Field>
-			<Button type="submit" loading={busy}>{t('action.add')}</Button>
-		</form>
-	</Card>
-{/if}
+		</div>
+		<FormActions label={t('action.add')} loading={busy} oncancel={() => (adding = false)} />
+	</form>
+</Dialog>
 
-{#if editing}
-	<Card title="Ubah pegawai {editing.employee_number}">
-		<form class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3" onsubmit={saveEdit}>
+<Dialog
+	open={!!editing}
+	title="Ubah pegawai {editing?.employee_number ?? ''}"
+	error={failure}
+	onclose={() => {
+		editing = null;
+		failure = null;
+	}}
+>
+	<form class="grid gap-4" onsubmit={saveEdit}>
+		<div class="grid gap-4 sm:grid-cols-2">
 			<Field label="Nama lengkap" id="edit_name">
 				<Input id="edit_name" bind:value={edit.full_name} />
 			</Field>
@@ -167,15 +186,12 @@
 			<label class="flex items-center gap-2 self-end pb-3 text-sm">
 				<input type="checkbox" bind:checked={edit.is_active} class="size-4.5 accent-primary" /> Aktif
 			</label>
-			<div class="flex gap-2 sm:col-span-2 lg:col-span-3">
-				<Button type="submit" loading={busy}>{t('action.save')}</Button>
-				<Button variant="outline" onclick={() => (editing = null)}>{t('action.cancel')}</Button>
-			</div>
-		</form>
-	</Card>
-{/if}
+		</div>
+		<FormActions loading={busy} oncancel={() => (editing = null)} />
+	</form>
+</Dialog>
 
-<FormError message={failure} />
+<FormError message={adding || editing ? null : failure} />
 
 <Card>
 	{#snippet actions()}

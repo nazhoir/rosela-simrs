@@ -4,9 +4,10 @@
 	import type { Schemas } from '@rosela/api-client';
 	import { telemetryForm } from '@rosela/forms';
 	import { errorText, formatDateTime, t } from '@rosela/i18n';
-	import { Alert, Button, Card, Checkbox, Field, Input } from '@rosela/ui';
+	import { Alert, Badge, Button, Card, Checkbox, Dialog, Field, Input } from '@rosela/ui';
 	import { onMount } from 'svelte';
 	import { api } from '#lib/api.js';
+	import FormActions from '#lib/components/form-actions.svelte';
 	import FormError from '#lib/components/form-error.svelte';
 	import { validate } from '#lib/forms.js';
 	import { session } from '#lib/session.svelte.js';
@@ -24,6 +25,14 @@
 	let failure = $state<string | null>(null);
 	let saved = $state(false);
 	let busy = $state(false);
+	let editing = $state(false);
+	function start() {
+		if (!view) return;
+		form = { ...view, contact_email: view.contact_email ?? '' };
+		failure = null;
+		saved = false;
+		editing = true;
+	}
 
 	async function load() {
 		const { data, error } = await api.GET('/api/v1/facilities/{facility_id}/telemetry', {
@@ -56,6 +65,7 @@
 		if (!data) failure = errorText(error);
 		else {
 			view = data;
+			editing = false;
 			saved = true;
 			preview = null;
 		}
@@ -105,6 +115,49 @@
 	title="Pilihan untuk {session.facility?.facility.name}"
 	description="Semua pilihan mati sampai dicentang. Data pasien, NIK, nama pegawai, diagnosis, resep, tagihan, alamat IP dan isi log audit tidak pernah dikirim. Cek pembaruan dikirim sehari sekali, pendaftaran saat berubah atau seminggu sekali, statistik sebulan sekali."
 >
+	<div class="grid gap-4">
+		{#if view}
+			<ul class="divide-y rounded-md border">
+				{#each options as o (o.key)}
+					<li class="flex items-start justify-between gap-3 p-3">
+						<span class="grid gap-1">
+							<span class="font-medium">{o.title}</span>
+							<span class="text-sm text-muted-foreground">{o.text}</span>
+						</span>
+						<Badge tone={view[o.key] ? 'success' : 'neutral'}>
+							{view[o.key] ? 'Aktif' : 'Mati'}
+						</Badge>
+					</li>
+				{/each}
+			</ul>
+			{#if view.contact_email}<p class="text-sm">Email kontak: {view.contact_email}</p>{/if}
+		{/if}
+		<FormError message={editing ? null : failure} />
+		{#if saved}<Alert tone="success">Pilihan tersimpan dan tercatat di log audit.</Alert>{/if}
+		<div class="flex flex-wrap items-center gap-2">
+			<Button onclick={start} disabled={!view}>Ubah pilihan</Button>
+			<Button variant="outline" onclick={showPreview}>{t('action.preview')}</Button>
+			{#if view?.updated_at}<span class="text-sm text-muted-foreground">
+					Terakhir diubah {formatDateTime(view.updated_at)}
+				</span>{/if}
+		</div>
+	</div>
+	{#if preview}
+		<pre class="mt-4 max-h-96 overflow-auto rounded-md bg-muted p-3 text-xs">{JSON.stringify(
+				preview,
+				null,
+				2
+			)}</pre>
+	{/if}
+</Card>
+
+<Dialog
+	bind:open={editing}
+	title="Pilihan untuk {session.facility?.facility.name}"
+	size="lg"
+	error={failure}
+	onclose={() => (failure = null)}
+>
 	<form class="grid gap-4" onsubmit={save}>
 		{#each options as o (o.key)}
 			<label
@@ -130,21 +183,6 @@
 				<Input id="contact_email" type="email" bind:value={form.contact_email} />
 			</Field>
 		{/if}
-		<FormError message={failure} />
-		{#if saved}<Alert tone="success">Pilihan tersimpan dan tercatat di log audit.</Alert>{/if}
-		<div class="flex flex-wrap items-center gap-2">
-			<Button type="submit" loading={busy}>{t('action.save')}</Button>
-			<Button variant="outline" onclick={showPreview}>{t('action.preview')}</Button>
-			{#if view?.updated_at}<span class="text-sm text-muted-foreground">
-					Terakhir diubah {formatDateTime(view.updated_at)}
-				</span>{/if}
-		</div>
+		<FormActions loading={busy} oncancel={() => (editing = false)} />
 	</form>
-	{#if preview}
-		<pre class="mt-4 max-h-96 overflow-auto rounded-md bg-muted p-3 text-xs">{JSON.stringify(
-				preview,
-				null,
-				2
-			)}</pre>
-	{/if}
-</Card>
+</Dialog>

@@ -5,8 +5,9 @@
 <script lang="ts">
 	import type { Schemas } from '@rosela/api-client';
 	import { errorText, formatDateTime, t } from '@rosela/i18n';
-	import { Badge, Button, Card, Field, Input, Select, Textarea } from '@rosela/ui';
+	import { Badge, Button, Card, Dialog, Field, Input, Select, Textarea } from '@rosela/ui';
 	import { api } from '#lib/api.js';
+	import FormActions from '#lib/components/form-actions.svelte';
 	import FormError from '#lib/components/form-error.svelte';
 	import { formatDate } from '#lib/format.js';
 	import { session } from '#lib/session.svelte.js';
@@ -35,6 +36,11 @@
 	let doctors = $state<Schemas['Employee'][]>([]);
 	let failure = $state<string | null>(null);
 	let busy = $state(false);
+	let dialog = $state<'sep' | 'letter' | null>(null);
+	function openDialog(which: 'sep' | 'letter') {
+		failure = null;
+		dialog = which;
+	}
 	let card = $state('');
 	let basis = $state<Schemas['SepBasis']>('primary_referral');
 	let referral = $state<Schemas['Referral'] | null>(null);
@@ -130,6 +136,7 @@
 		busy = false;
 		if (res.data) {
 			failure = null;
+			dialog = null;
 			await load();
 		} else failure = errorText(res.error);
 	}
@@ -159,6 +166,7 @@
 		busy = false;
 		if (res.data) {
 			failure = null;
+			dialog = null;
 			letter = { planned_date: '', unit_id: '', practitioner_id: '' };
 			await load();
 		} else failure = errorText(res.error);
@@ -167,7 +175,7 @@
 
 <Card title="BPJS" class="print:hidden">
 	<div class="grid gap-4">
-		<FormError message={failure} />
+		<FormError message={dialog ? null : failure} />
 		{#if data?.sep}
 			<div class="grid gap-1 text-sm">
 				<p>
@@ -208,144 +216,15 @@
 				</ul>
 			{/if}
 			{#if can.control}
-				<form class="grid gap-3" onsubmit={addLetter}>
-					<p class="text-sm font-semibold">Surat kontrol untuk kunjungan berikutnya</p>
-					<div class="grid gap-3 sm:grid-cols-3">
-						<Field label="Tanggal kontrol" id="control-date">
-							<Input id="control-date" type="date" bind:value={letter.planned_date} />
-						</Field>
-						<Field label="Poli" id="control-unit">
-							<Select id="control-unit" bind:value={letter.unit_id}>
-								<option value="">Pilih poli</option>
-								{#each units as u (u.id)}<option value={u.id}>{u.name}</option>{/each}
-							</Select>
-						</Field>
-						<Field label="Dokter" id="control-doctor">
-							<Select id="control-doctor" bind:value={letter.practitioner_id}>
-								<option value="">Pilih dokter</option>
-								{#each doctors as d (d.id)}<option value={d.id}>{d.full_name}</option>{/each}
-							</Select>
-						</Field>
-					</div>
-					<div>
-						<Button
-							type="submit"
-							size="sm"
-							loading={busy}
-							disabled={!letter.planned_date || !letter.unit_id || !letter.practitioner_id}
-						>
-							Buat surat kontrol
-						</Button>
-					</div>
-				</form>
-			{/if}
-		{:else if data && can.sep}
-			<div class="flex flex-wrap items-end gap-2">
-				<Field label="No. kartu BPJS atau NIK" id="bpjs-card">
-					<Input id="bpjs-card" inputmode="numeric" bind:value={card} />
-				</Field>
-				{#if can.check}
-					<Button variant="outline" size="sm" loading={busy} onclick={check}>Cek peserta</Button>
-				{/if}
-			</div>
-			{#if participant}
-				<p class="text-sm">
-					<strong>{participant.name}</strong> · {participant.card_number} ·
-					<Badge tone={participant.active ? 'success' : 'danger'}>{participant.status}</Badge>
-					· {participant.class_name ?? '-'} · {participant.kind ?? ''}
-					{participant.primary_care_name ? `· FKTP ${participant.primary_care_name}` : ''}
-				</p>
-			{/if}
-
-			<form class="grid gap-3" onsubmit={issue}>
-				{#if !emergency}
-					<div class="flex flex-wrap gap-1.5" role="radiogroup" aria-label="Dasar SEP">
-						{#each bases as b (b)}
-							<Button
-								size="sm"
-								variant={basis === b ? 'default' : 'outline'}
-								role="radio"
-								aria-checked={basis === b}
-								onclick={() => (basis = b as Schemas['SepBasis'])}
-							>
-								{t(`bpjs.basis.${b}`)}
-							</Button>
-						{/each}
-					</div>
-					{#if basis === 'admission'}
-						<p class="text-sm text-muted-foreground">
-							Rujukan diambil dari SEP kunjungan asal pasien (IGD atau poliklinik).
-						</p>
-						<Field label="Nomor surat perintah rawat inap (SPRI)" id="spri-number">
-							<Input id="spri-number" bind:value={controlNumber} />
-						</Field>
-					{:else if basis === 'control'}
-						{#if data.open_control_letters.length > 0}
-							<ul class="grid gap-1">
-								{#each data.open_control_letters as c (c.id)}
-									<li>
-										<button
-											type="button"
-											class="w-full rounded-md px-3 py-2 text-left text-sm hover:bg-muted {controlNumber ===
-											c.number
-												? 'bg-secondary'
-												: ''}"
-											onclick={() => (controlNumber = c.number)}
-										>
-											<strong class="font-mono">{c.number}</strong> · {formatDate(c.planned_date)} ·
-											{c.unit_name} · {c.doctor_name}
-										</button>
-									</li>
-								{/each}
-							</ul>
-						{/if}
-						<Field label="Nomor surat kontrol" id="control-number">
-							<Input id="control-number" bind:value={controlNumber} />
-						</Field>
-					{:else}
-						<ul class="grid gap-1">
-							{#each referrals.filter((r) => r.basis === basis) as r (r.number)}
-								<li>
-									<button
-										type="button"
-										disabled={r.expired}
-										class="w-full rounded-md px-3 py-2 text-left text-sm hover:bg-muted disabled:opacity-50 {referral?.number ===
-										r.number
-											? 'bg-secondary'
-											: ''}"
-										onclick={() => pick(r)}
-									>
-										<strong class="font-mono">{r.number}</strong> · {formatDate(r.date)} · {r.from_name}
-										{r.poli_name ? `· ${r.poli_name}` : ''}
-										{r.diagnosis_code ? `· ${r.diagnosis_code}` : ''}
-										{r.expired ? '· kedaluwarsa' : `· berlaku sampai ${formatDate(r.valid_until)}`}
-									</button>
-								</li>
-							{:else}
-								<li class="text-sm text-muted-foreground">
-									{participant ? 'Tidak ada rujukan.' : 'Cek peserta untuk melihat rujukannya.'}
-								</li>
-							{/each}
-						</ul>
-					{/if}
-				{/if}
-				<div class="grid gap-3 sm:grid-cols-2">
-					<Field label="Diagnosis awal (ICD-10)" id="sep-diagnosis">
-						<Input id="sep-diagnosis" bind:value={diagnosis} />
-					</Field>
-					<Field label="No. telepon pasien" id="sep-phone">
-						<Input id="sep-phone" inputmode="tel" bind:value={phone} />
-					</Field>
-				</div>
-				<Field label="Catatan (opsional)" id="sep-note">
-					<Textarea id="sep-note" rows={2} bind:value={note} />
-				</Field>
 				<div>
-					<Button type="submit" loading={busy} disabled={!card || !diagnosis || !phone}>
-						Buat SEP
+					<Button size="sm" variant="outline" onclick={() => openDialog('letter')}>
+						Buat surat kontrol
 					</Button>
 				</div>
-			</form>
+			{/if}
+		{:else if data && can.sep}
+			<p class="text-sm text-muted-foreground">Belum ada SEP untuk kunjungan ini.</p>
+			<div><Button size="sm" onclick={() => openDialog('sep')}>Buat SEP</Button></div>
 		{:else if data}
 			<p class="text-sm text-muted-foreground">Belum ada SEP untuk kunjungan ini.</p>
 		{/if}
@@ -354,3 +233,162 @@
 		{/if}
 	</div>
 </Card>
+
+<Dialog
+	open={dialog === 'sep' && !!data}
+	title="Buat SEP"
+	size="lg"
+	error={failure}
+	onclose={() => {
+		dialog = null;
+		failure = null;
+	}}
+>
+	<div class="grid gap-4">
+		<div class="flex flex-wrap items-end gap-2">
+			<Field label="No. kartu BPJS atau NIK" id="bpjs-card">
+				<Input id="bpjs-card" inputmode="numeric" bind:value={card} />
+			</Field>
+			{#if can.check}
+				<Button variant="outline" size="sm" loading={busy} onclick={check}>Cek peserta</Button>
+			{/if}
+		</div>
+		{#if participant}
+			<p class="text-sm">
+				<strong>{participant.name}</strong> · {participant.card_number} ·
+				<Badge tone={participant.active ? 'success' : 'danger'}>{participant.status}</Badge>
+				· {participant.class_name ?? '-'} · {participant.kind ?? ''}
+				{participant.primary_care_name ? `· FKTP ${participant.primary_care_name}` : ''}
+			</p>
+		{/if}
+
+		<form class="grid gap-3" onsubmit={issue}>
+			{#if !emergency}
+				<div class="flex flex-wrap gap-1.5" role="radiogroup" aria-label="Dasar SEP">
+					{#each bases as b (b)}
+						<Button
+							size="sm"
+							variant={basis === b ? 'default' : 'outline'}
+							role="radio"
+							aria-checked={basis === b}
+							onclick={() => (basis = b as Schemas['SepBasis'])}
+						>
+							{t(`bpjs.basis.${b}`)}
+						</Button>
+					{/each}
+				</div>
+				{#if basis === 'admission'}
+					<p class="text-sm text-muted-foreground">
+						Rujukan diambil dari SEP kunjungan asal pasien (IGD atau poliklinik).
+					</p>
+					<Field label="Nomor surat perintah rawat inap (SPRI)" id="spri-number">
+						<Input id="spri-number" bind:value={controlNumber} />
+					</Field>
+				{:else if basis === 'control'}
+					{#if data?.open_control_letters.length}
+						<ul class="grid gap-1">
+							{#each data.open_control_letters as c (c.id)}
+								<li>
+									<button
+										type="button"
+										class="w-full rounded-md px-3 py-2 text-left text-sm hover:bg-muted {controlNumber ===
+										c.number
+											? 'bg-secondary'
+											: ''}"
+										onclick={() => (controlNumber = c.number)}
+									>
+										<strong class="font-mono">{c.number}</strong> · {formatDate(c.planned_date)} ·
+										{c.unit_name} · {c.doctor_name}
+									</button>
+								</li>
+							{/each}
+						</ul>
+					{/if}
+					<Field label="Nomor surat kontrol" id="control-number">
+						<Input id="control-number" bind:value={controlNumber} />
+					</Field>
+				{:else}
+					<ul class="grid gap-1">
+						{#each referrals.filter((r) => r.basis === basis) as r (r.number)}
+							<li>
+								<button
+									type="button"
+									disabled={r.expired}
+									class="w-full rounded-md px-3 py-2 text-left text-sm hover:bg-muted disabled:opacity-50 {referral?.number ===
+									r.number
+										? 'bg-secondary'
+										: ''}"
+									onclick={() => pick(r)}
+								>
+									<strong class="font-mono">{r.number}</strong> · {formatDate(r.date)} · {r.from_name}
+									{r.poli_name ? `· ${r.poli_name}` : ''}
+									{r.diagnosis_code ? `· ${r.diagnosis_code}` : ''}
+									{r.expired ? '· kedaluwarsa' : `· berlaku sampai ${formatDate(r.valid_until)}`}
+								</button>
+							</li>
+						{:else}
+							<li class="text-sm text-muted-foreground">
+								{participant ? 'Tidak ada rujukan.' : 'Cek peserta untuk melihat rujukannya.'}
+							</li>
+						{/each}
+					</ul>
+				{/if}
+			{/if}
+			<div class="grid gap-3 sm:grid-cols-2">
+				<Field label="Diagnosis awal (ICD-10)" id="sep-diagnosis">
+					<Input id="sep-diagnosis" bind:value={diagnosis} />
+				</Field>
+				<Field label="No. telepon pasien" id="sep-phone">
+					<Input id="sep-phone" inputmode="tel" bind:value={phone} />
+				</Field>
+			</div>
+			<Field label="Catatan (opsional)" id="sep-note">
+				<Textarea id="sep-note" rows={2} bind:value={note} />
+			</Field>
+			<FormActions
+				label="Buat SEP"
+				loading={busy}
+				disabled={!card || !diagnosis || !phone}
+				oncancel={() => (dialog = null)}
+			/>
+		</form>
+	</div>
+</Dialog>
+
+<Dialog
+	open={dialog === 'letter'}
+	title="Surat kontrol"
+	description="Untuk kunjungan berikutnya."
+	size="lg"
+	error={failure}
+	onclose={() => {
+		dialog = null;
+		failure = null;
+	}}
+>
+	<form class="grid gap-4" onsubmit={addLetter}>
+		<div class="grid gap-3 sm:grid-cols-3">
+			<Field label="Tanggal kontrol" id="control-date">
+				<Input id="control-date" type="date" bind:value={letter.planned_date} />
+			</Field>
+			<Field label="Poli" id="control-unit">
+				<Select id="control-unit" bind:value={letter.unit_id}>
+					<option value="">Pilih poli</option>
+					{#each units as u (u.id)}<option value={u.id}>{u.name}</option>{/each}
+				</Select>
+			</Field>
+			<Field label="Dokter" id="control-doctor">
+				<Select id="control-doctor" bind:value={letter.practitioner_id}>
+					<option value="">Pilih dokter</option>
+					{#each doctors as d (d.id)}<option value={d.id}>{d.full_name}</option>{/each}
+				</Select>
+			</Field>
+		</div>
+		<FormActions
+			label="Buat surat kontrol"
+			loading={busy}
+			disabled={!letter.planned_date || !letter.unit_id || !letter.practitioner_id}
+			oncancel={() => (dialog = null)}
+		/>
+	</form>
+</Dialog>

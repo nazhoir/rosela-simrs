@@ -13,7 +13,7 @@
 	}: { label: string; id: string; hint?: string; error?: string; children: Snippet } = $props();
 </script>
 
-<div class="grid gap-1.5">
+<div class="grid content-start gap-1.5">
 	<Label for={id}>{label}</Label>
 	{@render children()}
 	{#if error}
