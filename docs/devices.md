@@ -1,6 +1,8 @@
 # Desktop counter, kiosk and their devices
 
 The desktop app (`apps/desktop`, Tauri 2) is the web app with access to the counter's devices.
+It connects to the hospital's server, or runs the whole installation on one computer (see
+[single-pc.md](single-pc.md)).
 The kiosk app (`apps/kiosk`) runs the self-service machine (APM) and the queue display.
 
 ## Receipt and ticket printer
