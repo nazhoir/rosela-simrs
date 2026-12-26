@@ -339,6 +339,10 @@ async fn a_kiosk_pairs_once_and_stops_working_when_revoked(pool: PgPool) {
     assert_eq!(res.status, StatusCode::CREATED, "{}", res.body);
     assert_eq!(res.body["device"]["status"], "waiting");
     let code = res.body["pairing_code"].as_str().unwrap().to_owned();
+    // Times are RFC 3339 text, which the pages can read.
+    for time in [&res.body["expires_at"], &res.body["device"]["created_at"]] {
+        assert!(time.as_str().is_some_and(|t| t.contains('T')), "{time}");
+    }
     let device_id = res.body["device"]["id"].as_str().unwrap().to_owned();
 
     // The kiosk types the code (any case, with a dash) and gets its token.

@@ -61,8 +61,11 @@ pub struct ServiceTicket {
     /// The visit's patient, when the ticket belongs to a visit.
     pub patient_name: Option<String>,
     pub mrn: Option<String>,
+    #[serde(with = "time::serde::rfc3339")]
     pub issued_at: OffsetDateTime,
+    #[serde(with = "time::serde::rfc3339::option")]
     pub called_at: Option<OffsetDateTime>,
+    #[serde(with = "time::serde::rfc3339::option")]
     pub served_at: Option<OffsetDateTime>,
 }
 
