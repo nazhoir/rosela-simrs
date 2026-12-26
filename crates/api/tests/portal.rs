@@ -158,6 +158,8 @@ async fn patients_read_their_own_record(pool: PgPool) {
     assert_eq!(res.status, StatusCode::OK, "{}", res.body);
     patient.take_tokens(&res);
     assert!(patient.cookies.contains_key("rosela_portal"));
+    // The browser becomes known to the account.
+    assert!(patient.cookies.contains_key("rosela_portal_device"));
     // The code works once.
     let mut other = Client::new(router.clone());
     let res = other
@@ -246,6 +248,81 @@ async fn patients_read_their_own_record(pool: PgPool) {
         .send("POST", "/api/v1/portal/login", Some(login(PASSWORD)), false)
         .await;
     assert_eq!(res.status, StatusCode::TOO_MANY_REQUESTS, "{}", res.body);
+    // The patient's own browser signed in before, so it is held only to its
+    // own lock, even at the address that is locked now. It keeps its value.
+    let device = patient.cookies["rosela_portal_device"].clone();
+    let res = patient
+        .send("POST", "/api/v1/portal/login", Some(login(PASSWORD)), false)
+        .await;
+    assert_eq!(res.status, StatusCode::OK, "{}", res.body);
+    patient.take_tokens(&res);
+    assert_eq!(patient.cookies["rosela_portal_device"], device);
+    // A made-up device value does not get past the lock.
+    other.cookies.insert(
+        "rosela_portal_device".into(),
+        "dibuat-buat-sendiri-0123456789".into(),
+    );
+    let res = other
+        .send("POST", "/api/v1/portal/login", Some(login(PASSWORD)), false)
+        .await;
+    assert_eq!(res.body["error"]["code"], "auth.locked", "{}", res.body);
+
+    // Guessing from many addresses meets the cap per account, which turns
+    // away every browser that never signed in to the account...
+    let mut capped = false;
+    for i in 0..60 {
+        let mut guesser = Client::new(router.clone());
+        let res = guesser
+            .send_with(
+                "POST",
+                "/api/v1/portal/login",
+                Some(login("bukan-kata-sandinya-123")),
+                false,
+                &[("x-forwarded-for", &format!("198.51.100.{i}"))],
+            )
+            .await;
+        if res.body["error"]["code"] == "auth.rate_limited" {
+            capped = true;
+            break;
+        }
+        assert_eq!(
+            res.body["error"]["code"], "portal.invalid_credentials",
+            "{}",
+            res.body
+        );
+    }
+    assert!(capped, "the cap per account was never reached");
+    let mut new_phone = Client::new(router.clone());
+    let res = new_phone
+        .send_with(
+            "POST",
+            "/api/v1/portal/login",
+            Some(login(PASSWORD)),
+            false,
+            &[("x-forwarded-for", "192.0.2.77")],
+        )
+        .await;
+    assert_eq!(
+        res.body["error"]["code"], "auth.rate_limited",
+        "{}",
+        res.body
+    );
+    // ...but not the browsers the patient signed in from before.
+    let res = patient
+        .send("POST", "/api/v1/portal/login", Some(login(PASSWORD)), false)
+        .await;
+    assert_eq!(res.status, StatusCode::OK, "{}", res.body);
+    patient.take_tokens(&res);
+    let res = at_home
+        .send_with(
+            "POST",
+            "/api/v1/portal/login",
+            Some(login(PASSWORD)),
+            false,
+            &[("x-forwarded-for", "203.0.113.9")],
+        )
+        .await;
+    assert_eq!(res.status, StatusCode::OK, "{}", res.body);
     let res = desk.get(&portal).await;
     assert!(res.body["last_login_at"].is_string(), "{}", res.body);
 

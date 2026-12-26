@@ -185,6 +185,10 @@ impl FromRequestParts<App> for DeviceAuth {
 /// The cookie of a patient portal session.
 pub const PORTAL_COOKIE: &str = "rosela_portal";
 
+/// The cookie that makes a browser known to the portal accounts it signed
+/// in to, so that other people's failed tries do not turn it away.
+pub const PORTAL_DEVICE_COOKIE: &str = "rosela_portal_device";
+
 /// A patient signed in to the portal (cookie only; requests that change
 /// data carry the portal session's CSRF token).
 pub struct PortalAuth {

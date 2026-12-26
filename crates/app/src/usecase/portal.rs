@@ -5,9 +5,11 @@
 //! code valid for seven days, handed over in person. The patient sets a
 //! password with their medical record number, birth date and the code,
 //! then signs in with the record number and password. Sign-ins and
-//! activations are rate limited per address, and an account is locked
-//! after repeated failures like a staff account. Sessions are kept in the
-//! database as token digests and end after 30 idle minutes or 8 hours.
+//! activations are rate limited per address and per account, and an
+//! account is locked after repeated failures like a staff account. A
+//! browser that signed in to an account before is exempt from what other
+//! people do to that account (see [`known_device`]). Sessions are kept in
+//! the database as token digests and end after 30 idle minutes or 8 hours.
 //!
 //! A patient reads only their own record: visits with diagnoses, validated
 //! laboratory results, radiology reports and invoices.
@@ -38,6 +40,9 @@ const ATTEMPTS_PER_IP: u64 = 30;
 const ATTEMPTS_PER_ACCOUNT: u64 = 50;
 const ACCOUNT_WINDOW_SECS: i64 = 60 * 60;
 const WINDOW_SECS: i64 = 15 * 60;
+/// How long a browser stays known to an account after it signed in; each
+/// sign-in starts the time anew.
+const KNOWN_DEVICE_SECS: u64 = 90 * 86_400;
 const CODE_DAYS: i64 = 7;
 const IDLE_MINUTES: i32 = 30;
 const SESSION_HOURS: i64 = 8;
@@ -161,17 +166,48 @@ pub async fn facilities(app: &App) -> AppResult<Vec<PortalFacility>> {
         .collect())
 }
 
-/// The lock of an account is kept per address. Record numbers are given
-/// out in order, so a lock shared by every address would let anyone keep a
-/// patient out by guessing at their number; the patient's own address stays
-/// usable while the per-account cap below still bounds guessing from many.
-fn lock_key(meta: &RequestMeta, facility: Uuid, mrn: &str) -> String {
-    format!(
-        "portal:{facility}:{mrn}:ip:{}",
-        meta.ip.as_deref().unwrap_or("unknown")
-    )
+/// The key under which a browser is known to an account. The browser's
+/// value is a random secret in an HttpOnly cookie; only its digest is kept.
+fn device_key(facility: Uuid, mrn: &str, device: &str) -> String {
+    format!("portal:{facility}:{mrn}:device:{}", token::digest(device))
 }
 
+/// The key of a browser that signed in to this account before, if this
+/// request comes from one.
+///
+/// Record numbers are given out in order, so anyone can try sign-ins
+/// against a patient's account. Every limit that such tries count towards
+/// (the address, the account, the lock) would otherwise also turn the
+/// patient away. A browser that signed in before is held only to its own
+/// lock, which nobody else can reach without its secret.
+async fn known_device(
+    app: &App,
+    facility: Uuid,
+    mrn: &str,
+    device: Option<&str>,
+) -> AppResult<Option<String>> {
+    let Some(device) = device.filter(|d| super::auth::valid_device_id(d)) else {
+        return Ok(None);
+    };
+    let key = device_key(facility, mrn, device);
+    Ok(app.limiter.remembers(&key).await?.then_some(key))
+}
+
+/// The lock of an account: for a known browser its own, otherwise one per
+/// address, so that guessing from elsewhere does not lock the patient out.
+fn lock_key(meta: &RequestMeta, facility: Uuid, mrn: &str, known: Option<&str>) -> String {
+    match known {
+        Some(device) => device.to_owned(),
+        None => format!(
+            "portal:{facility}:{mrn}:ip:{}",
+            meta.ip.as_deref().unwrap_or("unknown")
+        ),
+    }
+}
+
+/// Checks the limits before an attempt. A known browser skips the limits
+/// per address and per account, which everyone shares; the cap per account
+/// still bounds guessing from all other browsers together.
 async fn guard(
     app: &App,
     meta: &RequestMeta,
@@ -179,30 +215,54 @@ async fn guard(
     facility: Uuid,
     mrn: &str,
     key: &str,
+    known: bool,
 ) -> AppResult<()> {
-    let ip_key = format!(
-        "portal:{what}:ip:{}",
-        meta.ip.as_deref().unwrap_or("unknown")
-    );
-    if !app
-        .limiter
-        .hit(&ip_key, ATTEMPTS_PER_IP, WINDOW_SECS)
-        .await?
-    {
-        return Err(AppError::RateLimited);
-    }
-    let account_key = format!("portal:{what}:account:{facility}:{mrn}");
-    if !app
-        .limiter
-        .hit(&account_key, ATTEMPTS_PER_ACCOUNT, ACCOUNT_WINDOW_SECS)
-        .await?
-    {
-        return Err(AppError::RateLimited);
+    if !known {
+        let ip_key = format!(
+            "portal:{what}:ip:{}",
+            meta.ip.as_deref().unwrap_or("unknown")
+        );
+        if !app
+            .limiter
+            .hit(&ip_key, ATTEMPTS_PER_IP, WINDOW_SECS)
+            .await?
+        {
+            return Err(AppError::RateLimited);
+        }
+        let account_key = format!("portal:{what}:account:{facility}:{mrn}");
+        if !app
+            .limiter
+            .hit(&account_key, ATTEMPTS_PER_ACCOUNT, ACCOUNT_WINDOW_SECS)
+            .await?
+        {
+            return Err(AppError::RateLimited);
+        }
     }
     if let Some(retry_after) = app.limiter.locked_for(key).await? {
         return Err(AppError::Locked { retry_after });
     }
     Ok(())
+}
+
+/// After a successful sign-in, makes this browser known to the account and
+/// returns the value for its cookie. A value the server did not already
+/// know for this account is replaced by a new one, so a value planted in
+/// the patient's browser by someone else never becomes known.
+async fn remember_device(
+    app: &App,
+    facility: Uuid,
+    mrn: &str,
+    device: Option<&str>,
+    known: Option<&str>,
+) -> AppResult<String> {
+    let value = match (device, known) {
+        (Some(d), Some(_)) => d.to_owned(),
+        _ => token::random_token(32),
+    };
+    app.limiter
+        .remember(&device_key(facility, mrn, &value), KNOWN_DEVICE_SECS)
+        .await?;
+    Ok(value)
 }
 
 async fn failed(
@@ -272,17 +332,28 @@ async fn hash(app: &App, password: &str) -> AppResult<String> {
         .map_err(|e| AppError::Internal(anyhow::anyhow!("{e}")))
 }
 
+/// A completed activation or sign-in.
+pub struct PortalSignIn {
+    /// The session token, for the session cookie.
+    pub token: String,
+    pub info: PortalSessionInfo,
+    /// The value for the browser's device cookie (see [`known_device`]).
+    pub device: String,
+}
+
 /// Sets the password with the activation code and signs the patient in.
-/// Returns the session token for the cookie.
+/// `device` is the browser's device cookie, if it sent one.
 pub async fn activate(
     app: &App,
     meta: &RequestMeta,
     input: &PortalActivateInput,
-) -> AppResult<(String, PortalSessionInfo)> {
+    device: Option<&str>,
+) -> AppResult<PortalSignIn> {
     let facility = input.facility_id;
     let mrn = input.mrn.trim().to_owned();
-    let key = lock_key(meta, facility, &mrn);
-    guard(app, meta, "activate", facility, &mrn, &key).await?;
+    let known = known_device(app, facility, &mrn, device).await?;
+    let key = lock_key(meta, facility, &mrn, known.as_deref());
+    guard(app, meta, "activate", facility, &mrn, &key, known.is_some()).await?;
     let password = hash(app, &input.password).await?;
     let found = {
         let mut tx = app.facility_tx(facility).await?;
@@ -319,18 +390,28 @@ pub async fn activate(
         tx.commit().await?;
     }
     app.limiter.clear_failures(&key).await?;
-    start_session(app, meta, facility, patient_id, "portal.activate").await
+    let (token, info) = start_session(app, meta, facility, patient_id, "portal.activate").await?;
+    let device = remember_device(app, facility, &mrn, device, known.as_deref()).await?;
+    Ok(PortalSignIn {
+        token,
+        info,
+        device,
+    })
 }
 
+/// Signs the patient in. `device` is the browser's device cookie, if it
+/// sent one.
 pub async fn login(
     app: &App,
     meta: &RequestMeta,
     input: &PortalLoginInput,
-) -> AppResult<(String, PortalSessionInfo)> {
+    device: Option<&str>,
+) -> AppResult<PortalSignIn> {
     let facility = input.facility_id;
     let mrn = input.mrn.trim().to_owned();
-    let key = lock_key(meta, facility, &mrn);
-    guard(app, meta, "login", facility, &mrn, &key).await?;
+    let known = known_device(app, facility, &mrn, device).await?;
+    let key = lock_key(meta, facility, &mrn, known.as_deref());
+    guard(app, meta, "login", facility, &mrn, &key, known.is_some()).await?;
     let found = {
         let mut tx = app.facility_tx(facility).await?;
         repo::account_by_mrn(&mut tx, facility, &mrn).await?
@@ -364,7 +445,13 @@ pub async fn login(
         .await);
     };
     app.limiter.clear_failures(&key).await?;
-    start_session(app, meta, facility, patient_id, "portal.login").await
+    let (token, info) = start_session(app, meta, facility, patient_id, "portal.login").await?;
+    let device = remember_device(app, facility, &mrn, device, known.as_deref()).await?;
+    Ok(PortalSignIn {
+        token,
+        info,
+        device,
+    })
 }
 
 /// The patient of a session token, while the session lives.
