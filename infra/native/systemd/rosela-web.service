@@ -1,0 +1,39 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# The SvelteKit web app on Bun, behind Caddy on 127.0.0.1:3000.
+[Unit]
+Description=Rosela-SIMRS web app
+After=network.target
+PartOf=rosela.target
+
+[Service]
+User=rosela
+Group=rosela
+WorkingDirectory=/opt/rosela/web
+EnvironmentFile=/etc/rosela/web.env
+Environment=NODE_ENV=production HOST=127.0.0.1 PORT=3000
+ExecStart=/opt/rosela/bin/bun /opt/rosela/web/index.js
+Restart=on-failure
+RestartSec=5
+# Bun compiles JavaScript at run time, so MemoryDenyWriteExecute stays off.
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectKernelLogs=yes
+ProtectControlGroups=yes
+ProtectClock=yes
+ProtectHostname=yes
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+RestrictNamespaces=yes
+RestrictRealtime=yes
+RestrictSUIDSGID=yes
+LockPersonality=yes
+SystemCallArchitectures=native
+CapabilityBoundingSet=
+UMask=0077
+
+[Install]
+WantedBy=rosela.target

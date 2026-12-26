@@ -1,6 +1,8 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 # TLS is automatic for a public domain; for an internal name Caddy issues a
 # certificate from its own local CA (install that CA on hospital PCs).
+# ROSELA_API and ROSELA_WEB point elsewhere on a server without Docker
+# (infra/native/install.sh sets them to 127.0.0.1).
 {$ROSELA_DOMAIN} {
 	# The live event stream must not be compressed (that buffers it).
 	@compress not path /api/v1/events
@@ -17,21 +19,21 @@
 	}
 
 	handle /api/v1/events {
-		reverse_proxy api:8080 {
+		reverse_proxy {$ROSELA_API:api:8080} {
 			flush_interval -1
 		}
 	}
 	# Discovery of Rosela as an OpenID Connect provider.
 	handle /.well-known/openid-configuration {
-		reverse_proxy api:8080
+		reverse_proxy {$ROSELA_API:api:8080}
 	}
 	handle /fhir/* {
-		reverse_proxy api:8080
+		reverse_proxy {$ROSELA_API:api:8080}
 	}
 	handle /api/* {
-		reverse_proxy api:8080
+		reverse_proxy {$ROSELA_API:api:8080}
 	}
 	handle {
-		reverse_proxy web:3000
+		reverse_proxy {$ROSELA_WEB:web:3000}
 	}
 }

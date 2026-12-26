@@ -269,6 +269,56 @@ async fn migrate_prepares_a_runtime_login_role(pool: PgPool) {
     );
 }
 
+#[sqlx::test(migrator = "rosela_db::MIGRATOR")]
+async fn a_non_superuser_owner_can_refresh_the_runtime_role(pool: PgPool) {
+    // A server without Docker owns the schema with a CREATEROLE login that
+    // is not a superuser; migrating twice must not fail on role attributes.
+    let owner = "rosela_owner_nosuper_test";
+    let role = "rosela_api_nosuper_test";
+    let password = "test-runtime-password-1234";
+    for stmt in [
+        format!("DROP ROLE IF EXISTS {role}"),
+        format!("DROP ROLE IF EXISTS {owner}"),
+        format!("CREATE ROLE {owner} LOGIN CREATEROLE PASSWORD '{password}'"),
+        format!("GRANT rosela_runtime TO {owner} WITH ADMIN OPTION"),
+    ] {
+        sqlx::query(&stmt).execute(&pool).await.unwrap();
+    }
+    let options = (*pool.connect_options())
+        .clone()
+        .username(owner)
+        .password(password);
+    let as_owner = sqlx::postgres::PgPoolOptions::new()
+        .max_connections(1)
+        .connect_with(options)
+        .await
+        .unwrap();
+    rosela_db::ensure_runtime_login(&as_owner, role, password)
+        .await
+        .unwrap();
+    rosela_db::ensure_runtime_login(&as_owner, role, password)
+        .await
+        .unwrap();
+
+    // A runtime role that a superuser let bypass row-level security is refused.
+    sqlx::query(&format!("ALTER ROLE {role} BYPASSRLS"))
+        .execute(&pool)
+        .await
+        .unwrap();
+    assert!(matches!(
+        rosela_db::ensure_runtime_login(&as_owner, role, password).await,
+        Err(rosela_db::RoleError::TooPowerful)
+    ));
+    as_owner.close().await;
+    for stmt in [
+        format!("DROP ROLE {role}"),
+        format!("DROP OWNED BY {owner}"),
+        format!("DROP ROLE {owner}"),
+    ] {
+        sqlx::query(&stmt).execute(&pool).await.unwrap();
+    }
+}
+
 /// The URL of the per-test database, built from DATABASE_URL.
 fn test_db_url(pool: &PgPool) -> String {
     let mut url = url::Url::parse(&std::env::var("DATABASE_URL").unwrap()).unwrap();
