@@ -6,11 +6,12 @@
 	import type { Schemas } from '@rosela/api-client';
 	import { patientForm } from '@rosela/forms';
 	import { errorText, t } from '@rosela/i18n';
-	import { Badge, Button, Field, Input } from '@rosela/ui';
+	import { Badge, Button, Dialog, Field, Input } from '@rosela/ui';
 	import { onMount } from 'svelte';
 	import { resolve } from '$app/paths';
 	import { api } from '#lib/api.js';
 	import BpjsVisit from '#lib/components/bpjs-visit.svelte';
+	import FormActions from '#lib/components/form-actions.svelte';
 	import FormError from '#lib/components/form-error.svelte';
 	import PatientForm, { emptyPatient } from '#lib/components/patient-form.svelte';
 	import { device } from '#lib/device.js';
@@ -21,7 +22,8 @@
 	import { session } from '#lib/session.svelte.js';
 
 	const facility_id = session.facilityId!;
-	let mode = $state<'returning' | 'new'>('returning');
+	let adding = $state(false);
+	let creating = $state(false);
 
 	// Returning patient search.
 	let q = $state('');
@@ -80,8 +82,7 @@
 	// A scanned patient card (record number) or BPJS card fills the search.
 	onMount(() =>
 		listenForScans((text) => {
-			if (ticket) return;
-			mode = 'returning';
+			if (ticket || adding) return;
 			q = text;
 			birthDate = '';
 			runSearch();
@@ -130,20 +131,35 @@
 		else failure = errorText(error);
 	}
 
-	async function createPatient(): Promise<boolean> {
+	function startPatient() {
+		form = emptyPatient();
+		errors = {};
+		failure = null;
+		adding = true;
+	}
+
+	async function createPatient(e: SubmitEvent) {
+		e.preventDefault();
+		failure = null;
 		const v = validate(patientForm, form);
 		errors = v.errors ?? {};
-		if (!v.data) return false;
+		if (!v.data) {
+			failure = 'Periksa isian yang ditandai.';
+			return;
+		}
+		creating = true;
 		const { data, error } = await api.POST('/api/v1/facilities/{facility_id}/patients', {
 			params: { path: { facility_id } },
 			body: v.data
 		});
+		creating = false;
 		if (!data) {
 			failure = errorText(error);
-			return false;
+			return;
 		}
 		patient = { id: data.id, mrn: data.mrn, full_name: data.full_name, isNew: true };
-		return true;
+		results = null;
+		adding = false;
 	}
 
 	async function register() {
@@ -152,16 +168,11 @@
 			failure = 'Pilih poli tujuan terlebih dahulu.';
 			return;
 		}
-		busy = true;
-		if (!patient && mode === 'new' && !(await createPatient())) {
-			busy = false;
-			return;
-		}
 		if (!patient) {
-			busy = false;
-			failure = 'Pilih pasien dari hasil pencarian.';
+			failure = 'Pilih pasien dari hasil pencarian, atau daftarkan pasien baru.';
 			return;
 		}
+		busy = true;
 		const { data, error } = await api.POST('/api/v1/facilities/{facility_id}/visits', {
 			params: { path: { facility_id } },
 			body: {
@@ -186,39 +197,17 @@
 		results = null;
 		q = '';
 		birthDate = '';
-		form = emptyPatient();
-		errors = {};
 		failure = null;
 	}
 </script>
 
 <div class="flex flex-wrap items-end justify-between gap-x-6 gap-y-3">
 	<div class="grid gap-1">
-		<p class="text-sm text-muted-foreground">
-			Pendaftaran › {mode === 'new' ? 'Pasien baru' : 'Pasien lama'}
-		</p>
+		<p class="text-sm text-muted-foreground">Pendaftaran</p>
 		<h1 class="text-3xl font-extrabold tracking-tight">Daftarkan pasien rawat jalan</h1>
 	</div>
-	{#if !ticket}
-		<div role="tablist" aria-label="Jenis pasien" class="flex rounded-lg bg-muted p-1">
-			{#each [['returning', 'Pasien lama'], ['new', 'Pasien baru']] as [key, label] (key)}
-				<button
-					type="button"
-					role="tab"
-					aria-selected={mode === key}
-					onclick={() => {
-						mode = key as 'returning' | 'new';
-						patient = null;
-						failure = null;
-					}}
-					class="h-10 rounded-md px-4 text-sm font-semibold {mode === key
-						? 'bg-card text-foreground shadow-sm'
-						: 'text-muted-foreground'}"
-				>
-					{label}
-				</button>
-			{/each}
-		</div>
+	{#if !ticket && session.can('patient.patient.manage')}
+		<Button onclick={startPatient}>Pasien baru</Button>
 	{/if}
 </div>
 
@@ -262,55 +251,57 @@
 {:else}
 	<div class="flex flex-wrap items-start gap-4">
 		<div class="grid min-w-0 flex-[999_1_560px] gap-4">
-			{#if mode === 'returning'}
-				<section class="grid gap-4 rounded-xl border bg-card p-5">
-					<h2 class="text-lg font-bold">Cari pasien</h2>
-					<form class="grid gap-3 sm:grid-cols-[1fr_12rem_auto] sm:items-end" onsubmit={search}>
-						<Field label="No. RM, NIK atau nama" id="q">
-							<Input id="q" bind:value={q} autocomplete="off" />
-						</Field>
-						<Field label="Tanggal lahir (opsional)" id="birth">
-							<Input id="birth" type="date" bind:value={birthDate} />
-						</Field>
-						<Button type="submit" loading={searching}>{t('action.search')}</Button>
-					</form>
-					{#if results}
-						{#if results.length === 0}
-							<p class="text-sm text-muted-foreground">
-								Pasien tidak ditemukan. Periksa ejaan, atau daftarkan sebagai pasien baru.
-							</p>
-						{:else}
-							<ul class="grid gap-2" aria-label="Hasil pencarian">
-								{#each results as r (r.id)}
-									<li>
-										<button
-											type="button"
-											onclick={() =>
-												(patient = { id: r.id, mrn: r.mrn, full_name: r.full_name, isNew: false })}
-											aria-pressed={patient?.id === r.id}
-											class="flex w-full flex-wrap items-center justify-between gap-2 rounded-lg border px-4 py-3 text-left hover:bg-muted {patient?.id ===
-											r.id
-												? 'border-primary bg-secondary/50'
-												: ''}"
-										>
-											<span class="grid gap-0.5">
-												<span class="font-semibold">{r.full_name}</span>
-												<span class="text-sm text-muted-foreground">
-													{r.mrn} · {sexShort(r.sex)} · lahir {formatDate(r.birth_date)}
-													{#if r.nik_masked}· NIK {r.nik_masked}{/if}
-												</span>
+			<section class="grid gap-4 rounded-xl border bg-card p-5">
+				<h2 class="text-lg font-bold">Pasien</h2>
+				{#if patient?.isNew}
+					<p class="rounded-lg border border-primary bg-secondary/50 px-4 py-3" role="status">
+						Pasien baru tersimpan: <strong>{patient.full_name}</strong> · No. RM
+						<span class="font-mono">{patient.mrn}</span>
+					</p>
+				{/if}
+				<form class="grid gap-3 sm:grid-cols-[1fr_12rem_auto] sm:items-end" onsubmit={search}>
+					<Field label="No. RM, NIK atau nama" id="q">
+						<Input id="q" bind:value={q} autocomplete="off" />
+					</Field>
+					<Field label="Tanggal lahir (opsional)" id="birth">
+						<Input id="birth" type="date" bind:value={birthDate} />
+					</Field>
+					<Button type="submit" loading={searching}>{t('action.search')}</Button>
+				</form>
+				{#if results}
+					{#if results.length === 0}
+						<p class="text-sm text-muted-foreground">
+							Pasien tidak ditemukan. Periksa ejaan, atau daftarkan sebagai pasien baru.
+						</p>
+					{:else}
+						<ul class="grid gap-2" aria-label="Hasil pencarian">
+							{#each results as r (r.id)}
+								<li>
+									<button
+										type="button"
+										onclick={() =>
+											(patient = { id: r.id, mrn: r.mrn, full_name: r.full_name, isNew: false })}
+										aria-pressed={patient?.id === r.id}
+										class="flex w-full flex-wrap items-center justify-between gap-2 rounded-lg border px-4 py-3 text-left hover:bg-muted {patient?.id ===
+										r.id
+											? 'border-primary bg-secondary/50'
+											: ''}"
+									>
+										<span class="grid gap-0.5">
+											<span class="font-semibold">{r.full_name}</span>
+											<span class="text-sm text-muted-foreground">
+												{r.mrn} · {sexShort(r.sex)} · lahir {formatDate(r.birth_date)}
+												{#if r.nik_masked}· NIK {r.nik_masked}{/if}
 											</span>
-											<span class="text-sm text-muted-foreground">{r.address ?? ''}</span>
-										</button>
-									</li>
-								{/each}
-							</ul>
-						{/if}
+										</span>
+										<span class="text-sm text-muted-foreground">{r.address ?? ''}</span>
+									</button>
+								</li>
+							{/each}
+						</ul>
 					{/if}
-				</section>
-			{:else}
-				<PatientForm bind:value={form} {errors} />
-			{/if}
+				{/if}
+			</section>
 
 			<section class="grid gap-4 rounded-xl border bg-card p-5">
 				<h2 class="text-lg font-bold">Penjamin</h2>
@@ -409,13 +400,13 @@
 				<div class="grid gap-0.5">
 					<dt class="text-muted-foreground">Pasien</dt>
 					<dd class="font-semibold">
-						{patient?.full_name ?? (mode === 'new' ? form.full_name || '-' : '-')}
+						{patient?.full_name ?? '-'}
 					</dd>
 				</div>
 				<div class="grid gap-0.5">
 					<dt class="text-muted-foreground">No. RM</dt>
 					<dd class="font-mono">
-						{patient?.mrn ?? (mode === 'new' ? 'Dibuat saat disimpan' : '-')}
+						{patient?.mrn ?? '-'}
 					</dd>
 				</div>
 				<div class="grid gap-0.5">
@@ -431,16 +422,11 @@
 					<dd>{schedule?.employee_name ?? '-'}</dd>
 				</div>
 			</dl>
-			<FormError message={failure} />
-			<Button
-				onclick={register}
-				loading={busy}
-				disabled={!session.can('visit.visit.manage') ||
-					(mode === 'new' && !session.can('patient.patient.manage'))}
-			>
-				{mode === 'new' && !patient ? 'Simpan pasien dan daftarkan' : 'Daftarkan kunjungan'}
+			<FormError message={adding ? null : failure} />
+			<Button onclick={register} loading={busy} disabled={!session.can('visit.visit.manage')}>
+				Daftarkan kunjungan
 			</Button>
-			{#if patient && !patient.isNew}
+			{#if patient}
 				<a
 					class="text-sm text-primary underline"
 					href={resolve('/(app)/patients/[id]', { id: patient.id })}
@@ -451,3 +437,17 @@
 		</aside>
 	</div>
 {/if}
+
+<Dialog
+	bind:open={adding}
+	title="Pasien baru"
+	description="Nomor rekam medis dibuat saat disimpan."
+	size="xl"
+	error={failure}
+	onclose={() => (failure = null)}
+>
+	<form class="grid gap-6" onsubmit={createPatient} novalidate>
+		<PatientForm bind:value={form} {errors} />
+		<FormActions label="Simpan pasien" loading={creating} oncancel={() => (adding = false)} />
+	</form>
+</Dialog>

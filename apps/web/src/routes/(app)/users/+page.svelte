@@ -5,9 +5,20 @@
 	import type { Schemas } from '@rosela/api-client';
 	import { userForm, userUpdateForm } from '@rosela/forms';
 	import { errorText, t } from '@rosela/i18n';
-	import { Badge, Button, Card, Checkbox, DataTable, Field, Input, Select } from '@rosela/ui';
+	import {
+		Badge,
+		Button,
+		Card,
+		Checkbox,
+		DataTable,
+		Dialog,
+		Field,
+		Input,
+		Select
+	} from '@rosela/ui';
 	import { onMount } from 'svelte';
 	import { api } from '#lib/api.js';
+	import FormActions from '#lib/components/form-actions.svelte';
 	import FormError from '#lib/components/form-error.svelte';
 	import { validate } from '#lib/forms.js';
 	import { session } from '#lib/session.svelte.js';
@@ -72,7 +83,21 @@
 
 	function fieldError(error: unknown): Record<string, string> | null {
 		const field = (error as { error?: { params?: { field?: string } } }).error?.params?.field;
-		return field ? { [field]: errorText(error) } : null;
+		return field ? { [field]: errorText(error, { bare: true }) } : null;
+	}
+
+	function start() {
+		failure = null;
+		note = null;
+		errors = {};
+		form = {
+			username: '',
+			display_name: '',
+			temporary_password: '',
+			role_ids: [],
+			employee_id: ''
+		};
+		adding = true;
 	}
 
 	async function add(e: SubmitEvent) {
@@ -95,19 +120,13 @@
 			return;
 		}
 		note = t('users.created', { name: data.display_name });
-		form = {
-			username: '',
-			display_name: '',
-			temporary_password: '',
-			role_ids: [],
-			employee_id: ''
-		};
 		adding = false;
 		await load();
 	}
 
 	function edit(user: Schemas['FacilityUser']) {
 		editErrors = {};
+		failure = null;
 		note = null;
 		editing = {
 			user,
@@ -118,7 +137,8 @@
 		};
 	}
 
-	async function save() {
+	async function save(e: SubmitEvent) {
+		e.preventDefault();
 		if (!editing) return;
 		failure = null;
 		const v = validate(userUpdateForm, {
@@ -190,17 +210,17 @@
 		<h1 class="text-2xl font-extrabold">{t('users.title')}</h1>
 		<p class="max-w-2xl text-muted-foreground">{t('users.help')}</p>
 	</div>
-	{#if canManage && !adding}
-		<Button onclick={() => (adding = true)}>{t('users.add')}</Button>
+	{#if canManage}
+		<Button onclick={start}>{t('users.add')}</Button>
 	{/if}
 </div>
 
-<FormError message={failure} />
+<FormError message={adding || editing ? null : failure} />
 {#if note}<p class="text-sm text-success" role="status">{note}</p>{/if}
 
-{#if adding}
-	<Card title={t('users.add')}>
-		<form class="grid gap-4 md:grid-cols-2" onsubmit={add} novalidate>
+<Dialog bind:open={adding} title={t('users.add')} error={failure} onclose={() => (failure = null)}>
+	<form class="grid gap-4" onsubmit={add} novalidate>
+		<div class="grid gap-4 md:grid-cols-2">
 			<Field label={t('users.username')} id="username" error={errors.username}>
 				<Input
 					id="username"
@@ -253,18 +273,25 @@
 				{/each}
 				{#if errors.role_ids}<p class="text-sm text-destructive">{errors.role_ids}</p>{/if}
 			</fieldset>
-			<div class="flex gap-2 md:col-span-2">
-				<Button type="submit" loading={busy}>{t('action.save')}</Button>
-				<Button variant="ghost" onclick={() => (adding = false)}>{t('action.cancel')}</Button>
-			</div>
-		</form>
-	</Card>
-{/if}
+		</div>
+		<FormActions loading={busy} oncancel={() => (adding = false)} />
+	</form>
+</Dialog>
 
-{#if editing}
-	<Card title={editing.user.display_name} description={`@${editing.user.username}`}>
+<Dialog
+	size="lg"
+	title={editing?.user.display_name ?? ''}
+	description={`@${editing?.user.username ?? ''}`}
+	open={!!editing}
+	onclose={() => {
+		editing = null;
+		failure = null;
+	}}
+	error={failure}
+>
+	{#if editing}
 		<div class="grid gap-6 md:grid-cols-2">
-			<div class="grid content-start gap-4">
+			<form class="grid content-start gap-4" onsubmit={save} novalidate>
 				<Field label={t('users.display_name')} id="edit_name" error={editErrors.display_name}>
 					<Input id="edit_name" bind:value={editing.display_name} />
 				</Field>
@@ -298,11 +325,8 @@
 					{/each}
 					<p class="text-sm text-muted-foreground">{t('users.remove_help')}</p>
 				</fieldset>
-				<div class="flex gap-2">
-					<Button onclick={save} loading={busy}>{t('action.save')}</Button>
-					<Button variant="ghost" onclick={() => (editing = null)}>{t('action.cancel')}</Button>
-				</div>
-			</div>
+				<FormActions loading={busy} oncancel={() => (editing = null)} />
+			</form>
 			{#if editing.user.id !== session.me?.user_id}
 				<div
 					class="grid content-start gap-4 border-t pt-4 md:border-t-0 md:border-l md:ps-6 md:pt-0"
@@ -347,8 +371,8 @@
 				</div>
 			{/if}
 		</div>
-	</Card>
-{/if}
+	{/if}
+</Dialog>
 
 <Card>
 	<DataTable

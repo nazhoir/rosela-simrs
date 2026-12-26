@@ -6,13 +6,14 @@
 <script lang="ts">
 	import type { Schemas } from '@rosela/api-client';
 	import { errorText, formatDateTime, t } from '@rosela/i18n';
-	import { Badge, Button, Card, Field, Input, Select, Textarea } from '@rosela/ui';
+	import { Badge, Button, Card, Dialog, Field, Input, Select, Textarea } from '@rosela/ui';
 	import { onMount } from 'svelte';
 	import { resolve } from '$app/paths';
 	import { api } from '#lib/api.js';
 	import BpjsVisit from '#lib/components/bpjs-visit.svelte';
+	import FormActions from '#lib/components/form-actions.svelte';
 	import FormError from '#lib/components/form-error.svelte';
-	import { formatTime, sexShort } from '#lib/format.js';
+	import { formatTime, readNumber, sexShort } from '#lib/format.js';
 	import { session } from '#lib/session.svelte.js';
 
 	type Visit = Schemas['EmergencyVisit'];
@@ -49,12 +50,12 @@
 	let now = $state(Date.now());
 
 	// Arrival.
-	let arriving = $state(false);
+	let dialog = $state<'arrive' | 'triage' | 'dispose' | null>(null);
 	let known = $state(true);
 	let q = $state('');
 	let results = $state<Schemas['PatientSummary'][]>([]);
 	let picked = $state<Schemas['PatientSummary'] | null>(null);
-	let arrival = $state({
+	const emptyArrival = {
 		sex: 'unknown' as Schemas['Sex'],
 		estimated_age: '',
 		arrival_mode: 'walk_in' as Schemas['ArrivalMode'],
@@ -64,18 +65,20 @@
 		chief_complaint: '',
 		practitioner_id: '',
 		payer: 'self_pay' as Schemas['Payer']
-	});
+	};
+	let arrival = $state({ ...emptyArrival });
 
 	// Triage and disposition of the open visit.
 	let triage = $state({ level: 0, note: '' });
-	let vitals = $state({
+	const emptyVitals = {
 		systolic: '',
 		diastolic: '',
 		pulse: '',
 		respiratory_rate: '',
 		temperature: '',
 		oxygen_saturation: ''
-	});
+	};
+	let vitals = $state({ ...emptyVitals });
 	let dispo = $state({
 		disposition: 'discharged' as Disposition,
 		practitioner_id: '',
@@ -123,6 +126,19 @@
 		return () => clearInterval(timer);
 	});
 
+	function openDialog(which: NonNullable<typeof dialog>) {
+		failure = null;
+		// Nothing typed for one patient may carry over to the next.
+		if (which === 'arrive') {
+			known = true;
+			q = '';
+			results = [];
+			picked = null;
+			arrival = { ...emptyArrival };
+		} else if (current) take(current);
+		dialog = which;
+	}
+
 	function minutesSince(iso: string) {
 		return Math.max(0, Math.floor((now - new Date(iso).getTime()) / 60_000));
 	}
@@ -130,6 +146,7 @@
 	function take(v: Visit) {
 		current = v;
 		triage = { level: v.triage_level ?? 0, note: '' };
+		vitals = { ...emptyVitals };
 		dispo = {
 			disposition: 'discharged',
 			practitioner_id: v.visit.practitioner_id ?? '',
@@ -159,15 +176,18 @@
 
 	async function arrive(e: SubmitEvent) {
 		e.preventDefault();
+		const age = readNumber(arrival.estimated_age);
+		if (!known && (age === undefined || !Number.isInteger(age))) {
+			failure = 'Isi perkiraan umur dalam tahun, dengan angka bulat.';
+			return;
+		}
 		busy = true;
 		const { data, error } = await api.POST('/api/v1/facilities/{facility_id}/emergency/arrivals', {
 			params: { path: { facility_id } },
 			body: {
 				unit_id: unitId,
 				patient_id: known ? picked?.id : undefined,
-				unidentified: known
-					? undefined
-					: { sex: arrival.sex, estimated_age: Number(arrival.estimated_age || 0) },
+				unidentified: known ? undefined : { sex: arrival.sex, estimated_age: age! },
 				arrival_mode: arrival.arrival_mode,
 				referred_from: arrival.referred_from || undefined,
 				brought_by: arrival.brought_by || undefined,
@@ -180,23 +200,19 @@
 		busy = false;
 		if (data) {
 			failure = null;
-			arriving = false;
-			picked = null;
-			results = [];
-			q = '';
-			arrival.chief_complaint = '';
-			arrival.referred_from = '';
-			arrival.brought_by = '';
+			dialog = null;
 			take(data);
 			await loadBoard();
 		} else failure = errorText(error);
 	}
 
-	const num = (v: string) => (v.trim() === '' ? undefined : Number(v.replace(',', '.')));
-
 	async function saveTriage(e: SubmitEvent) {
 		e.preventDefault();
 		if (!current) return;
+		if (Object.values(vitals).some((v) => Number.isNaN(readNumber(v)))) {
+			failure = 'Isi tanda vital dengan angka.';
+			return;
+		}
 		busy = true;
 		const visit_id = current.visit.id;
 		const measured = Object.values(vitals).some((v) => v.trim() !== '');
@@ -206,14 +222,14 @@
 				{
 					params: { path: { facility_id, visit_id } },
 					body: {
-						systolic: num(vitals.systolic),
-						diastolic: num(vitals.diastolic),
-						pulse: num(vitals.pulse),
-						respiratory_rate: num(vitals.respiratory_rate),
+						systolic: readNumber(vitals.systolic),
+						diastolic: readNumber(vitals.diastolic),
+						pulse: readNumber(vitals.pulse),
+						respiratory_rate: readNumber(vitals.respiratory_rate),
 						temperature: vitals.temperature.trim()
 							? vitals.temperature.replace(',', '.')
 							: undefined,
-						oxygen_saturation: num(vitals.oxygen_saturation)
+						oxygen_saturation: readNumber(vitals.oxygen_saturation)
 					}
 				}
 			);
@@ -233,14 +249,7 @@
 		busy = false;
 		if (data) {
 			failure = null;
-			vitals = {
-				systolic: '',
-				diastolic: '',
-				pulse: '',
-				respiratory_rate: '',
-				temperature: '',
-				oxygen_saturation: ''
-			};
+			dialog = null;
 			take(data);
 			await loadBoard();
 		} else failure = errorText(error);
@@ -269,6 +278,7 @@
 		busy = false;
 		if (data) {
 			failure = null;
+			dialog = null;
 			take(data);
 			await loadBoard();
 		} else failure = errorText(error);
@@ -294,117 +304,18 @@
 			Termasuk yang keluar 24 jam terakhir
 		</Button>
 		{#if can.arrive && unitId}
-			<Button size="sm" onclick={() => (arriving = !arriving)}>Pasien datang</Button>
+			<Button size="sm" onclick={() => openDialog('arrive')}>Pasien datang</Button>
 		{/if}
 	</div>
 </div>
 
-<FormError message={failure} />
+<FormError message={dialog ? null : failure} />
 
 {#if units.length === 0}
 	<Card>
 		<p class="text-sm text-muted-foreground">
-			Belum ada unit gawat darurat. Tambahkan unit berjenis Gawat darurat di menu Unit.
+			Belum ada unit gawat darurat. Tambahkan unit berjenis IGD di menu Unit.
 		</p>
-	</Card>
-{/if}
-
-{#if arriving}
-	<Card title="Pasien datang">
-		<form class="grid gap-3" onsubmit={arrive}>
-			<div class="flex flex-wrap gap-1.5" role="group" aria-label="Identitas pasien">
-				<Button size="sm" variant={known ? 'default' : 'outline'} onclick={() => (known = true)}>
-					Pasien terdaftar
-				</Button>
-				<Button size="sm" variant={known ? 'outline' : 'default'} onclick={() => (known = false)}>
-					Tanpa identitas
-				</Button>
-			</div>
-			{#if known}
-				{#if picked}
-					<p class="text-sm">
-						<strong>{picked.full_name}</strong> · No. RM {picked.mrn}
-						<Button size="sm" variant="link" onclick={() => (picked = null)}>Ganti</Button>
-					</p>
-				{:else}
-					<div class="flex flex-wrap items-end gap-2">
-						<Field label="Nama, No. RM atau NIK" id="q">
-							<Input id="q" bind:value={q} />
-						</Field>
-						<Button size="sm" variant="outline" onclick={search}>Cari</Button>
-					</div>
-					<ul class="grid gap-1">
-						{#each results as r (r.id)}
-							<li>
-								<button
-									type="button"
-									class="w-full rounded-md px-3 py-2 text-left text-sm hover:bg-muted"
-									onclick={() => (picked = r)}
-								>
-									<strong>{r.full_name}</strong> · {r.mrn} · {sexShort(r.sex)}
-								</button>
-							</li>
-						{/each}
-					</ul>
-				{/if}
-			{:else}
-				<p class="text-sm text-muted-foreground">
-					Pasien mendapat No. RM sekarang. Lengkapi identitasnya di halaman pasien setelah
-					diketahui.
-				</p>
-				<div class="grid gap-3 sm:grid-cols-2">
-					<Field label="Jenis kelamin" id="sex">
-						<Select id="sex" bind:value={arrival.sex}>
-							<option value="male">Laki-laki</option>
-							<option value="female">Perempuan</option>
-							<option value="unknown">Tidak diketahui</option>
-						</Select>
-					</Field>
-					<Field label="Perkiraan umur (tahun)" id="age">
-						<Input id="age" inputmode="numeric" bind:value={arrival.estimated_age} />
-					</Field>
-				</div>
-			{/if}
-			<div class="grid gap-3 sm:grid-cols-2">
-				<Field label="Cara datang" id="mode">
-					<Select id="mode" bind:value={arrival.arrival_mode}>
-						{#each modes as m (m)}<option value={m}>{t(`emergency.mode.${m}`)}</option>{/each}
-					</Select>
-				</Field>
-				<Field label="Kasus" id="case">
-					<Select id="case" bind:value={arrival.case_kind}>
-						<option value="non_trauma">{t('emergency.case.non_trauma')}</option>
-						<option value="trauma">{t('emergency.case.trauma')}</option>
-					</Select>
-				</Field>
-				{#if arrival.arrival_mode === 'referral'}
-					<Field label="Faskes perujuk" id="from">
-						<Input id="from" bind:value={arrival.referred_from} />
-					</Field>
-				{/if}
-				<Field label="Diantar oleh (opsional)" id="brought">
-					<Input id="brought" bind:value={arrival.brought_by} />
-				</Field>
-				<Field label="Penjamin" id="payer">
-					<Select id="payer" bind:value={arrival.payer}>
-						<option value="self_pay">{t('payer.self_pay')}</option>
-						<option value="bpjs">{t('payer.bpjs')}</option>
-					</Select>
-				</Field>
-				<Field label="Dokter jaga (opsional)" id="arrival-doctor">
-					<Select id="arrival-doctor" bind:value={arrival.practitioner_id}>
-						<option value="">Belum ditentukan</option>
-						{#each doctors as d (d.id)}<option value={d.id}>{d.full_name}</option>{/each}
-					</Select>
-				</Field>
-			</div>
-			<Field label="Keluhan utama" id="complaint">
-				<Textarea id="complaint" rows={2} bind:value={arrival.chief_complaint} />
-			</Field>
-			<div>
-				<Button type="submit" loading={busy} disabled={known && !picked}>Daftarkan</Button>
-			</div>
-		</form>
 	</Card>
 {/if}
 
@@ -530,104 +441,25 @@
 					</p>
 				</Card>
 			{:else}
-				{#if can.triage}
-					<Card title="Triase">
-						<form class="grid gap-3" onsubmit={saveTriage}>
-							<div class="flex flex-wrap gap-1.5" role="group" aria-label="Level triase">
-								{#each [1, 2, 3, 4, 5] as l (l)}
-									<Button
-										size="sm"
-										variant={triage.level === l ? 'default' : 'outline'}
-										onclick={() => (triage.level = l)}
-									>
-										{l}
-										{t(`emergency.triage.${l}`)}
-									</Button>
-								{/each}
-							</div>
-							{#if can.vitals}
-								<div class="grid gap-3 sm:grid-cols-3">
-									<Field label="Sistolik (mmHg)" id="sys">
-										<Input id="sys" inputmode="numeric" bind:value={vitals.systolic} />
-									</Field>
-									<Field label="Diastolik (mmHg)" id="dia">
-										<Input id="dia" inputmode="numeric" bind:value={vitals.diastolic} />
-									</Field>
-									<Field label="Nadi (/menit)" id="pulse">
-										<Input id="pulse" inputmode="numeric" bind:value={vitals.pulse} />
-									</Field>
-									<Field label="Napas (/menit)" id="rr">
-										<Input id="rr" inputmode="numeric" bind:value={vitals.respiratory_rate} />
-									</Field>
-									<Field label="Suhu (°C)" id="temp">
-										<Input id="temp" inputmode="decimal" bind:value={vitals.temperature} />
-									</Field>
-									<Field label="SpO₂ (%)" id="spo2">
-										<Input id="spo2" inputmode="numeric" bind:value={vitals.oxygen_saturation} />
-									</Field>
-								</div>
-							{/if}
-							<Field label="Catatan (misalnya GCS, keadaan umum)" id="triage-note">
-								<Textarea id="triage-note" rows={2} bind:value={triage.note} />
-							</Field>
-							<div>
-								<Button type="submit" loading={busy} disabled={triage.level === 0}>
-									Simpan triase
-								</Button>
-							</div>
-						</form>
-					</Card>
-				{/if}
-
-				{#if can.dispose}
-					<Card
-						title="Disposisi"
-						description="Mengakhiri kunjungan IGD. Diagnosis utama diisi dulu di rekam medis, kecuali pasien pergi sebelum diperiksa atau meninggal sebelum tiba."
-					>
-						<form class="grid gap-3" onsubmit={saveDisposition}>
-							<div class="grid gap-3 sm:grid-cols-2">
-								<Field label="Disposisi" id="dispo">
-									<Select id="dispo" bind:value={dispo.disposition}>
-										{#each dispositions as d (d)}
-											<option value={d}>{t(`emergency.disposition.${d}`)}</option>
-										{/each}
-									</Select>
-								</Field>
-								{#if dispo.disposition !== 'left_unseen'}
-									<Field label="Dokter penanggung jawab" id="dpjp">
-										<Select id="dpjp" bind:value={dispo.practitioner_id}>
-											<option value="">Pilih dokter</option>
-											{#each doctors as d (d.id)}<option value={d.id}>{d.full_name}</option>{/each}
-										</Select>
-									</Field>
-								{/if}
-								{#if dispo.disposition === 'admitted' || dispo.disposition === 'referred'}
-									<Field
-										label={dispo.disposition === 'admitted' ? 'Ruang rawat' : 'Faskes tujuan'}
-										id="dest"
-									>
-										<Input id="dest" bind:value={dispo.destination} />
-									</Field>
-								{/if}
-								{#if dispo.disposition === 'died' || dispo.disposition === 'dead_on_arrival'}
-									<Field label="Waktu meninggal" id="tod">
-										<Input id="tod" type="datetime-local" bind:value={dispo.time_of_death} />
-									</Field>
-								{/if}
-							</div>
-							{#if dispo.disposition === 'referred' || dispo.disposition === 'against_advice'}
-								<Field label="Alasan" id="reason">
-									<Textarea id="reason" rows={2} bind:value={dispo.reason} />
-								</Field>
-							{/if}
-							<Field label="Catatan (opsional)" id="dispo-note">
-								<Textarea id="dispo-note" rows={2} bind:value={dispo.note} />
-							</Field>
-							<div>
-								<Button type="submit" loading={busy}>Simpan disposisi</Button>
-							</div>
-						</form>
-					</Card>
+				{#if can.triage || can.dispose}
+					<div class="flex flex-wrap gap-2">
+						{#if can.triage}
+							<Button
+								variant={current.triage_level ? 'outline' : 'default'}
+								onclick={() => openDialog('triage')}
+							>
+								{current.triage_level ? 'Triase ulang' : 'Isi triase'}
+							</Button>
+						{/if}
+						{#if can.dispose}
+							<Button
+								variant={current.triage_level ? 'default' : 'outline'}
+								onclick={() => openDialog('dispose')}
+							>
+								Isi disposisi
+							</Button>
+						{/if}
+					</div>
 				{/if}
 			{/if}
 
@@ -651,3 +483,224 @@
 		{/if}
 	</section>
 </div>
+
+<Dialog
+	open={dialog === 'arrive'}
+	title="Pasien datang"
+	size="lg"
+	error={failure}
+	onclose={() => {
+		dialog = null;
+		failure = null;
+	}}
+>
+	<form class="grid gap-3" onsubmit={arrive}>
+		<div class="flex flex-wrap gap-1.5" role="group" aria-label="Identitas pasien">
+			<Button size="sm" variant={known ? 'default' : 'outline'} onclick={() => (known = true)}>
+				Pasien terdaftar
+			</Button>
+			<Button size="sm" variant={known ? 'outline' : 'default'} onclick={() => (known = false)}>
+				Tanpa identitas
+			</Button>
+		</div>
+		{#if known}
+			{#if picked}
+				<p class="text-sm">
+					<strong>{picked.full_name}</strong> · No. RM {picked.mrn}
+					<Button size="sm" variant="link" onclick={() => (picked = null)}>Ganti</Button>
+				</p>
+			{:else}
+				<div class="flex flex-wrap items-end gap-2">
+					<Field label="Nama, No. RM atau NIK" id="q">
+						<Input
+							id="q"
+							bind:value={q}
+							onkeydown={(e: KeyboardEvent) => e.key === 'Enter' && search(e)}
+						/>
+					</Field>
+					<Button size="sm" variant="outline" onclick={search}>Cari</Button>
+				</div>
+				<ul class="grid gap-1">
+					{#each results as r (r.id)}
+						<li>
+							<button
+								type="button"
+								class="w-full rounded-md px-3 py-2 text-left text-sm hover:bg-muted"
+								onclick={() => (picked = r)}
+							>
+								<strong>{r.full_name}</strong> · {r.mrn} · {sexShort(r.sex)}
+							</button>
+						</li>
+					{/each}
+				</ul>
+			{/if}
+		{:else}
+			<p class="text-sm text-muted-foreground">
+				Pasien mendapat No. RM sekarang. Lengkapi identitasnya di halaman pasien setelah diketahui.
+			</p>
+			<div class="grid gap-3 sm:grid-cols-2">
+				<Field label="Jenis kelamin" id="sex">
+					<Select id="sex" bind:value={arrival.sex}>
+						<option value="male">Laki-laki</option>
+						<option value="female">Perempuan</option>
+						<option value="unknown">Tidak diketahui</option>
+					</Select>
+				</Field>
+				<Field label="Perkiraan umur (tahun)" id="age">
+					<Input id="age" inputmode="numeric" bind:value={arrival.estimated_age} />
+				</Field>
+			</div>
+		{/if}
+		<div class="grid gap-3 sm:grid-cols-2">
+			<Field label="Cara datang" id="mode">
+				<Select id="mode" bind:value={arrival.arrival_mode}>
+					{#each modes as m (m)}<option value={m}>{t(`emergency.mode.${m}`)}</option>{/each}
+				</Select>
+			</Field>
+			<Field label="Kasus" id="case">
+				<Select id="case" bind:value={arrival.case_kind}>
+					<option value="non_trauma">{t('emergency.case.non_trauma')}</option>
+					<option value="trauma">{t('emergency.case.trauma')}</option>
+				</Select>
+			</Field>
+			{#if arrival.arrival_mode === 'referral'}
+				<Field label="Faskes perujuk" id="from">
+					<Input id="from" bind:value={arrival.referred_from} />
+				</Field>
+			{/if}
+			<Field label="Diantar oleh (opsional)" id="brought">
+				<Input id="brought" bind:value={arrival.brought_by} />
+			</Field>
+			<Field label="Penjamin" id="payer">
+				<Select id="payer" bind:value={arrival.payer}>
+					<option value="self_pay">{t('payer.self_pay')}</option>
+					<option value="bpjs">{t('payer.bpjs')}</option>
+				</Select>
+			</Field>
+			<Field label="Dokter jaga (opsional)" id="arrival-doctor">
+				<Select id="arrival-doctor" bind:value={arrival.practitioner_id}>
+					<option value="">Belum ditentukan</option>
+					{#each doctors as d (d.id)}<option value={d.id}>{d.full_name}</option>{/each}
+				</Select>
+			</Field>
+		</div>
+		<Field label="Keluhan utama" id="complaint">
+			<Textarea id="complaint" rows={2} bind:value={arrival.chief_complaint} />
+		</Field>
+		<FormActions
+			label="Daftarkan"
+			loading={busy}
+			disabled={known && !picked}
+			oncancel={() => (dialog = null)}
+		/>
+	</form>
+</Dialog>
+
+<Dialog
+	open={dialog === 'triage'}
+	title="Triase"
+	description={current ? `${current.visit.patient_name} · No. RM ${current.visit.mrn}` : undefined}
+	size="lg"
+	error={failure}
+	onclose={() => {
+		dialog = null;
+		failure = null;
+	}}
+>
+	<form class="grid gap-3" onsubmit={saveTriage}>
+		<div class="flex flex-wrap gap-1.5" role="group" aria-label="Level triase">
+			{#each [1, 2, 3, 4, 5] as l (l)}
+				<Button
+					size="sm"
+					variant={triage.level === l ? 'default' : 'outline'}
+					onclick={() => (triage.level = l)}
+				>
+					{l}
+					{t(`emergency.triage.${l}`)}
+				</Button>
+			{/each}
+		</div>
+		{#if can.vitals}
+			<div class="grid gap-3 sm:grid-cols-3">
+				<Field label="Sistolik (mmHg)" id="sys">
+					<Input id="sys" inputmode="numeric" bind:value={vitals.systolic} />
+				</Field>
+				<Field label="Diastolik (mmHg)" id="dia">
+					<Input id="dia" inputmode="numeric" bind:value={vitals.diastolic} />
+				</Field>
+				<Field label="Nadi (/menit)" id="pulse">
+					<Input id="pulse" inputmode="numeric" bind:value={vitals.pulse} />
+				</Field>
+				<Field label="Napas (/menit)" id="rr">
+					<Input id="rr" inputmode="numeric" bind:value={vitals.respiratory_rate} />
+				</Field>
+				<Field label="Suhu (°C)" id="temp">
+					<Input id="temp" inputmode="decimal" bind:value={vitals.temperature} />
+				</Field>
+				<Field label="SpO₂ (%)" id="spo2">
+					<Input id="spo2" inputmode="numeric" bind:value={vitals.oxygen_saturation} />
+				</Field>
+			</div>
+		{/if}
+		<Field label="Catatan (misalnya GCS, keadaan umum)" id="triage-note">
+			<Textarea id="triage-note" rows={2} bind:value={triage.note} />
+		</Field>
+		<FormActions
+			label="Simpan triase"
+			loading={busy}
+			disabled={triage.level === 0}
+			oncancel={() => (dialog = null)}
+		/>
+	</form>
+</Dialog>
+
+<Dialog
+	open={dialog === 'dispose'}
+	title="Disposisi"
+	description="Mengakhiri kunjungan IGD. Diagnosis utama diisi dulu di rekam medis, kecuali pasien pergi sebelum diperiksa atau meninggal sebelum tiba."
+	size="lg"
+	error={failure}
+	onclose={() => {
+		dialog = null;
+		failure = null;
+	}}
+>
+	<form class="grid gap-3" onsubmit={saveDisposition}>
+		<div class="grid gap-3 sm:grid-cols-2">
+			<Field label="Disposisi" id="dispo">
+				<Select id="dispo" bind:value={dispo.disposition}>
+					{#each dispositions as d (d)}
+						<option value={d}>{t(`emergency.disposition.${d}`)}</option>
+					{/each}
+				</Select>
+			</Field>
+			{#if dispo.disposition !== 'left_unseen'}
+				<Field label="Dokter penanggung jawab" id="dpjp">
+					<Select id="dpjp" bind:value={dispo.practitioner_id}>
+						<option value="">Pilih dokter</option>
+						{#each doctors as d (d.id)}<option value={d.id}>{d.full_name}</option>{/each}
+					</Select>
+				</Field>
+			{/if}
+			{#if dispo.disposition === 'admitted' || dispo.disposition === 'referred'}
+				<Field label={dispo.disposition === 'admitted' ? 'Ruang rawat' : 'Faskes tujuan'} id="dest">
+					<Input id="dest" bind:value={dispo.destination} />
+				</Field>
+			{/if}
+			{#if dispo.disposition === 'died' || dispo.disposition === 'dead_on_arrival'}
+				<Field label="Waktu meninggal" id="tod">
+					<Input id="tod" type="datetime-local" bind:value={dispo.time_of_death} />
+				</Field>
+			{/if}
+		</div>
+		{#if dispo.disposition === 'referred' || dispo.disposition === 'against_advice'}
+			<Field label="Alasan" id="reason">
+				<Textarea id="reason" rows={2} bind:value={dispo.reason} />
+			</Field>
+		{/if}
+		<Field label="Catatan (opsional)" id="dispo-note">
+			<Textarea id="dispo-note" rows={2} bind:value={dispo.note} />
+		</Field>
+		<FormActions label="Simpan disposisi" loading={busy} oncancel={() => (dialog = null)} />
+	</form>
+</Dialog>

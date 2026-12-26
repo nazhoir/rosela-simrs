@@ -5,8 +5,9 @@
 <script lang="ts">
 	import type { Schemas } from '@rosela/api-client';
 	import { errorText, t } from '@rosela/i18n';
-	import { Badge, Button, Card, Field, Input, Select } from '@rosela/ui';
+	import { Badge, Button, Card, Dialog, Field, Input, Select } from '@rosela/ui';
 	import { api } from '#lib/api.js';
+	import FormActions from '#lib/components/form-actions.svelte';
 	import FormError from '#lib/components/form-error.svelte';
 	import { formatDate, formatTime } from '#lib/format.js';
 	import { session } from '#lib/session.svelte.js';
@@ -150,7 +151,8 @@
 
 	// ----- shifts and settings --------------------------------------------------------
 	let shifts = $state<Schemas['Shift'][]>([]);
-	let shiftForm = $state({
+	let shifting = $state(false);
+	const emptyShift = {
 		id: '',
 		code: '',
 		name: '',
@@ -158,7 +160,13 @@
 		ends_at: '14:00',
 		grace_minutes: 0,
 		is_active: true
-	});
+	};
+	let shiftForm = $state({ ...emptyShift });
+	function startShift(s?: Schemas['Shift']) {
+		failure = null;
+		shiftForm = s ? { ...s } : { ...emptyShift };
+		shifting = true;
+	}
 	let annualDays = $state(12);
 	async function loadShifts() {
 		const [s, h] = await Promise.all([
@@ -185,7 +193,7 @@
 		busy = false;
 		if (res.data) {
 			failure = null;
-			shiftForm = { ...shiftForm, id: '', code: '', name: '' };
+			shifting = false;
 			await loadShifts();
 		} else failure = errorText(res.error);
 	}
@@ -244,7 +252,7 @@
 	</div>
 </div>
 
-<FormError message={failure} />
+<FormError message={fixing || shifting ? null : failure} />
 
 {#if view === 'roster'}
 	<div class="flex flex-wrap items-end gap-2">
@@ -344,13 +352,15 @@
 								<Button
 									size="sm"
 									variant="outline"
-									onclick={() =>
-										(fixing = {
+									onclick={() => {
+										failure = null;
+										fixing = {
 											id: a.id,
 											clock_in: local(a.clock_in_at),
 											clock_out: local(a.clock_out_at ?? a.clock_in_at),
 											reason: ''
-										})}
+										};
+									}}
 								>
 									Koreksi
 								</Button>
@@ -363,25 +373,6 @@
 			</tbody>
 		</table>
 	</Card>
-	{#if fixing}
-		<Card title="Koreksi presensi">
-			<form class="grid gap-3 sm:grid-cols-4" onsubmit={saveFix}>
-				<Field label="Masuk" id="fix-in">
-					<Input id="fix-in" type="datetime-local" bind:value={fixing.clock_in} />
-				</Field>
-				<Field label="Pulang" id="fix-out">
-					<Input id="fix-out" type="datetime-local" bind:value={fixing.clock_out} />
-				</Field>
-				<Field label="Alasan" id="fix-reason">
-					<Input id="fix-reason" bind:value={fixing.reason} />
-				</Field>
-				<div class="flex items-end gap-2">
-					<Button type="submit" loading={busy} disabled={!fixing.reason}>Simpan</Button>
-					<Button variant="outline" onclick={() => (fixing = null)}>Batal</Button>
-				</div>
-			</form>
-		</Card>
-	{/if}
 {:else if view === 'leave'}
 	<div class="flex flex-wrap gap-1.5">
 		{#each ['pending', 'approved', 'rejected', 'cancelled'] as s (s)}
@@ -462,6 +453,11 @@
 {:else}
 	<div class="grid gap-4 lg:grid-cols-2">
 		<Card title="Shift">
+			{#snippet actions()}
+				{#if can.manage}
+					<Button size="sm" onclick={() => startShift()}>Tambah shift</Button>
+				{/if}
+			{/snippet}
 			<ul class="grid gap-1 text-sm">
 				{#each shifts as s (s.id)}
 					<li>
@@ -469,7 +465,7 @@
 							type="button"
 							class="w-full rounded-md px-2 py-1 text-left hover:bg-muted"
 							disabled={!can.manage}
-							onclick={() => (shiftForm = { ...s })}
+							onclick={() => startShift(s)}
 						>
 							<strong>{s.code}</strong> · {s.name} · {s.starts_at} sampai {s.ends_at}
 							{s.grace_minutes ? `· toleransi ${s.grace_minutes} menit` : ''}
@@ -481,39 +477,6 @@
 				{/each}
 			</ul>
 		</Card>
-		{#if can.manage}
-			<Card title={shiftForm.id ? 'Ubah shift' : 'Shift baru'}>
-				<form class="grid gap-3" onsubmit={saveShift}>
-					<div class="grid gap-3 sm:grid-cols-2">
-						<Field label="Kode" id="shift-code">
-							<Input id="shift-code" bind:value={shiftForm.code} />
-						</Field>
-						<Field label="Nama" id="shift-name">
-							<Input id="shift-name" bind:value={shiftForm.name} />
-						</Field>
-						<Field label="Mulai" id="shift-start">
-							<Input id="shift-start" type="time" bind:value={shiftForm.starts_at} />
-						</Field>
-						<Field label="Selesai" id="shift-end">
-							<Input id="shift-end" type="time" bind:value={shiftForm.ends_at} />
-						</Field>
-						<Field label="Toleransi terlambat (menit)" id="shift-grace">
-							<Input
-								id="shift-grace"
-								type="number"
-								min="0"
-								max="120"
-								bind:value={shiftForm.grace_minutes}
-							/>
-						</Field>
-					</div>
-					<label class="flex items-center gap-2 text-sm">
-						<input type="checkbox" bind:checked={shiftForm.is_active} /> Aktif
-					</label>
-					<div><Button type="submit" loading={busy}>Simpan</Button></div>
-				</form>
-			</Card>
-		{/if}
 		{#if can.approve}
 			<Card title="Jatah cuti tahunan">
 				<div class="flex items-end gap-2">
@@ -526,3 +489,67 @@
 		{/if}
 	</div>
 {/if}
+
+<Dialog
+	open={!!fixing}
+	title="Koreksi presensi"
+	error={failure}
+	onclose={() => {
+		fixing = null;
+		failure = null;
+	}}
+>
+	{#if fixing}
+		<form class="grid gap-4" onsubmit={saveFix}>
+			<div class="grid gap-4 sm:grid-cols-2">
+				<Field label="Masuk" id="fix-in">
+					<Input id="fix-in" type="datetime-local" bind:value={fixing.clock_in} />
+				</Field>
+				<Field label="Pulang" id="fix-out">
+					<Input id="fix-out" type="datetime-local" bind:value={fixing.clock_out} />
+				</Field>
+				<Field label="Alasan" id="fix-reason">
+					<Input id="fix-reason" bind:value={fixing.reason} />
+				</Field>
+			</div>
+			<FormActions loading={busy} disabled={!fixing.reason} oncancel={() => (fixing = null)} />
+		</form>
+	{/if}
+</Dialog>
+
+<Dialog
+	bind:open={shifting}
+	title={shiftForm.id ? 'Ubah shift' : 'Shift baru'}
+	error={failure}
+	onclose={() => (failure = null)}
+>
+	<form class="grid gap-3" onsubmit={saveShift}>
+		<div class="grid gap-3 sm:grid-cols-2">
+			<Field label="Kode" id="shift-code">
+				<Input id="shift-code" bind:value={shiftForm.code} />
+			</Field>
+			<Field label="Nama" id="shift-name">
+				<Input id="shift-name" bind:value={shiftForm.name} />
+			</Field>
+			<Field label="Mulai" id="shift-start">
+				<Input id="shift-start" type="time" bind:value={shiftForm.starts_at} />
+			</Field>
+			<Field label="Selesai" id="shift-end">
+				<Input id="shift-end" type="time" bind:value={shiftForm.ends_at} />
+			</Field>
+			<Field label="Toleransi terlambat (menit)" id="shift-grace">
+				<Input
+					id="shift-grace"
+					type="number"
+					min="0"
+					max="120"
+					bind:value={shiftForm.grace_minutes}
+				/>
+			</Field>
+		</div>
+		<label class="flex items-center gap-2 text-sm">
+			<input type="checkbox" bind:checked={shiftForm.is_active} /> Aktif
+		</label>
+		<FormActions loading={busy} oncancel={() => (shifting = false)} />
+	</form>
+</Dialog>

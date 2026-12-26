@@ -6,25 +6,20 @@
 	import type { Schemas } from '@rosela/api-client';
 	import { storeForm, storeKind, supplierForm } from '@rosela/forms';
 	import { errorText, formatDateTime, formatRupiah, t } from '@rosela/i18n';
-	import { Badge, Button, Card, DataTable, Field, Input, Select } from '@rosela/ui';
+	import { Badge, Button, Card, DataTable, Dialog, Field, Input, Select } from '@rosela/ui';
 	import { api } from '#lib/api.js';
+	import FormActions from '#lib/components/form-actions.svelte';
 	import FormError from '#lib/components/form-error.svelte';
 	import { formatDate } from '#lib/format.js';
 	import { validate } from '#lib/forms.js';
 	import { session } from '#lib/session.svelte.js';
 
-	type Tab = 'stock' | 'receipt' | 'transfer' | 'count' | 'documents' | 'setup';
+	type Tab = 'stock' | 'documents' | 'setup';
+	type Form = 'receipt' | 'transfer' | 'count' | 'store' | 'supplier';
 	const facility_id = session.facilityId!;
 	const canManage = session.can('pharmacy.stock.manage');
 	const tabs: [Tab, string][] = [
 		['stock', 'Stok'],
-		...(canManage
-			? ([
-					['receipt', 'Penerimaan'],
-					['transfer', 'Mutasi'],
-					['count', 'Stok opname']
-				] as [Tab, string][])
-			: []),
 		['documents', 'Riwayat dokumen'],
 		...(canManage ? ([['setup', 'Gudang dan pemasok']] as [Tab, string][]) : [])
 	];
@@ -32,6 +27,7 @@
 	let failure = $state<string | null>(null);
 	let notice = $state<string | null>(null);
 	let busy = $state(false);
+	let dialog = $state<Form | null>(null);
 
 	let stores = $state<Schemas['Store'][]>([]);
 	let suppliers = $state<Schemas['Supplier'][]>([]);
@@ -62,9 +58,19 @@
 		loadSetup();
 	});
 
+	function openForm(form: Form) {
+		// The batches load when a drug is picked, so an empty list starts unpicked.
+		if (transferLines.length === 0) transferDrug = '';
+		if (countLines.length === 0) countDrug = '';
+		notice = null;
+		failure = null;
+		dialog = form;
+	}
+
 	function done(message: string) {
 		notice = message;
 		failure = null;
+		dialog = null;
 	}
 
 	// ----- stock ---------------------------------------------------------------
@@ -265,6 +271,7 @@
 	let documents = $state<Schemas['StockDocumentEntry'][]>([]);
 	let shown = $state<Schemas['StockDocumentDetail'] | null>(null);
 	$effect(() => {
+		void notice;
 		if (tab !== 'documents') return;
 		api
 			.GET('/api/v1/facilities/{facility_id}/pharmacy/stock-documents', {
@@ -290,6 +297,7 @@
 		const v = validate(storeForm, store);
 		storeErrors = v.errors ?? {};
 		if (!v.data) return;
+		busy = true;
 		const current = stores.find((s) => s.id === storeEdit);
 		const body = { ...v.data, is_active: current?.is_active ?? true };
 		const { error } = storeEdit
@@ -301,12 +309,20 @@
 					params: { path: { facility_id } },
 					body
 				});
+		busy = false;
 		if (error) failure = errorText(error);
 		else {
-			store = { ...emptyStore };
-			storeEdit = null;
+			dialog = null;
 			await loadSetup();
 		}
+	}
+	function startStore(s?: Schemas['Store']) {
+		storeErrors = {};
+		storeEdit = s?.id ?? null;
+		store = s
+			? { code: s.code, name: s.name, kind: s.kind, serves_outpatient: s.serves_outpatient }
+			: { ...emptyStore };
+		openForm('store');
 	}
 	async function toggleStore(s: Schemas['Store']) {
 		const { error } = await api.PUT('/api/v1/facilities/{facility_id}/pharmacy/stores/{store_id}', {
@@ -325,11 +341,20 @@
 	let supplierEdit = $state<string | null>(null);
 	let supplier = $state({ ...emptySupplier });
 	let supplierErrors = $state<Record<string, string>>({});
+	function startSupplier(s?: Schemas['Supplier']) {
+		supplierErrors = {};
+		supplierEdit = s?.id ?? null;
+		supplier = s
+			? { code: s.code, name: s.name, phone: s.phone ?? '', address: s.address ?? '' }
+			: { ...emptySupplier };
+		openForm('supplier');
+	}
 	async function saveSupplier(e: SubmitEvent) {
 		e.preventDefault();
 		const v = validate(supplierForm, supplier);
 		supplierErrors = v.errors ?? {};
 		if (!v.data) return;
+		busy = true;
 		const current = suppliers.find((s) => s.id === supplierEdit);
 		const body = { ...v.data, is_active: current?.is_active ?? true };
 		const { error } = supplierEdit
@@ -341,10 +366,10 @@
 					params: { path: { facility_id } },
 					body
 				});
+		busy = false;
 		if (error) failure = errorText(error);
 		else {
-			supplier = { ...emptySupplier };
-			supplierEdit = null;
+			dialog = null;
 			await loadSetup();
 		}
 	}
@@ -376,7 +401,15 @@
 	</div>
 </div>
 
-<FormError message={failure} />
+{#if canManage && activeStores.length > 0}
+	<div class="flex flex-wrap gap-2">
+		<Button onclick={() => openForm('receipt')}>Penerimaan barang</Button>
+		<Button variant="outline" onclick={() => openForm('transfer')}>Mutasi antar gudang</Button>
+		<Button variant="outline" onclick={() => openForm('count')}>Stok opname</Button>
+	</div>
+{/if}
+
+<FormError message={dialog ? null : failure} />
 {#if notice}
 	<p class="rounded-md bg-accent px-4 py-3 text-sm text-accent-foreground" role="status">
 		{notice}
@@ -436,292 +469,6 @@
 			{/snippet}
 		</DataTable>
 	</Card>
-
-	{#if selected}
-		<div class="grid gap-4 lg:grid-cols-2">
-			<Card title={`Batch ${selected.name}`} description="Stok per gudang, urut kedaluwarsa.">
-				<DataTable columns={['Gudang', 'Batch', 'Kedaluwarsa', 'Jumlah']} rows={lots}>
-					{#snippet row(l)}
-						<td class="px-3 py-2">{storeName(l.store_id)}</td>
-						<td class="px-3 py-2 font-mono text-xs">{l.batch_no}</td>
-						<td class="px-3 py-2">
-							<Badge tone={l.expired ? 'danger' : expiryTone(l.expiry_date)}>
-								{formatDate(l.expiry_date)}
-							</Badge>
-						</td>
-						<td class="px-3 py-2 tabular-nums">{Number(l.quantity)}</td>
-					{/snippet}
-				</DataTable>
-			</Card>
-			<Card title="Kartu stok" description="Setiap keluar masuk tercatat dan tidak bisa diubah.">
-				<Field label="Gudang" id="card-store">
-					<Select id="card-store" bind:value={cardStore}>
-						{#each stores as s (s.id)}<option value={s.id}>{s.name}</option>{/each}
-					</Select>
-				</Field>
-				<div class="mt-3">
-					<DataTable
-						columns={['Waktu', 'Jenis', 'Dokumen', 'Batch', 'Jumlah', 'Saldo']}
-						rows={card}
-						empty="Belum ada mutasi di gudang ini."
-					>
-						{#snippet row(m)}
-							<td class="px-3 py-2 text-xs">{formatDateTime(m.created_at)}</td>
-							<td class="px-3 py-2">{t(`movement.kind.${m.kind}`)}</td>
-							<td class="px-3 py-2 font-mono text-xs">{m.reference_no}</td>
-							<td class="px-3 py-2 font-mono text-xs">{m.batch_no}</td>
-							<td
-								class="px-3 py-2 tabular-nums {Number(m.quantity) < 0
-									? 'text-destructive'
-									: 'text-foreground'}"
-							>
-								{Number(m.quantity) > 0 ? '+' : ''}{Number(m.quantity)}
-							</td>
-							<td class="px-3 py-2 tabular-nums">{Number(m.balance_after)}</td>
-						{/snippet}
-					</DataTable>
-				</div>
-			</Card>
-		</div>
-	{/if}
-{:else if tab === 'receipt'}
-	<Card
-		title="Penerimaan barang"
-		description="Catat obat dari pemasok sesuai faktur. Setiap batch dicatat dengan tanggal kedaluwarsanya."
-	>
-		<form class="grid gap-4" onsubmit={saveReceipt} novalidate>
-			<div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-				<Field label="Diterima di" id="r-store">
-					<Select id="r-store" bind:value={receipt.store_id} required>
-						<option value="" disabled>Pilih gudang</option>
-						{#each activeStores as s (s.id)}<option value={s.id}>{s.name}</option>{/each}
-					</Select>
-				</Field>
-				<Field label="Pemasok" id="r-supplier">
-					<Select id="r-supplier" bind:value={receipt.supplier_id} required>
-						<option value="" disabled>Pilih pemasok</option>
-						{#each suppliers.filter((s) => s.is_active) as s (s.id)}
-							<option value={s.id}>{s.name}</option>
-						{/each}
-					</Select>
-				</Field>
-				<Field label="Nomor faktur" id="r-invoice">
-					<Input id="r-invoice" bind:value={receipt.invoice_no} />
-				</Field>
-				<Field label="Tanggal faktur" id="r-date">
-					<Input id="r-date" type="date" bind:value={receipt.invoice_date} />
-				</Field>
-			</div>
-			<div class="overflow-x-auto">
-				<table class="w-full min-w-200 text-left text-sm">
-					<thead class="border-b text-muted-foreground">
-						<tr>
-							<th class="px-2 py-2 font-medium">Obat</th>
-							<th class="px-2 py-2 font-medium">No. batch</th>
-							<th class="px-2 py-2 font-medium">Kedaluwarsa</th>
-							<th class="px-2 py-2 font-medium">Jumlah</th>
-							<th class="px-2 py-2 font-medium">Harga beli satuan</th>
-							<th></th>
-						</tr>
-					</thead>
-					<tbody>
-						{#each receipt.items as line, i (i)}
-							<tr>
-								<td class="px-2 py-1.5">
-									<Select bind:value={line.drug_id} aria-label="Obat baris {i + 1}">
-										<option value="" disabled>Pilih obat</option>
-										{#each drugs as d (d.id)}<option value={d.id}>{drugName(d.id)}</option>{/each}
-									</Select>
-								</td>
-								<td class="px-2 py-1.5">
-									<Input bind:value={line.batch_no} aria-label="Nomor batch baris {i + 1}" />
-								</td>
-								<td class="px-2 py-1.5">
-									<Input
-										type="date"
-										bind:value={line.expiry_date}
-										aria-label="Kedaluwarsa baris {i + 1}"
-									/>
-								</td>
-								<td class="px-2 py-1.5">
-									<Input
-										bind:value={line.quantity}
-										inputmode="decimal"
-										aria-label="Jumlah baris {i + 1}"
-									/>
-								</td>
-								<td class="px-2 py-1.5">
-									<Input
-										bind:value={line.unit_cost}
-										inputmode="decimal"
-										aria-label="Harga beli baris {i + 1}"
-									/>
-								</td>
-								<td class="px-2 py-1.5 text-right">
-									{#if receipt.items.length > 1}
-										<Button
-											size="sm"
-											variant="ghost"
-											onclick={() => (receipt.items = receipt.items.filter((_, j) => j !== i))}
-										>
-											Hapus
-										</Button>
-									{/if}
-								</td>
-							</tr>
-						{/each}
-					</tbody>
-				</table>
-			</div>
-			<div class="flex flex-wrap items-center justify-between gap-3">
-				<Button
-					variant="outline"
-					onclick={() => (receipt.items = [...receipt.items, blankReceiptLine()])}
-				>
-					Tambah baris
-				</Button>
-				<p class="text-sm">
-					Nilai faktur <strong class="tabular-nums">{formatRupiah(receiptTotal.toFixed(2))}</strong>
-				</p>
-			</div>
-			<Field label="Catatan" id="r-note">
-				<Input id="r-note" bind:value={receipt.note} />
-			</Field>
-			<div><Button type="submit" loading={busy}>Simpan penerimaan</Button></div>
-		</form>
-	</Card>
-{:else if tab === 'transfer'}
-	<Card
-		title="Mutasi antar gudang"
-		description="Pindahkan batch dari gudang ke depo. Stok langsung berkurang di asal dan bertambah di tujuan."
-	>
-		<form class="grid gap-4" onsubmit={saveTransfer} novalidate>
-			<div class="grid gap-4 sm:grid-cols-3">
-				<Field label="Dari" id="t-from">
-					<Select
-						id="t-from"
-						bind:value={transfer.from_store_id}
-						onchange={() => (transferLines = [])}
-					>
-						<option value="" disabled>Pilih gudang asal</option>
-						{#each activeStores as s (s.id)}<option value={s.id}>{s.name}</option>{/each}
-					</Select>
-				</Field>
-				<Field label="Ke" id="t-to">
-					<Select id="t-to" bind:value={transfer.to_store_id}>
-						<option value="" disabled>Pilih gudang tujuan</option>
-						{#each activeStores.filter((s) => s.id !== transfer.from_store_id) as s (s.id)}
-							<option value={s.id}>{s.name}</option>
-						{/each}
-					</Select>
-				</Field>
-				<Field label="Obat" id="t-drug">
-					<Select id="t-drug" bind:value={transferDrug} disabled={!transfer.from_store_id}>
-						<option value="">Pilih obat untuk melihat batch</option>
-						{#each drugs as d (d.id)}<option value={d.id}>{drugName(d.id)}</option>{/each}
-					</Select>
-				</Field>
-			</div>
-			{#if transferDrug}
-				<div class="flex flex-wrap gap-2">
-					{#each transferLots as lot (lot.batch_id)}
-						<Button
-							size="sm"
-							variant="outline"
-							onclick={() => (transferLines = pick(transferLines, transferDrug, lot))}
-						>
-							{lot.batch_no} · {formatDate(lot.expiry_date)} · {Number(lot.quantity)}
-						</Button>
-					{:else}
-						<p class="text-sm text-muted-foreground">Tidak ada stok obat ini di gudang asal.</p>
-					{/each}
-				</div>
-			{/if}
-			<DataTable
-				columns={['Obat', 'Batch', 'Tersedia', 'Dipindahkan', '']}
-				rows={transferLines}
-				empty="Pilih obat lalu klik batch yang akan dipindahkan."
-			>
-				{#snippet row(l)}
-					<td class="px-3 py-2">{drugName(l.drug_id)}</td>
-					<td class="px-3 py-2 font-mono text-xs">{l.lot.batch_no}</td>
-					<td class="px-3 py-2 tabular-nums">{Number(l.lot.quantity)}</td>
-					<td class="px-3 py-2">
-						<Input bind:value={l.quantity} inputmode="decimal" aria-label="Jumlah dipindahkan" />
-					</td>
-					<td class="px-3 py-2 text-right">
-						<Button
-							size="sm"
-							variant="ghost"
-							onclick={() => (transferLines = transferLines.filter((x) => x !== l))}
-						>
-							Hapus
-						</Button>
-					</td>
-				{/snippet}
-			</DataTable>
-			<Field label="Catatan" id="t-note"><Input id="t-note" bind:value={transfer.note} /></Field>
-			<div>
-				<Button type="submit" loading={busy} disabled={transferLines.length === 0}>
-					Simpan mutasi
-				</Button>
-			</div>
-		</form>
-	</Card>
-{:else if tab === 'count'}
-	<Card
-		title="Stok opname"
-		description="Hitung fisik per batch. Selisih dengan stok sistem dicatat sebagai penyesuaian dan wajib diberi alasan, misalnya rusak atau kedaluwarsa."
-	>
-		<form class="grid gap-4" onsubmit={saveCount} novalidate>
-			<div class="grid gap-4 sm:grid-cols-2">
-				<Field label="Gudang" id="c-store">
-					<Select id="c-store" bind:value={count.store_id} onchange={() => (countLines = [])}>
-						<option value="" disabled>Pilih gudang</option>
-						{#each activeStores as s (s.id)}<option value={s.id}>{s.name}</option>{/each}
-					</Select>
-				</Field>
-				<Field label="Tambah obat" id="c-drug">
-					<Select id="c-drug" bind:value={countDrug} disabled={!count.store_id}>
-						<option value="">Pilih obat yang dihitung</option>
-						{#each drugs as d (d.id)}<option value={d.id}>{drugName(d.id)}</option>{/each}
-					</Select>
-				</Field>
-			</div>
-			<DataTable
-				columns={['Obat', 'Batch', 'Kedaluwarsa', 'Stok sistem', 'Hasil hitung', 'Alasan selisih']}
-				rows={countLines}
-				empty="Pilih obat; semua batch yang ada di gudang ini akan tampil."
-			>
-				{#snippet row(l)}
-					<td class="px-3 py-2">{drugName(l.drug_id)}</td>
-					<td class="px-3 py-2 font-mono text-xs">{l.lot.batch_no}</td>
-					<td class="px-3 py-2">
-						<Badge tone={l.lot.expired ? 'danger' : 'neutral'}>
-							{formatDate(l.lot.expiry_date)}
-						</Badge>
-					</td>
-					<td class="px-3 py-2 tabular-nums">{Number(l.lot.quantity)}</td>
-					<td class="px-3 py-2">
-						<Input bind:value={l.quantity} inputmode="decimal" aria-label="Hasil hitung" />
-					</td>
-					<td class="px-3 py-2">
-						<Input
-							bind:value={l.reason}
-							aria-label="Alasan selisih"
-							placeholder={Number(l.quantity) === Number(l.lot.quantity) ? '' : 'Wajib diisi'}
-						/>
-					</td>
-				{/snippet}
-			</DataTable>
-			<Field label="Catatan" id="c-note"><Input id="c-note" bind:value={count.note} /></Field>
-			<div>
-				<Button type="submit" loading={busy} disabled={countLines.length === 0}>
-					Posting stok opname
-				</Button>
-			</div>
-		</form>
-	</Card>
 {:else if tab === 'documents'}
 	<Card>
 		<DataTable
@@ -743,66 +490,16 @@
 			{/snippet}
 		</DataTable>
 	</Card>
-	{#if shown}
-		<Card
-			title={`${t(`stock_document.${shown.document.kind}`)} ${shown.document.number}`}
-			description={shown.document.note ?? undefined}
-		>
-			<DataTable
-				columns={['Obat', 'Batch', 'Kedaluwarsa', 'Jumlah', 'Stok sistem', 'Harga beli', 'Alasan']}
-				rows={shown.lines}
-			>
-				{#snippet row(l)}
-					<td class="px-3 py-2">{l.drug_name}</td>
-					<td class="px-3 py-2 font-mono text-xs">{l.batch_no}</td>
-					<td class="px-3 py-2">{formatDate(l.expiry_date)}</td>
-					<td class="px-3 py-2 tabular-nums">{Number(l.quantity)} {l.unit}</td>
-					<td class="px-3 py-2 tabular-nums">{l.system_qty ? Number(l.system_qty) : '-'}</td>
-					<td class="px-3 py-2 tabular-nums">{l.unit_cost ? formatRupiah(l.unit_cost) : '-'}</td>
-					<td class="px-3 py-2">{l.reason ?? '-'}</td>
-				{/snippet}
-			</DataTable>
-		</Card>
-	{/if}
 {:else if tab === 'setup'}
 	<div class="grid gap-4 lg:grid-cols-2">
 		<Card
-			title={storeEdit ? 'Ubah gudang' : 'Tambah gudang atau depo'}
+			title="Gudang dan depo"
 			description="Gudang menerima barang dari pemasok. Depo melayani pasien; satu depo bisa ditandai melayani rawat jalan."
 		>
-			<form class="grid gap-4 sm:grid-cols-2" onsubmit={saveStore} novalidate>
-				<Field label="Kode" id="s-code" error={storeErrors.code}>
-					<Input id="s-code" bind:value={store.code} disabled={!!storeEdit} />
-				</Field>
-				<Field label="Nama" id="s-name" error={storeErrors.name}>
-					<Input id="s-name" bind:value={store.name} />
-				</Field>
-				<Field label="Jenis" id="s-kind">
-					<Select id="s-kind" bind:value={store.kind}>
-						{#each storeKind.options as k (k)}<option value={k}>
-								{t(`store.kind.${k}`)}
-							</option>{/each}
-					</Select>
-				</Field>
-				<label class="flex min-h-11 items-center gap-2 self-end text-sm">
-					<input type="checkbox" bind:checked={store.serves_outpatient} /> Melayani resep rawat jalan
-				</label>
-				<div class="flex gap-2 sm:col-span-2">
-					<Button type="submit">{storeEdit ? t('action.save') : t('action.add')}</Button>
-					{#if storeEdit}
-						<Button
-							variant="outline"
-							onclick={() => {
-								storeEdit = null;
-								store = { ...emptyStore };
-							}}
-						>
-							{t('action.cancel')}
-						</Button>
-					{/if}
-				</div>
-			</form>
-			<div class="mt-4">
+			{#snippet actions()}
+				<Button size="sm" onclick={() => startStore()}>Tambah gudang</Button>
+			{/snippet}
+			<div>
 				<DataTable columns={['Kode', 'Nama', 'Jenis', 'Status', '']} rows={stores}>
 					{#snippet row(s)}
 						<td class="px-3 py-2 font-mono text-xs">{s.code}</td>
@@ -817,21 +514,7 @@
 							</Badge>
 						</td>
 						<td class="px-3 py-2 text-right">
-							<Button
-								size="sm"
-								variant="ghost"
-								onclick={() => {
-									storeEdit = s.id;
-									store = {
-										code: s.code,
-										name: s.name,
-										kind: s.kind,
-										serves_outpatient: s.serves_outpatient
-									};
-								}}
-							>
-								Ubah
-							</Button>
+							<Button size="sm" variant="ghost" onclick={() => startStore(s)}>Ubah</Button>
 							<Button size="sm" variant="ghost" onclick={() => toggleStore(s)}>
 								{s.is_active ? 'Nonaktifkan' : 'Aktifkan'}
 							</Button>
@@ -840,60 +523,18 @@
 				</DataTable>
 			</div>
 		</Card>
-		<Card
-			title={supplierEdit ? 'Ubah pemasok' : 'Tambah pemasok'}
-			description="Pedagang besar farmasi (PBF) atau distributor."
-		>
-			<form class="grid gap-4 sm:grid-cols-2" onsubmit={saveSupplier} novalidate>
-				<Field label="Kode" id="p-code" error={supplierErrors.code}>
-					<Input id="p-code" bind:value={supplier.code} disabled={!!supplierEdit} />
-				</Field>
-				<Field label="Nama" id="p-name" error={supplierErrors.name}>
-					<Input id="p-name" bind:value={supplier.name} />
-				</Field>
-				<Field label="Telepon" id="p-phone" error={supplierErrors.phone}>
-					<Input id="p-phone" bind:value={supplier.phone} />
-				</Field>
-				<Field label="Alamat" id="p-address" error={supplierErrors.address}>
-					<Input id="p-address" bind:value={supplier.address} />
-				</Field>
-				<div class="flex gap-2 sm:col-span-2">
-					<Button type="submit">{supplierEdit ? t('action.save') : t('action.add')}</Button>
-					{#if supplierEdit}
-						<Button
-							variant="outline"
-							onclick={() => {
-								supplierEdit = null;
-								supplier = { ...emptySupplier };
-							}}
-						>
-							{t('action.cancel')}
-						</Button>
-					{/if}
-				</div>
-			</form>
-			<div class="mt-4">
+		<Card title="Pemasok" description="Pedagang besar farmasi (PBF) atau distributor.">
+			{#snippet actions()}
+				<Button size="sm" onclick={() => startSupplier()}>Tambah pemasok</Button>
+			{/snippet}
+			<div>
 				<DataTable columns={['Kode', 'Nama', 'Telepon', '']} rows={suppliers}>
 					{#snippet row(s)}
 						<td class="px-3 py-2 font-mono text-xs">{s.code}</td>
 						<td class="px-3 py-2">{s.name}</td>
 						<td class="px-3 py-2">{s.phone ?? '-'}</td>
 						<td class="px-3 py-2 text-right">
-							<Button
-								size="sm"
-								variant="ghost"
-								onclick={() => {
-									supplierEdit = s.id;
-									supplier = {
-										code: s.code,
-										name: s.name,
-										phone: s.phone ?? '',
-										address: s.address ?? ''
-									};
-								}}
-							>
-								Ubah
-							</Button>
+							<Button size="sm" variant="ghost" onclick={() => startSupplier(s)}>Ubah</Button>
 						</td>
 					{/snippet}
 				</DataTable>
@@ -901,3 +542,410 @@
 		</Card>
 	</div>
 {/if}
+
+<Dialog
+	open={dialog === 'receipt'}
+	title="Penerimaan barang"
+	description="Catat obat dari pemasok sesuai faktur. Setiap batch dicatat dengan tanggal kedaluwarsanya."
+	size="xl"
+	error={failure}
+	onclose={() => {
+		dialog = null;
+		failure = null;
+	}}
+>
+	<form class="grid gap-4" onsubmit={saveReceipt} novalidate>
+		<div class="grid gap-4 sm:grid-cols-2">
+			<Field label="Diterima di" id="r-store">
+				<Select id="r-store" bind:value={receipt.store_id} required>
+					<option value="" disabled>Pilih gudang</option>
+					{#each activeStores as s (s.id)}<option value={s.id}>{s.name}</option>{/each}
+				</Select>
+			</Field>
+			<Field label="Pemasok" id="r-supplier">
+				<Select id="r-supplier" bind:value={receipt.supplier_id} required>
+					<option value="" disabled>Pilih pemasok</option>
+					{#each suppliers.filter((s) => s.is_active) as s (s.id)}
+						<option value={s.id}>{s.name}</option>
+					{/each}
+				</Select>
+			</Field>
+			<Field label="Nomor faktur" id="r-invoice">
+				<Input id="r-invoice" bind:value={receipt.invoice_no} />
+			</Field>
+			<Field label="Tanggal faktur" id="r-date">
+				<Input id="r-date" type="date" bind:value={receipt.invoice_date} />
+			</Field>
+		</div>
+		<div class="overflow-x-auto">
+			<table class="w-full min-w-200 text-left text-sm">
+				<thead class="border-b text-muted-foreground">
+					<tr>
+						<th class="px-2 py-2 font-medium">Obat</th>
+						<th class="px-2 py-2 font-medium">No. batch</th>
+						<th class="px-2 py-2 font-medium">Kedaluwarsa</th>
+						<th class="px-2 py-2 font-medium">Jumlah</th>
+						<th class="px-2 py-2 font-medium">Harga beli satuan</th>
+						<th></th>
+					</tr>
+				</thead>
+				<tbody>
+					{#each receipt.items as line, i (i)}
+						<tr>
+							<td class="px-2 py-1.5">
+								<Select bind:value={line.drug_id} aria-label="Obat baris {i + 1}">
+									<option value="" disabled>Pilih obat</option>
+									{#each drugs as d (d.id)}<option value={d.id}>{drugName(d.id)}</option>{/each}
+								</Select>
+							</td>
+							<td class="px-2 py-1.5">
+								<Input bind:value={line.batch_no} aria-label="Nomor batch baris {i + 1}" />
+							</td>
+							<td class="px-2 py-1.5">
+								<Input
+									type="date"
+									bind:value={line.expiry_date}
+									aria-label="Kedaluwarsa baris {i + 1}"
+								/>
+							</td>
+							<td class="px-2 py-1.5">
+								<Input
+									bind:value={line.quantity}
+									inputmode="decimal"
+									aria-label="Jumlah baris {i + 1}"
+								/>
+							</td>
+							<td class="px-2 py-1.5">
+								<Input
+									bind:value={line.unit_cost}
+									inputmode="decimal"
+									aria-label="Harga beli baris {i + 1}"
+								/>
+							</td>
+							<td class="px-2 py-1.5 text-right">
+								{#if receipt.items.length > 1}
+									<Button
+										size="sm"
+										variant="ghost"
+										onclick={() => (receipt.items = receipt.items.filter((_, j) => j !== i))}
+									>
+										Hapus
+									</Button>
+								{/if}
+							</td>
+						</tr>
+					{/each}
+				</tbody>
+			</table>
+		</div>
+		<div class="flex flex-wrap items-center justify-between gap-3">
+			<Button
+				variant="outline"
+				onclick={() => (receipt.items = [...receipt.items, blankReceiptLine()])}
+			>
+				Tambah baris
+			</Button>
+			<p class="text-sm">
+				Nilai faktur <strong class="tabular-nums">{formatRupiah(receiptTotal.toFixed(2))}</strong>
+			</p>
+		</div>
+		<Field label="Catatan" id="r-note">
+			<Input id="r-note" bind:value={receipt.note} />
+		</Field>
+		<FormActions label="Simpan penerimaan" loading={busy} oncancel={() => (dialog = null)} />
+	</form>
+</Dialog>
+
+<Dialog
+	open={dialog === 'transfer'}
+	title="Mutasi antar gudang"
+	description="Pindahkan batch dari gudang ke depo. Stok langsung berkurang di asal dan bertambah di tujuan."
+	size="lg"
+	error={failure}
+	onclose={() => {
+		dialog = null;
+		failure = null;
+	}}
+>
+	<form class="grid gap-4" onsubmit={saveTransfer} novalidate>
+		<div class="grid gap-4 sm:grid-cols-3">
+			<Field label="Dari" id="t-from">
+				<Select
+					id="t-from"
+					bind:value={transfer.from_store_id}
+					onchange={() => (transferLines = [])}
+				>
+					<option value="" disabled>Pilih gudang asal</option>
+					{#each activeStores as s (s.id)}<option value={s.id}>{s.name}</option>{/each}
+				</Select>
+			</Field>
+			<Field label="Ke" id="t-to">
+				<Select id="t-to" bind:value={transfer.to_store_id}>
+					<option value="" disabled>Pilih gudang tujuan</option>
+					{#each activeStores.filter((s) => s.id !== transfer.from_store_id) as s (s.id)}
+						<option value={s.id}>{s.name}</option>
+					{/each}
+				</Select>
+			</Field>
+			<Field label="Obat" id="t-drug">
+				<Select id="t-drug" bind:value={transferDrug} disabled={!transfer.from_store_id}>
+					<option value="">Pilih obat untuk melihat batch</option>
+					{#each drugs as d (d.id)}<option value={d.id}>{drugName(d.id)}</option>{/each}
+				</Select>
+			</Field>
+		</div>
+		{#if transferDrug}
+			<div class="flex flex-wrap gap-2">
+				{#each transferLots as lot (lot.batch_id)}
+					<Button
+						size="sm"
+						variant="outline"
+						onclick={() => (transferLines = pick(transferLines, transferDrug, lot))}
+					>
+						{lot.batch_no} · {formatDate(lot.expiry_date)} · {Number(lot.quantity)}
+					</Button>
+				{:else}
+					<p class="text-sm text-muted-foreground">Tidak ada stok obat ini di gudang asal.</p>
+				{/each}
+			</div>
+		{/if}
+		<DataTable
+			columns={['Obat', 'Batch', 'Tersedia', 'Dipindahkan', '']}
+			rows={transferLines}
+			empty="Pilih obat lalu klik batch yang akan dipindahkan."
+		>
+			{#snippet row(l)}
+				<td class="px-3 py-2">{drugName(l.drug_id)}</td>
+				<td class="px-3 py-2 font-mono text-xs">{l.lot.batch_no}</td>
+				<td class="px-3 py-2 tabular-nums">{Number(l.lot.quantity)}</td>
+				<td class="px-3 py-2">
+					<Input bind:value={l.quantity} inputmode="decimal" aria-label="Jumlah dipindahkan" />
+				</td>
+				<td class="px-3 py-2 text-right">
+					<Button
+						size="sm"
+						variant="ghost"
+						onclick={() => (transferLines = transferLines.filter((x) => x !== l))}
+					>
+						Hapus
+					</Button>
+				</td>
+			{/snippet}
+		</DataTable>
+		<Field label="Catatan" id="t-note"><Input id="t-note" bind:value={transfer.note} /></Field>
+		<FormActions
+			label="Simpan mutasi"
+			loading={busy}
+			disabled={transferLines.length === 0}
+			oncancel={() => (dialog = null)}
+		/>
+	</form>
+</Dialog>
+
+<Dialog
+	open={dialog === 'count'}
+	title="Stok opname"
+	description="Hitung fisik per batch. Selisih dengan stok sistem dicatat sebagai penyesuaian dan wajib diberi alasan, misalnya rusak atau kedaluwarsa."
+	size="xl"
+	error={failure}
+	onclose={() => {
+		dialog = null;
+		failure = null;
+	}}
+>
+	<form class="grid gap-4" onsubmit={saveCount} novalidate>
+		<div class="grid gap-4 sm:grid-cols-2">
+			<Field label="Gudang" id="c-store">
+				<Select id="c-store" bind:value={count.store_id} onchange={() => (countLines = [])}>
+					<option value="" disabled>Pilih gudang</option>
+					{#each activeStores as s (s.id)}<option value={s.id}>{s.name}</option>{/each}
+				</Select>
+			</Field>
+			<Field label="Tambah obat" id="c-drug">
+				<Select id="c-drug" bind:value={countDrug} disabled={!count.store_id}>
+					<option value="">Pilih obat yang dihitung</option>
+					{#each drugs as d (d.id)}<option value={d.id}>{drugName(d.id)}</option>{/each}
+				</Select>
+			</Field>
+		</div>
+		<DataTable
+			columns={['Obat', 'Batch', 'Kedaluwarsa', 'Stok sistem', 'Hasil hitung', 'Alasan selisih']}
+			rows={countLines}
+			empty="Pilih obat; semua batch yang ada di gudang ini akan tampil."
+		>
+			{#snippet row(l)}
+				<td class="px-3 py-2">{drugName(l.drug_id)}</td>
+				<td class="px-3 py-2 font-mono text-xs">{l.lot.batch_no}</td>
+				<td class="px-3 py-2">
+					<Badge tone={l.lot.expired ? 'danger' : 'neutral'}>
+						{formatDate(l.lot.expiry_date)}
+					</Badge>
+				</td>
+				<td class="px-3 py-2 tabular-nums">{Number(l.lot.quantity)}</td>
+				<td class="px-3 py-2">
+					<Input bind:value={l.quantity} inputmode="decimal" aria-label="Hasil hitung" />
+				</td>
+				<td class="px-3 py-2">
+					<Input
+						bind:value={l.reason}
+						aria-label="Alasan selisih"
+						placeholder={Number(l.quantity) === Number(l.lot.quantity) ? '' : 'Wajib diisi'}
+					/>
+				</td>
+			{/snippet}
+		</DataTable>
+		<Field label="Catatan" id="c-note"><Input id="c-note" bind:value={count.note} /></Field>
+		<FormActions
+			label="Posting stok opname"
+			loading={busy}
+			disabled={countLines.length === 0}
+			oncancel={() => (dialog = null)}
+		/>
+	</form>
+</Dialog>
+
+<Dialog
+	open={dialog === 'store'}
+	title={storeEdit ? 'Ubah gudang' : 'Tambah gudang atau depo'}
+	error={failure}
+	onclose={() => {
+		dialog = null;
+		failure = null;
+	}}
+>
+	<form class="grid gap-4" onsubmit={saveStore} novalidate>
+		<div class="grid gap-4 sm:grid-cols-2">
+			<Field label="Kode" id="s-code" error={storeErrors.code}>
+				<Input id="s-code" bind:value={store.code} disabled={!!storeEdit} />
+			</Field>
+			<Field label="Nama" id="s-name" error={storeErrors.name}>
+				<Input id="s-name" bind:value={store.name} />
+			</Field>
+			<Field label="Jenis" id="s-kind">
+				<Select id="s-kind" bind:value={store.kind}>
+					{#each storeKind.options as k (k)}<option value={k}>
+							{t(`store.kind.${k}`)}
+						</option>{/each}
+				</Select>
+			</Field>
+			<label class="flex min-h-11 items-center gap-2 self-end text-sm">
+				<input type="checkbox" bind:checked={store.serves_outpatient} /> Melayani resep rawat jalan
+			</label>
+		</div>
+		<FormActions
+			label={storeEdit ? t('action.save') : t('action.add')}
+			loading={busy}
+			oncancel={() => (dialog = null)}
+		/>
+	</form>
+</Dialog>
+
+<Dialog
+	open={dialog === 'supplier'}
+	title={supplierEdit ? 'Ubah pemasok' : 'Tambah pemasok'}
+	error={failure}
+	onclose={() => {
+		dialog = null;
+		failure = null;
+	}}
+>
+	<form class="grid gap-4" onsubmit={saveSupplier} novalidate>
+		<div class="grid gap-4 sm:grid-cols-2">
+			<Field label="Kode" id="p-code" error={supplierErrors.code}>
+				<Input id="p-code" bind:value={supplier.code} disabled={!!supplierEdit} />
+			</Field>
+			<Field label="Nama" id="p-name" error={supplierErrors.name}>
+				<Input id="p-name" bind:value={supplier.name} />
+			</Field>
+			<Field label="Telepon" id="p-phone" error={supplierErrors.phone}>
+				<Input id="p-phone" bind:value={supplier.phone} />
+			</Field>
+			<Field label="Alamat" id="p-address" error={supplierErrors.address}>
+				<Input id="p-address" bind:value={supplier.address} />
+			</Field>
+		</div>
+		<FormActions
+			label={supplierEdit ? t('action.save') : t('action.add')}
+			loading={busy}
+			oncancel={() => (dialog = null)}
+		/>
+	</form>
+</Dialog>
+
+<Dialog
+	open={!!selected}
+	title="{selected?.name ?? ''} {selected?.strength ?? ''}"
+	size="xl"
+	onclose={() => (selected = null)}
+>
+	<div class="grid gap-4 lg:grid-cols-2">
+		<Card title="Batch" description="Stok per gudang, urut kedaluwarsa.">
+			<DataTable columns={['Gudang', 'Batch', 'Kedaluwarsa', 'Jumlah']} rows={lots}>
+				{#snippet row(l)}
+					<td class="px-3 py-2">{storeName(l.store_id)}</td>
+					<td class="px-3 py-2 font-mono text-xs">{l.batch_no}</td>
+					<td class="px-3 py-2">
+						<Badge tone={l.expired ? 'danger' : expiryTone(l.expiry_date)}>
+							{formatDate(l.expiry_date)}
+						</Badge>
+					</td>
+					<td class="px-3 py-2 tabular-nums">{Number(l.quantity)}</td>
+				{/snippet}
+			</DataTable>
+		</Card>
+		<Card title="Kartu stok" description="Setiap keluar masuk tercatat dan tidak bisa diubah.">
+			<Field label="Gudang" id="card-store">
+				<Select id="card-store" bind:value={cardStore}>
+					{#each stores as s (s.id)}<option value={s.id}>{s.name}</option>{/each}
+				</Select>
+			</Field>
+			<div class="mt-3">
+				<DataTable
+					columns={['Waktu', 'Jenis', 'Dokumen', 'Batch', 'Jumlah', 'Saldo']}
+					rows={card}
+					empty="Belum ada mutasi di gudang ini."
+				>
+					{#snippet row(m)}
+						<td class="px-3 py-2 text-xs">{formatDateTime(m.created_at)}</td>
+						<td class="px-3 py-2">{t(`movement.kind.${m.kind}`)}</td>
+						<td class="px-3 py-2 font-mono text-xs">{m.reference_no}</td>
+						<td class="px-3 py-2 font-mono text-xs">{m.batch_no}</td>
+						<td
+							class="px-3 py-2 tabular-nums {Number(m.quantity) < 0
+								? 'text-destructive'
+								: 'text-foreground'}"
+						>
+							{Number(m.quantity) > 0 ? '+' : ''}{Number(m.quantity)}
+						</td>
+						<td class="px-3 py-2 tabular-nums">{Number(m.balance_after)}</td>
+					{/snippet}
+				</DataTable>
+			</div>
+		</Card>
+	</div>
+</Dialog>
+
+<Dialog
+	open={!!shown}
+	title={shown ? `${t(`stock_document.${shown.document.kind}`)} ${shown.document.number}` : ''}
+	description={shown?.document.note ?? undefined}
+	size="lg"
+	onclose={() => (shown = null)}
+>
+	{#if shown}
+		<DataTable
+			columns={['Obat', 'Batch', 'Kedaluwarsa', 'Jumlah', 'Stok sistem', 'Harga beli', 'Alasan']}
+			rows={shown.lines}
+		>
+			{#snippet row(l)}
+				<td class="px-3 py-2">{l.drug_name}</td>
+				<td class="px-3 py-2 font-mono text-xs">{l.batch_no}</td>
+				<td class="px-3 py-2">{formatDate(l.expiry_date)}</td>
+				<td class="px-3 py-2 tabular-nums">{Number(l.quantity)} {l.unit}</td>
+				<td class="px-3 py-2 tabular-nums">{l.system_qty ? Number(l.system_qty) : '-'}</td>
+				<td class="px-3 py-2 tabular-nums">{l.unit_cost ? formatRupiah(l.unit_cost) : '-'}</td>
+				<td class="px-3 py-2">{l.reason ?? '-'}</td>
+			{/snippet}
+		</DataTable>
+	{/if}
+</Dialog>

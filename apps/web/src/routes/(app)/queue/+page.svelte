@@ -5,15 +5,16 @@
 <script lang="ts">
 	import type { Schemas } from '@rosela/api-client';
 	import { errorText, t } from '@rosela/i18n';
-	import { Badge, Button, Card, Field, Input, Select } from '@rosela/ui';
+	import { Badge, Button, Card, Dialog, Field, Input, Select } from '@rosela/ui';
 	import { onMount } from 'svelte';
 	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
 	import { api } from '#lib/api.js';
 	import CallVoiceToggle from '#lib/components/call-voice-toggle.svelte';
+	import FormActions from '#lib/components/form-actions.svelte';
 	import FormError from '#lib/components/form-error.svelte';
 	import { connectEvents } from '#lib/events.js';
-	import { formatTime, sexShort } from '#lib/format.js';
+	import { formatTime, readNumber, sexShort } from '#lib/format.js';
 	import { session } from '#lib/session.svelte.js';
 
 	type Entry = Schemas['QueueEntry'];
@@ -154,8 +155,8 @@
 	}
 
 	function num(v: string): number | undefined {
-		const n = Number(v.replace(',', '.'));
-		return v.trim() === '' || Number.isNaN(n) ? undefined : Math.round(n);
+		const n = readNumber(v);
+		return n === undefined ? undefined : Math.round(n);
 	}
 	function dec(v: string): string | undefined {
 		const x = v.trim().replace(',', '.');
@@ -165,7 +166,13 @@
 	async function saveVitals(e: SubmitEvent) {
 		e.preventDefault();
 		if (!triage) return;
-		vitalErrors = {};
+		failure = null;
+		vitalErrors = Object.fromEntries(
+			Object.entries(vitals)
+				.filter(([field, v]) => field !== 'note' && Number.isNaN(readNumber(v)))
+				.map(([field]) => [field, 'Isi dengan angka.'])
+		);
+		if (Object.keys(vitalErrors).length > 0) return;
 		busy = 'vitals';
 		const { error } = await api.POST('/api/v1/facilities/{facility_id}/visits/{visit_id}/vitals', {
 			params: { path: { facility_id, visit_id: triage.visit.id } },
@@ -185,7 +192,7 @@
 		busy = null;
 		if (error) {
 			const field = (error as { error?: { params?: { field?: string } } }).error?.params?.field;
-			if (field) vitalErrors = { [field]: errorText(error) };
+			if (field) vitalErrors = { [field]: errorText(error, { bare: true }) };
 			else failure = errorText(error);
 			return;
 		}
@@ -195,6 +202,7 @@
 
 	function openTriage(e: Entry) {
 		triage = e;
+		failure = null;
 		vitalErrors = {};
 		const v = e.vitals;
 		vitals = v
@@ -267,7 +275,7 @@
 	</div>
 </div>
 
-<FormError message={failure} />
+<FormError message={triage ? null : failure} />
 
 {#if unit && canQueue}<CallVoiceToggle {unit} />{/if}
 
@@ -434,34 +442,36 @@
 			perawat saat triase.
 		</p>
 	</Card>
-
-	{#if triage}
-		<Card
-			title="Tanda vital {triage.visit.queue_code} · {triage.visit.patient_name}"
-			description="Isi yang diukur saja. Perubahan disimpan sebagai entri baru; entri lama tetap tersimpan."
-		>
-			<form class="grid gap-4" onsubmit={saveVitals} novalidate>
-				<div class="grid gap-3 sm:grid-cols-3 lg:grid-cols-5">
-					{#each vitalFields as [key, label] (key)}
-						<Field {label} id="v_{key}" error={vitalErrors[key]}>
-							<Input
-								id="v_{key}"
-								bind:value={vitals[key]}
-								inputmode="decimal"
-								class="tabular-nums"
-								invalid={!!vitalErrors[key]}
-							/>
-						</Field>
-					{/each}
-				</div>
-				<Field label="Catatan triase" id="v_note">
-					<Input id="v_note" bind:value={vitals.note} />
-				</Field>
-				<div class="flex gap-2">
-					<Button type="submit" loading={busy === 'vitals'}>{t('action.save')}</Button>
-					<Button variant="outline" onclick={() => (triage = null)}>{t('action.cancel')}</Button>
-				</div>
-			</form>
-		</Card>
-	{/if}
 {/if}
+
+<Dialog
+	open={!!triage}
+	title={triage ? `Tanda vital ${triage.visit.queue_code} · ${triage.visit.patient_name}` : ''}
+	description="Isi yang diukur saja. Perubahan disimpan sebagai entri baru; entri lama tetap tersimpan."
+	size="lg"
+	error={failure}
+	onclose={() => {
+		triage = null;
+		failure = null;
+	}}
+>
+	<form class="grid gap-4" onsubmit={saveVitals} novalidate>
+		<div class="grid gap-3 sm:grid-cols-3">
+			{#each vitalFields as [key, label] (key)}
+				<Field {label} id="v_{key}" error={vitalErrors[key]}>
+					<Input
+						id="v_{key}"
+						bind:value={vitals[key]}
+						inputmode="decimal"
+						class="tabular-nums"
+						invalid={!!vitalErrors[key]}
+					/>
+				</Field>
+			{/each}
+		</div>
+		<Field label="Catatan triase" id="v_note">
+			<Input id="v_note" bind:value={vitals.note} />
+		</Field>
+		<FormActions loading={busy === 'vitals'} oncancel={() => (triage = null)} />
+	</form>
+</Dialog>

@@ -5,13 +5,14 @@
 <script lang="ts">
 	import type { Schemas } from '@rosela/api-client';
 	import { errorText, formatDateTime, t } from '@rosela/i18n';
-	import { Badge, Button, Card, Field, Input, Select, Textarea } from '@rosela/ui';
+	import { Badge, Button, Card, Dialog, Field, Input, Select, Textarea } from '@rosela/ui';
 	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
 	import { page } from '$app/state';
 	import { api } from '#lib/api.js';
 	import BpjsVisit from '#lib/components/bpjs-visit.svelte';
 	import CodeSearch from '#lib/components/code-search.svelte';
+	import FormActions from '#lib/components/form-actions.svelte';
 	import FormError from '#lib/components/form-error.svelte';
 	import LabOrders from '#lib/components/lab-orders.svelte';
 	import RadiologyOrders from '#lib/components/radiology-orders.svelte';
@@ -44,10 +45,20 @@
 	let allergy = $state({ substance: '', reaction: '' });
 	let correcting = $state<Schemas['Note'] | null>(null);
 	let correction = $state({ subjective: '', objective: '', assessment: '', plan: '', reason: '' });
+	let dialog = $state<'diagnosis' | 'drug' | 'correction' | 'remove' | 'allergy' | null>(null);
+	/** The diagnosis picked in the dialog, not saved yet. */
+	let code = $state<Schemas['Icd10Code'] | null>(null);
+	/** The medicine edited in the dialog and its place in the list; null adds one. */
+	let drug = $state<Item | null>(null);
+	let drugAt = $state<number | null>(null);
+	let removing = $state<{ what: 'diagnosis' | 'procedure'; id: string; code: string } | null>(null);
+	let removeReason = $state('');
 	let timer: ReturnType<typeof setTimeout> | undefined;
 
 	const myDraft = $derived(rec?.notes.find((n) => n.is_mine && n.status === 'draft') ?? null);
 	const signed = $derived(rec?.notes.filter((n) => n.status === 'signed') ?? []);
+	/** The note is signed already: nothing is left to sign when finishing. */
+	const onlyFinish = $derived(!myDraft && !dirty && signed.length > 0);
 	const vitals = $derived(rec?.vitals[0] ?? null);
 	const activeDx = $derived(rec?.diagnoses.filter((d) => !d.removed_at) ?? []);
 	const hasPrimary = $derived(activeDx.some((d) => d.kind === 'primary'));
@@ -134,15 +145,15 @@
 		return true;
 	}
 
-	async function savePrescription() {
-		if (!rxDirty) return true;
+	async function savePrescription(next: Item[] = items) {
+		if (!rxDirty && next === items) return true;
 		const { error } = await api.PUT(
 			'/api/v1/facilities/{facility_id}/visits/{visit_id}/prescription',
 			{
 				params: { path: { facility_id, visit_id } },
 				body: {
 					note: rxNote || undefined,
-					items: items.map((i) => ({
+					items: next.map((i) => ({
 						drug_id: i.drug_id,
 						dose: i.dose,
 						frequency: i.frequency,
@@ -157,6 +168,7 @@
 			failure = errorText(error);
 			return false;
 		}
+		items = next;
 		rxDirty = false;
 		return true;
 	}
@@ -186,15 +198,20 @@
 	async function signAndFinish(finish: boolean) {
 		failure = null;
 		busy = true;
+		// Decided before saving: a draft saved just now still has to be signed.
+		const justFinish = finish && onlyFinish;
 		const ok = (await saveDraft()) && (await savePrescription());
 		if (!ok) {
 			busy = false;
 			return;
 		}
-		const { error } = await api.POST(
-			'/api/v1/facilities/{facility_id}/visits/{visit_id}/note/sign',
-			{ params: { path: { facility_id, visit_id } }, body: { finish } }
-		);
+		const params = { path: { facility_id, visit_id } };
+		const { error } = justFinish
+			? await api.POST('/api/v1/facilities/{facility_id}/visits/{visit_id}/finish', { params })
+			: await api.POST('/api/v1/facilities/{facility_id}/visits/{visit_id}/note/sign', {
+					params,
+					body: { finish }
+				});
 		busy = false;
 		if (error) {
 			failure = errorText(error);
@@ -203,6 +220,7 @@
 		if (finish) goto(resolve('/(app)/queue'));
 		else {
 			soap = { subjective: '', objective: '', assessment: '', plan: '' };
+			savedAt = null;
 			await load(visit_id);
 		}
 	}
@@ -222,27 +240,63 @@
 		return data?.items ?? [];
 	}
 
-	async function addDiagnosis(c: Schemas['Icd10Code']) {
+	function openDiagnosis() {
 		failure = null;
+		code = null;
+		kind = hasPrimary ? 'secondary' : 'primary';
+		caseStatus = 'new';
+		dialog = 'diagnosis';
+	}
+
+	async function addDiagnosis(e: SubmitEvent) {
+		e.preventDefault();
+		if (!code) return;
+		failure = null;
+		busy = true;
 		const { error } = await api.POST(
 			'/api/v1/facilities/{facility_id}/visits/{visit_id}/diagnoses',
 			{
 				params: { path: { facility_id, visit_id } },
-				body: { code: c.code, kind: hasPrimary ? 'secondary' : kind, case_status: caseStatus }
+				body: { code: code.code, kind, case_status: caseStatus }
 			}
 		);
-		if (error) failure = errorText(error);
+		busy = false;
+		if (error) {
+			failure = errorText(error);
+			return;
+		}
+		dialog = null;
 		await load(visit_id);
 	}
 
-	async function removeDiagnosis(d: Schemas['Diagnosis']) {
-		const reason = prompt(`Alasan mengeluarkan ${d.code}?`);
-		if (!reason) return;
-		const { error } = await api.POST(
-			'/api/v1/facilities/{facility_id}/visits/{visit_id}/diagnoses/{diagnosis_id}/remove',
-			{ params: { path: { facility_id, visit_id, diagnosis_id: d.id } }, body: { reason } }
-		);
-		if (error) failure = errorText(error);
+	function startRemove(what: 'diagnosis' | 'procedure', id: string, removed: string) {
+		failure = null;
+		removing = { what, id, code: removed };
+		removeReason = '';
+		dialog = 'remove';
+	}
+
+	async function remove(e: SubmitEvent) {
+		e.preventDefault();
+		if (!removing) return;
+		busy = true;
+		const body = { reason: removeReason };
+		const { error } =
+			removing.what === 'diagnosis'
+				? await api.POST(
+						'/api/v1/facilities/{facility_id}/visits/{visit_id}/diagnoses/{diagnosis_id}/remove',
+						{ params: { path: { facility_id, visit_id, diagnosis_id: removing.id } }, body }
+					)
+				: await api.POST(
+						'/api/v1/facilities/{facility_id}/visits/{visit_id}/procedures/{procedure_id}/remove',
+						{ params: { path: { facility_id, visit_id, procedure_id: removing.id } }, body }
+					);
+		busy = false;
+		if (error) {
+			failure = errorText(error);
+			return;
+		}
+		dialog = null;
 		await load(visit_id);
 	}
 
@@ -256,19 +310,15 @@
 		await load(visit_id);
 	}
 
-	async function removeProcedure(p: Schemas['Procedure']) {
-		const reason = prompt(`Alasan mengeluarkan ${p.code}?`);
-		if (!reason) return;
-		const { error } = await api.POST(
-			'/api/v1/facilities/{facility_id}/visits/{visit_id}/procedures/{procedure_id}/remove',
-			{ params: { path: { facility_id, visit_id, procedure_id: p.id } }, body: { reason } }
-		);
-		if (error) failure = errorText(error);
-		await load(visit_id);
+	function openDrug(at: number | null) {
+		failure = null;
+		drugAt = at;
+		drug = at === null ? null : { ...items[at]! };
+		dialog = 'drug';
 	}
 
-	function addDrug(d: Schemas['Drug']) {
-		items.push({
+	function pickDrug(d: Schemas['Drug']) {
+		drug = {
 			drug_id: d.id,
 			drug_name: d.strength ? `${d.name} ${d.strength}` : d.name,
 			dose: `1 ${d.unit}`,
@@ -276,13 +326,37 @@
 			route: 'oral',
 			quantity: '',
 			instructions: ''
-		});
-		rxDirty = true;
+		};
+	}
+
+	async function saveDrug(e: SubmitEvent) {
+		e.preventDefault();
+		if (!drug) return;
+		failure = null;
+		busy = true;
+		const edited = { ...drug, quantity: drug.quantity.trim().replace(',', '.') };
+		const next =
+			drugAt === null ? [...items, edited] : items.map((i, n) => (n === drugAt ? edited : i));
+		if (await savePrescription(next)) dialog = null;
+		busy = false;
+	}
+
+	async function removeDrug(at: number) {
+		failure = null;
+		await savePrescription(items.filter((_, n) => n !== at));
+	}
+
+	function openAllergy() {
+		failure = null;
+		allergy = { substance: '', reaction: '' };
+		dialog = 'allergy';
 	}
 
 	async function addAllergy(e: SubmitEvent) {
 		e.preventDefault();
-		if (!rec || !allergy.substance.trim()) return;
+		if (!rec) return;
+		failure = null;
+		busy = true;
 		const { error } = await api.POST(
 			'/api/v1/facilities/{facility_id}/patients/{patient_id}/allergies',
 			{
@@ -290,13 +364,19 @@
 				body: { substance: allergy.substance, reaction: allergy.reaction || undefined }
 			}
 		);
-		if (error) failure = errorText(error);
-		allergy = { substance: '', reaction: '' };
+		busy = false;
+		if (error) {
+			failure = errorText(error);
+			return;
+		}
+		dialog = null;
 		await load(visit_id);
 	}
 
 	function startCorrection(n: Schemas['Note']) {
+		failure = null;
 		correcting = n;
+		dialog = 'correction';
 		correction = {
 			subjective: n.subjective ?? '',
 			objective: n.objective ?? '',
@@ -313,8 +393,11 @@
 			params: { path: { facility_id, note_id: correcting.id } },
 			body: correction
 		});
-		if (error) failure = errorText(error);
-		else correcting = null;
+		if (error) {
+			failure = errorText(error);
+			return;
+		}
+		dialog = null;
 		await load(visit_id);
 	}
 
@@ -374,7 +457,7 @@
 		</div>
 	</header>
 
-	<FormError message={failure} />
+	<FormError message={dialog ? null : failure} />
 
 	<div class="flex flex-wrap items-start gap-4">
 		<div class="grid min-w-0 flex-[999_1_600px] gap-4">
@@ -438,7 +521,11 @@
 								{#if d.removed_at}
 									<span class="text-xs text-muted-foreground">Dikeluarkan: {d.removed_reason}</span>
 								{:else if can.dx && rec.editable}
-									<Button size="sm" variant="ghost" onclick={() => removeDiagnosis(d)}>
+									<Button
+										size="sm"
+										variant="ghost"
+										onclick={() => startRemove('diagnosis', d.id, d.code)}
+									>
 										Keluarkan
 									</Button>
 								{/if}
@@ -449,29 +536,8 @@
 					{/each}
 				</ul>
 				{#if can.dx && rec.editable}
-					<div class="grid gap-3 sm:grid-cols-[1fr_10rem_10rem] sm:items-end">
-						<CodeSearch
-							id="icd10"
-							label="Cari kode atau nama penyakit"
-							search={searchIcd10}
-							pick={addDiagnosis}
-							key={(c) => c.code}
-						>
-							{#snippet item(c)}<span class="font-mono font-semibold">{c.code}</span>
-								{c.display}{/snippet}
-						</CodeSearch>
-						<Field label="Jenis" id="dx_kind">
-							<Select id="dx_kind" bind:value={kind} disabled={hasPrimary}>
-								<option value="primary">Primer</option>
-								<option value="secondary">Sekunder</option>
-							</Select>
-						</Field>
-						<Field label="Kasus" id="dx_case">
-							<Select id="dx_case" bind:value={caseStatus}>
-								<option value="new">Kasus baru</option>
-								<option value="old">Kasus lama</option>
-							</Select>
-						</Field>
+					<div>
+						<Button size="sm" variant="outline" onclick={openDiagnosis}>Tambah diagnosis</Button>
 					</div>
 				{/if}
 			</section>
@@ -492,7 +558,11 @@
 							{#if p.removed_at}
 								<span class="text-xs text-muted-foreground">Dikeluarkan: {p.removed_reason}</span>
 							{:else if can.dx && rec.editable}
-								<Button size="sm" variant="ghost" onclick={() => removeProcedure(p)}>
+								<Button
+									size="sm"
+									variant="ghost"
+									onclick={() => startRemove('procedure', p.id, p.code)}
+								>
 									Keluarkan
 								</Button>
 							{/if}
@@ -542,56 +612,19 @@
 							{#each items as i, n (n)}
 								<tr>
 									<td class="px-2 py-2 font-medium">{i.drug_name}</td>
+									<td class="px-2 py-2">{i.dose}</td>
 									<td class="px-2 py-2">
-										<Input
-											bind:value={i.dose}
-											oninput={() => (rxDirty = true)}
-											disabled={!rxEditable || !can.rx}
-											aria-label="Dosis"
-										/>
+										{i.frequency}
+										{#if i.instructions}
+											<span class="block text-xs text-muted-foreground">{i.instructions}</span>
+										{/if}
 									</td>
-									<td class="px-2 py-2">
-										<Input
-											bind:value={i.frequency}
-											placeholder="3 x 1, sesudah makan"
-											oninput={() => (rxDirty = true)}
-											disabled={!rxEditable || !can.rx}
-											aria-label="Aturan pakai"
-										/>
-									</td>
-									<td class="px-2 py-2">
-										<Select
-											bind:value={i.route}
-											onchange={() => (rxDirty = true)}
-											disabled={!rxEditable || !can.rx}
-											aria-label="Rute"
-										>
-											{#each ['oral', 'topical', 'inhalation', 'ophthalmic', 'otic', 'nasal', 'rectal', 'vaginal', 'injection', 'other'] as r (r)}
-												<option value={r}>{t(`route.${r}`)}</option>
-											{/each}
-										</Select>
-									</td>
-									<td class="w-24 px-2 py-2">
-										<Input
-											bind:value={i.quantity}
-											inputmode="decimal"
-											oninput={() => (rxDirty = true)}
-											disabled={!rxEditable || !can.rx}
-											aria-label="Jumlah"
-										/>
-									</td>
-									<td class="px-2 py-2 text-right">
+									<td class="px-2 py-2">{t(`route.${i.route}`)}</td>
+									<td class="px-2 py-2 tabular-nums">{Number(i.quantity)}</td>
+									<td class="px-2 py-2 text-right whitespace-nowrap">
 										{#if rxEditable && can.rx}
-											<Button
-												size="sm"
-												variant="ghost"
-												onclick={() => {
-													items.splice(n, 1);
-													rxDirty = true;
-												}}
-											>
-												Hapus
-											</Button>
+											<Button size="sm" variant="ghost" onclick={() => openDrug(n)}>Ubah</Button>
+											<Button size="sm" variant="ghost" onclick={() => removeDrug(n)}>Hapus</Button>
 										{/if}
 									</td>
 								</tr>
@@ -607,17 +640,11 @@
 				</div>
 				{#if rxEditable && can.rx}
 					<div class="grid gap-3 sm:grid-cols-2 sm:items-end">
-						<CodeSearch
-							id="drug"
-							label="Tambah obat"
-							search={searchDrugs}
-							pick={addDrug}
-							key={(d) => d.id}
-						>
-							{#snippet item(d)}{d.name}
-								{d.strength ?? ''}
-								<span class="text-muted-foreground">· {t(`drug.form.${d.form}`)}</span>{/snippet}
-						</CodeSearch>
+						<div>
+							<Button size="sm" variant="outline" onclick={() => openDrug(null)}>
+								Tambah obat
+							</Button>
+						</div>
 						<Field label="Catatan resep" id="rx_note">
 							<Input id="rx_note" bind:value={rxNote} oninput={() => (rxDirty = true)} />
 						</Field>
@@ -668,6 +695,9 @@
 						· {rec.inpatient
 							? 'pasien rawat inap dipulangkan di halaman Rawat inap'
 							: 'encounter dikirim ke SATUSEHAT setelah ditandatangani'}
+						{#if can.finish && open && !rec.inpatient && !hasPrimary}
+							<span class="block">Isi diagnosis primer untuk menyelesaikan pemeriksaan.</span>
+						{/if}
 					</p>
 					<div class="flex flex-wrap gap-2">
 						<Button
@@ -680,7 +710,7 @@
 						</Button>
 						{#if can.finish && open && !rec.inpatient}
 							<Button loading={busy} disabled={!hasPrimary} onclick={() => signAndFinish(true)}>
-								Tanda tangani dan selesai
+								{onlyFinish ? 'Selesaikan pemeriksaan' : 'Tanda tangani dan selesai'}
 							</Button>
 						{/if}
 					</div>
@@ -731,12 +761,20 @@
 			{/if}
 
 			<Card title="Alergi">
+				<ul class="grid gap-1 text-sm">
+					{#each rec.allergies as a (a.id)}
+						<li>
+							<span class="font-semibold">{a.substance}</span>
+							{#if a.reaction}<span class="text-muted-foreground">· {a.reaction}</span>{/if}
+						</li>
+					{:else}
+						<li class="text-muted-foreground">Tidak ada alergi tercatat.</li>
+					{/each}
+				</ul>
 				{#if can.allergy}
-					<form class="grid gap-2" onsubmit={addAllergy}>
-						<Input bind:value={allergy.substance} placeholder="Zat atau obat" aria-label="Zat" />
-						<Input bind:value={allergy.reaction} placeholder="Reaksi" aria-label="Reaksi" />
-						<Button type="submit" size="sm" variant="outline">Tambah alergi</Button>
-					</form>
+					<div>
+						<Button size="sm" variant="outline" onclick={openAllergy}>Tambah alergi</Button>
+					</div>
 				{/if}
 			</Card>
 
@@ -756,32 +794,195 @@
 			</Card>
 		</aside>
 	</div>
-
-	{#if correcting}
-		<Card
-			title="Perbaiki catatan"
-			description="Catatan lama tetap tersimpan dan ditandai sudah diperbaiki. Hanya dalam 2 x 24 jam."
-		>
-			<form class="grid gap-3" onsubmit={saveCorrection}>
-				{#each [['subjective', 'S'], ['objective', 'O'], ['assessment', 'A'], ['plan', 'P']] as [k, label] (k)}
-					<Field {label} id="c_{k}">
-						<Textarea id="c_{k}" bind:value={correction[k as 'subjective']} rows={2} />
-					</Field>
-				{/each}
-				<Field label="Alasan perbaikan" id="c_reason">
-					<Input id="c_reason" bind:value={correction.reason} required />
-				</Field>
-				<div class="flex gap-2">
-					<Button type="submit">{t('action.save')}</Button>
-					<Button variant="outline" onclick={() => (correcting = null)}>
-						{t('action.cancel')}
-					</Button>
-				</div>
-			</form>
-		</Card>
-	{/if}
 {:else if failure}
 	<FormError message={failure} />
 {:else}
 	<p class="text-muted-foreground">Memuat…</p>
 {/if}
+
+<Dialog
+	open={dialog === 'diagnosis'}
+	title="Tambah diagnosis"
+	error={failure}
+	onclose={() => {
+		dialog = null;
+		failure = null;
+	}}
+>
+	<form class="grid gap-4" onsubmit={addDiagnosis}>
+		{#if code}
+			<p class="flex flex-wrap items-center justify-between gap-2 rounded-lg border px-3 py-2">
+				<span><span class="font-mono font-semibold">{code.code}</span> {code.display}</span>
+				<Button size="sm" variant="ghost" onclick={() => (code = null)}>Ganti</Button>
+			</p>
+		{:else}
+			<CodeSearch
+				inline
+				id="icd10"
+				label="Cari kode atau nama penyakit"
+				search={searchIcd10}
+				pick={(c) => (code = c)}
+				key={(c) => c.code}
+			>
+				{#snippet item(c)}<span class="font-mono font-semibold">{c.code}</span>
+					{c.display}{/snippet}
+			</CodeSearch>
+		{/if}
+		<div class="grid gap-4 sm:grid-cols-2">
+			<Field label="Jenis" id="dx_kind">
+				<Select id="dx_kind" bind:value={kind} disabled={hasPrimary}>
+					<option value="primary">Primer</option>
+					<option value="secondary">Sekunder</option>
+				</Select>
+			</Field>
+			<Field label="Kasus" id="dx_case">
+				<Select id="dx_case" bind:value={caseStatus}>
+					<option value="new">Kasus baru</option>
+					<option value="old">Kasus lama</option>
+				</Select>
+			</Field>
+		</div>
+		<FormActions
+			label="Tambah diagnosis"
+			loading={busy}
+			disabled={!code}
+			oncancel={() => (dialog = null)}
+		/>
+	</form>
+</Dialog>
+
+<Dialog
+	open={dialog === 'drug'}
+	title={drugAt === null ? 'Tambah obat' : 'Ubah obat'}
+	error={failure}
+	onclose={() => {
+		dialog = null;
+		failure = null;
+	}}
+>
+	<form class="grid gap-4" onsubmit={saveDrug}>
+		{#if drug}
+			<p class="flex flex-wrap items-center justify-between gap-2 rounded-lg border px-3 py-2">
+				<span class="font-semibold">{drug.drug_name}</span>
+				{#if drugAt === null}
+					<Button size="sm" variant="ghost" onclick={() => (drug = null)}>Ganti</Button>
+				{/if}
+			</p>
+			<div class="grid gap-4 sm:grid-cols-2">
+				<Field label="Dosis" id="rx_dose"><Input id="rx_dose" bind:value={drug.dose} /></Field>
+				<Field label="Aturan pakai" id="rx_frequency">
+					<Input id="rx_frequency" bind:value={drug.frequency} placeholder="3 x 1, sesudah makan" />
+				</Field>
+				<Field label="Rute" id="rx_route">
+					<Select id="rx_route" bind:value={drug.route}>
+						{#each ['oral', 'topical', 'inhalation', 'ophthalmic', 'otic', 'nasal', 'rectal', 'vaginal', 'injection', 'other'] as r (r)}
+							<option value={r}>{t(`route.${r}`)}</option>
+						{/each}
+					</Select>
+				</Field>
+				<Field label="Jumlah" id="rx_quantity">
+					<Input id="rx_quantity" bind:value={drug.quantity} inputmode="decimal" />
+				</Field>
+			</div>
+			<Field label="Petunjuk tambahan (opsional)" id="rx_instructions">
+				<Input
+					id="rx_instructions"
+					bind:value={drug.instructions}
+					placeholder="Habiskan, hentikan bila timbul ruam"
+				/>
+			</Field>
+		{:else}
+			<CodeSearch
+				inline
+				id="drug"
+				label="Cari obat"
+				search={searchDrugs}
+				pick={pickDrug}
+				key={(d) => d.id}
+			>
+				{#snippet item(d)}{d.name}
+					{d.strength ?? ''}
+					<span class="text-muted-foreground">· {t(`drug.form.${d.form}`)}</span>{/snippet}
+			</CodeSearch>
+		{/if}
+		<FormActions
+			label="Simpan obat"
+			loading={busy}
+			disabled={!drug || !drug.dose.trim() || !drug.frequency.trim() || !drug.quantity.trim()}
+			oncancel={() => (dialog = null)}
+		/>
+	</form>
+</Dialog>
+
+<Dialog
+	open={dialog === 'correction'}
+	title="Perbaiki catatan"
+	description="Catatan lama tetap tersimpan dan ditandai sudah diperbaiki. Hanya dalam 2 x 24 jam."
+	size="lg"
+	error={failure}
+	onclose={() => {
+		dialog = null;
+		failure = null;
+	}}
+>
+	<form class="grid gap-4" onsubmit={saveCorrection}>
+		{#each [['subjective', 'S'], ['objective', 'O'], ['assessment', 'A'], ['plan', 'P']] as [k, label] (k)}
+			<Field {label} id="c_{k}">
+				<Textarea id="c_{k}" bind:value={correction[k as 'subjective']} rows={2} />
+			</Field>
+		{/each}
+		<Field label="Alasan perbaikan" id="c_reason">
+			<Input id="c_reason" bind:value={correction.reason} required />
+		</Field>
+		<FormActions oncancel={() => (dialog = null)} />
+	</form>
+</Dialog>
+
+<Dialog
+	open={dialog === 'remove'}
+	title="Keluarkan {removing?.code ?? ''}"
+	size="sm"
+	error={failure}
+	onclose={() => {
+		dialog = null;
+		failure = null;
+	}}
+>
+	<form class="grid gap-4" onsubmit={remove}>
+		<Field label="Alasan mengeluarkan" id="remove_reason">
+			<Input id="remove_reason" bind:value={removeReason} />
+		</Field>
+		<FormActions
+			label="Keluarkan"
+			loading={busy}
+			disabled={!removeReason.trim()}
+			oncancel={() => (dialog = null)}
+		/>
+	</form>
+</Dialog>
+
+<Dialog
+	open={dialog === 'allergy'}
+	title="Tambah alergi"
+	size="sm"
+	error={failure}
+	onclose={() => {
+		dialog = null;
+		failure = null;
+	}}
+>
+	<form class="grid gap-4" onsubmit={addAllergy}>
+		<Field label="Zat atau obat" id="allergy_substance">
+			<Input id="allergy_substance" bind:value={allergy.substance} />
+		</Field>
+		<Field label="Reaksi" id="allergy_reaction">
+			<Input id="allergy_reaction" bind:value={allergy.reaction} placeholder="Misalnya ruam" />
+		</Field>
+		<FormActions
+			label="Tambah alergi"
+			loading={busy}
+			disabled={!allergy.substance.trim()}
+			oncancel={() => (dialog = null)}
+		/>
+	</form>
+</Dialog>

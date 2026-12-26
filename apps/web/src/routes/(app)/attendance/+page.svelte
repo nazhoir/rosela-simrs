@@ -4,8 +4,9 @@
 <script lang="ts">
 	import type { Schemas } from '@rosela/api-client';
 	import { errorText, t } from '@rosela/i18n';
-	import { Badge, Button, Card, Field, Input, Select, Textarea } from '@rosela/ui';
+	import { Badge, Button, Card, Dialog, Field, Input, Select, Textarea } from '@rosela/ui';
 	import { api } from '#lib/api.js';
+	import FormActions from '#lib/components/form-actions.svelte';
 	import FormError from '#lib/components/form-error.svelte';
 	import { formatDate, formatTime } from '#lib/format.js';
 	import { session } from '#lib/session.svelte.js';
@@ -14,6 +15,7 @@
 	let data = $state<Schemas['MyAttendance'] | null>(null);
 	let failure = $state<string | null>(null);
 	let busy = $state(false);
+	let asking = $state(false);
 	let leave = $state<{
 		kind: Schemas['LeaveKind'];
 		first_day: string;
@@ -58,6 +60,12 @@
 		} else failure = errorText(res.error);
 	}
 
+	function start() {
+		failure = null;
+		leave = { kind: 'annual', first_day: '', last_day: '', reason: '' };
+		asking = true;
+	}
+
 	async function ask(e: SubmitEvent) {
 		e.preventDefault();
 		busy = true;
@@ -68,7 +76,7 @@
 		busy = false;
 		if (res.data) {
 			failure = null;
-			leave = { kind: 'annual', first_day: '', last_day: '', reason: '' };
+			asking = false;
 			await load();
 		} else failure = errorText(res.error);
 	}
@@ -91,7 +99,7 @@
 	{/if}
 </div>
 
-<FormError message={failure} />
+<FormError message={asking ? null : failure} />
 
 {#if data}
 	<div class="grid gap-4 lg:grid-cols-2">
@@ -163,6 +171,9 @@
 		</Card>
 
 		<Card title="Cuti dan izin">
+			{#snippet actions()}
+				<Button size="sm" onclick={start}>Ajukan cuti atau izin</Button>
+			{/snippet}
 			<p class="mb-3 text-sm">
 				Cuti tahunan {data.annual_leave.year}: sisa <strong>{data.annual_leave.remaining}</strong>
 				dari {data.annual_leave.entitlement} hari
@@ -170,35 +181,6 @@
 					? `(${data.annual_leave.pending} hari menunggu persetujuan)`
 					: ''}
 			</p>
-			<form class="grid gap-3" onsubmit={ask}>
-				<div class="grid gap-3 sm:grid-cols-3">
-					<Field label="Jenis" id="leave-kind">
-						<Select id="leave-kind" bind:value={leave.kind}>
-							{#each ['annual', 'sick', 'permission', 'maternity', 'other'] as k (k)}
-								<option value={k}>{t(`hr.leave.kind.${k}`)}</option>
-							{/each}
-						</Select>
-					</Field>
-					<Field label="Dari" id="leave-from">
-						<Input id="leave-from" type="date" bind:value={leave.first_day} />
-					</Field>
-					<Field label="Sampai" id="leave-to">
-						<Input id="leave-to" type="date" bind:value={leave.last_day} />
-					</Field>
-				</div>
-				<Field label="Alasan" id="leave-reason">
-					<Textarea id="leave-reason" rows={2} bind:value={leave.reason} />
-				</Field>
-				<div>
-					<Button
-						type="submit"
-						loading={busy}
-						disabled={!leave.first_day || !leave.last_day || !leave.reason}
-					>
-						Ajukan
-					</Button>
-				</div>
-			</form>
 			<ul class="mt-4 grid gap-1 text-sm">
 				{#each data.leave as l (l.id)}
 					<li class="flex items-center justify-between gap-2">
@@ -220,3 +202,37 @@
 		</Card>
 	</div>
 {/if}
+
+<Dialog
+	bind:open={asking}
+	title="Ajukan cuti atau izin"
+	error={failure}
+	onclose={() => (failure = null)}
+>
+	<form class="grid gap-3" onsubmit={ask}>
+		<div class="grid gap-3 sm:grid-cols-3">
+			<Field label="Jenis" id="leave-kind">
+				<Select id="leave-kind" bind:value={leave.kind}>
+					{#each ['annual', 'sick', 'permission', 'maternity', 'other'] as k (k)}
+						<option value={k}>{t(`hr.leave.kind.${k}`)}</option>
+					{/each}
+				</Select>
+			</Field>
+			<Field label="Dari" id="leave-from">
+				<Input id="leave-from" type="date" bind:value={leave.first_day} />
+			</Field>
+			<Field label="Sampai" id="leave-to">
+				<Input id="leave-to" type="date" bind:value={leave.last_day} />
+			</Field>
+		</div>
+		<Field label="Alasan" id="leave-reason">
+			<Textarea id="leave-reason" rows={2} bind:value={leave.reason} />
+		</Field>
+		<FormActions
+			label="Ajukan"
+			loading={busy}
+			disabled={!leave.first_day || !leave.last_day || !leave.reason}
+			oncancel={() => (asking = false)}
+		/>
+	</form>
+</Dialog>

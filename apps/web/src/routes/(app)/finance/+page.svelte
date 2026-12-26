@@ -5,8 +5,9 @@
 <script lang="ts">
 	import type { Schemas } from '@rosela/api-client';
 	import { errorText, formatDateTime, formatRupiah, t } from '@rosela/i18n';
-	import { Badge, Button, Card, Field, Input, Select } from '@rosela/ui';
+	import { Badge, Button, Card, Dialog, Field, Input, Select } from '@rosela/ui';
 	import { api } from '#lib/api.js';
+	import FormActions from '#lib/components/form-actions.svelte';
 	import FormError from '#lib/components/form-error.svelte';
 	import { formatDate } from '#lib/format.js';
 	import { session } from '#lib/session.svelte.js';
@@ -30,6 +31,11 @@
 	let journals = $state<Schemas['Journal'][]>([]);
 	let failure = $state<string | null>(null);
 	let busy = $state(false);
+	let dialog = $state<'entry' | 'account' | 'rules' | null>(null);
+	function openDialog(which: NonNullable<typeof dialog>) {
+		failure = null;
+		dialog = which;
+	}
 	const path = { facility_id };
 
 	async function loadStatus() {
@@ -100,6 +106,7 @@
 		if (error) failure = errorText(error);
 		else {
 			failure = null;
+			dialog = null;
 			entry = { entry_date: today(), description: '', lines: [emptyLine(), emptyLine()] };
 			await loadJournals();
 		}
@@ -199,6 +206,7 @@
 		if (error) failure = errorText(error);
 		else {
 			failure = null;
+			dialog = null;
 			account = { code: '', name: '', kind: 'expense' };
 			await loadStatus();
 		}
@@ -214,16 +222,29 @@
 		if (error) failure = errorText(error);
 		else await loadStatus();
 	}
-	async function saveRules() {
+	// The dialog edits a copy, so cancelling leaves the listed rules alone.
+	let draftRules = $state<Schemas['PostingRule'][]>([]);
+	function startRules() {
+		draftRules = rules.map((r) => ({ ...r }));
+		openDialog('rules');
+	}
+	const accountName = (id: string | null | undefined) => {
+		const a = accounts.find((x) => x.id === id);
+		return a ? `${a.code} ${a.name}` : null;
+	};
+	async function saveRules(e: SubmitEvent) {
+		e.preventDefault();
 		busy = true;
 		const { data, error } = await api.PUT(
 			'/api/v1/facilities/{facility_id}/finance/posting-rules',
-			{ params: { path }, body: { rules } }
+			{ params: { path }, body: { rules: draftRules } }
 		);
 		busy = false;
 		if (data) {
 			rules = data.items;
 			failure = null;
+			dialog = null;
+			await loadStatus();
 		} else failure = errorText(error);
 	}
 	const ruleLabel = (key: string) => {
@@ -267,7 +288,7 @@
 	</div>
 </div>
 
-<FormError message={failure} />
+<FormError message={dialog ? null : failure} />
 
 {#if status && !status.has_accounts}
 	<Card title="Belum ada bagan akun" class="print:hidden">
@@ -307,58 +328,9 @@
 
 {#if view === 'journals'}
 	{#if can.write && status?.has_accounts}
-		<Card title="Jurnal manual" class="print:hidden">
-			<form class="grid gap-3" onsubmit={saveEntry} novalidate>
-				<div class="grid gap-3 sm:grid-cols-[12rem_1fr]">
-					<Field label="Tanggal" id="j-date">
-						<Input id="j-date" type="date" bind:value={entry.entry_date} />
-					</Field>
-					<Field label="Keterangan" id="j-desc">
-						<Input id="j-desc" bind:value={entry.description} />
-					</Field>
-				</div>
-				{#each entry.lines as l, i (i)}
-					<div class="grid gap-2 sm:grid-cols-[1fr_9rem_9rem_1fr]">
-						<Select aria-label="Akun" bind:value={l.account_id}>
-							<option value="">Pilih akun</option>
-							{#each accounts.filter((a) => a.is_active) as a (a.id)}
-								<option value={a.id}>{a.code} {a.name}</option>
-							{/each}
-						</Select>
-						<Input
-							aria-label="Debit"
-							placeholder="Debit"
-							bind:value={l.debit}
-							inputmode="numeric"
-						/>
-						<Input
-							aria-label="Kredit"
-							placeholder="Kredit"
-							bind:value={l.credit}
-							inputmode="numeric"
-						/>
-						<Input aria-label="Catatan" placeholder="Catatan" bind:value={l.memo} />
-					</div>
-				{/each}
-				<div class="flex flex-wrap items-center gap-3">
-					<Button variant="outline" size="sm" onclick={() => entry.lines.push(emptyLine())}>
-						Tambah baris
-					</Button>
-					<span class="text-sm tabular-nums {entryDebit !== entryCredit ? 'text-destructive' : ''}">
-						Debit {formatRupiah(entryDebit.toFixed(2))} · Kredit {formatRupiah(
-							entryCredit.toFixed(2)
-						)}
-					</span>
-					<Button
-						type="submit"
-						loading={busy}
-						disabled={entryDebit !== entryCredit || entryDebit === 0}
-					>
-						Posting jurnal
-					</Button>
-				</div>
-			</form>
-		</Card>
+		<div class="print:hidden">
+			<Button onclick={() => openDialog('entry')}>Jurnal manual</Button>
+		</div>
 	{/if}
 	<Card>
 		<ul class="grid gap-3">
@@ -558,24 +530,13 @@
 		</Card>
 	{/if}
 {:else}
-	{#if can.manage}
-		<Card title="Tambah akun">
-			<form class="flex flex-wrap items-end gap-3" onsubmit={saveAccount} novalidate>
-				<Field label="Kode" id="a-code">
-					<Input id="a-code" bind:value={account.code} placeholder="5.1.05" />
-				</Field>
-				<Field label="Nama" id="a-name"><Input id="a-name" bind:value={account.name} /></Field>
-				<Field label="Jenis" id="a-kind">
-					<Select id="a-kind" bind:value={account.kind}>
-						{#each kinds as k (k)}<option value={k}>{t(`account.kind.${k}`)}</option>{/each}
-					</Select>
-				</Field>
-				<Button type="submit">{t('action.add')}</Button>
-			</form>
-		</Card>
-	{/if}
 	<div class="flex flex-wrap items-start gap-4">
-		<Card title="Bagan akun" class="min-w-80 flex-[1_1_380px]">
+		<Card title="Bagan akun" class="min-w-0 flex-[1_1_380px]">
+			{#snippet actions()}
+				{#if can.manage}
+					<Button size="sm" onclick={() => openDialog('account')}>Tambah akun</Button>
+				{/if}
+			{/snippet}
 			<ul class="grid gap-1 text-sm">
 				{#each accounts as a (a.id)}
 					<li class="flex items-center justify-between gap-2">
@@ -598,31 +559,23 @@
 		<Card
 			title="Aturan posting"
 			description="Akun yang dipakai saat tagihan lunas: akun aset untuk tiap cara bayar, akun pendapatan untuk tiap jenis rincian."
-			class="min-w-80 flex-[1_1_380px]"
+			class="min-w-0 flex-[1_1_380px]"
 		>
-			<div class="grid gap-2 text-sm">
+			{#snippet actions()}
+				{#if can.manage && rules.length > 0}
+					<Button size="sm" variant="outline" onclick={startRules}>Ubah aturan</Button>
+				{/if}
+			{/snippet}
+			<ul class="grid gap-1 text-sm">
 				{#each rules as r (r.key)}
-					<label class="grid grid-cols-[1fr_14rem] items-center gap-2">
-						<span>{ruleLabel(r.key)}</span>
-						<Select
-							value={r.account_id ?? ''}
-							disabled={!can.manage}
-							onchange={(ev: Event) => {
-								const v = (ev.target as HTMLSelectElement).value;
-								r.account_id = v || null;
-							}}
-						>
-							<option value="">Belum diisi</option>
-							{#each accounts.filter((a) => a.is_active && a.kind === (r.key.startsWith('payment.') ? 'asset' : 'revenue')) as a (a.id)}
-								<option value={a.id}>{a.code} {a.name}</option>
-							{/each}
-						</Select>
-					</label>
+					<li class="flex flex-wrap justify-between gap-x-4 border-b py-1 last:border-0">
+						<span class="text-muted-foreground">{ruleLabel(r.key)}</span>
+						<span class={r.account_id ? '' : 'text-destructive'}>
+							{accountName(r.account_id) ?? 'Belum diisi'}
+						</span>
+					</li>
 				{/each}
-			</div>
-			{#if can.manage}
-				<Button class="mt-3" onclick={saveRules} loading={busy}>{t('action.save')}</Button>
-			{/if}
+			</ul>
 		</Card>
 	</div>
 	{#if can.close}
@@ -639,3 +592,111 @@
 		</Card>
 	{/if}
 {/if}
+
+<Dialog
+	open={dialog === 'entry'}
+	title="Jurnal manual"
+	description="Jumlah debit dan kredit harus sama."
+	size="xl"
+	error={failure}
+	onclose={() => {
+		dialog = null;
+		failure = null;
+	}}
+>
+	<form class="grid gap-3" onsubmit={saveEntry} novalidate>
+		<div class="grid gap-3 sm:grid-cols-[12rem_1fr]">
+			<Field label="Tanggal" id="j-date">
+				<Input id="j-date" type="date" bind:value={entry.entry_date} />
+			</Field>
+			<Field label="Keterangan" id="j-desc">
+				<Input id="j-desc" bind:value={entry.description} />
+			</Field>
+		</div>
+		{#each entry.lines as l, i (i)}
+			<div class="grid gap-2 sm:grid-cols-[1fr_9rem_9rem_1fr]">
+				<Select aria-label="Akun" bind:value={l.account_id}>
+					<option value="">Pilih akun</option>
+					{#each accounts.filter((a) => a.is_active) as a (a.id)}
+						<option value={a.id}>{a.code} {a.name}</option>
+					{/each}
+				</Select>
+				<Input aria-label="Debit" placeholder="Debit" bind:value={l.debit} inputmode="numeric" />
+				<Input aria-label="Kredit" placeholder="Kredit" bind:value={l.credit} inputmode="numeric" />
+				<Input aria-label="Catatan" placeholder="Catatan" bind:value={l.memo} />
+			</div>
+		{/each}
+		<div class="flex flex-wrap items-center gap-3">
+			<Button variant="outline" size="sm" onclick={() => entry.lines.push(emptyLine())}>
+				Tambah baris
+			</Button>
+			<span class="text-sm tabular-nums {entryDebit !== entryCredit ? 'text-destructive' : ''}">
+				Debit {formatRupiah(entryDebit.toFixed(2))} · Kredit {formatRupiah(entryCredit.toFixed(2))}
+			</span>
+		</div>
+		<FormActions
+			label="Posting jurnal"
+			loading={busy}
+			disabled={entryDebit !== entryCredit || entryDebit === 0}
+			oncancel={() => (dialog = null)}
+		/>
+	</form>
+</Dialog>
+
+<Dialog
+	open={dialog === 'account'}
+	title="Tambah akun"
+	error={failure}
+	onclose={() => {
+		dialog = null;
+		failure = null;
+	}}
+>
+	<form class="grid gap-4" onsubmit={saveAccount} novalidate>
+		<Field label="Kode" id="a-code">
+			<Input id="a-code" bind:value={account.code} placeholder="5.1.05" />
+		</Field>
+		<Field label="Nama" id="a-name"><Input id="a-name" bind:value={account.name} /></Field>
+		<Field label="Jenis" id="a-kind">
+			<Select id="a-kind" bind:value={account.kind}>
+				{#each kinds as k (k)}<option value={k}>{t(`account.kind.${k}`)}</option>{/each}
+			</Select>
+		</Field>
+		<FormActions label={t('action.add')} oncancel={() => (dialog = null)} />
+	</form>
+</Dialog>
+
+<Dialog
+	open={dialog === 'rules'}
+	title="Aturan posting"
+	description="Akun aset untuk tiap cara bayar, akun pendapatan untuk tiap jenis rincian."
+	size="lg"
+	error={failure}
+	onclose={() => {
+		dialog = null;
+		failure = null;
+	}}
+>
+	<form class="grid gap-4" onsubmit={saveRules} novalidate>
+		<div class="grid gap-2 text-sm">
+			{#each draftRules as r (r.key)}
+				<label class="grid sm:grid-cols-[1fr_16rem] items-center gap-2">
+					<span>{ruleLabel(r.key)}</span>
+					<Select
+						value={r.account_id ?? ''}
+						onchange={(ev: Event) => {
+							const v = (ev.target as HTMLSelectElement).value;
+							r.account_id = v || null;
+						}}
+					>
+						<option value="">Belum diisi</option>
+						{#each accounts.filter((a) => a.is_active && a.kind === (r.key.startsWith('payment.') ? 'asset' : 'revenue')) as a (a.id)}
+							<option value={a.id}>{a.code} {a.name}</option>
+						{/each}
+					</Select>
+				</label>
+			{/each}
+		</div>
+		<FormActions loading={busy} oncancel={() => (dialog = null)} />
+	</form>
+</Dialog>

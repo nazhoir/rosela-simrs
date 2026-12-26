@@ -3,7 +3,7 @@
 <script lang="ts">
 	import type { Schemas } from '@rosela/api-client';
 	import { errorText, t } from '@rosela/i18n';
-	import { Badge, Button, Card, DataTable, Field, Input, Select } from '@rosela/ui';
+	import { Badge, Button, Card, DataTable, Dialog, Field, Input, Select } from '@rosela/ui';
 	import { onMount } from 'svelte';
 	import { resolve } from '$app/paths';
 	import { api } from '#lib/api.js';
@@ -47,6 +47,12 @@
 		await load();
 	});
 
+	function start(v: Schemas['Visit']) {
+		reason = '';
+		failure = null;
+		cancelling = v;
+	}
+
 	async function cancel(e: SubmitEvent) {
 		e.preventDefault();
 		if (!cancelling) return;
@@ -58,6 +64,7 @@
 		busy = false;
 		if (error) failure = errorText(error);
 		else {
+			failure = null;
 			cancelling = null;
 			reason = '';
 			await load();
@@ -111,7 +118,7 @@
 		</Field>
 		<Button type="submit" variant="outline">Tampilkan</Button>
 	</form>
-	<FormError message={failure} />
+	<FormError message={cancelling ? null : failure} />
 	<DataTable
 		columns={['No.', 'Pasien', 'Poli', 'Dokter', 'Daftar', 'Status', '']}
 		rows={visits}
@@ -141,21 +148,31 @@
 			</td>
 			<td class="px-3 py-2 text-right">
 				{#if session.can('visit.visit.manage') && ['waiting', 'ready', 'called', 'skipped'].includes(v.status)}
-					<Button size="sm" variant="ghost" onclick={() => (cancelling = v)}>Batalkan</Button>
+					<Button size="sm" variant="ghost" onclick={() => start(v)}>Batalkan</Button>
 				{/if}
 			</td>
 		{/snippet}
 	</DataTable>
 </Card>
 
-{#if cancelling}
-	<Card title="Batalkan kunjungan {cancelling.queue_code}">
-		<form class="grid gap-3 sm:grid-cols-[1fr_auto_auto] sm:items-end" onsubmit={cancel}>
-			<Field label="Alasan pembatalan" id="reason">
-				<Input id="reason" bind:value={reason} required />
-			</Field>
-			<Button type="submit" variant="destructive" loading={busy}>Batalkan kunjungan</Button>
+<Dialog
+	open={!!cancelling}
+	title="Batalkan kunjungan {cancelling?.queue_code ?? ''}"
+	description={cancelling?.patient_name}
+	size="sm"
+	error={failure}
+	onclose={() => {
+		cancelling = null;
+		failure = null;
+	}}
+>
+	<form class="grid gap-4" onsubmit={cancel}>
+		<Field label="Alasan pembatalan" id="reason">
+			<Input id="reason" bind:value={reason} required />
+		</Field>
+		<div class="flex flex-wrap justify-end gap-2 border-t pt-4">
 			<Button variant="outline" onclick={() => (cancelling = null)}>{t('action.back')}</Button>
-		</form>
-	</Card>
-{/if}
+			<Button type="submit" variant="destructive" loading={busy}>Batalkan kunjungan</Button>
+		</div>
+	</form>
+</Dialog>

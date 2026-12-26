@@ -3,9 +3,10 @@
 	import type { Schemas } from '@rosela/api-client';
 	import { unitForm, unitKind } from '@rosela/forms';
 	import { errorText, t } from '@rosela/i18n';
-	import { Badge, Button, Card, DataTable, Field, Input, Select } from '@rosela/ui';
+	import { Badge, Button, Card, DataTable, Dialog, Field, Input, Select } from '@rosela/ui';
 	import { onMount } from 'svelte';
 	import { api } from '#lib/api.js';
+	import FormActions from '#lib/components/form-actions.svelte';
 	import FormError from '#lib/components/form-error.svelte';
 	import { validate } from '#lib/forms.js';
 	import { session } from '#lib/session.svelte.js';
@@ -21,6 +22,7 @@
 	let errors = $state<Record<string, string>>({});
 	let failure = $state<string | null>(null);
 	let busy = $state(false);
+	let adding = $state(false);
 
 	async function load() {
 		const { data, error } = await api.GET('/api/v1/facilities/{facility_id}/units', {
@@ -46,6 +48,13 @@
 		await load();
 	}
 
+	function start() {
+		failure = null;
+		errors = {};
+		form = { code: '', name: '', kind: form.kind, queue_prefix: '' };
+		adding = true;
+	}
+
 	async function add(e: SubmitEvent) {
 		e.preventDefault();
 		failure = null;
@@ -60,21 +69,22 @@
 		busy = false;
 		if (error) failure = errorText(error);
 		else {
-			form = { code: '', name: '', kind: form.kind, queue_prefix: '' };
+			adding = false;
 			await load();
 		}
 	}
 </script>
 
-<h1 class="text-2xl font-extrabold">{t('nav.units')}</h1>
+<div class="flex flex-wrap items-center justify-between gap-3">
+	<h1 class="text-2xl font-extrabold">{t('nav.units')}</h1>
+	{#if session.can('core.unit.manage')}
+		<Button onclick={start}>Tambah unit</Button>
+	{/if}
+</div>
 
-{#if session.can('core.unit.manage')}
-	<Card title="Tambah unit">
-		<form
-			class="grid gap-4 sm:grid-cols-2 lg:grid-cols-[10rem_1fr_12rem_9rem_auto] sm:items-end"
-			onsubmit={add}
-			novalidate
-		>
+<Dialog bind:open={adding} title="Tambah unit" error={failure} onclose={() => (failure = null)}>
+	<form class="grid gap-4" onsubmit={add} novalidate>
+		<div class="grid gap-4 sm:grid-cols-2">
 			<Field label="Kode" id="code" error={errors.code}>
 				<Input id="code" bind:value={form.code} invalid={!!errors.code} />
 			</Field>
@@ -101,12 +111,12 @@
 					/>
 				</Field>
 			{/if}
-			<Button type="submit" loading={busy}>{t('action.add')}</Button>
-		</form>
-	</Card>
-{/if}
+		</div>
+		<FormActions label={t('action.add')} loading={busy} oncancel={() => (adding = false)} />
+	</form>
+</Dialog>
 
-<FormError message={failure} />
+<FormError message={adding ? null : failure} />
 
 <Card>
 	<p class="mb-3 max-w-2xl text-sm text-muted-foreground">{t('unit.call_voice_help')}</p>

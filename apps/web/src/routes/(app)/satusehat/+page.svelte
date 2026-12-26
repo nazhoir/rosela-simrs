@@ -4,9 +4,21 @@
 <script lang="ts">
 	import type { Schemas } from '@rosela/api-client';
 	import { errorText, formatDateTime, t } from '@rosela/i18n';
-	import { Badge, Button, Card, Checkbox, Field, Input, Select } from '@rosela/ui';
+	import {
+		Badge,
+		Button,
+		Card,
+		Checkbox,
+		DataTable,
+		Dialog,
+		Field,
+		Input,
+		Select
+	} from '@rosela/ui';
 	import { onMount } from 'svelte';
 	import { api } from '#lib/api.js';
+	import FormActions from '#lib/components/form-actions.svelte';
+	import Facts from '#lib/components/facts.svelte';
 	import FormError from '#lib/components/form-error.svelte';
 	import { formatTime } from '#lib/format.js';
 	import { session } from '#lib/session.svelte.js';
@@ -24,7 +36,9 @@
 		client_id: '',
 		client_secret: ''
 	});
-	let locations = $state<Record<string, string>>({});
+	let editing = $state(false);
+	/** The unit whose Location is being changed. */
+	let location = $state<{ unit_id: string; unit_name: string; id: string } | null>(null);
 	let items = $state<Schemas['Submission'][]>([]);
 	let failure = $state<string | null>(null);
 	let notice = $state<string | null>(null);
@@ -39,16 +53,6 @@
 			return;
 		}
 		settings = data;
-		form = {
-			enabled: data.enabled,
-			environment: data.environment ?? 'development',
-			auth_url: data.auth_url,
-			base_url: data.base_url,
-			organization_id: data.organization_id,
-			client_id: data.client_id,
-			client_secret: ''
-		};
-		locations = Object.fromEntries(data.locations.map((l) => [l.unit_id, l.location_id ?? '']));
 	}
 
 	async function loadItems() {
@@ -65,6 +69,22 @@
 		return () => clearInterval(timer);
 	});
 
+	function start() {
+		if (!settings) return;
+		failure = null;
+		notice = null;
+		form = {
+			enabled: settings.enabled,
+			environment: settings.environment ?? 'development',
+			auth_url: settings.auth_url,
+			base_url: settings.base_url,
+			organization_id: settings.organization_id,
+			client_id: settings.client_id,
+			client_secret: ''
+		};
+		editing = true;
+	}
+
 	async function save(e: SubmitEvent) {
 		e.preventDefault();
 		failure = null;
@@ -79,6 +99,7 @@
 			failure = errorText(error);
 			return;
 		}
+		editing = false;
 		notice = 'Pengaturan tersimpan.';
 		await loadSettings();
 	}
@@ -96,19 +117,25 @@
 		else failure = data.problem ? t(`submission.problem.${data.problem}`) : (data.detail ?? '');
 	}
 
-	async function saveLocation(unit_id: string) {
+	async function saveLocation(e: SubmitEvent) {
+		e.preventDefault();
+		if (!location) return;
 		failure = null;
-		busy = `loc:${unit_id}`;
+		busy = 'location';
 		const { error } = await api.PUT(
 			'/api/v1/facilities/{facility_id}/satusehat/locations/{unit_id}',
 			{
-				params: { path: { facility_id, unit_id } },
-				body: { location_id: locations[unit_id]?.trim() || undefined }
+				params: { path: { facility_id, unit_id: location.unit_id } },
+				body: { location_id: location.id.trim() || undefined }
 			}
 		);
 		busy = null;
 		if (error) failure = errorText(error);
-		else notice = 'ID Location tersimpan.';
+		else {
+			location = null;
+			notice = 'ID Location tersimpan.';
+			await loadSettings();
+		}
 	}
 
 	async function resend(visit_id: string) {
@@ -144,14 +171,9 @@
 			tanda vital, tindakan dan resep obat yang punya kode KFA.
 		</p>
 	</div>
-	{#if settings?.configured}
-		<Badge tone={settings.enabled ? 'success' : 'neutral'}>
-			{settings.enabled ? 'Aktif' : 'Nonaktif'}
-		</Badge>
-	{/if}
 </div>
 
-<FormError message={failure} />
+<FormError message={editing || location ? null : failure} />
 {#if notice}<p class="text-sm text-muted-foreground" role="status">{notice}</p>{/if}
 
 {#if settings}
@@ -159,95 +181,72 @@
 		title="Koneksi"
 		description="Alamat, Organization ID, client ID dan client secret didapat dari pendaftaran fasyankes di SATUSEHAT. Client secret disimpan terenkripsi dan tidak pernah ditampilkan."
 	>
-		<form class="grid gap-4" onsubmit={save}>
-			<label class="flex items-center gap-2 text-sm">
-				<Checkbox bind:checked={form.enabled} disabled={!canManage} />
-				Kirim kunjungan yang selesai ke SATUSEHAT
-			</label>
-			<div class="grid gap-4 sm:grid-cols-2">
-				<Field label="Lingkungan" id="environment">
-					<Select id="environment" bind:value={form.environment} disabled={!canManage}>
-						{#each ['development', 'staging', 'production'] as env (env)}
-							<option value={env}>{t(`satusehat.environment.${env}`)}</option>
-						{/each}
-					</Select>
-				</Field>
-				<Field label="Organization ID" id="organization_id">
-					<Input id="organization_id" bind:value={form.organization_id} disabled={!canManage} />
-				</Field>
-				<Field label="Alamat autentikasi" id="auth_url">
-					<Input
-						id="auth_url"
-						bind:value={form.auth_url}
-						placeholder="https://…/oauth2/v1"
-						disabled={!canManage}
-					/>
-				</Field>
-				<Field label="Alamat FHIR" id="base_url">
-					<Input
-						id="base_url"
-						bind:value={form.base_url}
-						placeholder="https://…/fhir-r4/v1"
-						disabled={!canManage}
-					/>
-				</Field>
-				<Field label="Client ID" id="client_id">
-					<Input id="client_id" bind:value={form.client_id} disabled={!canManage} />
-				</Field>
-				<Field label="Client secret" id="client_secret">
-					<Input
-						id="client_secret"
-						type="password"
-						autocomplete="new-password"
-						bind:value={form.client_secret}
-						placeholder={settings.has_secret ? 'Tersimpan. Kosongkan bila tidak diganti.' : ''}
-						disabled={!canManage}
-					/>
-				</Field>
-			</div>
-			{#if canManage}
-				<div class="flex flex-wrap gap-2">
-					<Button type="submit" loading={busy === 'save'}>{t('action.save')}</Button>
-					{#if settings.configured}
-						<Button variant="outline" loading={busy === 'check'} onclick={check}>
+		{#snippet actions()}
+			<div class="flex flex-wrap items-center gap-2">
+				<Badge tone={settings?.enabled ? 'success' : 'neutral'}>
+					{settings?.enabled ? 'Aktif' : 'Nonaktif'}
+				</Badge>
+				{#if canManage}
+					{#if settings?.configured}
+						<Button size="sm" variant="outline" loading={busy === 'check'} onclick={check}>
 							Uji koneksi
 						</Button>
 					{/if}
-				</div>
-			{/if}
-			{#if settings.updated_at}
-				<p class="text-xs text-muted-foreground">
-					Terakhir diubah {formatDateTime(settings.updated_at)}
-				</p>
-			{/if}
-		</form>
+					<Button size="sm" variant="outline" onclick={start}>Ubah pengaturan</Button>
+				{/if}
+			</div>
+		{/snippet}
+		<Facts
+			items={[
+				[
+					'Lingkungan',
+					settings.environment ? t(`satusehat.environment.${settings.environment}`) : null
+				],
+				['Organization ID', settings.organization_id],
+				['Alamat autentikasi', settings.auth_url],
+				['Alamat FHIR', settings.base_url],
+				['Client ID', settings.client_id],
+				['Client secret', settings.has_secret ? 'Tersimpan' : null]
+			]}
+		/>
+		{#if settings.updated_at}
+			<p class="mt-3 text-xs text-muted-foreground">
+				Terakhir diubah {formatDateTime(settings.updated_at)}
+			</p>
+		{/if}
 	</Card>
 
 	<Card
 		title="Location tiap poli dan IGD"
 		description="ID Location dibuat saat poli atau IGD didaftarkan di SATUSEHAT. Kunjungan tanpa ID Location belum bisa dikirim."
 	>
-		<div class="grid gap-3">
-			{#each settings.locations as l (l.unit_id)}
-				<div class="grid gap-2 sm:grid-cols-[14rem_1fr_auto] sm:items-end">
-					<p class="font-medium">{l.unit_name}</p>
-					<Field label="ID Location" id="loc_{l.unit_id}">
-						<Input id="loc_{l.unit_id}" bind:value={locations[l.unit_id]} disabled={!canManage} />
-					</Field>
+		<DataTable
+			columns={['Unit', 'ID Location', '']}
+			rows={settings.locations}
+			empty="Belum ada poli rawat jalan atau IGD."
+		>
+			{#snippet row(l)}
+				<td class="px-3 py-2 font-medium">{l.unit_name}</td>
+				<td class="px-3 py-2 {l.location_id ? 'font-mono text-xs' : 'text-muted-foreground'}">
+					{l.location_id ?? 'Belum diisi'}
+				</td>
+				<td class="px-3 py-2 text-right">
 					{#if canManage}
 						<Button
-							variant="outline"
-							loading={busy === `loc:${l.unit_id}`}
-							onclick={() => saveLocation(l.unit_id)}
+							size="sm"
+							variant="ghost"
+							onclick={() => {
+								failure = null;
+								notice = null;
+								location = { unit_id: l.unit_id, unit_name: l.unit_name, id: l.location_id ?? '' };
+							}}
 						>
-							{t('action.save')}
+							Ubah
 						</Button>
 					{/if}
-				</div>
-			{:else}
-				<p class="text-sm text-muted-foreground">Belum ada poli rawat jalan atau IGD.</p>
-			{/each}
-		</div>
+				</td>
+			{/snippet}
+		</DataTable>
 	</Card>
 {/if}
 
@@ -309,3 +308,68 @@
 		</table>
 	</div>
 </Card>
+
+<Dialog
+	bind:open={editing}
+	title="Koneksi SATUSEHAT"
+	error={failure}
+	onclose={() => (failure = null)}
+>
+	<form class="grid gap-4" onsubmit={save}>
+		<label class="flex items-center gap-2 text-sm">
+			<Checkbox bind:checked={form.enabled} />
+			Kirim kunjungan yang selesai ke SATUSEHAT
+		</label>
+		<div class="grid gap-4 sm:grid-cols-2">
+			<Field label="Lingkungan" id="environment">
+				<Select id="environment" bind:value={form.environment}>
+					{#each ['development', 'staging', 'production'] as env (env)}
+						<option value={env}>{t(`satusehat.environment.${env}`)}</option>
+					{/each}
+				</Select>
+			</Field>
+			<Field label="Organization ID" id="organization_id">
+				<Input id="organization_id" bind:value={form.organization_id} />
+			</Field>
+			<Field label="Alamat autentikasi" id="auth_url">
+				<Input id="auth_url" bind:value={form.auth_url} placeholder="https://…/oauth2/v1" />
+			</Field>
+			<Field label="Alamat FHIR" id="base_url">
+				<Input id="base_url" bind:value={form.base_url} placeholder="https://…/fhir-r4/v1" />
+			</Field>
+			<Field label="Client ID" id="client_id">
+				<Input id="client_id" bind:value={form.client_id} />
+			</Field>
+			<Field label="Client secret" id="client_secret">
+				<Input
+					id="client_secret"
+					type="password"
+					autocomplete="new-password"
+					bind:value={form.client_secret}
+					placeholder={settings?.has_secret ? 'Tersimpan. Kosongkan bila tidak diganti.' : ''}
+				/>
+			</Field>
+		</div>
+		<FormActions loading={busy === 'save'} oncancel={() => (editing = false)} />
+	</form>
+</Dialog>
+
+<Dialog
+	title="Location {location?.unit_name ?? ''}"
+	size="sm"
+	open={!!location}
+	onclose={() => {
+		location = null;
+		failure = null;
+	}}
+	error={failure}
+>
+	{#if location}
+		<form class="grid gap-4" onsubmit={saveLocation}>
+			<Field label="ID Location" id="location-id" hint="Kosongkan untuk menghapus.">
+				<Input id="location-id" bind:value={location.id} />
+			</Field>
+			<FormActions loading={busy === 'location'} oncancel={() => (location = null)} />
+		</form>
+	{/if}
+</Dialog>

@@ -4,8 +4,9 @@
 <script lang="ts">
 	import type { Schemas } from '@rosela/api-client';
 	import { errorText, formatDateTime, t } from '@rosela/i18n';
-	import { Badge, Button, Card, Select, Textarea } from '@rosela/ui';
+	import { Badge, Button, Card, Dialog, Field, Select, Textarea } from '@rosela/ui';
 	import { api } from '#lib/api.js';
+	import FormActions from '#lib/components/form-actions.svelte';
 	import FormError from '#lib/components/form-error.svelte';
 	import { session } from '#lib/session.svelte.js';
 
@@ -19,6 +20,14 @@
 	let note = $state('');
 	let failure = $state<string | null>(null);
 	let busy = $state(false);
+	let ordering = $state(false);
+	function start() {
+		failure = null;
+		chosen = [];
+		priority = 'routine';
+		note = '';
+		ordering = true;
+	}
 	const sections = $derived([...new Set(tests.map((x) => x.section))]);
 
 	async function load() {
@@ -50,8 +59,7 @@
 		if (error) failure = errorText(error);
 		else {
 			failure = null;
-			chosen = [];
-			note = '';
+			ordering = false;
 			await load();
 		}
 	}
@@ -63,29 +71,11 @@
 </script>
 
 <Card title="Laboratorium" description="Hasil tampil setelah divalidasi laboratorium.">
-	<FormError message={failure} />
+	<FormError message={ordering ? null : failure} />
 	{#if canOrder && open && tests.length > 0}
-		<form class="mb-4 grid gap-3" onsubmit={order}>
-			{#each sections as section (section)}
-				<fieldset class="grid gap-1">
-					<legend class="mb-1 text-xs font-semibold text-muted-foreground">{section}</legend>
-					{#each tests.filter((x) => x.section === section) as test (test.id)}
-						<label class="flex items-center gap-2 text-sm">
-							<input type="checkbox" value={test.id} bind:group={chosen} />
-							{test.name}
-						</label>
-					{/each}
-				</fieldset>
-			{/each}
-			<Select bind:value={priority} aria-label="Prioritas">
-				<option value="routine">{t('lab.priority.routine')}</option>
-				<option value="urgent">{t('lab.priority.urgent')}</option>
-			</Select>
-			<Textarea bind:value={note} rows={2} placeholder="Informasi klinis untuk laboratorium" />
-			<Button type="submit" size="sm" loading={busy} disabled={chosen.length === 0}>
-				Kirim permintaan lab
-			</Button>
-		</form>
+		<Button class="mb-4" size="sm" variant="outline" onclick={start}>
+			Minta pemeriksaan laboratorium
+		</Button>
 	{/if}
 	<ul class="grid gap-3 text-sm">
 		{#each orders as o (o.entry.id)}
@@ -113,6 +103,7 @@
 											{i.unit ?? ''}
 											{i.result.flag === 'normal' ? '' : `(${t(`lab.flag.${i.result.flag}`)})`}
 										</Badge>
+										{#if i.result.note}<span class="block">{i.result.note}</span>{/if}
 									{:else}-{/if}
 								</td>
 								<td class="py-0.5 text-muted-foreground">{i.reference ?? ''}</td>
@@ -132,3 +123,40 @@
 		{/each}
 	</ul>
 </Card>
+
+<Dialog
+	bind:open={ordering}
+	title="Permintaan laboratorium"
+	size="lg"
+	error={failure}
+	onclose={() => (failure = null)}
+>
+	<form class="grid gap-4" onsubmit={order}>
+		{#each sections as section (section)}
+			<fieldset class="grid gap-1 sm:grid-cols-2">
+				<legend class="mb-1 text-xs font-semibold text-muted-foreground">{section}</legend>
+				{#each tests.filter((x) => x.section === section) as test (test.id)}
+					<label class="flex items-center gap-2 text-sm">
+						<input type="checkbox" value={test.id} bind:group={chosen} />
+						{test.name}
+					</label>
+				{/each}
+			</fieldset>
+		{/each}
+		<Field label="Prioritas" id="lab-orders-priority">
+			<Select id="lab-orders-priority" bind:value={priority}>
+				<option value="routine">{t('lab.priority.routine')}</option>
+				<option value="urgent">{t('lab.priority.urgent')}</option>
+			</Select>
+		</Field>
+		<Field label="Informasi klinis (opsional)" id="lab-orders-note">
+			<Textarea id="lab-orders-note" bind:value={note} rows={2} />
+		</Field>
+		<FormActions
+			label="Kirim permintaan"
+			loading={busy}
+			disabled={chosen.length === 0}
+			oncancel={() => (ordering = false)}
+		/>
+	</form>
+</Dialog>

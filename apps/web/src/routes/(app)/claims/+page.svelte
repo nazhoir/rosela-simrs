@@ -5,8 +5,10 @@
 <script lang="ts">
 	import type { Schemas } from '@rosela/api-client';
 	import { errorText, formatDateTime, formatRupiah, t } from '@rosela/i18n';
-	import { Badge, Button, Card, Field, Input, Select } from '@rosela/ui';
+	import { Badge, Button, Card, Dialog, Field, Input, Select } from '@rosela/ui';
 	import { api } from '#lib/api.js';
+	import FormActions from '#lib/components/form-actions.svelte';
+	import Facts from '#lib/components/facts.svelte';
 	import FormError from '#lib/components/form-error.svelte';
 	import { formatDate } from '#lib/format.js';
 	import { session } from '#lib/session.svelte.js';
@@ -35,6 +37,7 @@
 	let current = $state<Schemas['Claim'] | null>(null);
 	let failure = $state<string | null>(null);
 	let busy = $state(false);
+	let editing = $state(false);
 
 	async function load() {
 		const { data, error } = await api.GET('/api/v1/facilities/{facility_id}/claims', {
@@ -112,20 +115,25 @@
 		const { data, error } = await api.GET('/api/v1/facilities/{facility_id}/claims/eklaim', {
 			params: { path: { facility_id } }
 		});
-		if (data) {
-			settings = data;
-			form = {
-				enabled: data.enabled,
-				url: data.url,
-				encryption_key: '',
-				coder_nik: data.coder_nik,
-				tariff_code: data.tariff_code
-			};
-		} else failure = errorText(error);
+		if (data) settings = data;
+		else failure = errorText(error);
 	}
 	$effect(() => {
 		if (view === 'settings' && can.manage) void loadSettings();
 	});
+	function start() {
+		if (!settings) return;
+		failure = null;
+		saved = false;
+		form = {
+			enabled: settings.enabled,
+			url: settings.url,
+			encryption_key: '',
+			coder_nik: settings.coder_nik,
+			tariff_code: settings.tariff_code
+		};
+		editing = true;
+	}
 	async function saveSettings(e: SubmitEvent) {
 		e.preventDefault();
 		busy = true;
@@ -140,6 +148,7 @@
 		if (data) {
 			failure = null;
 			saved = true;
+			editing = false;
 			await loadSettings();
 		} else {
 			saved = false;
@@ -178,7 +187,7 @@
 	</div>
 </div>
 
-<FormError message={failure} />
+<FormError message={editing ? null : failure} />
 
 {#if view === 'claims'}
 	<div class="flex flex-wrap items-end gap-3">
@@ -364,42 +373,61 @@
 	{/if}
 {:else if can.manage}
 	<Card title="Koneksi E-Klaim">
-		<form class="grid gap-3" onsubmit={saveSettings}>
-			<label class="flex items-center gap-2 text-sm">
-				<input type="checkbox" bind:checked={form.enabled} /> Aktifkan E-Klaim
-			</label>
-			<Field label="Alamat web service E-Klaim" id="eklaim-url">
-				<Input
-					id="eklaim-url"
-					placeholder="http://eklaim.rumahsakit.local/E-Klaim/ws.php"
-					bind:value={form.url}
-				/>
-			</Field>
-			<Field
-				label={settings?.has_key
-					? 'Kunci enkripsi (kosongkan bila tidak diganti)'
-					: 'Kunci enkripsi'}
-				id="eklaim-key"
-			>
-				<Input
-					id="eklaim-key"
-					type="password"
-					autocomplete="off"
-					bind:value={form.encryption_key}
-				/>
-			</Field>
-			<div class="grid gap-3 sm:grid-cols-2">
-				<Field label="NIK koder" id="coder-nik">
-					<Input id="coder-nik" inputmode="numeric" bind:value={form.coder_nik} />
-				</Field>
-				<Field label="Kode tarif INA-CBG" id="tariff-code">
-					<Input id="tariff-code" placeholder="CS" bind:value={form.tariff_code} />
-				</Field>
-			</div>
+		{#snippet actions()}
 			<div class="flex items-center gap-3">
-				<Button type="submit" loading={busy}>Simpan</Button>
-				{#if saved}<span class="text-sm text-muted-foreground">Tersimpan.</span>{/if}
+				<Badge tone={settings?.enabled ? 'success' : 'neutral'}>
+					{settings?.enabled ? 'Aktif' : 'Nonaktif'}
+				</Badge>
+				<Button size="sm" variant="outline" disabled={!settings} onclick={start}>
+					Ubah pengaturan
+				</Button>
 			</div>
-		</form>
+		{/snippet}
+		{#if settings}
+			<Facts
+				items={[
+					['Alamat web service', settings.url],
+					['Kunci enkripsi', settings.has_key ? 'Tersimpan' : null],
+					['NIK koder', settings.coder_nik],
+					['Kode tarif INA-CBG', settings.tariff_code]
+				]}
+			/>
+		{/if}
+		{#if saved}<p class="mt-3 text-sm text-success" role="status">Tersimpan.</p>{/if}
 	</Card>
 {/if}
+
+<Dialog
+	bind:open={editing}
+	title="Koneksi E-Klaim"
+	error={failure}
+	onclose={() => (failure = null)}
+>
+	<form class="grid gap-3" onsubmit={saveSettings}>
+		<label class="flex items-center gap-2 text-sm">
+			<input type="checkbox" bind:checked={form.enabled} /> Aktifkan E-Klaim
+		</label>
+		<Field label="Alamat web service E-Klaim" id="eklaim-url">
+			<Input
+				id="eklaim-url"
+				placeholder="http://eklaim.rumahsakit.local/E-Klaim/ws.php"
+				bind:value={form.url}
+			/>
+		</Field>
+		<Field
+			label={settings?.has_key ? 'Kunci enkripsi (kosongkan bila tidak diganti)' : 'Kunci enkripsi'}
+			id="eklaim-key"
+		>
+			<Input id="eklaim-key" type="password" autocomplete="off" bind:value={form.encryption_key} />
+		</Field>
+		<div class="grid gap-3 sm:grid-cols-2">
+			<Field label="NIK koder" id="coder-nik">
+				<Input id="coder-nik" inputmode="numeric" bind:value={form.coder_nik} />
+			</Field>
+			<Field label="Kode tarif INA-CBG" id="tariff-code">
+				<Input id="tariff-code" placeholder="CS" bind:value={form.tariff_code} />
+			</Field>
+		</div>
+		<FormActions loading={busy} oncancel={() => (editing = false)} />
+	</form>
+</Dialog>

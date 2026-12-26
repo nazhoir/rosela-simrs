@@ -3,8 +3,10 @@
      restores, and the way back to the choice of mode. -->
 <script lang="ts">
 	import { resolve } from '$app/paths';
-	import { Alert, Badge, Button, Card, Checkbox, Field, Input } from '@rosela/ui';
+	import { Alert, Badge, Button, Card, Checkbox, Dialog, Field, Input } from '@rosela/ui';
 	import { onMount } from 'svelte';
+	import FormActions from '#lib/components/form-actions.svelte';
+	import Facts from '#lib/components/facts.svelte';
 	import FormError from '#lib/components/form-error.svelte';
 	import {
 		desktop,
@@ -19,6 +21,9 @@
 	let backups = $state<Backup[]>([]);
 	let settings = $state<LocalSettings | null>(null);
 	let keep = $state('14');
+	let editing = $state(false);
+	/** The dialog edits a copy of the settings. */
+	let draft = $state<LocalSettings | null>(null);
 	let failure = $state<string | null>(null);
 	let notice = $state<string | null>(null);
 	let busy = $state<string | null>(null);
@@ -30,7 +35,6 @@
 		status = await localServer.status();
 		backups = await localServer.backups();
 		settings = await localServer.settings();
-		keep = String(settings.keep_backups);
 	}
 
 	onMount(async () => {
@@ -41,6 +45,15 @@
 			failure = String(e);
 		}
 	});
+
+	function start() {
+		if (!settings) return;
+		draft = { ...settings };
+		keep = String(settings.keep_backups);
+		failure = null;
+		notice = null;
+		editing = true;
+	}
 
 	async function act(name: string, run: () => Promise<void>) {
 		failure = null;
@@ -70,18 +83,19 @@
 	const pickFolder = () =>
 		act('pick', async () => {
 			const dir = await localServer.pickBackupDir();
-			if (dir && settings) settings.backup_dir = dir;
+			if (dir && draft) draft.backup_dir = dir;
 		});
 
 	const save = () =>
 		act('save', async () => {
-			if (!settings) return;
+			if (!draft) return;
 			const n = Number(keep);
 			if (!Number.isInteger(n) || n < 1 || n > 365) {
 				failure = 'Jumlah cadangan yang disimpan harus 1 sampai 365.';
 				return;
 			}
-			await localServer.saveSettings({ ...settings, keep_backups: n });
+			await localServer.saveSettings({ ...draft, keep_backups: n });
+			editing = false;
 			await refresh();
 			notice = 'Pengaturan cadangan tersimpan.';
 		});
@@ -94,7 +108,7 @@
 	</p>
 </div>
 
-<FormError message={failure} />
+<FormError message={editing ? null : failure} />
 {#if notice}<Alert tone="success">{notice}</Alert>{/if}
 
 {#if !desktop.isLocal}
@@ -181,9 +195,40 @@
 	</Card>
 
 	<Card title="Pengaturan cadangan">
+		<Facts
+			items={[
+				['Cadangan otomatis', settings.daily_backup ? 'Sekali sehari' : 'Mati'],
+				['Cadangan yang disimpan', String(settings.keep_backups)],
+				['Folder cadangan', settings.backup_dir ?? 'Folder bawaan']
+			]}
+		/>
+		<div class="mt-4">
+			<Button variant="outline" onclick={start}>Ubah pengaturan</Button>
+		</div>
+	</Card>
+
+	<Card title="Cara menjalankan">
+		<p class="text-sm text-muted-foreground">
+			Bila praktik bertambah besar dan butuh beberapa komputer, Rosela bisa dipasang di server dan
+			aplikasi ini disambungkan ke sana.
+		</p>
+		<div class="mt-3">
+			<Button variant="outline" href={resolve('/desktop')}>Ubah cara menjalankan</Button>
+		</div>
+	</Card>
+{/if}
+
+<Dialog
+	bind:open={editing}
+	title="Pengaturan cadangan"
+	size="lg"
+	error={failure}
+	onclose={() => (failure = null)}
+>
+	{#if draft}
 		<form class="grid gap-4" onsubmit={(e) => (e.preventDefault(), save())}>
 			<label class="flex items-center gap-2 text-sm">
-				<Checkbox bind:checked={settings.daily_backup} />
+				<Checkbox bind:checked={draft.daily_backup} />
 				Cadangkan otomatis sekali sehari, saat aplikasi dibuka atau ditutup
 			</label>
 			<div class="grid gap-4 sm:grid-cols-2">
@@ -198,8 +243,8 @@
 					<div class="flex gap-2">
 						<Input
 							id="backup-dir"
-							value={settings.backup_dir ?? ''}
-							oninput={(e) => settings && (settings.backup_dir = e.currentTarget.value || null)}
+							value={draft.backup_dir ?? ''}
+							oninput={(e) => draft && (draft.backup_dir = e.currentTarget.value || null)}
 						/>
 						<Button type="button" variant="outline" disabled={busy !== null} onclick={pickFolder}>
 							Pilih
@@ -207,19 +252,11 @@
 					</div>
 				</Field>
 			</div>
-			<div>
-				<Button type="submit" loading={busy === 'save'} disabled={busy !== null}>Simpan</Button>
-			</div>
+			<FormActions
+				loading={busy === 'save'}
+				disabled={busy !== null}
+				oncancel={() => (editing = false)}
+			/>
 		</form>
-	</Card>
-
-	<Card title="Cara menjalankan">
-		<p class="text-sm text-muted-foreground">
-			Bila praktik bertambah besar dan butuh beberapa komputer, Rosela bisa dipasang di server dan
-			aplikasi ini disambungkan ke sana.
-		</p>
-		<div class="mt-3">
-			<Button variant="outline" href={resolve('/desktop')}>Ubah cara menjalankan</Button>
-		</div>
-	</Card>
-{/if}
+	{/if}
+</Dialog>

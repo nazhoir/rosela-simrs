@@ -5,9 +5,20 @@
 <script lang="ts">
 	import type { Schemas } from '@rosela/api-client';
 	import { errorText, t } from '@rosela/i18n';
-	import { Badge, Button, Card, Checkbox, DataTable, Field, Input, Select } from '@rosela/ui';
+	import {
+		Badge,
+		Button,
+		Card,
+		Checkbox,
+		DataTable,
+		Dialog,
+		Field,
+		Input,
+		Select
+	} from '@rosela/ui';
 	import { onMount } from 'svelte';
 	import { api } from '#lib/api.js';
+	import FormActions from '#lib/components/form-actions.svelte';
 	import FormError from '#lib/components/form-error.svelte';
 	import { session } from '#lib/session.svelte.js';
 
@@ -33,6 +44,7 @@
 	let failure = $state<string | null>(null);
 	let notice = $state<string | null>(null);
 	let busy = $state(false);
+	let adding = $state(false);
 	/** The code just made; shown once. */
 	let pairing = $state<Schemas['DevicePairing'] | null>(null);
 	/** The device whose units and mode are being changed. */
@@ -53,6 +65,15 @@
 
 	function toggle(list: string[], id: string, on: boolean) {
 		return on ? [...new Set([...list, id])] : list.filter((x) => x !== id);
+	}
+
+	function start() {
+		failure = null;
+		notice = null;
+		nameError = null;
+		name = '';
+		placement = { mode: 'display_voice', unit_ids: [] };
+		adding = true;
 	}
 
 	async function add(e: SubmitEvent) {
@@ -78,12 +99,12 @@
 			return;
 		}
 		pairing = data;
-		name = '';
-		placement = { mode: 'display_voice', unit_ids: [] };
+		adding = false;
 		await load();
 	}
 
 	function edit(d: Schemas['Device']) {
+		failure = null;
 		notice = null;
 		editing = { device: d, placement: { mode: d.mode, unit_ids: d.units.map((u) => u.id) } };
 	}
@@ -166,28 +187,38 @@
 	</fieldset>
 {/snippet}
 
-<div class="grid gap-1">
-	<h1 class="text-2xl font-extrabold">{t('devices.title')}</h1>
-	<p class="max-w-2xl text-muted-foreground">{t('devices.help')}</p>
+<div class="flex flex-wrap items-start justify-between gap-3">
+	<div class="grid gap-1">
+		<h1 class="text-2xl font-extrabold">{t('devices.title')}</h1>
+		<p class="max-w-2xl text-muted-foreground">{t('devices.help')}</p>
+	</div>
+	<Button onclick={start}>{t('devices.add')}</Button>
 </div>
 
-<Card title={t('devices.add')}>
-	<form class="grid gap-4 sm:grid-cols-[1fr_16rem_16rem] sm:items-start" onsubmit={add} novalidate>
-		<Field label={t('devices.name')} id="name" error={nameError ?? undefined}>
-			<Input id="name" bind:value={name} placeholder="APM lobi utama" invalid={!!nameError} />
-		</Field>
-		<Field label={t('devices.kind')} id="kind">
-			<Select id="kind" bind:value={kind}>
-				<option value="kiosk">{t('devices.kind.kiosk')}</option>
-				<option value="queue_display">{t('devices.kind.queue_display')}</option>
-			</Select>
-		</Field>
-		{@render placementFields(kind, placement, 'new')}
-		<div><Button type="submit" loading={busy}>{t('action.add')}</Button></div>
+<Dialog
+	bind:open={adding}
+	title={t('devices.add')}
+	error={failure}
+	onclose={() => (failure = null)}
+>
+	<form class="grid gap-4" onsubmit={add} novalidate>
+		<div class="grid gap-4 sm:grid-cols-2">
+			<Field label={t('devices.name')} id="name" error={nameError ?? undefined}>
+				<Input id="name" bind:value={name} placeholder="APM lobi utama" invalid={!!nameError} />
+			</Field>
+			<Field label={t('devices.kind')} id="kind">
+				<Select id="kind" bind:value={kind}>
+					<option value="kiosk">{t('devices.kind.kiosk')}</option>
+					<option value="queue_display">{t('devices.kind.queue_display')}</option>
+				</Select>
+			</Field>
+			{@render placementFields(kind, placement, 'new')}
+		</div>
+		<FormActions label={t('action.add')} loading={busy} oncancel={() => (adding = false)} />
 	</form>
-</Card>
+</Dialog>
 
-<FormError message={failure} />
+<FormError message={adding || editing ? null : failure} />
 {#if notice}<p class="text-sm text-success" role="status">{notice}</p>{/if}
 
 {#if pairing}
@@ -201,17 +232,22 @@
 	</Card>
 {/if}
 
-{#if editing}
-	<Card title={t('devices.placement_title', { name: editing.device.name })}>
-		<form class="grid gap-4 sm:grid-cols-[16rem_1fr] sm:items-start" onsubmit={save} novalidate>
+<Dialog
+	title={t('devices.placement_title', { name: editing?.device.name ?? '' })}
+	open={!!editing}
+	onclose={() => {
+		editing = null;
+		failure = null;
+	}}
+	error={failure}
+>
+	{#if editing}
+		<form class="grid gap-4" onsubmit={save} novalidate>
 			{@render placementFields(editing.device.kind, editing.placement, 'edit')}
-			<div class="flex gap-2 sm:col-span-full">
-				<Button type="submit" loading={busy}>{t('action.save')}</Button>
-				<Button variant="ghost" onclick={() => (editing = null)}>{t('action.cancel')}</Button>
-			</div>
+			<FormActions loading={busy} oncancel={() => (editing = null)} />
 		</form>
-	</Card>
-{/if}
+	{/if}
+</Dialog>
 
 <Card>
 	<DataTable

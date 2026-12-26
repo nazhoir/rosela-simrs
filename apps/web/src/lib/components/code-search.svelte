@@ -11,7 +11,8 @@
 		search,
 		pick,
 		item,
-		key
+		key,
+		inline = false
 	}: {
 		id: string;
 		label: string;
@@ -20,21 +21,30 @@
 		pick: (value: T) => void;
 		item: Snippet<[T]>;
 		key: (value: T) => string;
+		/** Lists the results below the box instead of over the page. */
+		inline?: boolean;
 	} = $props();
 
 	let q = $state('');
 	let results = $state<T[]>([]);
+	/** A search has finished for the text in the box. */
+	let searched = $state(false);
 	let timer: ReturnType<typeof setTimeout> | undefined;
 
 	function changed() {
 		clearTimeout(timer);
+		searched = false;
 		const text = q.trim();
 		if (text.length < 2) {
 			results = [];
 			return;
 		}
 		timer = setTimeout(async () => {
-			results = await search(text);
+			const found = await search(text);
+			// A slower answer to an earlier text must not replace this one.
+			if (text !== q.trim()) return;
+			results = found;
+			searched = true;
 		}, 250);
 	}
 
@@ -42,6 +52,7 @@
 		pick(value);
 		q = '';
 		results = [];
+		searched = false;
 	}
 </script>
 
@@ -50,7 +61,9 @@
 	<Input {id} bind:value={q} oninput={changed} {placeholder} autocomplete="off" />
 	{#if results.length}
 		<ul
-			class="absolute top-full right-0 left-0 z-20 mt-1 max-h-72 overflow-y-auto rounded-md border bg-card shadow-lg"
+			class="max-h-72 overflow-y-auto rounded-md border bg-card {inline
+				? ''
+				: 'absolute top-full right-0 left-0 z-20 mt-1 shadow-lg'}"
 			role="listbox"
 			aria-label={label}
 		>
@@ -68,5 +81,7 @@
 				</li>
 			{/each}
 		</ul>
+	{:else if searched}
+		<p class="text-xs text-muted-foreground" role="status">Tidak ada hasil untuk “{q.trim()}”.</p>
 	{/if}
 </div>

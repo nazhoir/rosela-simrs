@@ -5,9 +5,10 @@
 	import type { Schemas } from '@rosela/api-client';
 	import { roleForm } from '@rosela/forms';
 	import { errorText, t } from '@rosela/i18n';
-	import { Badge, Button, Card, Checkbox, Field, Input } from '@rosela/ui';
+	import { Badge, Button, Card, Checkbox, Dialog, Field, Input } from '@rosela/ui';
 	import { onMount } from 'svelte';
 	import { api } from '#lib/api.js';
+	import FormActions from '#lib/components/form-actions.svelte';
 	import FormError from '#lib/components/form-error.svelte';
 	import { validate } from '#lib/forms.js';
 	import { session } from '#lib/session.svelte.js';
@@ -44,6 +45,7 @@
 
 	function start(role?: Schemas['Role']) {
 		errors = {};
+		failure = null;
 		note = null;
 		editing = role?.id ?? 'new';
 		form = { name: role?.name ?? '', permissions: [...(role?.permissions ?? [])] };
@@ -99,51 +101,56 @@
 		<h1 class="text-2xl font-extrabold">{t('roles.title')}</h1>
 		<p class="max-w-2xl text-muted-foreground">{t('roles.help')}</p>
 	</div>
-	{#if canManage && !editing}
+	{#if canManage}
 		<Button onclick={() => start()}>{t('roles.add')}</Button>
 	{/if}
 </div>
 
-<FormError message={failure} />
+<FormError message={editing ? null : failure} />
 {#if note}<p class="text-sm text-success" role="status">{note}</p>{/if}
 
-{#if editing}
-	<Card title={editing === 'new' ? t('roles.add') : form.name} description={t('roles.not_yours')}>
-		<form class="grid gap-5" onsubmit={save} novalidate>
-			<div class="max-w-md">
-				<Field label={t('roles.name')} id="name" error={errors.name}>
-					<Input id="name" bind:value={form.name} invalid={!!errors.name} />
-				</Field>
-			</div>
-			<fieldset class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-				<legend class="mb-2 text-sm font-medium">{t('roles.permissions')}</legend>
-				{#each modules as [module, items] (module)}
-					<div class="grid content-start gap-2">
-						{#each items as p (p.code)}
-							<label class="flex items-start gap-2 text-sm">
-								<Checkbox
-									class="mt-0.5"
-									checked={form.permissions.includes(p.code)}
-									disabled={!session.can(p.code)}
-									onchange={(e) => toggle(p.code, e.currentTarget.checked)}
-								/>
-								<span>
-									{t(`permission.${p.code}`)}
-									<span class="block font-mono text-xs text-muted-foreground">{p.code}</span>
-								</span>
-							</label>
-						{/each}
-					</div>
-				{/each}
-			</fieldset>
-			{#if errors.permissions}<p class="text-sm text-destructive">{errors.permissions}</p>{/if}
-			<div class="flex gap-2">
-				<Button type="submit" loading={busy}>{t('action.save')}</Button>
-				<Button variant="ghost" onclick={() => (editing = null)}>{t('action.cancel')}</Button>
-			</div>
-		</form>
-	</Card>
-{/if}
+<Dialog
+	size="lg"
+	title={editing === 'new' ? t('roles.add') : t('roles.edit')}
+	description={t('roles.not_yours')}
+	open={!!editing}
+	onclose={() => {
+		editing = null;
+		failure = null;
+	}}
+	error={failure}
+>
+	<form class="grid gap-5" onsubmit={save} novalidate>
+		<div class="max-w-md">
+			<Field label={t('roles.name')} id="name" error={errors.name}>
+				<Input id="name" bind:value={form.name} invalid={!!errors.name} />
+			</Field>
+		</div>
+		<fieldset class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+			<legend class="mb-2 text-sm font-medium">{t('roles.permissions')}</legend>
+			{#each modules as [module, items] (module)}
+				<div class="grid content-start gap-2">
+					{#each items as p (p.code)}
+						<label class="flex items-start gap-2 text-sm">
+							<Checkbox
+								class="mt-0.5"
+								checked={form.permissions.includes(p.code)}
+								disabled={!session.can(p.code)}
+								onchange={(e) => toggle(p.code, e.currentTarget.checked)}
+							/>
+							<span>
+								{t(`permission.${p.code}`)}
+								<span class="block font-mono text-xs text-muted-foreground">{p.code}</span>
+							</span>
+						</label>
+					{/each}
+				</div>
+			{/each}
+		</fieldset>
+		{#if errors.permissions}<p class="text-sm text-destructive">{errors.permissions}</p>{/if}
+		<FormActions loading={busy} oncancel={() => (editing = null)} />
+	</form>
+</Dialog>
 
 <div class="grid gap-4 md:grid-cols-2">
 	{#each roles as role (role.id)}

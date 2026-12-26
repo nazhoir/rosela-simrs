@@ -17,6 +17,14 @@ test('errorText maps API error bodies', () => {
 	expect(errorText(new TypeError('fetch failed'))).toContain('jaringan');
 });
 
+test('errorText names the field of a general message', () => {
+	const error = { error: { code: 'common.required', message: '', params: { field: 'code' } } };
+	expect(errorText(error)).toBe('Kode: Kolom ini wajib diisi.');
+	expect(errorText(error, { bare: true })).toBe('Kolom ini wajib diisi.');
+	error.error.params.field = 'unknown';
+	expect(errorText(error)).toBe('Kolom ini wajib diisi.');
+});
+
 test('formatRupiah', () => {
 	expect(formatRupiah('150000.00').replace(/\s/g, ' ')).toBe('Rp 150.000');
 });

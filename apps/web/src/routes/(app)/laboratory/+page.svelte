@@ -5,8 +5,19 @@
 <script lang="ts">
 	import type { Schemas } from '@rosela/api-client';
 	import { errorText, formatDateTime, t } from '@rosela/i18n';
-	import { Badge, Button, Card, DataTable, Field, Input, Select, Textarea } from '@rosela/ui';
+	import {
+		Badge,
+		Button,
+		Card,
+		DataTable,
+		Dialog,
+		Field,
+		Input,
+		Select,
+		Textarea
+	} from '@rosela/ui';
 	import { api } from '#lib/api.js';
+	import FormActions from '#lib/components/form-actions.svelte';
 	import FormError from '#lib/components/form-error.svelte';
 	import { formatTime, sexShort } from '#lib/format.js';
 	import { session } from '#lib/session.svelte.js';
@@ -35,6 +46,7 @@
 	let cancelReason = $state('');
 	let failure = $state<string | null>(null);
 	let busy = $state(false);
+	let dialog = $state<'results' | 'test' | null>(null);
 
 	const counts = $derived(
 		Object.fromEntries(
@@ -67,6 +79,7 @@
 		current = o;
 		conclusion = o.conclusion ?? '';
 		correctionReason = '';
+		cancelReason = '';
 		values = Object.fromEntries(
 			o.items.map((i) => [
 				i.id,
@@ -90,10 +103,18 @@
 		else failure = errorText(error);
 	}
 
+	function openResults() {
+		if (!current) return;
+		take(current);
+		failure = null;
+		dialog = 'results';
+	}
+
 	async function after(res: { data?: Schemas['LabOrder']; error?: unknown }) {
 		busy = false;
 		if (res.data) {
 			failure = null;
+			dialog = null;
 			take(res.data);
 			await loadOrders();
 		} else failure = errorText(res.error);
@@ -111,13 +132,18 @@
 	async function saveResults(e: SubmitEvent) {
 		e.preventDefault();
 		const o = current!;
-		const validated = o.entry.status === 'validated';
+		// Only what changed: every value sent is kept as a new entry.
 		const items = o.items
 			.filter((i) => {
 				const v = values[i.id];
 				if (!v || v.value.trim() === '') return false;
 				const before = i.result?.value_numeric ?? i.result?.value_text ?? '';
-				return !validated || v.value !== before || v.abnormal !== (i.result?.flag === 'abnormal');
+				return (
+					!i.result ||
+					v.value !== before ||
+					v.abnormal !== (i.result.flag === 'abnormal') ||
+					v.note !== (i.result.note ?? '')
+				);
 			})
 			.map((i) => ({
 				order_item_id: i.id,
@@ -125,7 +151,10 @@
 				abnormal: values[i.id]!.abnormal,
 				note: values[i.id]!.note || undefined
 			}));
-		if (items.length === 0) return;
+		if (items.length === 0) {
+			failure = 'Belum ada hasil yang diisi atau diubah.';
+			return;
+		}
 		busy = true;
 		await after(
 			await api.PUT('/api/v1/facilities/{facility_id}/lab/orders/{order_id}/results', {
@@ -181,6 +210,12 @@
 	};
 	let test = $state({ ...emptyTest });
 	let testEdit = $state<string | null>(null);
+	async function loadTests() {
+		const { data } = await api.GET('/api/v1/facilities/{facility_id}/lab/tests', {
+			params: { path: { facility_id }, query: { all: true } }
+		});
+		tests = data?.items ?? [];
+	}
 	const specimens: Schemas['Specimen'][] = [
 		'whole_blood',
 		'serum',
@@ -194,17 +229,20 @@
 	];
 	$effect(() => {
 		if (view !== 'tests') return;
-		api
-			.GET('/api/v1/facilities/{facility_id}/lab/tests', {
-				params: { path: { facility_id }, query: { all: true } }
-			})
-			.then(({ data }) => (tests = data?.items ?? []));
+		void loadTests();
 		api
 			.GET('/api/v1/facilities/{facility_id}/tariffs', { params: { path: { facility_id } } })
 			.then(({ data }) => (tariffs = data?.items ?? []));
 	});
+	function addTest() {
+		failure = null;
+		testEdit = null;
+		test = { ...emptyTest };
+		dialog = 'test';
+	}
 	async function saveTest(e: SubmitEvent) {
 		e.preventDefault();
+		busy = true;
 		const blank = (v: string) => (v.trim() === '' ? undefined : v.trim());
 		const current = tests.find((x) => x.id === testEdit);
 		const body = {
@@ -229,16 +267,17 @@
 					params: { path: { facility_id } },
 					body
 				});
+		busy = false;
 		if (error) failure = errorText(error);
 		else {
 			failure = null;
-			test = { ...emptyTest };
-			testEdit = null;
-			view = 'orders';
-			view = 'tests';
+			dialog = null;
+			await loadTests();
 		}
 	}
 	function editTest(x: Schemas['LabTest']) {
+		failure = null;
+		dialog = 'test';
 		testEdit = x.id;
 		test = {
 			code: x.code,
@@ -286,7 +325,7 @@
 	</div>
 </div>
 
-<FormError message={failure} />
+<FormError message={dialog ? null : failure} />
 
 {#if view === 'orders'}
 	<div class="flex flex-wrap gap-1.5 print:hidden" role="group" aria-label="Saring status">
@@ -375,80 +414,62 @@
 				{/if}
 
 				<Card title="Hasil pemeriksaan">
-					<form onsubmit={saveResults} novalidate>
-						<div class="overflow-x-auto">
-							<table class="w-full text-left text-sm">
-								<thead class="border-b text-muted-foreground">
-									<tr>
-										<th class="px-2 py-2 font-medium">Pemeriksaan</th>
-										<th class="px-2 py-2 font-medium">Hasil</th>
-										<th class="px-2 py-2 font-medium">Satuan</th>
-										<th class="px-2 py-2 font-medium">Nilai rujukan</th>
-									</tr>
-								</thead>
-								<tbody class="divide-y">
-									{#each current.items as i (i.id)}
-										<tr class="align-top">
-											<td class="px-2 py-2">
-												<span class="font-medium">{i.test_name}</span>
-												<span class="block text-xs text-muted-foreground">{i.section}</span>
-											</td>
-											<td class="grid gap-1 px-2 py-2">
-												{#if can.write && ['collected', 'resulted', 'validated'].includes(current.entry.status) && values[i.id]}
-													<Input
-														bind:value={values[i.id]!.value}
-														inputmode={i.value_type === 'numeric' ? 'decimal' : 'text'}
-														class="w-36 print:hidden"
-														aria-label="Hasil {i.test_name}"
-													/>
-													{#if i.value_type === 'text'}
-														<label class="flex items-center gap-1.5 text-xs print:hidden">
-															<input type="checkbox" bind:checked={values[i.id]!.abnormal} /> Di luar
-															rujukan
-														</label>
-													{/if}
+					<div class="overflow-x-auto">
+						<table class="w-full text-left text-sm">
+							<thead class="border-b text-muted-foreground">
+								<tr>
+									<th class="px-2 py-2 font-medium">Pemeriksaan</th>
+									<th class="px-2 py-2 font-medium">Hasil</th>
+									<th class="px-2 py-2 font-medium">Satuan</th>
+									<th class="px-2 py-2 font-medium">Nilai rujukan</th>
+								</tr>
+							</thead>
+							<tbody class="divide-y">
+								{#each current.items as i (i.id)}
+									<tr class="align-top">
+										<td class="px-2 py-2">
+											<span class="font-medium">{i.test_name}</span>
+											<span class="block text-xs text-muted-foreground">{i.section}</span>
+										</td>
+										<td class="grid gap-1 px-2 py-2">
+											{#if i.result}
+												<span>
+													<Badge tone={flagTone(i.result.flag)}>
+														{i.result.value_numeric ?? i.result.value_text}
+														{i.result.flag === 'normal' ? '' : t(`lab.flag.${i.result.flag}`)}
+													</Badge>
+												</span>
+												{#if i.result.note}
+													<span class="text-xs">{i.result.note}</span>
 												{/if}
-												{#if i.result}
-													<span>
-														<Badge tone={flagTone(i.result.flag)}>
-															{i.result.value_numeric ?? i.result.value_text}
-															{i.result.flag === 'normal' ? '' : t(`lab.flag.${i.result.flag}`)}
-														</Badge>
+												{#if i.result.correction_reason}
+													<span class="text-xs text-muted-foreground">
+														Dikoreksi: {i.result.correction_reason}
 													</span>
-													{#if i.result.correction_reason}
-														<span class="text-xs text-muted-foreground">
-															Dikoreksi: {i.result.correction_reason}
-														</span>
-													{/if}
-													{#each i.replaced as r (r.entered_at)}
-														<span class="text-xs text-muted-foreground line-through">
-															{r.value_numeric ?? r.value_text}
-														</span>
-													{/each}
 												{/if}
-											</td>
-											<td class="px-2 py-2">{i.unit ?? ''}</td>
-											<td class="px-2 py-2 text-muted-foreground">{i.reference ?? '-'}</td>
-										</tr>
-									{/each}
-								</tbody>
-							</table>
-						</div>
-						{#if can.write && ['collected', 'resulted', 'validated'].includes(current.entry.status)}
-							<div class="mt-3 grid gap-3 print:hidden">
-								{#if current.entry.status === 'validated'}
-									<Field label="Alasan koreksi" id="correction">
-										<Input
-											id="correction"
-											bind:value={correctionReason}
-											placeholder="Wajib untuk hasil yang sudah dirilis"
-										/>
-									</Field>
-								{/if}
-								<div><Button type="submit" loading={busy}>Simpan hasil</Button></div>
-							</div>
-						{/if}
-					</form>
+												{#each i.replaced as r (r.entered_at)}
+													<span class="text-xs text-muted-foreground line-through">
+														{r.value_numeric ?? r.value_text}
+													</span>
+												{/each}
+											{/if}
+										</td>
+										<td class="px-2 py-2">{i.unit ?? ''}</td>
+										<td class="px-2 py-2 text-muted-foreground">{i.reference ?? '-'}</td>
+									</tr>
+								{/each}
+							</tbody>
+						</table>
+					</div>
+					{#if can.write && ['collected', 'resulted', 'validated'].includes(current.entry.status)}
+						<Button class="mt-3 print:hidden" onclick={openResults}>
+							{current.entry.status === 'validated'
+								? 'Koreksi hasil'
+								: current.entry.status === 'resulted'
+									? 'Ubah hasil'
+									: 'Isi hasil'}
+						</Button>
+					{/if}
 					{#if current.conclusion}<p class="mt-3 text-sm">Kesimpulan: {current.conclusion}</p>{/if}
 					{#if current.validated_at}
 						<p class="mt-2 text-sm text-muted-foreground">
@@ -491,11 +512,112 @@
 		</section>
 	</div>
 {:else}
-	<Card
-		title={testEdit ? 'Ubah pemeriksaan' : 'Tambah pemeriksaan'}
-		description="Nilai rujukan dan batas kritis dipakai untuk menandai hasil. Kode LOINC dipakai saat mengirim ke SATUSEHAT."
-	>
-		<form class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4" onsubmit={saveTest} novalidate>
+	<div><Button onclick={addTest}>Tambah pemeriksaan</Button></div>
+	<Card>
+		<DataTable
+			columns={['Kode', 'Pemeriksaan', 'Kelompok', 'Sampel', 'Rujukan', 'Status', '']}
+			rows={tests}
+		>
+			{#snippet row(x)}
+				<td class="px-3 py-2 font-mono text-xs">{x.code}</td>
+				<td class="px-3 py-2">{x.name}{x.unit ? ` (${x.unit})` : ''}</td>
+				<td class="px-3 py-2">{x.section}</td>
+				<td class="px-3 py-2">{t(`lab.specimen.${x.specimen}`)}</td>
+				<td class="px-3 py-2 text-muted-foreground">
+					{x.reference_low ?? ''}{x.reference_low || x.reference_high
+						? ' - '
+						: ''}{x.reference_high ?? ''}
+					{x.reference_text ?? ''}
+				</td>
+				<td class="px-3 py-2">
+					<Badge tone={x.is_active ? 'success' : 'neutral'}>
+						{x.is_active ? 'Aktif' : 'Nonaktif'}
+					</Badge>
+				</td>
+				<td class="px-3 py-2 text-right">
+					<Button size="sm" variant="ghost" onclick={() => editTest(x)}>Ubah</Button>
+				</td>
+			{/snippet}
+		</DataTable>
+	</Card>
+{/if}
+
+<Dialog
+	open={dialog === 'results' && !!current}
+	title="Hasil pemeriksaan"
+	description={current ? `${current.entry.patient_name} · ${current.entry.number}` : undefined}
+	size="lg"
+	error={failure}
+	onclose={() => {
+		dialog = null;
+		failure = null;
+	}}
+>
+	{#if current}
+		<form class="grid gap-4" onsubmit={saveResults} novalidate>
+			<ul class="grid gap-3">
+				{#each current.items as i (i.id)}
+					{#if values[i.id]}
+						<li
+							class="grid gap-3 rounded-lg border p-3 sm:grid-cols-[1fr_12rem_1fr] sm:items-start"
+						>
+							<div class="text-sm">
+								<p class="font-medium">{i.test_name}</p>
+								<p class="text-xs text-muted-foreground">
+									{i.section}{i.reference ? ` · rujukan ${i.reference}` : ''}
+								</p>
+							</div>
+							<div class="grid gap-1.5">
+								<div class="flex items-center gap-2">
+									<Input
+										bind:value={values[i.id]!.value}
+										inputmode={i.value_type === 'numeric' ? 'decimal' : 'text'}
+										aria-label="Hasil {i.test_name}"
+									/>
+									{#if i.unit}<span class="text-sm text-muted-foreground">{i.unit}</span>{/if}
+								</div>
+								{#if i.value_type === 'text'}
+									<label class="flex items-center gap-1.5 text-xs">
+										<input type="checkbox" bind:checked={values[i.id]!.abnormal} /> Di luar rujukan
+									</label>
+								{/if}
+							</div>
+							<Input
+								bind:value={values[i.id]!.note}
+								placeholder="Catatan (opsional)"
+								aria-label="Catatan {i.test_name}"
+							/>
+						</li>
+					{/if}
+				{/each}
+			</ul>
+			{#if current.entry.status === 'validated'}
+				<Field label="Alasan koreksi" id="correction">
+					<Input
+						id="correction"
+						bind:value={correctionReason}
+						placeholder="Wajib untuk hasil yang sudah dirilis"
+					/>
+				</Field>
+			{/if}
+			<FormActions label="Simpan hasil" loading={busy} oncancel={() => (dialog = null)} />
+		</form>
+	{/if}
+</Dialog>
+
+<Dialog
+	open={dialog === 'test'}
+	title={testEdit ? 'Ubah pemeriksaan' : 'Tambah pemeriksaan'}
+	description="Nilai rujukan dan batas kritis dipakai untuk menandai hasil. Kode LOINC dipakai saat mengirim ke SATUSEHAT."
+	size="lg"
+	error={failure}
+	onclose={() => {
+		dialog = null;
+		failure = null;
+	}}
+>
+	<form class="grid gap-4" onsubmit={saveTest} novalidate>
+		<div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
 			<Field label="Kode" id="t-code">
 				<Input id="t-code" bind:value={test.code} disabled={!!testEdit} />
 			</Field>
@@ -545,47 +667,11 @@
 						</option>{/each}
 				</Select>
 			</Field>
-			<div class="flex gap-2 self-end">
-				<Button type="submit">{testEdit ? t('action.save') : t('action.add')}</Button>
-				{#if testEdit}
-					<Button
-						variant="outline"
-						onclick={() => {
-							testEdit = null;
-							test = { ...emptyTest };
-						}}
-					>
-						{t('action.cancel')}
-					</Button>
-				{/if}
-			</div>
-		</form>
-	</Card>
-	<Card>
-		<DataTable
-			columns={['Kode', 'Pemeriksaan', 'Kelompok', 'Sampel', 'Rujukan', 'Status', '']}
-			rows={tests}
-		>
-			{#snippet row(x)}
-				<td class="px-3 py-2 font-mono text-xs">{x.code}</td>
-				<td class="px-3 py-2">{x.name}{x.unit ? ` (${x.unit})` : ''}</td>
-				<td class="px-3 py-2">{x.section}</td>
-				<td class="px-3 py-2">{t(`lab.specimen.${x.specimen}`)}</td>
-				<td class="px-3 py-2 text-muted-foreground">
-					{x.reference_low ?? ''}{x.reference_low || x.reference_high
-						? ' - '
-						: ''}{x.reference_high ?? ''}
-					{x.reference_text ?? ''}
-				</td>
-				<td class="px-3 py-2">
-					<Badge tone={x.is_active ? 'success' : 'neutral'}>
-						{x.is_active ? 'Aktif' : 'Nonaktif'}
-					</Badge>
-				</td>
-				<td class="px-3 py-2 text-right">
-					<Button size="sm" variant="ghost" onclick={() => editTest(x)}>Ubah</Button>
-				</td>
-			{/snippet}
-		</DataTable>
-	</Card>
-{/if}
+		</div>
+		<FormActions
+			label={testEdit ? t('action.save') : t('action.add')}
+			loading={busy}
+			oncancel={() => (dialog = null)}
+		/>
+	</form>
+</Dialog>

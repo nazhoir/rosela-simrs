@@ -60,6 +60,7 @@
 		failure = null;
 		invoice = null;
 		voiding = false;
+		voidReason = '';
 		if (e.waiting_for) return;
 		if (e.invoice_id && (e.invoice_status === 'paid' || !canPay)) {
 			const { data, error } = await api.GET(

@@ -5,9 +5,10 @@
 <script lang="ts">
 	import type { Schemas } from '@rosela/api-client';
 	import { errorText, formatDateTime, t } from '@rosela/i18n';
-	import { Alert, Badge, Button, Card, Checkbox, Field, Input, Textarea } from '@rosela/ui';
+	import { Alert, Badge, Button, Card, Checkbox, Dialog, Field, Input, Textarea } from '@rosela/ui';
 	import { onMount } from 'svelte';
 	import { api } from '#lib/api.js';
+	import FormActions from '#lib/components/form-actions.svelte';
 	import FormError from '#lib/components/form-error.svelte';
 	import { session } from '#lib/session.svelte.js';
 
@@ -23,6 +24,7 @@
 	let clients = $state<Schemas['FhirClient'][]>([]);
 	let failure = $state<string | null>(null);
 	let busy = $state(false);
+	let adding = $state(false);
 	let secret = $state<{ client_id: string; secret: string } | null>(null);
 	let editing = $state<string | null>(null);
 	let form = $state({
@@ -54,6 +56,12 @@
 	}
 	onMount(load);
 
+	function start() {
+		failure = null;
+		form = { client_id: '', name: '', purpose: '', resource_types: [], include_contact: false };
+		adding = true;
+	}
+
 	async function create(e: SubmitEvent) {
 		e.preventDefault();
 		failure = null;
@@ -68,11 +76,12 @@
 			return;
 		}
 		secret = { client_id: data.client.client_id, secret: data.client_secret };
-		form = { client_id: '', name: '', purpose: '', resource_types: [], include_contact: false };
+		adding = false;
 		await load();
 	}
 
 	function startEdit(c: Schemas['FhirClient']) {
+		failure = null;
 		editing = c.id;
 		edit = {
 			name: c.name,
@@ -83,12 +92,16 @@
 		};
 	}
 
-	async function save(id: string) {
+	async function save(e: SubmitEvent) {
+		e.preventDefault();
+		if (!editing) return;
 		failure = null;
+		busy = true;
 		const { data, error } = await api.PUT(
 			'/api/v1/facilities/{facility_id}/fhir/clients/{client_id}',
-			{ params: { path: { facility_id, client_id: id } }, body: edit }
+			{ params: { path: { facility_id, client_id: editing } }, body: edit }
 		);
+		busy = false;
 		if (!data) {
 			failure = errorText(error);
 			return;
@@ -125,9 +138,12 @@
 		<Button class="mt-2" variant="outline" onclick={() => (secret = null)}>Sudah disimpan</Button>
 	</Alert>
 {/if}
-<FormError message={failure} />
+<FormError message={adding || editing ? null : failure} />
 
 <Card title="Pihak terdaftar">
+	{#snippet actions()}
+		<Button size="sm" onclick={start}>Daftarkan pihak luar</Button>
+	{/snippet}
 	{#if clients.length === 0}
 		<p class="text-sm text-muted-foreground">Belum ada pihak luar.</p>
 	{/if}
@@ -144,62 +160,26 @@
 							: 'Belum dipakai'}
 					</span>
 				</div>
-				{#if editing === c.id}
-					<div class="mt-3 grid gap-3">
-						<Field label="Nama" id="edit-name">
-							<Input id="edit-name" bind:value={edit.name} />
-						</Field>
-						<Field label="Tujuan" id="edit-purpose">
-							<Textarea id="edit-purpose" rows={2} bind:value={edit.purpose} />
-						</Field>
-						<div class="grid gap-1">
-							{#each types as ty (ty.key)}
-								<label class="flex items-center gap-2 text-sm">
-									<Checkbox
-										checked={edit.resource_types.includes(ty.key)}
-										onchange={(e) =>
-											(edit.resource_types = toggle(
-												edit.resource_types,
-												ty.key,
-												e.currentTarget.checked
-											))}
-									/>
-									{ty.label}
-								</label>
-							{/each}
-						</div>
-						<label class="flex items-center gap-2 text-sm">
-							<Checkbox bind:checked={edit.include_contact} /> Sertakan telepon dan alamat pasien
-						</label>
-						<label class="flex items-center gap-2 text-sm">
-							<Checkbox bind:checked={edit.is_active} /> Aktif
-						</label>
-						<p class="text-xs text-muted-foreground">
-							Menyimpan perubahan mengakhiri token yang sedang berlaku; pihak ini meminta token
-							baru.
-						</p>
-						<div class="flex gap-2">
-							<Button onclick={() => save(c.id)}>{t('action.save')}</Button>
-							<Button variant="outline" onclick={() => (editing = null)}>Batal</Button>
-						</div>
-					</div>
-				{:else}
-					<p class="mt-1 text-sm">{c.purpose}</p>
-					<div class="mt-2 flex flex-wrap gap-1">
-						{#each c.resource_types as r (r)}<Badge>{r}</Badge>{/each}
-						{#if c.include_contact}<Badge tone="primary">Telepon dan alamat</Badge>{/if}
-					</div>
-					<div class="mt-2 flex gap-2">
-						<Button variant="outline" onclick={() => startEdit(c)}>Ubah</Button>
-						<Button variant="outline" onclick={() => rotate(c)}>Buat secret baru</Button>
-					</div>
-				{/if}
+				<p class="mt-1 text-sm">{c.purpose}</p>
+				<div class="mt-2 flex flex-wrap gap-1">
+					{#each c.resource_types as r (r)}<Badge>{r}</Badge>{/each}
+					{#if c.include_contact}<Badge tone="primary">Telepon dan alamat</Badge>{/if}
+				</div>
+				<div class="mt-2 flex gap-2">
+					<Button variant="outline" onclick={() => startEdit(c)}>Ubah</Button>
+					<Button variant="outline" onclick={() => rotate(c)}>Buat secret baru</Button>
+				</div>
 			</div>
 		{/each}
 	</div>
 </Card>
 
-<Card title="Daftarkan pihak luar">
+<Dialog
+	bind:open={adding}
+	title="Daftarkan pihak luar"
+	error={failure}
+	onclose={() => (failure = null)}
+>
 	<form class="grid gap-3" onsubmit={create}>
 		<Field label="Client ID (huruf kecil, angka, tanda hubung)" id="client_id">
 			<Input id="client_id" bind:value={form.client_id} placeholder="rs-rujukan" />
@@ -228,6 +208,47 @@
 				identitas pasien.
 			</span>
 		</label>
-		<div><Button type="submit" loading={busy}>Daftarkan</Button></div>
+		<FormActions label="Daftarkan" loading={busy} oncancel={() => (adding = false)} />
 	</form>
-</Card>
+</Dialog>
+
+<Dialog
+	title="Ubah {edit.name}"
+	open={!!editing}
+	onclose={() => {
+		editing = null;
+		failure = null;
+	}}
+	error={failure}
+>
+	<form class="grid gap-3" onsubmit={save}>
+		<Field label="Nama" id="edit-name">
+			<Input id="edit-name" bind:value={edit.name} />
+		</Field>
+		<Field label="Tujuan" id="edit-purpose">
+			<Textarea id="edit-purpose" rows={2} bind:value={edit.purpose} />
+		</Field>
+		<div class="grid gap-1">
+			{#each types as ty (ty.key)}
+				<label class="flex items-center gap-2 text-sm">
+					<Checkbox
+						checked={edit.resource_types.includes(ty.key)}
+						onchange={(e) =>
+							(edit.resource_types = toggle(edit.resource_types, ty.key, e.currentTarget.checked))}
+					/>
+					{ty.label}
+				</label>
+			{/each}
+		</div>
+		<label class="flex items-center gap-2 text-sm">
+			<Checkbox bind:checked={edit.include_contact} /> Sertakan telepon dan alamat pasien
+		</label>
+		<label class="flex items-center gap-2 text-sm">
+			<Checkbox bind:checked={edit.is_active} /> Aktif
+		</label>
+		<p class="text-xs text-muted-foreground">
+			Menyimpan perubahan mengakhiri token yang sedang berlaku; pihak ini meminta token baru.
+		</p>
+		<FormActions loading={busy} oncancel={() => (editing = null)} />
+	</form>
+</Dialog>

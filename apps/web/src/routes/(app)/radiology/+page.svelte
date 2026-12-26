@@ -9,8 +9,19 @@
 	}
 	import type { Schemas } from '@rosela/api-client';
 	import { errorText, formatDateTime, t } from '@rosela/i18n';
-	import { Badge, Button, Card, DataTable, Field, Input, Select, Textarea } from '@rosela/ui';
+	import {
+		Badge,
+		Button,
+		Card,
+		DataTable,
+		Dialog,
+		Field,
+		Input,
+		Select,
+		Textarea
+	} from '@rosela/ui';
 	import { api } from '#lib/api.js';
+	import FormActions from '#lib/components/form-actions.svelte';
 	import FormError from '#lib/components/form-error.svelte';
 	import { formatDate, formatTime, sexShort } from '#lib/format.js';
 	import { session } from '#lib/session.svelte.js';
@@ -39,6 +50,7 @@
 	let cancelReason = $state('');
 	let failure = $state<string | null>(null);
 	let busy = $state(false);
+	let dialog = $state<'perform' | 'report' | 'exam' | null>(null);
 
 	const counts = $derived(
 		Object.fromEntries(
@@ -76,12 +88,20 @@
 			impression: o.report?.impression ?? '',
 			addendum_reason: ''
 		};
+		cancelReason = '';
+	}
+
+	function openDialog(which: 'perform' | 'report') {
+		if (current) take(current);
+		failure = null;
+		dialog = which;
 	}
 
 	async function after(res: { data?: Schemas['RadiologyOrder']; error?: unknown }) {
 		busy = false;
 		if (res.data) {
 			failure = null;
+			dialog = null;
 			take(res.data);
 			await loadOrders();
 		} else failure = errorText(res.error);
@@ -165,8 +185,24 @@
 	$effect(() => {
 		if (view === 'exams') loadExams();
 	});
+	function startExam(x?: Schemas['RadiologyExam']) {
+		failure = null;
+		examEdit = x?.id ?? null;
+		exam = x
+			? {
+					code: x.code,
+					name: x.name,
+					modality: x.modality,
+					body_part: x.body_part ?? '',
+					loinc_code: x.loinc_code ?? '',
+					tariff_id: x.tariff_id ?? ''
+				}
+			: { ...emptyExam };
+		dialog = 'exam';
+	}
 	async function saveExam(e: SubmitEvent) {
 		e.preventDefault();
+		busy = true;
 		const blank = (v: string) => (v.trim() === '' ? undefined : v.trim());
 		const existing = exams.find((x) => x.id === examEdit);
 		const body = {
@@ -185,11 +221,11 @@
 					params: { path: { facility_id } },
 					body
 				});
+		busy = false;
 		if (error) failure = errorText(error);
 		else {
 			failure = null;
-			exam = { ...emptyExam };
-			examEdit = null;
+			dialog = null;
 			await loadExams();
 		}
 	}
@@ -230,7 +266,7 @@
 	</div>
 </div>
 
-<FormError message={failure} />
+<FormError message={dialog ? null : failure} />
 
 {#if view === 'orders'}
 	<div class="flex flex-wrap items-end gap-3 print:hidden">
@@ -330,19 +366,7 @@
 
 				{#if current.status === 'ordered' && can.perform}
 					<Card title="Pemeriksaan dikerjakan" class="print:hidden">
-						<form class="grid gap-3 sm:grid-cols-2" onsubmit={savePerform} novalidate>
-							<Field label="Study Instance UID (opsional)" id="uid">
-								<Input id="uid" bind:value={perform.study_instance_uid} placeholder="1.2.840..." />
-							</Field>
-							<Field label="Catatan" id="perform-note">
-								<Input
-									id="perform-note"
-									bind:value={perform.note}
-									placeholder="Kontras, posisi, kendala"
-								/>
-							</Field>
-							<div><Button type="submit" loading={busy}>Tandai sudah dikerjakan</Button></div>
-						</form>
+						<Button onclick={() => openDialog('perform')}>Tandai sudah dikerjakan</Button>
 					</Card>
 				{/if}
 
@@ -367,29 +391,11 @@
 				{/if}
 
 				{#if ['performed', 'reported'].includes(current.status) && can.report}
-					<Card
-						title={current.status === 'reported' ? 'Adendum ekspertise' : 'Tulis ekspertise'}
-						class="print:hidden"
-					>
-						<form class="grid gap-3" onsubmit={saveReport} novalidate>
-							<Field label="Temuan" id="findings">
-								<Textarea id="findings" bind:value={report.findings} rows={6} />
-							</Field>
-							<Field label="Kesan" id="impression">
-								<Textarea id="impression" bind:value={report.impression} rows={2} />
-							</Field>
-							{#if current.status === 'reported'}
-								<Field label="Alasan adendum" id="addendum">
-									<Input id="addendum" bind:value={report.addendum_reason} />
-								</Field>
-							{/if}
-							<div>
-								<Button type="submit" loading={busy}>
-									{current.status === 'reported' ? 'Simpan adendum' : 'Rilis ekspertise'}
-								</Button>
-							</div>
-						</form>
-					</Card>
+					<div class="print:hidden">
+						<Button onclick={() => openDialog('report')}>
+							{current.status === 'reported' ? 'Tambah adendum' : 'Tulis ekspertise'}
+						</Button>
+					</div>
 				{/if}
 
 				<div class="flex flex-wrap items-end gap-3 print:hidden">
@@ -424,8 +430,93 @@
 			<Button type="submit">{t('action.save')}</Button>
 		</form>
 	</Card>
-	<Card title={examEdit ? 'Ubah pemeriksaan' : 'Tambah pemeriksaan'}>
-		<form class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3" onsubmit={saveExam} novalidate>
+	<div><Button onclick={() => startExam()}>Tambah pemeriksaan</Button></div>
+	<Card>
+		<DataTable
+			columns={['Kode', 'Pemeriksaan', 'Modalitas', 'Bagian tubuh', 'Status', '']}
+			rows={exams}
+		>
+			{#snippet row(x)}
+				<td class="px-3 py-2 font-mono text-xs">{x.code}</td>
+				<td class="px-3 py-2">{x.name}</td>
+				<td class="px-3 py-2">{t(`modality.${x.modality}`)}</td>
+				<td class="px-3 py-2">{x.body_part ?? '-'}</td>
+				<td class="px-3 py-2">
+					<Badge tone={x.is_active ? 'success' : 'neutral'}>
+						{x.is_active ? 'Aktif' : 'Nonaktif'}
+					</Badge>
+				</td>
+				<td class="px-3 py-2 text-right">
+					<Button size="sm" variant="ghost" onclick={() => startExam(x)}>Ubah</Button>
+				</td>
+			{/snippet}
+		</DataTable>
+	</Card>
+{/if}
+
+<Dialog
+	open={dialog === 'perform'}
+	title="Pemeriksaan dikerjakan"
+	description={current ? `${current.patient_name} · ${current.exam_name}` : undefined}
+	size="sm"
+	error={failure}
+	onclose={() => {
+		dialog = null;
+		failure = null;
+	}}
+>
+	<form class="grid gap-4" onsubmit={savePerform} novalidate>
+		<Field label="Study Instance UID (opsional)" id="uid">
+			<Input id="uid" bind:value={perform.study_instance_uid} placeholder="1.2.840..." />
+		</Field>
+		<Field label="Catatan" id="perform-note">
+			<Input id="perform-note" bind:value={perform.note} placeholder="Kontras, posisi, kendala" />
+		</Field>
+		<FormActions label="Tandai sudah dikerjakan" loading={busy} oncancel={() => (dialog = null)} />
+	</form>
+</Dialog>
+
+<Dialog
+	open={dialog === 'report'}
+	title={current?.status === 'reported' ? 'Adendum ekspertise' : 'Tulis ekspertise'}
+	description={current ? `${current.patient_name} · ${current.exam_name}` : undefined}
+	error={failure}
+	onclose={() => {
+		dialog = null;
+		failure = null;
+	}}
+>
+	<form class="grid gap-4" onsubmit={saveReport} novalidate>
+		<Field label="Temuan" id="findings">
+			<Textarea id="findings" bind:value={report.findings} rows={6} />
+		</Field>
+		<Field label="Kesan" id="impression">
+			<Textarea id="impression" bind:value={report.impression} rows={2} />
+		</Field>
+		{#if current?.status === 'reported'}
+			<Field label="Alasan adendum" id="addendum">
+				<Input id="addendum" bind:value={report.addendum_reason} />
+			</Field>
+		{/if}
+		<FormActions
+			label={current?.status === 'reported' ? 'Simpan adendum' : 'Rilis ekspertise'}
+			loading={busy}
+			oncancel={() => (dialog = null)}
+		/>
+	</form>
+</Dialog>
+
+<Dialog
+	open={dialog === 'exam'}
+	title={examEdit ? 'Ubah pemeriksaan' : 'Tambah pemeriksaan'}
+	error={failure}
+	onclose={() => {
+		dialog = null;
+		failure = null;
+	}}
+>
+	<form class="grid gap-4" onsubmit={saveExam} novalidate>
+		<div class="grid gap-4 sm:grid-cols-2">
 			<Field label="Kode" id="e-code">
 				<Input id="e-code" bind:value={exam.code} disabled={!!examEdit} />
 			</Field>
@@ -449,57 +540,11 @@
 					{/each}
 				</Select>
 			</Field>
-			<div class="flex gap-2">
-				<Button type="submit">{examEdit ? t('action.save') : t('action.add')}</Button>
-				{#if examEdit}
-					<Button
-						variant="outline"
-						onclick={() => {
-							examEdit = null;
-							exam = { ...emptyExam };
-						}}
-					>
-						{t('action.cancel')}
-					</Button>
-				{/if}
-			</div>
-		</form>
-	</Card>
-	<Card>
-		<DataTable
-			columns={['Kode', 'Pemeriksaan', 'Modalitas', 'Bagian tubuh', 'Status', '']}
-			rows={exams}
-		>
-			{#snippet row(x)}
-				<td class="px-3 py-2 font-mono text-xs">{x.code}</td>
-				<td class="px-3 py-2">{x.name}</td>
-				<td class="px-3 py-2">{t(`modality.${x.modality}`)}</td>
-				<td class="px-3 py-2">{x.body_part ?? '-'}</td>
-				<td class="px-3 py-2">
-					<Badge tone={x.is_active ? 'success' : 'neutral'}>
-						{x.is_active ? 'Aktif' : 'Nonaktif'}
-					</Badge>
-				</td>
-				<td class="px-3 py-2 text-right">
-					<Button
-						size="sm"
-						variant="ghost"
-						onclick={() => {
-							examEdit = x.id;
-							exam = {
-								code: x.code,
-								name: x.name,
-								modality: x.modality,
-								body_part: x.body_part ?? '',
-								loinc_code: x.loinc_code ?? '',
-								tariff_id: x.tariff_id ?? ''
-							};
-						}}
-					>
-						Ubah
-					</Button>
-				</td>
-			{/snippet}
-		</DataTable>
-	</Card>
-{/if}
+		</div>
+		<FormActions
+			label={examEdit ? t('action.save') : t('action.add')}
+			loading={busy}
+			oncancel={() => (dialog = null)}
+		/>
+	</form>
+</Dialog>

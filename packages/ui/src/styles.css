@@ -21,6 +21,10 @@
 		font-size: 14px;
 		line-height: 1.5;
 	}
+	/* The page behind an open dialog stays where it is. */
+	html:has(dialog[open]) {
+		overflow: hidden;
+	}
 	h1,
 	h2,
 	h3 {

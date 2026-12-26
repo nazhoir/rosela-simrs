@@ -22,7 +22,7 @@
 <div class="space-y-1">
 	<h1 class="text-2xl font-extrabold">Selamat datang, {session.me?.display_name}</h1>
 	<p class="text-muted-foreground">
-		Rosela-SIMRS fase 1: rawat jalan pasien umum, dari pendaftaran sampai kasir.
+		Rosela-SIMRS: dari pendaftaran, pemeriksaan dan penunjang sampai kasir dan keuangan.
 	</p>
 </div>
 
@@ -75,13 +75,13 @@
 	</Card>
 {/if}
 
-<Card title="Yang tersedia di fase 1">
+<Card title="Modul yang tersedia">
 	<ul class="list-inside list-disc space-y-1 text-sm text-muted-foreground">
-		<li>Pendaftaran pasien umum, nomor rekam medis, jadwal praktik dan antrean poli</li>
-		<li>Kiosk anjungan mandiri dan layar panggil antrean</li>
-		<li>Pemeriksaan: CPPT/SOAP, diagnosis ICD-10, tindakan ICD-9-CM, alergi dan resep</li>
-		<li>Farmasi rawat jalan dan kasir (tunai dan kartu lewat EDC)</li>
-		<li>Pengiriman kunjungan ke SATUSEHAT</li>
+		<li>Pendaftaran, antrean poli dan layanan, kiosk anjungan mandiri dan layar panggil</li>
+		<li>Rekam medis rawat jalan, IGD, rawat inap dan kamar operasi</li>
+		<li>Laboratorium, radiologi, gizi, farmasi dan gudang farmasi</li>
+		<li>Kasir, klaim INA-CBG, pembayaran bank, keuangan dan SDM</li>
+		<li>SATUSEHAT, BPJS VClaim, antrean online dan Aplicares</li>
 		<li>Log audit berantai, peran dan izin per fasyankes, verifikasi dua langkah</li>
 	</ul>
 </Card>

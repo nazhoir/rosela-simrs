@@ -3,9 +3,10 @@
 	import type { Schemas } from '@rosela/api-client';
 	import { tariffForm } from '@rosela/forms';
 	import { errorText, formatRupiah, t } from '@rosela/i18n';
-	import { Button, Card, DataTable, Field, Input, Select } from '@rosela/ui';
+	import { Button, Card, DataTable, Dialog, Field, Input, Select } from '@rosela/ui';
 	import { onMount } from 'svelte';
 	import { api } from '#lib/api.js';
+	import FormActions from '#lib/components/form-actions.svelte';
 	import FormError from '#lib/components/form-error.svelte';
 	import { validate } from '#lib/forms.js';
 	import { session } from '#lib/session.svelte.js';
@@ -16,8 +17,10 @@
 	let errors = $state<Record<string, string>>({});
 	let failure = $state<string | null>(null);
 	let busy = $state(false);
+	let adding = $state(false);
 	let unitTariffs = $state<Schemas['UnitTariff'][]>([]);
-	let saved = $state<string | null>(null);
+	/** The unit whose automatic tariffs are being changed. */
+	let editing = $state<Schemas['UnitTariff'] | null>(null);
 	const canAssign = session.can('billing.tariff.assign');
 
 	async function load() {
@@ -38,9 +41,17 @@
 		void loadUnits();
 	});
 
-	async function assign(u: Schemas['UnitTariff']) {
+	const tariffText = (id: string | null | undefined) => {
+		const x = items.find((i) => i.id === id);
+		return x ? `${x.name} · ${formatRupiah(x.amount)}` : 'Tidak ditagih';
+	};
+
+	async function assign(e: SubmitEvent) {
+		e.preventDefault();
+		if (!editing) return;
+		const u = editing;
 		failure = null;
-		saved = null;
+		busy = true;
 		const { error } = await api.PUT(
 			'/api/v1/facilities/{facility_id}/billing/unit-tariffs/{unit_id}',
 			{
@@ -51,8 +62,19 @@
 				}
 			}
 		);
+		busy = false;
 		if (error) failure = errorText(error);
-		else saved = u.unit_id;
+		else {
+			editing = null;
+			await loadUnits();
+		}
+	}
+
+	function start() {
+		failure = null;
+		errors = {};
+		form = { code: '', name: '', amount: '' };
+		adding = true;
 	}
 
 	async function add(e: SubmitEvent) {
@@ -69,39 +91,41 @@
 		busy = false;
 		if (error) failure = errorText(error);
 		else {
-			form = { code: '', name: '', amount: '' };
+			adding = false;
 			await load();
 		}
 	}
 </script>
 
-<h1 class="text-2xl font-extrabold">{t('nav.tariffs')}</h1>
+<div class="flex flex-wrap items-center justify-between gap-3">
+	<h1 class="text-2xl font-extrabold">{t('nav.tariffs')}</h1>
+	{#if session.can('core.tariff.manage')}
+		<Button onclick={start}>Tambah tarif</Button>
+	{/if}
+</div>
 
-{#if session.can('core.tariff.manage')}
-	<Card
-		title="Tambah tarif"
-		description="Nominal dalam Rupiah, tanpa titik ribuan. Contoh: 75000 atau 75000.50"
-	>
-		<form
-			class="grid gap-4 sm:grid-cols-[10rem_1fr_12rem_auto] sm:items-end"
-			onsubmit={add}
-			novalidate
-		>
-			<Field label="Kode" id="code" error={errors.code}>
-				<Input id="code" bind:value={form.code} invalid={!!errors.code} />
-			</Field>
-			<Field label="Nama layanan" id="name" error={errors.name}>
-				<Input id="name" bind:value={form.name} invalid={!!errors.name} />
-			</Field>
-			<Field label="Nominal (Rp)" id="amount" error={errors.amount}>
-				<Input id="amount" bind:value={form.amount} inputmode="decimal" invalid={!!errors.amount} />
-			</Field>
-			<Button type="submit" loading={busy}>{t('action.add')}</Button>
-		</form>
-	</Card>
-{/if}
+<Dialog
+	bind:open={adding}
+	error={failure}
+	onclose={() => (failure = null)}
+	title="Tambah tarif"
+	description="Nominal dalam Rupiah, tanpa titik ribuan. Contoh: 75000 atau 75000.50"
+>
+	<form class="grid gap-4" onsubmit={add} novalidate>
+		<Field label="Kode" id="code" error={errors.code}>
+			<Input id="code" bind:value={form.code} invalid={!!errors.code} />
+		</Field>
+		<Field label="Nama layanan" id="name" error={errors.name}>
+			<Input id="name" bind:value={form.name} invalid={!!errors.name} />
+		</Field>
+		<Field label="Nominal (Rp)" id="amount" error={errors.amount}>
+			<Input id="amount" bind:value={form.amount} inputmode="decimal" invalid={!!errors.amount} />
+		</Field>
+		<FormActions label={t('action.add')} loading={busy} oncancel={() => (adding = false)} />
+	</form>
+</Dialog>
 
-<FormError message={failure} />
+<FormError message={adding || editing ? null : failure} />
 
 <Card>
 	<DataTable columns={['Kode', 'Layanan', 'Nominal']} rows={items}>
@@ -118,41 +142,59 @@
 		title="Tarif otomatis per poli"
 		description="Ditagihkan kasir untuk setiap kunjungan: pendaftaran sejak terdaftar, jasa medis setelah pemeriksaan dimulai. Tindakan dan obat ditagih dari pemeriksaan dan farmasi."
 	>
-		<div class="grid gap-3">
-			{#each unitTariffs as u (u.unit_id)}
-				<div class="grid gap-3 sm:grid-cols-[12rem_1fr_1fr_auto] sm:items-end">
-					<p class="font-medium">{u.unit_name}</p>
-					<Field label="Pendaftaran" id="reg_{u.unit_id}">
-						<Select
-							id="reg_{u.unit_id}"
-							bind:value={u.registration_tariff_id}
-							disabled={!canAssign}
-						>
-							<option value={null}>Tidak ditagih</option>
-							{#each items.filter((x) => x.is_active) as x (x.id)}
-								<option value={x.id}>{x.name} · {formatRupiah(x.amount)}</option>
-							{/each}
-						</Select>
-					</Field>
-					<Field label="Jasa medis" id="kons_{u.unit_id}">
-						<Select
-							id="kons_{u.unit_id}"
-							bind:value={u.consultation_tariff_id}
-							disabled={!canAssign}
-						>
-							<option value={null}>Tidak ditagih</option>
-							{#each items.filter((x) => x.is_active) as x (x.id)}
-								<option value={x.id}>{x.name} · {formatRupiah(x.amount)}</option>
-							{/each}
-						</Select>
-					</Field>
+		<DataTable columns={['Unit', 'Pendaftaran', 'Jasa medis', '']} rows={unitTariffs}>
+			{#snippet row(u)}
+				<td class="px-3 py-2 font-medium">{u.unit_name}</td>
+				<td class="px-3 py-2">{tariffText(u.registration_tariff_id)}</td>
+				<td class="px-3 py-2">{tariffText(u.consultation_tariff_id)}</td>
+				<td class="px-3 py-2 text-right">
 					{#if canAssign}
-						<Button variant="outline" onclick={() => assign(u)}>
-							{saved === u.unit_id ? 'Tersimpan' : t('action.save')}
+						<Button
+							size="sm"
+							variant="ghost"
+							onclick={() => {
+								failure = null;
+								editing = { ...u };
+							}}
+						>
+							Ubah
 						</Button>
 					{/if}
-				</div>
-			{/each}
-		</div>
+				</td>
+			{/snippet}
+		</DataTable>
 	</Card>
 {/if}
+
+<Dialog
+	open={!!editing}
+	title="Tarif otomatis {editing?.unit_name ?? ''}"
+	size="sm"
+	error={failure}
+	onclose={() => {
+		editing = null;
+		failure = null;
+	}}
+>
+	{#if editing}
+		<form class="grid gap-4" onsubmit={assign}>
+			<Field label="Pendaftaran" id="unit-registration">
+				<Select id="unit-registration" bind:value={editing.registration_tariff_id}>
+					<option value={null}>Tidak ditagih</option>
+					{#each items.filter((x) => x.is_active) as x (x.id)}
+						<option value={x.id}>{x.name} · {formatRupiah(x.amount)}</option>
+					{/each}
+				</Select>
+			</Field>
+			<Field label="Jasa medis" id="unit-consultation">
+				<Select id="unit-consultation" bind:value={editing.consultation_tariff_id}>
+					<option value={null}>Tidak ditagih</option>
+					{#each items.filter((x) => x.is_active) as x (x.id)}
+						<option value={x.id}>{x.name} · {formatRupiah(x.amount)}</option>
+					{/each}
+				</Select>
+			</Field>
+			<FormActions loading={busy} oncancel={() => (editing = null)} />
+		</form>
+	{/if}
+</Dialog>

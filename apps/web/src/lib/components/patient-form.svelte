@@ -87,8 +87,8 @@
 	const sexes = ['male', 'female', 'unknown'];
 </script>
 
-<section class="grid gap-4 rounded-xl border bg-card p-5">
-	<h2 class="text-lg font-bold">Identitas pasien</h2>
+<section class="grid gap-4">
+	<h3 class="font-bold">Identitas pasien</h3>
 	<div class="grid gap-x-4 gap-y-3.5 sm:grid-cols-2 lg:grid-cols-3">
 		<Field label="NIK" id="nik" error={errors.nik} hint="16 angka sesuai KTP atau KK">
 			<Input
@@ -159,8 +159,8 @@
 	</div>
 </section>
 
-<section class="grid gap-4 rounded-xl border bg-card p-5">
-	<h2 class="text-lg font-bold">Data sosial dan alamat</h2>
+<section class="grid gap-4">
+	<h3 class="font-bold">Data sosial dan alamat</h3>
 	<div class="grid gap-x-4 gap-y-3.5 sm:grid-cols-2 lg:grid-cols-3">
 		<Field label="Agama" id="religion">
 			<Select id="religion" bind:value={value.religion}>

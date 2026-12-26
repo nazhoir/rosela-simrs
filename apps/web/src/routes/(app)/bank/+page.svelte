@@ -4,8 +4,10 @@
 <script lang="ts">
 	import type { Schemas } from '@rosela/api-client';
 	import { errorText, formatDateTime, formatRupiah, t } from '@rosela/i18n';
-	import { Badge, Button, Card, Field, Input, Select, Textarea } from '@rosela/ui';
+	import { Badge, Button, Card, Dialog, Field, Input, Select, Textarea } from '@rosela/ui';
 	import { api } from '#lib/api.js';
+	import FormActions from '#lib/components/form-actions.svelte';
+	import Facts from '#lib/components/facts.svelte';
 	import FormError from '#lib/components/form-error.svelte';
 	import { formatDate, formatTime } from '#lib/format.js';
 	import { session } from '#lib/session.svelte.js';
@@ -24,6 +26,7 @@
 	let failure = $state<string | null>(null);
 	let saved = $state(false);
 	let busy = $state(false);
+	let editing = $state(false);
 
 	async function loadRec() {
 		const [r, p] = await Promise.all([
@@ -89,30 +92,35 @@
 		const { data, error } = await api.GET('/api/v1/facilities/{facility_id}/payments/gateway', {
 			params: { path: { facility_id } }
 		});
-		if (data) {
-			current = data;
-			form = {
-				...form,
-				enabled: data.enabled,
-				bank_name: data.bank_name,
-				base_url: data.base_url,
-				client_key: data.client_key,
-				channel_id: data.channel_id,
-				partner_service_id: data.partner_service_id,
-				merchant_id: data.merchant_id,
-				account_no: data.account_no,
-				va_enabled: data.va_enabled,
-				qris_enabled: data.qris_enabled,
-				valid_minutes: data.valid_minutes,
-				client_secret: '',
-				private_key: '',
-				notify_secret: ''
-			};
-		} else failure = errorText(error);
+		if (data) current = data;
+		else failure = errorText(error);
 	}
 	$effect(() => {
 		if (view === 'settings' && can.manage) void loadSettings();
 	});
+	function start() {
+		if (!current) return;
+		failure = null;
+		saved = false;
+		form = {
+			...form,
+			enabled: current.enabled,
+			bank_name: current.bank_name,
+			base_url: current.base_url,
+			client_key: current.client_key,
+			channel_id: current.channel_id,
+			partner_service_id: current.partner_service_id,
+			merchant_id: current.merchant_id,
+			account_no: current.account_no,
+			va_enabled: current.va_enabled,
+			qris_enabled: current.qris_enabled,
+			valid_minutes: current.valid_minutes,
+			client_secret: '',
+			private_key: '',
+			notify_secret: ''
+		};
+		editing = true;
+	}
 	async function saveSettings(e: SubmitEvent) {
 		e.preventDefault();
 		busy = true;
@@ -131,6 +139,7 @@
 		if (data) {
 			failure = null;
 			saved = true;
+			editing = false;
 			await loadSettings();
 		} else {
 			saved = false;
@@ -168,7 +177,7 @@
 	</div>
 </div>
 
-<FormError message={failure} />
+<FormError message={editing ? null : failure} />
 
 {#if view === 'reconcile'}
 	<div class="flex flex-wrap items-end gap-3">
@@ -269,7 +278,57 @@
 		title="Pengaturan SNAP"
 		description="Isi dari dokumen dan kredensial yang diberikan bank. Rahasia yang dikosongkan tidak diubah."
 	>
-		<form class="grid gap-4 sm:grid-cols-2" onsubmit={saveSettings} novalidate>
+		{#snippet actions()}
+			<div class="flex items-center gap-3">
+				<Badge tone={current?.enabled ? 'success' : 'neutral'}>
+					{current?.enabled ? 'Aktif' : 'Nonaktif'}
+				</Badge>
+				<Button size="sm" variant="outline" disabled={!current} onclick={start}>
+					Ubah pengaturan
+				</Button>
+			</div>
+		{/snippet}
+		{#if current}
+			<Facts
+				items={[
+					['Nama bank', current.bank_name],
+					['Alamat API bank', current.base_url],
+					['Client key', current.client_key],
+					['Client secret', current.has_client_secret ? 'Tersimpan' : null],
+					['Private key RSA', current.has_private_key ? 'Tersimpan' : null],
+					['Rahasia notifikasi', current.has_notify_secret ? 'Tersimpan' : null],
+					['Channel ID', current.channel_id],
+					['Kode perusahaan VA', current.partner_service_id],
+					['Merchant ID QRIS', current.merchant_id],
+					['Nomor rekening untuk mutasi', current.account_no],
+					['Masa berlaku VA dan QRIS', `${current.valid_minutes} menit`],
+					[
+						'Cara bayar',
+						[current.va_enabled && 'Virtual account', current.qris_enabled && 'QRIS dinamis']
+							.filter(Boolean)
+							.join(', ')
+					]
+				]}
+			/>
+			<p class="mt-4 text-sm text-muted-foreground">
+				Alamat notifikasi untuk bank: <span class="font-mono">{current.notify_path}</span>
+				(di belakang alamat Rosela Anda).
+			</p>
+		{/if}
+		{#if saved}<p class="mt-3 text-sm text-success" role="status">Tersimpan.</p>{/if}
+	</Card>
+{/if}
+
+<Dialog
+	bind:open={editing}
+	title="Pengaturan SNAP"
+	description="Rahasia yang dikosongkan tidak diubah."
+	size="lg"
+	error={failure}
+	onclose={() => (failure = null)}
+>
+	<form class="grid gap-4" onsubmit={saveSettings} novalidate>
+		<div class="grid gap-4 sm:grid-cols-2">
 			<label class="flex items-center gap-2 text-sm sm:col-span-2">
 				<input type="checkbox" bind:checked={form.enabled} />
 				Aktifkan pembayaran lewat bank
@@ -328,16 +387,7 @@
 			<label class="flex items-center gap-2 text-sm">
 				<input type="checkbox" bind:checked={form.qris_enabled} /> QRIS dinamis
 			</label>
-			{#if current}
-				<p class="text-sm text-muted-foreground sm:col-span-2">
-					Alamat notifikasi untuk bank: <span class="font-mono">{current.notify_path}</span>
-					(di belakang alamat Rosela Anda).
-				</p>
-			{/if}
-			<div class="flex items-center gap-3">
-				<Button type="submit" loading={busy}>{t('action.save')}</Button>
-				{#if saved}<span class="text-sm text-muted-foreground">Tersimpan.</span>{/if}
-			</div>
-		</form>
-	</Card>
-{/if}
+		</div>
+		<FormActions loading={busy} oncancel={() => (editing = false)} />
+	</form>
+</Dialog>

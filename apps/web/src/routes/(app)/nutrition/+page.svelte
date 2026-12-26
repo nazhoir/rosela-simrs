@@ -6,12 +6,13 @@
 <script lang="ts">
 	import type { Schemas } from '@rosela/api-client';
 	import { errorText, formatDateTime, t } from '@rosela/i18n';
-	import { Badge, Button, Card, Field, Input, Select, Textarea } from '@rosela/ui';
+	import { Badge, Button, Card, Dialog, Field, Input, Select, Textarea } from '@rosela/ui';
 	import { onMount } from 'svelte';
 	import { page } from '$app/state';
 	import { api } from '#lib/api.js';
+	import FormActions from '#lib/components/form-actions.svelte';
 	import FormError from '#lib/components/form-error.svelte';
-	import { formatDate, sexShort } from '#lib/format.js';
+	import { formatDate, readNumber, sexShort } from '#lib/format.js';
 	import { session } from '#lib/session.svelte.js';
 
 	type Meal = Schemas['Meal'];
@@ -49,6 +50,7 @@
 	let diets = $state<Schemas['Diet'][]>([]);
 	let failure = $state<string | null>(null);
 	let busy = $state(false);
+	let dialog = $state<'order' | 'screening' | 'care' | 'diet' | null>(null);
 
 	const counts = $derived({
 		total: entries.length,
@@ -141,22 +143,33 @@
 		);
 		if (data) {
 			record = data;
-			order = {
-				diet_id: data.orders[0]?.diet_id ?? '',
-				starts_on: today(),
-				starts_meal: meal,
-				restrictions: data.orders[0]?.restrictions ?? '',
-				note: ''
-			};
-			screening = { weight_loss: 'no', poor_appetite: false, note: '' };
-			care = { assessment: '', diagnosis: '', intervention: '', monitoring: '' };
+			resetForms(data);
 		} else failure = errorText(error);
+	}
+
+	function resetForms(data: Schemas['NutritionRecord']) {
+		order = {
+			diet_id: data.orders[0]?.diet_id ?? '',
+			starts_on: today(),
+			starts_meal: meal,
+			restrictions: data.orders[0]?.restrictions ?? '',
+			note: ''
+		};
+		screening = { weight_loss: 'no', poor_appetite: false, note: '' };
+		care = { assessment: '', diagnosis: '', intervention: '', monitoring: '' };
+	}
+
+	function openDialog(which: 'order' | 'screening' | 'care') {
+		failure = null;
+		if (record) resetForms(record);
+		dialog = which;
 	}
 
 	async function after(res: { data?: Schemas['NutritionRecord']; error?: unknown }) {
 		busy = false;
 		if (res.data) {
 			failure = null;
+			dialog = null;
 			record = res.data;
 			await loadList();
 		} else failure = errorText(res.error);
@@ -214,14 +227,33 @@
 	};
 	let diet = $state({ ...emptyDiet });
 	let dietEdit = $state<string | null>(null);
+	function startDiet(x?: Schemas['Diet']) {
+		failure = null;
+		dietEdit = x?.id ?? null;
+		diet = x
+			? {
+					code: x.code,
+					name: x.name,
+					kind: x.kind,
+					energy_kcal: x.energy_kcal == null ? '' : String(x.energy_kcal),
+					description: x.description ?? ''
+				}
+			: { ...emptyDiet };
+		dialog = 'diet';
+	}
 	async function saveDiet(e: SubmitEvent) {
 		e.preventDefault();
+		const energy = readNumber(diet.energy_kcal);
+		if (Number.isNaN(energy)) {
+			failure = 'Isi energi dengan angka.';
+			return;
+		}
 		const existing = diets.find((x) => x.id === dietEdit);
 		const body = {
 			code: diet.code,
 			name: diet.name,
 			kind: diet.kind,
-			energy_kcal: diet.energy_kcal === '' ? undefined : Number(diet.energy_kcal),
+			energy_kcal: energy,
 			description: blank(diet.description),
 			is_active: existing?.is_active ?? true
 		};
@@ -237,8 +269,7 @@
 		if (error) failure = errorText(error);
 		else {
 			failure = null;
-			diet = { ...emptyDiet };
-			dietEdit = null;
+			dialog = null;
 			await loadDiets();
 		}
 	}
@@ -286,7 +317,7 @@
 	</div>
 </div>
 
-<FormError message={failure} />
+<FormError message={dialog ? null : failure} />
 
 {#if view === 'meals'}
 	<div class="flex flex-wrap items-end gap-3 print:hidden">
@@ -436,41 +467,9 @@
 						{/each}
 					</ul>
 					{#if can.order}
-						<form
-							class="mt-3 grid gap-3 border-t pt-3 sm:grid-cols-2"
-							onsubmit={saveOrder}
-							novalidate
-						>
-							<div class="sm:col-span-2">
-								<Field label="Diet" id="o-diet">
-									<Select id="o-diet" bind:value={order.diet_id}>
-										<option value="">Pilih diet</option>
-										{#each diets.filter((d) => d.is_active) as d (d.id)}
-											<option value={d.id}>{d.name}</option>
-										{/each}
-									</Select>
-								</Field>
-							</div>
-							<Field label="Mulai tanggal" id="o-day">
-								<Input id="o-day" type="date" bind:value={order.starts_on} />
-							</Field>
-							<Field label="Mulai jam makan" id="o-meal">
-								<Select id="o-meal" bind:value={order.starts_meal}>
-									{#each meals as m (m)}<option value={m}>{t(`meal.${m}`)}</option>{/each}
-								</Select>
-							</Field>
-							<div class="sm:col-span-2">
-								<Field label="Pantangan dan alergi" id="o-restr">
-									<Input id="o-restr" bind:value={order.restrictions} />
-								</Field>
-							</div>
-							<div class="sm:col-span-2">
-								<Field label="Catatan untuk dapur" id="o-note">
-									<Input id="o-note" bind:value={order.note} />
-								</Field>
-							</div>
-							<div><Button type="submit" loading={busy}>Simpan diet</Button></div>
-						</form>
+						<Button class="mt-3" size="sm" variant="outline" onclick={() => openDialog('order')}>
+							Atur diet
+						</Button>
 					{/if}
 				</Card>
 
@@ -494,23 +493,14 @@
 						{/each}
 					</ul>
 					{#if can.screen}
-						<form class="mt-3 grid gap-3 border-t pt-3" onsubmit={saveScreening} novalidate>
-							<Field label="Berat badan turun tanpa sengaja akhir-akhir ini?" id="s-wl">
-								<Select id="s-wl" bind:value={screening.weight_loss}>
-									{#each weightLoss as w (w)}<option value={w}>
-											{t(`mst.weight_loss.${w}`)}
-										</option>{/each}
-								</Select>
-							</Field>
-							<label class="flex items-center gap-2 text-sm">
-								<input type="checkbox" bind:checked={screening.poor_appetite} />
-								Makan sedikit karena nafsu makan berkurang
-							</label>
-							<Field label="Catatan" id="s-note">
-								<Input id="s-note" bind:value={screening.note} />
-							</Field>
-							<div><Button type="submit" loading={busy}>Simpan skrining</Button></div>
-						</form>
+						<Button
+							class="mt-3"
+							size="sm"
+							variant="outline"
+							onclick={() => openDialog('screening')}
+						>
+							Isi skrining
+						</Button>
 					{/if}
 				</Card>
 
@@ -531,21 +521,9 @@
 						{/each}
 					</ul>
 					{#if can.care}
-						<form class="mt-3 grid gap-3 border-t pt-3" onsubmit={saveCare} novalidate>
-							<Field label="Asesmen" id="c-a">
-								<Textarea id="c-a" bind:value={care.assessment} rows={2} />
-							</Field>
-							<Field label="Diagnosis gizi" id="c-d">
-								<Input id="c-d" bind:value={care.diagnosis} />
-							</Field>
-							<Field label="Intervensi" id="c-i">
-								<Textarea id="c-i" bind:value={care.intervention} rows={2} />
-							</Field>
-							<Field label="Monitoring dan evaluasi" id="c-m">
-								<Input id="c-m" bind:value={care.monitoring} />
-							</Field>
-							<div><Button type="submit" loading={busy}>Simpan catatan</Button></div>
-						</form>
+						<Button class="mt-3" size="sm" variant="outline" onclick={() => openDialog('care')}>
+							Tulis catatan
+						</Button>
 					{/if}
 				</Card>
 			{:else}
@@ -556,8 +534,144 @@
 		</section>
 	</div>
 {:else}
-	<Card title={dietEdit ? 'Ubah diet' : 'Tambah diet'}>
-		<form class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3" onsubmit={saveDiet} novalidate>
+	<div><Button onclick={() => startDiet()}>Tambah jenis diet</Button></div>
+	<Card>
+		<ul class="grid gap-2">
+			{#each diets as x (x.id)}
+				<li class="flex flex-wrap items-center justify-between gap-2 text-sm">
+					<span>
+						<span class="font-mono text-xs">{x.code}</span> · {x.name} · {t(`diet.kind.${x.kind}`)}
+						{x.energy_kcal ? `· ${x.energy_kcal} kkal` : ''}
+					</span>
+					<span class="flex items-center gap-2">
+						<Badge tone={x.is_active ? 'success' : 'neutral'}>
+							{x.is_active ? 'Aktif' : 'Nonaktif'}
+						</Badge>
+						<Button size="sm" variant="ghost" onclick={() => startDiet(x)}>Ubah</Button>
+						<Button size="sm" variant="ghost" onclick={() => toggleDiet(x)}>
+							{x.is_active ? 'Nonaktifkan' : 'Aktifkan'}
+						</Button>
+					</span>
+				</li>
+			{:else}
+				<li class="text-sm text-muted-foreground">Belum ada jenis diet.</li>
+			{/each}
+		</ul>
+	</Card>
+{/if}
+
+<Dialog
+	open={dialog === 'order'}
+	title="Atur diet"
+	description={patient?.patient_name}
+	error={failure}
+	onclose={() => {
+		dialog = null;
+		failure = null;
+	}}
+>
+	<form class="grid gap-4" onsubmit={saveOrder} novalidate>
+		<div class="grid gap-4 sm:grid-cols-2">
+			<div class="sm:col-span-2">
+				<Field label="Diet" id="o-diet">
+					<Select id="o-diet" bind:value={order.diet_id}>
+						<option value="">Pilih diet</option>
+						{#each diets.filter((d) => d.is_active) as d (d.id)}
+							<option value={d.id}>{d.name}</option>
+						{/each}
+					</Select>
+				</Field>
+			</div>
+			<Field label="Mulai tanggal" id="o-day">
+				<Input id="o-day" type="date" bind:value={order.starts_on} />
+			</Field>
+			<Field label="Mulai jam makan" id="o-meal">
+				<Select id="o-meal" bind:value={order.starts_meal}>
+					{#each meals as m (m)}<option value={m}>{t(`meal.${m}`)}</option>{/each}
+				</Select>
+			</Field>
+			<div class="sm:col-span-2">
+				<Field label="Pantangan dan alergi" id="o-restr">
+					<Input id="o-restr" bind:value={order.restrictions} />
+				</Field>
+			</div>
+			<div class="sm:col-span-2">
+				<Field label="Catatan untuk dapur" id="o-note">
+					<Input id="o-note" bind:value={order.note} />
+				</Field>
+			</div>
+		</div>
+		<FormActions label="Simpan diet" loading={busy} oncancel={() => (dialog = null)} />
+	</form>
+</Dialog>
+
+<Dialog
+	open={dialog === 'screening'}
+	title="Skrining gizi (MST)"
+	description={patient?.patient_name}
+	error={failure}
+	onclose={() => {
+		dialog = null;
+		failure = null;
+	}}
+>
+	<form class="grid gap-4" onsubmit={saveScreening} novalidate>
+		<Field label="Berat badan turun tanpa sengaja akhir-akhir ini?" id="s-wl">
+			<Select id="s-wl" bind:value={screening.weight_loss}>
+				{#each weightLoss as w (w)}<option value={w}>
+						{t(`mst.weight_loss.${w}`)}
+					</option>{/each}
+			</Select>
+		</Field>
+		<label class="flex items-center gap-2 text-sm">
+			<input type="checkbox" bind:checked={screening.poor_appetite} />
+			Makan sedikit karena nafsu makan berkurang
+		</label>
+		<Field label="Catatan" id="s-note">
+			<Input id="s-note" bind:value={screening.note} />
+		</Field>
+		<FormActions label="Simpan skrining" loading={busy} oncancel={() => (dialog = null)} />
+	</form>
+</Dialog>
+
+<Dialog
+	open={dialog === 'care'}
+	title="Asuhan gizi"
+	description={patient?.patient_name}
+	error={failure}
+	onclose={() => {
+		dialog = null;
+		failure = null;
+	}}
+>
+	<form class="grid gap-4" onsubmit={saveCare} novalidate>
+		<Field label="Asesmen" id="c-a">
+			<Textarea id="c-a" bind:value={care.assessment} rows={2} />
+		</Field>
+		<Field label="Diagnosis gizi" id="c-d">
+			<Input id="c-d" bind:value={care.diagnosis} />
+		</Field>
+		<Field label="Intervensi" id="c-i">
+			<Textarea id="c-i" bind:value={care.intervention} rows={2} />
+		</Field>
+		<Field label="Monitoring dan evaluasi" id="c-m">
+			<Input id="c-m" bind:value={care.monitoring} />
+		</Field>
+		<FormActions label="Simpan catatan" loading={busy} oncancel={() => (dialog = null)} />
+	</form>
+</Dialog>
+
+<Dialog
+	open={dialog === 'diet'}
+	title={dietEdit ? 'Ubah diet' : 'Tambah diet'}
+	error={failure}
+	onclose={() => {
+		dialog = null;
+		failure = null;
+	}}
+>
+	<form class="grid gap-4" onsubmit={saveDiet} novalidate>
+		<div class="grid gap-4 sm:grid-cols-2">
 			<Field label="Kode" id="d-code">
 				<Input id="d-code" bind:value={diet.code} disabled={!!dietEdit} />
 			</Field>
@@ -575,58 +689,10 @@
 					<Input id="d-desc" bind:value={diet.description} />
 				</Field>
 			</div>
-			<div class="flex gap-2">
-				<Button type="submit">{dietEdit ? t('action.save') : t('action.add')}</Button>
-				{#if dietEdit}
-					<Button
-						variant="outline"
-						onclick={() => {
-							dietEdit = null;
-							diet = { ...emptyDiet };
-						}}
-					>
-						{t('action.cancel')}
-					</Button>
-				{/if}
-			</div>
-		</form>
-	</Card>
-	<Card>
-		<ul class="grid gap-2">
-			{#each diets as x (x.id)}
-				<li class="flex flex-wrap items-center justify-between gap-2 text-sm">
-					<span>
-						<span class="font-mono text-xs">{x.code}</span> · {x.name} · {t(`diet.kind.${x.kind}`)}
-						{x.energy_kcal ? `· ${x.energy_kcal} kkal` : ''}
-					</span>
-					<span class="flex items-center gap-2">
-						<Badge tone={x.is_active ? 'success' : 'neutral'}>
-							{x.is_active ? 'Aktif' : 'Nonaktif'}
-						</Badge>
-						<Button
-							size="sm"
-							variant="ghost"
-							onclick={() => {
-								dietEdit = x.id;
-								diet = {
-									code: x.code,
-									name: x.name,
-									kind: x.kind,
-									energy_kcal: x.energy_kcal == null ? '' : String(x.energy_kcal),
-									description: x.description ?? ''
-								};
-							}}
-						>
-							Ubah
-						</Button>
-						<Button size="sm" variant="ghost" onclick={() => toggleDiet(x)}>
-							{x.is_active ? 'Nonaktifkan' : 'Aktifkan'}
-						</Button>
-					</span>
-				</li>
-			{:else}
-				<li class="text-sm text-muted-foreground">Belum ada jenis diet.</li>
-			{/each}
-		</ul>
-	</Card>
-{/if}
+		</div>
+		<FormActions
+			label={dietEdit ? t('action.save') : t('action.add')}
+			oncancel={() => (dialog = null)}
+		/>
+	</form>
+</Dialog>
