@@ -21,4 +21,5 @@ tracing.workspace = true
 uuid.workspace = true
 
 [dev-dependencies]
+rosela-local-kv.workspace = true
 serde_json.workspace = true
