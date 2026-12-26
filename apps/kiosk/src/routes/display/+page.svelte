@@ -1,15 +1,16 @@
 <!-- SPDX-License-Identifier: AGPL-3.0-or-later -->
 <!-- Queue call display for the waiting room. Shows queue numbers and
      initials only, never full names or diagnoses. A call is announced out
-     loud; when the network drops, the last numbers stay on screen. -->
+     loud from the voice pack (lib/voice.ts); when the network drops, the
+     last numbers stay on screen. -->
 <script lang="ts">
 	import type { Schemas } from '@rosela/api-client';
 	import { t } from '@rosela/i18n';
 	import { onMount } from 'svelte';
-	import { callText, speak } from '#lib/announce.js';
 	import { call, follow } from '#lib/api.js';
 	import { clock } from '#lib/clock.svelte.js';
 	import { device } from '#lib/device.svelte.js';
+	import { announcer } from '#lib/voice.js';
 
 	type Called = { unit_id: string; unit_name: string; queue_code: string; initials: string };
 	const time = clock();
@@ -31,8 +32,19 @@
 		if (r.data) beds = r.data.items;
 	}
 
+	async function enableSound() {
+		soundOn = await announcer.unlock();
+		if (soundOn) void announcer.test();
+	}
+
 	onMount(() => {
 		void load();
+		// Fetch the voice once, ahead of the first call. A kiosk shell that
+		// allows sound without a click needs no button.
+		void announcer.load();
+		void announcer.unlock().then((ok) => {
+			if (ok) soundOn = true;
+		});
 		void loadBeds();
 		const bedTimer = setInterval(loadBeds, 60_000);
 		let timer: ReturnType<typeof setTimeout> | undefined;
@@ -44,7 +56,7 @@
 					flash = true;
 					clearTimeout(timer);
 					timer = setTimeout(() => (flash = false), 8_000);
-					if (soundOn) speak(callText(latest.queue_code, latest.unit_name));
+					if (soundOn) void announcer.call(latest.queue_code, latest.unit_name);
 				}
 				if (name === 'queue.changed' || name === 'queue.called') void load();
 			},
@@ -72,10 +84,7 @@
 				<button
 					type="button"
 					class="rounded-lg border border-background/40 px-4 py-2 text-lg"
-					onclick={() => {
-						soundOn = true;
-						speak('Suara panggilan aktif');
-					}}
+					onclick={enableSound}
 				>
 					Aktifkan suara
 				</button>
