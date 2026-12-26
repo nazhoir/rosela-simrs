@@ -1,0 +1,39 @@
+[package]
+name = "rosela-standalone"
+description = "Single-PC mode: PostgreSQL, the key-value store, the API and the worker on one computer, for the desktop app"
+license = "AGPL-3.0-or-later"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+repository.workspace = true
+authors.workspace = true
+publish = false
+
+[lints]
+workspace = true
+
+[[bin]]
+name = "rosela-standalone"
+path = "src/main.rs"
+
+[dependencies]
+rosela-api.workspace = true
+rosela-app.workspace = true
+rosela-auth.workspace = true
+rosela-db.workspace = true
+rosela-local-kv.workspace = true
+rosela-worker.workspace = true
+anyhow.workspace = true
+axum.workspace = true
+clap.workspace = true
+flate2 = "1"
+serde.workspace = true
+serde_json.workspace = true
+tar = "0.4"
+time.workspace = true
+tokio.workspace = true
+tracing.workspace = true
+tracing-subscriber.workspace = true
+
+[dev-dependencies]
+tempfile = "3"
