@@ -1,0 +1,26 @@
+[package]
+name = "rosela-local-kv"
+description = "Small in-process Redis-compatible store for the single-PC (desktop) mode"
+license = "AGPL-3.0-or-later"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+repository.workspace = true
+authors.workspace = true
+publish = false
+
+[lints]
+workspace = true
+
+[[bin]]
+name = "rosela-local-kv"
+path = "src/bin/rosela-local-kv.rs"
+
+[dependencies]
+tokio = { workspace = true, features = ["io-util", "sync"] }
+tracing.workspace = true
+
+[dev-dependencies]
+redis.workspace = true
+futures-util.workspace = true
+tokio = { workspace = true, features = ["macros", "rt-multi-thread"] }

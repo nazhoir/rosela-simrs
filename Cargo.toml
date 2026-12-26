@@ -23,6 +23,7 @@ rosela-db = { path = "crates/db" }
 rosela-domain = { path = "crates/domain" }
 rosela-escpos = { path = "crates/escpos" }
 rosela-integrations = { path = "crates/integrations" }
+rosela-local-kv = { path = "crates/local-kv" }
 rosela-migrate-khanza = { path = "crates/migrate-khanza" }
 rosela-payments-core = { path = "crates/payments-core" }
 rosela-payments-snap = { path = "crates/payments-snap" }
