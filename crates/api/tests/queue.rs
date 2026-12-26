@@ -366,3 +366,145 @@ async fn triage_at_the_same_moment_keeps_one_current_entry(pool: PgPool) {
         .count();
     assert_eq!(offered, 0);
 }
+
+#[sqlx::test(migrator = "rosela_db::MIGRATOR")]
+async fn devices_serve_only_the_units_they_are_placed_at(pool: PgPool) {
+    let (_app, router) = app(pool.clone()).await;
+    let mut admin = Client::new(router.clone());
+    let f = setup_and_login(&mut admin).await;
+    let (internal, doctor, schedule) = clinic(&mut admin, &pool, &f, 10).await;
+    queue_of(&mut admin, &f, &internal, &schedule, 1).await;
+    let res = admin
+        .post(
+            &format!("/api/v1/facilities/{f}/units"),
+            json!({ "code": "POLI-GIGI", "name": "Poli Gigi", "kind": "outpatient", "queue_prefix": "G" }),
+        )
+        .await;
+    let dental = res.body["id"].as_str().unwrap().to_owned();
+    let res = admin
+        .post(
+            &format!("/api/v1/facilities/{f}/schedules"),
+            json!({ "unit_id": dental, "employee_id": doctor, "weekday": weekday(&pool).await,
+                    "starts_at": "13:00", "ends_at": "15:00", "quota": 5 }),
+        )
+        .await;
+    assert_eq!(res.status, StatusCode::CREATED, "{}", res.body);
+    let dental_schedule = res.body["id"].as_str().unwrap().to_owned();
+    let res = admin
+        .post(
+            &format!("/api/v1/facilities/{f}/units"),
+            json!({ "code": "KASIR", "name": "Kasir", "kind": "cashier" }),
+        )
+        .await;
+    let cashier = res.body["id"].as_str().unwrap().to_owned();
+
+    // A voice-only display at the dental clinic.
+    let display = paired_device_with(
+        &mut admin,
+        &f,
+        json!({ "name": "Speaker poli gigi", "kind": "queue_display", "mode": "voice_only",
+                "unit_ids": [dental] }),
+    )
+    .await;
+    let mut d = Client::new(router.clone());
+    let h = [("authorization", display.as_str())];
+    let res = d
+        .send_with("GET", "/api/v1/devices/me", None, false, &h)
+        .await;
+    assert_eq!(res.body["mode"], "voice_only");
+    assert_eq!(res.body["unit_ids"], json!([dental]));
+    let res = d
+        .send_with("GET", "/api/v1/devices/display/board", None, false, &h)
+        .await;
+    let items = res.body["items"].as_array().unwrap();
+    assert_eq!(items.len(), 1, "{}", res.body);
+    assert_eq!(items[0]["unit_name"], "Poli Gigi");
+
+    // A kiosk at the internal medicine clinic offers only that clinic.
+    let res = admin
+        .post(
+            &format!("/api/v1/facilities/{f}/devices"),
+            json!({ "name": "APM poli dalam", "kind": "kiosk", "mode": "voice_only",
+                    "unit_ids": [internal] }),
+        )
+        .await;
+    assert_eq!(res.status, StatusCode::UNPROCESSABLE_ENTITY, "{}", res.body);
+    let kiosk = paired_device_with(
+        &mut admin,
+        &f,
+        json!({ "name": "APM poli dalam", "kind": "kiosk", "unit_ids": [internal] }),
+    )
+    .await;
+    let mut k = Client::new(router.clone());
+    let hk = [("authorization", kiosk.as_str())];
+    let res = k
+        .send_with("GET", "/api/v1/devices/kiosk/services", None, false, &hk)
+        .await;
+    let items = res.body["items"].as_array().unwrap();
+    assert_eq!(items.len(), 1, "{}", res.body);
+    assert_eq!(items[0]["unit_id"], internal.as_str());
+    let res = admin
+        .post(
+            &format!("/api/v1/facilities/{f}/patients"),
+            patient_body("3301010101010099", "Agus Contoh"),
+        )
+        .await;
+    assert_eq!(res.status, StatusCode::CREATED, "{}", res.body);
+    let res = k
+        .send_with(
+            "POST",
+            "/api/v1/devices/kiosk/visits",
+            Some(
+                json!({ "identifier": "3301010101010099", "birth_date": "1972-03-14",
+                         "unit_id": dental, "schedule_id": dental_schedule }),
+            ),
+            false,
+            &hk,
+        )
+        .await;
+    assert_eq!(res.status, StatusCode::UNPROCESSABLE_ENTITY, "{}", res.body);
+    assert_eq!(res.body["error"]["code"], "kiosk.unit_not_served");
+
+    // The admin moves the display; a unit without queue numbers is refused.
+    let list = admin.get(&format!("/api/v1/facilities/{f}/devices")).await;
+    let speaker = list.body["items"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .find(|x| x["name"] == "Speaker poli gigi")
+        .unwrap()
+        .clone();
+    assert_eq!(speaker["units"][0]["name"], "Poli Gigi");
+    assert_eq!(speaker["mode"], "voice_only");
+    let id = speaker["id"].as_str().unwrap().to_owned();
+    let path = format!("/api/v1/facilities/{f}/devices/{id}/placement");
+    let res = admin
+        .send(
+            "PUT",
+            &path,
+            Some(json!({ "mode": "display_voice", "unit_ids": [cashier] })),
+            true,
+        )
+        .await;
+    assert_eq!(res.status, StatusCode::UNPROCESSABLE_ENTITY, "{}", res.body);
+    assert_eq!(res.body["error"]["code"], "device.unit_not_placeable");
+    let res = admin
+        .send(
+            "PUT",
+            &path,
+            Some(json!({ "mode": "display_voice", "unit_ids": [] })),
+            true,
+        )
+        .await;
+    assert_eq!(res.status, StatusCode::OK, "{}", res.body);
+    assert_eq!(res.body["mode"], "display_voice");
+    let res = d
+        .send_with("GET", "/api/v1/devices/display/board", None, false, &h)
+        .await;
+    assert_eq!(
+        res.body["items"].as_array().unwrap().len(),
+        2,
+        "{}",
+        res.body
+    );
+}

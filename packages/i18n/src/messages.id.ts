@@ -332,6 +332,24 @@ export const messages = {
 	'devices.confirm_revoke': 'Cabut {name}? Perangkat langsung tidak bisa dipakai.',
 	'devices.last_seen': 'Terakhir aktif',
 	'devices.empty': 'Belum ada perangkat.',
+	'devices.units': 'Unit yang dilayani',
+	'devices.units_all': 'Semua unit',
+	'devices.units_help':
+		'Perangkat hanya menampilkan, memanggil, atau memberi nomor untuk unit yang dipilih. Tanpa pilihan, semua unit.',
+	'devices.mode': 'Mode',
+	'devices.mode.display_voice': 'Layar dan suara',
+	'devices.mode.display_only': 'Layar saja',
+	'devices.mode.voice_only': 'Suara saja',
+	'devices.mode_help':
+		'Suara saja cocok untuk ruang tunggu yang cukup mendengar panggilan; layarnya tetap gelap dan hemat daya.',
+	'devices.edit_placement': 'Atur unit',
+	'devices.placement_title': 'Unit dan mode {name}',
+	'devices.placed': 'Pengaturan {name} disimpan. Perangkat langsung mengikutinya.',
+	'device.mode_not_for_kiosk': 'Anjungan mandiri selalu memakai layar dan suara.',
+	'device.too_many_units': 'Pilih paling banyak 30 unit untuk satu perangkat.',
+	'device.unit_not_placeable':
+		'Unit ini tidak aktif atau belum punya nomor antrean yang bisa dipakai perangkat ini.',
+	'kiosk.unit_not_served': 'Anjungan ini tidak melayani unit tersebut.',
 	'permission.iam.device.manage': 'Menghubungkan dan mencabut perangkat kiosk',
 	'kiosk.pair.title': 'Hubungkan perangkat',
 	'kiosk.pair.help':

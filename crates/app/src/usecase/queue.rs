@@ -379,7 +379,7 @@ pub async fn board(app: &App, d: &DeviceSelf) -> AppResult<Vec<BoardUnit>> {
     };
     Ok(units
         .into_iter()
-        .filter(|u| u.is_active && u.kind == UnitKind::Outpatient.as_str())
+        .filter(|u| u.is_active && u.kind == UnitKind::Outpatient.as_str() && d.serves(u.id))
         .map(|u| {
             let mine: Vec<&VisitView> = visits.iter().filter(|v| v.unit_id == u.id).collect();
             let calling = mine
@@ -412,7 +412,7 @@ pub async fn kiosk_services(app: &App, d: &DeviceSelf) -> AppResult<Vec<KioskSer
     let mut out: Vec<KioskService> = Vec::new();
     for s in schedules
         .into_iter()
-        .filter(|s| s.is_active && s.employee_active)
+        .filter(|s| s.is_active && s.employee_active && d.serves(s.unit_id))
     {
         let item = KioskSchedule {
             schedule_id: s.id,
@@ -484,6 +484,9 @@ pub async fn kiosk_register(
     input: &KioskVisitRequest,
 ) -> AppResult<KioskTicket> {
     require_kind(d, DeviceKind::Kiosk)?;
+    if !d.serves(input.unit_id) {
+        return Err(AppError::invalid("unit_id", "kiosk.unit_not_served"));
+    }
     let facility = d.facility_id;
     let mut tx = app.facility_tx(facility).await?;
     let p = identify_in(app, &mut tx, d, &input.identifier, input.birth_date).await?;

@@ -1,41 +1,76 @@
 <!-- SPDX-License-Identifier: AGPL-3.0-or-later -->
-<!-- Kiosk (APM) and queue display devices of the active facility. -->
+<!-- Kiosk (APM) and queue display devices of the active facility: where
+     each one stands (the units it serves) and, for a display, whether it
+     shows the calls, says them, or both. -->
 <script lang="ts">
 	import type { Schemas } from '@rosela/api-client';
 	import { errorText, t } from '@rosela/i18n';
-	import { Badge, Button, Card, DataTable, Field, Input, Select } from '@rosela/ui';
+	import { Badge, Button, Card, Checkbox, DataTable, Field, Input, Select } from '@rosela/ui';
 	import { onMount } from 'svelte';
 	import { api } from '#lib/api.js';
 	import FormError from '#lib/components/form-error.svelte';
 	import { session } from '#lib/session.svelte.js';
 
+	type Kind = Schemas['DeviceKind'];
+	type Mode = Schemas['DeviceMode'];
+	type Placement = { mode: Mode; unit_ids: string[] };
+
+	/** Unit kinds each device kind can serve; the API checks the same. */
+	const PLACEABLE: Record<Kind, Schemas['UnitKind'][]> = {
+		kiosk: ['outpatient'],
+		queue_display: ['outpatient']
+	};
+	const MODES: Mode[] = ['display_voice', 'voice_only', 'display_only'];
+
 	const facility_id = session.facilityId!;
 	const path = { params: { path: { facility_id } } };
 	let items = $state<Schemas['Device'][]>([]);
+	let units = $state<Schemas['Unit'][]>([]);
 	let name = $state('');
-	let kind = $state<Schemas['DeviceKind']>('kiosk');
+	let kind = $state<Kind>('kiosk');
+	let placement = $state<Placement>({ mode: 'display_voice', unit_ids: [] });
 	let nameError = $state<string | null>(null);
 	let failure = $state<string | null>(null);
+	let notice = $state<string | null>(null);
 	let busy = $state(false);
 	/** The code just made; shown once. */
 	let pairing = $state<Schemas['DevicePairing'] | null>(null);
+	/** The device whose units and mode are being changed. */
+	let editing = $state<{ device: Schemas['Device']; placement: Placement } | null>(null);
+
+	const choices = (k: Kind) => units.filter((u) => u.is_active && PLACEABLE[k].includes(u.kind));
 
 	async function load() {
-		const { data, error } = await api.GET('/api/v1/facilities/{facility_id}/devices', path);
-		if (data) items = data.items;
-		else failure = errorText(error);
+		const [d, u] = await Promise.all([
+			api.GET('/api/v1/facilities/{facility_id}/devices', path),
+			api.GET('/api/v1/facilities/{facility_id}/units', path)
+		]);
+		if (d.data) items = d.data.items;
+		else failure = errorText(d.error);
+		if (u.data) units = u.data.items;
 	}
 	onMount(load);
+
+	function toggle(list: string[], id: string, on: boolean) {
+		return on ? [...new Set([...list, id])] : list.filter((x) => x !== id);
+	}
 
 	async function add(e: SubmitEvent) {
 		e.preventDefault();
 		failure = null;
+		notice = null;
 		nameError = name.trim() ? null : t('common.required');
 		if (nameError) return;
 		busy = true;
+		const allowed = new Set(choices(kind).map((u) => u.id));
 		const { data, error } = await api.POST('/api/v1/facilities/{facility_id}/devices', {
 			...path,
-			body: { name: name.trim(), kind }
+			body: {
+				name: name.trim(),
+				kind,
+				mode: kind === 'kiosk' ? 'display_voice' : placement.mode,
+				unit_ids: placement.unit_ids.filter((id) => allowed.has(id))
+			}
 		});
 		busy = false;
 		if (!data) {
@@ -44,6 +79,32 @@
 		}
 		pairing = data;
 		name = '';
+		placement = { mode: 'display_voice', unit_ids: [] };
+		await load();
+	}
+
+	function edit(d: Schemas['Device']) {
+		notice = null;
+		editing = { device: d, placement: { mode: d.mode, unit_ids: d.units.map((u) => u.id) } };
+	}
+
+	async function save(e: SubmitEvent) {
+		e.preventDefault();
+		if (!editing) return;
+		failure = null;
+		busy = true;
+		const { device, placement: p } = editing;
+		const { data, error } = await api.PUT(
+			'/api/v1/facilities/{facility_id}/devices/{device_id}/placement',
+			{ params: { path: { facility_id, device_id: device.id } }, body: p }
+		);
+		busy = false;
+		if (!data) {
+			failure = errorText(error);
+			return;
+		}
+		notice = t('devices.placed', { name: data.name });
+		editing = null;
 		await load();
 	}
 
@@ -66,6 +127,7 @@
 		});
 		if (error) failure = errorText(error);
 		if (pairing?.device.id === d.id) pairing = null;
+		if (editing?.device.id === d.id) editing = null;
 		await load();
 	}
 
@@ -73,7 +135,36 @@
 		at ? new Date(at).toLocaleString('id-ID', { dateStyle: 'medium', timeStyle: 'short' }) : '–';
 	const tone = (status: string) =>
 		status === 'paired' ? 'success' : status === 'waiting' ? 'primary' : 'neutral';
+	const unitNames = (d: Schemas['Device']) =>
+		d.units.length ? d.units.map((u) => u.name).join(', ') : t('devices.units_all');
 </script>
+
+{#snippet placementFields(k: Kind, p: Placement, idPrefix: string)}
+	{#if k === 'queue_display'}
+		<Field label={t('devices.mode')} id="{idPrefix}-mode" hint={t('devices.mode_help')}>
+			<Select id="{idPrefix}-mode" bind:value={p.mode}>
+				{#each MODES as m (m)}
+					<option value={m}>{t(`devices.mode.${m}`)}</option>
+				{/each}
+			</Select>
+		</Field>
+	{/if}
+	<fieldset class="grid gap-2 sm:col-span-full">
+		<legend class="mb-1.5 text-sm font-medium">{t('devices.units')}</legend>
+		<p class="text-sm text-muted-foreground">{t('devices.units_help')}</p>
+		<div class="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
+			{#each choices(k) as u (u.id)}
+				<label class="flex items-center gap-2 text-sm">
+					<Checkbox
+						checked={p.unit_ids.includes(u.id)}
+						onchange={(e) => (p.unit_ids = toggle(p.unit_ids, u.id, e.currentTarget.checked))}
+					/>
+					{u.name}
+				</label>
+			{/each}
+		</div>
+	</fieldset>
+{/snippet}
 
 <div class="grid gap-1">
 	<h1 class="text-2xl font-extrabold">{t('devices.title')}</h1>
@@ -81,7 +172,7 @@
 </div>
 
 <Card title={t('devices.add')}>
-	<form class="grid gap-4 sm:grid-cols-[1fr_16rem_auto] sm:items-end" onsubmit={add} novalidate>
+	<form class="grid gap-4 sm:grid-cols-[1fr_16rem_16rem] sm:items-start" onsubmit={add} novalidate>
 		<Field label={t('devices.name')} id="name" error={nameError ?? undefined}>
 			<Input id="name" bind:value={name} placeholder="APM lobi utama" invalid={!!nameError} />
 		</Field>
@@ -91,11 +182,13 @@
 				<option value="queue_display">{t('devices.kind.queue_display')}</option>
 			</Select>
 		</Field>
-		<Button type="submit" loading={busy}>{t('action.add')}</Button>
+		{@render placementFields(kind, placement, 'new')}
+		<div><Button type="submit" loading={busy}>{t('action.add')}</Button></div>
 	</form>
 </Card>
 
 <FormError message={failure} />
+{#if notice}<p class="text-sm text-success" role="status">{notice}</p>{/if}
 
 {#if pairing}
 	<Card
@@ -108,21 +201,49 @@
 	</Card>
 {/if}
 
+{#if editing}
+	<Card title={t('devices.placement_title', { name: editing.device.name })}>
+		<form class="grid gap-4 sm:grid-cols-[16rem_1fr] sm:items-start" onsubmit={save} novalidate>
+			{@render placementFields(editing.device.kind, editing.placement, 'edit')}
+			<div class="flex gap-2 sm:col-span-full">
+				<Button type="submit" loading={busy}>{t('action.save')}</Button>
+				<Button variant="ghost" onclick={() => (editing = null)}>{t('action.cancel')}</Button>
+			</div>
+		</form>
+	</Card>
+{/if}
+
 <Card>
 	<DataTable
-		columns={[t('devices.name'), t('devices.kind'), 'Status', t('devices.last_seen'), '']}
+		columns={[
+			t('devices.name'),
+			t('devices.kind'),
+			t('devices.units'),
+			'Status',
+			t('devices.last_seen'),
+			''
+		]}
 		rows={items}
 		empty={t('devices.empty')}
 	>
 		{#snippet row(d)}
 			<td class="px-3 py-2 font-medium">{d.name}</td>
-			<td class="px-3 py-2">{t(`devices.kind.${d.kind}`)}</td>
+			<td class="px-3 py-2">
+				{t(`devices.kind.${d.kind}`)}
+				{#if d.kind === 'queue_display'}
+					<span class="block text-xs text-muted-foreground">{t(`devices.mode.${d.mode}`)}</span>
+				{/if}
+			</td>
+			<td class="px-3 py-2 text-muted-foreground">{unitNames(d)}</td>
 			<td class="px-3 py-2">
 				<Badge tone={tone(d.status)}>{t(`devices.status.${d.status}`)}</Badge>
 			</td>
 			<td class="px-3 py-2 text-muted-foreground">{time(d.last_seen_at)}</td>
 			<td class="px-3 py-2 text-right whitespace-nowrap">
 				{#if d.status !== 'revoked'}
+					<Button variant="ghost" size="sm" onclick={() => edit(d)}>
+						{t('devices.edit_placement')}
+					</Button>
 					<Button variant="ghost" size="sm" onclick={() => renew(d)}>
 						{t('devices.new_code')}
 					</Button>

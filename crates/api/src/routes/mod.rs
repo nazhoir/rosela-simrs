@@ -907,6 +907,10 @@ pub fn v1() -> Router<App> {
             "/facilities/{facility_id}/devices/{device_id}/pairing-code",
             post(devices::renew),
         )
+        .route(
+            "/facilities/{facility_id}/devices/{device_id}/placement",
+            put(devices::place),
+        )
         .route("/devices/pair", post(devices::pair))
         .route("/devices/me", get(devices::me))
         .route("/auth/password", post(users::change_password))

@@ -969,7 +969,7 @@
           "devices"
         ],
         "summary": "Live calls for the queue display",
-        "description": "`queue.called` carries `unit_name`, `queue_code` and `initials` (announce\nit); `queue.changed` means the board should be reloaded. The stream\nsends `stream.ended` and closes when the device is revoked.",
+        "description": "`queue.called` carries `unit_name`, `queue_code` and `initials` (announce\nit); `queue.changed` means the board should be reloaded. Only events of\nthe units the display serves are sent. `device.changed` means an admin\nchanged this display's units or mode: read `/devices/me` again. The\nstream sends `stream.ended` and closes when the device is revoked.",
         "operationId": "displayEvents",
         "responses": {
           "200": {
@@ -1169,7 +1169,7 @@
         "tags": [
           "devices"
         ],
-        "summary": "Called by the device: who it is and which facility it serves",
+        "summary": "Called by the device: who it is, which facility and units it serves and its mode",
         "operationId": "deviceSelf",
         "responses": {
           "200": {
@@ -3253,6 +3253,87 @@
             }
           },
           "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/facilities/{facility_id}/devices/{device_id}/placement": {
+      "put": {
+        "tags": [
+          "devices"
+        ],
+        "summary": "Sets the units a device serves and, for a queue display, its mode",
+        "operationId": "placeDevice",
+        "parameters": [
+          {
+            "name": "facility_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "device_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DevicePlacement"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Device"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "422": {
             "description": "",
             "content": {
               "application/json": {
@@ -20457,6 +20538,8 @@
           "id",
           "name",
           "kind",
+          "mode",
+          "units",
           "status",
           "created_at"
         ],
@@ -20479,6 +20562,9 @@
             ],
             "format": "date-time"
           },
+          "mode": {
+            "$ref": "#/components/schemas/DeviceMode"
+          },
           "name": {
             "type": "string"
           },
@@ -20499,6 +20585,13 @@
           "status": {
             "type": "string",
             "description": "`waiting` for a pairing code to be used, `paired`, or `revoked`."
+          },
+          "units": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DeviceUnit"
+            },
+            "description": "The units the device serves. Empty: every unit of the facility."
           }
         }
       },
@@ -20507,6 +20600,15 @@
         "enum": [
           "kiosk",
           "queue_display"
+        ]
+      },
+      "DeviceMode": {
+        "type": "string",
+        "description": "What a queue display does with a call. A kiosk always uses `display_voice`.",
+        "enum": [
+          "display_voice",
+          "display_only",
+          "voice_only"
         ]
       },
       "DevicePaired": {
@@ -20546,12 +20648,35 @@
           }
         }
       },
+      "DevicePlacement": {
+        "type": "object",
+        "description": "Where a device stands and what it does there.",
+        "required": [
+          "mode",
+          "unit_ids"
+        ],
+        "properties": {
+          "mode": {
+            "$ref": "#/components/schemas/DeviceMode"
+          },
+          "unit_ids": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "description": "The units it serves. Empty: every unit."
+          }
+        }
+      },
       "DeviceSelf": {
         "type": "object",
         "required": [
           "id",
           "name",
           "kind",
+          "mode",
+          "unit_ids",
           "facility_id",
           "facility_name"
         ],
@@ -20569,6 +20694,34 @@
           },
           "kind": {
             "$ref": "#/components/schemas/DeviceKind"
+          },
+          "mode": {
+            "$ref": "#/components/schemas/DeviceMode"
+          },
+          "name": {
+            "type": "string"
+          },
+          "unit_ids": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "description": "The units the device serves. Empty: every unit of the facility."
+          }
+        }
+      },
+      "DeviceUnit": {
+        "type": "object",
+        "description": "A unit a device serves.",
+        "required": [
+          "id",
+          "name"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
           },
           "name": {
             "type": "string"
@@ -24325,6 +24478,8 @@
                 "id",
                 "name",
                 "kind",
+                "mode",
+                "units",
                 "status",
                 "created_at"
               ],
@@ -24347,6 +24502,9 @@
                   ],
                   "format": "date-time"
                 },
+                "mode": {
+                  "$ref": "#/components/schemas/DeviceMode"
+                },
                 "name": {
                   "type": "string"
                 },
@@ -24367,6 +24525,13 @@
                 "status": {
                   "type": "string",
                   "description": "`waiting` for a pairing code to be used, `paired`, or `revoked`."
+                },
+                "units": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/DeviceUnit"
+                  },
+                  "description": "The units the device serves. Empty: every unit of the facility."
                 }
               }
             }
@@ -28526,8 +28691,19 @@
           "kind": {
             "$ref": "#/components/schemas/DeviceKind"
           },
+          "mode": {
+            "$ref": "#/components/schemas/DeviceMode"
+          },
           "name": {
             "type": "string"
+          },
+          "unit_ids": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "description": "The units it serves. Empty or left out: every unit."
           }
         }
       },

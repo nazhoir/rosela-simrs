@@ -41,6 +41,29 @@ USB barcode scanners need no setup: they type like a keyboard and end with Enter
 registration page, a scan anywhere outside a field (a patient card, a BPJS card) fills the search
 and looks the patient up. A scan into a field works as typing.
 
+## Where a kiosk or display stands
+
+Under **Perangkat** (Administrasi) an admin chooses, for each kiosk and queue display, the units it
+serves, when adding it or later with **Atur unit**:
+
+- A **queue display** shows and calls only the numbers of its units: a display at the dental
+  clinic shows Poli Gigi alone. It hears no calls of other units.
+- A **kiosk** offers only its units, and refuses a number for any other unit.
+- With no unit chosen, the device serves every unit of the facility, as before.
+
+A queue display also has a **mode**:
+
+- **Layar dan suara** (default): shows the calls and says them.
+- **Layar saja**: shows the calls without sound; the voice pack is not even loaded.
+- **Suara saja**: says the calls; the screen stays black with the device's name, whether sound is
+  on, and the last call in small print. The board and the bed counts are never loaded, so a small
+  PC or a TV stick with a speaker is enough. Put such a device where hearing the call is enough,
+  for example the corridor of a polyclinic.
+
+A change takes effect at once: a display reads its settings again as soon as the admin saves; a
+kiosk does so when it goes back to its start screen. Only queue displays have a mode; a kiosk always
+shows its screen.
+
 ## Queue display voice
 
 The queue display says each call out loud, for example "Nomor antrean P D lima belas, silakan ke

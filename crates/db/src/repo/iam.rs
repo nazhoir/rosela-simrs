@@ -761,6 +761,7 @@ pub struct DeviceRow {
     pub facility_id: Uuid,
     pub name: String,
     pub kind: String,
+    pub mode: String,
     pub pairing_expires_at: Option<OffsetDateTime>,
     pub paired_at: Option<OffsetDateTime>,
     pub last_seen_at: Option<OffsetDateTime>,
@@ -795,7 +796,7 @@ pub async fn insert_device(
 pub async fn list_devices(c: &mut PgConnection, facility_id: Uuid) -> sqlx::Result<Vec<DeviceRow>> {
     sqlx::query_as!(
         DeviceRow,
-        "SELECT id, facility_id, name, kind, pairing_expires_at, paired_at, last_seen_at, revoked_at,
+        "SELECT id, facility_id, name, kind, mode, pairing_expires_at, paired_at, last_seen_at, revoked_at,
                 created_at
          FROM iam.device WHERE facility_id = $1 ORDER BY created_at DESC",
         facility_id
@@ -840,7 +841,7 @@ pub async fn pair_device(
          SET token_hash = $2, paired_at = now(), last_seen_at = now(),
              pairing_code_hash = NULL, pairing_expires_at = NULL
          WHERE pairing_code_hash = $1 AND pairing_expires_at > now() AND revoked_at IS NULL
-         RETURNING id, facility_id, name, kind, pairing_expires_at, paired_at, last_seen_at,
+         RETURNING id, facility_id, name, kind, mode, pairing_expires_at, paired_at, last_seen_at,
                    revoked_at, created_at",
         pairing_code_hash,
         token_hash
@@ -858,7 +859,7 @@ pub async fn device_by_token(
         DeviceRow,
         "UPDATE iam.device SET last_seen_at = now()
          WHERE token_hash = $1 AND revoked_at IS NULL
-         RETURNING id, facility_id, name, kind, pairing_expires_at, paired_at, last_seen_at,
+         RETURNING id, facility_id, name, kind, mode, pairing_expires_at, paired_at, last_seen_at,
                    revoked_at, created_at",
         token_hash
     )
@@ -882,6 +883,70 @@ pub async fn revoke_device(
     .await?
     .rows_affected()
         == 1)
+}
+
+/// The units each device of a facility serves, as (device, unit) pairs.
+pub async fn device_units(
+    c: &mut PgConnection,
+    facility_id: Uuid,
+) -> sqlx::Result<Vec<(Uuid, Uuid)>> {
+    Ok(sqlx::query!(
+        "SELECT du.device_id, du.unit_id
+         FROM iam.device_unit du JOIN iam.device d ON d.id = du.device_id
+         WHERE d.facility_id = $1",
+        facility_id
+    )
+    .fetch_all(c)
+    .await?
+    .into_iter()
+    .map(|r| (r.device_id, r.unit_id))
+    .collect())
+}
+
+/// The units one device serves.
+pub async fn device_unit_ids(c: &mut PgConnection, device_id: Uuid) -> sqlx::Result<Vec<Uuid>> {
+    sqlx::query_scalar!(
+        "SELECT unit_id FROM iam.device_unit WHERE device_id = $1 ORDER BY unit_id",
+        device_id
+    )
+    .fetch_all(c)
+    .await
+}
+
+/// Sets the mode and units of a device (a new one too) that is not revoked. Returns false
+/// when there is no such device in the facility.
+pub async fn set_device_placement(
+    c: &mut PgConnection,
+    facility_id: Uuid,
+    id: Uuid,
+    mode: &str,
+    unit_ids: &[Uuid],
+) -> sqlx::Result<bool> {
+    let found = sqlx::query!(
+        "UPDATE iam.device SET mode = $3
+         WHERE id = $2 AND facility_id = $1 AND revoked_at IS NULL",
+        facility_id,
+        id,
+        mode
+    )
+    .execute(&mut *c)
+    .await?
+    .rows_affected()
+        == 1;
+    if !found {
+        return Ok(false);
+    }
+    sqlx::query!("DELETE FROM iam.device_unit WHERE device_id = $1", id)
+        .execute(&mut *c)
+        .await?;
+    sqlx::query!(
+        "INSERT INTO iam.device_unit (device_id, unit_id) SELECT $1, unnest($2::uuid[])",
+        id,
+        unit_ids
+    )
+    .execute(&mut *c)
+    .await?;
+    Ok(true)
 }
 
 // ----- user and employee ------------------------------------------------------

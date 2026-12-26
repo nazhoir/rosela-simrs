@@ -9,7 +9,7 @@ use axum::extract::{Path, State};
 use http::StatusCode;
 use rosela_app::App;
 use rosela_app::dto::{
-    Device, DevicePaired, DevicePairing, DeviceSelf, List, NewDevice, PairRequest,
+    Device, DevicePaired, DevicePairing, DevicePlacement, DeviceSelf, List, NewDevice, PairRequest,
 };
 use rosela_app::usecase::devices as uc;
 use uuid::Uuid;
@@ -58,6 +58,22 @@ pub async fn renew(
     ))
 }
 
+/// Sets the units a device serves and, for a queue display, its mode
+#[utoipa::path(put, path = "/api/v1/facilities/{facility_id}/devices/{device_id}/placement", operation_id = "placeDevice", tag = "devices",
+    params(("facility_id" = Uuid, Path), ("device_id" = Uuid, Path)), request_body = DevicePlacement,
+    responses((status = 200, body = Device), (status = 403, body = ErrorBody), (status = 404, body = ErrorBody), (status = 422, body = ErrorBody)))]
+pub async fn place(
+    State(app): State<App>,
+    Meta(meta): Meta,
+    a: Auth,
+    Path((facility_id, device_id)): Path<(Uuid, Uuid)>,
+    Json(req): Json<DevicePlacement>,
+) -> ApiResult<Json<Device>> {
+    Ok(Json(
+        uc::place(&app, &meta, &a.principal, facility_id, device_id, &req).await?,
+    ))
+}
+
 /// Signs the device out for good
 #[utoipa::path(delete, path = "/api/v1/facilities/{facility_id}/devices/{device_id}", operation_id = "revokeDevice", tag = "devices",
     params(("facility_id" = Uuid, Path), ("device_id" = Uuid, Path)),
@@ -83,7 +99,7 @@ pub async fn pair(
     Ok(Json(uc::pair(&app, &meta, &req.pairing_code).await?))
 }
 
-/// Called by the device: who it is and which facility it serves
+/// Called by the device: who it is, which facility and units it serves and its mode
 #[utoipa::path(get, path = "/api/v1/devices/me", operation_id = "deviceSelf", tag = "devices",
     responses((status = 200, body = DeviceSelf), (status = 401, body = ErrorBody)))]
 pub async fn me(DeviceAuth(device): DeviceAuth) -> Json<DeviceSelf> {

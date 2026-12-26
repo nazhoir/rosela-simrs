@@ -372,11 +372,18 @@ pub fn patient_body(nik: &str, name: &str) -> Value {
 
 /// Pairs a new device of a kind and returns its `Authorization` header value.
 pub async fn paired_device(admin: &mut Client, facility: &str, kind: &str) -> String {
+    paired_device_with(
+        admin,
+        facility,
+        json!({ "name": format!("Perangkat {kind}"), "kind": kind }),
+    )
+    .await
+}
+
+/// Pairs a new device made from `body` (name, kind, mode, unit_ids).
+pub async fn paired_device_with(admin: &mut Client, facility: &str, body: Value) -> String {
     let res = admin
-        .post(
-            &format!("/api/v1/facilities/{facility}/devices"),
-            json!({ "name": format!("Perangkat {kind}"), "kind": kind }),
-        )
+        .post(&format!("/api/v1/facilities/{facility}/devices"), body)
         .await;
     assert_eq!(res.status, StatusCode::CREATED, "{}", res.body);
     let code = res.body["pairing_code"].as_str().unwrap().to_owned();
