@@ -71,7 +71,10 @@ impl App {
             .await
             .context("connecting to PostgreSQL")?;
         let redis = redis::Client::open(config.redis.url.as_str()).context("parsing Redis URL")?;
-        let manager = redis::aio::ConnectionManager::new(redis)
+        // The default of 500 ms is too short for a server on a slow disk.
+        let timeouts = redis::aio::ConnectionManagerConfig::new()
+            .set_response_timeout(Some(std::time::Duration::from_secs(5)));
+        let manager = redis::aio::ConnectionManager::new_with_config(redis, timeouts)
             .await
             .context("connecting to Redis")?;
         Self::new(config, db, manager)

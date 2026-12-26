@@ -19,6 +19,9 @@ use std::time::Duration;
 pub const STREAM: &str = "jobs";
 pub const GROUP: &str = "rosela-worker";
 
+/// How long one stream read waits on the server for a job.
+const BLOCK: Duration = Duration::from_secs(5);
+
 /// Job kinds known to this version. Unknown kinds are left pending so that a
 /// newer worker can pick them up during a rolling upgrade.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -38,9 +41,7 @@ impl JobKind {
 
 pub async fn run(app: App, shutdown: impl std::future::Future<Output = ()>) -> anyhow::Result<()> {
     let client = redis::Client::open(app.config.redis.url.as_str()).context("parsing Redis URL")?;
-    let mut redis = ConnectionManager::new(client)
-        .await
-        .context("connecting to Redis")?;
+    let mut redis = connect(client).await.context("connecting to Redis")?;
     let stream = format!("{}{STREAM}", app.config.redis.key_prefix);
     ensure_group(&mut redis, &stream).await?;
     let consumer = format!("worker-{}", std::process::id());
@@ -86,6 +87,14 @@ async fn housekeeping(app: App) {
     }
 }
 
+/// The client gives up on a reply after 500 ms by default, which would fail
+/// every read of an idle stream. It must wait longer than [`BLOCK`].
+async fn connect(client: redis::Client) -> redis::RedisResult<ConnectionManager> {
+    let config = redis::aio::ConnectionManagerConfig::new()
+        .set_response_timeout(Some(BLOCK + Duration::from_secs(5)));
+    ConnectionManager::new_with_config(client, config).await
+}
+
 async fn ensure_group(redis: &mut ConnectionManager, stream: &str) -> anyhow::Result<()> {
     let res: redis::RedisResult<()> = redis::cmd("XGROUP")
         .arg("CREATE")
@@ -110,7 +119,7 @@ async fn read_batch(
     let opts = redis::streams::StreamReadOptions::default()
         .group(GROUP, consumer)
         .count(16)
-        .block(5_000);
+        .block(BLOCK.as_millis() as usize);
     let reply: Option<redis::streams::StreamReadReply> =
         redis::AsyncCommands::xread_options(redis, &[stream], &[">"], &opts).await?;
     let Some(reply) = reply else { return Ok(()) };
@@ -128,4 +137,25 @@ async fn read_batch(
         }
     }
     Ok(())
+}
+
+#[cfg(test)]
+mod tests {
+    #![allow(clippy::unwrap_used)]
+
+    use super::*;
+    use rosela_local_kv::LocalKv;
+
+    #[tokio::test]
+    async fn an_idle_stream_is_not_an_error() {
+        let kv = LocalKv::start("127.0.0.1:0".parse().unwrap(), None)
+            .await
+            .unwrap();
+        let client = redis::Client::open(kv.url()).unwrap();
+        let mut redis = connect(client).await.unwrap();
+        ensure_group(&mut redis, STREAM).await.unwrap();
+        let started = std::time::Instant::now();
+        read_batch(&mut redis, STREAM, "c").await.unwrap();
+        assert!(started.elapsed() >= BLOCK);
+    }
 }
