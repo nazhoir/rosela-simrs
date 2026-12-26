@@ -3002,6 +3002,16 @@ dependencies = [
 ]
 
 [[package]]
+name = "rosela-local-kv"
+version = "0.1.0"
+dependencies = [
+ "futures-util",
+ "redis",
+ "tokio",
+ "tracing",
+]
+
+[[package]]
 name = "rosela-migrate-khanza"
 version = "0.1.0"
 dependencies = [
