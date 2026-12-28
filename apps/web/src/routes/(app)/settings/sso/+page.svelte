@@ -4,9 +4,12 @@
 <script lang="ts">
 	import type { Schemas } from '@rosela/api-client';
 	import { errorText, formatDateTime, t } from '@rosela/i18n';
-	import { Alert, Badge, Button, Card, Checkbox, Dialog, Field, Input, Textarea } from '@rosela/ui';
+	import { Badge, Button, Card, Checkbox, Dialog, Field, Input, Textarea } from '@rosela/ui';
 	import { onMount } from 'svelte';
 	import { api } from '#lib/api.js';
+	import ClientSecret, {
+		type ClientSecret as ClientSecretValue
+	} from '#lib/components/client-secret.svelte';
 	import FormActions from '#lib/components/form-actions.svelte';
 	import FormError from '#lib/components/form-error.svelte';
 
@@ -14,7 +17,7 @@
 	let failure = $state<string | null>(null);
 	let busy = $state(false);
 	let adding = $state(false);
-	let secret = $state<{ client_id: string; secret: string } | null>(null);
+	let secret = $state<ClientSecretValue | null>(null);
 	let editing = $state<string | null>(null);
 	let form = $state({
 		client_id: '',
@@ -109,14 +112,7 @@
 	<code>{origin}/.well-known/openid-configuration</code>
 </p>
 
-{#if secret}
-	<Alert tone="success">
-		Client secret untuk <b>{secret.client_id}</b>. Simpan sekarang, karena tidak akan ditampilkan
-		lagi:
-		<code class="mt-2 block break-all rounded bg-muted p-2">{secret.secret}</code>
-		<Button class="mt-2" variant="outline" onclick={() => (secret = null)}>Sudah disimpan</Button>
-	</Alert>
-{/if}
+<ClientSecret bind:value={secret} advice="Simpan sekarang, karena tidak akan ditampilkan lagi:" />
 <FormError message={adding || editing ? null : failure} />
 
 <Card title="Aplikasi terdaftar">

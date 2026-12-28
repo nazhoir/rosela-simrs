@@ -10,7 +10,7 @@
 	import { api } from '#lib/api.js';
 	import FormActions from '#lib/components/form-actions.svelte';
 	import FormError from '#lib/components/form-error.svelte';
-	import { validate } from '#lib/forms.js';
+	import { toggle, validate } from '#lib/forms.js';
 	import { session } from '#lib/session.svelte.js';
 
 	const facility_id = session.facilityId!;
@@ -49,12 +49,6 @@
 		note = null;
 		editing = role?.id ?? 'new';
 		form = { name: role?.name ?? '', permissions: [...(role?.permissions ?? [])] };
-	}
-
-	function toggle(code: string, on: boolean) {
-		form.permissions = on
-			? [...new Set([...form.permissions, code])]
-			: form.permissions.filter((c) => c !== code);
 	}
 
 	async function save(e: SubmitEvent) {
@@ -136,7 +130,9 @@
 								class="mt-0.5"
 								checked={form.permissions.includes(p.code)}
 								disabled={!session.can(p.code)}
-								onchange={(e) => toggle(p.code, e.currentTarget.checked)}
+								onchange={(e) => {
+									form.permissions = toggle(form.permissions, p.code, e.currentTarget.checked);
+								}}
 							/>
 							<span>
 								{t(`permission.${p.code}`)}

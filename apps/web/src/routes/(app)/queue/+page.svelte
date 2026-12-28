@@ -15,6 +15,7 @@
 	import FormError from '#lib/components/form-error.svelte';
 	import { connectEvents } from '#lib/events.js';
 	import { formatTime, readNumber, sexShort } from '#lib/format.js';
+	import { activeUnits } from '#lib/reference.js';
 	import { session } from '#lib/session.svelte.js';
 
 	type Entry = Schemas['QueueEntry'];
@@ -92,12 +93,12 @@
 	onMount(() => {
 		void (async () => {
 			const [u, s] = await Promise.all([
-				api.GET('/api/v1/facilities/{facility_id}/units', { params: { path: { facility_id } } }),
+				activeUnits(facility_id, 'outpatient'),
 				api.GET('/api/v1/facilities/{facility_id}/schedules', {
 					params: { path: { facility_id }, query: { today: true } }
 				})
 			]);
-			units = (u.data?.items ?? []).filter((x) => x.kind === 'outpatient' && x.is_active);
+			units = u.units;
 			schedules = s.data?.items ?? [];
 			const saved = localStorage.getItem(STORAGE);
 			unitId = units.find((x) => x.id === saved)?.id ?? units[0]?.id ?? '';

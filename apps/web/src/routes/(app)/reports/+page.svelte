@@ -8,15 +8,15 @@
 	import { errorText, t } from '@rosela/i18n';
 	import { Button, Card, Field, Input } from '@rosela/ui';
 	import { api } from '#lib/api.js';
+	import { downloadCsv, toCsv } from '#lib/browser.js';
 	import FormError from '#lib/components/form-error.svelte';
-	import { formatDate } from '#lib/format.js';
+	import { formatDate, monthStart, today } from '#lib/format.js';
 	import { session } from '#lib/session.svelte.js';
 
 	type View = 'inpatient' | 'morbidity_inpatient' | 'morbidity_outpatient' | 'outpatient';
 	const facility_id = session.facilityId!;
-	const today = () => new Date().toLocaleDateString('sv-SE', { timeZone: 'Asia/Jakarta' });
 	let view = $state<View>('inpatient');
-	let from = $state(today().slice(0, 8) + '01');
+	let from = $state(monthStart());
 	let to = $state(today());
 	let failure = $state<string | null>(null);
 	let inpatient = $state<Schemas['InpatientReport'] | null>(null);
@@ -86,18 +86,8 @@
 		{ key: 'ndr', label: 'NDR (‰)' }
 	];
 
-	function download(name: string, rows: (string | number | null | undefined)[][]) {
-		const cell = (v: string | number | null | undefined) => {
-			const s = v === null || v === undefined ? '' : String(v);
-			return /[",;\n]/.test(s) ? `"${s.replaceAll('"', '""')}"` : s;
-		};
-		const text = rows.map((r) => r.map(cell).join(',')).join('\n');
-		const url = URL.createObjectURL(new Blob([text], { type: 'text/csv;charset=utf-8' }));
-		const a = document.createElement('a');
-		a.href = url;
-		a.download = `${name}-${from}-${to}.csv`;
-		a.click();
-		URL.revokeObjectURL(url);
+	function download(name: string, rows: Parameters<typeof toCsv>[0]) {
+		downloadCsv(`${name}-${from}-${to}.csv`, toCsv(rows));
 	}
 
 	function exportCsv() {

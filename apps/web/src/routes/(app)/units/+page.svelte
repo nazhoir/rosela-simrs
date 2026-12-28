@@ -3,9 +3,10 @@
 	import type { Schemas } from '@rosela/api-client';
 	import { unitForm, unitKind } from '@rosela/forms';
 	import { errorText, t } from '@rosela/i18n';
-	import { Badge, Button, Card, DataTable, Dialog, Field, Input, Select } from '@rosela/ui';
+	import { Button, Card, DataTable, Dialog, Field, Input, Select } from '@rosela/ui';
 	import { onMount } from 'svelte';
 	import { api } from '#lib/api.js';
+	import ActiveBadge from '#lib/components/active-badge.svelte';
 	import FormActions from '#lib/components/form-actions.svelte';
 	import FormError from '#lib/components/form-error.svelte';
 	import { validate } from '#lib/forms.js';
@@ -147,9 +148,7 @@
 				{/if}
 			</td>
 			<td class="px-3 py-2">
-				<Badge tone={u.is_active ? 'success' : 'neutral'}>
-					{u.is_active ? 'Aktif' : 'Nonaktif'}
-				</Badge>
+				<ActiveBadge active={u.is_active} />
 			</td>
 		{/snippet}
 	</DataTable>

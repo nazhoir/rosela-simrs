@@ -7,6 +7,7 @@
 	import { Button, Card, Field, Input } from '@rosela/ui';
 	import { onMount } from 'svelte';
 	import { api } from '#lib/api.js';
+	import { downloadCsv, toCsv } from '#lib/browser.js';
 	import FormError from '#lib/components/form-error.svelte';
 	import { session } from '#lib/session.svelte.js';
 
@@ -50,16 +51,11 @@
 
 	function download() {
 		if (!stats) return;
-		const lines = [
-			'tanggal,kunjungan,batal',
-			...stats.per_day.map((d) => `${d.day},${d.visits},${d.cancelled}`)
+		const rows = [
+			['tanggal', 'kunjungan', 'batal'],
+			...stats.per_day.map((d) => [d.day, d.visits, d.cancelled])
 		];
-		const url = URL.createObjectURL(new Blob([lines.join('\n') + '\n'], { type: 'text/csv' }));
-		const a = document.createElement('a');
-		a.href = url;
-		a.download = `kunjungan-${stats.from}-${stats.to}.csv`;
-		a.click();
-		URL.revokeObjectURL(url);
+		downloadCsv(`kunjungan-${stats.from}-${stats.to}.csv`, `${toCsv(rows)}\n`);
 	}
 </script>
 

@@ -20,7 +20,7 @@
 	import { api } from '#lib/api.js';
 	import FormActions from '#lib/components/form-actions.svelte';
 	import FormError from '#lib/components/form-error.svelte';
-	import { validate } from '#lib/forms.js';
+	import { toggle, validate } from '#lib/forms.js';
 	import { session } from '#lib/session.svelte.js';
 
 	const facility_id = session.facilityId!;
@@ -76,10 +76,6 @@
 		employees = e.data?.items ?? [];
 	}
 	onMount(load);
-
-	function toggle(list: string[], id: string, on: boolean): string[] {
-		return on ? [...new Set([...list, id])] : list.filter((x) => x !== id);
-	}
 
 	function fieldError(error: unknown): Record<string, string> | null {
 		const field = (error as { error?: { params?: { field?: string } } }).error?.params?.field;
@@ -265,8 +261,9 @@
 					<label class="flex items-center gap-2 text-sm">
 						<Checkbox
 							checked={form.role_ids.includes(role.id)}
-							onchange={(e) =>
-								(form.role_ids = toggle(form.role_ids, role.id, e.currentTarget.checked))}
+							onchange={(e) => {
+								form.role_ids = toggle(form.role_ids, role.id, e.currentTarget.checked);
+							}}
 						/>
 						{role.name}
 					</label>

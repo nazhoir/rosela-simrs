@@ -19,6 +19,7 @@
 	import { cardLines, ticketLines } from '#lib/receipts.js';
 	import { listenForScans } from '#lib/scanner.js';
 	import { formatDate, sexShort } from '#lib/format.js';
+	import { activeUnits } from '#lib/reference.js';
 	import { session } from '#lib/session.svelte.js';
 
 	const facility_id = session.facilityId!;
@@ -53,12 +54,12 @@
 
 	onMount(async () => {
 		const [u, s] = await Promise.all([
-			api.GET('/api/v1/facilities/{facility_id}/units', { params: { path: { facility_id } } }),
+			activeUnits(facility_id, 'outpatient'),
 			api.GET('/api/v1/facilities/{facility_id}/schedules', {
 				params: { path: { facility_id }, query: { today: true } }
 			})
 		]);
-		units = (u.data?.items ?? []).filter((x) => x.kind === 'outpatient' && x.is_active);
+		units = u.units;
 		schedules = s.data?.items ?? [];
 		if (u.error) failure = errorText(u.error);
 	});

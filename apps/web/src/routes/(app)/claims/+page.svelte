@@ -10,7 +10,7 @@
 	import FormActions from '#lib/components/form-actions.svelte';
 	import Facts from '#lib/components/facts.svelte';
 	import FormError from '#lib/components/form-error.svelte';
-	import { formatDate } from '#lib/format.js';
+	import { formatDate, monthStart, today } from '#lib/format.js';
 	import { session } from '#lib/session.svelte.js';
 
 	const facility_id = session.facilityId!;
@@ -20,8 +20,6 @@
 		submit: session.can('claim.claim.submit'),
 		manage: session.can('claim.setting.manage')
 	};
-	const today = () => new Date().toLocaleDateString('sv-SE', { timeZone: 'Asia/Jakarta' });
-	const firstOfMonth = () => today().slice(0, 8) + '01';
 	const tones: Record<Schemas['ClaimStatus'], 'neutral' | 'primary' | 'success' | 'danger'> = {
 		draft: 'neutral',
 		grouped: 'primary',
@@ -30,7 +28,7 @@
 	};
 
 	let view = $state<'claims' | 'settings'>(can.read ? 'claims' : 'settings');
-	let from = $state(firstOfMonth());
+	let from = $state(monthStart());
 	let to = $state(today());
 	let status = $state<'' | Schemas['ClaimStatus']>('');
 	let overview = $state<Schemas['ClaimOverview'] | null>(null);

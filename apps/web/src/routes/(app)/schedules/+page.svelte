@@ -8,6 +8,7 @@
 	import { Badge, Button, Card, DataTable, Dialog, Field, Input, Select } from '@rosela/ui';
 	import { onMount } from 'svelte';
 	import { api } from '#lib/api.js';
+	import ActiveBadge from '#lib/components/active-badge.svelte';
 	import FormActions from '#lib/components/form-actions.svelte';
 	import FormError from '#lib/components/form-error.svelte';
 	import { validate } from '#lib/forms.js';
@@ -149,9 +150,7 @@
 			<td class="px-3 py-2 tabular-nums">{s.starts_at}–{s.ends_at}</td>
 			<td class="px-3 py-2 tabular-nums">{s.quota ?? 'Tanpa batas'}</td>
 			<td class="px-3 py-2">
-				<Badge tone={s.is_active ? 'success' : 'neutral'}>
-					{s.is_active ? 'Aktif' : 'Nonaktif'}
-				</Badge>
+				<ActiveBadge active={s.is_active} />
 			</td>
 			<td class="px-3 py-2 text-right">
 				{#if session.can('core.schedule.manage')}

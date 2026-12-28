@@ -20,6 +20,7 @@
 	import { api } from '#lib/api.js';
 	import FormActions from '#lib/components/form-actions.svelte';
 	import FormError from '#lib/components/form-error.svelte';
+	import { toggle } from '#lib/forms.js';
 	import { session } from '#lib/session.svelte.js';
 
 	type Kind = Schemas['DeviceKind'];
@@ -62,10 +63,6 @@
 		if (u.data) units = u.data.items;
 	}
 	onMount(load);
-
-	function toggle(list: string[], id: string, on: boolean) {
-		return on ? [...new Set([...list, id])] : list.filter((x) => x !== id);
-	}
 
 	function start() {
 		failure = null;
@@ -178,7 +175,9 @@
 				<label class="flex items-center gap-2 text-sm">
 					<Checkbox
 						checked={p.unit_ids.includes(u.id)}
-						onchange={(e) => (p.unit_ids = toggle(p.unit_ids, u.id, e.currentTarget.checked))}
+						onchange={(e) => {
+							p.unit_ids = toggle(p.unit_ids, u.id, e.currentTarget.checked);
+						}}
 					/>
 					{u.name}
 				</label>

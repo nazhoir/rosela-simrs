@@ -19,6 +19,7 @@
 	import { api } from '#lib/api.js';
 	import FormActions from '#lib/components/form-actions.svelte';
 	import FormError from '#lib/components/form-error.svelte';
+	import StatusFilter from '#lib/components/status-filter.svelte';
 	import { connectEvents } from '#lib/events.js';
 	import { formatDate, formatDay, formatTime, sexShort } from '#lib/format.js';
 	import { session } from '#lib/session.svelte.js';
@@ -216,17 +217,7 @@
 			Resep masuk otomatis begitu pemeriksaan selesai. Hari ini, urut dari yang paling lama.
 		</p>
 	</div>
-	<div class="flex flex-wrap gap-1.5" role="group" aria-label="Saring status">
-		{#each filters as [key, label] (key)}
-			<Button
-				size="sm"
-				variant={filter === key ? 'default' : 'outline'}
-				onclick={() => (filter = key)}
-			>
-				{label} <span class="tabular-nums opacity-70">{counts[key]}</span>
-			</Button>
-		{/each}
-	</div>
+	<StatusFilter {filters} {counts} bind:value={filter} />
 </div>
 
 <FormError message={dialog ? null : failure} />

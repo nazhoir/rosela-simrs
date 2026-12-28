@@ -4,10 +4,11 @@
 <script lang="ts">
 	import type { Schemas } from '@rosela/api-client';
 	import { errorText, formatDateTime, t } from '@rosela/i18n';
-	import { Badge, Button, Card, Dialog, Field, Select, Textarea } from '@rosela/ui';
+	import { Badge, Button, Card } from '@rosela/ui';
 	import { api } from '#lib/api.js';
-	import FormActions from '#lib/components/form-actions.svelte';
 	import FormError from '#lib/components/form-error.svelte';
+	import OrderDialog from '#lib/components/order-dialog.svelte';
+	import { emptyOrder, flagTone } from '#lib/orders.js';
 	import { session } from '#lib/session.svelte.js';
 
 	let { visitId, open }: { visitId: string; open: boolean } = $props();
@@ -15,17 +16,13 @@
 	const canOrder = session.can('lab.order.create');
 	let tests = $state<Schemas['LabTest'][]>([]);
 	let orders = $state<Schemas['LabOrder'][]>([]);
-	let chosen = $state<string[]>([]);
-	let priority = $state<'routine' | 'urgent'>('routine');
-	let note = $state('');
+	let draft = $state(emptyOrder());
 	let failure = $state<string | null>(null);
 	let busy = $state(false);
 	let ordering = $state(false);
 	function start() {
 		failure = null;
-		chosen = [];
-		priority = 'routine';
-		note = '';
+		draft = emptyOrder();
 		ordering = true;
 	}
 	const sections = $derived([...new Set(tests.map((x) => x.section))]);
@@ -52,7 +49,11 @@
 			'/api/v1/facilities/{facility_id}/visits/{visit_id}/lab-orders',
 			{
 				params: { path: { facility_id, visit_id: visitId } },
-				body: { test_ids: chosen, priority, clinical_note: note || undefined }
+				body: {
+					test_ids: draft.chosen,
+					priority: draft.priority,
+					clinical_note: draft.note || undefined
+				}
 			}
 		);
 		busy = false;
@@ -62,11 +63,6 @@
 			ordering = false;
 			await load();
 		}
-	}
-
-	function tone(flag: string): 'neutral' | 'danger' | 'primary' {
-		if (flag.startsWith('critical')) return 'danger';
-		return flag === 'normal' ? 'neutral' : 'primary';
 	}
 </script>
 
@@ -98,7 +94,7 @@
 								<td class="py-0.5 pe-2">{i.test_name}</td>
 								<td class="py-0.5 pe-2 tabular-nums">
 									{#if i.result}
-										<Badge tone={tone(i.result.flag)}>
+										<Badge tone={flagTone(i.result.flag)}>
 											{i.result.value_numeric ?? i.result.value_text}
 											{i.unit ?? ''}
 											{i.result.flag === 'normal' ? '' : `(${t(`lab.flag.${i.result.flag}`)})`}
@@ -124,39 +120,26 @@
 	</ul>
 </Card>
 
-<Dialog
+<OrderDialog
 	bind:open={ordering}
+	bind:order={draft}
 	title="Permintaan laboratorium"
+	id="lab-orders"
 	size="lg"
 	error={failure}
+	{busy}
+	onsubmit={order}
 	onclose={() => (failure = null)}
 >
-	<form class="grid gap-4" onsubmit={order}>
-		{#each sections as section (section)}
-			<fieldset class="grid gap-1 sm:grid-cols-2">
-				<legend class="mb-1 text-xs font-semibold text-muted-foreground">{section}</legend>
-				{#each tests.filter((x) => x.section === section) as test (test.id)}
-					<label class="flex items-center gap-2 text-sm">
-						<input type="checkbox" value={test.id} bind:group={chosen} />
-						{test.name}
-					</label>
-				{/each}
-			</fieldset>
-		{/each}
-		<Field label="Prioritas" id="lab-orders-priority">
-			<Select id="lab-orders-priority" bind:value={priority}>
-				<option value="routine">{t('lab.priority.routine')}</option>
-				<option value="urgent">{t('lab.priority.urgent')}</option>
-			</Select>
-		</Field>
-		<Field label="Informasi klinis (opsional)" id="lab-orders-note">
-			<Textarea id="lab-orders-note" bind:value={note} rows={2} />
-		</Field>
-		<FormActions
-			label="Kirim permintaan"
-			loading={busy}
-			disabled={chosen.length === 0}
-			oncancel={() => (ordering = false)}
-		/>
-	</form>
-</Dialog>
+	{#each sections as section (section)}
+		<fieldset class="grid gap-1 sm:grid-cols-2">
+			<legend class="mb-1 text-xs font-semibold text-muted-foreground">{section}</legend>
+			{#each tests.filter((x) => x.section === section) as test (test.id)}
+				<label class="flex items-center gap-2 text-sm">
+					<input type="checkbox" value={test.id} bind:group={draft.chosen} />
+					{test.name}
+				</label>
+			{/each}
+		</fieldset>
+	{/each}
+</OrderDialog>
