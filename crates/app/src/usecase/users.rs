@@ -7,7 +7,7 @@
 //! change to the account itself (name, password, active) needs the
 //! management permission in every facility where the account has a role.
 
-use super::{audit, validate};
+use super::{audit, audit_for, validate};
 use crate::dto::{
     FacilityUser, NewUser, NotificationKind, PasswordChange, PasswordReset, Permission, Role,
     RoleInput, UserUpdate,
@@ -227,14 +227,7 @@ pub async fn create_user(
     iam::set_user_roles(&mut tx, id, facility, &input.role_ids).await?;
     check_employee(&mut tx, facility, None, input.employee_id).await?;
     iam::set_employee(&mut tx, id, facility, input.employee_id).await?;
-    let mut r = audit(
-        meta,
-        Some(p.user_id.0),
-        Some(facility),
-        "iam.user.create",
-        "user",
-    );
-    r.resource_id = Some(id.to_string());
+    let mut r = audit_for(meta, p, facility, "iam.user.create", "user", id);
     r.details = serde_json::json!({ "username": username, "role_ids": input.role_ids,
                                     "employee_id": input.employee_id });
     rosela_db::repo::audit::append(&mut tx, &r).await?;
@@ -286,14 +279,7 @@ pub async fn update_user(
         tx.commit().await?;
         return Ok(Some(before));
     }
-    let mut r = audit(
-        meta,
-        Some(p.user_id.0),
-        Some(facility),
-        "iam.user.update",
-        "user",
-    );
-    r.resource_id = Some(user_id.to_string());
+    let mut r = audit_for(meta, p, facility, "iam.user.update", "user", user_id);
     r.details = details.into();
     rosela_db::repo::audit::append(&mut tx, &r).await?;
     // With no roles left the account is no longer part of this facility.
@@ -325,8 +311,7 @@ pub async fn set_active(
     } else {
         "iam.user.deactivate"
     };
-    let mut r = audit(meta, Some(p.user_id.0), Some(facility), action, "user");
-    r.resource_id = Some(user_id.to_string());
+    let r = audit_for(meta, p, facility, action, "user", user_id);
     rosela_db::repo::audit::append(&mut tx, &r).await?;
     let user = load_user(&mut tx, facility, user_id).await?;
     tx.commit().await?;
@@ -362,14 +347,14 @@ pub async fn reset_password(
         &serde_json::json!({}),
     )
     .await?;
-    let mut r = audit(
+    let r = audit_for(
         meta,
-        Some(p.user_id.0),
-        Some(facility),
+        p,
+        facility,
         "iam.user.password_reset",
         "user",
+        user_id,
     );
-    r.resource_id = Some(user_id.to_string());
     rosela_db::repo::audit::append(&mut tx, &r).await?;
     tx.commit().await?;
     end_sessions(app, user_id, None).await
@@ -519,14 +504,7 @@ pub async fn create_role(
     iam::insert_role(&mut tx, id, &code, &name, facility).await?;
     let perms: Vec<String> = perms.into_iter().collect();
     iam::set_role_permissions(&mut tx, id, &perms).await?;
-    let mut r = audit(
-        meta,
-        Some(p.user_id.0),
-        Some(facility),
-        "iam.role.create",
-        "role",
-    );
-    r.resource_id = Some(id.to_string());
+    let mut r = audit_for(meta, p, facility, "iam.role.create", "role", id);
     r.details = serde_json::json!({ "name": name, "permissions": perms });
     rosela_db::repo::audit::append(&mut tx, &r).await?;
     tx.commit().await?;
@@ -563,14 +541,7 @@ pub async fn update_role(
             return Err(AppError::Conflict("iam.last_admin"));
         }
     }
-    let mut r = audit(
-        meta,
-        Some(p.user_id.0),
-        Some(facility),
-        "iam.role.update",
-        "role",
-    );
-    r.resource_id = Some(role_id.to_string());
+    let mut r = audit_for(meta, p, facility, "iam.role.update", "role", role_id);
     r.details = serde_json::json!({ "name": name, "permissions": perms });
     rosela_db::repo::audit::append(&mut tx, &r).await?;
     tx.commit().await?;
@@ -594,14 +565,7 @@ pub async fn delete_role(
         return Err(AppError::Conflict("iam.role_in_use"));
     }
     iam::delete_role(&mut tx, role_id).await?;
-    let mut r = audit(
-        meta,
-        Some(p.user_id.0),
-        Some(facility),
-        "iam.role.delete",
-        "role",
-    );
-    r.resource_id = Some(role_id.to_string());
+    let mut r = audit_for(meta, p, facility, "iam.role.delete", "role", role_id);
     r.details = serde_json::json!({ "name": role.name });
     rosela_db::repo::audit::append(&mut tx, &r).await?;
     tx.commit().await?;

@@ -4,8 +4,9 @@
 
 use crate::error::{ApiResult, ErrorBody};
 use crate::extract::{Auth, Meta};
-use axum::Json;
 use axum::extract::{Path, Query, State};
+use axum::routing::{get, post, put};
+use axum::{Json, Router};
 use http::StatusCode;
 use rosela_app::App;
 use rosela_app::dto::{
@@ -16,6 +17,56 @@ use rosela_app::dto::{
 use rosela_app::usecase::inpatient as uc;
 use rosela_domain::inpatient::CareClass;
 use uuid::Uuid;
+
+pub fn routes() -> Router<App> {
+    Router::new()
+        .route(
+            "/facilities/{facility_id}/inpatient/rooms",
+            get(list_rooms).post(create_room),
+        )
+        .route(
+            "/facilities/{facility_id}/inpatient/rooms/{room_id}",
+            put(update_room),
+        )
+        .route(
+            "/facilities/{facility_id}/inpatient/rooms/{room_id}/beds",
+            post(add_bed),
+        )
+        .route(
+            "/facilities/{facility_id}/inpatient/beds/{bed_id}",
+            put(update_bed),
+        )
+        .route(
+            "/facilities/{facility_id}/inpatient/class-tariffs",
+            get(class_tariffs),
+        )
+        .route(
+            "/facilities/{facility_id}/inpatient/class-tariffs/{care_class}",
+            put(set_class_tariff),
+        )
+        .route("/facilities/{facility_id}/inpatient/board", get(board))
+        .route("/facilities/{facility_id}/inpatient/pending", get(pending))
+        .route(
+            "/facilities/{facility_id}/inpatient/admissions",
+            get(list_admissions).post(admit),
+        )
+        .route(
+            "/facilities/{facility_id}/inpatient/admissions/{visit_id}",
+            get(get_admission),
+        )
+        .route(
+            "/facilities/{facility_id}/inpatient/admissions/{visit_id}/transfer",
+            post(transfer),
+        )
+        .route(
+            "/facilities/{facility_id}/inpatient/admissions/{visit_id}/attending",
+            put(set_attending),
+        )
+        .route(
+            "/facilities/{facility_id}/inpatient/admissions/{visit_id}/discharge",
+            post(discharge),
+        )
+}
 
 /// Rooms of the wards with their beds
 #[utoipa::path(get, path = "/api/v1/facilities/{facility_id}/inpatient/rooms", operation_id = "listRooms", tag = "inpatient",

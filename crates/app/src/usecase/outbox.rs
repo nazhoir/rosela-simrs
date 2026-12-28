@@ -12,6 +12,13 @@ use uuid::Uuid;
 
 pub use rosela_db::repo::outbox::{OutboxCount, OutboxRow};
 
+/// How a send ended, for the worker: finished, or try again later.
+#[derive(Debug)]
+pub enum Outcome {
+    Done,
+    Retry(String),
+}
+
 /// Attempts before a message is given up (status `dead`).
 pub const MAX_ATTEMPTS: i32 = 12;
 /// How long a worker may hold a message while sending it.

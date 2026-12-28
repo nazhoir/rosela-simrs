@@ -8,19 +8,21 @@
 //! a primary diagnosis and the discharge summary (resume medis); then the
 //! stay goes to SATUSEHAT and the cashier can bill it.
 
-use super::{audit, validate};
+use super::{audit, audit_for, lookup, validate};
 use crate::dto::{
     Admission, AdmissionInput, AttendingInput, Bed, BedInput, BedOccupant, BedStay,
     BedTransferInput, BedUpdate, BoardBed, ClassTariff, ClassTariffInput, Discharge,
     DischargeInput, PendingAdmission, Room, RoomInput, RoomUpdate, WardQuery,
 };
 use crate::state::Tx;
-use crate::usecase::visits::visit_dto;
+use crate::usecase::visits::{by_id, take_number, visit_dto};
 use crate::usecase::{aplicares, clinical};
 use crate::{App, AppError, AppResult, RequestMeta};
 use rosela_auth::authz::Principal;
-use rosela_db::repo::inpatient::{self as repo, AdmissionRow, BedRow, Discharge as DischargeRow};
-use rosela_db::repo::visit as visits;
+use rosela_db::repo::inpatient::{
+    self as repo, AdmissionRow, BedListRow, BedRow, Discharge as DischargeRow, RoomRow, StayRow,
+};
+use rosela_db::repo::visit::{self as visits, VisitView};
 use rosela_db::repo::{core, patient};
 use rosela_domain::emergency::Disposition;
 use rosela_domain::facility::UnitKind;
@@ -31,8 +33,8 @@ use rosela_domain::inpatient::{
 };
 use rosela_domain::patient::Sex;
 use rosela_domain::permission::codes;
-use rosela_domain::visit::{Payer, VisitSource, VisitStatus, default_queue_prefix, queue_code};
-use time::{Duration, OffsetDateTime};
+use rosela_domain::visit::{Payer, VisitSource, VisitStatus};
+use time::{Date, Duration, OffsetDateTime};
 use uuid::Uuid;
 
 fn record(
@@ -42,9 +44,7 @@ fn record(
     action: &str,
     id: Uuid,
 ) -> rosela_audit::AuditRecord {
-    let mut r = audit(meta, Some(p.user_id.0), Some(facility), action, "visit");
-    r.resource_id = Some(id.to_string());
-    r
+    audit_for(meta, p, facility, action, "visit", id)
 }
 
 // ----- rooms and beds ----------------------------------------------------------------
@@ -60,49 +60,14 @@ fn code(field: &'static str, value: &str) -> AppResult<String> {
     }
 }
 
-pub async fn rooms(app: &App, p: &Principal, facility: Uuid) -> AppResult<Vec<Room>> {
-    p.require(FacilityId(facility), codes::UNIT_READ)?;
-    let mut tx = app.facility_tx(facility).await?;
-    let rooms = repo::list_rooms(&mut tx, facility).await?;
-    let beds = repo::board_beds_all(&mut tx, facility).await?;
-    Ok(rooms
-        .into_iter()
-        .map(|r| Room {
-            beds: beds
-                .iter()
-                .filter(|b| b.room_id == r.id)
-                .map(|b| Bed {
-                    id: b.id,
-                    code: b.code.clone(),
-                    status: BedStatus::parse(&b.status).unwrap_or(BedStatus::Maintenance),
-                    status_at: b.status_at,
-                    is_active: b.is_active,
-                })
-                .collect(),
-            id: r.id,
-            unit_id: r.unit_id,
-            unit_name: r.unit_name,
-            code: r.code,
-            name: r.name,
-            care_class: CareClass::parse(&r.care_class).unwrap_or(CareClass::Class3),
-            sex: RoomSex::parse(&r.sex).unwrap_or(RoomSex::Mixed),
-            is_active: r.is_active,
-        })
-        .collect())
-}
-
-async fn room_out(tx: &mut Tx, facility: Uuid, id: Uuid) -> AppResult<Room> {
-    let r = repo::get_room(tx, facility, id)
-        .await?
-        .ok_or(AppError::NotFound("inpatient.room_not_found"))?;
-    let beds = repo::board_beds_all(tx, facility).await?;
-    Ok(Room {
+fn room_dto(r: RoomRow, beds: &[BedListRow]) -> Room {
+    Room {
         beds: beds
-            .into_iter()
+            .iter()
             .filter(|b| b.room_id == r.id)
             .map(|b| Bed {
                 id: b.id,
-                code: b.code,
+                code: b.code.clone(),
                 status: BedStatus::parse(&b.status).unwrap_or(BedStatus::Maintenance),
                 status_at: b.status_at,
                 is_active: b.is_active,
@@ -116,7 +81,23 @@ async fn room_out(tx: &mut Tx, facility: Uuid, id: Uuid) -> AppResult<Room> {
         care_class: CareClass::parse(&r.care_class).unwrap_or(CareClass::Class3),
         sex: RoomSex::parse(&r.sex).unwrap_or(RoomSex::Mixed),
         is_active: r.is_active,
-    })
+    }
+}
+
+pub async fn rooms(app: &App, p: &Principal, facility: Uuid) -> AppResult<Vec<Room>> {
+    p.require(FacilityId(facility), codes::UNIT_READ)?;
+    let mut tx = app.facility_tx(facility).await?;
+    let rooms = repo::list_rooms(&mut tx, facility).await?;
+    let beds = repo::board_beds_all(&mut tx, facility).await?;
+    Ok(rooms.into_iter().map(|r| room_dto(r, &beds)).collect())
+}
+
+async fn room_out(tx: &mut Tx, facility: Uuid, id: Uuid) -> AppResult<Room> {
+    let r = repo::get_room(tx, facility, id)
+        .await?
+        .ok_or(AppError::NotFound("inpatient.room_not_found"))?;
+    let beds = repo::board_beds_all(tx, facility).await?;
+    Ok(room_dto(r, &beds))
 }
 
 pub async fn create_room(
@@ -163,14 +144,7 @@ pub async fn create_room(
         repo::insert_bed(&mut tx, facility, Uuid::now_v7(), id, c).await?;
     }
     aplicares::room_changed(&mut tx, facility, id).await?;
-    let mut r = audit(
-        meta,
-        Some(p.user_id.0),
-        Some(facility),
-        "inpatient.room.create",
-        "room",
-    );
-    r.resource_id = Some(id.to_string());
+    let mut r = audit_for(meta, p, facility, "inpatient.room.create", "room", id);
     r.details = serde_json::json!({ "code": room_code, "beds": bed_codes.len() });
     rosela_db::repo::audit::append(&mut tx, &r).await?;
     let out = room_out(&mut tx, facility, id).await?;
@@ -210,14 +184,7 @@ pub async fn update_room(
     )
     .await?;
     aplicares::room_changed(&mut tx, facility, id).await?;
-    let mut r = audit(
-        meta,
-        Some(p.user_id.0),
-        Some(facility),
-        "inpatient.room.update",
-        "room",
-    );
-    r.resource_id = Some(id.to_string());
+    let r = audit_for(meta, p, facility, "inpatient.room.update", "room", id);
     rosela_db::repo::audit::append(&mut tx, &r).await?;
     let out = room_out(&mut tx, facility, id).await?;
     tx.commit().await?;
@@ -241,14 +208,7 @@ pub async fn add_bed(
     let id = Uuid::now_v7();
     repo::insert_bed(&mut tx, facility, id, room_id, &bed_code).await?;
     aplicares::room_changed(&mut tx, facility, room_id).await?;
-    let mut r = audit(
-        meta,
-        Some(p.user_id.0),
-        Some(facility),
-        "inpatient.bed.create",
-        "bed",
-    );
-    r.resource_id = Some(id.to_string());
+    let r = audit_for(meta, p, facility, "inpatient.bed.create", "bed", id);
     rosela_db::repo::audit::append(&mut tx, &r).await?;
     let out = room_out(&mut tx, facility, room_id).await?;
     tx.commit().await?;
@@ -290,14 +250,7 @@ pub async fn update_bed(
         }
     }
     aplicares::room_changed(&mut tx, facility, bed.room_id).await?;
-    let mut r = audit(
-        meta,
-        Some(p.user_id.0),
-        Some(facility),
-        "inpatient.bed.update",
-        "bed",
-    );
-    r.resource_id = Some(bed_id.to_string());
+    let mut r = audit_for(meta, p, facility, "inpatient.bed.update", "bed", bed_id);
     r.details = serde_json::json!({
         "status": input.status.map(BedStatus::as_str),
         "is_active": input.is_active,
@@ -422,37 +375,23 @@ pub async fn board(
 
 // ----- admissions --------------------------------------------------------------------
 
-async fn admission_dto(
-    tx: &mut Tx,
-    facility: Uuid,
-    a: AdmissionRow,
-    history: bool,
-) -> AppResult<Admission> {
-    let v = visits::get(tx, facility, a.visit_id)
-        .await?
-        .ok_or(AppError::NotFound("visit.not_found"))?;
-    let (today, _) = core::facility_today(tx, facility).await?;
+fn stay_dto(s: StayRow) -> BedStay {
+    BedStay {
+        id: s.id,
+        bed_id: s.bed_id,
+        bed_code: s.bed_code,
+        room_name: s.room_name,
+        unit_name: s.unit_name,
+        care_class: CareClass::parse(&s.care_class).unwrap_or(CareClass::Class3),
+        started_at: s.started_at,
+        ended_at: s.ended_at,
+        reason: s.reason,
+        moved_by_name: s.created_by_name,
+    }
+}
+
+fn admission_dto(a: AdmissionRow, v: VisitView, today: Date, stays: Vec<BedStay>) -> Admission {
     let until = a.discharged_day.unwrap_or(today);
-    let stays = if history {
-        repo::stays_of(tx, facility, a.visit_id)
-            .await?
-            .into_iter()
-            .map(|s| BedStay {
-                id: s.id,
-                bed_id: s.bed_id,
-                bed_code: s.bed_code,
-                room_name: s.room_name,
-                unit_name: s.unit_name,
-                care_class: CareClass::parse(&s.care_class).unwrap_or(CareClass::Class3),
-                started_at: s.started_at,
-                ended_at: s.ended_at,
-                reason: s.reason,
-                moved_by_name: s.created_by_name,
-            })
-            .collect()
-    } else {
-        Vec::new()
-    };
     let discharge = match (
         a.discharged_at,
         a.discharge_kind.as_deref().and_then(DischargeKind::parse),
@@ -474,7 +413,7 @@ async fn admission_dto(
         }),
         _ => None,
     };
-    Ok(Admission {
+    Admission {
         visit: visit_dto(v),
         origin: AdmissionOrigin::parse(&a.origin).unwrap_or(AdmissionOrigin::Direct),
         origin_visit_id: a.origin_visit_id,
@@ -493,14 +432,20 @@ async fn admission_dto(
         length_of_stay: length_of_stay(a.admitted_day, until),
         discharge,
         stays,
-    })
+    }
 }
 
 async fn load(tx: &mut Tx, facility: Uuid, visit_id: Uuid) -> AppResult<Admission> {
     let a = repo::get_admission(tx, facility, visit_id)
         .await?
         .ok_or(AppError::NotFound("inpatient.admission_not_found"))?;
-    admission_dto(tx, facility, a, true).await
+    let v = visits::get(tx, facility, visit_id)
+        .await?
+        .ok_or(AppError::NotFound("visit.not_found"))?;
+    let (today, _) = core::facility_today(tx, facility).await?;
+    let stays = repo::stays_of(tx, facility, visit_id).await?;
+    let stays = stays.into_iter().map(stay_dto).collect();
+    Ok(admission_dto(a, v, today, stays))
 }
 
 pub async fn admissions(
@@ -517,11 +462,17 @@ pub async fn admissions(
         OffsetDateTime::now_utc() + Duration::days(1)
     };
     let rows = repo::list_admissions(&mut tx, facility, q.unit_id, since).await?;
-    let mut out = Vec::with_capacity(rows.len());
-    for a in rows {
-        out.push(admission_dto(&mut tx, facility, a, false).await?);
-    }
-    Ok(out)
+    let ids: Vec<Uuid> = rows.iter().map(|a| a.visit_id).collect();
+    let mut visits = by_id(&mut tx, facility, &ids).await?;
+    let (today, _) = core::facility_today(&mut tx, facility).await?;
+    rows.into_iter()
+        .map(|a| {
+            let v = visits
+                .remove(&a.visit_id)
+                .ok_or(AppError::NotFound("visit.not_found"))?;
+            Ok(admission_dto(a, v, today, Vec::new()))
+        })
+        .collect()
 }
 
 pub async fn get(app: &App, p: &Principal, facility: Uuid, visit_id: Uuid) -> AppResult<Admission> {
@@ -558,24 +509,28 @@ pub async fn pending(app: &App, p: &Principal, facility: Uuid) -> AppResult<Vec<
         .collect())
 }
 
-async fn check_doctor(tx: &mut Tx, facility: Uuid, id: Uuid) -> AppResult<()> {
-    let ok = core::get_employee(tx, facility, id)
-        .await?
-        .filter(|e| e.is_active)
-        .is_some_and(|e| {
-            matches!(
-                e.practitioner_kind.as_deref(),
-                Some("doctor" | "specialist" | "dentist")
-            )
-        });
-    if ok {
-        Ok(())
-    } else {
-        Err(AppError::invalid(
-            "attending_id",
-            "inpatient.attending_invalid",
-        ))
+/// Puts the patient in a free bed. Fails when someone else just took it.
+async fn occupy_bed(
+    tx: &mut Tx,
+    facility: Uuid,
+    visit_id: Uuid,
+    bed: &BedRow,
+    reason: Option<&str>,
+    by: Uuid,
+) -> AppResult<()> {
+    repo::insert_stay(tx, facility, visit_id, bed.id, &bed.care_class, reason, by).await?;
+    if !repo::set_bed_status(
+        tx,
+        facility,
+        bed.id,
+        BedStatus::Available.as_str(),
+        BedStatus::Occupied.as_str(),
+    )
+    .await?
+    {
+        return Err(AppError::Conflict("inpatient.bed_unavailable"));
     }
+    Ok(())
 }
 
 /// A free bed the patient may lie in: active, in an active room, and in a
@@ -599,18 +554,8 @@ async fn free_bed(tx: &mut Tx, facility: Uuid, bed_id: Uuid, sex: &str) -> AppRe
     Ok(bed)
 }
 
-/// Admits a patient to a free bed. The stay is a visit to the bed's ward,
-/// in examination until the discharge.
-pub async fn admit(
-    app: &App,
-    meta: &RequestMeta,
-    p: &Principal,
-    facility: Uuid,
-    input: &AdmissionInput,
-) -> AppResult<Admission> {
-    p.require(FacilityId(facility), codes::ADMISSION_MANAGE)?;
-    let diagnosis = validate::required("admission_diagnosis", &input.admission_diagnosis, 500)?;
-    let note = validate::optional("note", input.note.as_deref(), 2000)?;
+/// What the origin and the payer require of each other's fields.
+fn check_admission_input(input: &AdmissionInput) -> AppResult<()> {
     if input.payer == Payer::SelfPay && input.entitled_class.is_some() {
         return Err(AppError::invalid(
             "entitled_class",
@@ -632,6 +577,64 @@ pub async fn admit(
         }
         _ => {}
     }
+    Ok(())
+}
+
+/// The visit a patient is admitted from must be theirs, must end in an
+/// admission and may lead to only one.
+async fn check_origin(
+    tx: &mut Tx,
+    facility: Uuid,
+    patient_id: Uuid,
+    origin: AdmissionOrigin,
+    origin_id: Uuid,
+) -> AppResult<()> {
+    let from = visits::get(tx, facility, origin_id)
+        .await?
+        .filter(|v| v.patient_id == patient_id)
+        .ok_or(AppError::invalid(
+            "origin_visit_id",
+            "inpatient.origin_visit_invalid",
+        ))?;
+    let er = repo::emergency_disposition(tx, facility, origin_id).await?;
+    let ok = match origin {
+        AdmissionOrigin::Emergency => {
+            er.is_some_and(|(_, d)| d.as_deref() == Some(Disposition::Admitted.as_str()))
+        }
+        AdmissionOrigin::Outpatient => {
+            er.is_none()
+                && repo::admission_state(tx, facility, origin_id)
+                    .await?
+                    .is_none()
+                && from.status != VisitStatus::Cancelled.as_str()
+        }
+        AdmissionOrigin::Direct => false,
+    };
+    if !ok {
+        return Err(AppError::invalid(
+            "origin_visit_id",
+            "inpatient.origin_visit_invalid",
+        ));
+    }
+    if repo::origin_taken(tx, facility, origin_id).await? {
+        return Err(AppError::Conflict("inpatient.origin_visit_taken"));
+    }
+    Ok(())
+}
+
+/// Admits a patient to a free bed. The stay is a visit to the bed's ward,
+/// in examination until the discharge.
+pub async fn admit(
+    app: &App,
+    meta: &RequestMeta,
+    p: &Principal,
+    facility: Uuid,
+    input: &AdmissionInput,
+) -> AppResult<Admission> {
+    p.require(FacilityId(facility), codes::ADMISSION_MANAGE)?;
+    let diagnosis = validate::required("admission_diagnosis", &input.admission_diagnosis, 500)?;
+    let note = validate::optional("note", input.note.as_deref(), 2000)?;
+    check_admission_input(input)?;
     let mut tx = app.facility_tx(facility).await?;
     let pat = patient::get(&mut tx, facility, input.patient_id)
         .await?
@@ -643,49 +646,23 @@ pub async fn admit(
         return Err(AppError::Conflict("inpatient.already_admitted"));
     }
     if let Some(origin_id) = input.origin_visit_id {
-        let from = visits::get(&mut tx, facility, origin_id)
-            .await?
-            .filter(|v| v.patient_id == pat.id)
-            .ok_or(AppError::invalid(
-                "origin_visit_id",
-                "inpatient.origin_visit_invalid",
-            ))?;
-        let er = repo::emergency_disposition(&mut tx, facility, origin_id).await?;
-        let ok = match input.origin {
-            AdmissionOrigin::Emergency => {
-                er.is_some_and(|(_, d)| d.as_deref() == Some(Disposition::Admitted.as_str()))
-            }
-            AdmissionOrigin::Outpatient => {
-                er.is_none()
-                    && repo::admission_state(&mut tx, facility, origin_id)
-                        .await?
-                        .is_none()
-                    && from.status != VisitStatus::Cancelled.as_str()
-            }
-            AdmissionOrigin::Direct => false,
-        };
-        if !ok {
-            return Err(AppError::invalid(
-                "origin_visit_id",
-                "inpatient.origin_visit_invalid",
-            ));
-        }
-        if repo::origin_taken(&mut tx, facility, origin_id).await? {
-            return Err(AppError::Conflict("inpatient.origin_visit_taken"));
-        }
+        check_origin(&mut tx, facility, pat.id, input.origin, origin_id).await?;
     }
-    check_doctor(&mut tx, facility, input.attending_id).await?;
+    lookup::check_doctor(
+        &mut tx,
+        facility,
+        input.attending_id,
+        "attending_id",
+        "inpatient.attending_invalid",
+    )
+    .await?;
     let bed = free_bed(&mut tx, facility, input.bed_id, &pat.sex).await?;
     let ward = core::get_unit(&mut tx, facility, bed.unit_id)
         .await?
         .filter(|u| u.is_active)
         .ok_or(AppError::invalid("bed_id", "inpatient.unit_not_ward"))?;
     let (day, _) = core::facility_today(&mut tx, facility).await?;
-    let number = visits::next_queue_number(&mut tx, facility, ward.id, day).await?;
-    let prefix = ward
-        .queue_prefix
-        .clone()
-        .unwrap_or_else(|| default_queue_prefix(&ward.code));
+    let (number, code) = take_number(&mut tx, facility, &ward, day).await?;
     let visit_id = Uuid::now_v7();
     visits::insert(
         &mut tx,
@@ -699,7 +676,7 @@ pub async fn admit(
             visit_date: day,
             payer: input.payer.as_str().to_owned(),
             queue_number: number,
-            queue_code: queue_code(&prefix, number),
+            queue_code: code,
             source: VisitSource::Desk.as_str().to_owned(),
             registered_by: Some(p.user_id.0),
             registered_device: None,
@@ -732,27 +709,7 @@ pub async fn admit(
         },
     )
     .await?;
-    repo::insert_stay(
-        &mut tx,
-        facility,
-        visit_id,
-        bed.id,
-        &bed.care_class,
-        None,
-        p.user_id.0,
-    )
-    .await?;
-    if !repo::set_bed_status(
-        &mut tx,
-        facility,
-        bed.id,
-        BedStatus::Available.as_str(),
-        BedStatus::Occupied.as_str(),
-    )
-    .await?
-    {
-        return Err(AppError::Conflict("inpatient.bed_unavailable"));
-    }
+    occupy_bed(&mut tx, facility, visit_id, &bed, None, p.user_id.0).await?;
     aplicares::room_changed(&mut tx, facility, bed.room_id).await?;
     let mut r = record(meta, p, facility, "inpatient.admission.create", visit_id);
     r.details = serde_json::json!({
@@ -822,27 +779,15 @@ pub async fn transfer(
         .ok_or(AppError::NotFound("patient.not_found"))?;
     let bed = free_bed(&mut tx, facility, input.bed_id, &pat.sex).await?;
     leave_bed(&mut tx, facility, visit_id).await?;
-    repo::insert_stay(
+    occupy_bed(
         &mut tx,
         facility,
         visit_id,
-        bed.id,
-        &bed.care_class,
+        &bed,
         Some(&reason),
         p.user_id.0,
     )
     .await?;
-    if !repo::set_bed_status(
-        &mut tx,
-        facility,
-        bed.id,
-        BedStatus::Available.as_str(),
-        BedStatus::Occupied.as_str(),
-    )
-    .await?
-    {
-        return Err(AppError::Conflict("inpatient.bed_unavailable"));
-    }
     repo::set_care_class(&mut tx, facility, visit_id, &bed.care_class).await?;
     aplicares::room_changed(&mut tx, facility, bed.room_id).await?;
     visits::set_unit_and_practitioner(&mut tx, facility, visit_id, bed.unit_id, a.attending_id)
@@ -867,7 +812,14 @@ pub async fn set_attending(
     p.require(FacilityId(facility), codes::ADMISSION_MANAGE)?;
     let mut tx = app.facility_tx(facility).await?;
     let a = open_admission(&mut tx, facility, visit_id).await?;
-    check_doctor(&mut tx, facility, input.attending_id).await?;
+    lookup::check_doctor(
+        &mut tx,
+        facility,
+        input.attending_id,
+        "attending_id",
+        "inpatient.attending_invalid",
+    )
+    .await?;
     repo::set_attending(&mut tx, facility, visit_id, input.attending_id).await?;
     let v = visits::get(&mut tx, facility, visit_id)
         .await?

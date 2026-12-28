@@ -3,8 +3,9 @@
 
 use crate::error::{ApiResult, ErrorBody};
 use crate::extract::{Auth, Meta};
-use axum::Json;
 use axum::extract::{Path, Query, State};
+use axum::routing::{get, post, put};
+use axum::{Json, Router};
 use rosela_app::App;
 use rosela_app::dto::{
     Attendance, AttendanceCorrection, AttendanceRecap, ClockInput, DayRangeQuery, HrSettings,
@@ -13,6 +14,45 @@ use rosela_app::dto::{
 };
 use rosela_app::usecase::hr as uc;
 use uuid::Uuid;
+
+pub fn routes() -> Router<App> {
+    Router::new()
+        .route(
+            "/facilities/{facility_id}/hr/settings",
+            get(settings).put(save_settings),
+        )
+        .route(
+            "/facilities/{facility_id}/hr/shifts",
+            get(shifts).post(create_shift),
+        )
+        .route(
+            "/facilities/{facility_id}/hr/shifts/{shift_id}",
+            put(update_shift),
+        )
+        .route(
+            "/facilities/{facility_id}/hr/roster",
+            get(roster).put(set_roster),
+        )
+        .route("/facilities/{facility_id}/hr/me", get(me))
+        .route("/facilities/{facility_id}/hr/me/clock-in", post(clock_in))
+        .route("/facilities/{facility_id}/hr/me/clock-out", post(clock_out))
+        .route("/facilities/{facility_id}/hr/me/leave", post(request_leave))
+        .route(
+            "/facilities/{facility_id}/hr/me/leave/{leave_id}/cancel",
+            post(cancel_leave),
+        )
+        .route("/facilities/{facility_id}/hr/attendance", get(attendance))
+        .route(
+            "/facilities/{facility_id}/hr/attendance/{attendance_id}",
+            put(correct),
+        )
+        .route("/facilities/{facility_id}/hr/leave", get(leaves))
+        .route(
+            "/facilities/{facility_id}/hr/leave/{leave_id}/decide",
+            post(decide_leave),
+        )
+        .route("/facilities/{facility_id}/hr/recap", get(recap))
+}
 
 #[utoipa::path(get, path = "/api/v1/facilities/{facility_id}/hr/settings", operation_id = "getHrSettings", tag = "hr",
     params(("facility_id" = Uuid, Path)),

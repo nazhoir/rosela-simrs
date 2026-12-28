@@ -33,9 +33,12 @@ struct Group {
     pending: BTreeMap<StreamId, Bytes>,
 }
 
+/// The entries of a stream: field and value pairs by id.
+type Entries = BTreeMap<StreamId, Vec<(Bytes, Bytes)>>;
+
 #[derive(Debug, Default)]
 struct Stream {
-    entries: BTreeMap<StreamId, Vec<(Bytes, Bytes)>>,
+    entries: Entries,
     last_id: StreamId,
     groups: HashMap<Bytes, Group>,
 }
@@ -410,26 +413,29 @@ impl Store {
         Reply::Int(next)
     }
 
+    /// The live value of a key; `new` is stored first when there is none.
+    fn value_mut(&mut self, key: &[u8], now: Instant, new: Option<Value>) -> Option<&mut Value> {
+        if self.live(key, now).is_none() {
+            self.data.insert(
+                key.to_vec(),
+                Entry {
+                    value: new?,
+                    expires_at: None,
+                },
+            );
+        }
+        self.data.get_mut(key).map(|e| &mut e.value)
+    }
+
     fn hash_mut(
         &mut self,
         key: &[u8],
         now: Instant,
         create: bool,
     ) -> Result<Option<&mut HashMap<Bytes, Bytes>>, Reply> {
-        if self.live(key, now).is_none() {
-            if !create {
-                return Ok(None);
-            }
-            self.data.insert(
-                key.to_vec(),
-                Entry {
-                    value: Value::Hash(HashMap::new()),
-                    expires_at: None,
-                },
-            );
-        }
-        match self.data.get_mut(key).map(|e| &mut e.value) {
-            Some(Value::Hash(h)) => Ok(Some(h)),
+        let new = create.then(|| Value::Hash(HashMap::new()));
+        match self.value_mut(key, now, new) {
+            Some(Value::Hash(v)) => Ok(Some(v)),
             Some(_) => Err(Reply::err(WRONGTYPE)),
             None => Ok(None),
         }
@@ -528,20 +534,9 @@ impl Store {
         now: Instant,
         create: bool,
     ) -> Result<Option<&mut HashSet<Bytes>>, Reply> {
-        if self.live(key, now).is_none() {
-            if !create {
-                return Ok(None);
-            }
-            self.data.insert(
-                key.to_vec(),
-                Entry {
-                    value: Value::Set(HashSet::new()),
-                    expires_at: None,
-                },
-            );
-        }
-        match self.data.get_mut(key).map(|e| &mut e.value) {
-            Some(Value::Set(s)) => Ok(Some(s)),
+        let new = create.then(|| Value::Set(HashSet::new()));
+        match self.value_mut(key, now, new) {
+            Some(Value::Set(v)) => Ok(Some(v)),
             Some(_) => Err(Reply::err(WRONGTYPE)),
             None => Ok(None),
         }
@@ -764,113 +759,39 @@ impl Store {
 
     fn xreadgroup(&mut self, args: &[Bytes], now: Instant, allow_block: bool) -> Outcome {
         let reply = |r| Outcome::Reply(r);
-        // XREADGROUP GROUP g c [COUNT n] [BLOCK ms] [NOACK] STREAMS k... id...
-        if args.len() < 7 || upper(&args[1]) != "GROUP" {
-            return reply(Reply::err(SYNTAX));
-        }
-        let (group_name, consumer) = (&args[2], &args[3]);
-        let (mut count, mut block, mut noack) = (None, None, false);
-        let mut i = 4;
-        let streams_at = loop {
-            let Some(arg) = args.get(i) else {
-                return reply(Reply::err(SYNTAX));
-            };
-            match upper(arg).as_str() {
-                "COUNT" => match args.get(i + 1).and_then(|v| parse_i64(v)) {
-                    Some(n) if n > 0 => {
-                        count = Some(n as usize);
-                        i += 2;
-                    }
-                    _ => return reply(Reply::err(SYNTAX)),
-                },
-                "BLOCK" => match args.get(i + 1).and_then(|v| parse_i64(v)) {
-                    Some(n) if n >= 0 => {
-                        block = Some(n as u64);
-                        i += 2;
-                    }
-                    _ => return reply(Reply::err(SYNTAX)),
-                },
-                "NOACK" => {
-                    noack = true;
-                    i += 1;
-                }
-                "STREAMS" => break i + 1,
-                _ => return reply(Reply::err(SYNTAX)),
-            }
+        let read = match GroupRead::parse(args) {
+            Ok(read) => read,
+            Err(e) => return reply(e),
         };
-        let rest = &args[streams_at..];
-        if rest.is_empty() || !rest.len().is_multiple_of(2) {
-            return reply(Reply::err(
-                "ERR Unbalanced 'xreadgroup' list of streams: for each stream key an ID or '>' must be specified.",
-            ));
-        }
-        let (keys, ids) = rest.split_at(rest.len() / 2);
+        let no_group = |key: &[u8]| {
+            Outcome::Reply(Reply::err(format!(
+                "NOGROUP No such key '{}' or consumer group '{}' in XREADGROUP with GROUP option",
+                String::from_utf8_lossy(key),
+                String::from_utf8_lossy(read.group)
+            )))
+        };
         let mut out = Vec::new();
         let mut only_new = true;
-        for (key, id) in keys.iter().zip(ids) {
+        for (key, id) in read.keys.iter().zip(read.ids) {
             let stream = match self.stream_mut(key, now) {
                 Ok(Some(s)) => s,
-                Ok(None) => {
-                    return reply(Reply::err(format!(
-                        "NOGROUP No such key '{}' or consumer group '{}' in XREADGROUP with GROUP option",
-                        String::from_utf8_lossy(key),
-                        String::from_utf8_lossy(group_name)
-                    )));
-                }
+                Ok(None) => return no_group(key),
                 Err(e) => return reply(e),
             };
-            let Some(group) = stream.groups.get_mut(group_name) else {
-                return reply(Reply::err(format!(
-                    "NOGROUP No such key '{}' or consumer group '{}' in XREADGROUP with GROUP option",
-                    String::from_utf8_lossy(key),
-                    String::from_utf8_lossy(group_name)
-                )));
+            let Some(group) = stream.groups.get_mut(read.group) else {
+                return no_group(key);
             };
-            let limit = count.unwrap_or(usize::MAX);
-            let mut entries = Vec::new();
-            if id.as_slice() == b">" {
-                let new: Vec<StreamId> = stream
-                    .entries
-                    .range((
-                        std::ops::Bound::Excluded(group.last_delivered),
-                        std::ops::Bound::Unbounded,
-                    ))
-                    .take(limit)
-                    .map(|(id, _)| *id)
-                    .collect();
-                for entry_id in new {
-                    group.last_delivered = entry_id;
-                    if !noack {
-                        group.pending.insert(entry_id, consumer.clone());
-                    }
-                    entries.push(entry_reply(entry_id, &stream.entries[&entry_id]));
-                }
+            let entries = if id.as_slice() == b">" {
+                read.new_entries(&stream.entries, group)
             } else {
-                // Re-read this consumer's pending entries after the given ID.
                 only_new = false;
                 let Some(after) = StreamId::parse(id) else {
                     return reply(Reply::err(
                         "ERR Invalid stream ID specified as stream command argument",
                     ));
                 };
-                for (entry_id, owner) in group
-                    .pending
-                    .range((std::ops::Bound::Excluded(after), std::ops::Bound::Unbounded))
-                {
-                    if entries.len() >= limit {
-                        break;
-                    }
-                    if owner == consumer {
-                        match stream.entries.get(entry_id) {
-                            Some(fields) => entries.push(entry_reply(*entry_id, fields)),
-                            None => entries.push(Reply::Array(vec![
-                                Reply::bulk(entry_id.format()),
-                                Reply::NilArray,
-                            ])),
-                        }
-                    }
-                }
-            }
+                read.pending_entries(&stream.entries, group, after)
+            };
             if !entries.is_empty() || !only_new {
                 out.push(Reply::Array(vec![
                     Reply::bulk(key.clone()),
@@ -879,7 +800,7 @@ impl Store {
             }
         }
         if out.is_empty() {
-            return match block {
+            return match read.block {
                 Some(ms) if allow_block => {
                     Outcome::Block((ms > 0).then(|| Duration::from_millis(ms)))
                 }
@@ -887,6 +808,98 @@ impl Store {
             };
         }
         reply(Reply::Array(out))
+    }
+}
+
+/// XREADGROUP GROUP g c [COUNT n] [BLOCK ms] [NOACK] STREAMS k... id...
+struct GroupRead<'a> {
+    group: &'a Bytes,
+    consumer: &'a Bytes,
+    limit: usize,
+    block: Option<u64>,
+    noack: bool,
+    keys: &'a [Bytes],
+    ids: &'a [Bytes],
+}
+
+impl<'a> GroupRead<'a> {
+    fn parse(args: &'a [Bytes]) -> Result<Self, Reply> {
+        let syntax = || Reply::err(SYNTAX);
+        if args.len() < 7 || upper(&args[1]) != "GROUP" {
+            return Err(syntax());
+        }
+        let (mut limit, mut block, mut noack) = (usize::MAX, None, false);
+        let mut i = 4;
+        let streams_at = loop {
+            let number = || args.get(i + 1).and_then(|v| parse_i64(v));
+            match upper(args.get(i).ok_or_else(syntax)?).as_str() {
+                "COUNT" => {
+                    limit = number().filter(|n| *n > 0).ok_or_else(syntax)? as usize;
+                    i += 2;
+                }
+                "BLOCK" => {
+                    block = Some(number().filter(|n| *n >= 0).ok_or_else(syntax)? as u64);
+                    i += 2;
+                }
+                "NOACK" => {
+                    noack = true;
+                    i += 1;
+                }
+                "STREAMS" => break i + 1,
+                _ => return Err(syntax()),
+            }
+        };
+        let rest = &args[streams_at..];
+        if rest.is_empty() || !rest.len().is_multiple_of(2) {
+            return Err(Reply::err(
+                "ERR Unbalanced 'xreadgroup' list of streams: for each stream key an ID or '>' must be specified.",
+            ));
+        }
+        let (keys, ids) = rest.split_at(rest.len() / 2);
+        Ok(Self {
+            group: &args[2],
+            consumer: &args[3],
+            limit,
+            block,
+            noack,
+            keys,
+            ids,
+        })
+    }
+
+    /// Delivers entries the group has not seen yet to the consumer.
+    fn new_entries(&self, entries: &Entries, group: &mut Group) -> Vec<Reply> {
+        let new: Vec<StreamId> = entries
+            .range((
+                std::ops::Bound::Excluded(group.last_delivered),
+                std::ops::Bound::Unbounded,
+            ))
+            .take(self.limit)
+            .map(|(id, _)| *id)
+            .collect();
+        let mut out = Vec::with_capacity(new.len());
+        for id in new {
+            group.last_delivered = id;
+            if !self.noack {
+                group.pending.insert(id, self.consumer.clone());
+            }
+            out.push(entry_reply(id, &entries[&id]));
+        }
+        out
+    }
+
+    /// Reads this consumer's pending entries after the given id again.
+    fn pending_entries(&self, entries: &Entries, group: &Group, after: StreamId) -> Vec<Reply> {
+        group
+            .pending
+            .range((std::ops::Bound::Excluded(after), std::ops::Bound::Unbounded))
+            .filter(|(_, owner)| *owner == self.consumer)
+            .take(self.limit)
+            .map(|(id, _)| match entries.get(id) {
+                Some(fields) => entry_reply(*id, fields),
+                None => Reply::Array(vec![Reply::bulk(id.format()), Reply::NilArray]),
+            })
+            .collect()
     }
 }
 

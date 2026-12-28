@@ -16,3 +16,15 @@ pub mod bpjs;
 pub mod eklaim;
 pub mod resilience;
 pub mod satusehat;
+
+/// Parses a base URL: HTTPS, except a loopback address for tests and local
+/// mock servers. The error says what is wrong.
+fn https_url(value: &str) -> Result<url::Url, String> {
+    let u = url::Url::parse(value.trim()).map_err(|e| e.to_string())?;
+    let loopback = matches!(u.host_str(), Some("localhost" | "127.0.0.1" | "[::1]"));
+    if u.scheme() == "https" || (u.scheme() == "http" && loopback) {
+        Ok(u)
+    } else {
+        Err("URL must use https".into())
+    }
+}

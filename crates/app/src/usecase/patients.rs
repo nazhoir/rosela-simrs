@@ -3,7 +3,7 @@
 //! change is written to the audit log (Permenkes 24/2022 articles 30 and 33);
 //! the log names the record, not the person.
 
-use super::{audit, validate};
+use super::{audit, audit_for, validate};
 use crate::dto::{Patient, PatientInput, PatientSummary};
 use crate::{App, AppError, AppResult, RequestMeta};
 use rosela_auth::authz::Principal;
@@ -196,14 +196,14 @@ pub async fn create(
     let n = repo::next_mrn_value(&mut tx, facility).await?;
     row.mrn = format_mrn(n)?;
     repo::insert(&mut tx, &row, Some(p.user_id.0)).await?;
-    let mut r = audit(
+    let mut r = audit_for(
         meta,
-        Some(p.user_id.0),
-        Some(facility),
+        p,
+        facility,
         "patient.patient.create",
         "patient",
+        row.id,
     );
-    r.resource_id = Some(row.id.to_string());
     r.details = serde_json::json!({ "mrn": row.mrn });
     rosela_db::repo::audit::append(&mut tx, &r).await?;
     let saved = repo::get(&mut tx, facility, row.id)
@@ -238,14 +238,7 @@ pub async fn update(
         return Err(AppError::Conflict("patient.nik_exists"));
     }
     repo::update(&mut tx, &row, p.user_id.0).await?;
-    let mut r = audit(
-        meta,
-        Some(p.user_id.0),
-        Some(facility),
-        "patient.patient.update",
-        "patient",
-    );
-    r.resource_id = Some(id.to_string());
+    let mut r = audit_for(meta, p, facility, "patient.patient.update", "patient", id);
     r.details = serde_json::json!({ "nik_changed": row.nik != before_nik });
     rosela_db::repo::audit::append(&mut tx, &r).await?;
     let saved = repo::get(&mut tx, facility, id)
@@ -268,14 +261,7 @@ pub async fn get(
     let row = repo::get(&mut tx, facility, id)
         .await?
         .ok_or(AppError::NotFound("patient.not_found"))?;
-    let mut r = audit(
-        meta,
-        Some(p.user_id.0),
-        Some(facility),
-        "patient.patient.read",
-        "patient",
-    );
-    r.resource_id = Some(id.to_string());
+    let r = audit_for(meta, p, facility, "patient.patient.read", "patient", id);
     rosela_db::repo::audit::append(&mut tx, &r).await?;
     tx.commit().await?;
     Ok(patient_dto(row))

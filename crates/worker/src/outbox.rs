@@ -5,19 +5,43 @@
 //! recording it sends again), so they pass the message id to the other
 //! system as their idempotency key where it supports one.
 
-use rosela_app::App;
-use rosela_app::usecase::outbox::{self, OutboxRow, Waker};
+use rosela_app::usecase::outbox::{self, OutboxRow, Outcome, Waker};
+use rosela_app::usecase::{aplicares, finance, jkn, payments, satusehat};
+use rosela_app::{App, AppResult};
 use std::collections::HashMap;
 use std::future::Future;
 use std::pin::Pin;
 use std::sync::Arc;
 use std::time::Duration;
+use uuid::Uuid;
 
 pub type HandlerFuture<'a> = Pin<Box<dyn Future<Output = Result<(), String>> + Send + 'a>>;
 
 /// Sends one message of a kind. An `Err` is retried with backoff.
 pub trait Handler: Send + Sync {
     fn send<'a>(&'a self, app: &'a App, message: &'a OutboxRow) -> HandlerFuture<'a>;
+}
+
+fn facility_of(message: &OutboxRow) -> Result<Uuid, String> {
+    message
+        .facility_id
+        .ok_or_else(|| "message without facility".to_owned())
+}
+
+fn id_of(message: &OutboxRow, key: &str) -> Result<Uuid, String> {
+    message.payload[key]
+        .as_str()
+        .and_then(|v| v.parse().ok())
+        .ok_or_else(|| format!("message without {key}"))
+}
+
+/// What the outbox records for the end of a use case's send.
+fn settled(sent: AppResult<Outcome>) -> Result<(), String> {
+    match sent {
+        Ok(Outcome::Done) => Ok(()),
+        Ok(Outcome::Retry(e)) => Err(e),
+        Err(e) => Err(e.to_string()),
+    }
 }
 
 /// `system.ping`: does nothing. Lets tests and operators check the queue.
@@ -40,18 +64,9 @@ pub struct SatusehatEncounter;
 impl Handler for SatusehatEncounter {
     fn send<'a>(&'a self, app: &'a App, message: &'a OutboxRow) -> HandlerFuture<'a> {
         Box::pin(async move {
-            let facility = message
-                .facility_id
-                .ok_or_else(|| "message without facility".to_owned())?;
-            let visit: uuid::Uuid = message.payload["visit_id"]
-                .as_str()
-                .and_then(|v| v.parse().ok())
-                .ok_or_else(|| "message without visit_id".to_owned())?;
-            match rosela_app::usecase::satusehat::send(app, facility, visit).await {
-                Ok(rosela_app::usecase::satusehat::Outcome::Done) => Ok(()),
-                Ok(rosela_app::usecase::satusehat::Outcome::Retry(e)) => Err(e),
-                Err(e) => Err(e.to_string()),
-            }
+            let facility = facility_of(message)?;
+            let visit = id_of(message, "visit_id")?;
+            settled(satusehat::send(app, facility, visit).await)
         })
     }
 }
@@ -63,20 +78,10 @@ pub struct SatusehatReport;
 impl Handler for SatusehatReport {
     fn send<'a>(&'a self, app: &'a App, message: &'a OutboxRow) -> HandlerFuture<'a> {
         Box::pin(async move {
-            let facility = message
-                .facility_id
-                .ok_or_else(|| "message without facility".to_owned())?;
-            let order: uuid::Uuid = message.payload["order_id"]
-                .as_str()
-                .and_then(|v| v.parse().ok())
-                .ok_or_else(|| "message without order_id".to_owned())?;
+            let facility = facility_of(message)?;
+            let order = id_of(message, "order_id")?;
             let corrected = message.payload["corrected"].as_bool().unwrap_or(false);
-            match rosela_app::usecase::satusehat::send_report(app, facility, order, corrected).await
-            {
-                Ok(rosela_app::usecase::satusehat::Outcome::Done) => Ok(()),
-                Ok(rosela_app::usecase::satusehat::Outcome::Retry(e)) => Err(e),
-                Err(e) => Err(e.to_string()),
-            }
+            settled(satusehat::send_report(app, facility, order, corrected).await)
         })
     }
 }
@@ -88,14 +93,8 @@ pub struct BpjsAntrean;
 impl Handler for BpjsAntrean {
     fn send<'a>(&'a self, app: &'a App, message: &'a OutboxRow) -> HandlerFuture<'a> {
         Box::pin(async move {
-            let facility = message
-                .facility_id
-                .ok_or_else(|| "message without facility".to_owned())?;
-            match rosela_app::usecase::jkn::send(app, facility, &message.payload).await {
-                Ok(rosela_app::usecase::jkn::Outcome::Done) => Ok(()),
-                Ok(rosela_app::usecase::jkn::Outcome::Retry(e)) => Err(e),
-                Err(e) => Err(e.to_string()),
-            }
+            let facility = facility_of(message)?;
+            settled(jkn::send(app, facility, &message.payload).await)
         })
     }
 }
@@ -106,14 +105,8 @@ pub struct BpjsAplicares;
 impl Handler for BpjsAplicares {
     fn send<'a>(&'a self, app: &'a App, message: &'a OutboxRow) -> HandlerFuture<'a> {
         Box::pin(async move {
-            let facility = message
-                .facility_id
-                .ok_or_else(|| "message without facility".to_owned())?;
-            match rosela_app::usecase::aplicares::send(app, facility, &message.payload).await {
-                Ok(rosela_app::usecase::jkn::Outcome::Done) => Ok(()),
-                Ok(rosela_app::usecase::jkn::Outcome::Retry(e)) => Err(e),
-                Err(e) => Err(e.to_string()),
-            }
+            let facility = facility_of(message)?;
+            settled(aplicares::send(app, facility, &message.payload).await)
         })
     }
 }
@@ -124,15 +117,8 @@ pub struct PaymentConfirm;
 impl Handler for PaymentConfirm {
     fn send<'a>(&'a self, app: &'a App, message: &'a OutboxRow) -> HandlerFuture<'a> {
         Box::pin(async move {
-            let facility = message
-                .facility_id
-                .ok_or_else(|| "message without facility".to_owned())?;
-            match rosela_app::usecase::payments::confirm_job(app, facility, &message.payload).await
-            {
-                Ok(rosela_app::usecase::jkn::Outcome::Done) => Ok(()),
-                Ok(rosela_app::usecase::jkn::Outcome::Retry(e)) => Err(e),
-                Err(e) => Err(e.to_string()),
-            }
+            let facility = facility_of(message)?;
+            settled(payments::confirm_job(app, facility, &message.payload).await)
         })
     }
 }
@@ -143,14 +129,8 @@ pub struct FinancePost;
 impl Handler for FinancePost {
     fn send<'a>(&'a self, app: &'a App, message: &'a OutboxRow) -> HandlerFuture<'a> {
         Box::pin(async move {
-            let facility = message
-                .facility_id
-                .ok_or_else(|| "message without facility".to_owned())?;
-            match rosela_app::usecase::finance::post_job(app, facility, &message.payload).await {
-                Ok(rosela_app::usecase::jkn::Outcome::Done) => Ok(()),
-                Ok(rosela_app::usecase::jkn::Outcome::Retry(e)) => Err(e),
-                Err(e) => Err(e.to_string()),
-            }
+            let facility = facility_of(message)?;
+            settled(finance::post_job(app, facility, &message.payload).await)
         })
     }
 }
@@ -163,12 +143,12 @@ impl Handlers {
     pub fn builtin() -> Self {
         let mut h = Self::default();
         h.add("system.ping", Ping);
-        h.add(rosela_app::usecase::satusehat::KIND, SatusehatEncounter);
-        h.add(rosela_app::usecase::satusehat::REPORT_KIND, SatusehatReport);
-        h.add(rosela_app::usecase::jkn::KIND, BpjsAntrean);
-        h.add(rosela_app::usecase::aplicares::KIND, BpjsAplicares);
-        h.add(rosela_app::usecase::payments::KIND, PaymentConfirm);
-        h.add(rosela_app::usecase::finance::KIND, FinancePost);
+        h.add(satusehat::KIND, SatusehatEncounter);
+        h.add(satusehat::REPORT_KIND, SatusehatReport);
+        h.add(jkn::KIND, BpjsAntrean);
+        h.add(aplicares::KIND, BpjsAplicares);
+        h.add(payments::KIND, PaymentConfirm);
+        h.add(finance::KIND, FinancePost);
         h
     }
 

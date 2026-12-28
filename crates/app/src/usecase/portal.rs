@@ -14,7 +14,7 @@
 //! A patient reads only their own record: visits with diagnoses, validated
 //! laboratory results, radiology reports and invoices.
 
-use super::{audit, audit_alone};
+use super::{audit, audit_alone, audit_for};
 use crate::dto::{
     PortalAccess, PortalActivateInput, PortalFacility, PortalInvite, PortalInvoice, PortalLabItem,
     PortalLabOrder, PortalLoginInput, PortalProfile, PortalRadiologyReport, PortalSessionInfo,
@@ -112,14 +112,14 @@ pub async fn invite(
         p.user_id.0,
     )
     .await?;
-    let mut r = audit(
+    let r = audit_for(
         meta,
-        Some(p.user_id.0),
-        Some(facility),
+        p,
+        facility,
         "portal.access.invite",
         "patient",
+        patient_id,
     );
-    r.resource_id = Some(patient_id.to_string());
     rosela_db::repo::audit::append(&mut tx, &r).await?;
     tx.commit().await?;
     Ok(PortalInvite {
@@ -141,14 +141,14 @@ pub async fn revoke(
     if !repo::revoke(&mut tx, facility, patient_id, p.user_id.0).await? {
         return Err(AppError::Conflict("portal.not_invited"));
     }
-    let mut r = audit(
+    let r = audit_for(
         meta,
-        Some(p.user_id.0),
-        Some(facility),
+        p,
+        facility,
         "portal.access.revoke",
         "patient",
+        patient_id,
     );
-    r.resource_id = Some(patient_id.to_string());
     rosela_db::repo::audit::append(&mut tx, &r).await?;
     tx.commit().await?;
     let mut tx = app.facility_tx(facility).await?;

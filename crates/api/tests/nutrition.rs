@@ -11,16 +11,6 @@ use http::StatusCode;
 use serde_json::{Value, json};
 use sqlx::PgPool;
 
-fn id(res: &Res) -> String {
-    res.body["id"].as_str().unwrap().to_owned()
-}
-
-async fn post_ok(c: &mut Client, url: &str, body: Value) -> Value {
-    let res = c.post(url, body).await;
-    assert!(res.status.is_success(), "{url}: {}", res.body);
-    res.body
-}
-
 #[sqlx::test(migrator = "rosela_db::MIGRATOR")]
 async fn diets_meals_and_screening(pool: PgPool) {
     let (_app, router) = app(pool.clone()).await;

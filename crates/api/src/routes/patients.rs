@@ -3,13 +3,31 @@
 
 use crate::error::{ApiResult, ErrorBody};
 use crate::extract::{Auth, Meta};
-use axum::Json;
 use axum::extract::{Path, Query, State};
+use axum::{Json, Router};
 use http::StatusCode;
 use rosela_app::App;
 use rosela_app::dto::{List, Patient, PatientInput, PatientQuery, PatientSummary, Visit};
 use rosela_app::usecase::{patients as uc, visits};
 use uuid::Uuid;
+
+pub fn routes() -> Router<App> {
+    use axum::routing::get;
+
+    Router::new()
+        .route(
+            "/facilities/{facility_id}/patients",
+            get(search).post(create),
+        )
+        .route(
+            "/facilities/{facility_id}/patients/{patient_id}",
+            get(self::get).put(update),
+        )
+        .route(
+            "/facilities/{facility_id}/patients/{patient_id}/visits",
+            get(visits),
+        )
+}
 
 /// Finds patients by medical record number, NIK or name
 #[utoipa::path(get, path = "/api/v1/facilities/{facility_id}/patients", operation_id = "searchPatients", tag = "patients",

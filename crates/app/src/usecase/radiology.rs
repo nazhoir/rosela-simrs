@@ -7,7 +7,7 @@
 //! the same study. A released report is never changed; an addendum with a
 //! reason replaces it and is sent to SATUSEHAT again as corrected.
 
-use super::{audit, validate};
+use super::{audit, audit_for, group_by_id, lookup, validate};
 use crate::dto::{
     CancelOrderInput, PerformInput, RadiologyExam, RadiologyExamInput, RadiologyOrder,
     RadiologyOrderInput, RadiologyQuery, RadiologyReport, RadiologySettings, ReportInput,
@@ -51,18 +51,6 @@ fn fill_exam(row: &mut ExamRow, input: &RadiologyExamInput) -> AppResult<()> {
     Ok(())
 }
 
-async fn check_tariff(tx: &mut Tx, facility: Uuid, id: Option<Uuid>) -> AppResult<()> {
-    if let Some(id) = id
-        && !core::list_tariffs(tx, facility)
-            .await?
-            .iter()
-            .any(|t| t.id == id && t.is_active)
-    {
-        return Err(AppError::invalid("tariff_id", "billing.tariff_not_found"));
-    }
-    Ok(())
-}
-
 pub async fn list_exams(
     app: &App,
     p: &Principal,
@@ -103,16 +91,16 @@ pub async fn create_exam(
     };
     fill_exam(&mut row, input)?;
     let mut tx = app.facility_tx(facility).await?;
-    check_tariff(&mut tx, facility, row.tariff_id).await?;
+    lookup::check_tariff(&mut tx, facility, row.tariff_id).await?;
     repo::insert_exam(&mut tx, &row).await?;
-    let mut r = audit(
+    let r = audit_for(
         meta,
-        Some(p.user_id.0),
-        Some(facility),
+        p,
+        facility,
         "radiology.exam.create",
         "radiology_exam",
+        row.id,
     );
-    r.resource_id = Some(row.id.to_string());
     rosela_db::repo::audit::append(&mut tx, &r).await?;
     tx.commit().await?;
     Ok(exam_dto(row))
@@ -132,16 +120,16 @@ pub async fn update_exam(
         .await?
         .ok_or(AppError::NotFound("radiology.exam_not_found"))?;
     fill_exam(&mut row, input)?;
-    check_tariff(&mut tx, facility, row.tariff_id).await?;
+    lookup::check_tariff(&mut tx, facility, row.tariff_id).await?;
     repo::update_exam(&mut tx, &row).await?;
-    let mut r = audit(
+    let r = audit_for(
         meta,
-        Some(p.user_id.0),
-        Some(facility),
+        p,
+        facility,
         "radiology.exam.update",
         "radiology_exam",
+        id,
     );
-    r.resource_id = Some(id.to_string());
     rosela_db::repo::audit::append(&mut tx, &r).await?;
     tx.commit().await?;
     Ok(exam_dto(row))
@@ -193,26 +181,34 @@ pub async fn save_settings(
 
 // ----- orders ---------------------------------------------------------------------
 
-fn report_dto(r: &ReportRow) -> RadiologyReport {
+fn report_dto(r: ReportRow) -> RadiologyReport {
     RadiologyReport {
-        findings: r.findings.clone(),
-        impression: r.impression.clone(),
-        reporter_name: r.reporter_name.clone(),
+        findings: r.findings,
+        impression: r.impression,
+        reporter_name: r.reporter_name,
         reported_at: r.reported_at,
-        addendum_reason: r.addendum_reason.clone(),
+        addendum_reason: r.addendum_reason,
     }
 }
 
-async fn build(
-    tx: &mut Tx,
-    facility: Uuid,
-    o: OrderRow,
-    viewer: Option<&str>,
-) -> AppResult<RadiologyOrder> {
-    let reports = repo::reports_of(tx, facility, o.id).await?;
-    let mut reports = reports.iter().map(report_dto);
+/// Orders with their reports and viewer links.
+async fn build(tx: &mut Tx, facility: Uuid, rows: Vec<OrderRow>) -> AppResult<Vec<RadiologyOrder>> {
+    let viewer = repo::viewer_url(tx, facility).await?;
+    let ids: Vec<Uuid> = rows.iter().map(|o| o.id).collect();
+    let mut reports = group_by_id(repo::reports_of(tx, facility, &ids).await?, |r| r.order_id);
+    Ok(rows
+        .into_iter()
+        .map(|o| {
+            let reports = reports.remove(&o.id).unwrap_or_default();
+            order_dto(o, reports, viewer.as_deref())
+        })
+        .collect())
+}
+
+fn order_dto(o: OrderRow, reports: Vec<ReportRow>, viewer: Option<&str>) -> RadiologyOrder {
+    let mut reports = reports.into_iter().map(report_dto);
     let report = reports.next();
-    Ok(RadiologyOrder {
+    RadiologyOrder {
         id: o.id,
         viewer_link: viewer
             .filter(|_| o.status == "performed" || o.status == "reported")
@@ -241,17 +237,15 @@ async fn build(
         cancelled_reason: o.cancelled_reason,
         report,
         earlier_reports: reports.collect(),
-    })
+    }
 }
 
 async fn load(tx: &mut Tx, facility: Uuid, id: Uuid) -> AppResult<RadiologyOrder> {
-    let o = repo::orders(tx, facility, None, None, Some(id), None)
+    let rows = repo::orders(tx, facility, None, None, Some(id), None).await?;
+    build(tx, facility, rows)
         .await?
-        .into_iter()
-        .next()
-        .ok_or(AppError::NotFound("radiology.order_not_found"))?;
-    let viewer = repo::viewer_url(tx, facility).await?;
-    build(tx, facility, o, viewer.as_deref()).await
+        .pop()
+        .ok_or(AppError::NotFound("radiology.order_not_found"))
 }
 
 fn order_audit(
@@ -261,15 +255,7 @@ fn order_audit(
     action: &str,
     id: Uuid,
 ) -> rosela_audit::AuditRecord {
-    let mut r = audit(
-        meta,
-        Some(p.user_id.0),
-        Some(facility),
-        action,
-        "radiology_order",
-    );
-    r.resource_id = Some(id.to_string());
-    r
+    audit_for(meta, p, facility, action, "radiology_order", id)
 }
 
 /// Orders examinations for a visit; one order, and one accession number,
@@ -325,13 +311,7 @@ pub async fn order(
         out.push(load(&mut tx, facility, id).await?);
     }
     tx.commit().await?;
-    app.events
-        .to_facility(
-            facility,
-            crate::events::Topic::Billing,
-            crate::events::Event::billing_changed(v.id),
-        )
-        .await;
+    app.events.billing_changed(facility, v.id).await;
     Ok(out)
 }
 
@@ -344,11 +324,8 @@ pub async fn work_list(
 ) -> AppResult<Vec<RadiologyOrder>> {
     p.require(FacilityId(facility), codes::RAD_ORDER_READ)?;
     let mut tx = app.facility_tx(facility).await?;
-    let day = match q.date {
-        Some(d) => d,
-        None => core::facility_today(&mut tx, facility).await?.0,
-    };
-    let rows = repo::orders(
+    let day = lookup::day_or_today(&mut tx, facility, q.date).await?;
+    let mut rows = repo::orders(
         &mut tx,
         facility,
         Some(day),
@@ -357,15 +334,8 @@ pub async fn work_list(
         q.status.map(|s| s.as_str()),
     )
     .await?;
-    let viewer = repo::viewer_url(&mut tx, facility).await?;
-    let mut out = Vec::new();
-    for o in rows {
-        if q.modality.is_some_and(|m| m.as_str() != o.modality) {
-            continue;
-        }
-        out.push(build(&mut tx, facility, o, viewer.as_deref()).await?);
-    }
-    Ok(out)
+    rows.retain(|o| q.modality.is_none_or(|m| m.as_str() == o.modality));
+    build(&mut tx, facility, rows).await
 }
 
 /// The radiology orders of a visit. Reports show once released.
@@ -378,12 +348,7 @@ pub async fn of_visit(
     p.require(FacilityId(facility), codes::RAD_ORDER_READ)?;
     let mut tx = app.facility_tx(facility).await?;
     let rows = repo::orders(&mut tx, facility, None, Some(visit_id), None, None).await?;
-    let viewer = repo::viewer_url(&mut tx, facility).await?;
-    let mut out = Vec::new();
-    for o in rows {
-        out.push(build(&mut tx, facility, o, viewer.as_deref()).await?);
-    }
-    Ok(out)
+    build(&mut tx, facility, rows).await
 }
 
 pub async fn get(
@@ -552,12 +517,6 @@ pub async fn cancel(
     rosela_db::repo::audit::append(&mut tx, &r).await?;
     let out = load(&mut tx, facility, id).await?;
     tx.commit().await?;
-    app.events
-        .to_facility(
-            facility,
-            crate::events::Topic::Billing,
-            crate::events::Event::billing_changed(o.visit_id),
-        )
-        .await;
+    app.events.billing_changed(facility, o.visit_id).await;
     Ok(out)
 }

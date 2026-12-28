@@ -1,12 +1,13 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 //! The outpatient pharmacy: work list, review and handover.
 
-use super::queue::{Holder, StreamState, event_stream};
 use crate::error::{ApiError, ApiResult, ErrorBody};
 use crate::extract::{Auth, Meta};
-use axum::Json;
+use crate::stream::staff_events;
 use axum::extract::{Path, Query, State};
-use axum::response::sse::{Event, KeepAlive, Sse};
+use axum::response::sse::{Event, Sse};
+use axum::routing::{get, post};
+use axum::{Json, Router};
 use futures_util::Stream;
 use rosela_app::App;
 use rosela_app::dto::{
@@ -14,8 +15,28 @@ use rosela_app::dto::{
 };
 use rosela_app::usecase::pharmacy as uc;
 use std::convert::Infallible;
-use std::time::Duration;
 use uuid::Uuid;
+
+pub fn routes() -> Router<App> {
+    Router::new()
+        .route(
+            "/facilities/{facility_id}/pharmacy/prescriptions",
+            get(list),
+        )
+        .route(
+            "/facilities/{facility_id}/pharmacy/prescriptions/{prescription_id}",
+            get(get_one),
+        )
+        .route(
+            "/facilities/{facility_id}/pharmacy/prescriptions/{prescription_id}/review",
+            post(review),
+        )
+        .route(
+            "/facilities/{facility_id}/pharmacy/prescriptions/{prescription_id}/dispense",
+            post(dispense),
+        )
+        .route("/facilities/{facility_id}/pharmacy/events", get(events))
+}
 
 /// Prescriptions sent to the pharmacy from the visits of a day, oldest first
 #[utoipa::path(get, path = "/api/v1/facilities/{facility_id}/pharmacy/prescriptions", operation_id = "listPharmacyPrescriptions", tag = "pharmacy",
@@ -92,13 +113,5 @@ pub async fn events(
     Path(facility_id): Path<Uuid>,
 ) -> Result<Sse<impl Stream<Item = Result<Event, Infallible>>>, ApiError> {
     let subscription = uc::subscribe(&app, &a.principal, facility_id).await?;
-    let state = StreamState {
-        app,
-        holder: Holder::Session(a.session.id),
-        subscription,
-    };
-    Ok(
-        Sse::new(event_stream(state))
-            .keep_alive(KeepAlive::new().interval(Duration::from_secs(25))),
-    )
+    Ok(staff_events(app, &a, subscription))
 }

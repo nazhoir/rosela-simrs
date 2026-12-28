@@ -4,7 +4,7 @@
 //! device token reaches only device endpoints of its facility, never a
 //! person's data or actions.
 
-use super::{audit, validate};
+use super::{audit, audit_for, validate};
 use crate::dto::{
     Device, DeviceKind, DeviceMode, DevicePaired, DevicePairing, DevicePlacement, DeviceSelf,
     DeviceUnit, NewDevice,
@@ -175,14 +175,7 @@ pub async fn create(
     )
     .await?;
     iam::set_device_placement(&mut tx, facility, id, input.mode.as_str(), &units).await?;
-    let mut r = audit(
-        meta,
-        Some(p.user_id.0),
-        Some(facility),
-        "iam.device.create",
-        "device",
-    );
-    r.resource_id = Some(id.to_string());
+    let mut r = audit_for(meta, p, facility, "iam.device.create", "device", id);
     r.details = serde_json::json!({
         "name": name,
         "kind": input.kind.as_str(),
@@ -215,14 +208,7 @@ pub async fn renew(
     if !iam::renew_pairing(&mut tx, facility, id, &token::digest(&code), expires_at).await? {
         return Err(AppError::NotFound("iam.device_not_found"));
     }
-    let mut r = audit(
-        meta,
-        Some(p.user_id.0),
-        Some(facility),
-        "iam.device.renew",
-        "device",
-    );
-    r.resource_id = Some(id.to_string());
+    let r = audit_for(meta, p, facility, "iam.device.renew", "device", id);
     rosela_db::repo::audit::append(&mut tx, &r).await?;
     let device = find(&mut tx, facility, id).await?;
     tx.commit().await?;
@@ -253,14 +239,7 @@ pub async fn place(
     if !iam::set_device_placement(&mut tx, facility, id, input.mode.as_str(), &units).await? {
         return Err(AppError::NotFound("iam.device_not_found"));
     }
-    let mut r = audit(
-        meta,
-        Some(p.user_id.0),
-        Some(facility),
-        "iam.device.place",
-        "device",
-    );
-    r.resource_id = Some(id.to_string());
+    let mut r = audit_for(meta, p, facility, "iam.device.place", "device", id);
     r.details = serde_json::json!({ "mode": input.mode.as_str(), "unit_ids": units });
     rosela_db::repo::audit::append(&mut tx, &r).await?;
     let device = find(&mut tx, facility, id).await?;
@@ -283,14 +262,7 @@ pub async fn revoke(
     if !iam::revoke_device(&mut tx, facility, id).await? {
         return Err(AppError::NotFound("iam.device_not_found"));
     }
-    let mut r = audit(
-        meta,
-        Some(p.user_id.0),
-        Some(facility),
-        "iam.device.revoke",
-        "device",
-    );
-    r.resource_id = Some(id.to_string());
+    let r = audit_for(meta, p, facility, "iam.device.revoke", "device", id);
     rosela_db::repo::audit::append(&mut tx, &r).await?;
     tx.commit().await?;
     Ok(())

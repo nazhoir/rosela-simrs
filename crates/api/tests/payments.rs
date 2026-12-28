@@ -215,21 +215,8 @@ async fn mock_bank() -> (String, Shared) {
         .route("/mock/pay/{reference}", post(pay))
         .fallback(post(transaction))
         .with_state(bank.clone());
-    let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
-    let addr = listener.local_addr().unwrap();
-    tokio::spawn(async move { axum::serve(listener, app).await.unwrap() });
-    (format!("http://{addr}"), bank)
-}
-
-async fn tariff(c: &mut Client, f: &str, code: &str, amount: &str) -> String {
-    let res = c
-        .post(
-            &format!("/api/v1/facilities/{f}/tariffs"),
-            json!({ "code": code, "name": format!("Tarif {code}"), "amount": amount }),
-        )
-        .await;
-    assert_eq!(res.status, StatusCode::CREATED, "{}", res.body);
-    res.body["id"].as_str().unwrap().to_owned()
+    let addr = serve(app).await;
+    (addr, bank)
 }
 
 /// A finished visit with an invoice prepared; returns the invoice.
@@ -293,8 +280,8 @@ async fn virtual_account_qris_and_reconciliation(pool: PgPool) {
     let (url, bank) = mock_bank().await;
     let handlers = rosela_worker::outbox::Handlers::builtin();
 
-    let reg = tariff(&mut admin, &f, "DAFTAR", "25000").await;
-    let kons = tariff(&mut admin, &f, "KONSUL", "50000").await;
+    let reg = tariff(&mut admin, &f, "DAFTAR", "Tarif DAFTAR", "25000").await;
+    let kons = tariff(&mut admin, &f, "KONSUL", "Tarif KONSUL", "50000").await;
     let res = admin
         .send(
             "PUT",

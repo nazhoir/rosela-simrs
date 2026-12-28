@@ -29,12 +29,10 @@ async fn the_registry_hears_only_what_was_allowed(pool: PgPool) {
             security: false,
         },
     });
-    let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
-    let addr = listener.local_addr().unwrap();
-    tokio::spawn(async move { axum::serve(listener, registry).await.unwrap() });
+    let addr = serve(registry).await;
 
     let (app, router) = app_with(pool.clone(), |c| {
-        c.telemetry.registry_url = Some(format!("http://{addr}"));
+        c.telemetry.registry_url = Some(addr);
     })
     .await;
     let mut admin = Client::new(router);

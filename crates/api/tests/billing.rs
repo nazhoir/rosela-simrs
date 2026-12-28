@@ -10,17 +10,6 @@ use http::StatusCode;
 use serde_json::json;
 use sqlx::PgPool;
 
-async fn tariff(c: &mut Client, f: &str, code: &str, name: &str, amount: &str) -> String {
-    let res = c
-        .post(
-            &format!("/api/v1/facilities/{f}/tariffs"),
-            json!({ "code": code, "name": name, "amount": amount }),
-        )
-        .await;
-    assert_eq!(res.status, StatusCode::CREATED, "{}", res.body);
-    res.body["id"].as_str().unwrap().to_owned()
-}
-
 #[sqlx::test(migrator = "rosela_db::MIGRATOR")]
 async fn a_visit_is_charged_and_paid_once(pool: PgPool) {
     let (app, router) = app(pool.clone()).await;

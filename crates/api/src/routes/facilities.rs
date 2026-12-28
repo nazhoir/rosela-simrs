@@ -1,8 +1,9 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 use crate::error::{ApiResult, ErrorBody};
 use crate::extract::{Auth, Meta};
-use axum::Json;
 use axum::extract::{Path, Query, State};
+use axum::routing::{get, put};
+use axum::{Json, Router};
 use http::StatusCode;
 use rosela_app::App;
 use rosela_app::dto::{
@@ -14,6 +15,40 @@ use rosela_app::usecase::facilities as uc;
 use serde::Deserialize;
 use utoipa::IntoParams;
 use uuid::Uuid;
+
+pub fn routes() -> Router<App> {
+    Router::new()
+        .route("/facilities", get(list).post(create))
+        .route("/facilities/{facility_id}/time-zone", put(set_time_zone))
+        .route(
+            "/facilities/{facility_id}/units",
+            get(list_units).post(create_unit),
+        )
+        .route(
+            "/facilities/{facility_id}/units/{unit_id}/call-voice",
+            put(set_unit_call_voice),
+        )
+        .route(
+            "/facilities/{facility_id}/employees",
+            get(list_employees).post(create_employee),
+        )
+        .route(
+            "/facilities/{facility_id}/employees/{employee_id}",
+            put(update_employee),
+        )
+        .route(
+            "/facilities/{facility_id}/schedules",
+            get(list_schedules).post(create_schedule),
+        )
+        .route(
+            "/facilities/{facility_id}/schedules/{schedule_id}/active",
+            put(set_schedule_active),
+        )
+        .route(
+            "/facilities/{facility_id}/tariffs",
+            get(list_tariffs).post(create_tariff),
+        )
+}
 
 #[utoipa::path(get, path = "/api/v1/facilities", operation_id = "listFacilities", tag = "facilities", responses((status = 200, body = List<Facility>)))]
 pub async fn list(State(app): State<App>, a: Auth) -> ApiResult<Json<List<Facility>>> {

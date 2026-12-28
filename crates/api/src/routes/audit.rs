@@ -1,14 +1,19 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 use crate::error::{ApiResult, ErrorBody};
 use crate::extract::Auth;
-use axum::Json;
 use axum::extract::{Path, Query, State};
+use axum::routing::get;
+use axum::{Json, Router};
 use rosela_app::App;
 use rosela_app::dto::{AuditEvent, List};
 use rosela_app::usecase::audit_log;
 use serde::Deserialize;
 use utoipa::IntoParams;
 use uuid::Uuid;
+
+pub fn routes() -> Router<App> {
+    Router::new().route("/facilities/{facility_id}/audit-events", get(list))
+}
 
 #[derive(Debug, Deserialize, IntoParams)]
 #[into_params(parameter_in = Query)]

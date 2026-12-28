@@ -364,16 +364,27 @@ pub struct FacilityUserRow {
     pub created_at: OffsetDateTime,
 }
 
+/// Reads `FacilityUserRow`: the columns and tables every query of it shares, then the
+/// rest of the query.
+macro_rules! select_facility_user {
+    ($rest:literal, $($arg:expr),+ $(,)?) => {
+        sqlx::query_as!(
+            FacilityUserRow,
+            "SELECT u.id, u.username, u.display_name, u.is_active, u.mfa_enabled,
+                u.must_change_password, u.last_login_at, u.created_at
+         FROM iam.user_account u" + $rest,
+            $($arg),+
+        )
+    };
+}
+
 /// Users holding at least one role in the facility.
 pub async fn list_facility_users(
     c: &mut PgConnection,
     facility_id: Uuid,
 ) -> sqlx::Result<Vec<FacilityUserRow>> {
-    sqlx::query_as!(
-        FacilityUserRow,
-        "SELECT u.id, u.username, u.display_name, u.is_active, u.mfa_enabled,
-                u.must_change_password, u.last_login_at, u.created_at
-         FROM iam.user_account u
+    select_facility_user!(
+        "
          WHERE EXISTS (SELECT 1 FROM iam.user_role ur WHERE ur.user_id = u.id AND ur.facility_id = $1)
          ORDER BY u.display_name, u.username",
         facility_id
@@ -387,11 +398,8 @@ pub async fn find_facility_user(
     facility_id: Uuid,
     user_id: Uuid,
 ) -> sqlx::Result<Option<FacilityUserRow>> {
-    sqlx::query_as!(
-        FacilityUserRow,
-        "SELECT u.id, u.username, u.display_name, u.is_active, u.mfa_enabled,
-                u.must_change_password, u.last_login_at, u.created_at
-         FROM iam.user_account u
+    select_facility_user!(
+        "
          WHERE u.id = $2
            AND EXISTS (SELECT 1 FROM iam.user_role ur WHERE ur.user_id = u.id AND ur.facility_id = $1)",
         facility_id,

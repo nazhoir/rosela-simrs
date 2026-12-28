@@ -2,12 +2,13 @@
 //! Outpatient visits: registration at the desk, the day's list and
 //! cancellation.
 
-use super::{audit, validate};
+use super::{audit_for, lookup, validate};
 use crate::dto::{NewVisit, Visit};
 use crate::events::Event;
 use crate::state::Tx;
 use crate::{App, AppError, AppResult, RequestMeta};
 use rosela_auth::authz::Principal;
+use rosela_db::PgConnection;
 use rosela_db::repo::core;
 use rosela_db::repo::visit::{self as repo, VisitView};
 use rosela_domain::facility::UnitKind;
@@ -15,6 +16,7 @@ use rosela_domain::ids::FacilityId;
 use rosela_domain::patient::Sex;
 use rosela_domain::permission::codes;
 use rosela_domain::visit::{Payer, VisitSource, VisitStatus, default_queue_prefix, queue_code};
+use std::collections::HashMap;
 use time::Date;
 use uuid::Uuid;
 
@@ -53,6 +55,16 @@ pub(crate) fn visit_dto(v: VisitView) -> Visit {
         finished_at: v.finished_at,
         cancelled_reason: v.cancelled_reason,
     }
+}
+
+/// The visits with these ids, by id.
+pub(crate) async fn by_id(
+    tx: &mut Tx,
+    facility: Uuid,
+    ids: &[Uuid],
+) -> AppResult<HashMap<Uuid, VisitView>> {
+    let rows = repo::get_many(tx, facility, ids).await?;
+    Ok(rows.into_iter().map(|v| (v.id, v)).collect())
 }
 
 /// Who registers a visit.
@@ -109,11 +121,7 @@ pub(crate) async fn register_in(
     if repo::has_open_visit(tx, input.patient_id, unit.id, day).await? {
         return Err(AppError::Conflict("visit.already_registered"));
     }
-    let number = repo::next_queue_number(tx, facility, unit.id, day).await?;
-    let prefix = unit
-        .queue_prefix
-        .clone()
-        .unwrap_or_else(|| default_queue_prefix(&unit.code));
+    let (number, code) = take_number(tx, facility, &unit, day).await?;
     let (user, device, source) = match by {
         Registrar::Staff(u) => (Some(*u), None, VisitSource::Desk),
         Registrar::Device(d) => (None, Some(*d), VisitSource::Kiosk),
@@ -128,7 +136,7 @@ pub(crate) async fn register_in(
         visit_date: day,
         payer: input.payer.as_str().to_owned(),
         queue_number: number,
-        queue_code: queue_code(&prefix, number),
+        queue_code: code,
         source: source.as_str().to_owned(),
         registered_by: user,
         registered_device: device,
@@ -149,14 +157,7 @@ pub async fn register(
     p.require(FacilityId(facility), codes::VISIT_MANAGE)?;
     let mut tx = app.facility_tx(facility).await?;
     let v = register_in(&mut tx, facility, input, &Registrar::Staff(p.user_id.0)).await?;
-    let mut r = audit(
-        meta,
-        Some(p.user_id.0),
-        Some(facility),
-        "visit.visit.create",
-        "visit",
-    );
-    r.resource_id = Some(v.id.to_string());
+    let mut r = audit_for(meta, p, facility, "visit.visit.create", "visit", v.id);
     r.details = serde_json::json!({ "queue_code": v.queue_code, "unit_id": v.unit_id });
     rosela_db::repo::audit::append(&mut tx, &r).await?;
     tx.commit().await?;
@@ -178,10 +179,7 @@ pub async fn list(
 ) -> AppResult<Vec<Visit>> {
     p.require(FacilityId(facility), codes::VISIT_READ)?;
     let mut tx = app.facility_tx(facility).await?;
-    let day = match date {
-        Some(d) => d,
-        None => core::facility_today(&mut tx, facility).await?.0,
-    };
+    let day = lookup::day_or_today(&mut tx, facility, date).await?;
     Ok(
         repo::list_day(&mut tx, facility, day, unit_id, practitioner_id)
             .await?
@@ -245,15 +243,8 @@ pub async fn cancel(
     {
         return Err(AppError::Conflict("visit.changed"));
     }
-    let mut r = audit(
-        meta,
-        Some(p.user_id.0),
-        Some(facility),
-        "visit.visit.cancel",
-        "visit",
-    );
+    let mut r = audit_for(meta, p, facility, "visit.visit.cancel", "visit", id);
     crate::usecase::jkn::cancelled(&mut tx, facility, id, &reason).await?;
-    r.resource_id = Some(id.to_string());
     r.reason = Some(reason);
     rosela_db::repo::audit::append(&mut tx, &r).await?;
     let v = repo::get(&mut tx, facility, id)
@@ -264,6 +255,49 @@ pub async fn cancel(
         .to_facility_queue(facility, Event::queue_changed(v.unit_id, v.id, &v.status))
         .await;
     Ok(visit_dto(v))
+}
+
+/// The next queue number of a unit on a day, and its code.
+pub(super) async fn take_number(
+    tx: &mut PgConnection,
+    facility: Uuid,
+    unit: &core::UnitRow,
+    day: Date,
+) -> Result<(i32, String), rosela_db::sqlx::Error> {
+    let number = repo::next_queue_number(tx, facility, unit.id, day).await?;
+    let prefix = unit
+        .queue_prefix
+        .clone()
+        .unwrap_or_else(|| default_queue_prefix(&unit.code));
+    Ok((number, queue_code(&prefix, number)))
+}
+
+/// Records the start of the examination of a visit that is being closed
+/// without it.
+pub(super) async fn start_exam(
+    tx: &mut Tx,
+    facility: Uuid,
+    id: Uuid,
+    from: VisitStatus,
+) -> AppResult<()> {
+    let to = VisitStatus::InExam.as_str();
+    repo::set_status(tx, facility, id, from.as_str(), to, None).await?;
+    Ok(())
+}
+
+/// Finishes a visit, unless someone else changed it in the meantime.
+pub(super) async fn close_visit(
+    tx: &mut Tx,
+    facility: Uuid,
+    id: Uuid,
+    from: VisitStatus,
+) -> AppResult<()> {
+    let to = VisitStatus::Finished.as_str();
+    if repo::set_status(tx, facility, id, from.as_str(), to, None).await? {
+        Ok(())
+    } else {
+        Err(AppError::Conflict("visit.changed"))
+    }
 }
 
 #[cfg(test)]

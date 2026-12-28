@@ -118,9 +118,16 @@ pub async fn get(
     facility_id: Uuid,
     id: Uuid,
 ) -> sqlx::Result<Option<VisitView>> {
-    sqlx::query_as!(
-        VisitView,
-        "SELECT v.id, v.facility_id, v.patient_id, p.mrn, p.full_name AS patient_name, p.sex,
+    Ok(get_many(c, facility_id, &[id]).await?.pop())
+}
+
+/// Reads `VisitView`: the columns and tables every query of it shares, then the
+/// rest of the query.
+macro_rules! select_visit {
+    ($rest:literal, $($arg:expr),+ $(,)?) => {
+        sqlx::query_as!(
+            VisitView,
+            "SELECT v.id, v.facility_id, v.patient_id, p.mrn, p.full_name AS patient_name, p.sex,
                 p.birth_date, v.unit_id, u.name AS unit_name, u.call_voice AS unit_call_voice, v.practitioner_id,
                 e.full_name AS \"practitioner_name?\", v.schedule_id, v.visit_date, v.payer,
                 v.queue_number, v.queue_code, v.status, v.source, v.registered_at, v.called_at,
@@ -128,12 +135,25 @@ pub async fn get(
          FROM visit.visit v
          JOIN patient.patient p ON p.id = v.patient_id
          JOIN core.unit u ON u.id = v.unit_id
-         LEFT JOIN core.employee e ON e.id = v.practitioner_id
-         WHERE v.facility_id = $1 AND v.id = $2",
+         LEFT JOIN core.employee e ON e.id = v.practitioner_id" + $rest,
+            $($arg),+
+        )
+    };
+}
+
+/// The visits with these ids, in no particular order.
+pub async fn get_many(
+    c: &mut PgConnection,
+    facility_id: Uuid,
+    ids: &[Uuid],
+) -> sqlx::Result<Vec<VisitView>> {
+    select_visit!(
+        "
+         WHERE v.facility_id = $1 AND v.id = ANY($2)",
         facility_id,
-        id
+        ids
     )
-    .fetch_optional(c)
+    .fetch_all(c)
     .await
 }
 
@@ -146,17 +166,8 @@ pub async fn list_day(
     unit_id: Option<Uuid>,
     practitioner_id: Option<Uuid>,
 ) -> sqlx::Result<Vec<VisitView>> {
-    sqlx::query_as!(
-        VisitView,
-        "SELECT v.id, v.facility_id, v.patient_id, p.mrn, p.full_name AS patient_name, p.sex,
-                p.birth_date, v.unit_id, u.name AS unit_name, u.call_voice AS unit_call_voice, v.practitioner_id,
-                e.full_name AS \"practitioner_name?\", v.schedule_id, v.visit_date, v.payer,
-                v.queue_number, v.queue_code, v.status, v.source, v.registered_at, v.called_at,
-                v.call_count, v.exam_started_at, v.finished_at, v.cancelled_reason
-         FROM visit.visit v
-         JOIN patient.patient p ON p.id = v.patient_id
-         JOIN core.unit u ON u.id = v.unit_id
-         LEFT JOIN core.employee e ON e.id = v.practitioner_id
+    select_visit!(
+        "
          WHERE v.facility_id = $1 AND v.visit_date = $2
            AND ($3::uuid IS NULL OR v.unit_id = $3)
            AND ($4::uuid IS NULL OR v.practitioner_id = $4)
@@ -177,17 +188,8 @@ pub async fn list_for_patient(
     patient_id: Uuid,
     limit: i64,
 ) -> sqlx::Result<Vec<VisitView>> {
-    sqlx::query_as!(
-        VisitView,
-        "SELECT v.id, v.facility_id, v.patient_id, p.mrn, p.full_name AS patient_name, p.sex,
-                p.birth_date, v.unit_id, u.name AS unit_name, u.call_voice AS unit_call_voice, v.practitioner_id,
-                e.full_name AS \"practitioner_name?\", v.schedule_id, v.visit_date, v.payer,
-                v.queue_number, v.queue_code, v.status, v.source, v.registered_at, v.called_at,
-                v.call_count, v.exam_started_at, v.finished_at, v.cancelled_reason
-         FROM visit.visit v
-         JOIN patient.patient p ON p.id = v.patient_id
-         JOIN core.unit u ON u.id = v.unit_id
-         LEFT JOIN core.employee e ON e.id = v.practitioner_id
+    select_visit!(
+        "
          WHERE v.facility_id = $1 AND v.patient_id = $2
          ORDER BY v.registered_at DESC
          LIMIT $3",

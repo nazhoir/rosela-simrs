@@ -162,14 +162,6 @@ impl SessionStore {
         session.created_at + self.absolute(session.kind)
     }
 
-    /// Lifetime of the cookie (browser) or access token (native).
-    pub fn token_lifetime(&self, kind: SessionKind) -> i64 {
-        match kind {
-            SessionKind::Browser => self.browser_absolute,
-            SessionKind::Native => self.native_access,
-        }
-    }
-
     /// Creates a session and returns its tokens (shown to the client once).
     pub async fn create(
         &self,

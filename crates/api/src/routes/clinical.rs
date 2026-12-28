@@ -4,8 +4,9 @@
 
 use crate::error::{ApiResult, ErrorBody};
 use crate::extract::{Auth, Meta};
-use axum::Json;
 use axum::extract::{Path, Query, State};
+use axum::routing::{get, post, put};
+use axum::{Json, Router};
 use http::StatusCode;
 use rosela_app::App;
 use rosela_app::dto::{
@@ -15,6 +16,66 @@ use rosela_app::dto::{
 };
 use rosela_app::usecase::{clinical as uc, pharmacy};
 use uuid::Uuid;
+
+pub fn routes() -> Router<App> {
+    Router::new()
+        .route(
+            "/facilities/{facility_id}/visits/{visit_id}/record",
+            get(record),
+        )
+        .route(
+            "/facilities/{facility_id}/visits/{visit_id}/note",
+            put(save_note),
+        )
+        .route(
+            "/facilities/{facility_id}/visits/{visit_id}/note/sign",
+            post(sign_note),
+        )
+        .route(
+            "/facilities/{facility_id}/notes/{note_id}/correct",
+            post(correct_note),
+        )
+        .route(
+            "/facilities/{facility_id}/visits/{visit_id}/diagnoses",
+            post(add_diagnosis),
+        )
+        .route(
+            "/facilities/{facility_id}/visits/{visit_id}/diagnoses/{diagnosis_id}/remove",
+            post(remove_diagnosis),
+        )
+        .route(
+            "/facilities/{facility_id}/visits/{visit_id}/procedures",
+            post(add_procedure),
+        )
+        .route(
+            "/facilities/{facility_id}/visits/{visit_id}/procedures/{procedure_id}/remove",
+            post(remove_procedure),
+        )
+        .route(
+            "/facilities/{facility_id}/visits/{visit_id}/prescription",
+            put(save_prescription),
+        )
+        .route(
+            "/facilities/{facility_id}/visits/{visit_id}/prescription/submit",
+            post(submit_prescription),
+        )
+        .route(
+            "/facilities/{facility_id}/patients/{patient_id}/allergies",
+            get(list_allergies).post(add_allergy),
+        )
+        .route(
+            "/facilities/{facility_id}/patients/{patient_id}/allergies/{allergy_id}/remove",
+            post(remove_allergy),
+        )
+        .route(
+            "/facilities/{facility_id}/drugs",
+            get(list_drugs).post(create_drug),
+        )
+        .route(
+            "/facilities/{facility_id}/drugs/{drug_id}",
+            put(update_drug),
+        )
+}
 
 /// The record of a visit for the examination screen (recorded in the audit log)
 #[utoipa::path(get, path = "/api/v1/facilities/{facility_id}/visits/{visit_id}/record", operation_id = "getClinicalRecord", tag = "clinical",

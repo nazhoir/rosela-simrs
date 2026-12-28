@@ -227,6 +227,23 @@ pub struct AttendanceRow {
     pub correction: Option<String>,
 }
 
+/// Reads `AttendanceRow`: the columns and tables every query of it shares, then the
+/// rest of the query.
+macro_rules! select_attendance {
+    ($rest:literal, $($arg:expr),+ $(,)?) => {
+        sqlx::query_as!(
+            AttendanceRow,
+            r#"SELECT a.id, a.employee_id, e.full_name AS employee_name, a.day, a.shift_id,
+                  s.code AS "shift_code?", a.clock_in_at, a.clock_out_at, a.late_minutes,
+                  a.early_minutes, a.source, a.note, a.correction
+           FROM hr.attendance a
+           JOIN core.employee e ON e.id = a.employee_id
+           LEFT JOIN hr.shift s ON s.id = a.shift_id"# + $rest,
+            $($arg),+
+        )
+    };
+}
+
 pub async fn attendance(
     c: &mut PgConnection,
     facility_id: Uuid,
@@ -234,14 +251,8 @@ pub async fn attendance(
     to: Date,
     employee_id: Option<Uuid>,
 ) -> sqlx::Result<Vec<AttendanceRow>> {
-    sqlx::query_as!(
-        AttendanceRow,
-        r#"SELECT a.id, a.employee_id, e.full_name AS employee_name, a.day, a.shift_id,
-                  s.code AS "shift_code?", a.clock_in_at, a.clock_out_at, a.late_minutes,
-                  a.early_minutes, a.source, a.note, a.correction
-           FROM hr.attendance a
-           JOIN core.employee e ON e.id = a.employee_id
-           LEFT JOIN hr.shift s ON s.id = a.shift_id
+    select_attendance!(
+        r#"
            WHERE a.facility_id = $1 AND a.day BETWEEN $2 AND $3
              AND ($4::uuid IS NULL OR a.employee_id = $4)
            ORDER BY a.day DESC, e.full_name"#,
@@ -259,14 +270,8 @@ pub async fn get_attendance(
     facility_id: Uuid,
     id: Uuid,
 ) -> sqlx::Result<Option<AttendanceRow>> {
-    sqlx::query_as!(
-        AttendanceRow,
-        r#"SELECT a.id, a.employee_id, e.full_name AS employee_name, a.day, a.shift_id,
-                  s.code AS "shift_code?", a.clock_in_at, a.clock_out_at, a.late_minutes,
-                  a.early_minutes, a.source, a.note, a.correction
-           FROM hr.attendance a
-           JOIN core.employee e ON e.id = a.employee_id
-           LEFT JOIN hr.shift s ON s.id = a.shift_id
+    select_attendance!(
+        r#"
            WHERE a.facility_id = $1 AND a.id = $2"#,
         facility_id,
         id
@@ -416,6 +421,23 @@ pub async fn insert_leave(c: &mut PgConnection, l: &NewLeave<'_>) -> sqlx::Resul
     Ok(())
 }
 
+/// Reads `LeaveRow`: the columns and tables every query of it shares, then the
+/// rest of the query.
+macro_rules! select_leave {
+    ($rest:literal, $($arg:expr),+ $(,)?) => {
+        sqlx::query_as!(
+            LeaveRow,
+            r#"SELECT l.id, l.employee_id, e.full_name AS employee_name, l.kind, l.first_day,
+                  l.last_day, l.days, l.reason, l.status, l.requested_at,
+                  u.display_name AS "decided_by_name?", l.decided_at, l.decision_note
+           FROM hr.leave_request l
+           JOIN core.employee e ON e.id = l.employee_id
+           LEFT JOIN iam.user_account u ON u.id = l.decided_by"# + $rest,
+            $($arg),+
+        )
+    };
+}
+
 /// Leave requests, newest first, by status and employee.
 pub async fn leaves(
     c: &mut PgConnection,
@@ -423,14 +445,8 @@ pub async fn leaves(
     status: Option<&str>,
     employee_id: Option<Uuid>,
 ) -> sqlx::Result<Vec<LeaveRow>> {
-    sqlx::query_as!(
-        LeaveRow,
-        r#"SELECT l.id, l.employee_id, e.full_name AS employee_name, l.kind, l.first_day,
-                  l.last_day, l.days, l.reason, l.status, l.requested_at,
-                  u.display_name AS "decided_by_name?", l.decided_at, l.decision_note
-           FROM hr.leave_request l
-           JOIN core.employee e ON e.id = l.employee_id
-           LEFT JOIN iam.user_account u ON u.id = l.decided_by
+    select_leave!(
+        r#"
            WHERE l.facility_id = $1 AND ($2::text IS NULL OR l.status = $2)
              AND ($3::uuid IS NULL OR l.employee_id = $3)
            ORDER BY l.first_day DESC, l.requested_at DESC
@@ -448,14 +464,8 @@ pub async fn get_leave(
     facility_id: Uuid,
     id: Uuid,
 ) -> sqlx::Result<Option<LeaveRow>> {
-    sqlx::query_as!(
-        LeaveRow,
-        r#"SELECT l.id, l.employee_id, e.full_name AS employee_name, l.kind, l.first_day,
-                  l.last_day, l.days, l.reason, l.status, l.requested_at,
-                  u.display_name AS "decided_by_name?", l.decided_at, l.decision_note
-           FROM hr.leave_request l
-           JOIN core.employee e ON e.id = l.employee_id
-           LEFT JOIN iam.user_account u ON u.id = l.decided_by
+    select_leave!(
+        r#"
            WHERE l.facility_id = $1 AND l.id = $2"#,
         facility_id,
         id

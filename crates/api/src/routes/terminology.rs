@@ -1,13 +1,20 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 use crate::error::{ApiResult, ErrorBody};
 use crate::extract::Auth;
-use axum::Json;
 use axum::extract::{Query, State};
+use axum::routing::get;
+use axum::{Json, Router};
 use rosela_app::App;
 use rosela_app::dto::{Icd10Code, List};
 use rosela_app::usecase::terminology;
 use serde::Deserialize;
 use utoipa::IntoParams;
+
+pub fn routes() -> Router<App> {
+    Router::new()
+        .route("/terminology/icd10", get(search_icd10))
+        .route("/terminology/icd9cm", get(search_icd9cm))
+}
 
 #[derive(Debug, Deserialize, IntoParams)]
 #[into_params(parameter_in = Query)]

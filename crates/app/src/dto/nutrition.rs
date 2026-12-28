@@ -31,12 +31,8 @@ pub struct DietInput {
     pub energy_kcal: Option<i32>,
     #[serde(default)]
     pub description: Option<String>,
-    #[serde(default = "yes")]
+    #[serde(default = "crate::dto::yes")]
     pub is_active: bool,
-}
-
-fn yes() -> bool {
-    true
 }
 
 #[derive(Debug, Deserialize, ToSchema)]

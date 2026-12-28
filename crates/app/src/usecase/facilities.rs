@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 //! Facilities and their master data: units, employees and tariffs.
 
-use super::{audit, validate};
+use super::{audit_for, validate};
 use crate::dto::CallVoice;
 use crate::dto::{
     Employee, EmployeeUpdate, Facility, NewEmployee, NewFacility, NewSchedule, NewTariff, NewUnit,
@@ -71,14 +71,14 @@ pub async fn set_time_zone(
     if !core::set_time_zone(&mut tx, facility, zone.as_str()).await? {
         return Err(AppError::NotFound("core.facility_not_found"));
     }
-    let mut r = audit(
+    let mut r = audit_for(
         meta,
-        Some(p.user_id.0),
-        Some(facility),
+        p,
+        facility,
         "core.facility.time_zone",
         "facility",
+        facility,
     );
-    r.resource_id = Some(facility.to_string());
     r.details = serde_json::json!({ "time_zone": zone.as_str() });
     rosela_db::repo::audit::append(&mut tx, &r).await?;
     let f = core::get_facility(&mut tx, facility)
@@ -110,14 +110,7 @@ pub async fn create_facility(
     let mut tx = app.db.begin().await.map_err(AppError::from)?;
     let id = insert_facility(&mut tx, input).await?;
     rosela_db::repo::iam::grant_role(&mut tx, p.user_id.0, "system_admin", id).await?;
-    let mut r = audit(
-        meta,
-        Some(p.user_id.0),
-        Some(id),
-        "core.facility.create",
-        "facility",
-    );
-    r.resource_id = Some(id.to_string());
+    let r = audit_for(meta, p, id, "core.facility.create", "facility", id);
     rosela_db::repo::audit::append(&mut tx, &r).await?;
     let row = core::get_facility(&mut tx, id)
         .await?
@@ -164,14 +157,7 @@ pub async fn set_unit_call_voice(
     if !core::set_unit_call_voice(&mut tx, facility, unit_id, input.call_voice.as_str()).await? {
         return Err(AppError::NotFound("core.unit_not_found"));
     }
-    let mut r = audit(
-        meta,
-        Some(p.user_id.0),
-        Some(facility),
-        "core.unit.call_voice",
-        "unit",
-    );
-    r.resource_id = Some(unit_id.to_string());
+    let mut r = audit_for(meta, p, facility, "core.unit.call_voice", "unit", unit_id);
     r.details = serde_json::json!({ "call_voice": input.call_voice.as_str() });
     rosela_db::repo::audit::append(&mut tx, &r).await?;
     let row = core::get_unit(&mut tx, facility, unit_id)
@@ -220,14 +206,7 @@ pub async fn create_unit(
     };
     let mut tx = app.facility_tx(facility).await?;
     core::insert_unit(&mut tx, &row).await?;
-    let mut r = audit(
-        meta,
-        Some(p.user_id.0),
-        Some(facility),
-        "core.unit.create",
-        "unit",
-    );
-    r.resource_id = Some(row.id.to_string());
+    let mut r = audit_for(meta, p, facility, "core.unit.create", "unit", row.id);
     r.details = serde_json::json!({ "code": row.code });
     rosela_db::repo::audit::append(&mut tx, &r).await?;
     tx.commit().await?;
@@ -299,14 +278,14 @@ pub async fn create_employee(
     let mut tx = app.facility_tx(facility).await?;
     core::insert_employee(&mut tx, &row).await?;
     // The audit event names the record, not the person.
-    let mut r = audit(
+    let r = audit_for(
         meta,
-        Some(p.user_id.0),
-        Some(facility),
+        p,
+        facility,
         "core.employee.create",
         "employee",
+        row.id,
     );
-    r.resource_id = Some(row.id.to_string());
     rosela_db::repo::audit::append(&mut tx, &r).await?;
     tx.commit().await?;
     Ok(employee_dto(row))
@@ -335,14 +314,7 @@ pub async fn update_employee(
         ..current
     };
     core::update_employee(&mut tx, &row).await?;
-    let mut r = audit(
-        meta,
-        Some(p.user_id.0),
-        Some(facility),
-        "core.employee.update",
-        "employee",
-    );
-    r.resource_id = Some(id.to_string());
+    let r = audit_for(meta, p, facility, "core.employee.update", "employee", id);
     rosela_db::repo::audit::append(&mut tx, &r).await?;
     tx.commit().await?;
     Ok(employee_dto(row))
@@ -433,14 +405,14 @@ pub async fn create_schedule(
         is_active: true,
     };
     core::insert_schedule(&mut tx, &row).await?;
-    let mut r = audit(
+    let r = audit_for(
         meta,
-        Some(p.user_id.0),
-        Some(facility),
+        p,
+        facility,
         "core.schedule.create",
         "practice_schedule",
+        row.id,
     );
-    r.resource_id = Some(row.id.to_string());
     rosela_db::repo::audit::append(&mut tx, &r).await?;
     tx.commit().await?;
     Ok(Schedule {
@@ -472,14 +444,14 @@ pub async fn set_schedule_active(
     if !core::set_schedule_active(&mut tx, facility, id, active).await? {
         return Err(AppError::NotFound("schedule.not_found"));
     }
-    let mut r = audit(
+    let mut r = audit_for(
         meta,
-        Some(p.user_id.0),
-        Some(facility),
+        p,
+        facility,
         "core.schedule.update",
         "practice_schedule",
+        id,
     );
-    r.resource_id = Some(id.to_string());
     r.details = serde_json::json!({ "is_active": active });
     rosela_db::repo::audit::append(&mut tx, &r).await?;
     tx.commit().await?;
@@ -530,14 +502,7 @@ pub async fn create_tariff(
     };
     let mut tx = app.facility_tx(facility).await?;
     core::insert_tariff(&mut tx, &row).await?;
-    let mut r = audit(
-        meta,
-        Some(p.user_id.0),
-        Some(facility),
-        "core.tariff.create",
-        "tariff",
-    );
-    r.resource_id = Some(row.id.to_string());
+    let mut r = audit_for(meta, p, facility, "core.tariff.create", "tariff", row.id);
     r.details = serde_json::json!({ "code": row.code, "amount": row.amount.to_string() });
     rosela_db::repo::audit::append(&mut tx, &r).await?;
     tx.commit().await?;

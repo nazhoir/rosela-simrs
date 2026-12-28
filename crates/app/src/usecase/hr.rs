@@ -7,7 +7,7 @@
 //! facility. Lateness and leaving early are worked out against the shift
 //! on the roster for the day; without a rostered shift neither applies.
 
-use super::{audit, validate};
+use super::{audit_for, validate};
 use crate::dto::{
     AnnualLeaveBalance, Attendance, AttendanceCorrection, AttendanceRecap, ClockInput,
     DayRangeQuery, HrSettings, Leave, LeaveDecision, LeaveInput, LeaveQuery, MyAttendance,
@@ -110,14 +110,7 @@ pub async fn save_settings(
     }
     let mut tx = app.facility_tx(facility).await?;
     repo::set_annual_leave_days(&mut tx, facility, input.annual_leave_days, p.user_id.0).await?;
-    let mut r = audit(
-        meta,
-        Some(p.user_id.0),
-        Some(facility),
-        "hr.setting.update",
-        "facility",
-    );
-    r.resource_id = Some(facility.to_string());
+    let mut r = audit_for(meta, p, facility, "hr.setting.update", "facility", facility);
     r.details = json!({ "annual_leave_days": input.annual_leave_days });
     rosela_db::repo::audit::append(&mut tx, &r).await?;
     tx.commit().await?;
@@ -176,14 +169,7 @@ pub async fn save_shift(
     if !repo::save_shift(&mut tx, &row).await? {
         return Err(AppError::invalid("code", "hr.shift_code_taken"));
     }
-    let mut r = audit(
-        meta,
-        Some(p.user_id.0),
-        Some(facility),
-        "hr.shift.save",
-        "shift",
-    );
-    r.resource_id = Some(row.id.to_string());
+    let mut r = audit_for(meta, p, facility, "hr.shift.save", "shift", row.id);
     r.details = json!({ "code": row.code });
     rosela_db::repo::audit::append(&mut tx, &r).await?;
     tx.commit().await?;
@@ -284,14 +270,7 @@ pub async fn set_roster(
         )
         .await?;
     }
-    let mut r = audit(
-        meta,
-        Some(p.user_id.0),
-        Some(facility),
-        "hr.roster.update",
-        "facility",
-    );
-    r.resource_id = Some(facility.to_string());
+    let mut r = audit_for(meta, p, facility, "hr.roster.update", "facility", facility);
     r.details = json!({ "entries": input.entries.len() });
     rosela_db::repo::audit::append(&mut tx, &r).await?;
     tx.commit().await?;
@@ -387,6 +366,24 @@ pub async fn my_attendance(app: &App, p: &Principal, facility: Uuid) -> AppResul
     })
 }
 
+/// Notes who clocked in or out, saves it and gives the attendance row.
+async fn clocked(
+    mut tx: Tx,
+    meta: &RequestMeta,
+    p: &Principal,
+    facility: Uuid,
+    action: &'static str,
+    (employee, attendance): (Uuid, Uuid),
+) -> AppResult<Attendance> {
+    let r = audit_for(meta, p, facility, action, "employee", employee);
+    rosela_db::repo::audit::append(&mut tx, &r).await?;
+    let row = repo::get_attendance(&mut tx, facility, attendance)
+        .await?
+        .ok_or_else(|| AppError::Internal(anyhow::anyhow!("row vanished")))?;
+    tx.commit().await?;
+    Ok(attendance_dto(row))
+}
+
 pub async fn clock_in(
     app: &App,
     meta: &RequestMeta,
@@ -418,20 +415,7 @@ pub async fn clock_in(
     {
         return Err(AppError::Conflict("hr.attendance_exists"));
     }
-    let mut r = audit(
-        meta,
-        Some(p.user_id.0),
-        Some(facility),
-        "hr.attendance.clock_in",
-        "employee",
-    );
-    r.resource_id = Some(e.id.to_string());
-    rosela_db::repo::audit::append(&mut tx, &r).await?;
-    let row = repo::get_attendance(&mut tx, facility, id)
-        .await?
-        .ok_or_else(|| AppError::Internal(anyhow::anyhow!("row vanished")))?;
-    tx.commit().await?;
-    Ok(attendance_dto(row))
+    clocked(tx, meta, p, facility, "hr.attendance.clock_in", (e.id, id)).await
 }
 
 pub async fn clock_out(
@@ -446,20 +430,7 @@ pub async fn clock_out(
         .await?
         .ok_or(AppError::Conflict("hr.not_clocked_in"))?;
     repo::set_times(&mut tx, facility, id, None, None, None).await?;
-    let mut r = audit(
-        meta,
-        Some(p.user_id.0),
-        Some(facility),
-        "hr.attendance.clock_out",
-        "employee",
-    );
-    r.resource_id = Some(e.id.to_string());
-    rosela_db::repo::audit::append(&mut tx, &r).await?;
-    let row = repo::get_attendance(&mut tx, facility, id)
-        .await?
-        .ok_or_else(|| AppError::Internal(anyhow::anyhow!("row vanished")))?;
-    tx.commit().await?;
-    Ok(attendance_dto(row))
+    clocked(tx, meta, p, facility, "hr.attendance.clock_out", (e.id, id)).await
 }
 
 pub async fn attendance(
@@ -507,14 +478,7 @@ pub async fn correct(
         Some((&reason, p.user_id.0)),
     )
     .await?;
-    let mut r = audit(
-        meta,
-        Some(p.user_id.0),
-        Some(facility),
-        "hr.attendance.correct",
-        "attendance",
-    );
-    r.resource_id = Some(id.to_string());
+    let mut r = audit_for(meta, p, facility, "hr.attendance.correct", "attendance", id);
     r.details = json!({
         "employee": old.employee_id,
         "before": { "in": old.clock_in_at.to_string(), "out": old.clock_out_at.map(|t| t.to_string()) },
@@ -590,14 +554,7 @@ pub async fn request_leave(
         },
     )
     .await?;
-    let mut r = audit(
-        meta,
-        Some(p.user_id.0),
-        Some(facility),
-        "hr.leave.request",
-        "leave",
-    );
-    r.resource_id = Some(id.to_string());
+    let mut r = audit_for(meta, p, facility, "hr.leave.request", "leave", id);
     r.details = json!({ "kind": input.kind.as_str(), "days": days });
     rosela_db::repo::audit::append(&mut tx, &r).await?;
     let row = repo::get_leave(&mut tx, facility, id)
@@ -631,14 +588,7 @@ pub async fn cancel_leave(
     {
         return Err(AppError::Conflict("hr.leave_not_cancellable"));
     }
-    let mut r = audit(
-        meta,
-        Some(p.user_id.0),
-        Some(facility),
-        "hr.leave.cancel",
-        "leave",
-    );
-    r.resource_id = Some(id.to_string());
+    let r = audit_for(meta, p, facility, "hr.leave.cancel", "leave", id);
     rosela_db::repo::audit::append(&mut tx, &r).await?;
     let row = repo::get_leave(&mut tx, facility, id)
         .await?
@@ -715,14 +665,7 @@ pub async fn decide_leave(
     {
         return Err(AppError::Conflict("hr.leave_decided"));
     }
-    let mut r = audit(
-        meta,
-        Some(p.user_id.0),
-        Some(facility),
-        "hr.leave.decide",
-        "leave",
-    );
-    r.resource_id = Some(id.to_string());
+    let mut r = audit_for(meta, p, facility, "hr.leave.decide", "leave", id);
     r.details = json!({ "status": to });
     rosela_db::repo::audit::append(&mut tx, &r).await?;
     let row = repo::get_leave(&mut tx, facility, id)

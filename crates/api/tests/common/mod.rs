@@ -4,6 +4,9 @@
 //! (`REDIS_URL`, default `redis://127.0.0.1:6379`; keys get a random prefix).
 #![allow(dead_code, clippy::unwrap_used)]
 
+pub mod bpjs_gateway;
+pub mod satusehat_mock;
+
 use axum::Router;
 use axum::body::Body;
 use http::{Request, Response, StatusCode, header};
@@ -438,4 +441,36 @@ pub async fn seed_codes(pool: &PgPool) {
             .await
             .unwrap();
     }
+}
+
+/// The `id` of a created resource.
+pub fn id(res: &Res) -> String {
+    res.body["id"].as_str().unwrap().to_owned()
+}
+
+/// Posts, expects success and returns the answer.
+pub async fn post_ok(c: &mut Client, url: &str, body: Value) -> Value {
+    let res = c.post(url, body).await;
+    assert!(res.status.is_success(), "{url}: {}", res.body);
+    res.body
+}
+
+/// Creates a tariff and returns its id.
+pub async fn tariff(c: &mut Client, f: &str, code: &str, name: &str, amount: &str) -> String {
+    let res = c
+        .post(
+            &format!("/api/v1/facilities/{f}/tariffs"),
+            json!({ "code": code, "name": name, "amount": amount }),
+        )
+        .await;
+    assert_eq!(res.status, StatusCode::CREATED, "{}", res.body);
+    id(&res)
+}
+
+/// Serves a mock of another system on a free local port; returns its URL.
+pub async fn serve(router: Router) -> String {
+    let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
+    let addr = listener.local_addr().unwrap();
+    tokio::spawn(async move { axum::serve(listener, router).await.unwrap() });
+    format!("http://{addr}")
 }

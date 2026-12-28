@@ -3,10 +3,12 @@
 //! endpoints for paired devices.
 
 use crate::error::{ApiError, ApiResult, ErrorBody};
-use crate::extract::{Auth, DeviceAuth, Meta};
-use axum::Json;
+use crate::extract::{Auth, DeviceAuth, Meta, authorization};
+use crate::stream::{device_events, staff_events};
 use axum::extract::{Path, Query, State};
-use axum::response::sse::{Event, KeepAlive, Sse};
+use axum::response::sse::{Event, Sse};
+use axum::routing::{get, post};
+use axum::{Json, Router};
 use futures_util::Stream;
 use http::StatusCode;
 use rosela_app::App;
@@ -14,103 +16,40 @@ use rosela_app::dto::{
     BoardUnit, CallNext, KioskIdentify, KioskPatient, KioskService, KioskTicket, KioskVisitRequest,
     List, QueueEntry, QueueQuery, Visit, VitalSigns, VitalSignsInput,
 };
-use rosela_app::events::Subscription;
 use rosela_app::usecase::queue::{self as uc, Step};
 use std::convert::Infallible;
-use std::time::Duration;
 use uuid::Uuid;
 
-/// How often a stream checks that its session or device is still valid.
-const CHECK_EVERY: Duration = Duration::from_secs(60);
-
-/// What keeps a stream open: a staff session, or a device token with the
-/// device as it was last read (its units decide which events it hears).
-pub(crate) enum Holder {
-    Session(Uuid),
-    Device(String, Box<rosela_app::dto::DeviceSelf>),
-}
-
-pub(crate) struct StreamState {
-    pub(crate) app: App,
-    pub(crate) holder: Holder,
-    pub(crate) subscription: Subscription,
-}
-
-async fn still_valid(app: &App, holder: &Holder) -> bool {
-    match holder {
-        Holder::Session(id) => app.sessions.alive(*id).await.unwrap_or(true),
-        Holder::Device(token, _) => rosela_app::usecase::devices::authenticate(app, token)
-            .await
-            .is_ok(),
-    }
-}
-
-/// What a device stream does with an event.
-enum Pass {
-    Send,
-    Skip,
-    /// This device was changed: read it again, then send the event.
-    Reload,
-}
-
-fn pass_for_device(
-    device: &rosela_app::dto::DeviceSelf,
-    event: &rosela_app::events::Event,
-) -> Pass {
-    let id = |key: &str| {
-        event
-            .data
-            .get(key)
-            .and_then(|v| v.as_str())
-            .and_then(|v| Uuid::parse_str(v).ok())
-    };
-    if event.name == "device.changed" {
-        return if id("device_id") == Some(device.id) {
-            Pass::Reload
-        } else {
-            Pass::Skip
-        };
-    }
-    match id("unit_id") {
-        Some(unit) if !device.serves(unit) => Pass::Skip,
-        _ => Pass::Send,
-    }
-}
-
-pub(crate) fn event_stream(state: StreamState) -> impl Stream<Item = Result<Event, Infallible>> {
-    futures_util::stream::unfold(Some(state), |st| async move {
-        let mut st = st?;
-        loop {
-            tokio::select! {
-                next = st.subscription.next() => {
-                    let event = next?;
-                    if let Holder::Device(token, device) = &mut st.holder {
-                        match pass_for_device(device, &event) {
-                            Pass::Send => {}
-                            Pass::Skip => continue,
-                            Pass::Reload => {
-                                match rosela_app::usecase::devices::authenticate(&st.app, token).await {
-                                    Ok(fresh) => **device = fresh,
-                                    Err(_) => {
-                                        let end = Event::default().event("stream.ended").data("{}");
-                                        return Some((Ok(end), None));
-                                    }
-                                }
-                            }
-                        }
-                    }
-                    let sse = Event::default().event(event.name).data(event.data.to_string());
-                    return Some((Ok(sse), Some(st)));
-                }
-                () = tokio::time::sleep(CHECK_EVERY) => {
-                    if !still_valid(&st.app, &st.holder).await {
-                        let end = Event::default().event("stream.ended").data("{}");
-                        return Some((Ok(end), None));
-                    }
-                }
-            }
-        }
-    })
+pub fn routes() -> Router<App> {
+    Router::new()
+        .route("/facilities/{facility_id}/queue", get(list))
+        .route("/facilities/{facility_id}/queue/events", get(events))
+        .route("/facilities/{facility_id}/queue/call-next", post(call_next))
+        .route(
+            "/facilities/{facility_id}/visits/{visit_id}/call",
+            post(call),
+        )
+        .route(
+            "/facilities/{facility_id}/visits/{visit_id}/skip",
+            post(skip),
+        )
+        .route(
+            "/facilities/{facility_id}/visits/{visit_id}/start",
+            post(start),
+        )
+        .route(
+            "/facilities/{facility_id}/visits/{visit_id}/finish",
+            post(finish),
+        )
+        .route(
+            "/facilities/{facility_id}/visits/{visit_id}/vitals",
+            get(list_vitals).post(record_vitals),
+        )
+        .route("/devices/display/board", get(board))
+        .route("/devices/display/events", get(display_events))
+        .route("/devices/kiosk/services", get(kiosk_services))
+        .route("/devices/kiosk/identify", post(kiosk_identify))
+        .route("/devices/kiosk/visits", post(kiosk_register))
 }
 
 /// Today's queue of one polyclinic, in queue order
@@ -149,15 +88,7 @@ pub async fn events(
     Path(facility_id): Path<Uuid>,
 ) -> Result<Sse<impl Stream<Item = Result<Event, Infallible>>>, ApiError> {
     let subscription = uc::subscribe_staff(&app, &a.principal, facility_id).await?;
-    let state = StreamState {
-        app,
-        holder: Holder::Session(a.session.id),
-        subscription,
-    };
-    Ok(
-        Sse::new(event_stream(state))
-            .keep_alive(KeepAlive::new().interval(Duration::from_secs(25))),
-    )
+    Ok(staff_events(app, &a, subscription))
 }
 
 /// Calls the next patient: the first ready for the doctor, else the first waiting
@@ -309,22 +240,8 @@ pub async fn display_events(
     headers: http::HeaderMap,
 ) -> Result<Sse<impl Stream<Item = Result<Event, Infallible>>>, ApiError> {
     let subscription = uc::subscribe_display(&app, &d.0).await?;
-    let token = headers
-        .get(http::header::AUTHORIZATION)
-        .and_then(|v| v.to_str().ok())
-        .and_then(|v| v.strip_prefix("Device "))
-        .unwrap_or_default()
-        .trim()
-        .to_owned();
-    let state = StreamState {
-        app,
-        holder: Holder::Device(token, Box::new(d.0)),
-        subscription,
-    };
-    Ok(
-        Sse::new(event_stream(state))
-            .keep_alive(KeepAlive::new().interval(Duration::from_secs(25))),
-    )
+    let token = authorization(&headers, "Device").unwrap_or_default();
+    Ok(device_events(app, token.to_owned(), d.0, subscription))
 }
 
 /// Polyclinics with a doctor's schedule today
@@ -368,45 +285,4 @@ pub async fn kiosk_register(
         StatusCode::CREATED,
         Json(uc::kiosk_register(&app, &meta, &d.0, &req).await?),
     ))
-}
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-    use rosela_app::dto::{DeviceKind, DeviceMode, DeviceSelf};
-    use rosela_app::events::Event as AppEvent;
-
-    fn display(units: Vec<Uuid>) -> DeviceSelf {
-        DeviceSelf {
-            id: Uuid::now_v7(),
-            name: "Layar kasir".into(),
-            kind: DeviceKind::QueueDisplay,
-            mode: DeviceMode::DisplayVoice,
-            unit_ids: units,
-            facility_id: Uuid::now_v7(),
-            facility_name: "RS Contoh".into(),
-        }
-    }
-
-    #[test]
-    fn a_display_hears_only_its_units_and_its_own_changes() {
-        let (mine, other) = (Uuid::now_v7(), Uuid::now_v7());
-        let d = display(vec![mine]);
-        let called = |unit| AppEvent::queue_called(unit, "Poli", "P-001", "S. C.", "devices");
-        assert!(matches!(pass_for_device(&d, &called(mine)), Pass::Send));
-        assert!(matches!(pass_for_device(&d, &called(other)), Pass::Skip));
-        assert!(matches!(
-            pass_for_device(&d, &AppEvent::device_changed(d.id)),
-            Pass::Reload
-        ));
-        assert!(matches!(
-            pass_for_device(&d, &AppEvent::device_changed(Uuid::now_v7())),
-            Pass::Skip
-        ));
-        // A display without units hears every unit.
-        assert!(matches!(
-            pass_for_device(&display(vec![]), &called(other)),
-            Pass::Send
-        ));
-    }
 }

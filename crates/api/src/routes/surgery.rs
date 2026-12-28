@@ -4,8 +4,9 @@
 
 use crate::error::{ApiResult, ErrorBody};
 use crate::extract::{Auth, Meta};
-use axum::Json;
 use axum::extract::{Path, Query, State};
+use axum::routing::{get, post, put};
+use axum::{Json, Router};
 use http::StatusCode;
 use rosela_app::App;
 use rosela_app::dto::{
@@ -14,6 +15,51 @@ use rosela_app::dto::{
 };
 use rosela_app::usecase::surgery as uc;
 use uuid::Uuid;
+
+pub fn routes() -> Router<App> {
+    Router::new()
+        .route(
+            "/facilities/{facility_id}/surgery/theatres",
+            get(list_theatres).post(create_theatre),
+        )
+        .route(
+            "/facilities/{facility_id}/surgery/theatres/{theatre_id}",
+            put(update_theatre),
+        )
+        .route("/surgery/checklist", get(checklist_items))
+        .route(
+            "/facilities/{facility_id}/surgery/bookings",
+            get(list).post(book),
+        )
+        .route(
+            "/facilities/{facility_id}/surgery/bookings/{booking_id}",
+            get(get_one),
+        )
+        .route(
+            "/facilities/{facility_id}/surgery/bookings/{booking_id}/schedule",
+            put(reschedule),
+        )
+        .route(
+            "/facilities/{facility_id}/surgery/bookings/{booking_id}/checklist",
+            post(checklist),
+        )
+        .route(
+            "/facilities/{facility_id}/surgery/bookings/{booking_id}/start",
+            post(start),
+        )
+        .route(
+            "/facilities/{facility_id}/surgery/bookings/{booking_id}/report",
+            post(report),
+        )
+        .route(
+            "/facilities/{facility_id}/surgery/bookings/{booking_id}/complete",
+            post(complete),
+        )
+        .route(
+            "/facilities/{facility_id}/surgery/bookings/{booking_id}/cancel",
+            post(cancel),
+        )
+}
 
 #[utoipa::path(get, path = "/api/v1/facilities/{facility_id}/surgery/theatres", operation_id = "listTheatres", tag = "surgery",
     params(("facility_id" = Uuid, Path)),

@@ -7,10 +7,10 @@
 //! it is sent to SATUSEHAT, and a later change is a correction with a
 //! reason that keeps the earlier value.
 
-use super::{audit, validate};
+use super::{audit_for, lookup, validate};
 use crate::dto::{
     CancelOrderInput, LabOrder, LabOrderEntry, LabOrderInput, LabOrderItem, LabQuery, LabResult,
-    LabTest, LabTestInput, ResultsInput, ValidateInput,
+    LabTest, LabTestInput, ResultInput, ResultsInput, ValidateInput,
 };
 use crate::state::Tx;
 use crate::usecase::clinical::visit_for_change;
@@ -92,18 +92,6 @@ fn fill_test(row: &mut TestRow, input: &LabTestInput) -> AppResult<()> {
     Ok(())
 }
 
-async fn check_tariff(tx: &mut Tx, facility: Uuid, id: Option<Uuid>) -> AppResult<()> {
-    if let Some(id) = id
-        && !core::list_tariffs(tx, facility)
-            .await?
-            .iter()
-            .any(|t| t.id == id && t.is_active)
-    {
-        return Err(AppError::invalid("tariff_id", "billing.tariff_not_found"));
-    }
-    Ok(())
-}
-
 pub async fn list_tests(
     app: &App,
     p: &Principal,
@@ -152,16 +140,9 @@ pub async fn create_test(
     };
     fill_test(&mut row, input)?;
     let mut tx = app.facility_tx(facility).await?;
-    check_tariff(&mut tx, facility, row.tariff_id).await?;
+    lookup::check_tariff(&mut tx, facility, row.tariff_id).await?;
     repo::insert_test(&mut tx, &row).await?;
-    let mut r = audit(
-        meta,
-        Some(p.user_id.0),
-        Some(facility),
-        "lab.test.create",
-        "lab_test",
-    );
-    r.resource_id = Some(row.id.to_string());
+    let mut r = audit_for(meta, p, facility, "lab.test.create", "lab_test", row.id);
     r.details = serde_json::json!({ "code": row.code });
     rosela_db::repo::audit::append(&mut tx, &r).await?;
     tx.commit().await?;
@@ -182,16 +163,9 @@ pub async fn update_test(
         .await?
         .ok_or(AppError::NotFound("lab.test_not_found"))?;
     fill_test(&mut row, input)?;
-    check_tariff(&mut tx, facility, row.tariff_id).await?;
+    lookup::check_tariff(&mut tx, facility, row.tariff_id).await?;
     repo::update_test(&mut tx, &row).await?;
-    let mut r = audit(
-        meta,
-        Some(p.user_id.0),
-        Some(facility),
-        "lab.test.update",
-        "lab_test",
-    );
-    r.resource_id = Some(id.to_string());
+    let r = audit_for(meta, p, facility, "lab.test.update", "lab_test", id);
     rosela_db::repo::audit::append(&mut tx, &r).await?;
     tx.commit().await?;
     Ok(test_dto(row))
@@ -301,9 +275,7 @@ fn order_audit(
     action: &str,
     id: Uuid,
 ) -> rosela_audit::AuditRecord {
-    let mut r = audit(meta, Some(p.user_id.0), Some(facility), action, "lab_order");
-    r.resource_id = Some(id.to_string());
-    r
+    audit_for(meta, p, facility, action, "lab_order", id)
 }
 
 /// Orders tests for a visit during its examination.
@@ -365,13 +337,7 @@ pub async fn order(
     rosela_db::repo::audit::append(&mut tx, &r).await?;
     let out = load(&mut tx, facility, id).await?;
     tx.commit().await?;
-    app.events
-        .to_facility(
-            facility,
-            crate::events::Topic::Billing,
-            crate::events::Event::billing_changed(v.id),
-        )
-        .await;
+    app.events.billing_changed(facility, v.id).await;
     Ok(out)
 }
 
@@ -384,10 +350,7 @@ pub async fn work_list(
 ) -> AppResult<Vec<LabOrderEntry>> {
     p.require(FacilityId(facility), codes::LAB_ORDER_READ)?;
     let mut tx = app.facility_tx(facility).await?;
-    let day = match q.date {
-        Some(d) => d,
-        None => core::facility_today(&mut tx, facility).await?.0,
-    };
+    let day = lookup::day_or_today(&mut tx, facility, q.date).await?;
     let status = q.status.map(|s| s.as_str());
     Ok(
         repo::orders(&mut tx, facility, Some(day), None, None, status)
@@ -470,6 +433,31 @@ pub async fn collect(
     Ok(out)
 }
 
+/// A value as stored: a number or text, with its flag.
+type ReadValue = (Option<Decimal>, Option<String>, ResultFlag);
+
+/// Checks a typed value against its test and flags it.
+fn read_value(item: &ItemRow, given: &ResultInput) -> AppResult<ReadValue> {
+    if item.value_type == ValueType::Numeric.as_str() {
+        let v = Decimal::from_str(given.value.trim().replace(',', ".").as_str())
+            .map_err(|_| AppError::invalid("value", "lab.value_not_numeric"))?;
+        let range = Range {
+            low: item.reference_low,
+            high: item.reference_high,
+            critical_low: item.critical_low,
+            critical_high: item.critical_high,
+        };
+        return Ok((Some(v.round_dp(4)), None, range.flag(v)));
+    }
+    let text = validate::required("value", &given.value, 500)?;
+    let flag = if given.abnormal {
+        ResultFlag::Abnormal
+    } else {
+        ResultFlag::Normal
+    };
+    Ok((None, Some(text), flag))
+}
+
 /// Enters values. Before validation a value may be replaced freely; after
 /// it, every change needs a correction reason and is sent again as a
 /// corrected report. When every test has a value the order is resulted.
@@ -511,25 +499,7 @@ pub async fn enter_results(
             .find(|i| i.id == given.order_item_id)
             .ok_or(AppError::invalid("items", "lab.item_not_in_order"))?;
         let note = validate::optional("note", given.note.as_deref(), 500)?;
-        let (numeric, text, flag) = if item.value_type == ValueType::Numeric.as_str() {
-            let v = Decimal::from_str(given.value.trim().replace(',', ".").as_str())
-                .map_err(|_| AppError::invalid("value", "lab.value_not_numeric"))?;
-            let range = Range {
-                low: item.reference_low,
-                high: item.reference_high,
-                critical_low: item.critical_low,
-                critical_high: item.critical_high,
-            };
-            (Some(v.round_dp(4)), None, range.flag(v))
-        } else {
-            let t = validate::required("value", &given.value, 500)?;
-            let flag = if given.abnormal {
-                ResultFlag::Abnormal
-            } else {
-                ResultFlag::Normal
-            };
-            (None, Some(t), flag)
-        };
+        let (numeric, text, flag) = read_value(item, given)?;
         repo::insert_result(
             &mut tx,
             facility,
@@ -655,12 +625,6 @@ pub async fn cancel(
     rosela_db::repo::audit::append(&mut tx, &r).await?;
     let out = load(&mut tx, facility, id).await?;
     tx.commit().await?;
-    app.events
-        .to_facility(
-            facility,
-            crate::events::Topic::Billing,
-            crate::events::Event::billing_changed(o.visit_id),
-        )
-        .await;
+    app.events.billing_changed(facility, o.visit_id).await;
     Ok(out)
 }

@@ -3,14 +3,48 @@
 
 use crate::error::{ApiResult, ErrorBody};
 use crate::extract::{Auth, Meta};
-use axum::Json;
 use axum::extract::{Path, Query, State};
+use axum::{Json, Router};
 use rosela_app::App;
 use rosela_app::dto::{
     Claim, ClaimOverview, ClaimPrepareInput, ClaimQuery, EklaimSettings, EklaimSettingsInput,
 };
 use rosela_app::usecase::claim as uc;
 use uuid::Uuid;
+
+pub fn routes() -> Router<App> {
+    use axum::routing::{get, post};
+
+    Router::new()
+        .route(
+            "/facilities/{facility_id}/claims",
+            get(overview).post(prepare),
+        )
+        .route(
+            "/facilities/{facility_id}/claims/eklaim",
+            get(settings).put(save_settings),
+        )
+        .route(
+            "/facilities/{facility_id}/claims/{claim_id}",
+            get(self::get),
+        )
+        .route(
+            "/facilities/{facility_id}/claims/{claim_id}/group",
+            post(group),
+        )
+        .route(
+            "/facilities/{facility_id}/claims/{claim_id}/final",
+            post(finalise),
+        )
+        .route(
+            "/facilities/{facility_id}/claims/{claim_id}/reopen",
+            post(reopen),
+        )
+        .route(
+            "/facilities/{facility_id}/claims/{claim_id}/send",
+            post(send),
+        )
+}
 
 #[utoipa::path(get, path = "/api/v1/facilities/{facility_id}/claims/eklaim", operation_id = "getEklaimSettings", tag = "claims",
     params(("facility_id" = Uuid, Path)),

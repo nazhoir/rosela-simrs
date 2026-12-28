@@ -21,7 +21,6 @@ rosela-api.workspace = true
 rosela-app.workspace = true
 rosela-audit.workspace = true
 rosela-auth.workspace = true
-rosela-db.workspace = true
 rosela-migrate-khanza.workspace = true
 rosela-terminology.workspace = true
 anyhow.workspace = true

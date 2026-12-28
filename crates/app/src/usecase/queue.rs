@@ -3,7 +3,7 @@
 //! start and end of the examination; and what the queue display and the
 //! self-service kiosk (APM) may see and do.
 
-use super::{audit, validate};
+use super::{audit, audit_for, validate};
 use crate::dto::{
     BoardTicket, BoardUnit, DeviceKind, DeviceSelf, KioskIdentify, KioskPatient, KioskSchedule,
     KioskService, KioskTicket, KioskVisitRequest, NewVisit, QueueEntry, Visit, VitalSigns,
@@ -168,14 +168,7 @@ pub async fn record_vitals(
         )
         .await?;
     }
-    let mut r = audit(
-        meta,
-        Some(p.user_id.0),
-        Some(facility),
-        "emr.vital.record",
-        "visit",
-    );
-    r.resource_id = Some(visit_id.to_string());
+    let r = audit_for(meta, p, facility, "emr.vital.record", "visit", visit_id);
     rosela_db::repo::audit::append(&mut tx, &r).await?;
     let saved = emr::vitals_of_visit(&mut tx, facility, visit_id)
         .await?
@@ -306,14 +299,7 @@ pub async fn step(
     } else {
         None
     };
-    let mut r = audit(
-        meta,
-        Some(p.user_id.0),
-        Some(facility),
-        step.action(),
-        "visit",
-    );
-    r.resource_id = Some(visit_id.to_string());
+    let r = audit_for(meta, p, facility, step.action(), "visit", visit_id);
     rosela_db::repo::audit::append(&mut tx, &r).await?;
     let v = repo::get(&mut tx, facility, visit_id)
         .await?

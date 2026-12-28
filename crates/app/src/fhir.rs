@@ -151,13 +151,7 @@ fn observation(
     })
 }
 
-/// The transaction bundle of one visit. Entries refer to each other by
-/// `urn:uuid` until SATUSEHAT gives them ids.
-pub fn bundle(v: &Visit) -> Value {
-    let encounter_ref = urn();
-    let conditions: Vec<(String, &Diagnosis)> = v.diagnoses.iter().map(|d| (urn(), d)).collect();
-    let mut entries = Vec::new();
-
+fn encounter(v: &Visit, conditions: &[(String, &Diagnosis)]) -> Value {
     let diagnosis: Vec<Value> = conditions
         .iter()
         .enumerate()
@@ -213,127 +207,144 @@ pub fn bundle(v: &Visit) -> Value {
             "code": code, "display": display
         }] } });
     }
-    entries.push(entry(&encounter_ref, encounter));
+    encounter
+}
 
+fn condition(v: &Visit, encounter: &str, d: &Diagnosis) -> Value {
+    json!({
+        "resourceType": "Condition",
+        "clinicalStatus": { "coding": [{
+            "system": "http://terminology.hl7.org/CodeSystem/condition-clinical",
+            "code": "active", "display": "Active"
+        }] },
+        "category": [{ "coding": [{
+            "system": "http://terminology.hl7.org/CodeSystem/condition-category",
+            "code": "encounter-diagnosis", "display": "Encounter Diagnosis"
+        }] }],
+        "code": { "coding": [{ "system": ICD10, "code": d.code, "display": d.display }] },
+        "subject": { "reference": format!("Patient/{}", v.patient_ihs), "display": v.patient_name },
+        "encounter": { "reference": encounter }
+    })
+}
+
+/// One Observation per vital sign that was measured.
+fn vital_signs(v: &Visit, encounter: &str, x: &Vitals) -> Vec<Value> {
+    let mut entries = Vec::new();
+    let when = x.recorded_at.unwrap_or(v.started_at);
+    let mut add = |code: (&str, &str), value: Option<Value>, unit: &str| {
+        if let Some(value) = value {
+            entries.push(entry(
+                &urn(),
+                observation(v, encounter, when, code, value, unit),
+            ));
+        }
+    };
+    add(
+        ("8480-6", "Systolic blood pressure"),
+        x.systolic.map(Value::from),
+        "mm[Hg]",
+    );
+    add(
+        ("8462-4", "Diastolic blood pressure"),
+        x.diastolic.map(Value::from),
+        "mm[Hg]",
+    );
+    add(("8867-4", "Heart rate"), x.pulse.map(Value::from), "/min");
+    add(
+        ("9279-1", "Respiratory rate"),
+        x.respiratory_rate.map(Value::from),
+        "/min",
+    );
+    add(
+        ("8310-5", "Body temperature"),
+        x.temperature.map(num),
+        "Cel",
+    );
+    add(
+        (
+            "59408-5",
+            "Oxygen saturation in Arterial blood by Pulse oximetry",
+        ),
+        x.oxygen_saturation.map(Value::from),
+        "%",
+    );
+    add(("29463-7", "Body weight"), x.weight.map(num), "kg");
+    add(("8302-2", "Body height"), x.height.map(num), "cm");
+    entries
+}
+
+fn procedure(v: &Visit, encounter: &str, p: &Procedure) -> Value {
+    json!({
+        "resourceType": "Procedure",
+        "status": "completed",
+        "code": { "coding": [{ "system": ICD9CM, "code": p.code, "display": p.display }] },
+        "subject": { "reference": format!("Patient/{}", v.patient_ihs), "display": v.patient_name },
+        "encounter": { "reference": encounter },
+        "performedPeriod": { "start": at(v.started_at), "end": at(v.finished_at) },
+        "performer": [{ "actor": {
+            "reference": format!("Practitioner/{}", v.practitioner_ihs),
+            "display": v.practitioner_name
+        } }]
+    })
+}
+
+fn medication(m: &Medication) -> Value {
+    json!({
+        "resourceType": "Medication",
+        "meta": { "profile": ["https://fhir.kemkes.go.id/r4/StructureDefinition/Medication"] },
+        "code": { "coding": [{ "system": KFA, "code": m.kfa_code, "display": m.name }] },
+        "status": "active",
+        "extension": [{
+            "url": "https://fhir.kemkes.go.id/r4/StructureDefinition/MedicationType",
+            "valueCodeableConcept": { "coding": [{
+                "system": "http://terminology.kemkes.go.id/CodeSystem/medication-type",
+                "code": "NC", "display": "Non-compound"
+            }] }
+        }]
+    })
+}
+
+fn medication_request(v: &Visit, encounter: &str, medication: &str, m: &Medication) -> Value {
+    json!({
+        "resourceType": "MedicationRequest",
+        "status": "completed",
+        "intent": "order",
+        "medicationReference": { "reference": medication, "display": m.name },
+        "subject": { "reference": format!("Patient/{}", v.patient_ihs), "display": v.patient_name },
+        "encounter": { "reference": encounter },
+        "authoredOn": at(v.finished_at),
+        "requester": {
+            "reference": format!("Practitioner/{}", v.practitioner_ihs),
+            "display": v.practitioner_name
+        },
+        "dosageInstruction": [{ "text": format!("{}, {}", m.dose, m.frequency) }],
+        "dispenseRequest": { "quantity": { "value": num(m.quantity), "unit": m.unit } }
+    })
+}
+
+/// The transaction bundle of one visit. Entries refer to each other by
+/// `urn:uuid` until SATUSEHAT gives them ids.
+pub fn bundle(v: &Visit) -> Value {
+    let encounter_ref = urn();
+    let conditions: Vec<(String, &Diagnosis)> = v.diagnoses.iter().map(|d| (urn(), d)).collect();
+    let mut entries = vec![entry(&encounter_ref, encounter(v, &conditions))];
     for (r, d) in &conditions {
-        entries.push(entry(
-            r,
-            json!({
-                "resourceType": "Condition",
-                "clinicalStatus": { "coding": [{
-                    "system": "http://terminology.hl7.org/CodeSystem/condition-clinical",
-                    "code": "active", "display": "Active"
-                }] },
-                "category": [{ "coding": [{
-                    "system": "http://terminology.hl7.org/CodeSystem/condition-category",
-                    "code": "encounter-diagnosis", "display": "Encounter Diagnosis"
-                }] }],
-                "code": { "coding": [{ "system": ICD10, "code": d.code, "display": d.display }] },
-                "subject": { "reference": format!("Patient/{}", v.patient_ihs), "display": v.patient_name },
-                "encounter": { "reference": encounter_ref }
-            }),
-        ));
+        entries.push(entry(r, condition(v, &encounter_ref, d)));
     }
-
     if let Some(x) = &v.vitals {
-        let when = x.recorded_at.unwrap_or(v.started_at);
-        let mut add = |code: (&str, &str), value: Option<Value>, unit: &str| {
-            if let Some(value) = value {
-                entries.push(entry(
-                    &urn(),
-                    observation(v, &encounter_ref, when, code, value, unit),
-                ));
-            }
-        };
-        add(
-            ("8480-6", "Systolic blood pressure"),
-            x.systolic.map(Value::from),
-            "mm[Hg]",
-        );
-        add(
-            ("8462-4", "Diastolic blood pressure"),
-            x.diastolic.map(Value::from),
-            "mm[Hg]",
-        );
-        add(("8867-4", "Heart rate"), x.pulse.map(Value::from), "/min");
-        add(
-            ("9279-1", "Respiratory rate"),
-            x.respiratory_rate.map(Value::from),
-            "/min",
-        );
-        add(
-            ("8310-5", "Body temperature"),
-            x.temperature.map(num),
-            "Cel",
-        );
-        add(
-            (
-                "59408-5",
-                "Oxygen saturation in Arterial blood by Pulse oximetry",
-            ),
-            x.oxygen_saturation.map(Value::from),
-            "%",
-        );
-        add(("29463-7", "Body weight"), x.weight.map(num), "kg");
-        add(("8302-2", "Body height"), x.height.map(num), "cm");
+        entries.extend(vital_signs(v, &encounter_ref, x));
     }
-
     for p in &v.procedures {
-        entries.push(entry(
-            &urn(),
-            json!({
-                "resourceType": "Procedure",
-                "status": "completed",
-                "code": { "coding": [{ "system": ICD9CM, "code": p.code, "display": p.display }] },
-                "subject": { "reference": format!("Patient/{}", v.patient_ihs), "display": v.patient_name },
-                "encounter": { "reference": encounter_ref },
-                "performedPeriod": { "start": at(v.started_at), "end": at(v.finished_at) },
-                "performer": [{ "actor": {
-                    "reference": format!("Practitioner/{}", v.practitioner_ihs),
-                    "display": v.practitioner_name
-                } }]
-            }),
-        ));
+        entries.push(entry(&urn(), procedure(v, &encounter_ref, p)));
     }
-
     for m in &v.medications {
         let med = urn();
-        entries.push(entry(
-            &med,
-            json!({
-                "resourceType": "Medication",
-                "meta": { "profile": ["https://fhir.kemkes.go.id/r4/StructureDefinition/Medication"] },
-                "code": { "coding": [{ "system": KFA, "code": m.kfa_code, "display": m.name }] },
-                "status": "active",
-                "extension": [{
-                    "url": "https://fhir.kemkes.go.id/r4/StructureDefinition/MedicationType",
-                    "valueCodeableConcept": { "coding": [{
-                        "system": "http://terminology.kemkes.go.id/CodeSystem/medication-type",
-                        "code": "NC", "display": "Non-compound"
-                    }] }
-                }]
-            }),
-        ));
+        entries.push(entry(&med, medication(m)));
         entries.push(entry(
             &urn(),
-            json!({
-                "resourceType": "MedicationRequest",
-                "status": "completed",
-                "intent": "order",
-                "medicationReference": { "reference": med, "display": m.name },
-                "subject": { "reference": format!("Patient/{}", v.patient_ihs), "display": v.patient_name },
-                "encounter": { "reference": encounter_ref },
-                "authoredOn": at(v.finished_at),
-                "requester": {
-                    "reference": format!("Practitioner/{}", v.practitioner_ihs),
-                    "display": v.practitioner_name
-                },
-                "dosageInstruction": [{ "text": format!("{}, {}", m.dose, m.frequency) }],
-                "dispenseRequest": { "quantity": { "value": num(m.quantity), "unit": m.unit } }
-            }),
+            medication_request(v, &encounter_ref, &med, m),
         ));
     }
-
     json!({ "resourceType": "Bundle", "type": "transaction", "entry": entries })
 }
 
@@ -388,133 +399,187 @@ fn code_of(item: &ReportItem) -> Value {
     }
 }
 
-/// ServiceRequest, Specimen (laboratory), one Observation per item and the
-/// DiagnosticReport, as one transaction bundle.
-pub fn report_bundle(r: &Report) -> Value {
-    let request_ref = urn();
-    let specimen_ref = urn();
-    let category = json!([{ "coding": [{
-        "system": "http://terminology.hl7.org/CodeSystem/v2-0074",
-        "code": r.category,
-        "display": if r.category == "LAB" { "Laboratory" } else { "Radiology" }
-    }] }]);
-    let subject = json!({ "reference": format!("Patient/{}", r.patient_ihs) });
-    let encounter = json!({ "reference": format!("Encounter/{}", r.encounter_id) });
-    let practitioner = json!({ "reference": format!("Practitioner/{}", r.practitioner_ihs) });
-    let identifier = json!([{
-        "system": format!("http://sys-ids.kemkes.go.id/servicerequest/{}", r.organization_id),
-        "value": r.order_number
-    }]);
-    let mut entries = Vec::new();
-    entries.push(entry(
-        &request_ref,
-        json!({
-            "resourceType": "ServiceRequest",
-            "identifier": identifier,
-            "status": "completed",
-            "intent": "order",
-            "category": [{ "coding": [{ "system": "http://snomed.info/sct",
-                "code": if r.category == "LAB" { "108252007" } else { "363679005" },
-                "display": if r.category == "LAB" { "Laboratory procedure" } else { "Imaging" } }] }],
-            "code": { "coding": r.items.iter().filter_map(|i| i.loinc.as_ref().map(|c| json!({
-                "system": LOINC, "code": c, "display": i.name }))).collect::<Vec<_>>(),
-                "text": r.items.iter().map(|i| i.name.as_str()).collect::<Vec<_>>().join(", ") },
-            "subject": subject,
-            "encounter": encounter,
-            "occurrenceDateTime": at(r.ordered_at),
-            "authoredOn": at(r.ordered_at),
-            "requester": practitioner,
-            "performer": [{ "reference": format!("Organization/{}", r.organization_id) }]
-        }),
-    ));
-    if let Some((code, display)) = r.specimen {
-        entries.push(entry(
-            &specimen_ref,
-            json!({
-                "resourceType": "Specimen",
-                "identifier": [{
-                    "system": format!("http://sys-ids.kemkes.go.id/specimen/{}", r.organization_id),
-                    "value": r.order_number
-                }],
-                "status": "available",
-                "type": { "coding": [{ "system": "http://snomed.info/sct", "code": code, "display": display }] },
-                "subject": subject,
-                "request": [{ "reference": request_ref }],
-                "collection": { "collectedDateTime": at(r.collected_at.unwrap_or(r.issued_at)) },
-                "receivedTime": at(r.collected_at.unwrap_or(r.issued_at))
-            }),
-        ));
+impl Report {
+    fn is_lab(&self) -> bool {
+        self.category == "LAB"
     }
-    let status = if r.corrected { "corrected" } else { "final" };
-    let mut results = Vec::new();
-    for item in &r.items {
-        let full = urn();
-        let mut obs = json!({
-            "resourceType": "Observation",
-            "status": status,
-            "category": [{ "coding": [{
-                "system": "http://terminology.hl7.org/CodeSystem/observation-category",
-                "code": if r.category == "LAB" { "laboratory" } else { "imaging" },
-                "display": if r.category == "LAB" { "Laboratory" } else { "Imaging" }
-            }] }],
-            "code": code_of(item),
-            "subject": subject,
-            "encounter": encounter,
-            "performer": [practitioner, { "reference": format!("Organization/{}", r.organization_id) }],
-            "basedOn": [{ "reference": request_ref }],
-            "effectiveDateTime": at(r.collected_at.unwrap_or(r.issued_at)),
-            "issued": at(r.issued_at)
-        });
-        if r.specimen.is_some() {
-            obs["specimen"] = json!({ "reference": specimen_ref });
+
+    fn subject(&self) -> Value {
+        json!({ "reference": format!("Patient/{}", self.patient_ihs) })
+    }
+
+    fn encounter(&self) -> Value {
+        json!({ "reference": format!("Encounter/{}", self.encounter_id) })
+    }
+
+    fn practitioner(&self) -> Value {
+        json!({ "reference": format!("Practitioner/{}", self.practitioner_ihs) })
+    }
+
+    fn organization(&self) -> Value {
+        json!({ "reference": format!("Organization/{}", self.organization_id) })
+    }
+
+    fn status(&self) -> &'static str {
+        if self.corrected { "corrected" } else { "final" }
+    }
+
+    fn collected_at(&self) -> OffsetDateTime {
+        self.collected_at.unwrap_or(self.issued_at)
+    }
+
+    /// The names of the examinations, for display.
+    fn names(&self) -> String {
+        let names: Vec<&str> = self.items.iter().map(|i| i.name.as_str()).collect();
+        names.join(", ")
+    }
+}
+
+fn service_request(x: &Report) -> Value {
+    json!({
+        "resourceType": "ServiceRequest",
+        "identifier": [{
+            "system": format!("http://sys-ids.kemkes.go.id/servicerequest/{}", x.organization_id),
+            "value": x.order_number
+        }],
+        "status": "completed",
+        "intent": "order",
+        "category": [{ "coding": [{ "system": "http://snomed.info/sct",
+            "code": if x.is_lab() { "108252007" } else { "363679005" },
+            "display": if x.is_lab() { "Laboratory procedure" } else { "Imaging" } }] }],
+        "code": { "coding": x.items.iter().filter_map(|i| i.loinc.as_ref().map(|c| json!({
+            "system": LOINC, "code": c, "display": i.name }))).collect::<Vec<_>>(),
+            "text": x.names() },
+        "subject": x.subject(),
+        "encounter": x.encounter(),
+        "occurrenceDateTime": at(x.ordered_at),
+        "authoredOn": at(x.ordered_at),
+        "requester": x.practitioner(),
+        "performer": [x.organization()]
+    })
+}
+
+fn specimen(x: &Report, request_ref: &str, (code, display): (&str, &str)) -> Value {
+    json!({
+        "resourceType": "Specimen",
+        "identifier": [{
+            "system": format!("http://sys-ids.kemkes.go.id/specimen/{}", x.organization_id),
+            "value": x.order_number
+        }],
+        "status": "available",
+        "type": { "coding": [{ "system": "http://snomed.info/sct", "code": code, "display": display }] },
+        "subject": x.subject(),
+        "request": [{ "reference": request_ref }],
+        "collection": { "collectedDateTime": at(x.collected_at()) },
+        "receivedTime": at(x.collected_at())
+    })
+}
+
+/// The result of one examination.
+fn report_observation(
+    x: &Report,
+    item: &ReportItem,
+    request_ref: &str,
+    specimen_ref: &str,
+) -> Value {
+    let mut obs = json!({
+        "resourceType": "Observation",
+        "status": x.status(),
+        "category": [{ "coding": [{
+            "system": "http://terminology.hl7.org/CodeSystem/observation-category",
+            "code": if x.is_lab() { "laboratory" } else { "imaging" },
+            "display": if x.is_lab() { "Laboratory" } else { "Imaging" }
+        }] }],
+        "code": code_of(item),
+        "subject": x.subject(),
+        "encounter": x.encounter(),
+        "performer": [x.practitioner(), x.organization()],
+        "basedOn": [{ "reference": request_ref }],
+        "effectiveDateTime": at(x.collected_at()),
+        "issued": at(x.issued_at)
+    });
+    if x.specimen.is_some() {
+        obs["specimen"] = json!({ "reference": specimen_ref });
+    }
+    match &item.value {
+        ReportValue::Quantity(v, unit) => {
+            obs["valueQuantity"] = match unit {
+                Some(u) => json!({ "value": num(*v), "unit": u, "system": UCUM, "code": u }),
+                None => json!({ "value": num(*v) }),
+            };
         }
-        match &item.value {
-            ReportValue::Quantity(v, unit) => {
-                obs["valueQuantity"] = match unit {
-                    Some(u) => json!({ "value": num(*v), "unit": u, "system": UCUM, "code": u }),
-                    None => json!({ "value": num(*v) }),
-                };
-            }
-            ReportValue::Text(t) => obs["valueString"] = json!(t),
-        }
-        if let Some((code, display)) = item.interpretation {
-            obs["interpretation"] = json!([{ "coding": [{
+        ReportValue::Text(t) => obs["valueString"] = json!(t),
+    }
+    if let Some((code, display)) = item.interpretation {
+        obs["interpretation"] = json!([{ "coding": [{
                 "system": "http://terminology.hl7.org/CodeSystem/v3-ObservationInterpretation",
                 "code": code, "display": display }] }]);
-        }
-        if let Some(reference) = &item.reference {
-            obs["referenceRange"] = json!([{ "text": reference }]);
-        }
-        results.push(json!({ "reference": full }));
-        entries.push(entry(&full, obs));
     }
+    if let Some(reference) = &item.reference {
+        obs["referenceRange"] = json!([{ "text": reference }]);
+    }
+    obs
+}
+
+fn diagnostic_report(
+    x: &Report,
+    results: &[Value],
+    request_ref: &str,
+    specimen_ref: &str,
+) -> Value {
     let mut report = json!({
         "resourceType": "DiagnosticReport",
         "identifier": [{
             "system": format!(
                 "http://sys-ids.kemkes.go.id/diagnostic/{}/{}",
-                r.organization_id,
-                if r.category == "LAB" { "lab" } else { "rad" }
+                x.organization_id,
+                if x.is_lab() { "lab" } else { "rad" }
             ),
-            "value": r.order_number
+            "value": x.order_number
         }],
-        "status": status,
-        "category": category,
-        "code": { "text": r.items.iter().map(|i| i.name.as_str()).collect::<Vec<_>>().join(", ") },
-        "subject": subject,
-        "encounter": encounter,
-        "effectiveDateTime": at(r.collected_at.unwrap_or(r.issued_at)),
-        "issued": at(r.issued_at),
-        "performer": [practitioner, { "reference": format!("Organization/{}", r.organization_id) }],
+        "status": x.status(),
+        "category": [{ "coding": [{
+            "system": "http://terminology.hl7.org/CodeSystem/v2-0074",
+            "code": x.category,
+            "display": if x.is_lab() { "Laboratory" } else { "Radiology" }
+        }] }],
+        "code": { "text": x.names() },
+        "subject": x.subject(),
+        "encounter": x.encounter(),
+        "effectiveDateTime": at(x.collected_at()),
+        "issued": at(x.issued_at),
+        "performer": [x.practitioner(), x.organization()],
         "basedOn": [{ "reference": request_ref }],
         "result": results
     });
-    if r.specimen.is_some() {
+    if x.specimen.is_some() {
         report["specimen"] = json!([{ "reference": specimen_ref }]);
     }
-    if let Some(c) = &r.conclusion {
+    if let Some(c) = &x.conclusion {
         report["conclusion"] = json!(c);
     }
+    report
+}
+
+/// ServiceRequest, Specimen (laboratory), one Observation per item and the
+/// DiagnosticReport, as one transaction bundle.
+pub fn report_bundle(r: &Report) -> Value {
+    let request_ref = urn();
+    let specimen_ref = urn();
+    let mut entries = vec![entry(&request_ref, service_request(r))];
+    if let Some(kind) = r.specimen {
+        entries.push(entry(&specimen_ref, specimen(r, &request_ref, kind)));
+    }
+    let mut results = Vec::new();
+    for item in &r.items {
+        let full = urn();
+        results.push(json!({ "reference": full }));
+        entries.push(entry(
+            &full,
+            report_observation(r, item, &request_ref, &specimen_ref),
+        ));
+    }
+    let report = diagnostic_report(r, &results, &request_ref, &specimen_ref);
     entries.push(entry(&urn(), report));
     json!({ "resourceType": "Bundle", "type": "transaction", "entry": entries })
 }

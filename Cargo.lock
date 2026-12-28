@@ -2897,7 +2897,6 @@ dependencies = [
  "utoipa",
  "uuid",
  "webauthn-authenticator-rs",
- "webauthn-rs",
 ]
 
 [[package]]
@@ -2955,7 +2954,6 @@ dependencies = [
  "rand 0.9.5",
  "ring",
  "rosela-domain",
- "serde",
  "serde_json",
  "sha2 0.10.9",
  "subtle",
@@ -2976,7 +2974,6 @@ dependencies = [
  "rosela-app",
  "rosela-audit",
  "rosela-auth",
- "rosela-db",
  "rosela-migrate-khanza",
  "rosela-terminology",
  "sqlx",
@@ -3080,20 +3077,17 @@ dependencies = [
 name = "rosela-payments-snap"
 version = "0.1.0"
 dependencies = [
- "axum",
  "base64 0.22.1",
  "hex",
  "hmac 0.12.1",
  "reqwest",
  "ring",
  "rosela-payments-core",
- "serde",
  "serde_json",
  "sha2 0.10.9",
  "subtle",
  "thiserror 2.0.24",
  "time",
- "tokio",
  "url",
  "uuid",
 ]
@@ -3168,7 +3162,6 @@ dependencies = [
  "redis",
  "rosela-app",
  "rosela-local-kv",
- "serde_json",
  "tokio",
  "tracing",
  "uuid",

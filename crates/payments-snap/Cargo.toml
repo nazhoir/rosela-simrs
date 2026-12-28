@@ -19,15 +19,10 @@ hmac.workspace = true
 reqwest.workspace = true
 ring.workspace = true
 rosela-payments-core.workspace = true
-serde.workspace = true
 serde_json.workspace = true
 sha2.workspace = true
 subtle.workspace = true
 thiserror.workspace = true
 time.workspace = true
-tokio.workspace = true
 url.workspace = true
 uuid.workspace = true
-
-[dev-dependencies]
-axum.workspace = true

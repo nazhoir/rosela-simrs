@@ -6,19 +6,19 @@
 //! patient pays once for everything. Each invoice is paid in full, in cash
 //! or by card on the facility's EDC terminal.
 
-use super::{audit, validate};
+use super::{audit_for, lookup, validate};
 use crate::dto::{
     CashierDay, CashierEntry, Invoice, InvoiceLine, PatientSummary, Payment, PaymentInput,
     Received, UnitTariff, UnitTariffInput,
 };
-use crate::events::{Event, Topic};
+use crate::events::Topic;
 use crate::state::Tx;
 use crate::usecase::patients::mask_nik;
 use crate::usecase::visits::visit_dto;
 use crate::{App, AppError, AppResult, RequestMeta};
 use rosela_auth::authz::Principal;
 use rosela_db::repo::billing::{self as repo, Charge, InvoiceRow, LineRow, PaymentRow};
-use rosela_db::repo::visit as visits;
+use rosela_db::repo::visit::{self as visits, VisitView};
 use rosela_db::repo::{core, patient};
 use rosela_domain::billing::{
     BillingWait, InvoiceStatus, LineKind, PaymentMethod, cash_change, check_edc_reference,
@@ -102,14 +102,7 @@ pub async fn set_unit_tariff(
         input.consultation_tariff_id,
     )
     .await?;
-    let mut r = audit(
-        meta,
-        Some(p.user_id.0),
-        Some(facility),
-        "billing.tariff.assign",
-        "unit",
-    );
-    r.resource_id = Some(unit_id.to_string());
+    let r = audit_for(meta, p, facility, "billing.tariff.assign", "unit", unit_id);
     rosela_db::repo::audit::append(&mut tx, &r).await?;
     tx.commit().await?;
     Ok(UnitTariff {
@@ -129,10 +122,7 @@ pub async fn day(
 ) -> AppResult<CashierDay> {
     p.require(FacilityId(facility), codes::INVOICE_READ)?;
     let mut tx = app.facility_tx(facility).await?;
-    let day = match date {
-        Some(d) => d,
-        None => core::facility_today(&mut tx, facility).await?.0,
-    };
+    let day = lookup::day_or_today(&mut tx, facility, date).await?;
     let rows = repo::cashier_day(&mut tx, facility, day).await?;
     let received = repo::received_on(&mut tx, facility, day).await?;
     Ok(CashierDay {
@@ -413,14 +403,14 @@ pub async fn prepare(
                 void_reason: None,
             };
             repo::insert_invoice(&mut tx, &inv, p.user_id.0).await?;
-            let mut r = audit(
+            let mut r = audit_for(
                 meta,
-                Some(p.user_id.0),
-                Some(facility),
+                p,
+                facility,
                 "billing.invoice.create",
                 "invoice",
+                inv.id,
             );
-            r.resource_id = Some(inv.id.to_string());
             r.details = serde_json::json!({ "number": inv.number });
             rosela_db::repo::audit::append(&mut tx, &r).await?;
             inv
@@ -445,49 +435,44 @@ pub async fn get(app: &App, p: &Principal, facility: Uuid, id: Uuid) -> AppResul
     invoice_dto(&mut tx, facility, inv).await
 }
 
-/// Takes payment in full. The invoice is brought up to date first; if its
-/// total is no longer what the patient was shown, nothing is paid.
-pub async fn pay(
-    app: &App,
-    meta: &RequestMeta,
-    p: &Principal,
+/// An invoice that can still be paid, with its row locked, and its visit.
+pub(crate) async fn unpaid_invoice(
+    tx: &mut Tx,
     facility: Uuid,
     id: Uuid,
-    input: &PaymentInput,
-) -> AppResult<Invoice> {
-    p.require(FacilityId(facility), codes::INVOICE_MANAGE)?;
-    let mut tx = app.facility_tx(facility).await?;
-    let found = repo::get_invoice(&mut tx, facility, id)
+) -> AppResult<(InvoiceRow, VisitView)> {
+    let found = repo::get_invoice(tx, facility, id)
         .await?
         .ok_or(AppError::NotFound("billing.invoice_not_found"))?;
     // Lock the invoice row of the visit.
-    let inv = repo::invoice_of_visit(&mut tx, facility, found.visit_id)
+    let inv = repo::invoice_of_visit(tx, facility, found.visit_id)
         .await?
         .filter(|i| i.id == id)
         .ok_or(AppError::Conflict("billing.invoice_void"))?;
     if inv.status == InvoiceStatus::Paid.as_str() {
         return Err(AppError::Conflict("billing.invoice_paid"));
     }
-    let v = ready_visit(&mut tx, facility, inv.visit_id).await?;
-    let (lines, total) = charges(&mut tx, facility, &v).await?;
-    repo::replace_lines(&mut tx, facility, inv.id, &lines, total).await?;
-    if total != input.expected_total.round_dp(2) {
-        tx.commit().await?;
-        return Err(AppError::Conflict("billing.total_changed"));
-    }
-    // A BPJS visit is settled by its SEP; a self-paying one never is.
-    let bpjs_visit = Payer::parse(&v.payer) == Some(Payer::Bpjs);
-    if bpjs_visit != (input.method == PaymentMethod::Bpjs) {
-        return Err(AppError::invalid("method", "billing.method_payer_mismatch"));
-    }
-    if bpjs_visit
-        && rosela_db::repo::bpjs::active_sep(&mut tx, facility, v.id)
-            .await?
-            .is_none()
-    {
-        return Err(AppError::Conflict("bpjs.sep_not_found"));
-    }
-    let (tendered, change, edc_reference) = match input.method {
+    let v = ready_visit(tx, facility, inv.visit_id).await?;
+    Ok((inv, v))
+}
+
+/// Brings the lines of an invoice up to date and returns its total.
+pub(crate) async fn refresh(
+    tx: &mut Tx,
+    facility: Uuid,
+    invoice_id: Uuid,
+    v: &VisitView,
+) -> AppResult<Decimal> {
+    let (lines, total) = charges(tx, facility, v).await?;
+    repo::replace_lines(tx, facility, invoice_id, &lines, total).await?;
+    Ok(total)
+}
+
+/// What the cashier took: cash and change, or the EDC reference.
+type Tender = (Option<Decimal>, Option<Decimal>, Option<String>);
+
+fn tender(input: &PaymentInput, total: Decimal) -> AppResult<Tender> {
+    Ok(match input.method {
         PaymentMethod::VirtualAccount | PaymentMethod::Qris => {
             return Err(AppError::invalid("method", "billing.method_bank_only"));
         }
@@ -507,7 +492,40 @@ pub async fn pay(
             )?;
             (None, None, Some(check_edc_reference(&raw)?))
         }
-    };
+    })
+}
+
+/// Takes payment in full. The invoice is brought up to date first; if its
+/// total is no longer what the patient was shown, nothing is paid.
+pub async fn pay(
+    app: &App,
+    meta: &RequestMeta,
+    p: &Principal,
+    facility: Uuid,
+    id: Uuid,
+    input: &PaymentInput,
+) -> AppResult<Invoice> {
+    p.require(FacilityId(facility), codes::INVOICE_MANAGE)?;
+    let mut tx = app.facility_tx(facility).await?;
+    let (inv, v) = unpaid_invoice(&mut tx, facility, id).await?;
+    let total = refresh(&mut tx, facility, inv.id, &v).await?;
+    if total != input.expected_total.round_dp(2) {
+        tx.commit().await?;
+        return Err(AppError::Conflict("billing.total_changed"));
+    }
+    // A BPJS visit is settled by its SEP; a self-paying one never is.
+    let bpjs_visit = Payer::parse(&v.payer) == Some(Payer::Bpjs);
+    if bpjs_visit != (input.method == PaymentMethod::Bpjs) {
+        return Err(AppError::invalid("method", "billing.method_payer_mismatch"));
+    }
+    if bpjs_visit
+        && rosela_db::repo::bpjs::active_sep(&mut tx, facility, v.id)
+            .await?
+            .is_none()
+    {
+        return Err(AppError::Conflict("bpjs.sep_not_found"));
+    }
+    let (tendered, change, edc_reference) = tender(input, total)?;
     let payment = PaymentRow {
         id: Uuid::now_v7(),
         facility_id: facility,
@@ -528,14 +546,14 @@ pub async fn pay(
         return Err(AppError::Conflict("billing.invoice_paid"));
     }
     crate::usecase::finance::queue_invoice(&mut tx, facility, inv.id, "paid").await?;
-    let mut r = audit(
+    let mut r = audit_for(
         meta,
-        Some(p.user_id.0),
-        Some(facility),
+        p,
+        facility,
         "billing.payment.receive",
         "invoice",
+        inv.id,
     );
-    r.resource_id = Some(inv.id.to_string());
     r.details = serde_json::json!({
         "number": inv.number,
         "method": input.method.as_str(),
@@ -547,9 +565,7 @@ pub async fn pay(
         .ok_or(AppError::NotFound("billing.invoice_not_found"))?;
     let out = invoice_dto(&mut tx, facility, inv).await?;
     tx.commit().await?;
-    app.events
-        .to_facility(facility, Topic::Billing, Event::billing_changed(v.id))
-        .await;
+    app.events.billing_changed(facility, v.id).await;
     Ok(out)
 }
 
@@ -573,14 +589,7 @@ pub async fn void(
         return Err(AppError::Conflict("billing.invoice_void"));
     }
     crate::usecase::finance::queue_invoice(&mut tx, facility, id, "void").await?;
-    let mut r = audit(
-        meta,
-        Some(p.user_id.0),
-        Some(facility),
-        "billing.invoice.void",
-        "invoice",
-    );
-    r.resource_id = Some(id.to_string());
+    let mut r = audit_for(meta, p, facility, "billing.invoice.void", "invoice", id);
     r.details = serde_json::json!({ "number": inv.number, "was": inv.status, "total": inv.total.to_string() });
     rosela_db::repo::audit::append(&mut tx, &r).await?;
     let inv = repo::get_invoice(&mut tx, facility, id)
@@ -589,9 +598,7 @@ pub async fn void(
     let visit_id = inv.visit_id;
     let out = invoice_dto(&mut tx, facility, inv).await?;
     tx.commit().await?;
-    app.events
-        .to_facility(facility, Topic::Billing, Event::billing_changed(visit_id))
-        .await;
+    app.events.billing_changed(facility, visit_id).await;
     Ok(out)
 }
 

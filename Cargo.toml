@@ -9,8 +9,7 @@ exclude = ["apps/desktop/src-tauri", "apps/kiosk/src-tauri"]
 version = "0.1.0"
 edition = "2024"
 rust-version = "1.88"
-repository = "https://github.com/OWNER/rosela-simrs"
-homepage = "https://github.com/OWNER/rosela-simrs"
+repository = "https://github.com/nazhoir/rosela-simrs"
 authors = ["Rosela-SIMRS contributors"]
 
 [workspace.dependencies]
@@ -21,7 +20,6 @@ rosela-audit = { path = "crates/audit" }
 rosela-auth = { path = "crates/auth" }
 rosela-db = { path = "crates/db" }
 rosela-domain = { path = "crates/domain" }
-rosela-escpos = { path = "crates/escpos" }
 rosela-integrations = { path = "crates/integrations" }
 rosela-local-kv = { path = "crates/local-kv" }
 rosela-migrate-khanza = { path = "crates/migrate-khanza" }

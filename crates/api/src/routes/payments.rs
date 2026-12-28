@@ -4,8 +4,9 @@
 
 use crate::error::{ApiResult, ErrorBody};
 use crate::extract::{Auth, Meta};
-use axum::Json;
 use axum::extract::{Path, Query, State};
+use axum::routing::{get, post, put};
+use axum::{Json, Router};
 use http::{HeaderMap, StatusCode};
 use rosela_app::App;
 use rosela_app::dto::{
@@ -15,6 +16,44 @@ use rosela_app::dto::{
 use rosela_app::usecase::payments as uc;
 use serde_json::Value;
 use uuid::Uuid;
+
+pub fn routes() -> Router<App> {
+    Router::new()
+        .route(
+            "/facilities/{facility_id}/payments/gateway",
+            get(settings).put(save_settings),
+        )
+        .route(
+            "/facilities/{facility_id}/invoices/{invoice_id}/bank-payments",
+            post(issue),
+        )
+        .route("/facilities/{facility_id}/bank-payments", get(list))
+        .route(
+            "/facilities/{facility_id}/bank-payments/{payment_id}",
+            get(get_one),
+        )
+        .route(
+            "/facilities/{facility_id}/bank-payments/{payment_id}/check",
+            post(check),
+        )
+        .route(
+            "/facilities/{facility_id}/bank-payments/{payment_id}/cancel",
+            post(cancel),
+        )
+        .route("/payments/snap/{facility_id}/notify", post(notify))
+        .route(
+            "/facilities/{facility_id}/payments/reconciliation",
+            get(reconciliation),
+        )
+        .route(
+            "/facilities/{facility_id}/payments/statement",
+            post(fetch_statement),
+        )
+        .route(
+            "/facilities/{facility_id}/payments/statement/{line_id}/match",
+            put(match_line),
+        )
+}
 
 #[utoipa::path(get, path = "/api/v1/facilities/{facility_id}/payments/gateway", operation_id = "getPaymentGateway", tag = "payments",
     params(("facility_id" = Uuid, Path)),

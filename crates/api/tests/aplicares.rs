@@ -60,10 +60,8 @@ async fn mock_aplicares() -> (String, Calls) {
     let app = Router::new()
         .fallback(axum::routing::post(handle))
         .with_state(calls.clone());
-    let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
-    let addr = listener.local_addr().unwrap();
-    tokio::spawn(async move { axum::serve(listener, app).await.unwrap() });
-    (format!("http://{addr}/aplicaresws"), calls)
+    let addr = serve(app).await;
+    (format!("{addr}/aplicaresws"), calls)
 }
 
 fn taken(calls: &Calls) -> Vec<(String, Value)> {

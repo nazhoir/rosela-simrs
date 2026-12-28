@@ -85,16 +85,27 @@ pub async fn update_test(c: &mut PgConnection, t: &TestRow) -> sqlx::Result<bool
     Ok(done.rows_affected() == 1)
 }
 
+/// Reads `TestRow`: the columns and tables every query of it shares, then the
+/// rest of the query.
+macro_rules! select_test {
+    ($rest:literal, $($arg:expr),+ $(,)?) => {
+        sqlx::query_as!(
+            TestRow,
+            "SELECT id, facility_id, code, name, section, specimen, value_type, unit, reference_low,
+                reference_high, reference_text, critical_low, critical_high, loinc_code, tariff_id,
+                position, is_active" + $rest,
+            $($arg),+
+        )
+    };
+}
+
 pub async fn get_test(
     c: &mut PgConnection,
     facility_id: Uuid,
     id: Uuid,
 ) -> sqlx::Result<Option<TestRow>> {
-    sqlx::query_as!(
-        TestRow,
-        "SELECT id, facility_id, code, name, section, specimen, value_type, unit, reference_low,
-                reference_high, reference_text, critical_low, critical_high, loinc_code, tariff_id,
-                position, is_active
+    select_test!(
+        "
          FROM lab.test WHERE facility_id = $1 AND id = $2",
         facility_id,
         id
@@ -108,11 +119,8 @@ pub async fn list_tests(
     facility_id: Uuid,
     active_only: bool,
 ) -> sqlx::Result<Vec<TestRow>> {
-    sqlx::query_as!(
-        TestRow,
-        "SELECT id, facility_id, code, name, section, specimen, value_type, unit, reference_low,
-                reference_high, reference_text, critical_low, critical_high, loinc_code, tariff_id,
-                position, is_active
+    select_test!(
+        "
          FROM lab.test WHERE facility_id = $1 AND (NOT $2 OR is_active)
          ORDER BY section, position, name",
         facility_id,

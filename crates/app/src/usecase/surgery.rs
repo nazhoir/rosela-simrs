@@ -8,7 +8,7 @@
 //! out phase. Neither the checklist nor the report is changed afterwards.
 //! The operation fee goes on the invoice once the operation is completed.
 
-use super::{audit, validate};
+use super::{audit_for, group_by_id, lookup, validate};
 use crate::dto::{
     BookingInput, CancelBookingInput, ChecklistEntry, ChecklistInput, ChecklistItem,
     ChecklistPhaseItems, OperationReport, OperationReportInput, RescheduleInput, SurgeryBooking,
@@ -21,7 +21,7 @@ use crate::{App, AppError, AppResult, RequestMeta};
 use rosela_auth::authz::Principal;
 use rosela_db::repo::core;
 use rosela_db::repo::emr;
-use rosela_db::repo::surgery::{self as repo, BookingRow, NewBooking, ReportRow};
+use rosela_db::repo::surgery::{self as repo, BookingRow, ChecklistRow, NewBooking, ReportRow};
 use rosela_domain::facility::validate_code;
 use rosela_domain::ids::FacilityId;
 use rosela_domain::patient::Sex;
@@ -29,7 +29,7 @@ use rosela_domain::permission::codes;
 use rosela_domain::surgery::{
     Anaesthesia, Answer, BookingStatus, ChecklistPhase, Urgency, booking_number, check_answers,
 };
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, HashMap};
 use time::{Duration, OffsetDateTime};
 use uuid::Uuid;
 
@@ -68,14 +68,7 @@ pub async fn create_theatre(
     let id = Uuid::now_v7();
     let mut tx = app.facility_tx(facility).await?;
     repo::insert_theatre(&mut tx, facility, id, &code, &name).await?;
-    let mut r = audit(
-        meta,
-        Some(p.user_id.0),
-        Some(facility),
-        "surgery.theatre.create",
-        "theatre",
-    );
-    r.resource_id = Some(id.to_string());
+    let r = audit_for(meta, p, facility, "surgery.theatre.create", "theatre", id);
     rosela_db::repo::audit::append(&mut tx, &r).await?;
     tx.commit().await?;
     Ok(Theatre {
@@ -100,14 +93,7 @@ pub async fn update_theatre(
     if !repo::update_theatre(&mut tx, facility, id, &name, input.is_active).await? {
         return Err(AppError::NotFound("surgery.theatre_not_found"));
     }
-    let mut r = audit(
-        meta,
-        Some(p.user_id.0),
-        Some(facility),
-        "surgery.theatre.update",
-        "theatre",
-    );
-    r.resource_id = Some(id.to_string());
+    let r = audit_for(meta, p, facility, "surgery.theatre.update", "theatre", id);
     rosela_db::repo::audit::append(&mut tx, &r).await?;
     let t = repo::list_theatres(&mut tx, facility)
         .await?
@@ -138,34 +124,62 @@ pub fn checklist_items() -> Vec<ChecklistPhaseItems> {
 
 // ----- bookings ---------------------------------------------------------------------
 
-async fn build(tx: &mut Tx, facility: Uuid, b: BookingRow) -> AppResult<SurgeryBooking> {
-    let checklist = repo::checklist_of(tx, facility, b.id)
+/// Bookings with their checklists and operation reports.
+async fn build(
+    tx: &mut Tx,
+    facility: Uuid,
+    rows: Vec<BookingRow>,
+) -> AppResult<Vec<SurgeryBooking>> {
+    let ids: Vec<Uuid> = rows.iter().map(|b| b.id).collect();
+    let mut checklists = group_by_id(repo::checklist_of(tx, facility, &ids).await?, |k| {
+        k.booking_id
+    });
+    let mut reports: HashMap<Uuid, ReportRow> = repo::reports_of(tx, facility, &ids)
         .await?
         .into_iter()
-        .map(|k| ChecklistEntry {
-            phase: ChecklistPhase::parse(&k.phase).unwrap_or(ChecklistPhase::SignIn),
-            answers: serde_json::from_value::<BTreeMap<String, Answer>>(k.answers)
-                .unwrap_or_default(),
-            note: k.note,
-            recorded_by_name: k.recorded_by_name,
-            recorded_at: k.recorded_at,
-        })
+        .map(|r| (r.booking_id, r))
         .collect();
-    let report = repo::report_of(tx, facility, b.id)
-        .await?
-        .map(|r| OperationReport {
-            preoperative_diagnosis: r.preoperative_diagnosis,
-            postoperative_diagnosis: r.postoperative_diagnosis,
-            procedure_performed: r.procedure_performed,
-            findings: r.findings,
-            complications: r.complications,
-            blood_loss_ml: r.blood_loss_ml,
-            specimen: r.specimen,
-            implant: r.implant,
-            author_name: r.author_name,
-            written_at: r.written_at,
-        });
-    Ok(SurgeryBooking {
+    Ok(rows
+        .into_iter()
+        .map(|b| {
+            let checklist = checklists.remove(&b.id).unwrap_or_default();
+            let report = reports.remove(&b.id);
+            booking_dto(b, checklist, report)
+        })
+        .collect())
+}
+
+fn checklist_dto(k: ChecklistRow) -> ChecklistEntry {
+    ChecklistEntry {
+        phase: ChecklistPhase::parse(&k.phase).unwrap_or(ChecklistPhase::SignIn),
+        answers: serde_json::from_value::<BTreeMap<String, Answer>>(k.answers).unwrap_or_default(),
+        note: k.note,
+        recorded_by_name: k.recorded_by_name,
+        recorded_at: k.recorded_at,
+    }
+}
+
+fn report_dto(r: ReportRow) -> OperationReport {
+    OperationReport {
+        preoperative_diagnosis: r.preoperative_diagnosis,
+        postoperative_diagnosis: r.postoperative_diagnosis,
+        procedure_performed: r.procedure_performed,
+        findings: r.findings,
+        complications: r.complications,
+        blood_loss_ml: r.blood_loss_ml,
+        specimen: r.specimen,
+        implant: r.implant,
+        author_name: r.author_name,
+        written_at: r.written_at,
+    }
+}
+
+fn booking_dto(
+    b: BookingRow,
+    checklist: Vec<ChecklistRow>,
+    report: Option<ReportRow>,
+) -> SurgeryBooking {
+    SurgeryBooking {
         id: b.id,
         number: b.number,
         visit_id: b.visit_id,
@@ -197,16 +211,17 @@ async fn build(tx: &mut Tx, facility: Uuid, b: BookingRow) -> AppResult<SurgeryB
         started_at: b.started_at,
         ended_at: b.ended_at,
         cancelled_reason: b.cancelled_reason,
-        checklist,
-        report,
-    })
+        checklist: checklist.into_iter().map(checklist_dto).collect(),
+        report: report.map(report_dto),
+    }
 }
 
 async fn load(tx: &mut Tx, facility: Uuid, id: Uuid) -> AppResult<SurgeryBooking> {
-    let b = repo::get_booking(tx, facility, id)
+    let rows = repo::get_booking(tx, facility, id).await?;
+    build(tx, facility, rows.into_iter().collect())
         .await?
-        .ok_or(AppError::NotFound("surgery.booking_not_found"))?;
-    build(tx, facility, b).await
+        .pop()
+        .ok_or(AppError::NotFound("surgery.booking_not_found"))
 }
 
 fn can_read(p: &Principal, facility: Uuid) -> AppResult<()> {
@@ -229,46 +244,15 @@ pub async fn schedule(
 ) -> AppResult<Vec<SurgeryBooking>> {
     can_read(p, facility)?;
     let mut tx = app.facility_tx(facility).await?;
-    let day = match q.date {
-        Some(d) => d,
-        None => core::facility_today(&mut tx, facility).await?.0,
-    };
+    let day = lookup::day_or_today(&mut tx, facility, q.date).await?;
     let rows = repo::list_bookings(&mut tx, facility, day, q.visit_id).await?;
-    let mut out = Vec::with_capacity(rows.len());
-    for b in rows {
-        out.push(build(&mut tx, facility, b).await?);
-    }
-    Ok(out)
+    build(&mut tx, facility, rows).await
 }
 
 pub async fn get(app: &App, p: &Principal, facility: Uuid, id: Uuid) -> AppResult<SurgeryBooking> {
     can_read(p, facility)?;
     let mut tx = app.facility_tx(facility).await?;
     load(&mut tx, facility, id).await
-}
-
-/// A doctor or dentist of the facility, still working there.
-async fn check_doctor(
-    tx: &mut Tx,
-    facility: Uuid,
-    id: Uuid,
-    field: &'static str,
-    code: &'static str,
-) -> AppResult<()> {
-    let ok = core::get_employee(tx, facility, id)
-        .await?
-        .filter(|e| e.is_active)
-        .is_some_and(|e| {
-            matches!(
-                e.practitioner_kind.as_deref(),
-                Some("doctor" | "specialist" | "dentist")
-            )
-        });
-    if ok {
-        Ok(())
-    } else {
-        Err(AppError::invalid(field, code))
-    }
 }
 
 async fn check_theatre(tx: &mut Tx, facility: Uuid, id: Uuid) -> AppResult<()> {
@@ -317,15 +301,7 @@ fn booking_audit(
     action: &str,
     id: Uuid,
 ) -> rosela_audit::AuditRecord {
-    let mut r = audit(
-        meta,
-        Some(p.user_id.0),
-        Some(facility),
-        action,
-        "surgery_booking",
-    );
-    r.resource_id = Some(id.to_string());
-    r
+    audit_for(meta, p, facility, action, "surgery_booking", id)
 }
 
 /// Books an operation for an open visit of the patient.
@@ -353,7 +329,7 @@ pub async fn book(
     let mut tx = app.facility_tx(facility).await?;
     let v = visit_for_change(&mut tx, facility, input.visit_id).await?;
     check_theatre(&mut tx, facility, input.theatre_id).await?;
-    check_doctor(
+    lookup::check_doctor(
         &mut tx,
         facility,
         input.surgeon_id,
@@ -362,7 +338,7 @@ pub async fn book(
     )
     .await?;
     if let Some(a) = input.anaesthetist_id {
-        check_doctor(
+        lookup::check_doctor(
             &mut tx,
             facility,
             a,
@@ -371,14 +347,7 @@ pub async fn book(
         )
         .await?;
     }
-    if let Some(t) = input.tariff_id
-        && !core::list_tariffs(&mut tx, facility)
-            .await?
-            .iter()
-            .any(|x| x.id == t && x.is_active)
-    {
-        return Err(AppError::invalid("tariff_id", "billing.tariff_not_found"));
-    }
+    lookup::check_tariff(&mut tx, facility, input.tariff_id).await?;
     check_free(
         &mut tx,
         facility,
@@ -504,7 +473,7 @@ pub async fn record_checklist(
     if b.status != wanted {
         return Err(AppError::Conflict("surgery.checklist_wrong_time"));
     }
-    let done = repo::checklist_of(&mut tx, facility, id).await?;
+    let done = repo::checklist_of(&mut tx, facility, &[id]).await?;
     if done.iter().any(|k| k.phase == input.phase.as_str()) {
         return Err(AppError::Conflict("surgery.checklist_recorded"));
     }
@@ -544,7 +513,7 @@ pub async fn start(
     let mut tx = app.facility_tx(facility).await?;
     let b = status_of(&mut tx, facility, id).await?;
     visit_for_change(&mut tx, facility, b.visit_id).await?;
-    let done = repo::checklist_of(&mut tx, facility, id).await?;
+    let done = repo::checklist_of(&mut tx, facility, &[id]).await?;
     if !done.iter().any(|k| k.phase == "time_out") {
         return Err(AppError::Conflict("surgery.time_out_required"));
     }
@@ -577,7 +546,7 @@ pub async fn write_report(
     if b.status != "in_progress" {
         return Err(AppError::Conflict("surgery.not_in_progress"));
     }
-    if repo::report_of(&mut tx, facility, id).await?.is_some() {
+    if !repo::reports_of(&mut tx, facility, &[id]).await?.is_empty() {
         return Err(AppError::Conflict("surgery.report_written"));
     }
     if input
@@ -591,6 +560,7 @@ pub async fn write_report(
     }
     let (author_name, _) = emr::author_of(&mut tx, facility, row_author).await?;
     let report = ReportRow {
+        booking_id: id,
         preoperative_diagnosis: validate::required(
             "preoperative_diagnosis",
             &input.preoperative_diagnosis,
@@ -614,7 +584,7 @@ pub async fn write_report(
         author_name,
         written_at: OffsetDateTime::now_utc(),
     };
-    repo::insert_report(&mut tx, facility, id, &report, row_author).await?;
+    repo::insert_report(&mut tx, facility, &report, row_author).await?;
     rosela_db::repo::audit::append(
         &mut tx,
         &booking_audit(meta, p, facility, "surgery.report.write", id),
@@ -636,10 +606,10 @@ pub async fn complete(
     p.require(FacilityId(facility), codes::SURGERY_BOOK)?;
     let mut tx = app.facility_tx(facility).await?;
     status_of(&mut tx, facility, id).await?;
-    if repo::report_of(&mut tx, facility, id).await?.is_none() {
+    if repo::reports_of(&mut tx, facility, &[id]).await?.is_empty() {
         return Err(AppError::Conflict("surgery.report_required"));
     }
-    if !repo::checklist_of(&mut tx, facility, id)
+    if !repo::checklist_of(&mut tx, facility, &[id])
         .await?
         .iter()
         .any(|k| k.phase == "sign_out")

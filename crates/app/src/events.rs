@@ -159,18 +159,7 @@ impl EventBus {
     /// Sends an event to every open stream of a user. Never fails the caller:
     /// a lost event only means the client refreshes later.
     pub async fn to_user(&self, user_id: Uuid, event: Event) {
-        let Ok(payload) = serde_json::to_string(&event) else {
-            return;
-        };
-        let mut conn = self.redis.clone();
-        let res: redis::RedisResult<()> = redis::cmd("PUBLISH")
-            .arg(self.user_channel(user_id))
-            .arg(payload)
-            .query_async(&mut conn)
-            .await;
-        if let Err(err) = res {
-            tracing::warn!(error = ?err, "event not published");
-        }
+        self.publish(self.user_channel(user_id), &event).await;
     }
 
     fn facility_channel(&self, facility_id: Uuid, topic: Topic) -> String {
@@ -184,17 +173,23 @@ impl EventBus {
     /// Sends an event to every screen of a facility that follows `topic`.
     /// Best effort, like [`EventBus::to_user`].
     pub async fn to_facility(&self, facility_id: Uuid, topic: Topic, event: Event) {
-        let Ok(payload) = serde_json::to_string(&event) else {
+        self.publish(self.facility_channel(facility_id, topic), &event)
+            .await;
+    }
+
+    /// Best effort: a lost event only delays a screen until its next load.
+    async fn publish(&self, channel: String, event: &Event) {
+        let Ok(payload) = serde_json::to_string(event) else {
             return;
         };
         let mut conn = self.redis.clone();
         let res: redis::RedisResult<()> = redis::cmd("PUBLISH")
-            .arg(self.facility_channel(facility_id, topic))
+            .arg(channel)
             .arg(payload)
             .query_async(&mut conn)
             .await;
         if let Err(err) = res {
-            tracing::warn!(error = ?err, "facility event not published");
+            tracing::warn!(error = ?err, "event not published");
         }
     }
 
@@ -202,6 +197,16 @@ impl EventBus {
     /// facility.
     pub async fn to_facility_queue(&self, facility_id: Uuid, event: Event) {
         self.to_facility(facility_id, Topic::Queue, event).await;
+    }
+
+    /// Tells the cashier's screens that a visit's bill changed.
+    pub async fn billing_changed(&self, facility_id: Uuid, visit_id: Uuid) {
+        self.to_facility(
+            facility_id,
+            Topic::Billing,
+            Event::billing_changed(visit_id),
+        )
+        .await;
     }
 
     /// Opens a subscription to one topic of a facility.

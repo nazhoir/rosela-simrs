@@ -11,10 +11,6 @@ use http::StatusCode;
 use serde_json::json;
 use sqlx::PgPool;
 
-fn id(res: &Res) -> String {
-    res.body["id"].as_str().unwrap().to_owned()
-}
-
 async fn employee(admin: &mut Client, f: &str, number: &str, name: &str) -> String {
     let res = admin
         .post(

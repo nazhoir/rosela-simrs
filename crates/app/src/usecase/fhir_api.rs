@@ -10,11 +10,12 @@
 //! encounter, so nobody can list the whole register; every answer is
 //! audited with the party and what it asked for.
 
-use super::{audit, audit_alone};
+use super::{audit, audit_alone, audit_for};
 use crate::dto::{
     FhirClient, FhirClientInput, FhirClientSecret, FhirClientUpdate, FhirTokenRequest,
     FhirTokenResponse,
 };
+use crate::state::Tx;
 use crate::{App, AppError, AppResult, RequestMeta};
 use base64::Engine;
 use base64::engine::general_purpose::STANDARD;
@@ -208,14 +209,7 @@ pub async fn create_client(
         Ok(false) => return Err(AppError::invalid("client_id", "fhir.client_id_taken")),
         Err(e) => return Err(e.into()),
     }
-    let mut r = audit(
-        meta,
-        Some(p.user_id.0),
-        Some(facility),
-        "fhir.client.create",
-        "fhir_client",
-    );
-    r.resource_id = Some(id.to_string());
+    let mut r = audit_for(meta, p, facility, "fhir.client.create", "fhir_client", id);
     r.details = json!({ "client_id": client_id, "resource_types": types, "purpose": purpose,
                         "include_contact": input.include_contact });
     rosela_db::repo::audit::append(&mut tx, &r).await?;
@@ -256,14 +250,7 @@ pub async fn update_client(
     {
         return Err(AppError::NotFound("fhir.client_not_found"));
     }
-    let mut r = audit(
-        meta,
-        Some(p.user_id.0),
-        Some(facility),
-        "fhir.client.update",
-        "fhir_client",
-    );
-    r.resource_id = Some(id.to_string());
+    let mut r = audit_for(meta, p, facility, "fhir.client.update", "fhir_client", id);
     r.details = json!({ "resource_types": types, "is_active": input.is_active, "purpose": purpose,
                 "include_contact": input.include_contact });
     rosela_db::repo::audit::append(&mut tx, &r).await?;
@@ -287,14 +274,14 @@ pub async fn rotate_secret(
     if !repo::set_secret(&mut tx, facility, id, &token::digest(&secret)).await? {
         return Err(AppError::NotFound("fhir.client_not_found"));
     }
-    let mut r = audit(
+    let r = audit_for(
         meta,
-        Some(p.user_id.0),
-        Some(facility),
+        p,
+        facility,
         "fhir.client.rotate_secret",
         "fhir_client",
+        id,
     );
-    r.resource_id = Some(id.to_string());
     rosela_db::repo::audit::append(&mut tx, &r).await?;
     let row = repo::client(&mut tx, facility, id)
         .await?
@@ -863,6 +850,25 @@ impl Search {
             .transpose()
     }
 
+    /// The resource id, patient and encounter of a search; one is required.
+    fn scope(
+        &self,
+        kind: &str,
+        plural: &str,
+    ) -> FhirResult<(Option<Uuid>, Option<Uuid>, Option<Uuid>)> {
+        let ids = (
+            self.id("_id", kind)?,
+            self.id("patient", "Patient")?,
+            self.id("encounter", "Encounter")?,
+        );
+        if matches!(ids, (None, None, None)) {
+            return Err(FhirFailure::invalid(format!(
+                "search {plural} by patient or encounter"
+            )));
+        }
+        Ok(ids)
+    }
+
     fn query(&self, offset: i64) -> String {
         let mut q = url::form_urlencoded::Serializer::new(String::new());
         for (k, v) in &self.params {
@@ -1044,6 +1050,107 @@ fn birth_date(v: &str) -> FhirResult<Date> {
     .map_err(|_| FhirFailure::invalid("birthdate must be YYYY-MM-DD"))
 }
 
+/// The search as understood, the resources found and the one patient they
+/// belong to, if it is one.
+type Found = (Search, Vec<Value>, Option<Uuid>);
+
+async fn find_patients(
+    tx: &mut Tx,
+    f: Uuid,
+    params: &Params,
+    base: &str,
+    contact: bool,
+) -> FhirResult<Found> {
+    let s = Search::parse(params, &["_id", "identifier", "name", "birthdate"])?;
+    let rows = if let Some(id) = s.id("_id", "Patient")? {
+        repo::patient(tx, f, id).await?.into_iter().collect()
+    } else if let Some(i) = s.get("identifier") {
+        let (nik, mrn, ihs) = identifier(i)?;
+        let birth = s.get("birthdate").map(birth_date).transpose()?;
+        // Record numbers are given out in order, so a search by one
+        // alone would let a party walk the whole register.
+        if mrn.is_some() && birth.is_none() {
+            return Err(FhirFailure::invalid(
+                "a medical record number search also needs birthdate",
+            ));
+        }
+        repo::patients_by_identifier(tx, f, nik.as_deref(), mrn.as_deref(), ihs.as_deref())
+            .await?
+            .into_iter()
+            .filter(|p| birth.is_none_or(|b| p.birth_date == b))
+            .collect()
+    } else {
+        match (s.get("name"), s.get("birthdate")) {
+            (Some(n), Some(b)) if n.trim().chars().count() >= 3 => {
+                repo::patients_by_name(tx, f, n.trim(), birth_date(b)?).await?
+            }
+            _ => {
+                return Err(FhirFailure::invalid(
+                    "search patients by _id, identifier, or name with birthdate",
+                ));
+            }
+        }
+    };
+    // Patient searches are not paged: they find a handful at most.
+    let s = Search { offset: 0, ..s };
+    let found = rows.iter().map(|p| patient(base, p, contact)).collect();
+    let only = (rows.len() == 1).then(|| rows[0].id);
+    Ok((s, found, only))
+}
+
+async fn find_encounters(tx: &mut Tx, f: Uuid, params: &Params) -> FhirResult<Found> {
+    let s = Search::parse(params, &["_id", "patient", "date"])?;
+    let id = s.id("_id", "Encounter")?;
+    let patient = s.id("patient", "Patient")?;
+    if id.is_none() && patient.is_none() {
+        return Err(FhirFailure::invalid("search encounters by patient or _id"));
+    }
+    let from = s
+        .get("date")
+        .map(|d| {
+            d.strip_prefix("ge")
+                .ok_or_else(|| FhirFailure::invalid("date supports only ge"))
+                .and_then(birth_date)
+        })
+        .transpose()?;
+    let rows = repo::encounters(tx, f, patient, id, from, s.count + 1, s.offset).await?;
+    Ok((s, rows.iter().map(encounter).collect(), patient))
+}
+
+async fn find_conditions(tx: &mut Tx, f: Uuid, params: &Params) -> FhirResult<Found> {
+    let s = Search::parse(params, &["_id", "patient", "encounter"])?;
+    let (id, patient, visit) = s.scope("Condition", "conditions")?;
+    let rows = repo::conditions(tx, f, patient, visit, id, s.count + 1, s.offset).await?;
+    Ok((s, rows.iter().map(condition).collect(), patient))
+}
+
+async fn find_observations(tx: &mut Tx, f: Uuid, params: &Params) -> FhirResult<Found> {
+    let s = Search::parse(params, &["_id", "patient", "encounter", "category"])?;
+    let (id, patient, visit) = s.scope("Observation", "observations")?;
+    let lab = s
+        .get("category")
+        .is_none_or(|c| c.rsplit('|').next() == Some("laboratory"));
+    let rows = if lab {
+        repo::lab_results(tx, f, patient, visit, id, s.count + 1, s.offset).await?
+    } else {
+        Vec::new()
+    };
+    Ok((s, rows.iter().map(observation).collect(), patient))
+}
+
+async fn find_reports(tx: &mut Tx, f: Uuid, params: &Params) -> FhirResult<Found> {
+    let s = Search::parse(params, &["_id", "patient", "encounter", "category"])?;
+    let (id, patient, visit) = s.scope("DiagnosticReport", "reports")?;
+    let category = match s.get("category").map(|c| c.rsplit('|').next().unwrap_or(c)) {
+        None => None,
+        Some("LAB") => Some("laboratory"),
+        Some("RAD") => Some("radiology"),
+        Some(_) => Some("none"),
+    };
+    let rows = repo::reports(tx, f, patient, visit, id, category, s.count + 1, s.offset).await?;
+    Ok((s, rows.iter().map(report).collect(), patient))
+}
+
 /// Searches one resource type.
 pub async fn search(
     app: &App,
@@ -1063,141 +1170,12 @@ pub async fn search(
     let base = base(app)?;
     let f = client.facility_id;
     let mut tx = app.facility_tx(f).await?;
-    let (search, items, patient_id): (Search, Vec<Value>, Option<Uuid>) = match kind {
-        "Patient" => {
-            let s = Search::parse(params, &["_id", "identifier", "name", "birthdate"])?;
-            let rows = if let Some(id) = s.id("_id", "Patient")? {
-                repo::patient(&mut tx, f, id).await?.into_iter().collect()
-            } else if let Some(i) = s.get("identifier") {
-                let (nik, mrn, ihs) = identifier(i)?;
-                let birth = s.get("birthdate").map(birth_date).transpose()?;
-                // Record numbers are given out in order, so a search by one
-                // alone would let a party walk the whole register.
-                if mrn.is_some() && birth.is_none() {
-                    return Err(FhirFailure::invalid(
-                        "a medical record number search also needs birthdate",
-                    ));
-                }
-                repo::patients_by_identifier(
-                    &mut tx,
-                    f,
-                    nik.as_deref(),
-                    mrn.as_deref(),
-                    ihs.as_deref(),
-                )
-                .await?
-                .into_iter()
-                .filter(|p| birth.is_none_or(|b| p.birth_date == b))
-                .collect()
-            } else {
-                match (s.get("name"), s.get("birthdate")) {
-                    (Some(n), Some(b)) if n.trim().chars().count() >= 3 => {
-                        repo::patients_by_name(&mut tx, f, n.trim(), birth_date(b)?).await?
-                    }
-                    _ => {
-                        return Err(FhirFailure::invalid(
-                            "search patients by _id, identifier, or name with birthdate",
-                        ));
-                    }
-                }
-            };
-            // Patient searches are not paged: they find a handful at most.
-            let s = Search { offset: 0, ..s };
-            let found = rows
-                .iter()
-                .map(|p| patient(&base, p, client.include_contact))
-                .collect();
-            let only = (rows.len() == 1).then(|| rows[0].id);
-            (s, found, only)
-        }
-        "Encounter" => {
-            let s = Search::parse(params, &["_id", "patient", "date"])?;
-            let id = s.id("_id", "Encounter")?;
-            let patient = s.id("patient", "Patient")?;
-            if id.is_none() && patient.is_none() {
-                return Err(FhirFailure::invalid("search encounters by patient or _id"));
-            }
-            let from = s
-                .get("date")
-                .map(|d| {
-                    d.strip_prefix("ge")
-                        .ok_or_else(|| FhirFailure::invalid("date supports only ge"))
-                        .and_then(birth_date)
-                })
-                .transpose()?;
-            let rows =
-                repo::encounters(&mut tx, f, patient, id, from, s.count + 1, s.offset).await?;
-            (s, rows.iter().map(encounter).collect(), patient)
-        }
-        "Condition" => {
-            let s = Search::parse(params, &["_id", "patient", "encounter"])?;
-            let (id, patient, visit) = (
-                s.id("_id", "Condition")?,
-                s.id("patient", "Patient")?,
-                s.id("encounter", "Encounter")?,
-            );
-            if id.is_none() && patient.is_none() && visit.is_none() {
-                return Err(FhirFailure::invalid(
-                    "search conditions by patient or encounter",
-                ));
-            }
-            let rows =
-                repo::conditions(&mut tx, f, patient, visit, id, s.count + 1, s.offset).await?;
-            (s, rows.iter().map(condition).collect(), patient)
-        }
-        "Observation" => {
-            let s = Search::parse(params, &["_id", "patient", "encounter", "category"])?;
-            let (id, patient, visit) = (
-                s.id("_id", "Observation")?,
-                s.id("patient", "Patient")?,
-                s.id("encounter", "Encounter")?,
-            );
-            if id.is_none() && patient.is_none() && visit.is_none() {
-                return Err(FhirFailure::invalid(
-                    "search observations by patient or encounter",
-                ));
-            }
-            let lab = s
-                .get("category")
-                .is_none_or(|c| c.rsplit('|').next() == Some("laboratory"));
-            let rows = if lab {
-                repo::lab_results(&mut tx, f, patient, visit, id, s.count + 1, s.offset).await?
-            } else {
-                Vec::new()
-            };
-            (s, rows.iter().map(observation).collect(), patient)
-        }
-        _ => {
-            let s = Search::parse(params, &["_id", "patient", "encounter", "category"])?;
-            let (id, patient, visit) = (
-                s.id("_id", "DiagnosticReport")?,
-                s.id("patient", "Patient")?,
-                s.id("encounter", "Encounter")?,
-            );
-            if id.is_none() && patient.is_none() && visit.is_none() {
-                return Err(FhirFailure::invalid(
-                    "search reports by patient or encounter",
-                ));
-            }
-            let category = match s.get("category").map(|c| c.rsplit('|').next().unwrap_or(c)) {
-                None => None,
-                Some("LAB") => Some("laboratory"),
-                Some("RAD") => Some("radiology"),
-                Some(_) => Some("none"),
-            };
-            let rows = repo::reports(
-                &mut tx,
-                f,
-                patient,
-                visit,
-                id,
-                category,
-                s.count + 1,
-                s.offset,
-            )
-            .await?;
-            (s, rows.iter().map(report).collect(), patient)
-        }
+    let (search, items, patient_id) = match kind {
+        "Patient" => find_patients(&mut tx, f, params, &base, client.include_contact).await?,
+        "Encounter" => find_encounters(&mut tx, f, params).await?,
+        "Condition" => find_conditions(&mut tx, f, params).await?,
+        "Observation" => find_observations(&mut tx, f, params).await?,
+        _ => find_reports(&mut tx, f, params).await?,
     };
     drop(tx);
     let returned = items.len().min(search.count as usize);

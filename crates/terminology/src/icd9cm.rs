@@ -2,7 +2,7 @@
 //! ICD-9-CM volume 3 procedure codes and a CSV importer, in the same format
 //! as ICD-10 (`code,display`, header row required).
 
-use crate::icd10::ImportError;
+use crate::import::{self, ImportError};
 use std::io::Read;
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -27,34 +27,11 @@ pub fn normalize_code(code: &str) -> String {
     code.trim().replace(' ', "")
 }
 
-#[derive(serde::Deserialize)]
-struct Row {
-    code: String,
-    display: String,
-}
-
 /// Parses an ICD-9-CM CSV file and stops at the first invalid row.
 pub fn parse_csv(reader: impl Read) -> Result<Vec<Icd9cmEntry>, ImportError> {
-    let mut rdr = csv::ReaderBuilder::new()
-        .trim(csv::Trim::All)
-        .from_reader(reader);
-    let mut out = Vec::new();
-    for (i, row) in rdr.deserialize::<Row>().enumerate() {
-        let row = row?;
-        let line = i + 2;
-        let code = normalize_code(&row.code);
-        if !is_valid_code(&code) {
-            return Err(ImportError::InvalidCode { row: line, code });
-        }
-        if row.display.trim().is_empty() {
-            return Err(ImportError::EmptyDisplay { row: line });
-        }
-        out.push(Icd9cmEntry {
-            code,
-            display: row.display.trim().to_owned(),
-        });
-    }
-    Ok(out)
+    import::parse_csv(reader, normalize_code, is_valid_code, |code, display| {
+        Icd9cmEntry { code, display }
+    })
 }
 
 #[cfg(test)]

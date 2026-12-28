@@ -4,8 +4,9 @@
 
 use crate::error::{ApiResult, ErrorBody};
 use crate::extract::{Auth, DeviceAuth, Meta};
-use axum::Json;
 use axum::extract::{Path, State};
+use axum::routing::{delete, get, post, put};
+use axum::{Json, Router};
 use http::StatusCode;
 use rosela_app::App;
 use rosela_app::dto::{
@@ -13,6 +14,25 @@ use rosela_app::dto::{
 };
 use rosela_app::usecase::devices as uc;
 use uuid::Uuid;
+
+pub fn routes() -> Router<App> {
+    Router::new()
+        .route("/facilities/{facility_id}/devices", get(list).post(create))
+        .route(
+            "/facilities/{facility_id}/devices/{device_id}",
+            delete(revoke),
+        )
+        .route(
+            "/facilities/{facility_id}/devices/{device_id}/pairing-code",
+            post(renew),
+        )
+        .route(
+            "/facilities/{facility_id}/devices/{device_id}/placement",
+            put(place),
+        )
+        .route("/devices/pair", post(pair))
+        .route("/devices/me", get(me))
+}
 
 #[utoipa::path(get, path = "/api/v1/facilities/{facility_id}/devices", operation_id = "listDevices", tag = "devices",
     params(("facility_id" = Uuid, Path)), responses((status = 200, body = List<Device>), (status = 403, body = ErrorBody)))]

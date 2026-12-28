@@ -6,62 +6,11 @@
 
 mod common;
 
-use axum::response::IntoResponse;
-use axum::routing::{get, post};
-use axum::{Json, Router};
+use common::satusehat_mock::mock_satusehat;
 use common::*;
 use http::StatusCode;
 use serde_json::{Value, json};
 use sqlx::PgPool;
-use std::sync::{Arc, Mutex};
-
-async fn mock_satusehat() -> (String, Arc<Mutex<Vec<Value>>>) {
-    let bundles = Arc::new(Mutex::new(Vec::new()));
-    let b = bundles.clone();
-    let app = Router::new()
-        .route(
-            "/oauth2/v1/accesstoken",
-            post(|| async { Json(json!({ "access_token": "tok", "expires_in": "3599" })) }),
-        )
-        .route(
-            "/fhir-r4/v1/Patient",
-            get(|| async { Json(json!({ "entry": [{ "resource": { "id": "P02478375538" } }] })) }),
-        )
-        .route(
-            "/fhir-r4/v1/Practitioner",
-            get(|| async { Json(json!({ "entry": [{ "resource": { "id": "N10000001" } }] })) }),
-        )
-        .route(
-            "/fhir-r4/v1",
-            post(move |Json(bundle): Json<Value>| {
-                let b = b.clone();
-                async move {
-                    let entry: Vec<Value> = bundle["entry"]
-                        .as_array()
-                        .unwrap()
-                        .iter()
-                        .enumerate()
-                        .map(|(i, e)| {
-                            json!({ "response": { "status": "201 Created",
-                                "resourceType": e["resource"]["resourceType"],
-                                "resourceID": format!("id-{i}") } })
-                        })
-                        .collect();
-                    b.lock().unwrap().push(bundle);
-                    Json(json!({ "resourceType": "Bundle", "type": "transaction-response", "entry": entry }))
-                        .into_response()
-                }
-            }),
-        );
-    let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
-    let addr = listener.local_addr().unwrap();
-    tokio::spawn(async move { axum::serve(listener, app).await.unwrap() });
-    (format!("http://{addr}"), bundles)
-}
-
-fn id(res: &Res) -> String {
-    res.body["id"].as_str().unwrap().to_owned()
-}
 
 #[sqlx::test(migrator = "rosela_db::MIGRATOR")]
 async fn an_emergency_visit_from_arrival_to_disposition(pool: PgPool) {

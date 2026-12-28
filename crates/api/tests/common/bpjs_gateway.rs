@@ -1,0 +1,119 @@
+// SPDX-License-Identifier: AGPL-3.0-or-later
+//! A BPJS gateway that checks the signature and encrypts its answers.
+
+use super::serve;
+use axum::body::Bytes;
+use axum::extract::State;
+use axum::response::{IntoResponse, Response};
+use axum::{Json, Router};
+use http::{HeaderMap, Method, StatusCode, Uri};
+use rosela_integrations::bpjs;
+use serde_json::{Value, json};
+use std::sync::{Arc, Mutex};
+
+pub const CONS_ID: &str = "12345";
+pub const SECRET: &str = "rahasia-contoh";
+
+#[derive(Clone, Default)]
+pub struct Mock {
+    /// Method, path and body of each call.
+    pub calls: Arc<Mutex<Vec<(String, String, Value)>>>,
+    seq: Arc<Mutex<u32>>,
+}
+
+fn answer(headers: &HeaderMap, code: &str, response: Option<Value>) -> Response {
+    let ts = headers["X-timestamp"].to_str().unwrap();
+    let response =
+        response.map(|r| Value::String(bpjs::encrypt(CONS_ID, SECRET, ts, &r.to_string())));
+    Json(json!({ "metaData": { "code": code, "message": if code == "200" { "OK" } else { "Data tidak ditemukan" } },
+                 "response": response }))
+    .into_response()
+}
+
+async fn answer_call(
+    State(m): State<Mock>,
+    method: Method,
+    uri: Uri,
+    headers: HeaderMap,
+    body: Bytes,
+) -> Response {
+    let ts = headers["X-timestamp"].to_str().unwrap();
+    if headers["X-cons-id"] != CONS_ID
+        || headers["X-signature"] != bpjs::signature(CONS_ID, SECRET, ts).as_str()
+        || headers["user_key"] != "kunci-pengguna"
+    {
+        return StatusCode::UNAUTHORIZED.into_response();
+    }
+    let path = uri
+        .path()
+        .trim_start_matches("/vclaim/")
+        .trim_start_matches("/antrean/")
+        .to_owned();
+    let body: Value = serde_json::from_slice(&body).unwrap_or(Value::Null);
+    m.calls
+        .lock()
+        .unwrap()
+        .push((method.to_string(), path.clone(), body));
+    let parts: Vec<&str> = path.split('/').collect();
+    let next = || {
+        let mut n = m.seq.lock().unwrap();
+        *n += 1;
+        *n
+    };
+    match (method.as_str(), parts.as_slice()) {
+        ("GET", ["Peserta", "nokartu", card, "tglSEP", _]) => {
+            let active = *card != "0000000000002";
+            answer(
+                &headers,
+                "200",
+                Some(json!({ "peserta": {
+                    "noKartu": card, "nik": "3301010101010007", "nama": "LINA CONTOH", "sex": "P",
+                    "tglLahir": "1972-03-14",
+                    "statusPeserta": { "kode": if active { "0" } else { "9" },
+                                       "keterangan": if active { "AKTIF" } else { "TIDAK AKTIF" } },
+                    "jenisPeserta": { "keterangan": "PEKERJA MANDIRI" },
+                    "hakKelas": { "kode": "3", "keterangan": "KELAS III" },
+                    "provUmum": { "kdProvider": "0301B001", "nmProvider": "PUSKESMAS CONTOH" },
+                    "mr": { "noTelepon": "081200000001" }
+                } })),
+            )
+        }
+        ("GET", ["Rujukan", "List", "Peserta", _]) => {
+            let date =
+                (time::OffsetDateTime::now_utc().date() - time::Duration::days(10)).to_string();
+            answer(
+                &headers,
+                "200",
+                Some(json!({ "rujukan": [{
+                    "noKunjungan": "0301B0011226P000123", "tglKunjungan": date,
+                    "provPerujuk": { "kode": "0301B001", "nama": "PUSKESMAS CONTOH" },
+                    "poliRujukan": { "kode": "INT", "nama": "PENYAKIT DALAM" },
+                    "diagnosa": { "kode": "I10", "nama": "Essential (primary) hypertension" }
+                }] })),
+            )
+        }
+        ("GET", ["Rujukan", "RS", "List", "Peserta", _]) => answer(&headers, "201", None),
+        ("POST", ["SEP", "2.0", "insert"]) => answer(
+            &headers,
+            "200",
+            Some(json!({ "sep": { "noSep": format!("0301R0011226V{:06}", next()) } })),
+        ),
+        ("DELETE", ["SEP", "2.0", "delete"]) => answer(&headers, "200", None),
+        ("POST", ["antrean", _]) => {
+            Json(json!({ "metadata": { "code": 200, "message": "Ok" } })).into_response()
+        }
+        ("POST", ["RencanaKontrol", "insert"]) => answer(
+            &headers,
+            "200",
+            Some(json!({ "noSuratKontrol": format!("0301R0011226K{:06}", next()) })),
+        ),
+        _ => StatusCode::NOT_FOUND.into_response(),
+    }
+}
+
+/// Its URL (VClaim under `/vclaim`, Antrean under `/antrean`) and its calls.
+pub async fn mock_bpjs() -> (String, Mock) {
+    let m = Mock::default();
+    let app = Router::new().fallback(answer_call).with_state(m.clone());
+    (serve(app).await, m)
+}

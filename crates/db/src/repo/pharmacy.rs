@@ -135,16 +135,13 @@ pub struct WorkRow {
     pub dispensed_at: Option<OffsetDateTime>,
 }
 
-/// Prescriptions sent to the pharmacy from visits of one day, oldest first.
-pub async fn work_list(
-    c: &mut PgConnection,
-    facility_id: Uuid,
-    day: Date,
-    status: Option<&str>,
-) -> sqlx::Result<Vec<WorkRow>> {
-    sqlx::query_as!(
-        WorkRow,
-        "SELECT rx.id AS prescription_id, rx.visit_id, rx.patient_id, rx.status, rx.submitted_at,
+/// Reads `WorkRow`: the columns and tables every query of it shares, then the
+/// rest of the query.
+macro_rules! select_work {
+    ($rest:literal, $($arg:expr),+ $(,)?) => {
+        sqlx::query_as!(
+            WorkRow,
+            "SELECT rx.id AS prescription_id, rx.visit_id, rx.patient_id, rx.status, rx.submitted_at,
                 p.mrn, p.full_name AS patient_name, p.sex, p.birth_date, v.visit_date, v.queue_code,
                 u.name AS unit_name, a.display_name AS prescriber_name,
                 (SELECT count(*) FROM emr.prescription_item i
@@ -156,7 +153,21 @@ pub async fn work_list(
          JOIN core.unit u ON u.id = v.unit_id
          JOIN iam.user_account a ON a.id = rx.prescriber_id
          LEFT JOIN pharmacy.review r ON r.prescription_id = rx.id
-         LEFT JOIN pharmacy.dispense d ON d.prescription_id = rx.id
+         LEFT JOIN pharmacy.dispense d ON d.prescription_id = rx.id" + $rest,
+            $($arg),+
+        )
+    };
+}
+
+/// Prescriptions sent to the pharmacy from visits of one day, oldest first.
+pub async fn work_list(
+    c: &mut PgConnection,
+    facility_id: Uuid,
+    day: Date,
+    status: Option<&str>,
+) -> sqlx::Result<Vec<WorkRow>> {
+    select_work!(
+        "
          WHERE rx.facility_id = $1 AND v.visit_date = $2
            AND rx.status IN ('submitted', 'reviewed', 'dispensed')
            AND ($3::text IS NULL OR rx.status = $3)
@@ -174,21 +185,8 @@ pub async fn work_row(
     facility_id: Uuid,
     prescription_id: Uuid,
 ) -> sqlx::Result<Option<WorkRow>> {
-    sqlx::query_as!(
-        WorkRow,
-        "SELECT rx.id AS prescription_id, rx.visit_id, rx.patient_id, rx.status, rx.submitted_at,
-                p.mrn, p.full_name AS patient_name, p.sex, p.birth_date, v.visit_date, v.queue_code,
-                u.name AS unit_name, a.display_name AS prescriber_name,
-                (SELECT count(*) FROM emr.prescription_item i
-                 WHERE i.prescription_id = rx.id AND i.removed_at IS NULL) AS \"item_count!\",
-                r.reviewed_at AS \"reviewed_at?\", d.dispensed_at AS \"dispensed_at?\"
-         FROM emr.prescription rx
-         JOIN visit.visit v ON v.id = rx.visit_id
-         JOIN patient.patient p ON p.id = rx.patient_id
-         JOIN core.unit u ON u.id = v.unit_id
-         JOIN iam.user_account a ON a.id = rx.prescriber_id
-         LEFT JOIN pharmacy.review r ON r.prescription_id = rx.id
-         LEFT JOIN pharmacy.dispense d ON d.prescription_id = rx.id
+    select_work!(
+        "
          WHERE rx.facility_id = $1 AND rx.id = $2",
         facility_id,
         prescription_id

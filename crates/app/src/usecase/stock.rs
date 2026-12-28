@@ -5,7 +5,7 @@
 //! Every change to a balance writes a ledger line in the same transaction,
 //! so the stock card always adds up to the balance.
 
-use super::{audit, validate};
+use super::{audit_for, validate};
 use crate::dto::{
     LedgerLine, ReceiptInput, StockCountInput, StockDocumentDetail, StockDocumentEntry,
     StockDocumentLine, StockLine, StockLot, StockQuery, Store, StoreInput, Supplier, SupplierInput,
@@ -55,19 +55,6 @@ fn quantity(field: &'static str, q: Decimal, allow_zero: bool) -> AppResult<Deci
     Ok(q.round_dp(2))
 }
 
-fn record(
-    meta: &RequestMeta,
-    p: &Principal,
-    facility: Uuid,
-    action: &str,
-    kind: &str,
-    id: Uuid,
-) -> rosela_audit::AuditRecord {
-    let mut r = audit(meta, Some(p.user_id.0), Some(facility), action, kind);
-    r.resource_id = Some(id.to_string());
-    r
-}
-
 // ----- stores and suppliers ------------------------------------------------------
 
 pub async fn list_stores(app: &App, p: &Principal, facility: Uuid) -> AppResult<Vec<Store>> {
@@ -113,7 +100,7 @@ pub async fn create_store(
     };
     let mut tx = app.facility_tx(facility).await?;
     save_store(&mut tx, &row, true).await?;
-    let mut r = record(meta, p, facility, "pharmacy.store.create", "store", row.id);
+    let mut r = audit_for(meta, p, facility, "pharmacy.store.create", "store", row.id);
     r.details = serde_json::json!({ "code": row.code, "kind": row.kind });
     rosela_db::repo::audit::append(&mut tx, &r).await?;
     tx.commit().await?;
@@ -138,7 +125,7 @@ pub async fn update_store(
     row.is_active = input.is_active;
     row.serves_outpatient = input.serves_outpatient && input.is_active;
     save_store(&mut tx, &row, false).await?;
-    let mut r = record(meta, p, facility, "pharmacy.store.update", "store", id);
+    let mut r = audit_for(meta, p, facility, "pharmacy.store.update", "store", id);
     r.details = serde_json::json!({ "is_active": row.is_active, "serves_outpatient": row.serves_outpatient });
     rosela_db::repo::audit::append(&mut tx, &r).await?;
     tx.commit().await?;
@@ -185,7 +172,7 @@ pub async fn create_supplier(
     fill_supplier(&mut row, input)?;
     let mut tx = app.facility_tx(facility).await?;
     repo::insert_supplier(&mut tx, &row).await?;
-    let r = record(
+    let r = audit_for(
         meta,
         p,
         facility,
@@ -213,7 +200,7 @@ pub async fn update_supplier(
         .ok_or(AppError::NotFound("stock.supplier_not_found"))?;
     fill_supplier(&mut row, input)?;
     repo::update_supplier(&mut tx, &row).await?;
-    let r = record(
+    let r = audit_for(
         meta,
         p,
         facility,
@@ -456,7 +443,7 @@ pub async fn receive(
         )
         .await?;
     }
-    let mut r = record(
+    let mut r = audit_for(
         meta,
         p,
         facility,
@@ -544,7 +531,7 @@ pub async fn transfer(
         )
         .await?;
     }
-    let mut r = record(
+    let mut r = audit_for(
         meta,
         p,
         facility,
@@ -632,7 +619,7 @@ pub async fn count(
             .await?;
         }
     }
-    let mut r = record(meta, p, facility, "pharmacy.stock.count", "stock_count", id);
+    let mut r = audit_for(meta, p, facility, "pharmacy.stock.count", "stock_count", id);
     r.details =
         serde_json::json!({ "number": no, "items": input.items.len(), "adjusted": changed });
     rosela_db::repo::audit::append(&mut tx, &r).await?;

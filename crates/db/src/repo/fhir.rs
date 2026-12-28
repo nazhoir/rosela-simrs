@@ -240,6 +240,20 @@ pub async fn patient(
     .await
 }
 
+/// Reads `PatientRow`: the columns and tables every query of it shares, then the
+/// rest of the query.
+macro_rules! select_patient {
+    ($rest:literal, $($arg:expr),+ $(,)?) => {
+        sqlx::query_as!(
+            PatientRow,
+            "SELECT id, mrn, nik, ihs_number, full_name, birth_date, sex, phone, address, district,
+                regency, province, marital_status, updated_at
+         FROM patient.patient" + $rest,
+            $($arg),+
+        )
+    };
+}
+
 /// Patients with this NIK, medical record number or SATUSEHAT number.
 pub async fn patients_by_identifier(
     c: &mut PgConnection,
@@ -248,11 +262,8 @@ pub async fn patients_by_identifier(
     mrn: Option<&str>,
     ihs: Option<&str>,
 ) -> sqlx::Result<Vec<PatientRow>> {
-    sqlx::query_as!(
-        PatientRow,
-        "SELECT id, mrn, nik, ihs_number, full_name, birth_date, sex, phone, address, district,
-                regency, province, marital_status, updated_at
-         FROM patient.patient
+    select_patient!(
+        "
          WHERE facility_id = $1
            AND ($2::text IS NULL OR nik = $2)
            AND ($3::text IS NULL OR mrn = $3)
@@ -274,11 +285,8 @@ pub async fn patients_by_name(
     name: &str,
     birth_date: Date,
 ) -> sqlx::Result<Vec<PatientRow>> {
-    sqlx::query_as!(
-        PatientRow,
-        "SELECT id, mrn, nik, ihs_number, full_name, birth_date, sex, phone, address, district,
-                regency, province, marital_status, updated_at
-         FROM patient.patient
+    select_patient!(
+        "
          WHERE facility_id = $1 AND birth_date = $3
            AND full_name ILIKE '%' || replace(replace($2, '%', ''), '_', '') || '%'
          ORDER BY full_name LIMIT 20",

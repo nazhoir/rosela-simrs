@@ -1,12 +1,13 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 //! The outpatient cashier: polyclinic tariffs, invoices and payments.
 
-use super::queue::{Holder, StreamState, event_stream};
 use crate::error::{ApiError, ApiResult, ErrorBody};
 use crate::extract::{Auth, Meta};
-use axum::Json;
+use crate::stream::staff_events;
 use axum::extract::{Path, Query, State};
-use axum::response::sse::{Event, KeepAlive, Sse};
+use axum::response::sse::{Event, Sse};
+use axum::routing::{get, post, put};
+use axum::{Json, Router};
 use futures_util::Stream;
 use rosela_app::App;
 use rosela_app::dto::{
@@ -14,8 +15,37 @@ use rosela_app::dto::{
 };
 use rosela_app::usecase::billing as uc;
 use std::convert::Infallible;
-use std::time::Duration;
 use uuid::Uuid;
+
+pub fn routes() -> Router<App> {
+    Router::new()
+        .route(
+            "/facilities/{facility_id}/billing/unit-tariffs",
+            get(unit_tariffs),
+        )
+        .route(
+            "/facilities/{facility_id}/billing/unit-tariffs/{unit_id}",
+            put(set_unit_tariff),
+        )
+        .route("/facilities/{facility_id}/billing/day", get(day))
+        .route("/facilities/{facility_id}/billing/events", get(events))
+        .route(
+            "/facilities/{facility_id}/visits/{visit_id}/invoice",
+            post(prepare),
+        )
+        .route(
+            "/facilities/{facility_id}/invoices/{invoice_id}",
+            get(get_one),
+        )
+        .route(
+            "/facilities/{facility_id}/invoices/{invoice_id}/pay",
+            post(pay),
+        )
+        .route(
+            "/facilities/{facility_id}/invoices/{invoice_id}/void",
+            post(void),
+        )
+}
 
 /// The tariffs each outpatient polyclinic charges by itself
 #[utoipa::path(get, path = "/api/v1/facilities/{facility_id}/billing/unit-tariffs", operation_id = "listUnitTariffs", tag = "billing",
@@ -134,13 +164,5 @@ pub async fn events(
     Path(facility_id): Path<Uuid>,
 ) -> Result<Sse<impl Stream<Item = Result<Event, Infallible>>>, ApiError> {
     let subscription = uc::subscribe(&app, &a.principal, facility_id).await?;
-    let state = StreamState {
-        app,
-        holder: Holder::Session(a.session.id),
-        subscription,
-    };
-    Ok(
-        Sse::new(event_stream(state))
-            .keep_alive(KeepAlive::new().interval(Duration::from_secs(25))),
-    )
+    Ok(staff_events(app, &a, subscription))
 }

@@ -1,6 +1,6 @@
 {
   "db_name": "PostgreSQL",
-  "query": "SELECT r.id, r.findings, r.impression, a.display_name AS reporter_name, r.reported_at,\n                r.addendum_reason\n         FROM radiology.report r JOIN iam.user_account a ON a.id = r.reported_by\n         WHERE r.facility_id = $1 AND r.order_id = $2\n         ORDER BY r.reported_at DESC, r.id DESC",
+  "query": "SELECT r.id, r.order_id, r.findings, r.impression, a.display_name AS reporter_name,\n                r.reported_at, r.addendum_reason\n         FROM radiology.report r JOIN iam.user_account a ON a.id = r.reported_by\n         WHERE r.facility_id = $1 AND r.order_id = ANY($2)\n         ORDER BY r.reported_at DESC, r.id DESC",
   "describe": {
     "columns": [
       {
@@ -10,26 +10,31 @@
       },
       {
         "ordinal": 1,
+        "name": "order_id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 2,
         "name": "findings",
         "type_info": "Text"
       },
       {
-        "ordinal": 2,
+        "ordinal": 3,
         "name": "impression",
         "type_info": "Text"
       },
       {
-        "ordinal": 3,
+        "ordinal": 4,
         "name": "reporter_name",
         "type_info": "Text"
       },
       {
-        "ordinal": 4,
+        "ordinal": 5,
         "name": "reported_at",
         "type_info": "Timestamptz"
       },
       {
-        "ordinal": 5,
+        "ordinal": 6,
         "name": "addendum_reason",
         "type_info": "Text"
       }
@@ -37,7 +42,7 @@
     "parameters": {
       "Left": [
         "Uuid",
-        "Uuid"
+        "UuidArray"
       ]
     },
     "nullable": [
@@ -46,8 +51,9 @@
       false,
       false,
       false,
+      false,
       true
     ]
   },
-  "hash": "14d9304f27defd8d67c5fc25e9bc30852cfb007a4b28c39c60661ecb675a6bf9"
+  "hash": "a3c74198741986e618b8626cf8b87f06995a6349edc0abcc514ecb8e52d178a2"
 }

@@ -7,6 +7,7 @@ pub mod extract;
 pub mod idempotency;
 pub mod openapi;
 pub mod routes;
+mod stream;
 
 use axum::Router;
 use http::{HeaderName, HeaderValue, Method, header};
@@ -49,7 +50,7 @@ pub fn router(app: App) -> Router {
             "/.well-known/openid-configuration",
             axum::routing::get(routes::sso_provider::discovery),
         )
-        .nest("/fhir/r4", routes::fhir_api::routes())
+        .nest("/fhir/r4", routes::fhir_api::fhir_routes())
         .nest(
             "/api/v1",
             routes::v1().layer(axum::middleware::from_fn(error::uniform_rejections)),

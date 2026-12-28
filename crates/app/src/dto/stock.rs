@@ -31,12 +31,8 @@ pub struct StoreInput {
     /// takes it from the other store.
     #[serde(default)]
     pub serves_outpatient: bool,
-    #[serde(default = "yes")]
+    #[serde(default = "crate::dto::yes")]
     pub is_active: bool,
-}
-
-fn yes() -> bool {
-    true
 }
 
 #[derive(Debug, Serialize, ToSchema)]
@@ -58,7 +54,7 @@ pub struct SupplierInput {
     pub phone: Option<String>,
     #[serde(default)]
     pub address: Option<String>,
-    #[serde(default = "yes")]
+    #[serde(default = "crate::dto::yes")]
     pub is_active: bool,
 }
 

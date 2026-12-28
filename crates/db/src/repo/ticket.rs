@@ -63,6 +63,25 @@ pub async fn insert(c: &mut PgConnection, t: &NewTicket<'_>) -> sqlx::Result<()>
     Ok(())
 }
 
+/// Reads `TicketRow`: the columns and tables every query of it shares, then the
+/// rest of the query.
+macro_rules! select_ticket {
+    ($rest:literal, $($arg:expr),+ $(,)?) => {
+        sqlx::query_as!(
+            TicketRow,
+            r#"SELECT t.id, t.facility_id, t.unit_id, u.name AS unit_name,
+                  u.call_voice AS unit_call_voice, t.ticket_date, t.number, t.code, t.visit_id,
+                  p.full_name AS "patient_name?", p.mrn AS "mrn?", t.status, t.counter,
+                  t.call_count, t.source, t.issued_at, t.called_at, t.served_at
+           FROM visit.service_ticket t
+           JOIN core.unit u ON u.id = t.unit_id
+           LEFT JOIN visit.visit v ON v.id = t.visit_id
+           LEFT JOIN patient.patient p ON p.id = v.patient_id"# + $rest,
+            $($arg),+
+        )
+    };
+}
+
 /// Tickets of a day, in number order; of one unit when given.
 pub async fn list_day(
     c: &mut PgConnection,
@@ -70,16 +89,8 @@ pub async fn list_day(
     day: Date,
     unit_id: Option<Uuid>,
 ) -> sqlx::Result<Vec<TicketRow>> {
-    sqlx::query_as!(
-        TicketRow,
-        r#"SELECT t.id, t.facility_id, t.unit_id, u.name AS unit_name,
-                  u.call_voice AS unit_call_voice, t.ticket_date, t.number, t.code, t.visit_id,
-                  p.full_name AS "patient_name?", p.mrn AS "mrn?", t.status, t.counter,
-                  t.call_count, t.source, t.issued_at, t.called_at, t.served_at
-           FROM visit.service_ticket t
-           JOIN core.unit u ON u.id = t.unit_id
-           LEFT JOIN visit.visit v ON v.id = t.visit_id
-           LEFT JOIN patient.patient p ON p.id = v.patient_id
+    select_ticket!(
+        r#"
            WHERE t.facility_id = $1 AND t.ticket_date = $2
              AND ($3::uuid IS NULL OR t.unit_id = $3)
            ORDER BY t.unit_id, t.number"#,
@@ -96,16 +107,8 @@ pub async fn get(
     facility_id: Uuid,
     id: Uuid,
 ) -> sqlx::Result<Option<TicketRow>> {
-    sqlx::query_as!(
-        TicketRow,
-        r#"SELECT t.id, t.facility_id, t.unit_id, u.name AS unit_name,
-                  u.call_voice AS unit_call_voice, t.ticket_date, t.number, t.code, t.visit_id,
-                  p.full_name AS "patient_name?", p.mrn AS "mrn?", t.status, t.counter,
-                  t.call_count, t.source, t.issued_at, t.called_at, t.served_at
-           FROM visit.service_ticket t
-           JOIN core.unit u ON u.id = t.unit_id
-           LEFT JOIN visit.visit v ON v.id = t.visit_id
-           LEFT JOIN patient.patient p ON p.id = v.patient_id
+    select_ticket!(
+        r#"
            WHERE t.facility_id = $1 AND t.id = $2"#,
         facility_id,
         id

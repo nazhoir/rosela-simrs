@@ -24,12 +24,8 @@ pub struct TheatreInput {
     /// Ignored when changing a theatre.
     pub code: String,
     pub name: String,
-    #[serde(default = "yes")]
+    #[serde(default = "crate::dto::yes")]
     pub is_active: bool,
-}
-
-fn yes() -> bool {
-    true
 }
 
 #[derive(Debug, Deserialize, IntoParams)]

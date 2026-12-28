@@ -70,13 +70,18 @@ pub enum TokenSource {
     Bearer,
 }
 
-pub fn session_token(headers: &HeaderMap, cookie_name: &str) -> Option<(String, TokenSource)> {
-    if let Some(bearer) = headers
+/// Credentials of an `Authorization` header that uses `scheme`.
+pub fn authorization<'a>(headers: &'a HeaderMap, scheme: &str) -> Option<&'a str> {
+    headers
         .get(header::AUTHORIZATION)
         .and_then(|v| v.to_str().ok())
-        .and_then(|v| v.strip_prefix("Bearer "))
-    {
-        return Some((bearer.trim().to_owned(), TokenSource::Bearer));
+        .and_then(|v| v.strip_prefix(scheme)?.strip_prefix(' '))
+        .map(str::trim)
+}
+
+pub fn session_token(headers: &HeaderMap, cookie_name: &str) -> Option<(String, TokenSource)> {
+    if let Some(bearer) = authorization(headers, "Bearer") {
+        return Some((bearer.to_owned(), TokenSource::Bearer));
     }
     cookie(headers, cookie_name).map(|value| (value, TokenSource::Cookie))
 }
@@ -101,12 +106,16 @@ pub fn check_csrf(parts: &Parts, source: TokenSource, session: &Session) -> Resu
     if source == TokenSource::Bearer || is_safe(&parts.method) {
         return Ok(());
     }
+    match_csrf(parts, &session.csrf_token)
+}
+
+fn match_csrf(parts: &Parts, expected: &str) -> Result<(), ApiError> {
     let sent = parts
         .headers
         .get(CSRF_HEADER)
         .and_then(|v| v.to_str().ok())
         .unwrap_or_default();
-    if rosela_auth::token::constant_time_eq(sent, &session.csrf_token) {
+    if rosela_auth::token::constant_time_eq(sent, expected) {
         Ok(())
     } else {
         Err(AppError::Forbidden {
@@ -168,12 +177,7 @@ impl FromRequestParts<App> for DeviceAuth {
     type Rejection = ApiError;
 
     async fn from_request_parts(parts: &mut Parts, app: &App) -> Result<Self, Self::Rejection> {
-        let token = parts
-            .headers
-            .get(header::AUTHORIZATION)
-            .and_then(|v| v.to_str().ok())
-            .and_then(|v| v.strip_prefix("Device "))
-            .map(str::trim)
+        let token = authorization(&parts.headers, "Device")
             .filter(|t| !t.is_empty())
             .ok_or(AppError::Unauthenticated("device.invalid"))?;
         Ok(DeviceAuth(
@@ -205,17 +209,7 @@ impl FromRequestParts<App> for PortalAuth {
             .ok_or(AppError::Unauthenticated("portal.session_missing"))?;
         let session = rosela_app::usecase::portal::authenticate(app, &token).await?;
         if !is_safe(&parts.method) {
-            let sent = parts
-                .headers
-                .get(CSRF_HEADER)
-                .and_then(|v| v.to_str().ok())
-                .unwrap_or_default();
-            if !rosela_auth::token::constant_time_eq(sent, &session.csrf_token) {
-                return Err(AppError::Forbidden {
-                    permission: "csrf".into(),
-                }
-                .into());
-            }
+            match_csrf(parts, &session.csrf_token)?;
         }
         Ok(PortalAuth { token, session })
     }

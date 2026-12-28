@@ -151,20 +151,31 @@ pub async fn save_data(c: &mut PgConnection, d: &ClaimData) -> sqlx::Result<Opti
     .await
 }
 
-pub async fn get(
-    c: &mut PgConnection,
-    facility_id: Uuid,
-    id: Uuid,
-) -> sqlx::Result<Option<ClaimRow>> {
-    sqlx::query_as!(
-        ClaimRow,
-        "SELECT k.id, k.facility_id, k.visit_id, k.patient_id, p.full_name AS patient_name,
+/// Reads `ClaimRow`: the columns and tables every query of it shares, then the
+/// rest of the query.
+macro_rules! select_claim {
+    ($rest:literal, $($arg:expr),+ $(,)?) => {
+        sqlx::query_as!(
+            ClaimRow,
+            "SELECT k.id, k.facility_id, k.visit_id, k.patient_id, p.full_name AS patient_name,
                 p.mrn, p.birth_date, p.sex, k.sep_number, k.card_number, k.care_kind, k.status,
                 k.registered, k.admitted_on, k.discharged_on, k.care_class, k.discharge_status,
                 k.dpjp_name, k.diagnoses, k.procedures, k.tariffs, k.total, k.cbg_code,
                 k.cbg_description, k.cbg_tariff, k.grouped_at, k.final_at, k.sent_at,
                 k.updated_at
-         FROM claim.claim k JOIN patient.patient p ON p.id = k.patient_id
+         FROM claim.claim k JOIN patient.patient p ON p.id = k.patient_id" + $rest,
+            $($arg),+
+        )
+    };
+}
+
+pub async fn get(
+    c: &mut PgConnection,
+    facility_id: Uuid,
+    id: Uuid,
+) -> sqlx::Result<Option<ClaimRow>> {
+    select_claim!(
+        "
          WHERE k.facility_id = $1 AND k.id = $2",
         facility_id,
         id
@@ -181,15 +192,8 @@ pub async fn list(
     from: Date,
     to: Date,
 ) -> sqlx::Result<Vec<ClaimRow>> {
-    sqlx::query_as!(
-        ClaimRow,
-        "SELECT k.id, k.facility_id, k.visit_id, k.patient_id, p.full_name AS patient_name,
-                p.mrn, p.birth_date, p.sex, k.sep_number, k.card_number, k.care_kind, k.status,
-                k.registered, k.admitted_on, k.discharged_on, k.care_class, k.discharge_status,
-                k.dpjp_name, k.diagnoses, k.procedures, k.tariffs, k.total, k.cbg_code,
-                k.cbg_description, k.cbg_tariff, k.grouped_at, k.final_at, k.sent_at,
-                k.updated_at
-         FROM claim.claim k JOIN patient.patient p ON p.id = k.patient_id
+    select_claim!(
+        "
          WHERE k.facility_id = $1 AND ($2::text IS NULL OR k.status = $2)
            AND k.discharged_on BETWEEN $3 AND $4
          ORDER BY k.discharged_on DESC, k.updated_at DESC

@@ -4,14 +4,33 @@
 
 use crate::error::{ApiResult, ErrorBody};
 use crate::extract::{Auth, DeviceAuth, Meta};
-use axum::Json;
 use axum::extract::{Path, State};
+use axum::routing::{get, post};
+use axum::{Json, Router};
 use rosela_app::App;
 use rosela_app::dto::{
     AplicaresRoom, AplicaresSettings, AplicaresSettingsInput, BedAvailability, List,
 };
 use rosela_app::usecase::aplicares as uc;
 use uuid::Uuid;
+
+pub fn routes() -> Router<App> {
+    Router::new()
+        .route("/devices/display/beds", get(display))
+        .route(
+            "/facilities/{facility_id}/inpatient/availability",
+            get(availability),
+        )
+        .route(
+            "/facilities/{facility_id}/bpjs/aplicares",
+            get(settings).put(save_settings),
+        )
+        .route("/facilities/{facility_id}/bpjs/aplicares/rooms", get(rooms))
+        .route(
+            "/facilities/{facility_id}/bpjs/aplicares/send",
+            post(send_all),
+        )
+}
 
 #[utoipa::path(get, path = "/api/v1/facilities/{facility_id}/bpjs/aplicares", operation_id = "getAplicaresSettings", tag = "bpjs",
     params(("facility_id" = Uuid, Path)),

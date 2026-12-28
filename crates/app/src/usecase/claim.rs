@@ -8,17 +8,20 @@
 //! claim is confirmed in E-Klaim and then sent to BPJS Kesehatan through
 //! E-Klaim. A final claim can be opened again until it is sent.
 
-use super::{audit, validate};
+use super::{audit_for, lookup, secrets, validate};
 use crate::dto::{
     Claim, ClaimCandidate, ClaimOverview, ClaimPrepareInput, ClaimQuery, ClaimTariff, ClaimTotal,
     EklaimSettings, EklaimSettingsInput,
 };
 use crate::state::Tx;
 use crate::usecase::billing;
+use crate::usecase::bpjs::text;
 use crate::{App, AppError, AppResult, RequestMeta};
 use rosela_auth::authz::Principal;
 use rosela_db::repo::claim::{self as repo, ClaimData, ClaimRow, SettingRow};
-use rosela_db::repo::{bpjs, core, emr, inpatient, visit as visits};
+use rosela_db::repo::inpatient::{self, AdmissionRow};
+use rosela_db::repo::visit::{self as visits, VisitView};
+use rosela_db::repo::{bpjs, emr};
 use rosela_domain::billing::LineKind;
 use rosela_domain::bpjs::SepService;
 use rosela_domain::claim::{self as domain, CareKind, ClaimStatus, TariffCategory};
@@ -131,14 +134,14 @@ pub async fn save_settings(
         updated_at: OffsetDateTime::now_utc(),
     };
     repo::save_setting(&mut tx, &row, p.user_id.0).await?;
-    let mut r = audit(
+    let mut r = audit_for(
         meta,
-        Some(p.user_id.0),
-        Some(facility),
+        p,
+        facility,
         "claim.setting.update",
         "facility",
+        facility,
     );
-    r.resource_id = Some(facility.to_string());
     r.details = json!({ "enabled": row.enabled, "url": row.url });
     rosela_db::repo::audit::append(&mut tx, &r).await?;
     tx.commit().await?;
@@ -159,12 +162,12 @@ async fn connect(app: &App, facility: Uuid) -> AppResult<Connection> {
         .filter(|s| s.enabled)
         .ok_or(AppError::Conflict("claim.eklaim_not_configured"))?;
     drop(tx);
-    let key_hex = app
-        .cipher
-        .decrypt(&s.encryption_key, &aad(facility))
-        .ok()
-        .and_then(|v| String::from_utf8(v).ok())
-        .ok_or(AppError::Conflict("claim.key_unreadable"))?;
+    let key_hex = secrets::open(
+        app,
+        &aad(facility),
+        &s.encryption_key,
+        "claim.key_unreadable",
+    )?;
     let client = eklaim::Client::new(&EklaimConfig {
         url: s.url,
         key_hex,
@@ -225,13 +228,7 @@ fn claim_dto(r: ClaimRow) -> Claim {
 }
 
 async fn period(tx: &mut Tx, facility: Uuid, q: &ClaimQuery) -> AppResult<(Date, Date)> {
-    let today = core::facility_today(tx, facility).await?.0;
-    let to = q.to.unwrap_or(today);
-    let from = q.from.unwrap_or(to.replace_day(1).unwrap_or(to));
-    if from > to {
-        return Err(AppError::invalid("from", "claim.period_invalid"));
-    }
-    Ok((from, to))
+    lookup::period(tx, facility, q.from, q.to, "claim.period_invalid").await
 }
 
 /// Claims of a period, their totals by status, and the visits ready to
@@ -288,6 +285,62 @@ pub async fn get(app: &App, p: &Principal, facility: Uuid, id: Uuid) -> AppResul
         .ok_or(AppError::NotFound("claim.not_found"))
 }
 
+/// The care a claim is about: an admission or an outpatient visit.
+struct Care {
+    kind: CareKind,
+    admitted_on: Date,
+    discharged_on: Date,
+    entitled: Option<EntitledClass>,
+    discharge: Option<DischargeKind>,
+    dpjp_name: String,
+}
+
+/// Fails while the patient is still being treated.
+fn care_of(v: &VisitView, admission: Option<&AdmissionRow>) -> AppResult<Care> {
+    if let Some(a) = admission {
+        return Ok(Care {
+            kind: CareKind::Inpatient,
+            admitted_on: a.admitted_day,
+            discharged_on: a
+                .discharged_day
+                .ok_or(AppError::Conflict("claim.not_discharged"))?,
+            entitled: a.entitled_class.as_deref().and_then(EntitledClass::parse),
+            discharge: a.discharge_kind.as_deref().and_then(DischargeKind::parse),
+            dpjp_name: a.attending_name.clone(),
+        });
+    }
+    if VisitStatus::parse(&v.status) != Some(VisitStatus::Finished) {
+        return Err(AppError::Conflict("claim.visit_not_finished"));
+    }
+    Ok(Care {
+        kind: CareKind::Outpatient,
+        admitted_on: v.visit_date,
+        discharged_on: v.visit_date,
+        entitled: None,
+        discharge: None,
+        dpjp_name: v.practitioner_name.clone().unwrap_or_default(),
+    })
+}
+
+/// The charges of these visits, added up by E-Klaim tariff category.
+async fn tariff_sums(
+    tx: &mut Tx,
+    facility: Uuid,
+    charged: &[VisitView],
+) -> AppResult<BTreeMap<&'static str, Decimal>> {
+    let mut sums: BTreeMap<&'static str, Decimal> = BTreeMap::new();
+    for v in charged {
+        let (lines, _) = billing::charges(tx, facility, v).await?;
+        for l in lines {
+            let kind = LineKind::parse(&l.kind).unwrap_or(LineKind::Procedure);
+            *sums
+                .entry(TariffCategory::of_line(kind).as_str())
+                .or_default() += l.amount;
+        }
+    }
+    Ok(sums)
+}
+
 /// Prepares the claim of a visit from its record, or prepares it again
 /// after the record changed. A final or sent claim is left as it is.
 pub async fn prepare(
@@ -313,34 +366,7 @@ pub async fn prepare(
         .await?
         .ok_or(AppError::Conflict("bpjs.sep_not_found"))?;
     let admission = inpatient::get_admission(&mut tx, facility, visit_id).await?;
-    let (kind, admitted_on, discharged_on, entitled, discharge, dpjp_name) = match &admission {
-        Some(a) => {
-            let out = a
-                .discharged_day
-                .ok_or(AppError::Conflict("claim.not_discharged"))?;
-            (
-                CareKind::Inpatient,
-                a.admitted_day,
-                out,
-                a.entitled_class.as_deref().and_then(EntitledClass::parse),
-                a.discharge_kind.as_deref().and_then(DischargeKind::parse),
-                a.attending_name.clone(),
-            )
-        }
-        None => {
-            if VisitStatus::parse(&v.status) != Some(VisitStatus::Finished) {
-                return Err(AppError::Conflict("claim.visit_not_finished"));
-            }
-            (
-                CareKind::Outpatient,
-                v.visit_date,
-                v.visit_date,
-                None,
-                None,
-                v.practitioner_name.clone().unwrap_or_default(),
-            )
-        }
-    };
+    let care = care_of(&v, admission.as_ref())?;
     let diagnoses: Vec<String> = emr::diagnoses_of_visit(&mut tx, facility, visit_id)
         .await?
         .into_iter()
@@ -358,22 +384,13 @@ pub async fn prepare(
         .collect();
     // Charges of the visit, and of the visit the patient was admitted
     // from, which is claimed with the admission.
-    let mut sums: BTreeMap<&'static str, Decimal> = BTreeMap::new();
     let mut visits_charged = vec![v];
     if let Some(origin) = admission.as_ref().and_then(|a| a.origin_visit_id)
         && let Some(o) = visits::get(&mut tx, facility, origin).await?
     {
         visits_charged.push(o);
     }
-    for charged in &visits_charged {
-        let (lines, _) = billing::charges(&mut tx, facility, charged).await?;
-        for l in lines {
-            let kind = LineKind::parse(&l.kind).unwrap_or(LineKind::Procedure);
-            *sums
-                .entry(TariffCategory::of_line(kind).as_str())
-                .or_default() += l.amount;
-        }
-    }
+    let sums = tariff_sums(&mut tx, facility, &visits_charged).await?;
     let total: Decimal = sums.values().copied().sum();
     let tariffs: Map<String, Value> = sums
         .iter()
@@ -387,12 +404,12 @@ pub async fn prepare(
         patient_id: v.patient_id,
         sep_number: sep.number.clone(),
         card_number: sep.card_number.clone(),
-        care_kind: kind.as_str().to_owned(),
-        admitted_on,
-        discharged_on,
-        care_class: domain::care_class(kind, entitled).into(),
-        discharge_status: domain::discharge_status(discharge).into(),
-        dpjp_name,
+        care_kind: care.kind.as_str().to_owned(),
+        admitted_on: care.admitted_on,
+        discharged_on: care.discharged_on,
+        care_class: domain::care_class(care.kind, care.entitled).into(),
+        discharge_status: domain::discharge_status(care.discharge).into(),
+        dpjp_name: care.dpjp_name,
         diagnoses: diagnoses.join("#"),
         procedures: procedures.join("#"),
         tariffs: Value::Object(tariffs),
@@ -402,14 +419,7 @@ pub async fn prepare(
     let id = repo::save_data(&mut tx, &data)
         .await?
         .ok_or(AppError::Conflict("claim.claim_final"))?;
-    let mut r = audit(
-        meta,
-        Some(p.user_id.0),
-        Some(facility),
-        "claim.claim.prepare",
-        "claim",
-    );
-    r.resource_id = Some(id.to_string());
+    let mut r = audit_for(meta, p, facility, "claim.claim.prepare", "claim", id);
     r.details = json!({ "visit": visit_id, "sep": sep.number });
     rosela_db::repo::audit::append(&mut tx, &r).await?;
     tx.commit().await?;
@@ -436,14 +446,6 @@ fn eklaim_tariffs(r: &ClaimRow) -> Value {
         })
         .collect();
     Value::Object(map)
-}
-
-fn text(v: &Value) -> Option<String> {
-    match v {
-        Value::String(s) if !s.trim().is_empty() => Some(s.trim().to_owned()),
-        Value::Number(n) => Some(n.to_string()),
-        _ => None,
-    }
 }
 
 /// Registers the claim in E-Klaim when it is not there yet, sends its data
@@ -540,14 +542,7 @@ pub async fn group(
         // grouped instead.
         return Err(AppError::Conflict("claim.changed"));
     }
-    let mut a = audit(
-        meta,
-        Some(p.user_id.0),
-        Some(facility),
-        "claim.claim.group",
-        "claim",
-    );
-    a.resource_id = Some(id.to_string());
+    let mut a = audit_for(meta, p, facility, "claim.claim.group", "claim", id);
     a.details = json!({ "sep": r.sep_number, "cbg": code, "tariff": tariff.to_string() });
     rosela_db::repo::audit::append(&mut tx, &a).await?;
     tx.commit().await?;
@@ -561,20 +556,7 @@ pub async fn finalise(
     facility: Uuid,
     id: Uuid,
 ) -> AppResult<Claim> {
-    p.require(FacilityId(facility), codes::CLAIM_SUBMIT)?;
-    let r = load(app, facility, id).await?;
-    if ClaimStatus::parse(&r.status) != Some(ClaimStatus::Grouped) {
-        return Err(AppError::Conflict("claim.not_grouped"));
-    }
-    let c = connect(app, facility).await?;
-    c.client
-        .call(
-            "claim_final",
-            json!({ "nomor_sep": r.sep_number, "coder_nik": c.coder_nik }),
-        )
-        .await
-        .map_err(upstream)?;
-    step(app, meta, p, facility, &r, Step::Finalise).await
+    advance(app, meta, p, facility, id, Step::Finalise).await
 }
 
 /// Opens a final claim for changes again, in E-Klaim and here.
@@ -585,17 +567,7 @@ pub async fn reopen(
     facility: Uuid,
     id: Uuid,
 ) -> AppResult<Claim> {
-    p.require(FacilityId(facility), codes::CLAIM_SUBMIT)?;
-    let r = load(app, facility, id).await?;
-    if ClaimStatus::parse(&r.status) != Some(ClaimStatus::Final) {
-        return Err(AppError::Conflict("claim.not_final"));
-    }
-    let c = connect(app, facility).await?;
-    c.client
-        .call("reedit_claim", json!({ "nomor_sep": r.sep_number }))
-        .await
-        .map_err(upstream)?;
-    step(app, meta, p, facility, &r, Step::Reopen).await
+    advance(app, meta, p, facility, id, Step::Reopen).await
 }
 
 /// Sends a final claim to BPJS Kesehatan through E-Klaim.
@@ -606,20 +578,7 @@ pub async fn send(
     facility: Uuid,
     id: Uuid,
 ) -> AppResult<Claim> {
-    p.require(FacilityId(facility), codes::CLAIM_SUBMIT)?;
-    let r = load(app, facility, id).await?;
-    if ClaimStatus::parse(&r.status) != Some(ClaimStatus::Final) {
-        return Err(AppError::Conflict("claim.not_final"));
-    }
-    let c = connect(app, facility).await?;
-    c.client
-        .call(
-            "send_claim_individual",
-            json!({ "nomor_sep": r.sep_number }),
-        )
-        .await
-        .map_err(upstream)?;
-    step(app, meta, p, facility, &r, Step::Send).await
+    advance(app, meta, p, facility, id, Step::Send).await
 }
 
 #[derive(Clone, Copy)]
@@ -627,6 +586,40 @@ enum Step {
     Finalise,
     Reopen,
     Send,
+}
+
+/// Moves a claim one step: E-Klaim first, then the record here.
+async fn advance(
+    app: &App,
+    meta: &RequestMeta,
+    p: &Principal,
+    facility: Uuid,
+    id: Uuid,
+    to: Step,
+) -> AppResult<Claim> {
+    p.require(FacilityId(facility), codes::CLAIM_SUBMIT)?;
+    let r = load(app, facility, id).await?;
+    let (needed, otherwise) = match to {
+        Step::Finalise => (ClaimStatus::Grouped, "claim.not_grouped"),
+        Step::Reopen | Step::Send => (ClaimStatus::Final, "claim.not_final"),
+    };
+    if ClaimStatus::parse(&r.status) != Some(needed) {
+        return Err(AppError::Conflict(otherwise));
+    }
+    let c = connect(app, facility).await?;
+    let (method, data) = match to {
+        Step::Finalise => (
+            "claim_final",
+            json!({ "nomor_sep": r.sep_number, "coder_nik": c.coder_nik }),
+        ),
+        Step::Reopen => ("reedit_claim", json!({ "nomor_sep": r.sep_number })),
+        Step::Send => (
+            "send_claim_individual",
+            json!({ "nomor_sep": r.sep_number }),
+        ),
+    };
+    c.client.call(method, data).await.map_err(upstream)?;
+    step(app, meta, p, facility, &r, to).await
 }
 
 /// Records a status change E-Klaim accepted, with its audit entry.
@@ -657,8 +650,7 @@ async fn step(
     if !done {
         return Err(AppError::Conflict("claim.changed"));
     }
-    let mut a = audit(meta, Some(by), Some(facility), action, "claim");
-    a.resource_id = Some(r.id.to_string());
+    let mut a = audit_for(meta, p, facility, action, "claim", r.id);
     a.details = json!({ "sep": r.sep_number });
     rosela_db::repo::audit::append(&mut tx, &a).await?;
     tx.commit().await?;

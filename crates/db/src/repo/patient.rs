@@ -145,17 +145,46 @@ pub async fn set_ihs_number(
     Ok(())
 }
 
+/// Which of these patients are registered without a NIK for `reason`.
+pub async fn without_nik(
+    c: &mut PgConnection,
+    facility_id: Uuid,
+    ids: &[Uuid],
+    reason: &str,
+) -> sqlx::Result<Vec<Uuid>> {
+    sqlx::query_scalar!(
+        "SELECT id FROM patient.patient
+         WHERE facility_id = $1 AND id = ANY($2) AND nik_absent_reason = $3",
+        facility_id,
+        ids,
+        reason
+    )
+    .fetch_all(c)
+    .await
+}
+
+/// Reads `PatientRow`: the columns and tables every query of it shares, then the
+/// rest of the query.
+macro_rules! select_patient {
+    ($rest:literal, $($arg:expr),+ $(,)?) => {
+        sqlx::query_as!(
+            PatientRow,
+            "SELECT id, facility_id, mrn, nik, nik_absent_reason, other_identifier, full_name,
+                birth_place, birth_date, sex, religion, occupation, education, marital_status,
+                phone, address, village, district, regency, province, mother_name,
+                emergency_name, emergency_phone, ihs_number, created_at, updated_at" + $rest,
+            $($arg),+
+        )
+    };
+}
+
 pub async fn get(
     c: &mut PgConnection,
     facility_id: Uuid,
     id: Uuid,
 ) -> sqlx::Result<Option<PatientRow>> {
-    sqlx::query_as!(
-        PatientRow,
-        "SELECT id, facility_id, mrn, nik, nik_absent_reason, other_identifier, full_name,
-                birth_place, birth_date, sex, religion, occupation, education, marital_status,
-                phone, address, village, district, regency, province, mother_name,
-                emergency_name, emergency_phone, ihs_number, created_at, updated_at
+    select_patient!(
+        "
          FROM patient.patient WHERE facility_id = $1 AND id = $2",
         facility_id,
         id
@@ -171,12 +200,8 @@ pub async fn find_by_identifier(
     mrn: Option<&str>,
     nik: Option<&str>,
 ) -> sqlx::Result<Option<PatientRow>> {
-    sqlx::query_as!(
-        PatientRow,
-        "SELECT id, facility_id, mrn, nik, nik_absent_reason, other_identifier, full_name,
-                birth_place, birth_date, sex, religion, occupation, education, marital_status,
-                phone, address, village, district, regency, province, mother_name,
-                emergency_name, emergency_phone, ihs_number, created_at, updated_at
+    select_patient!(
+        "
          FROM patient.patient
          WHERE facility_id = $1 AND (mrn = $2 OR nik = $3)
          LIMIT 1",
@@ -199,12 +224,8 @@ pub async fn search(
     birth_date: Option<Date>,
     limit: i64,
 ) -> sqlx::Result<Vec<PatientRow>> {
-    sqlx::query_as!(
-        PatientRow,
-        "SELECT id, facility_id, mrn, nik, nik_absent_reason, other_identifier, full_name,
-                birth_place, birth_date, sex, religion, occupation, education, marital_status,
-                phone, address, village, district, regency, province, mother_name,
-                emergency_name, emergency_phone, ihs_number, created_at, updated_at
+    select_patient!(
+        "
          FROM patient.patient
          WHERE facility_id = $1
            AND (($2::text IS NOT NULL AND mrn = $2)
