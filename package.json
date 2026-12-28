@@ -24,6 +24,7 @@
 	"devDependencies": {
 		"@rosela/config": "workspace:*",
 		"@types/bun": "^1.5.0",
+		"eslint": "^10.17.0",
 		"prettier": "^3.10.3",
 		"prettier-plugin-svelte": "^4.2.0",
 		"turbo": "^2.11.17",
