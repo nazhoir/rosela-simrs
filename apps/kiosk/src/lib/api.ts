@@ -1,12 +1,12 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // Requests made as the paired device (`Authorization: Device <token>`).
+import { followEvents } from '@rosela/events';
 import { errorText } from '@rosela/i18n';
 import { TOKEN_KEY, base } from './device.svelte.js';
-import { parseEvents } from './sse.js';
 
 export type Result<T> = { data: T; error: null } | { data: null; error: string; status: number };
 
-export function deviceHeaders(): Record<string, string> {
+function deviceHeaders(): Record<string, string> {
 	const token = localStorage.getItem(TOKEN_KEY);
 	return token ? { Authorization: `Device ${token}` } : {};
 }
@@ -40,43 +40,19 @@ export function follow(
 	onEvent: (name: string, data: unknown) => void,
 	onStatus: (online: boolean) => void
 ): () => void {
-	const abort = new AbortController();
-	let stopped = false;
-	void (async () => {
-		let pause = 1000;
-		while (!stopped) {
-			try {
-				const res = await fetch(`${base}${path}`, {
-					headers: { Accept: 'text/event-stream', ...deviceHeaders() },
-					signal: abort.signal
-				});
-				if (res.status === 401) {
-					localStorage.removeItem(TOKEN_KEY);
-					location.reload();
-					return;
-				}
-				if (!res.ok || !res.body) throw new Error(String(res.status));
-				onStatus(true);
-				pause = 1000;
-				const reader = res.body.pipeThrough(new TextDecoderStream()).getReader();
-				let buffer = '';
-				for (;;) {
-					const { value, done } = await reader.read();
-					if (done) break;
-					const { events, rest } = parseEvents(buffer + value);
-					buffer = rest;
-					for (const e of events) onEvent(e.name, e.data);
-				}
-			} catch {
-				if (stopped) return;
-			}
-			onStatus(false);
-			await new Promise((r) => setTimeout(r, pause));
-			pause = Math.min(pause * 2, 30_000);
-		}
-	})();
-	return () => {
-		stopped = true;
-		abort.abort();
-	};
+	return followEvents({
+		open: async (signal) => {
+			const res = await fetch(`${base}${path}`, {
+				headers: { Accept: 'text/event-stream', ...deviceHeaders() },
+				signal
+			});
+			if (res.status !== 401) return res;
+			localStorage.removeItem(TOKEN_KEY);
+			location.reload();
+			return null;
+		},
+		onOpen: () => onStatus(true),
+		onEvent: (e) => onEvent(e.name, e.data),
+		onClose: () => onStatus(false)
+	});
 }

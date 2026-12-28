@@ -35,8 +35,8 @@
       "version": "0.1.0",
       "dependencies": {
         "@rosela/api-client": "workspace:*",
+        "@rosela/events": "workspace:*",
         "@rosela/i18n": "workspace:*",
-        "@rosela/tokens": "workspace:*",
         "@rosela/ui": "workspace:*",
         "@rosela/voice": "workspace:*",
       },
@@ -83,9 +83,9 @@
       "version": "0.1.0",
       "dependencies": {
         "@rosela/api-client": "workspace:*",
+        "@rosela/events": "workspace:*",
         "@rosela/forms": "workspace:*",
         "@rosela/i18n": "workspace:*",
-        "@rosela/tokens": "workspace:*",
         "@rosela/ui": "workspace:*",
         "@rosela/voice": "workspace:*",
         "qrcode": "^1.5.4",
@@ -125,6 +125,13 @@
         "eslint-plugin-svelte": "^3.24.1",
         "globals": "^17.15.1",
         "typescript-eslint": "^8.77.0",
+      },
+    },
+    "packages/events": {
+      "name": "@rosela/events",
+      "version": "0.1.0",
+      "devDependencies": {
+        "@rosela/config": "workspace:*",
       },
     },
     "packages/forms": {
@@ -586,6 +593,8 @@
     "@rosela/desktop": ["@rosela/desktop@workspace:apps/desktop"],
 
     "@rosela/e2e": ["@rosela/e2e@workspace:apps/e2e"],
+
+    "@rosela/events": ["@rosela/events@workspace:packages/events"],
 
     "@rosela/forms": ["@rosela/forms@workspace:packages/forms"],
 
