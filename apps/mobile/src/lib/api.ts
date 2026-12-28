@@ -12,7 +12,7 @@ const TOKENS_KEY = 'rosela.tokens';
 const DEVICE_KEY = 'rosela.device';
 
 /** The hospital's API origin: EXPO_PUBLIC_ROSELA_API_URL or app.json `extra.apiBaseUrl`. */
-export const apiBaseUrl: string =
+const apiBaseUrl: string =
 	process.env.EXPO_PUBLIC_ROSELA_API_URL ??
 	(Constants.expoConfig?.extra?.apiBaseUrl as string | undefined) ??
 	'';

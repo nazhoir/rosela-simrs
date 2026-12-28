@@ -36,7 +36,7 @@ const dateTime = new Intl.DateTimeFormat('id-ID', {
 	timeZone: 'Asia/Jakarta'
 });
 
-export const clock = (iso: string) => time.format(new Date(iso));
+const clock = (iso: string) => time.format(new Date(iso));
 export const dayClock = (iso: string) => dateTime.format(new Date(iso));
 
 /** The CPPT state of a patient on the round list. */
