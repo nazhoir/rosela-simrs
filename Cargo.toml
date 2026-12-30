@@ -37,7 +37,7 @@ argon2 = { version = "0.5", features = ["std"] }
 axum = { version = "0.8", features = ["macros"] }
 base64 = "0.23"
 # BPJS response decryption (AES-256-CBC) and request signature (HMAC-SHA256).
-cbc = { version = "0.1", features = ["alloc"] }
+cbc = { version = "0.2", features = ["alloc"] }
 clap = { version = "4", features = ["derive", "env"] }
 csv = "1"
 futures-util = { version = "0.3", default-features = false, features = ["std"] }
