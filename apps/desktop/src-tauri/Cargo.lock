@@ -4438,7 +4438,7 @@ version = "0.1.0"
 dependencies = [
  "anyhow",
  "axum",
- "base64 0.22.1",
+ "base64 0.23.1",
  "clap",
  "futures-util",
  "http",
@@ -4465,7 +4465,7 @@ name = "rosela-app"
 version = "0.1.0"
 dependencies = [
  "anyhow",
- "base64 0.22.1",
+ "base64 0.23.1",
  "figment",
  "futures-util",
  "openidconnect",
@@ -4510,7 +4510,7 @@ version = "0.1.0"
 dependencies = [
  "aes-gcm",
  "argon2",
- "base64 0.22.1",
+ "base64 0.23.1",
  "rand 0.9.5",
  "ring",
  "rosela-domain",
@@ -4579,7 +4579,7 @@ name = "rosela-integrations"
 version = "0.1.0"
 dependencies = [
  "aes",
- "base64 0.22.1",
+ "base64 0.23.1",
  "cbc",
  "hex",
  "hmac 0.12.1",
@@ -4616,7 +4616,7 @@ dependencies = [
 name = "rosela-payments-snap"
 version = "0.1.0"
 dependencies = [
- "base64 0.22.1",
+ "base64 0.23.1",
  "hex",
  "hmac 0.12.1",
  "reqwest 0.12.28",

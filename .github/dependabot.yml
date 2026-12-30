@@ -3,6 +3,12 @@ updates:
   - package-ecosystem: cargo
     directory: /
     schedule: { interval: weekly }
+    groups:
+      # The RustCrypto crates share digest, cipher and crypto-common: one of
+      # them moving to a new generation alone breaks the build (hmac 0.13 next
+      # to sha2 0.10), so they are bumped together in one pull request.
+      rustcrypto:
+        patterns: ['aes', 'aes-gcm', 'cbc', 'hmac', 'sha1', 'sha2', 'digest', 'cipher']
   - package-ecosystem: npm
     directory: /
     schedule: { interval: weekly }
