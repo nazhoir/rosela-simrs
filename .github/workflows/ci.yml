@@ -23,7 +23,7 @@ jobs:
       postgres-bundle: ${{ steps.filter.outputs.postgres-bundle }}
       desktop-native: ${{ steps.filter.outputs.desktop-native }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: dorny/paths-filter@v3
         id: filter
         with:
@@ -83,7 +83,7 @@ jobs:
       REDIS_URL: redis://localhost:6379
       ROSELA_TEST_KHANZA_URL: mysql://root:rosela@127.0.0.1:3306/mysql
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: dtolnay/rust-toolchain@stable
         with: { components: 'rustfmt, clippy' }
       - uses: Swatinem/rust-cache@v2
@@ -105,7 +105,7 @@ jobs:
     if: needs.changes.outputs.rust == 'true' || github.event_name == 'push'
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: EmbarkStudios/cargo-deny-action@v2
         with:
           command: check advisories licenses bans sources
@@ -115,7 +115,7 @@ jobs:
     if: needs.changes.outputs.frontend == 'true' || github.event_name == 'push'
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: oven-sh/setup-bun@v2
       - run: bun install --frozen-lockfile
       - run: bun run format:check
@@ -147,7 +147,7 @@ jobs:
       # The API runs as the runtime role, like in production.
       E2E_DATABASE_URL: postgres://rosela_api:e2e-runtime-password@localhost:5432/rosela
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: dtolnay/rust-toolchain@stable
       - uses: Swatinem/rust-cache@v2
       - uses: oven-sh/setup-bun@v2
@@ -163,7 +163,7 @@ jobs:
         run: bunx playwright install --with-deps chromium
       - working-directory: apps/e2e
         run: bun run e2e
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: failure()
         with:
           name: playwright-report
@@ -173,7 +173,7 @@ jobs:
   boundaries:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: dtolnay/rust-toolchain@stable
       - uses: oven-sh/setup-bun@v2
       - run: bun install --frozen-lockfile
@@ -189,7 +189,7 @@ jobs:
     if: needs.changes.outputs.frontend == 'true' || needs.changes.outputs.rust == 'true'
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - run: |
           sudo apt-get update
           sudo apt-get install -y libwebkit2gtk-4.1-dev librsvg2-dev libayatana-appindicator3-dev
@@ -217,7 +217,7 @@ jobs:
         shell: bash
         working-directory: apps/desktop
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: oven-sh/setup-bun@v2
       - run: bun run fetch-postgres
       - name: Bundled PostgreSQL runs
@@ -273,7 +273,7 @@ jobs:
     if: needs.changes.outputs.infra == 'true' || github.event_name == 'push'
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: Compose file is valid
         run: |
           printf 'POSTGRES_PASSWORD=x\nROSELA_DB_RUNTIME_PASSWORD=x\nROSELA_DATA_KEY=x\nROSELA_BACKUP_PASSPHRASE=x\n' > /tmp/ci.env
@@ -284,7 +284,7 @@ jobs:
   secrets:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with: { fetch-depth: 0 }
       - uses: gitleaks/gitleaks-action@v2
         env:
