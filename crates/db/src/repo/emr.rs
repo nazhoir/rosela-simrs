@@ -66,19 +66,30 @@ pub async fn insert_vitals(c: &mut PgConnection, v: &VitalSignRow) -> sqlx::Resu
     Ok(())
 }
 
+/// Reads `VitalSignRow`: the columns and tables every query of it shares, then the
+/// rest of the query.
+macro_rules! select_vital_sign {
+    ($rest:literal, $($arg:expr),+ $(,)?) => {
+        sqlx::query_as!(
+            VitalSignRow,
+            "SELECT s.id, s.facility_id, s.visit_id, s.patient_id, s.systolic, s.diastolic, s.pulse,
+                s.respiratory_rate, s.temperature, s.oxygen_saturation, s.weight, s.height,
+                s.pain_score, s.note, s.recorded_at, s.recorded_by,
+                u.display_name AS recorded_by_name
+         FROM emr.vital_sign s" + $rest,
+            $($arg),+
+        )
+    };
+}
+
 /// Every entry of a visit, newest first (corrected ones included).
 pub async fn vitals_of_visit(
     c: &mut PgConnection,
     facility_id: Uuid,
     visit_id: Uuid,
 ) -> sqlx::Result<Vec<VitalSignRow>> {
-    sqlx::query_as!(
-        VitalSignRow,
-        "SELECT s.id, s.facility_id, s.visit_id, s.patient_id, s.systolic, s.diastolic, s.pulse,
-                s.respiratory_rate, s.temperature, s.oxygen_saturation, s.weight, s.height,
-                s.pain_score, s.note, s.recorded_at, s.recorded_by,
-                u.display_name AS recorded_by_name
-         FROM emr.vital_sign s
+    select_vital_sign!(
+        "
          JOIN iam.user_account u ON u.id = s.recorded_by
          WHERE s.facility_id = $1 AND s.visit_id = $2
          ORDER BY s.recorded_at DESC",
@@ -95,13 +106,8 @@ pub async fn current_vitals_of_day(
     facility_id: Uuid,
     day: Date,
 ) -> sqlx::Result<Vec<VitalSignRow>> {
-    sqlx::query_as!(
-        VitalSignRow,
-        "SELECT s.id, s.facility_id, s.visit_id, s.patient_id, s.systolic, s.diastolic, s.pulse,
-                s.respiratory_rate, s.temperature, s.oxygen_saturation, s.weight, s.height,
-                s.pain_score, s.note, s.recorded_at, s.recorded_by,
-                u.display_name AS recorded_by_name
-         FROM emr.vital_sign s
+    select_vital_sign!(
+        "
          JOIN visit.visit v ON v.id = s.visit_id
          JOIN iam.user_account u ON u.id = s.recorded_by
          WHERE s.facility_id = $1 AND v.visit_date = $2 AND s.replaced_by IS NULL",
@@ -281,16 +287,27 @@ pub async fn mark_replaced(
     Ok(done.rows_affected() == 1)
 }
 
+/// Reads `NoteRow`: the columns and tables every query of it shares, then the
+/// rest of the query.
+macro_rules! select_note {
+    ($rest:literal, $($arg:expr),+ $(,)?) => {
+        sqlx::query_as!(
+            NoteRow,
+            "SELECT id, facility_id, visit_id, patient_id, author_id, author_name, author_profession,
+                subjective, objective, assessment, plan, status, created_at, updated_at, signed_at,
+                replaces, replaced_by, correction_reason" + $rest,
+            $($arg),+
+        )
+    };
+}
+
 pub async fn get_note(
     c: &mut PgConnection,
     facility_id: Uuid,
     id: Uuid,
 ) -> sqlx::Result<Option<NoteRow>> {
-    sqlx::query_as!(
-        NoteRow,
-        "SELECT id, facility_id, visit_id, patient_id, author_id, author_name, author_profession,
-                subjective, objective, assessment, plan, status, created_at, updated_at, signed_at,
-                replaces, replaced_by, correction_reason
+    select_note!(
+        "
          FROM emr.progress_note WHERE facility_id = $1 AND id = $2",
         facility_id,
         id
@@ -306,11 +323,8 @@ pub async fn notes_of_visit(
     visit_id: Uuid,
     viewer: Uuid,
 ) -> sqlx::Result<Vec<NoteRow>> {
-    sqlx::query_as!(
-        NoteRow,
-        "SELECT id, facility_id, visit_id, patient_id, author_id, author_name, author_profession,
-                subjective, objective, assessment, plan, status, created_at, updated_at, signed_at,
-                replaces, replaced_by, correction_reason
+    select_note!(
+        "
          FROM emr.progress_note
          WHERE facility_id = $1 AND visit_id = $2 AND (status = 'signed' OR author_id = $3)
          ORDER BY created_at",
@@ -511,6 +525,20 @@ pub struct PrescriptionItemRow {
     pub instructions: Option<String>,
 }
 
+/// Reads `PrescriptionRow`: the columns and tables every query of it shares, then the
+/// rest of the query.
+macro_rules! select_prescription {
+    ($rest:literal, $($arg:expr),+ $(,)?) => {
+        sqlx::query_as!(
+            PrescriptionRow,
+            "SELECT id, facility_id, visit_id, patient_id, prescriber_id, status, note, created_at,
+                submitted_at
+         FROM emr.prescription WHERE facility_id = $1 AND visit_id = $2" + $rest,
+            $($arg),+
+        )
+    };
+}
+
 /// The latest prescription of a visit. An outpatient visit has one; an
 /// inpatient visit has one after another over its stay.
 pub async fn prescription_of_visit(
@@ -518,11 +546,8 @@ pub async fn prescription_of_visit(
     facility_id: Uuid,
     visit_id: Uuid,
 ) -> sqlx::Result<Option<PrescriptionRow>> {
-    sqlx::query_as!(
-        PrescriptionRow,
-        "SELECT id, facility_id, visit_id, patient_id, prescriber_id, status, note, created_at,
-                submitted_at
-         FROM emr.prescription WHERE facility_id = $1 AND visit_id = $2
+    select_prescription!(
+        "
          ORDER BY created_at DESC, id DESC LIMIT 1",
         facility_id,
         visit_id
@@ -537,11 +562,8 @@ pub async fn prescriptions_of_visit(
     facility_id: Uuid,
     visit_id: Uuid,
 ) -> sqlx::Result<Vec<PrescriptionRow>> {
-    sqlx::query_as!(
-        PrescriptionRow,
-        "SELECT id, facility_id, visit_id, patient_id, prescriber_id, status, note, created_at,
-                submitted_at
-         FROM emr.prescription WHERE facility_id = $1 AND visit_id = $2
+    select_prescription!(
+        "
          ORDER BY created_at DESC, id DESC",
         facility_id,
         visit_id

@@ -3,12 +3,18 @@
 
 use crate::error::{ApiResult, ErrorBody};
 use crate::extract::Auth;
-use axum::Json;
 use axum::extract::{Path, Query, State};
+use axum::{Json, Router};
 use rosela_app::App;
 use rosela_app::dto::{Statistics, StatisticsQuery};
 use rosela_app::usecase::statistics as uc;
 use uuid::Uuid;
+
+pub fn routes() -> Router<App> {
+    use axum::routing::get;
+
+    Router::new().route("/facilities/{facility_id}/statistics", get(self::get))
+}
 
 /// Visits, patients, diagnoses, the emergency department, orders and receipts over a range of days
 #[utoipa::path(get, path = "/api/v1/facilities/{facility_id}/statistics", operation_id = "getStatistics", tag = "statistics",

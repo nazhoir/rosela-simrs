@@ -42,12 +42,8 @@ pub struct ShiftInput {
     pub ends_at: Time,
     #[serde(default)]
     pub grace_minutes: i32,
-    #[serde(default = "yes")]
+    #[serde(default = "crate::dto::yes")]
     pub is_active: bool,
-}
-
-fn yes() -> bool {
-    true
 }
 
 #[derive(Debug, Deserialize, IntoParams)]

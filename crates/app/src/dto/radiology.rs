@@ -34,12 +34,8 @@ pub struct RadiologyExamInput {
     pub loinc_code: Option<String>,
     #[serde(default)]
     pub tariff_id: Option<Uuid>,
-    #[serde(default = "yes")]
+    #[serde(default = "crate::dto::yes")]
     pub is_active: bool,
-}
-
-fn yes() -> bool {
-    true
 }
 
 #[derive(Debug, Deserialize, IntoParams)]

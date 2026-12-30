@@ -41,10 +41,14 @@ pub mod tickets;
 pub mod users;
 pub mod visits;
 
+mod lookup;
+mod secrets;
 mod validate;
 
 use crate::{App, AppError, AppResult, RequestMeta};
 use rosela_audit::AuditRecord;
+use rosela_auth::authz::Principal;
+use std::collections::HashMap;
 use uuid::Uuid;
 
 /// Starts an audit record filled with request facts.
@@ -61,6 +65,38 @@ pub(crate) fn audit(
     r.ip = meta.ip.clone();
     r.request_id = meta.request_id.clone();
     r
+}
+
+/// An audit record of what a signed-in user did to one thing in a facility.
+pub(crate) fn audit_for(
+    meta: &RequestMeta,
+    p: &Principal,
+    facility: Uuid,
+    action: &str,
+    resource_type: &str,
+    resource_id: Uuid,
+) -> AuditRecord {
+    let mut r = audit(
+        meta,
+        Some(p.user_id.0),
+        Some(facility),
+        action,
+        resource_type,
+    );
+    r.resource_id = Some(resource_id.to_string());
+    r
+}
+
+/// Groups rows by the record they belong to, keeping their order.
+pub(crate) fn group_by_id<T>(
+    rows: impl IntoIterator<Item = T>,
+    id: impl Fn(&T) -> Uuid,
+) -> HashMap<Uuid, Vec<T>> {
+    let mut out: HashMap<Uuid, Vec<T>> = HashMap::new();
+    for row in rows {
+        out.entry(id(&row)).or_default().push(row);
+    }
+    out
 }
 
 /// Writes a single audit event in its own transaction (for events that

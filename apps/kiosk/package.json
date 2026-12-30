@@ -18,8 +18,8 @@
 	},
 	"dependencies": {
 		"@rosela/api-client": "workspace:*",
+		"@rosela/events": "workspace:*",
 		"@rosela/i18n": "workspace:*",
-		"@rosela/tokens": "workspace:*",
 		"@rosela/ui": "workspace:*",
 		"@rosela/voice": "workspace:*"
 	},

@@ -24,12 +24,8 @@ pub struct AccountInput {
     pub code: String,
     pub name: String,
     pub kind: AccountKind,
-    #[serde(default = "yes")]
+    #[serde(default = "crate::dto::yes")]
     pub is_active: bool,
-}
-
-fn yes() -> bool {
-    true
 }
 
 #[derive(Debug, Serialize, Deserialize, ToSchema)]

@@ -4,24 +4,13 @@
 //! Expected CSV columns (header row required): `code,display`. Extra
 //! columns are ignored. Codes are normalised to upper case without spaces.
 
-use serde::Deserialize;
+use crate::import::{self, ImportError};
 use std::io::Read;
-use thiserror::Error;
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Icd10Entry {
     pub code: String,
     pub display: String,
-}
-
-#[derive(Debug, Error)]
-pub enum ImportError {
-    #[error("CSV error: {0}")]
-    Csv(#[from] csv::Error),
-    #[error("row {row}: invalid ICD-10 code {code:?}")]
-    InvalidCode { row: usize, code: String },
-    #[error("row {row}: empty display text")]
-    EmptyDisplay { row: usize },
 }
 
 /// Checks the shape of an ICD-10 code: a letter, two digits, and an
@@ -52,35 +41,12 @@ pub fn normalize_code(code: &str) -> String {
     code.trim().replace(' ', "").to_ascii_uppercase()
 }
 
-#[derive(Deserialize)]
-struct Row {
-    code: String,
-    display: String,
-}
-
 /// Parses an ICD-10 CSV file. Stops at the first invalid row so that a bad
 /// file never half-imports.
 pub fn parse_csv(reader: impl Read) -> Result<Vec<Icd10Entry>, ImportError> {
-    let mut rdr = csv::ReaderBuilder::new()
-        .trim(csv::Trim::All)
-        .from_reader(reader);
-    let mut out = Vec::new();
-    for (i, row) in rdr.deserialize::<Row>().enumerate() {
-        let row = row?;
-        let line = i + 2;
-        let code = normalize_code(&row.code);
-        if !is_valid_code(&code) {
-            return Err(ImportError::InvalidCode { row: line, code });
-        }
-        if row.display.trim().is_empty() {
-            return Err(ImportError::EmptyDisplay { row: line });
-        }
-        out.push(Icd10Entry {
-            code,
-            display: row.display.trim().to_owned(),
-        });
-    }
-    Ok(out)
+    import::parse_csv(reader, normalize_code, is_valid_code, |code, display| {
+        Icd10Entry { code, display }
+    })
 }
 
 #[cfg(test)]

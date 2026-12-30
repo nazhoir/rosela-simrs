@@ -6,7 +6,7 @@
 //! A diet order holds from its first meal on until a later order starts.
 //! Orders, screenings and care notes are never changed; a new one follows.
 
-use super::{audit, validate};
+use super::{audit_for, lookup, validate};
 use crate::dto::{
     CareNote, CareNoteInput, Diet, DietInput, DietOrder, DietOrderInput, IntakeInput,
     MealListEntry, MealListQuery, MealRecord, NutritionRecord, Screening, ScreeningInput,
@@ -95,14 +95,7 @@ pub async fn create_diet(
     fill_diet(&mut row, input)?;
     let mut tx = app.facility_tx(facility).await?;
     repo::insert_diet(&mut tx, &row).await?;
-    let mut r = audit(
-        meta,
-        Some(p.user_id.0),
-        Some(facility),
-        "nutrition.diet.create",
-        "diet",
-    );
-    r.resource_id = Some(row.id.to_string());
+    let r = audit_for(meta, p, facility, "nutrition.diet.create", "diet", row.id);
     rosela_db::repo::audit::append(&mut tx, &r).await?;
     tx.commit().await?;
     Ok(diet_dto(row))
@@ -123,14 +116,7 @@ pub async fn update_diet(
         .ok_or(AppError::NotFound("nutrition.diet_not_found"))?;
     fill_diet(&mut row, input)?;
     repo::update_diet(&mut tx, &row).await?;
-    let mut r = audit(
-        meta,
-        Some(p.user_id.0),
-        Some(facility),
-        "nutrition.diet.update",
-        "diet",
-    );
-    r.resource_id = Some(row.id.to_string());
+    let r = audit_for(meta, p, facility, "nutrition.diet.update", "diet", row.id);
     rosela_db::repo::audit::append(&mut tx, &r).await?;
     tx.commit().await?;
     Ok(diet_dto(row))
@@ -236,9 +222,7 @@ fn stay_audit(
     action: &str,
     visit_id: Uuid,
 ) -> rosela_audit::AuditRecord {
-    let mut r = audit(meta, Some(p.user_id.0), Some(facility), action, "visit");
-    r.resource_id = Some(visit_id.to_string());
-    r
+    audit_for(meta, p, facility, action, "visit", visit_id)
 }
 
 /// Orders a diet from a meal on; it replaces the diet in force from then.
@@ -388,10 +372,7 @@ pub async fn meal_list(
 ) -> AppResult<Vec<MealListEntry>> {
     can_read(p, facility)?;
     let mut tx = app.facility_tx(facility).await?;
-    let day = match q.date {
-        Some(d) => d,
-        None => core::facility_today(&mut tx, facility).await?.0,
-    };
+    let day = lookup::day_or_today(&mut tx, facility, q.date).await?;
     Ok(repo::meal_list(&mut tx, facility, day, q.meal.as_str())
         .await?
         .into_iter()

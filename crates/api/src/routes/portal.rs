@@ -5,9 +5,10 @@
 use crate::error::{ApiResult, ErrorBody};
 use crate::extract::{Auth, Meta, PORTAL_COOKIE, PORTAL_DEVICE_COOKIE, PortalAuth, cookie};
 use crate::routes::auth::cookie_header;
-use axum::Json;
 use axum::extract::{Path, State};
 use axum::response::{IntoResponse, Response};
+use axum::routing::{get, post};
+use axum::{Json, Router};
 use http::{HeaderMap, StatusCode, header};
 use rosela_app::App;
 use rosela_app::dto::{
@@ -17,6 +18,31 @@ use rosela_app::dto::{
 };
 use rosela_app::usecase::portal as uc;
 use uuid::Uuid;
+
+pub fn routes() -> Router<App> {
+    Router::new()
+        .route("/portal/facilities", get(facilities))
+        .route("/portal/activate", post(activate))
+        .route("/portal/login", post(login))
+        .route("/portal/logout", post(logout))
+        .route("/portal/me", get(me))
+        .route("/portal/visits", get(visits))
+        .route("/portal/lab-results", get(lab_results))
+        .route("/portal/radiology-reports", get(radiology_reports))
+        .route("/portal/invoices", get(invoices))
+        .route(
+            "/facilities/{facility_id}/patients/{patient_id}/portal",
+            get(access),
+        )
+        .route(
+            "/facilities/{facility_id}/patients/{patient_id}/portal/invite",
+            post(invite),
+        )
+        .route(
+            "/facilities/{facility_id}/patients/{patient_id}/portal/revoke",
+            post(revoke),
+        )
+}
 
 /// Eight hours, the longest a portal session lives.
 const COOKIE_SECS: u64 = 8 * 3600;

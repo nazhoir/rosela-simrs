@@ -9,15 +9,14 @@
 //! invoice. When the invoice total changed after the request, the payment
 //! is kept as paid with a mismatch for the cashier to settle.
 
-use super::{audit, validate};
+use super::{audit, audit_for, secrets, validate};
 use crate::dto::{
     BankPayment, BankPaymentInput, BankPaymentQuery, BankStatementLine, MatchInput,
     PaymentGatewayInput, PaymentGatewaySettings, Reconciliation, StatementFetchInput,
 };
-use crate::events::{Event, Topic};
 use crate::state::Tx;
 use crate::usecase::billing;
-use crate::usecase::jkn::Outcome;
+use crate::usecase::outbox::Outcome;
 use crate::{App, AppError, AppResult, RequestMeta};
 use rosela_auth::authz::Principal;
 use rosela_db::repo::billing as bill;
@@ -97,14 +96,32 @@ pub async fn settings(
     })
 }
 
-pub async fn save_settings(
-    app: &App,
-    meta: &RequestMeta,
-    p: &Principal,
-    facility: Uuid,
-    input: &PaymentGatewayInput,
-) -> AppResult<PaymentGatewaySettings> {
-    p.require(FacilityId(facility), codes::GATEWAY_MANAGE)?;
+/// A new private key must be one SNAP can sign with; none keeps the old one.
+fn check_private_key(pem: Option<&str>) -> AppResult<()> {
+    if let Some(pem) = pem.filter(|v| !v.trim().is_empty()) {
+        snap::pem_to_der(pem)
+            .ok()
+            .filter(|der| ring_check(der))
+            .ok_or(AppError::invalid(
+                "private_key",
+                "payments.private_key_invalid",
+            ))?;
+    }
+    Ok(())
+}
+
+/// The checked texts of the gateway settings.
+struct GatewayTexts {
+    bank_name: String,
+    base_url: String,
+    client_key: String,
+    channel_id: String,
+    partner_service_id: String,
+    merchant_id: String,
+    account_no: String,
+}
+
+fn check_settings(input: &PaymentGatewayInput) -> AppResult<GatewayTexts> {
     let bank_name = validate::required("bank_name", &input.bank_name, 80)?;
     let base_url = validate::required("base_url", &input.base_url, 300)?;
     snap::check_url(&base_url)
@@ -132,77 +149,87 @@ pub async fn save_settings(
             "payments.valid_minutes_invalid",
         ));
     }
-    if let Some(pem) = input
-        .private_key
-        .as_deref()
-        .filter(|v| !v.trim().is_empty())
-    {
-        snap::pem_to_der(pem)
-            .ok()
-            .filter(|der| ring_check(der))
-            .ok_or(AppError::invalid(
-                "private_key",
-                "payments.private_key_invalid",
-            ))?;
-    }
+    check_private_key(input.private_key.as_deref())?;
+    Ok(GatewayTexts {
+        bank_name,
+        base_url,
+        client_key,
+        channel_id,
+        partner_service_id,
+        merchant_id,
+        account_no,
+    })
+}
+
+pub async fn save_settings(
+    app: &App,
+    meta: &RequestMeta,
+    p: &Principal,
+    facility: Uuid,
+    input: &PaymentGatewayInput,
+) -> AppResult<PaymentGatewaySettings> {
+    p.require(FacilityId(facility), codes::GATEWAY_MANAGE)?;
+    let texts = check_settings(input)?;
     let mut tx = app.facility_tx(facility).await?;
     let old = repo::get_gateway(&mut tx, facility).await?;
-    let seal = |field: &'static str, value: Option<&str>, keep: Option<&Vec<u8>>, max: usize| {
-        match validate::optional(field, value, max)? {
-            Some(v) => Ok(app.cipher.encrypt(v.as_bytes(), &aad(facility, field))),
-            None => keep
-                .cloned()
-                .ok_or(AppError::invalid(field, "common.required")),
-        }
+    let seal = |field, value: &Option<String>, stored, max| {
+        secrets::seal_or_keep(
+            app,
+            &aad(facility, field),
+            field,
+            value.as_deref(),
+            max,
+            stored,
+        )
     };
     let row = GatewayRow {
         facility_id: facility,
         enabled: input.enabled,
-        bank_name,
-        base_url,
-        client_key,
+        bank_name: texts.bank_name,
+        base_url: texts.base_url,
+        client_key: texts.client_key,
         client_secret: seal(
             "client_secret",
-            input.client_secret.as_deref(),
+            &input.client_secret,
             old.as_ref().map(|o| &o.client_secret),
-            500,
+            secrets::MAX_LEN,
         )?,
         private_key: seal(
             "private_key",
-            input.private_key.as_deref(),
+            &input.private_key,
             old.as_ref().map(|o| &o.private_key),
             10_000,
         )?,
         notify_secret: seal(
             "notify_secret",
-            input.notify_secret.as_deref(),
+            &input.notify_secret,
             old.as_ref().map(|o| &o.notify_secret),
-            500,
+            secrets::MAX_LEN,
         )?,
-        channel_id,
-        partner_service_id,
-        merchant_id,
-        account_no,
+        channel_id: texts.channel_id,
+        partner_service_id: texts.partner_service_id,
+        merchant_id: texts.merchant_id,
+        account_no: texts.account_no,
         va_enabled: input.va_enabled,
         qris_enabled: input.qris_enabled,
         valid_minutes: input.valid_minutes,
         updated_at: OffsetDateTime::now_utc(),
     };
     repo::save_gateway(&mut tx, &row, p.user_id.0).await?;
-    let mut r = audit(
+    let mut r = audit_for(
         meta,
-        Some(p.user_id.0),
-        Some(facility),
+        p,
+        facility,
         "billing.gateway.settings",
         "facility",
+        facility,
     );
-    r.resource_id = Some(facility.to_string());
     r.details = json!({
         "enabled": input.enabled,
         "bank_name": row.bank_name,
-        "client_secret_changed": input.client_secret.as_deref().is_some_and(|s| !s.trim().is_empty()),
-        "private_key_changed": input.private_key.as_deref().is_some_and(|s| !s.trim().is_empty()),
-        "notify_secret_changed": input.notify_secret.as_deref().is_some_and(|s| !s.trim().is_empty()),
+        "client_secret_changed": secrets::given(input.client_secret.as_deref()),
+        "private_key_changed": secrets::given(input.private_key.as_deref()),
+        "notify_secret_changed": secrets::given(input.notify_secret.as_deref()),
     });
     rosela_db::repo::audit::append(&mut tx, &r).await?;
     tx.commit().await?;
@@ -230,12 +257,13 @@ async fn connect(app: &App, facility: Uuid) -> AppResult<Gateway> {
         .filter(|g| g.enabled)
         .ok_or(AppError::Conflict("payments.not_configured"))?;
     drop(tx);
-    let open = |data: &[u8], what: &str| {
-        app.cipher
-            .decrypt(data, &aad(facility, what))
-            .ok()
-            .and_then(|v| String::from_utf8(v).ok())
-            .ok_or(AppError::Conflict("payments.secret_unreadable"))
+    let open = |sealed: &[u8], what: &str| {
+        secrets::open(
+            app,
+            &aad(facility, what),
+            sealed,
+            "payments.secret_unreadable",
+        )
     };
     let config = SnapConfig {
         base_url: g.base_url.clone(),
@@ -321,17 +349,24 @@ async fn load(tx: &mut Tx, facility: Uuid, id: Uuid) -> AppResult<RequestRow> {
 
 // ----- issuing ----------------------------------------------------------------------
 
-/// Issues a virtual account or a dynamic QRIS for the invoice's total.
-pub async fn issue(
+/// An invoice the bank may be asked to collect.
+struct Payable {
+    invoice: bill::InvoiceRow,
+    total: Decimal,
+    amount: Rupiah,
+    reference: String,
+    patient_name: String,
+}
+
+/// Checks that the invoice can be paid with this method, for the total the
+/// cashier saw, and takes the next reference.
+async fn payable(
     app: &App,
-    meta: &RequestMeta,
-    p: &Principal,
     facility: Uuid,
+    gw: &Gateway,
     invoice_id: Uuid,
     input: &BankPaymentInput,
-) -> AppResult<BankPayment> {
-    p.require(FacilityId(facility), codes::INVOICE_MANAGE)?;
-    let gw = connect(app, facility).await?;
+) -> AppResult<Payable> {
     let enabled = match input.method {
         BankMethod::VirtualAccount => gw.va_enabled,
         BankMethod::Qris => gw.qris_enabled,
@@ -340,22 +375,11 @@ pub async fn issue(
         return Err(AppError::invalid("method", "payments.method_disabled"));
     }
     let mut tx = app.facility_tx(facility).await?;
-    let found = bill::get_invoice(&mut tx, facility, invoice_id)
-        .await?
-        .ok_or(AppError::NotFound("billing.invoice_not_found"))?;
-    let inv = bill::invoice_of_visit(&mut tx, facility, found.visit_id)
-        .await?
-        .filter(|i| i.id == invoice_id)
-        .ok_or(AppError::Conflict("billing.invoice_void"))?;
-    if inv.status == InvoiceStatus::Paid.as_str() {
-        return Err(AppError::Conflict("billing.invoice_paid"));
-    }
-    let v = billing::ready_visit(&mut tx, facility, inv.visit_id).await?;
+    let (inv, v) = billing::unpaid_invoice(&mut tx, facility, invoice_id).await?;
     if Payer::parse(&v.payer) == Some(Payer::Bpjs) {
         return Err(AppError::invalid("method", "billing.method_payer_mismatch"));
     }
-    let (lines, total) = billing::charges(&mut tx, facility, &v).await?;
-    bill::replace_lines(&mut tx, facility, inv.id, &lines, total).await?;
+    let total = billing::refresh(&mut tx, facility, inv.id, &v).await?;
     if total != input.expected_total.round_dp(2) {
         tx.commit().await?;
         return Err(AppError::Conflict("billing.total_changed"));
@@ -377,6 +401,33 @@ pub async fn issue(
         .map(|p| p.full_name)
         .unwrap_or_default();
     tx.commit().await?;
+    Ok(Payable {
+        invoice: inv,
+        total,
+        amount,
+        reference,
+        patient_name,
+    })
+}
+
+/// Issues a virtual account or a dynamic QRIS for the invoice's total.
+pub async fn issue(
+    app: &App,
+    meta: &RequestMeta,
+    p: &Principal,
+    facility: Uuid,
+    invoice_id: Uuid,
+    input: &BankPaymentInput,
+) -> AppResult<BankPayment> {
+    p.require(FacilityId(facility), codes::INVOICE_MANAGE)?;
+    let gw = connect(app, facility).await?;
+    let Payable {
+        invoice,
+        total,
+        amount,
+        reference,
+        patient_name,
+    } = payable(app, facility, &gw, invoice_id, input).await?;
 
     let expires_at = OffsetDateTime::now_utc() + Duration::minutes(gw.valid_minutes.into());
     let created = gw
@@ -391,6 +442,17 @@ pub async fn issue(
         .await
         .map_err(upstream)?;
 
+    let (virtual_account_no, qr_content) = match input.method {
+        BankMethod::VirtualAccount => {
+            let number = created.virtual_account_no.as_deref();
+            (Some(number.unwrap_or(&created.provider_reference)), None)
+        }
+        BankMethod::Qris => (
+            None,
+            Some(created.qr_content.as_deref().unwrap_or_default()),
+        ),
+    };
+
     let mut tx = app.facility_tx(facility).await?;
     let id = Uuid::now_v7();
     repo::insert_request(
@@ -398,24 +460,13 @@ pub async fn issue(
         &NewRequest {
             id,
             facility_id: facility,
-            invoice_id: inv.id,
+            invoice_id: invoice.id,
             reference: &reference,
             method: input.method.as_str(),
             amount: total,
             provider_reference: &created.provider_reference,
-            virtual_account_no: match input.method {
-                BankMethod::VirtualAccount => Some(
-                    created
-                        .virtual_account_no
-                        .as_deref()
-                        .unwrap_or(&created.provider_reference),
-                ),
-                BankMethod::Qris => None,
-            },
-            qr_content: match input.method {
-                BankMethod::Qris => Some(created.qr_content.as_deref().unwrap_or_default()),
-                BankMethod::VirtualAccount => None,
-            },
+            virtual_account_no,
+            qr_content,
             expires_at,
             created_by: p.user_id.0,
         },
@@ -425,22 +476,20 @@ pub async fn issue(
         AppError::Conflict(_) => AppError::Conflict("payments.request_pending"),
         other => other,
     })?;
-    let mut r = audit(
+    let mut r = audit_for(
         meta,
-        Some(p.user_id.0),
-        Some(facility),
+        p,
+        facility,
         "billing.bank_payment.issue",
         "invoice",
+        invoice.id,
     );
-    r.resource_id = Some(inv.id.to_string());
     r.details = json!({ "method": input.method.as_str(), "reference": reference,
                         "amount": total.to_string() });
     rosela_db::repo::audit::append(&mut tx, &r).await?;
     let out = dto(load(&mut tx, facility, id).await?);
     tx.commit().await?;
-    app.events
-        .to_facility(facility, Topic::Billing, Event::billing_changed(v.id))
-        .await;
+    app.events.billing_changed(facility, invoice.visit_id).await;
     Ok(out)
 }
 
@@ -512,13 +561,7 @@ pub async fn confirm(app: &App, facility: Uuid, id: Uuid) -> AppResult<RequestRo
     }
     let out = load(&mut tx, facility, id).await?;
     tx.commit().await?;
-    app.events
-        .to_facility(
-            facility,
-            Topic::Billing,
-            Event::billing_changed(out.visit_id),
-        )
-        .await;
+    app.events.billing_changed(facility, out.visit_id).await;
     Ok(out)
 }
 
@@ -612,14 +655,14 @@ pub async fn cancel(
     if !repo::set_status(&mut tx, facility, id, "cancelled", false).await? {
         return Err(AppError::Conflict("payments.not_pending"));
     }
-    let mut a = audit(
+    let mut a = audit_for(
         meta,
-        Some(p.user_id.0),
-        Some(facility),
+        p,
+        facility,
         "billing.bank_payment.cancel",
         "invoice",
+        r.invoice_id,
     );
-    a.resource_id = Some(r.invoice_id.to_string());
     a.details = json!({ "reference": r.reference });
     rosela_db::repo::audit::append(&mut tx, &a).await?;
     let out = dto(load(&mut tx, facility, id).await?);
@@ -798,14 +841,14 @@ pub async fn fetch_statement(
         }
     }
     let matched = repo::auto_match(&mut tx, facility).await?;
-    let mut a = audit(
+    let mut a = audit_for(
         meta,
-        Some(p.user_id.0),
-        Some(facility),
+        p,
+        facility,
         "billing.statement.fetch",
         "facility",
+        facility,
     );
-    a.resource_id = Some(facility.to_string());
     a.details = json!({ "date": day.to_string(), "lines": lines.len(), "new": added,
                         "matched": matched });
     rosela_db::repo::audit::append(&mut tx, &a).await?;
@@ -838,14 +881,14 @@ pub async fn match_line(
     let date = repo::line_day(&mut tx, facility, line_id)
         .await?
         .ok_or(AppError::NotFound("payments.line_not_found"))?;
-    let mut a = audit(
+    let mut a = audit_for(
         meta,
-        Some(p.user_id.0),
-        Some(facility),
+        p,
+        facility,
         "billing.statement.match",
         "statement_line",
+        line_id,
     );
-    a.resource_id = Some(line_id.to_string());
     a.details = json!({ "request_id": input.request_id });
     rosela_db::repo::audit::append(&mut tx, &a).await?;
     let out = reconciliation_of(&mut tx, facility, date).await?;

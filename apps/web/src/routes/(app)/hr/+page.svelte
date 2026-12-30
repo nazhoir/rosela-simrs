@@ -9,7 +9,7 @@
 	import { api } from '#lib/api.js';
 	import FormActions from '#lib/components/form-actions.svelte';
 	import FormError from '#lib/components/form-error.svelte';
-	import { formatDate, formatTime } from '#lib/format.js';
+	import { formatDate, formatTime, today } from '#lib/format.js';
 	import { session } from '#lib/session.svelte.js';
 
 	type View = 'roster' | 'attendance' | 'leave' | 'recap' | 'shifts';
@@ -18,7 +18,6 @@
 		manage: session.can('hr.roster.manage'),
 		approve: session.can('hr.leave.approve')
 	};
-	const today = () => new Date().toLocaleDateString('sv-SE', { timeZone: 'Asia/Jakarta' });
 	const addDays = (day: string, n: number) =>
 		new Date(Date.parse(`${day}T00:00:00Z`) + n * 86_400_000).toISOString().slice(0, 10);
 	const weekStart = (day: string) => {

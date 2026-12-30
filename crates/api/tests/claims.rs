@@ -132,28 +132,6 @@ async fn eklaim_ws(State(m): State<EklaimMock>, body: Bytes) -> Response {
     }
 }
 
-async fn serve(router: Router) -> String {
-    let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
-    let addr = listener.local_addr().unwrap();
-    tokio::spawn(async move { axum::serve(listener, router).await.unwrap() });
-    format!("http://{addr}")
-}
-
-fn id(res: &Res) -> String {
-    res.body["id"].as_str().unwrap().to_owned()
-}
-
-async fn tariff(c: &mut Client, f: &str, code: &str, name: &str, amount: &str) -> String {
-    let res = c
-        .post(
-            &format!("/api/v1/facilities/{f}/tariffs"),
-            json!({ "code": code, "name": name, "amount": amount }),
-        )
-        .await;
-    assert_eq!(res.status, StatusCode::CREATED, "{}", res.body);
-    id(&res)
-}
-
 fn last<'a>(calls: &'a [(String, Value)], method: &str) -> &'a Value {
     &calls.iter().rev().find(|c| c.0 == method).unwrap().1
 }

@@ -4,14 +4,31 @@
 
 use crate::error::{ApiResult, ErrorBody};
 use crate::extract::Auth;
-use axum::Json;
 use axum::extract::{Path, Query, State};
+use axum::routing::get;
+use axum::{Json, Router};
 use rosela_app::App;
 use rosela_app::dto::{
     InpatientReport, MorbidityQuery, MorbidityReport, OutpatientReport, ReportQuery,
 };
 use rosela_app::usecase::report as uc;
 use uuid::Uuid;
+
+pub fn routes() -> Router<App> {
+    Router::new()
+        .route(
+            "/facilities/{facility_id}/reports/inpatient",
+            get(inpatient),
+        )
+        .route(
+            "/facilities/{facility_id}/reports/morbidity",
+            get(morbidity),
+        )
+        .route(
+            "/facilities/{facility_id}/reports/outpatient",
+            get(outpatient),
+        )
+}
 
 /// The inpatient census of each ward with BOR, ALOS, TOI, BTO, GDR and NDR
 #[utoipa::path(get, path = "/api/v1/facilities/{facility_id}/reports/inpatient", operation_id = "inpatientReport", tag = "reports",

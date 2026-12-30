@@ -14,7 +14,7 @@ function tauriInvoke(): Invoke | null {
 }
 
 /** Where the counter's printer is, as the desktop shell stores it. */
-export type PrinterTarget =
+type PrinterTarget =
 	{ kind: 'network'; host: string; port: number } | { kind: 'device'; path: string };
 
 export type Printer = {

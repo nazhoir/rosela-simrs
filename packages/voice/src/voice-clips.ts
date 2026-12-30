@@ -12,7 +12,7 @@
 // To add a word, add it here (or record `w_<word>.wav` for a custom pack)
 // and rebuild the pack with `bun run voice:build` in packages/voice.
 
-export const PHRASES: Record<string, string> = {
+const PHRASES: Record<string, string> = {
 	call_number: 'Nomor antrean',
 	call_go_to: 'silakan ke',
 	call_go_to_screen: 'silakan menuju ruangan yang tertera di layar',
@@ -70,7 +70,7 @@ export const NUMBERS: Record<string, string> = {
 };
 
 /** Words and short phrases found in names of units, as they are spoken. */
-export const WORDS: string[] = [
+const WORDS: string[] = [
 	'poli',
 	'poliklinik',
 	'klinik',
@@ -163,7 +163,7 @@ export const ALIASES: Record<string, string> = {
 };
 
 /** The clip id of a word or phrase of a unit name. */
-export function wordId(phrase: string): string {
+function wordId(phrase: string): string {
 	return `w_${phrase.trim().toLowerCase().split(/\s+/).join('_')}`;
 }
 

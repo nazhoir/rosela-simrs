@@ -56,18 +56,29 @@ pub async fn insert_arrival(c: &mut PgConnection, a: &NewArrival<'_>) -> sqlx::R
     Ok(())
 }
 
+/// Reads `ArrivalRow`: the columns and tables every query of it shares, then the
+/// rest of the query.
+macro_rules! select_arrival {
+    ($rest:literal, $($arg:expr),+ $(,)?) => {
+        sqlx::query_as!(
+            ArrivalRow,
+            "SELECT a.visit_id, a.facility_id, a.arrived_at, a.arrival_mode, a.referred_from,
+                a.brought_by, a.case_kind, a.chief_complaint, a.triage_level, a.triaged_at,
+                a.disposition, a.disposition_at, u.display_name AS \"disposition_by_name?\",
+                a.destination, a.disposition_reason, a.time_of_death, a.disposition_note
+         FROM emergency.arrival a" + $rest,
+            $($arg),+
+        )
+    };
+}
+
 pub async fn get_arrival(
     c: &mut PgConnection,
     facility_id: Uuid,
     visit_id: Uuid,
 ) -> sqlx::Result<Option<ArrivalRow>> {
-    sqlx::query_as!(
-        ArrivalRow,
-        "SELECT a.visit_id, a.facility_id, a.arrived_at, a.arrival_mode, a.referred_from,
-                a.brought_by, a.case_kind, a.chief_complaint, a.triage_level, a.triaged_at,
-                a.disposition, a.disposition_at, u.display_name AS \"disposition_by_name?\",
-                a.destination, a.disposition_reason, a.time_of_death, a.disposition_note
-         FROM emergency.arrival a
+    select_arrival!(
+        "
          LEFT JOIN iam.user_account u ON u.id = a.disposition_by
          WHERE a.facility_id = $1 AND a.visit_id = $2",
         facility_id,
@@ -85,13 +96,8 @@ pub async fn board(
     unit_id: Option<Uuid>,
     since: OffsetDateTime,
 ) -> sqlx::Result<Vec<ArrivalRow>> {
-    sqlx::query_as!(
-        ArrivalRow,
-        "SELECT a.visit_id, a.facility_id, a.arrived_at, a.arrival_mode, a.referred_from,
-                a.brought_by, a.case_kind, a.chief_complaint, a.triage_level, a.triaged_at,
-                a.disposition, a.disposition_at, u.display_name AS \"disposition_by_name?\",
-                a.destination, a.disposition_reason, a.time_of_death, a.disposition_note
-         FROM emergency.arrival a
+    select_arrival!(
+        "
          JOIN visit.visit v ON v.id = a.visit_id
          LEFT JOIN iam.user_account u ON u.id = a.disposition_by
          WHERE a.facility_id = $1

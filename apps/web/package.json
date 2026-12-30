@@ -5,7 +5,6 @@
 	"license": "AGPL-3.0-or-later",
 	"type": "module",
 	"imports": {
-		"#lib": "./src/lib/index.js",
 		"#lib/*": "./src/lib/*"
 	},
 	"scripts": {
@@ -21,9 +20,9 @@
 	},
 	"dependencies": {
 		"@rosela/api-client": "workspace:*",
+		"@rosela/events": "workspace:*",
 		"@rosela/forms": "workspace:*",
 		"@rosela/i18n": "workspace:*",
-		"@rosela/tokens": "workspace:*",
 		"@rosela/ui": "workspace:*",
 		"@rosela/voice": "workspace:*",
 		"qrcode": "^1.5.4",

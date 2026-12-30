@@ -153,20 +153,31 @@ pub async fn insert_request(c: &mut PgConnection, r: &NewRequest<'_>) -> sqlx::R
     Ok(())
 }
 
-pub async fn get_request(
-    c: &mut PgConnection,
-    facility_id: Uuid,
-    id: Uuid,
-) -> sqlx::Result<Option<RequestRow>> {
-    sqlx::query_as!(
-        RequestRow,
-        "SELECT r.id, r.facility_id, r.invoice_id, i.number AS invoice_number, i.visit_id,
+/// Reads `RequestRow`: the columns and tables every query of it shares, then the
+/// rest of the query.
+macro_rules! select_request {
+    ($rest:literal, $($arg:expr),+ $(,)?) => {
+        sqlx::query_as!(
+            RequestRow,
+            "SELECT r.id, r.facility_id, r.invoice_id, i.number AS invoice_number, i.visit_id,
                 p.full_name AS patient_name, r.reference, r.method, r.amount, r.status,
                 r.provider_reference, r.virtual_account_no, r.qr_content, r.expires_at,
                 r.created_by, r.created_at, r.checked_at, r.paid_at, r.mismatch
          FROM billing.payment_request r
          JOIN billing.invoice i ON i.id = r.invoice_id
-         JOIN patient.patient p ON p.id = i.patient_id
+         JOIN patient.patient p ON p.id = i.patient_id" + $rest,
+            $($arg),+
+        )
+    };
+}
+
+pub async fn get_request(
+    c: &mut PgConnection,
+    facility_id: Uuid,
+    id: Uuid,
+) -> sqlx::Result<Option<RequestRow>> {
+    select_request!(
+        "
          WHERE r.facility_id = $1 AND r.id = $2",
         facility_id,
         id
@@ -212,15 +223,8 @@ pub async fn list_requests(
     invoice_id: Option<Uuid>,
     day: Option<Date>,
 ) -> sqlx::Result<Vec<RequestRow>> {
-    sqlx::query_as!(
-        RequestRow,
-        "SELECT r.id, r.facility_id, r.invoice_id, i.number AS invoice_number, i.visit_id,
-                p.full_name AS patient_name, r.reference, r.method, r.amount, r.status,
-                r.provider_reference, r.virtual_account_no, r.qr_content, r.expires_at,
-                r.created_by, r.created_at, r.checked_at, r.paid_at, r.mismatch
-         FROM billing.payment_request r
-         JOIN billing.invoice i ON i.id = r.invoice_id
-         JOIN patient.patient p ON p.id = i.patient_id
+    select_request!(
+        "
          JOIN core.facility f ON f.id = r.facility_id
          WHERE r.facility_id = $1
            AND ($2::uuid IS NULL OR r.invoice_id = $2)

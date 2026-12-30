@@ -51,7 +51,6 @@ rosela-payments-snap.workspace = true
 ring.workspace = true
 reqwest.workspace = true
 webauthn-authenticator-rs = { version = "0.5", features = ["softpasskey"] }
-webauthn-rs.workspace = true
 http-body-util = "0.1"
 sha2.workspace = true
 time.workspace = true

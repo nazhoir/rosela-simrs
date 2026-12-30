@@ -17,6 +17,7 @@
 	} from '@rosela/ui';
 	import { onMount } from 'svelte';
 	import { api } from '#lib/api.js';
+	import { poll } from '#lib/browser.js';
 	import FormActions from '#lib/components/form-actions.svelte';
 	import Facts from '#lib/components/facts.svelte';
 	import FormError from '#lib/components/form-error.svelte';
@@ -64,9 +65,7 @@
 
 	onMount(() => {
 		void loadSettings();
-		void loadItems();
-		const timer = setInterval(loadItems, 30_000);
-		return () => clearInterval(timer);
+		return poll(loadItems);
 	});
 
 	function start() {

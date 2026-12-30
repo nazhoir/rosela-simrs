@@ -342,17 +342,28 @@ pub async fn insert_control(c: &mut PgConnection, n: &NewControl<'_>) -> sqlx::R
     Ok(id)
 }
 
+/// Reads `ControlRow`: the columns and tables every query of it shares, then the
+/// rest of the query.
+macro_rules! select_control {
+    ($rest:literal, $($arg:expr),+ $(,)?) => {
+        sqlx::query_as!(
+            ControlRow,
+            "SELECT l.id, l.facility_id, l.visit_id, l.sep_number, l.number, l.planned_date,
+                l.unit_id, u.name AS unit_name, l.employee_id, e.full_name AS doctor_name,
+                l.created_at
+         FROM integration.bpjs_control_letter l" + $rest,
+            $($arg),+
+        )
+    };
+}
+
 pub async fn controls_of_visit(
     c: &mut PgConnection,
     facility_id: Uuid,
     visit_id: Uuid,
 ) -> sqlx::Result<Vec<ControlRow>> {
-    sqlx::query_as!(
-        ControlRow,
-        "SELECT l.id, l.facility_id, l.visit_id, l.sep_number, l.number, l.planned_date,
-                l.unit_id, u.name AS unit_name, l.employee_id, e.full_name AS doctor_name,
-                l.created_at
-         FROM integration.bpjs_control_letter l
+    select_control!(
+        "
          JOIN core.unit u ON u.id = l.unit_id
          JOIN core.employee e ON e.id = l.employee_id
          WHERE l.facility_id = $1 AND l.visit_id = $2
@@ -371,12 +382,8 @@ pub async fn controls_of_patient(
     patient_id: Uuid,
     from: Date,
 ) -> sqlx::Result<Vec<ControlRow>> {
-    sqlx::query_as!(
-        ControlRow,
-        "SELECT l.id, l.facility_id, l.visit_id, l.sep_number, l.number, l.planned_date,
-                l.unit_id, u.name AS unit_name, l.employee_id, e.full_name AS doctor_name,
-                l.created_at
-         FROM integration.bpjs_control_letter l
+    select_control!(
+        "
          JOIN visit.visit v ON v.id = l.visit_id
          JOIN core.unit u ON u.id = l.unit_id
          JOIN core.employee e ON e.id = l.employee_id

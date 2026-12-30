@@ -1,14 +1,25 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 use crate::error::{ApiResult, ErrorBody};
 use crate::extract::{Auth, Meta};
-use axum::Json;
 use axum::extract::{Path, State};
+use axum::routing::get;
+use axum::{Json, Router};
 use rosela_app::App;
 use rosela_app::dto::{
     ReleaseInfo, TelemetryPreview, TelemetrySettingsInput, TelemetrySettingsView,
 };
 use rosela_app::usecase::telemetry as uc;
 use uuid::Uuid;
+
+pub fn routes() -> Router<App> {
+    Router::new()
+        .route(
+            "/facilities/{facility_id}/telemetry",
+            get(get_settings).put(update_settings),
+        )
+        .route("/facilities/{facility_id}/telemetry/preview", get(preview))
+        .route("/telemetry/release", get(release))
+}
 
 #[utoipa::path(get, path = "/api/v1/facilities/{facility_id}/telemetry", operation_id = "getTelemetrySettings", tag = "telemetry",
     params(("facility_id" = Uuid, Path)), responses((status = 200, body = TelemetrySettingsView), (status = 403, body = ErrorBody)))]

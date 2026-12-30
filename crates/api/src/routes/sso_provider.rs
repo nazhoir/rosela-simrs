@@ -4,10 +4,11 @@
 //! applications.
 
 use crate::error::{ApiResult, ErrorBody};
-use crate::extract::{Auth, Meta, session_token};
+use crate::extract::{Auth, Meta, authorization, session_token};
 use axum::extract::{Path, Query, State};
 use axum::response::{IntoResponse, Redirect, Response};
-use axum::{Form, Json};
+use axum::routing::{get, post, put};
+use axum::{Form, Json, Router};
 use base64::Engine;
 use base64::engine::general_purpose::STANDARD;
 use http::{HeaderMap, HeaderValue, StatusCode, header};
@@ -19,8 +20,22 @@ use rosela_app::dto::{
 };
 use rosela_app::usecase::auth;
 use rosela_app::usecase::sso_provider::{self as uc, Authorize};
+use serde::Serialize;
 use serde_json::Value;
 use uuid::Uuid;
+
+pub fn routes() -> Router<App> {
+    Router::new()
+        .route("/sso/.well-known/openid-configuration", get(discovery))
+        .route("/sso/jwks", get(jwks))
+        .route("/sso/authorize", get(authorize))
+        .route("/sso/token", post(token))
+        .route("/sso/consent", get(consent_info).post(decide_consent))
+        .route("/sso/userinfo", get(userinfo).post(userinfo))
+        .route("/sso/clients", get(clients).post(create_client))
+        .route("/sso/clients/{client_id}", put(update_client))
+        .route("/sso/clients/{client_id}/secret", post(rotate_secret))
+}
 
 /// The OpenID Connect discovery document, also served at
 /// `/.well-known/openid-configuration`
@@ -84,6 +99,25 @@ pub(crate) fn basic(headers: &HeaderMap) -> Option<(String, String)> {
     Some((unescape(id)?, unescape(secret)?))
 }
 
+/// What a 401 says about a missing, wrong or expired access token.
+pub(crate) const INVALID_TOKEN: &str = "Bearer error=\"invalid_token\"";
+
+pub(crate) fn challenge(res: &mut Response, value: &'static str) {
+    res.headers_mut()
+        .insert(header::WWW_AUTHENTICATE, HeaderValue::from_static(value));
+}
+
+/// The answer of a token endpoint that refuses a client; a 401 also names
+/// how to authenticate.
+pub(crate) fn token_refused(status: u16, body: &impl Serialize, realm: &'static str) -> Response {
+    let status = StatusCode::from_u16(status).unwrap_or(StatusCode::BAD_REQUEST);
+    let mut res = (status, Json(body)).into_response();
+    if status == StatusCode::UNAUTHORIZED {
+        challenge(&mut res, realm);
+    }
+    res
+}
+
 /// Exchanges an authorization code for an access token and an ID token
 #[utoipa::path(post, path = "/api/v1/sso/token", operation_id = "ssoToken", tag = "sso",
     request_body(content = TokenRequest, content_type = "application/x-www-form-urlencoded"),
@@ -96,17 +130,7 @@ pub async fn token(
 ) -> Response {
     match uc::token(&app, &meta, basic(&headers), &req).await {
         Ok(t) => Json(t).into_response(),
-        Err(f) => {
-            let status = StatusCode::from_u16(f.status).unwrap_or(StatusCode::BAD_REQUEST);
-            let mut res = (status, Json(f.body)).into_response();
-            if status == StatusCode::UNAUTHORIZED {
-                res.headers_mut().insert(
-                    header::WWW_AUTHENTICATE,
-                    HeaderValue::from_static("Basic realm=\"rosela\""),
-                );
-            }
-            res
-        }
+        Err(f) => token_refused(f.status, &f.body, "Basic realm=\"rosela\""),
     }
 }
 
@@ -114,20 +138,12 @@ pub async fn token(
 #[utoipa::path(get, path = "/api/v1/sso/userinfo", operation_id = "ssoUserinfo", tag = "sso",
     responses((status = 200, body = UserInfo), (status = 401, body = ErrorBody)))]
 pub async fn userinfo(State(app): State<App>, headers: HeaderMap) -> ApiResult<Response> {
-    let bearer = headers
-        .get(header::AUTHORIZATION)
-        .and_then(|v| v.to_str().ok())
-        .and_then(|v| v.strip_prefix("Bearer "))
-        .map(str::trim)
-        .unwrap_or_default();
+    let bearer = authorization(&headers, "Bearer").unwrap_or_default();
     match uc::userinfo(&app, bearer).await {
         Ok(u) => Ok(Json(u).into_response()),
         Err(rosela_app::AppError::Unauthenticated(_)) => {
             let mut res = StatusCode::UNAUTHORIZED.into_response();
-            res.headers_mut().insert(
-                header::WWW_AUTHENTICATE,
-                HeaderValue::from_static("Bearer error=\"invalid_token\""),
-            );
+            challenge(&mut res, INVALID_TOKEN);
             Ok(res)
         }
         Err(e) => Err(e.into()),

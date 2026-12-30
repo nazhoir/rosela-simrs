@@ -11,11 +11,13 @@
 //! Field names follow the Antrean Online catalogue as bridging libraries
 //! describe it; check them against the version BPJS gives the facility.
 
-use super::{audit, validate};
+use super::{audit_for, secrets, validate};
 use crate::dto::{
     AntreanSettings, AntreanSettingsInput, JknBookRequest, JknBookingRequest, JknStatusRequest,
 };
 use crate::state::Tx;
+use crate::usecase::outbox::Outcome;
+use crate::usecase::visits::take_number;
 use crate::{App, AppError, AppResult, RequestMeta};
 use base64::Engine;
 use base64::engine::general_purpose::URL_SAFE_NO_PAD;
@@ -29,7 +31,7 @@ use rosela_domain::jkn::{
     booking_code, format_hours, parse_hours, task, utc_offset_hours, visit_kind,
 };
 use rosela_domain::permission::codes;
-use rosela_domain::visit::{Payer, VisitSource, VisitStatus, default_queue_prefix, queue_code};
+use rosela_domain::visit::{Payer, VisitSource, VisitStatus};
 use rosela_integrations::bpjs::{self as client, BpjsConfig, Client, Service};
 use serde_json::{Value, json};
 use time::{Date, OffsetDateTime, PrimitiveDateTime, Time, UtcOffset};
@@ -43,10 +45,6 @@ const TOKEN_SECS: i64 = 3600;
 const MINUTES_PER_PATIENT: i64 = 10;
 /// The quota reported for a schedule without one.
 const OPEN_QUOTA: i64 = 999;
-
-fn aad(facility: Uuid, what: &str) -> Vec<u8> {
-    format!("bpjs:{what}:{facility}").into_bytes()
-}
 
 fn ws_path(facility: Uuid) -> String {
     format!("/api/v1/jkn/{facility}")
@@ -87,10 +85,10 @@ pub async fn save_settings(
         .await?
         .ok_or(AppError::Conflict("bpjs.not_configured"))?;
     let user_key = match validate::optional("user_key", input.user_key.as_deref(), 500)? {
-        Some(k) => Some(
-            app.cipher
-                .encrypt(k.as_bytes(), &aad(facility, "antrean_user_key")),
-        ),
+        Some(k) => Some(app.cipher.encrypt(
+            k.as_bytes(),
+            &secrets::bpjs_aad(facility, "antrean_user_key"),
+        )),
         None => old.antrean_user_key.clone(),
     };
     let password = match input
@@ -129,18 +127,18 @@ pub async fn save_settings(
         password.as_deref(),
     )
     .await?;
-    let mut r = audit(
+    let mut r = audit_for(
         meta,
-        Some(p.user_id.0),
-        Some(facility),
+        p,
+        facility,
         "integration.bpjs.antrean",
         "facility",
+        facility,
     );
-    r.resource_id = Some(facility.to_string());
     r.details = json!({
         "enabled": input.enabled,
-        "user_key_changed": input.user_key.as_deref().is_some_and(|s| !s.trim().is_empty()),
-        "password_changed": input.ws_password.as_deref().is_some_and(|s| !s.trim().is_empty()),
+        "user_key_changed": secrets::given(input.user_key.as_deref()),
+        "password_changed": secrets::given(input.ws_password.as_deref()),
     });
     rosela_db::repo::audit::append(&mut tx, &r).await?;
     tx.commit().await?;
@@ -262,24 +260,12 @@ pub(crate) async fn cancelled(
     Ok(())
 }
 
-pub enum Outcome {
-    Done,
-    Retry(String),
-}
-
 async fn connect(app: &App, facility: Uuid) -> AppResult<Client> {
     let mut tx = app.facility_tx(facility).await?;
     let s = repo::get_setting(&mut tx, facility)
         .await?
         .ok_or(AppError::Conflict("bpjs.not_configured"))?;
     drop(tx);
-    let open = |data: &[u8], what: &str| {
-        app.cipher
-            .decrypt(data, &aad(facility, what))
-            .ok()
-            .and_then(|v| String::from_utf8(v).ok())
-            .ok_or(AppError::Conflict("bpjs.secret_unreadable"))
-    };
     let (Some(url), Some(key)) = (s.antrean_url.as_deref(), s.antrean_user_key.as_deref()) else {
         return Err(AppError::Conflict("bpjs.not_configured"));
     };
@@ -288,8 +274,8 @@ async fn connect(app: &App, facility: Uuid) -> AppResult<Client> {
         &BpjsConfig {
             base_url: url.to_owned(),
             cons_id: s.cons_id.clone(),
-            secret: open(&s.secret, "secret")?,
-            user_key: open(key, "antrean_user_key")?,
+            secret: secrets::open_bpjs(app, facility, "secret", &s.secret)?,
+            user_key: secrets::open_bpjs(app, facility, "antrean_user_key", key)?,
         },
     )
     .map_err(|_| AppError::Conflict("bpjs.not_configured"))
@@ -589,6 +575,9 @@ fn parse_day(value: &str) -> Option<Date> {
     .ok()
 }
 
+/// How many days ahead Mobile JKN may book.
+const BOOKING_DAYS: i64 = 90;
+
 struct Target {
     unit: repo::Named,
     doctor: repo::Named,
@@ -678,6 +667,108 @@ pub async fn ws_book(app: &App, facility: Uuid, req: &JknBookRequest) -> WsReply
     }
 }
 
+/// The patient by NIK, or else by the record number Mobile JKN sends.
+async fn registered_patient(
+    tx: &mut Tx,
+    facility: Uuid,
+    req: &JknBookRequest,
+) -> Result<Option<patient::PatientRow>, WsReply> {
+    let found = patient::find_by_identifier(tx, facility, None, Some(req.nik.trim()))
+        .await
+        .map_err(internal)?;
+    Ok(
+        match (
+            found,
+            req.norm.as_deref().map(str::trim).filter(|s| !s.is_empty()),
+        ) {
+            (Some(p), _) => Some(p),
+            (None, Some(mrn)) => patient::find_by_identifier(tx, facility, Some(mrn), None)
+                .await
+                .map_err(internal)?,
+            (None, None) => None,
+        },
+    )
+}
+
+/// Bookings are taken from today up to `BOOKING_DAYS` ahead.
+async fn check_day(tx: &mut Tx, facility: Uuid, day: Date) -> Result<(), WsReply> {
+    let (today, _) = core::facility_today(tx, facility).await.map_err(internal)?;
+    if day < today {
+        return Err(WsReply::refuse("Tanggal periksa sudah lewat"));
+    }
+    if day > today + time::Duration::days(BOOKING_DAYS) {
+        return Err(WsReply::refuse("Tanggal periksa terlalu jauh"));
+    }
+    Ok(())
+}
+
+/// One number per patient, unit and day, while the schedule has room.
+async fn check_free(tx: &mut Tx, t: &Target, patient_id: Uuid) -> Result<(), WsReply> {
+    if visits::has_open_visit(tx, patient_id, t.unit.id, t.day)
+        .await
+        .map_err(internal)?
+    {
+        return Err(WsReply::refuse(
+            "Nomor antrean hanya dapat diambil 1 kali pada tanggal dan poli yang sama",
+        ));
+    }
+    if let Some(q) = t.slot.quota
+        && visits::count_on_schedule(tx, t.slot.id, t.day)
+            .await
+            .map_err(internal)?
+            >= i64::from(q)
+    {
+        return Err(WsReply::refuse("Kuota jadwal dokter sudah penuh"));
+    }
+    Ok(())
+}
+
+/// An audit record of something Mobile JKN did to a visit.
+fn queue_audit(action: &'static str, facility: Uuid, visit_id: Uuid) -> rosela_audit::AuditRecord {
+    let mut r = rosela_audit::AuditRecord::now(action, "visit");
+    r.facility_id = Some(facility);
+    r.resource_id = Some(visit_id.to_string());
+    r
+}
+
+/// Registers the visit with the next queue number of the unit.
+async fn insert_visit(
+    tx: &mut Tx,
+    facility: Uuid,
+    t: &Target,
+    patient_id: Uuid,
+) -> Result<(Uuid, i32, String), WsReply> {
+    let unit = core::get_unit(tx, facility, t.unit.id)
+        .await
+        .map_err(internal)?
+        .ok_or_else(|| WsReply::refuse("Poli tidak ditemukan"))?;
+    let (number, code) = take_number(tx, facility, &unit, t.day)
+        .await
+        .map_err(internal)?;
+    let visit_id = Uuid::now_v7();
+    visits::insert(
+        tx,
+        &NewVisit {
+            id: visit_id,
+            facility_id: facility,
+            patient_id,
+            unit_id: unit.id,
+            practitioner_id: Some(t.doctor.id),
+            schedule_id: Some(t.slot.id),
+            visit_date: t.day,
+            payer: Payer::Bpjs.as_str().into(),
+            queue_number: number,
+            queue_code: code.clone(),
+            source: VisitSource::MobileJkn.as_str().into(),
+            registered_by: None,
+            registered_device: None,
+        },
+    )
+    .await
+    .map_err(internal)?;
+    Ok((visit_id, number, code))
+}
+
 async fn book(app: &App, facility: Uuid, req: &JknBookRequest) -> Result<WsReply, WsReply> {
     let mut tx = app.facility_tx(facility).await.map_err(internal)?;
     let card = rosela_domain::bpjs::check_card(&req.nomorkartu)
@@ -696,84 +787,16 @@ async fn book(app: &App, facility: Uuid, req: &JknBookRequest) -> Result<WsReply
         &req.jampraktek,
     )
     .await?;
-    let (today, _) = core::facility_today(&mut tx, facility)
-        .await
-        .map_err(internal)?;
-    if t.day < today {
-        return Err(WsReply::refuse("Tanggal periksa sudah lewat"));
-    }
-    if t.day > today + time::Duration::days(90) {
-        return Err(WsReply::refuse("Tanggal periksa terlalu jauh"));
-    }
-    let found = patient::find_by_identifier(&mut tx, facility, None, Some(req.nik.trim()))
-        .await
-        .map_err(internal)?;
-    let found = match (
-        found,
-        req.norm.as_deref().map(str::trim).filter(|s| !s.is_empty()),
-    ) {
-        (Some(p), _) => Some(p),
-        (None, Some(mrn)) => patient::find_by_identifier(&mut tx, facility, Some(mrn), None)
-            .await
-            .map_err(internal)?,
-        (None, None) => None,
-    };
-    let Some(person) = found else {
+    check_day(&mut tx, facility, t.day).await?;
+    let Some(person) = registered_patient(&mut tx, facility, req).await? else {
         return Err(WsReply {
             code: 202,
             message: "Pasien baru. Silakan mendaftar di loket pendaftaran.".into(),
             response: None,
         });
     };
-    if visits::has_open_visit(&mut tx, person.id, t.unit.id, t.day)
-        .await
-        .map_err(internal)?
-    {
-        return Err(WsReply::refuse(
-            "Nomor antrean hanya dapat diambil 1 kali pada tanggal dan poli yang sama",
-        ));
-    }
-    if let Some(q) = t.slot.quota
-        && visits::count_on_schedule(&mut tx, t.slot.id, t.day)
-            .await
-            .map_err(internal)?
-            >= i64::from(q)
-    {
-        return Err(WsReply::refuse("Kuota jadwal dokter sudah penuh"));
-    }
-    let unit = core::get_unit(&mut tx, facility, t.unit.id)
-        .await
-        .map_err(internal)?
-        .ok_or_else(|| WsReply::refuse("Poli tidak ditemukan"))?;
-    let number = visits::next_queue_number(&mut tx, facility, unit.id, t.day)
-        .await
-        .map_err(internal)?;
-    let prefix = unit
-        .queue_prefix
-        .clone()
-        .unwrap_or_else(|| default_queue_prefix(&unit.code));
-    let code = queue_code(&prefix, number);
-    let visit_id = Uuid::now_v7();
-    visits::insert(
-        &mut tx,
-        &NewVisit {
-            id: visit_id,
-            facility_id: facility,
-            patient_id: person.id,
-            unit_id: unit.id,
-            practitioner_id: Some(t.doctor.id),
-            schedule_id: Some(t.slot.id),
-            visit_date: t.day,
-            payer: Payer::Bpjs.as_str().into(),
-            queue_number: number,
-            queue_code: code.clone(),
-            source: VisitSource::MobileJkn.as_str().into(),
-            registered_by: None,
-            registered_device: None,
-        },
-    )
-    .await
-    .map_err(internal)?;
+    check_free(&mut tx, &t, person.id).await?;
+    let (visit_id, number, code) = insert_visit(&mut tx, facility, &t, person.id).await?;
     let booking = booking_code(t.day, &code);
     repo::insert(
         &mut tx,
@@ -796,9 +819,7 @@ async fn book(app: &App, facility: Uuid, req: &JknBookRequest) -> Result<WsReply
     )
     .await
     .map_err(internal)?;
-    let mut r = rosela_audit::AuditRecord::now("jkn.queue.book", "visit");
-    r.facility_id = Some(facility);
-    r.resource_id = Some(visit_id.to_string());
+    let mut r = queue_audit("jkn.queue.book", facility, visit_id);
     r.details = json!({ "booking": booking });
     rosela_db::repo::audit::append(&mut tx, &r)
         .await
@@ -907,9 +928,7 @@ pub async fn ws_cancel(app: &App, facility: Uuid, req: &JknBookingRequest) -> Ws
         repo::mark(&mut tx, facility, v.id, "cancelled", None, None)
             .await
             .map_err(internal)?;
-        let mut r = rosela_audit::AuditRecord::now("jkn.queue.cancel", "visit");
-        r.facility_id = Some(facility);
-        r.resource_id = Some(v.id.to_string());
+        let mut r = queue_audit("jkn.queue.cancel", facility, v.id);
         r.reason = Some(reason.to_owned());
         rosela_db::repo::audit::append(&mut tx, &r)
             .await
@@ -937,9 +956,7 @@ pub async fn ws_checkin(app: &App, facility: Uuid, req: &JknBookingRequest) -> W
         if v.visit_date != today {
             return Err(WsReply::refuse("Check-in hanya pada tanggal periksa"));
         }
-        let mut r = rosela_audit::AuditRecord::now("jkn.queue.checkin", "visit");
-        r.facility_id = Some(facility);
-        r.resource_id = Some(v.id.to_string());
+        let r = queue_audit("jkn.queue.checkin", facility, v.id);
         rosela_db::repo::audit::append(&mut tx, &r)
             .await
             .map_err(internal)?;

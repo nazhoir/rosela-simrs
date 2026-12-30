@@ -11,10 +11,6 @@ use http::StatusCode;
 use serde_json::{Value, json};
 use sqlx::PgPool;
 
-fn id(res: &Res) -> String {
-    res.body["id"].as_str().unwrap().to_owned()
-}
-
 #[sqlx::test(migrator = "rosela_db::MIGRATOR")]
 async fn reports_of_a_period(pool: PgPool) {
     let (_app, router) = app(pool.clone()).await;

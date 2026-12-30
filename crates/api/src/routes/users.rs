@@ -3,8 +3,9 @@
 
 use crate::error::{ApiResult, ErrorBody};
 use crate::extract::{Auth, Meta};
-use axum::Json;
 use axum::extract::{Path, State};
+use axum::routing::{get, post, put};
+use axum::{Json, Router};
 use http::StatusCode;
 use rosela_app::App;
 use rosela_app::dto::{
@@ -13,6 +14,34 @@ use rosela_app::dto::{
 };
 use rosela_app::usecase::users as uc;
 use uuid::Uuid;
+
+pub fn routes() -> Router<App> {
+    Router::new()
+        .route("/permissions", get(permissions))
+        .route("/auth/password", post(change_password))
+        .route("/facilities/{facility_id}/users", get(list).post(create))
+        .route("/facilities/{facility_id}/users/{user_id}", put(update))
+        .route(
+            "/facilities/{facility_id}/users/{user_id}/activate",
+            post(activate),
+        )
+        .route(
+            "/facilities/{facility_id}/users/{user_id}/deactivate",
+            post(deactivate),
+        )
+        .route(
+            "/facilities/{facility_id}/users/{user_id}/reset-password",
+            post(reset_password),
+        )
+        .route(
+            "/facilities/{facility_id}/roles",
+            get(list_roles).post(create_role),
+        )
+        .route(
+            "/facilities/{facility_id}/roles/{role_id}",
+            put(update_role).delete(delete_role),
+        )
+}
 
 #[utoipa::path(get, path = "/api/v1/facilities/{facility_id}/users", operation_id = "listUsers", tag = "users",
     params(("facility_id" = Uuid, Path)), responses((status = 200, body = List<FacilityUser>), (status = 403, body = ErrorBody)))]

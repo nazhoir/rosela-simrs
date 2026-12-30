@@ -1,55 +1,60 @@
 {
   "db_name": "PostgreSQL",
-  "query": "SELECT preoperative_diagnosis, postoperative_diagnosis, procedure_performed, findings,\n                complications, blood_loss_ml, specimen, implant, author_name, written_at\n         FROM surgery.report WHERE facility_id = $1 AND booking_id = $2",
+  "query": "SELECT booking_id, preoperative_diagnosis, postoperative_diagnosis, procedure_performed,\n                findings, complications, blood_loss_ml, specimen, implant, author_name, written_at\n         FROM surgery.report WHERE facility_id = $1 AND booking_id = ANY($2)",
   "describe": {
     "columns": [
       {
         "ordinal": 0,
+        "name": "booking_id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 1,
         "name": "preoperative_diagnosis",
         "type_info": "Text"
       },
       {
-        "ordinal": 1,
+        "ordinal": 2,
         "name": "postoperative_diagnosis",
         "type_info": "Text"
       },
       {
-        "ordinal": 2,
+        "ordinal": 3,
         "name": "procedure_performed",
         "type_info": "Text"
       },
       {
-        "ordinal": 3,
+        "ordinal": 4,
         "name": "findings",
         "type_info": "Text"
       },
       {
-        "ordinal": 4,
+        "ordinal": 5,
         "name": "complications",
         "type_info": "Text"
       },
       {
-        "ordinal": 5,
+        "ordinal": 6,
         "name": "blood_loss_ml",
         "type_info": "Int4"
       },
       {
-        "ordinal": 6,
+        "ordinal": 7,
         "name": "specimen",
         "type_info": "Text"
       },
       {
-        "ordinal": 7,
+        "ordinal": 8,
         "name": "implant",
         "type_info": "Text"
       },
       {
-        "ordinal": 8,
+        "ordinal": 9,
         "name": "author_name",
         "type_info": "Text"
       },
       {
-        "ordinal": 9,
+        "ordinal": 10,
         "name": "written_at",
         "type_info": "Timestamptz"
       }
@@ -57,10 +62,11 @@
     "parameters": {
       "Left": [
         "Uuid",
-        "Uuid"
+        "UuidArray"
       ]
     },
     "nullable": [
+      false,
       false,
       false,
       false,
@@ -73,5 +79,5 @@
       false
     ]
   },
-  "hash": "3a17e77aa02ba6c49b737105af41975e4473644da96f5abecbfaf78d127790e0"
+  "hash": "70ad4e07839932e32711e9ee6faecf28c9687b6d653dd30e0c69c8e52195f7aa"
 }

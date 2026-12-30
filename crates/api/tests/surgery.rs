@@ -11,16 +11,6 @@ use http::StatusCode;
 use serde_json::{Value, json};
 use sqlx::PgPool;
 
-fn id(res: &Res) -> String {
-    res.body["id"].as_str().unwrap().to_owned()
-}
-
-async fn post_ok(c: &mut Client, url: &str, body: Value) -> Value {
-    let res = c.post(url, body).await;
-    assert!(res.status.is_success(), "{url}: {}", res.body);
-    res.body
-}
-
 fn all_yes(items: &Value, phase: &str) -> Value {
     let p = items["items"]
         .as_array()

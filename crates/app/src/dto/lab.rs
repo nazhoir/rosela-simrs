@@ -69,12 +69,8 @@ pub struct LabTestInput {
     pub tariff_id: Option<Uuid>,
     #[serde(default)]
     pub position: i32,
-    #[serde(default = "yes")]
+    #[serde(default = "crate::dto::yes")]
     pub is_active: bool,
-}
-
-fn yes() -> bool {
-    true
 }
 
 #[derive(Debug, Deserialize, IntoParams)]

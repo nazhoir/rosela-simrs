@@ -134,10 +134,13 @@ pub struct RoomState {
     pub last_error: Option<String>,
 }
 
-pub async fn rooms(c: &mut PgConnection, facility_id: Uuid) -> sqlx::Result<Vec<RoomState>> {
-    sqlx::query_as!(
-        RoomState,
-        r#"SELECT r.id AS room_id, r.code, r.name, u.name AS unit_name, r.care_class, r.sex,
+/// Reads `RoomState`: the columns and tables every query of it shares, then the
+/// rest of the query.
+macro_rules! select_room_state {
+    ($rest:literal, $($arg:expr),+ $(,)?) => {
+        sqlx::query_as!(
+            RoomState,
+            r#"SELECT r.id AS room_id, r.code, r.name, u.name AS unit_name, r.care_class, r.sex,
                   r.is_active,
                   (SELECT count(*) FROM inpatient.bed b
                    WHERE b.room_id = r.id AND b.is_active) AS "capacity!",
@@ -148,7 +151,15 @@ pub async fn rooms(c: &mut PgConnection, facility_id: Uuid) -> sqlx::Result<Vec<
                   a.last_error
            FROM inpatient.room r
            JOIN core.unit u ON u.id = r.unit_id
-           LEFT JOIN integration.aplicares_room a ON a.room_id = r.id
+           LEFT JOIN integration.aplicares_room a ON a.room_id = r.id"# + $rest,
+            $($arg),+
+        )
+    };
+}
+
+pub async fn rooms(c: &mut PgConnection, facility_id: Uuid) -> sqlx::Result<Vec<RoomState>> {
+    select_room_state!(
+        r#"
            WHERE r.facility_id = $1
            ORDER BY u.code, r.code"#,
         facility_id
@@ -162,20 +173,8 @@ pub async fn room(
     facility_id: Uuid,
     room_id: Uuid,
 ) -> sqlx::Result<Option<RoomState>> {
-    sqlx::query_as!(
-        RoomState,
-        r#"SELECT r.id AS room_id, r.code, r.name, u.name AS unit_name, r.care_class, r.sex,
-                  r.is_active,
-                  (SELECT count(*) FROM inpatient.bed b
-                   WHERE b.room_id = r.id AND b.is_active) AS "capacity!",
-                  (SELECT count(*) FROM inpatient.bed b
-                   WHERE b.room_id = r.id AND b.is_active AND b.status = 'available') AS "available!",
-                  a.registered AS "registered?", a.class_code, a.status AS "status?",
-                  a.capacity AS sent_capacity, a.available AS sent_available, a.sent_at,
-                  a.last_error
-           FROM inpatient.room r
-           JOIN core.unit u ON u.id = r.unit_id
-           LEFT JOIN integration.aplicares_room a ON a.room_id = r.id
+    select_room_state!(
+        r#"
            WHERE r.facility_id = $1 AND r.id = $2"#,
         facility_id,
         room_id

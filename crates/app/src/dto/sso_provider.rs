@@ -22,10 +22,6 @@ pub struct SsoClient {
     pub created_at: OffsetDateTime,
 }
 
-fn yes() -> bool {
-    true
-}
-
 #[derive(Debug, Deserialize, ToSchema)]
 pub struct SsoClientInput {
     /// Lower-case letters, digits and dashes, 3 to 63 characters.
@@ -37,7 +33,7 @@ pub struct SsoClientInput {
     pub confidential: bool,
     /// False for an application that is not the hospital's own, whose users
     /// are asked before it gets their name.
-    #[serde(default = "yes")]
+    #[serde(default = "crate::dto::yes")]
     pub first_party: bool,
 }
 
@@ -46,7 +42,7 @@ pub struct SsoClientUpdate {
     pub name: String,
     pub redirect_uris: Vec<String>,
     pub is_active: bool,
-    #[serde(default = "yes")]
+    #[serde(default = "crate::dto::yes")]
     pub first_party: bool,
 }
 

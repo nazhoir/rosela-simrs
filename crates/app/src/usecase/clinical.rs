@@ -6,7 +6,7 @@
 //! entry is only corrected by a new one, by its author, within 2 x 24 hours
 //! (article 30); nothing is deleted (article 39).
 
-use super::{audit, validate};
+use super::{audit, audit_for, lookup, validate};
 use crate::dto::{
     Allergy, AllergyInput, ClinicalRecord, Diagnosis, DiagnosisInput, HistoryVisit, Note,
     NoteCorrection, NoteInput, PatientSummary, Prescription, PrescriptionInput, PrescriptionItem,
@@ -16,7 +16,7 @@ use crate::events::{Event, Topic};
 use crate::state::Tx;
 use crate::usecase::patients::mask_nik;
 use crate::usecase::queue::{Step, publish_step, vitals_dto};
-use crate::usecase::visits::visit_dto;
+use crate::usecase::visits::{close_visit, start_exam, visit_dto};
 use crate::{App, AppError, AppResult, RequestMeta};
 use rosela_auth::authz::Principal;
 use rosela_db::repo::emr::{
@@ -185,14 +185,7 @@ pub async fn record(
     let prescription = prescriptions.next();
     let earlier_prescriptions: Vec<Prescription> = prescriptions.collect();
     let history = emr::history_of(&mut tx, facility, v.patient_id, visit_id, 10).await?;
-    let mut r = audit(
-        meta,
-        Some(p.user_id.0),
-        Some(facility),
-        "emr.record.read",
-        "visit",
-    );
-    r.resource_id = Some(visit_id.to_string());
+    let r = audit_for(meta, p, facility, "emr.record.read", "visit", visit_id);
     rosela_db::repo::audit::append(&mut tx, &r).await?;
     tx.commit().await?;
     let can_edit = editable(&v);
@@ -373,9 +366,7 @@ pub(crate) async fn after_finish(
             )
             .await;
     }
-    app.events
-        .to_facility(facility, Topic::Billing, Event::billing_changed(visit_id))
-        .await;
+    app.events.billing_changed(facility, visit_id).await;
 }
 
 /// Checks what a finished examination needs: a primary diagnosis. An
@@ -449,32 +440,11 @@ pub async fn sign(
             return Err(AppError::Conflict("visit.closed"));
         }
         check_can_finish(&mut tx, facility, visit_id).await?;
-        let mut from = status;
-        if from != VisitStatus::InExam {
-            from.check_move(VisitStatus::InExam)?;
-            visits::set_status(
-                &mut tx,
-                facility,
-                visit_id,
-                from.as_str(),
-                VisitStatus::InExam.as_str(),
-                None,
-            )
-            .await?;
-            from = VisitStatus::InExam;
+        if status != VisitStatus::InExam {
+            status.check_move(VisitStatus::InExam)?;
+            start_exam(&mut tx, facility, visit_id, status).await?;
         }
-        if !visits::set_status(
-            &mut tx,
-            facility,
-            visit_id,
-            from.as_str(),
-            VisitStatus::Finished.as_str(),
-            None,
-        )
-        .await?
-        {
-            return Err(AppError::Conflict("visit.changed"));
-        }
+        close_visit(&mut tx, facility, visit_id, VisitStatus::InExam).await?;
         submitted = on_finish(&mut tx, facility, visit_id).await?;
         let mut r = audit(
             meta,
@@ -603,14 +573,7 @@ pub async fn add_diagnosis(
         removed_reason: None,
     };
     emr::insert_diagnosis(&mut tx, &row).await?;
-    let mut r = audit(
-        meta,
-        Some(p.user_id.0),
-        Some(facility),
-        "emr.diagnosis.add",
-        "visit",
-    );
-    r.resource_id = Some(visit_id.to_string());
+    let mut r = audit_for(meta, p, facility, "emr.diagnosis.add", "visit", visit_id);
     r.details = serde_json::json!({ "code": row.code, "kind": row.kind });
     rosela_db::repo::audit::append(&mut tx, &r).await?;
     tx.commit().await?;
@@ -633,14 +596,7 @@ pub async fn remove_diagnosis(
     if !emr::remove_diagnosis(&mut tx, facility, visit_id, id, p.user_id.0, &reason).await? {
         return Err(AppError::NotFound("emr.entry_not_found"));
     }
-    let mut r = audit(
-        meta,
-        Some(p.user_id.0),
-        Some(facility),
-        "emr.diagnosis.remove",
-        "visit",
-    );
-    r.resource_id = Some(visit_id.to_string());
+    let mut r = audit_for(meta, p, facility, "emr.diagnosis.remove", "visit", visit_id);
     r.reason = Some(reason);
     rosela_db::repo::audit::append(&mut tx, &r).await?;
     tx.commit().await?;
@@ -665,14 +621,7 @@ pub async fn add_procedure(
     let found = terminology::find_icd9cm(&mut tx, &code)
         .await?
         .ok_or(AppError::invalid("code", "emr.code_unknown"))?;
-    if let Some(t) = input.tariff_id
-        && !rosela_db::repo::core::list_tariffs(&mut tx, facility)
-            .await?
-            .iter()
-            .any(|x| x.id == t && x.is_active)
-    {
-        return Err(AppError::invalid("tariff_id", "billing.tariff_not_found"));
-    }
+    lookup::check_tariff(&mut tx, facility, input.tariff_id).await?;
     let row = ProcedureRow {
         id: Uuid::now_v7(),
         facility_id: facility,
@@ -690,14 +639,7 @@ pub async fn add_procedure(
         removed_reason: None,
     };
     emr::insert_procedure(&mut tx, &row).await?;
-    let mut r = audit(
-        meta,
-        Some(p.user_id.0),
-        Some(facility),
-        "emr.procedure.add",
-        "visit",
-    );
-    r.resource_id = Some(visit_id.to_string());
+    let mut r = audit_for(meta, p, facility, "emr.procedure.add", "visit", visit_id);
     r.details = serde_json::json!({ "code": row.code });
     rosela_db::repo::audit::append(&mut tx, &r).await?;
     tx.commit().await?;
@@ -720,14 +662,7 @@ pub async fn remove_procedure(
     if !emr::remove_procedure(&mut tx, facility, visit_id, id, p.user_id.0, &reason).await? {
         return Err(AppError::NotFound("emr.entry_not_found"));
     }
-    let mut r = audit(
-        meta,
-        Some(p.user_id.0),
-        Some(facility),
-        "emr.procedure.remove",
-        "visit",
-    );
-    r.resource_id = Some(visit_id.to_string());
+    let mut r = audit_for(meta, p, facility, "emr.procedure.remove", "visit", visit_id);
     r.reason = Some(reason);
     rosela_db::repo::audit::append(&mut tx, &r).await?;
     tx.commit().await?;
@@ -775,14 +710,7 @@ pub async fn add_allergy(
         recorded_by: p.user_id.0,
     };
     emr::insert_allergy(&mut tx, &row).await?;
-    let mut r = audit(
-        meta,
-        Some(p.user_id.0),
-        Some(facility),
-        "emr.allergy.add",
-        "patient",
-    );
-    r.resource_id = Some(patient_id.to_string());
+    let r = audit_for(meta, p, facility, "emr.allergy.add", "patient", patient_id);
     rosela_db::repo::audit::append(&mut tx, &r).await?;
     tx.commit().await?;
     Ok(allergy_dto(row))
@@ -808,14 +736,14 @@ pub async fn remove_allergy(
     {
         return Err(AppError::NotFound("emr.entry_not_found"));
     }
-    let mut r = audit(
+    let mut r = audit_for(
         meta,
-        Some(p.user_id.0),
-        Some(facility),
+        p,
+        facility,
         "emr.allergy.remove",
         "patient",
+        patient_id,
     );
-    r.resource_id = Some(patient_id.to_string());
     r.reason = Some(reason);
     rosela_db::repo::audit::append(&mut tx, &r).await?;
     tx.commit().await?;
@@ -898,14 +826,14 @@ pub async fn save_prescription(
         });
     }
     emr::replace_items(&mut tx, facility, rx.id, &items).await?;
-    let mut r = audit(
+    let mut r = audit_for(
         meta,
-        Some(p.user_id.0),
-        Some(facility),
+        p,
+        facility,
         "emr.prescription.save",
         "visit",
+        visit_id,
     );
-    r.resource_id = Some(visit_id.to_string());
     r.details = serde_json::json!({ "items": items.len() });
     rosela_db::repo::audit::append(&mut tx, &r).await?;
     let rx = emr::prescription_of_visit(&mut tx, facility, visit_id)
@@ -950,14 +878,14 @@ pub async fn submit_prescription(
         PrescriptionStatus::Submitted.as_str(),
     )
     .await?;
-    let mut r = audit(
+    let r = audit_for(
         meta,
-        Some(p.user_id.0),
-        Some(facility),
+        p,
+        facility,
         "emr.prescription.submit",
         "visit",
+        visit_id,
     );
-    r.resource_id = Some(visit_id.to_string());
     rosela_db::repo::audit::append(&mut tx, &r).await?;
     let rx = emr::get_prescription(&mut tx, facility, rx.id)
         .await?

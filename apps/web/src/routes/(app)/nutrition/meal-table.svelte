@@ -1,0 +1,129 @@
+<!-- SPDX-License-Identifier: AGPL-3.0-or-later -->
+<!-- The kitchen's list for one meal: who gets which diet, and what became of
+     the tray. -->
+<script lang="ts">
+	import type { Schemas } from '@rosela/api-client';
+	import { t } from '@rosela/i18n';
+	import { Badge, Button, Select } from '@rosela/ui';
+	import { sexShort } from '#lib/format.js';
+	import { session } from '#lib/session.svelte.js';
+
+	type Entry = Schemas['MealListEntry'];
+	let {
+		entries,
+		busy,
+		onopen,
+		onserve,
+		onintake
+	}: {
+		entries: Entry[];
+		busy: boolean;
+		onopen: (visitId: string) => void;
+		onserve: (entry: Entry, status: Schemas['MealStatus']) => void;
+		onintake: (entry: Entry, intake: string) => void;
+	} = $props();
+
+	const canServe = session.can('nutrition.meal.serve');
+	const intakes: Schemas['Intake'][] = ['none', 'quarter', 'half', 'three_quarters', 'all'];
+</script>
+
+<table class="w-full text-sm">
+	<thead class="text-left text-xs text-muted-foreground">
+		<tr>
+			<th class="px-2 py-1">Pasien</th>
+			<th class="px-2 py-1">Tempat</th>
+			<th class="px-2 py-1">Diet</th>
+			<th class="px-2 py-1 print:hidden">Penyajian</th>
+		</tr>
+	</thead>
+	<tbody>
+		{#each entries as e (e.visit_id)}
+			<tr class="border-t align-top">
+				<td class="px-2 py-2">
+					<button
+						class="text-left font-semibold hover:underline"
+						onclick={() => onopen(e.visit_id)}
+					>
+						{e.patient_name}
+					</button>
+					<p class="text-xs text-muted-foreground">
+						{e.mrn} · {sexShort(e.sex)} · {e.age_years} tahun
+					</p>
+					{#if e.at_risk}<Badge tone="danger">Risiko malnutrisi</Badge>{/if}
+				</td>
+				<td class="px-2 py-2">
+					{e.ward_name}<br />
+					<span class="text-xs text-muted-foreground">
+						{e.room_name ?? '-'}
+						{e.bed_code ?? ''}
+					</span>
+				</td>
+				<td class="px-2 py-2">
+					{#if e.diet_name}
+						<span class="font-medium">{e.diet_name}</span>
+						{#if e.restrictions}<p class="text-xs text-destructive">{e.restrictions}</p>{/if}
+						{#if e.diet_note}<p class="text-xs text-muted-foreground">{e.diet_note}</p>{/if}
+					{:else}
+						<span class="text-muted-foreground">Belum ada diet</span>
+					{/if}
+				</td>
+				<td class="px-2 py-2 print:hidden">
+					{#if e.status}
+						<Badge tone={e.status === 'served' ? 'success' : 'neutral'}>
+							{t(`meal.status.${e.status}`)}
+						</Badge>
+					{/if}
+					{#if canServe && e.diet_id}
+						<div class="mt-1 flex flex-wrap gap-1">
+							{#if e.diet_kind !== 'nil_by_mouth'}
+								<Button
+									size="sm"
+									variant="outline"
+									disabled={busy}
+									onclick={() => onserve(e, 'served')}
+								>
+									Disajikan
+								</Button>
+								<Button
+									size="sm"
+									variant="ghost"
+									disabled={busy}
+									onclick={() => onserve(e, 'refused')}
+								>
+									Ditolak
+								</Button>
+							{/if}
+							<Button
+								size="sm"
+								variant="ghost"
+								disabled={busy}
+								onclick={() => onserve(e, 'not_served')}
+							>
+								Tidak disajikan
+							</Button>
+						</div>
+						{#if e.status === 'served'}
+							<Select
+								class="mt-1"
+								aria-label="Sisa makanan"
+								value={e.intake ?? ''}
+								onchange={(ev: Event) => onintake(e, (ev.target as HTMLSelectElement).value)}
+							>
+								<option value="">Habis berapa?</option>
+								{#each intakes as i (i)}<option value={i}>
+										{t(`meal.intake.${i}`)}
+									</option>{/each}
+							</Select>
+						{/if}
+					{/if}
+				</td>
+			</tr>
+		{:else}
+			<tr>
+				<td colspan="4" class="px-2 py-6 text-center text-muted-foreground">
+					Tidak ada pasien rawat inap pada tanggal ini.
+				</td>
+			</tr>
+		{/each}
+	</tbody>
+</table>

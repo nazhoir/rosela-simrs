@@ -121,23 +121,8 @@ pub async fn begin(app: &App, user_id: Uuid, key: &str, fingerprint: &str) -> Ap
     }))
 }
 
-/// Keeps the response for replay.
-pub async fn finish(
-    app: &App,
-    user_id: Uuid,
-    key: &str,
-    fingerprint: &str,
-    response: &StoredResponse,
-) -> AppResult<()> {
-    let value = serde_json::to_string(&Stored {
-        fingerprint: fingerprint.to_owned(),
-        done: true,
-        unknown: false,
-        status: response.status,
-        content_type: response.content_type.clone(),
-        body: STANDARD.encode(&response.body),
-    })
-    .map_err(|e| AppError::Internal(e.into()))?;
+async fn store(app: &App, user_id: Uuid, key: &str, record: &Stored) -> AppResult<()> {
+    let value = serde_json::to_string(record).map_err(|e| AppError::Internal(e.into()))?;
     let mut conn = app.sessions_redis();
     redis::cmd("SET")
         .arg(redis_key(app, user_id, key))
@@ -149,28 +134,38 @@ pub async fn finish(
     Ok(())
 }
 
+/// Keeps the response for replay.
+pub async fn finish(
+    app: &App,
+    user_id: Uuid,
+    key: &str,
+    fingerprint: &str,
+    response: &StoredResponse,
+) -> AppResult<()> {
+    let record = Stored {
+        fingerprint: fingerprint.to_owned(),
+        done: true,
+        unknown: false,
+        status: response.status,
+        content_type: response.content_type.clone(),
+        body: STANDARD.encode(&response.body),
+    };
+    store(app, user_id, key, &record).await
+}
+
 /// Records that the request was cut off while it ran. A repeat with the key
 /// is then refused for 24 hours instead of possibly running twice; the
 /// client reloads to see what happened.
 pub async fn mark_unknown(app: &App, user_id: Uuid, key: &str, fingerprint: &str) -> AppResult<()> {
-    let value = serde_json::to_string(&Stored {
+    let record = Stored {
         fingerprint: fingerprint.to_owned(),
         done: false,
         unknown: true,
         status: 0,
         content_type: None,
         body: String::new(),
-    })
-    .map_err(|e| AppError::Internal(e.into()))?;
-    let mut conn = app.sessions_redis();
-    redis::cmd("SET")
-        .arg(redis_key(app, user_id, key))
-        .arg(value)
-        .arg("EX")
-        .arg(KEEP_SECS)
-        .query_async::<()>(&mut conn)
-        .await?;
-    Ok(())
+    };
+    store(app, user_id, key, &record).await
 }
 
 /// Frees the key, so the client may try again (server error, huge response).

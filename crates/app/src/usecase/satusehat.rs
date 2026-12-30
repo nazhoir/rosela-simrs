@@ -8,13 +8,14 @@
 //! [`crate::fhir`]). Each visit is sent once; entries corrected later are
 //! not sent again in phase 1.
 
-use super::{audit, validate};
+use super::{audit_for, lookup, secrets, validate};
 use crate::dto::{
     ConnectionCheck, LocationInput, SatusehatLocation, SatusehatSettings, SatusehatSettingsInput,
     Submission,
 };
 use crate::fhir;
 use crate::state::Tx;
+use crate::usecase::outbox::Outcome;
 use crate::{App, AppError, AppResult, RequestMeta};
 use rosela_auth::authz::Principal;
 use rosela_db::repo::satusehat::{self as repo, SettingRow};
@@ -97,14 +98,14 @@ pub async fn save_settings(
     let client_id = validate::required("client_id", &input.client_id, 200)?;
     let mut tx = app.facility_tx(facility).await?;
     let old = repo::get_setting(&mut tx, facility).await?;
-    let client_secret =
-        match validate::optional("client_secret", input.client_secret.as_deref(), 500)? {
-            Some(secret) => app.cipher.encrypt(secret.as_bytes(), &secret_aad(facility)),
-            None => old
-                .as_ref()
-                .map(|o| o.client_secret.clone())
-                .ok_or(AppError::invalid("client_secret", "common.required"))?,
-        };
+    let client_secret = secrets::seal_or_keep(
+        app,
+        &secret_aad(facility),
+        "client_secret",
+        input.client_secret.as_deref(),
+        secrets::MAX_LEN,
+        old.as_ref().map(|o| &o.client_secret),
+    )?;
     repo::save_setting(
         &mut tx,
         &SettingRow {
@@ -121,18 +122,18 @@ pub async fn save_settings(
         p.user_id.0,
     )
     .await?;
-    let mut r = audit(
+    let mut r = audit_for(
         meta,
-        Some(p.user_id.0),
-        Some(facility),
+        p,
+        facility,
         "integration.satusehat.configure",
         "facility",
+        facility,
     );
-    r.resource_id = Some(facility.to_string());
     r.details = serde_json::json!({
         "enabled": input.enabled,
         "environment": input.environment.as_str(),
-        "secret_changed": input.client_secret.as_deref().is_some_and(|s| !s.trim().is_empty()),
+        "secret_changed": secrets::given(input.client_secret.as_deref()),
     });
     rosela_db::repo::audit::append(&mut tx, &r).await?;
     tx.commit().await?;
@@ -155,14 +156,14 @@ pub async fn set_location(
         .filter(|u| matches!(u.kind.as_str(), "outpatient" | "emergency" | "inpatient"))
         .ok_or(AppError::NotFound("core.unit_not_found"))?;
     repo::set_location(&mut tx, facility, unit_id, location.as_deref()).await?;
-    let mut r = audit(
+    let r = audit_for(
         meta,
-        Some(p.user_id.0),
-        Some(facility),
+        p,
+        facility,
         "integration.satusehat.location",
         "unit",
+        unit_id,
     );
-    r.resource_id = Some(unit_id.to_string());
     rosela_db::repo::audit::append(&mut tx, &r).await?;
     tx.commit().await?;
     Ok(SatusehatLocation {
@@ -278,14 +279,14 @@ pub async fn resend(
         &serde_json::json!({ "visit_id": visit_id }),
     )
     .await?;
-    let mut r = audit(
+    let r = audit_for(
         meta,
-        Some(p.user_id.0),
-        Some(facility),
+        p,
+        facility,
         "integration.satusehat.resend",
         "visit",
+        visit_id,
     );
-    r.resource_id = Some(visit_id.to_string());
     rosela_db::repo::audit::append(&mut tx, &r).await?;
     tx.commit().await?;
     Ok(())
@@ -299,10 +300,7 @@ pub async fn list_day(
 ) -> AppResult<Vec<Submission>> {
     p.require(FacilityId(facility), codes::SATUSEHAT_READ)?;
     let mut tx = app.facility_tx(facility).await?;
-    let day = match date {
-        Some(d) => d,
-        None => core::facility_today(&mut tx, facility).await?.0,
-    };
+    let day = lookup::day_or_today(&mut tx, facility, date).await?;
     Ok(repo::list_day(&mut tx, facility, day)
         .await?
         .into_iter()
@@ -323,13 +321,6 @@ pub async fn list_day(
         .collect())
 }
 
-/// How a send ended, for the outbox: try again later or not.
-#[derive(Debug)]
-pub enum Outcome {
-    Done,
-    Retry(String),
-}
-
 /// What the sender needs, read in one short transaction.
 struct Loaded {
     config: SatusehatConfig,
@@ -344,6 +335,100 @@ enum Prep {
     Ready(Box<Loaded>),
     Stop(&'static str, SubmissionProblem),
     Nothing,
+}
+
+/// The diagnoses of a visit, the primary one first.
+async fn diagnoses_of(
+    tx: &mut Tx,
+    facility: Uuid,
+    visit_id: Uuid,
+) -> AppResult<Vec<fhir::Diagnosis>> {
+    let mut diagnoses: Vec<fhir::Diagnosis> = emr::diagnoses_of_visit(tx, facility, visit_id)
+        .await?
+        .into_iter()
+        .filter(|d| d.removed_at.is_none())
+        .map(|d| fhir::Diagnosis {
+            primary: d.kind == "primary",
+            code: d.code,
+            display: d.display,
+        })
+        .collect();
+    diagnoses.sort_by_key(|d| !d.primary);
+    Ok(diagnoses)
+}
+
+fn vitals_of(x: emr::VitalSignRow) -> fhir::Vitals {
+    fhir::Vitals {
+        recorded_at: Some(x.recorded_at),
+        systolic: x.systolic,
+        diastolic: x.diastolic,
+        pulse: x.pulse,
+        respiratory_rate: x.respiratory_rate,
+        temperature: x.temperature,
+        oxygen_saturation: x.oxygen_saturation,
+        weight: x.weight,
+        height: x.height,
+    }
+}
+
+/// The prescribed drugs that have a KFA code.
+async fn medications_of(
+    tx: &mut Tx,
+    facility: Uuid,
+    visit_id: Uuid,
+) -> AppResult<Vec<fhir::Medication>> {
+    let mut medications = Vec::new();
+    let Some(rx) = emr::prescription_of_visit(tx, facility, visit_id)
+        .await?
+        .filter(|rx| {
+            rx.status != PrescriptionStatus::Draft.as_str()
+                && rx.status != PrescriptionStatus::Cancelled.as_str()
+        })
+    else {
+        return Ok(medications);
+    };
+    for item in emr::items_of(tx, facility, rx.id).await? {
+        if let Some(d) = pharmacy::get_drug(tx, facility, item.drug_id).await?
+            && let Some(kfa) = d.kfa_code
+        {
+            medications.push(fhir::Medication {
+                kfa_code: kfa,
+                name: item.drug_name,
+                dose: item.dose,
+                frequency: item.frequency,
+                quantity: item.quantity,
+                unit: d.unit,
+            });
+        }
+    }
+    Ok(medications)
+}
+
+/// The Encounter class of a visit and how it ended.
+async fn class_of(
+    tx: &mut Tx,
+    facility: Uuid,
+    visit_id: Uuid,
+) -> AppResult<(fhir::EncounterClass, Option<(&'static str, &'static str)>)> {
+    let emergency = rosela_db::repo::emergency::get_arrival(tx, facility, visit_id).await?;
+    let admission = rosela_db::repo::inpatient::get_admission(tx, facility, visit_id).await?;
+    Ok(match (emergency, admission) {
+        (_, Some(a)) => (
+            fhir::EncounterClass::Inpatient,
+            a.discharge_kind
+                .as_deref()
+                .and_then(rosela_domain::inpatient::DischargeKind::parse)
+                .map(|k| k.hl7()),
+        ),
+        (Some(e), None) => (
+            fhir::EncounterClass::Emergency,
+            e.disposition
+                .as_deref()
+                .and_then(rosela_domain::emergency::Disposition::parse)
+                .map(|d| d.hl7()),
+        ),
+        (None, None) => (fhir::EncounterClass::Ambulatory, None),
+    })
 }
 
 async fn load(app: &App, tx: &mut Tx, facility: Uuid, visit_id: Uuid) -> AppResult<Prep> {
@@ -377,17 +462,7 @@ async fn load(app: &App, tx: &mut Tx, facility: Uuid, visit_id: Uuid) -> AppResu
     let Some(location_id) = repo::location_of(tx, facility, v.unit_id).await? else {
         return Ok(Prep::Stop("failed", SubmissionProblem::LocationMissing));
     };
-    let mut diagnoses: Vec<fhir::Diagnosis> = emr::diagnoses_of_visit(tx, facility, visit_id)
-        .await?
-        .into_iter()
-        .filter(|d| d.removed_at.is_none())
-        .map(|d| fhir::Diagnosis {
-            primary: d.kind == "primary",
-            code: d.code,
-            display: d.display,
-        })
-        .collect();
-    diagnoses.sort_by_key(|d| !d.primary);
+    let diagnoses = diagnoses_of(tx, facility, visit_id).await?;
     let procedures = emr::procedures_of_visit(tx, facility, visit_id)
         .await?
         .into_iter()
@@ -401,56 +476,9 @@ async fn load(app: &App, tx: &mut Tx, facility: Uuid, visit_id: Uuid) -> AppResu
         .await?
         .into_iter()
         .next()
-        .map(|x| fhir::Vitals {
-            recorded_at: Some(x.recorded_at),
-            systolic: x.systolic,
-            diastolic: x.diastolic,
-            pulse: x.pulse,
-            respiratory_rate: x.respiratory_rate,
-            temperature: x.temperature,
-            oxygen_saturation: x.oxygen_saturation,
-            weight: x.weight,
-            height: x.height,
-        });
-    let mut medications = Vec::new();
-    if let Some(rx) = emr::prescription_of_visit(tx, facility, visit_id).await?
-        && rx.status != PrescriptionStatus::Draft.as_str()
-        && rx.status != PrescriptionStatus::Cancelled.as_str()
-    {
-        for item in emr::items_of(tx, facility, rx.id).await? {
-            if let Some(d) = pharmacy::get_drug(tx, facility, item.drug_id).await?
-                && let Some(kfa) = d.kfa_code
-            {
-                medications.push(fhir::Medication {
-                    kfa_code: kfa,
-                    name: item.drug_name,
-                    dose: item.dose,
-                    frequency: item.frequency,
-                    quantity: item.quantity,
-                    unit: d.unit,
-                });
-            }
-        }
-    }
-    let emergency = rosela_db::repo::emergency::get_arrival(tx, facility, visit_id).await?;
-    let admission = rosela_db::repo::inpatient::get_admission(tx, facility, visit_id).await?;
-    let (class, discharge_disposition) = match (emergency, admission) {
-        (_, Some(a)) => (
-            fhir::EncounterClass::Inpatient,
-            a.discharge_kind
-                .as_deref()
-                .and_then(rosela_domain::inpatient::DischargeKind::parse)
-                .map(|k| k.hl7()),
-        ),
-        (Some(e), None) => (
-            fhir::EncounterClass::Emergency,
-            e.disposition
-                .as_deref()
-                .and_then(rosela_domain::emergency::Disposition::parse)
-                .map(|d| d.hl7()),
-        ),
-        (None, None) => (fhir::EncounterClass::Ambulatory, None),
-    };
+        .map(vitals_of);
+    let medications = medications_of(tx, facility, visit_id).await?;
+    let (class, discharge_disposition) = class_of(tx, facility, visit_id).await?;
     let finished_at = v.finished_at.unwrap_or_else(time::OffsetDateTime::now_utc);
     let started_at = v.exam_started_at.unwrap_or(finished_at);
     Ok(Prep::Ready(Box::new(Loaded {
@@ -503,6 +531,25 @@ async fn record_problem(
     Ok(())
 }
 
+/// Whether a failed message is tried again.
+fn after_failure(e: &client::Error, detail: String) -> Outcome {
+    if e.is_retryable() {
+        Outcome::Retry(detail)
+    } else {
+        Outcome::Done
+    }
+}
+
+/// The id SATUSEHAT gave to the resource of this type in a bundle.
+fn created_id(created: &[client::Created], resource_type: &str) -> Result<String, client::Error> {
+    created
+        .iter()
+        .find(|r| r.resource_type == resource_type)
+        .map(|r| r.id.clone())
+        .filter(|id| !id.is_empty())
+        .ok_or_else(|| client::Error::Decode(format!("no {resource_type} id in the answer")))
+}
+
 /// Sends one visit. Called by the worker for each outbox message; safe to
 /// run twice, as a visit already sent is left alone.
 pub async fn send(app: &App, facility: Uuid, visit_id: Uuid) -> AppResult<Outcome> {
@@ -521,11 +568,11 @@ pub async fn send(app: &App, facility: Uuid, visit_id: Uuid) -> AppResult<Outcom
         let problem = problem_of(&e);
         let detail = e.to_string();
         record_problem(app, facility, visit_id, "failed", problem, Some(&detail)).await?;
-        Ok::<_, AppError>(if e.is_retryable() {
-            Outcome::Retry(detail)
-        } else {
-            Outcome::Done
-        })
+        Ok::<_, AppError>(after_failure(&e, detail))
+    };
+    let not_found = |problem| async move {
+        record_problem(app, facility, visit_id, "failed", problem, None).await?;
+        Ok(Outcome::Done)
     };
     let c = match Client::new(&loaded.config) {
         Ok(c) => c,
@@ -542,16 +589,7 @@ pub async fn send(app: &App, facility: Uuid, visit_id: Uuid) -> AppResult<Outcom
                 loaded.visit.patient_ihs = id;
             }
             Ok(None) => {
-                record_problem(
-                    app,
-                    facility,
-                    visit_id,
-                    "failed",
-                    SubmissionProblem::PatientNotFound,
-                    None,
-                )
-                .await?;
-                return Ok(Outcome::Done);
+                return not_found(SubmissionProblem::PatientNotFound).await;
             }
             Err(e) => return fail(e).await,
         }
@@ -566,16 +604,7 @@ pub async fn send(app: &App, facility: Uuid, visit_id: Uuid) -> AppResult<Outcom
                 loaded.visit.practitioner_ihs = id;
             }
             Ok(None) => {
-                record_problem(
-                    app,
-                    facility,
-                    visit_id,
-                    "failed",
-                    SubmissionProblem::PractitionerNotFound,
-                    None,
-                )
-                .await?;
-                return Ok(Outcome::Done);
+                return not_found(SubmissionProblem::PractitionerNotFound).await;
             }
             Err(e) => return fail(e).await,
         }
@@ -585,15 +614,10 @@ pub async fn send(app: &App, facility: Uuid, visit_id: Uuid) -> AppResult<Outcom
         Ok(created) => created,
         Err(e) => return fail(e).await,
     };
-    let encounter = created
-        .iter()
-        .find(|r| r.resource_type == "Encounter")
-        .map(|r| r.id.clone())
-        .unwrap_or_default();
-    if encounter.is_empty() {
-        let e = client::Error::Decode("no Encounter id in the answer".into());
-        return fail(e).await;
-    }
+    let encounter = match created_id(&created, "Encounter") {
+        Ok(id) => id,
+        Err(e) => return fail(e).await,
+    };
     let mut tx = app.facility_tx(facility).await?;
     repo::mark_sent(
         &mut tx,
@@ -727,7 +751,7 @@ async fn radiology_content(
     else {
         return Ok(None);
     };
-    let Some(r) = radiology::reports_of(tx, facility, order_id)
+    let Some(r) = radiology::reports_of(tx, facility, &[order_id])
         .await?
         .into_iter()
         .next()
@@ -796,6 +820,10 @@ pub async fn send_report(
     order_id: Uuid,
     corrected: bool,
 ) -> AppResult<Outcome> {
+    let stop = |status, problem| async move {
+        report_problem(app, facility, order_id, status, problem, None).await?;
+        Ok(Outcome::Done)
+    };
     let mut tx = app.facility_tx(facility).await?;
     let Some(report) = repo::get_report(&mut tx, facility, order_id).await? else {
         return Ok(Outcome::Done);
@@ -808,16 +836,7 @@ pub async fn send_report(
         .filter(|s| s.enabled)
     else {
         drop(tx);
-        report_problem(
-            app,
-            facility,
-            order_id,
-            "skipped",
-            SubmissionProblem::NotConfigured,
-            None,
-        )
-        .await?;
-        return Ok(Outcome::Done);
+        return stop("skipped", SubmissionProblem::NotConfigured).await;
     };
     let encounter = repo::get_submission(&mut tx, facility, report.visit_id)
         .await?
@@ -846,16 +865,7 @@ pub async fn send_report(
     let (Some(patient_ihs), Some(practitioner_ihs)) = (pat.ihs_number, practitioner) else {
         // The Encounter was sent, so both were resolved then; a gap here
         // means the ids were cleared since.
-        report_problem(
-            app,
-            facility,
-            order_id,
-            "failed",
-            SubmissionProblem::PatientNotFound,
-            None,
-        )
-        .await?;
-        return Ok(Outcome::Done);
+        return stop("failed", SubmissionProblem::PatientNotFound).await;
     };
     let bundle = fhir::report_bundle(&fhir::Report {
         category: content.category,
@@ -876,11 +886,7 @@ pub async fn send_report(
         let problem = problem_of(&e);
         let detail = e.to_string();
         report_problem(app, facility, order_id, "failed", problem, Some(&detail)).await?;
-        Ok::<_, AppError>(if e.is_retryable() {
-            Outcome::Retry(detail)
-        } else {
-            Outcome::Done
-        })
+        Ok::<_, AppError>(after_failure(&e, detail))
     };
     let c = match Client::new(&config) {
         Ok(c) => c,
@@ -890,17 +896,10 @@ pub async fn send_report(
         Ok(created) => created,
         Err(e) => return fail(e).await,
     };
-    let report_id = created
-        .iter()
-        .find(|r| r.resource_type == "DiagnosticReport")
-        .map(|r| r.id.clone())
-        .unwrap_or_default();
-    if report_id.is_empty() {
-        return fail(client::Error::Decode(
-            "no DiagnosticReport id in the answer".into(),
-        ))
-        .await;
-    }
+    let report_id = match created_id(&created, "DiagnosticReport") {
+        Ok(id) => id,
+        Err(e) => return fail(e).await,
+    };
     let mut tx = app.facility_tx(facility).await?;
     repo::mark_report_sent(
         &mut tx,

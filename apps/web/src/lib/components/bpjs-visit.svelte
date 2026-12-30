@@ -10,6 +10,7 @@
 	import FormActions from '#lib/components/form-actions.svelte';
 	import FormError from '#lib/components/form-error.svelte';
 	import { formatDate } from '#lib/format.js';
+	import { activeDoctors, activeUnits } from '#lib/reference.js';
 	import { session } from '#lib/session.svelte.js';
 
 	let {
@@ -68,20 +69,12 @@
 	$effect(() => {
 		if (!can.control) return;
 		(async () => {
-			const [u, e] = await Promise.all([
-				api.GET('/api/v1/facilities/{facility_id}/units', { params: { path: { facility_id } } }),
-				api.GET('/api/v1/facilities/{facility_id}/employees', {
-					params: { path: { facility_id }, query: {} }
-				})
+			const [u, d] = await Promise.all([
+				activeUnits(facility_id, 'outpatient'),
+				activeDoctors(facility_id)
 			]);
-			units = (u.data?.items ?? []).filter((x) => x.kind === 'outpatient' && x.is_active);
-			doctors = (e.data?.items ?? []).filter(
-				(x) =>
-					x.is_active &&
-					(x.practitioner_kind === 'doctor' ||
-						x.practitioner_kind === 'specialist' ||
-						x.practitioner_kind === 'dentist')
-			);
+			units = u.units;
+			doctors = d;
 		})();
 	});
 

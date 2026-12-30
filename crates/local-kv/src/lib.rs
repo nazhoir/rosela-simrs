@@ -36,6 +36,18 @@ struct PubSub {
     channels: HashMap<Bytes, HashMap<u64, mpsc::UnboundedSender<Bytes>>>,
 }
 
+impl PubSub {
+    /// Ends a subscription; a channel without subscribers is dropped.
+    fn leave(&mut self, channel: &Bytes, id: u64) {
+        if let Some(subs) = self.channels.get_mut(channel) {
+            subs.remove(&id);
+            if subs.is_empty() {
+                self.channels.remove(channel);
+            }
+        }
+    }
+}
+
 struct Shared {
     store: Mutex<Store>,
     pubsub: Mutex<PubSub>,
@@ -229,12 +241,7 @@ async fn serve(socket: TcpStream, shared: &Shared) -> std::io::Result<()> {
     if let Some(id) = conn.id {
         let mut pubsub = shared.pubsub();
         for channel in &conn.subscribed {
-            if let Some(subs) = pubsub.channels.get_mut(channel) {
-                subs.remove(&id);
-                if subs.is_empty() {
-                    pubsub.channels.remove(channel);
-                }
-            }
+            pubsub.leave(channel, id);
         }
     }
     result
@@ -251,6 +258,123 @@ fn message(kind: &'static str, channel: &[u8], payload: Reply) -> Bytes {
     out
 }
 
+fn authenticate(conn: &mut Connection, shared: &Shared, args: &[Bytes]) -> Reply {
+    let given = match args.len() {
+        2 => &args[1],
+        3 => &args[2],
+        _ => return Reply::err("ERR wrong number of arguments for 'auth' command"),
+    };
+    match &shared.password {
+        Some(p) if same_secret(p, given) => {
+            conn.authenticated = true;
+            Reply::ok()
+        }
+        Some(_) => Reply::err("WRONGPASS invalid username-password pair or user is disabled."),
+        None => Reply::err(
+            "ERR AUTH <password> called without any password configured for the default user.",
+        ),
+    }
+}
+
+/// A command between MULTI and EXEC: queued, or the end of the transaction.
+fn in_transaction(conn: &mut Connection, shared: &Shared, name: &str, args: Vec<Bytes>) -> Reply {
+    match name {
+        "EXEC" => {
+            let commands = conn.queued.take().unwrap_or_default();
+            let now = Instant::now();
+            let replies: Vec<Reply> = {
+                let mut store = shared.store();
+                commands
+                    .iter()
+                    .map(|c| match store.execute(c, now, false) {
+                        Outcome::Reply(r) => r,
+                        Outcome::Block(_) => Reply::NilArray,
+                    })
+                    .collect()
+            };
+            shared.changed.notify_waiters();
+            Reply::Array(replies)
+        }
+        "DISCARD" => {
+            conn.queued = None;
+            Reply::ok()
+        }
+        "MULTI" => Reply::err("ERR MULTI calls can not be nested"),
+        _ => {
+            conn.queued.get_or_insert_default().push(args);
+            Reply::Simple("QUEUED")
+        }
+    }
+}
+
+fn ping(conn: &Connection, args: &[Bytes]) -> Reply {
+    if !conn.subscribed.is_empty() {
+        let payload = args.get(1).cloned().unwrap_or_default();
+        return Reply::Array(vec![Reply::bulk("pong"), Reply::Bulk(payload)]);
+    }
+    match args.get(1) {
+        Some(text) => Reply::bulk(text.clone()),
+        None => Reply::Simple("PONG"),
+    }
+}
+
+fn publish(shared: &Shared, channel: &Bytes, payload: &Bytes) -> Reply {
+    let frame = message("message", channel, Reply::bulk(payload.clone()));
+    let pubsub = shared.pubsub();
+    let receivers = pubsub
+        .channels
+        .get(channel)
+        .map(|subs| {
+            subs.values()
+                .filter(|s| s.send(frame.clone()).is_ok())
+                .count()
+        })
+        .unwrap_or(0);
+    Reply::Int(receivers as i64)
+}
+
+fn subscribe(conn: &mut Connection, shared: &Shared, channels: &[Bytes], out: &mut Bytes) {
+    let mut pubsub = shared.pubsub();
+    let id = *conn.id.get_or_insert_with(|| {
+        pubsub.next_id += 1;
+        pubsub.next_id
+    });
+    for channel in channels {
+        pubsub
+            .channels
+            .entry(channel.clone())
+            .or_default()
+            .insert(id, conn.sender.clone());
+        conn.subscribed.insert(channel.clone());
+        out.extend(message(
+            "subscribe",
+            channel,
+            Reply::Int(conn.subscribed.len() as i64),
+        ));
+    }
+}
+
+/// Leaves these channels, or all of them when none is named.
+fn unsubscribe(conn: &mut Connection, shared: &Shared, channels: &[Bytes], out: &mut Bytes) {
+    let channels: Vec<Bytes> = if !channels.is_empty() {
+        channels.to_vec()
+    } else {
+        conn.subscribed.iter().cloned().collect()
+    };
+    let mut pubsub = shared.pubsub();
+    for channel in channels {
+        conn.subscribed.remove(&channel);
+        if let Some(id) = conn.id {
+            pubsub.leave(&channel, id);
+        }
+        out.extend(message(
+            "unsubscribe",
+            &channel,
+            Reply::Int(conn.subscribed.len() as i64),
+        ));
+    }
+}
+
 /// Handles one command and writes its reply. Returns true to close.
 async fn handle(conn: &mut Connection, shared: &Shared, args: Vec<Bytes>, out: &mut Bytes) -> bool {
     let name = String::from_utf8_lossy(&args[0]).to_ascii_uppercase();
@@ -259,73 +383,19 @@ async fn handle(conn: &mut Connection, shared: &Shared, args: Vec<Bytes>, out: &
         return true;
     }
     if name == "AUTH" {
-        let given = match args.len() {
-            2 => &args[1],
-            3 => &args[2],
-            _ => {
-                Reply::err("ERR wrong number of arguments for 'auth' command").encode(out);
-                return false;
-            }
-        };
-        match &shared.password {
-            Some(p) if same_secret(p, given) => {
-                conn.authenticated = true;
-                Reply::ok().encode(out);
-            }
-            Some(_) => Reply::err("WRONGPASS invalid username-password pair or user is disabled.")
-                .encode(out),
-            None => Reply::err(
-                "ERR AUTH <password> called without any password configured for the default user.",
-            )
-            .encode(out),
-        }
+        authenticate(conn, shared, &args).encode(out);
         return false;
     }
     if !conn.authenticated {
         Reply::err("NOAUTH Authentication required.").encode(out);
         return false;
     }
-    if let Some(queued) = conn.queued.as_mut() {
-        match name.as_str() {
-            "EXEC" => {
-                let commands = conn.queued.take().unwrap_or_default();
-                let now = Instant::now();
-                let replies: Vec<Reply> = {
-                    let mut store = shared.store();
-                    commands
-                        .iter()
-                        .map(|c| match store.execute(c, now, false) {
-                            Outcome::Reply(r) => r,
-                            Outcome::Block(_) => Reply::NilArray,
-                        })
-                        .collect()
-                };
-                shared.changed.notify_waiters();
-                Reply::Array(replies).encode(out);
-            }
-            "DISCARD" => {
-                conn.queued = None;
-                Reply::ok().encode(out);
-            }
-            "MULTI" => Reply::err("ERR MULTI calls can not be nested").encode(out),
-            _ => {
-                queued.push(args);
-                Reply::Simple("QUEUED").encode(out);
-            }
-        }
+    if conn.queued.is_some() {
+        in_transaction(conn, shared, &name, args).encode(out);
         return false;
     }
     match name.as_str() {
-        "PING" => {
-            if !conn.subscribed.is_empty() {
-                let payload = args.get(1).cloned().unwrap_or_default();
-                Reply::Array(vec![Reply::bulk("pong"), Reply::Bulk(payload)]).encode(out);
-            } else if let Some(text) = args.get(1) {
-                Reply::bulk(text.clone()).encode(out);
-            } else {
-                Reply::Simple("PONG").encode(out);
-            }
-        }
+        "PING" => ping(conn, &args).encode(out),
         "ECHO" if args.len() == 2 => Reply::bulk(args[1].clone()).encode(out),
         "SELECT" => match args.get(1).map(|a| a.as_slice()) {
             Some(b"0") => Reply::ok().encode(out),
@@ -342,62 +412,9 @@ async fn handle(conn: &mut Connection, shared: &Shared, args: Vec<Bytes>, out: &
         }
         "EXEC" => Reply::err("ERR EXEC without MULTI").encode(out),
         "DISCARD" => Reply::err("ERR DISCARD without MULTI").encode(out),
-        "PUBLISH" if args.len() == 3 => {
-            let frame = message("message", &args[1], Reply::bulk(args[2].clone()));
-            let pubsub = shared.pubsub();
-            let receivers = pubsub
-                .channels
-                .get(&args[1])
-                .map(|subs| {
-                    subs.values()
-                        .filter(|s| s.send(frame.clone()).is_ok())
-                        .count()
-                })
-                .unwrap_or(0);
-            Reply::Int(receivers as i64).encode(out);
-        }
-        "SUBSCRIBE" if args.len() >= 2 => {
-            let mut pubsub = shared.pubsub();
-            let id = *conn.id.get_or_insert_with(|| {
-                pubsub.next_id += 1;
-                pubsub.next_id
-            });
-            for channel in &args[1..] {
-                pubsub
-                    .channels
-                    .entry(channel.clone())
-                    .or_default()
-                    .insert(id, conn.sender.clone());
-                conn.subscribed.insert(channel.clone());
-                out.extend(message(
-                    "subscribe",
-                    channel,
-                    Reply::Int(conn.subscribed.len() as i64),
-                ));
-            }
-        }
-        "UNSUBSCRIBE" => {
-            let channels: Vec<Bytes> = if args.len() > 1 {
-                args[1..].to_vec()
-            } else {
-                conn.subscribed.iter().cloned().collect()
-            };
-            let mut pubsub = shared.pubsub();
-            for channel in channels {
-                conn.subscribed.remove(&channel);
-                if let (Some(id), Some(subs)) = (conn.id, pubsub.channels.get_mut(&channel)) {
-                    subs.remove(&id);
-                    if subs.is_empty() {
-                        pubsub.channels.remove(&channel);
-                    }
-                }
-                out.extend(message(
-                    "unsubscribe",
-                    &channel,
-                    Reply::Int(conn.subscribed.len() as i64),
-                ));
-            }
-        }
+        "PUBLISH" if args.len() == 3 => publish(shared, &args[1], &args[2]).encode(out),
+        "SUBSCRIBE" if args.len() >= 2 => subscribe(conn, shared, &args[1..], out),
+        "UNSUBSCRIBE" => unsubscribe(conn, shared, &args[1..], out),
         _ => {
             let reply = run_blocking(shared, &args).await;
             reply.encode(out);

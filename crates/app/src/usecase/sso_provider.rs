@@ -15,13 +15,14 @@ use crate::dto::{
     SsoConsentDecision, SsoConsentInfo, SsoConsentResult, TokenError, TokenRequest, TokenResponse,
     UserInfo,
 };
+use crate::state::Tx;
 use crate::{App, AppError, AppResult, RequestMeta};
 use base64::Engine;
 use base64::engine::general_purpose::URL_SAFE_NO_PAD;
 use rosela_auth::authz::Principal;
 use rosela_auth::jws::{self, Signer};
 use rosela_auth::token;
-use rosela_db::repo::sso_provider::{self as repo, ClientRow, KeyRow, NewCode};
+use rosela_db::repo::sso_provider::{self as repo, ClientRow, CodeRow, KeyRow, NewCode};
 use rosela_domain::permission::codes;
 use serde_json::{Value, json};
 use sha2::{Digest, Sha256};
@@ -363,21 +364,89 @@ fn back(redirect: &str, params: &[(&str, Option<&str>)]) -> AppResult<Authorize>
 /// signed in (Unix seconds).
 pub type SignedIn = Option<(Uuid, i64)>;
 
-pub async fn authorize(
+/// The scopes Rosela gives out of those asked for; none without `openid`.
+fn requested_scope(q: &AuthorizeQuery) -> Option<String> {
+    let asked: Vec<&str> = q.scope.as_deref().unwrap_or_default().split(' ').collect();
+    asked.contains(&"openid").then(|| {
+        SCOPES
+            .iter()
+            .filter(|s| asked.contains(s))
+            .copied()
+            .collect::<Vec<_>>()
+            .join(" ")
+    })
+}
+
+/// The PKCE challenge of a request, or what is wrong with it. A public
+/// client must send one.
+fn pkce_challenge(q: &AuthorizeQuery, public: bool) -> Result<Option<&str>, &'static str> {
+    let challenge = q.code_challenge.as_deref().filter(|c| !c.is_empty());
+    match (challenge, q.code_challenge_method.as_deref()) {
+        (Some(c), Some("S256")) if (43..=128).contains(&c.len()) => Ok(challenge),
+        (Some(_), _) => Err("code_challenge_method must be S256"),
+        (None, _) if public => Err("a public client must use PKCE"),
+        (None, _) => Ok(None),
+    }
+}
+
+async fn may_sign_in(app: &App, user_id: Uuid) -> AppResult<bool> {
+    let mut tx = app.system_tx().await?;
+    Ok(rosela_db::repo::iam::find_user(&mut tx, user_id)
+        .await?
+        .is_some_and(|u| u.is_active && !u.must_change_password))
+}
+
+/// True when the user already allowed the client every scope it asks for.
+async fn has_consented(app: &App, user_id: Uuid, client_id: Uuid, scope: &str) -> AppResult<bool> {
+    let mut tx = app.system_tx().await?;
+    let allowed = repo::consent(&mut tx, user_id, client_id).await?;
+    Ok(allowed.is_some_and(|a| {
+        scope
+            .split(' ')
+            .all(|s| a.split(' ').any(|granted| granted == s))
+    }))
+}
+
+/// Stores a new authorization code as a digest and returns the code.
+async fn issue_code(
     app: &App,
     meta: &RequestMeta,
-    user: SignedIn,
-    q: &AuthorizeQuery,
-) -> AppResult<Authorize> {
-    issuer(app)?;
+    client: &ClientRow,
+    grant: NewCode<'_>,
+) -> AppResult<String> {
+    let code = token::random_token(32);
+    let mut tx = app.system_tx().await?;
+    repo::insert_code(
+        &mut tx,
+        &NewCode {
+            digest: &token::digest(&code),
+            ..grant
+        },
+    )
+    .await?;
+    let mut r = audit(
+        meta,
+        Some(grant.user_id),
+        None,
+        "sso.authorize",
+        "sso_client",
+    );
+    r.resource_id = Some(client.id.to_string());
+    r.details = json!({ "client_id": client.client_id, "scope": grant.scope });
+    rosela_db::repo::audit::append(&mut tx, &r).await?;
+    tx.commit().await?;
+    Ok(code)
+}
+
+/// The active client of the request and its registered redirect URI. Without
+/// both nothing may be sent back.
+async fn registered<'q>(app: &App, q: &'q AuthorizeQuery) -> AppResult<(ClientRow, &'q str)> {
     let client_id = q.client_id.as_deref().unwrap_or_default();
     let mut tx = app.system_tx().await?;
     let client = repo::client_by_client_id(&mut tx, client_id)
         .await?
         .filter(|c| c.is_active)
         .ok_or(AppError::invalid("client_id", "sso.client_invalid"))?;
-    drop(tx);
-    // Without a registered redirect URI nothing may be sent back.
     let redirect = q
         .redirect_uri
         .as_deref()
@@ -386,6 +455,63 @@ pub async fn authorize(
             "redirect_uri",
             "sso.redirect_uri_invalid",
         ))?;
+    Ok((client, redirect))
+}
+
+/// What the client asked for with `prompt`.
+struct Prompts {
+    none: bool,
+    login: bool,
+    consent: bool,
+}
+
+/// Reads `prompt` and `max_age`, or says what is wrong with them.
+fn prompts(q: &AuthorizeQuery) -> Result<Prompts, &'static str> {
+    let asked: Vec<&str> = q
+        .prompt
+        .as_deref()
+        .unwrap_or_default()
+        .split(' ')
+        .filter(|p| !p.is_empty())
+        .collect();
+    let none = asked.contains(&"none");
+    if none && asked.len() > 1 {
+        return Err("prompt=none cannot be combined");
+    }
+    if q.max_age.is_some_and(|m| m < 0) {
+        return Err("max_age must not be negative");
+    }
+    Ok(Prompts {
+        none,
+        login: asked.contains(&"login"),
+        consent: asked.contains(&"consent"),
+    })
+}
+
+/// The request to repeat after signing in again, when the client wants a
+/// fresher sign-in than the one at `auth_time`. It comes back without
+/// prompt=login, but still asks for a recent sign-in.
+fn fresh_login(q: &AuthorizeQuery, prompts: &Prompts, auth_time: i64) -> Option<AuthorizeQuery> {
+    let age = OffsetDateTime::now_utc().unix_timestamp() - auth_time;
+    let too_old = q.max_age.is_some_and(|m| age > m);
+    if !prompts.login && !too_old {
+        return None;
+    }
+    let mut next = without_prompt(q, "login");
+    if prompts.login {
+        next.max_age = Some(q.max_age.unwrap_or(FRESH_LOGIN_SECS).min(FRESH_LOGIN_SECS));
+    }
+    Some(next)
+}
+
+pub async fn authorize(
+    app: &App,
+    meta: &RequestMeta,
+    user: SignedIn,
+    q: &AuthorizeQuery,
+) -> AppResult<Authorize> {
+    issuer(app)?;
+    let (client, redirect) = registered(app, q).await?;
     let state = q.state.as_deref();
     let fail = |error: &str, description: &str| {
         back(
@@ -403,83 +529,40 @@ pub async fn authorize(
             "only response_type=code is supported",
         );
     }
-    let scopes: Vec<&str> = q.scope.as_deref().unwrap_or_default().split(' ').collect();
-    if !scopes.contains(&"openid") {
+    let Some(scope) = requested_scope(q) else {
         return fail("invalid_scope", "the openid scope is required");
-    }
-    let scope = SCOPES
-        .iter()
-        .filter(|s| scopes.contains(s))
-        .copied()
-        .collect::<Vec<_>>()
-        .join(" ");
-    let challenge = q.code_challenge.as_deref().filter(|c| !c.is_empty());
-    match (challenge, q.code_challenge_method.as_deref()) {
-        (Some(c), Some("S256")) if (43..=128).contains(&c.len()) => {}
-        (Some(_), _) => return fail("invalid_request", "code_challenge_method must be S256"),
-        (None, _) if client.secret_digest.is_none() => {
-            return fail("invalid_request", "a public client must use PKCE");
-        }
-        (None, _) => {}
-    }
+    };
+    let challenge = match pkce_challenge(q, client.secret_digest.is_none()) {
+        Ok(challenge) => challenge,
+        Err(problem) => return fail("invalid_request", problem),
+    };
     // An account that must still replace a temporary password, or that was
     // turned off, signs in to Rosela first; it gets no code for another
     // application.
     let user = match user {
-        Some((id, at)) => {
-            let mut tx = app.system_tx().await?;
-            let ready = rosela_db::repo::iam::find_user(&mut tx, id)
-                .await?
-                .is_some_and(|u| u.is_active && !u.must_change_password);
-            ready.then_some((id, at))
-        }
+        Some((id, at)) => may_sign_in(app, id).await?.then_some((id, at)),
         None => None,
     };
-    let prompts: Vec<&str> = q
-        .prompt
-        .as_deref()
-        .unwrap_or_default()
-        .split(' ')
-        .filter(|p| !p.is_empty())
-        .collect();
-    let silent = prompts.contains(&"none");
-    if silent && prompts.len() > 1 {
-        return fail("invalid_request", "prompt=none cannot be combined");
-    }
-    if q.max_age.is_some_and(|m| m < 0) {
-        return fail("invalid_request", "max_age must not be negative");
-    }
+    let prompts = match prompts(q) {
+        Ok(prompts) => prompts,
+        Err(problem) => return fail("invalid_request", problem),
+    };
     let Some((user_id, auth_time)) = user else {
-        if silent {
+        if prompts.none {
             return fail("login_required", "nobody is signed in");
         }
         return Ok(Authorize::Login(authorize_path(q)));
     };
-    let age = OffsetDateTime::now_utc().unix_timestamp() - auth_time;
-    let too_old = q.max_age.is_some_and(|m| age > m);
-    if prompts.contains(&"login") || too_old {
-        if silent {
+    if let Some(next) = fresh_login(q, &prompts, auth_time) {
+        if prompts.none {
             return fail("login_required", "a fresh sign-in is needed");
-        }
-        // After signing in again the request comes back without
-        // prompt=login, but still asks for a recent sign-in.
-        let mut next = without_prompt(q, "login");
-        if prompts.contains(&"login") {
-            next.max_age = Some(q.max_age.unwrap_or(FRESH_LOGIN_SECS).min(FRESH_LOGIN_SECS));
         }
         return Ok(Authorize::Login(authorize_path(&next)));
     }
     if !client.first_party {
-        let mut tx = app.system_tx().await?;
-        let allowed = repo::consent(&mut tx, user_id, client.id).await?;
-        drop(tx);
-        let covered = allowed.is_some_and(|a| {
-            scope
-                .split(' ')
-                .all(|s| a.split(' ').any(|granted| granted == s))
-        });
-        if prompts.contains(&"consent") || !covered {
-            if silent {
+        let covered = has_consented(app, user_id, client.id, &scope).await?;
+        if prompts.consent || !covered {
+            if prompts.none {
                 return fail(
                     "consent_required",
                     "the user has not allowed this application",
@@ -492,12 +575,12 @@ pub async fn authorize(
             )));
         }
     }
-    let code = token::random_token(32);
-    let mut tx = app.system_tx().await?;
-    repo::insert_code(
-        &mut tx,
-        &NewCode {
-            digest: &token::digest(&code),
+    let code = issue_code(
+        app,
+        meta,
+        &client,
+        NewCode {
+            digest: "",
             client_id: client.id,
             user_id,
             redirect_uri: redirect,
@@ -510,11 +593,6 @@ pub async fn authorize(
         },
     )
     .await?;
-    let mut r = audit(meta, Some(user_id), None, "sso.authorize", "sso_client");
-    r.resource_id = Some(client.id.to_string());
-    r.details = json!({ "client_id": client.client_id, "scope": scope });
-    rosela_db::repo::audit::append(&mut tx, &r).await?;
-    tx.commit().await?;
     back(redirect, &[("code", Some(&code)), ("state", state)])
 }
 
@@ -547,6 +625,62 @@ impl From<AppError> for TokenFailure {
     }
 }
 
+/// Finds the client of a token request and checks its secret, if it has one.
+async fn authenticate_client(
+    tx: &mut Tx,
+    basic: Option<(String, String)>,
+    req: &TokenRequest,
+) -> Result<ClientRow, TokenFailure> {
+    let (client_id, secret) = match (basic, &req.client_id) {
+        (Some((id, secret)), _) => (id, Some(secret)),
+        (None, Some(id)) => (id.clone(), req.client_secret.clone()),
+        (None, None) => return Err(token_error(401, "invalid_client", "client unknown")),
+    };
+    let client = repo::client_by_client_id(tx, &client_id)
+        .await?
+        .filter(|c| c.is_active)
+        .ok_or_else(|| token_error(401, "invalid_client", "client unknown"))?;
+    match (&client.secret_digest, &secret) {
+        (Some(d), Some(s)) if token::constant_time_eq(d, &token::digest(s)) => {}
+        (None, None) => {}
+        _ => {
+            return Err(token_error(
+                401,
+                "invalid_client",
+                "client authentication failed",
+            ));
+        }
+    }
+    Ok(client)
+}
+
+/// The request must repeat the redirect URI of the code and, with PKCE,
+/// prove it knows the verifier.
+fn check_proof(grant: &CodeRow, req: &TokenRequest) -> Result<(), TokenFailure> {
+    if req.redirect_uri.as_deref() != Some(grant.redirect_uri.as_str()) {
+        return Err(token_error(
+            400,
+            "invalid_grant",
+            "redirect_uri does not match",
+        ));
+    }
+    if let Some(challenge) = &grant.code_challenge {
+        let verifier = req
+            .code_verifier
+            .as_deref()
+            .ok_or_else(|| token_error(400, "invalid_grant", "code_verifier is missing"))?;
+        let computed = URL_SAFE_NO_PAD.encode(Sha256::digest(verifier.as_bytes()));
+        if !token::constant_time_eq(&computed, challenge) {
+            return Err(token_error(
+                400,
+                "invalid_grant",
+                "code_verifier does not match",
+            ));
+        }
+    }
+    Ok(())
+}
+
 /// Exchanges a code for tokens. `basic` is the client id and secret of an
 /// `Authorization: Basic` header.
 pub async fn token(
@@ -563,27 +697,8 @@ pub async fn token(
             "only authorization_code",
         ));
     }
-    let (client_id, secret) = match (basic, &req.client_id) {
-        (Some((id, secret)), _) => (id, Some(secret)),
-        (None, Some(id)) => (id.clone(), req.client_secret.clone()),
-        (None, None) => return Err(token_error(401, "invalid_client", "client unknown")),
-    };
     let mut tx = app.system_tx().await?;
-    let client = repo::client_by_client_id(&mut tx, &client_id)
-        .await?
-        .filter(|c| c.is_active)
-        .ok_or_else(|| token_error(401, "invalid_client", "client unknown"))?;
-    match (&client.secret_digest, &secret) {
-        (Some(d), Some(s)) if token::constant_time_eq(d, &token::digest(s)) => {}
-        (None, None) => {}
-        _ => {
-            return Err(token_error(
-                401,
-                "invalid_client",
-                "client authentication failed",
-            ));
-        }
-    }
+    let client = authenticate_client(&mut tx, basic, req).await?;
     let code = req
         .code
         .as_deref()
@@ -607,27 +722,7 @@ pub async fn token(
     };
     // The code is spent now, whatever happens next.
     tx.commit().await?;
-    if req.redirect_uri.as_deref() != Some(grant.redirect_uri.as_str()) {
-        return Err(token_error(
-            400,
-            "invalid_grant",
-            "redirect_uri does not match",
-        ));
-    }
-    if let Some(challenge) = &grant.code_challenge {
-        let verifier = req
-            .code_verifier
-            .as_deref()
-            .ok_or_else(|| token_error(400, "invalid_grant", "code_verifier is missing"))?;
-        let computed = URL_SAFE_NO_PAD.encode(Sha256::digest(verifier.as_bytes()));
-        if !token::constant_time_eq(&computed, challenge) {
-            return Err(token_error(
-                400,
-                "invalid_grant",
-                "code_verifier does not match",
-            ));
-        }
-    }
+    check_proof(&grant, req)?;
     let mut tx = app.system_tx().await?;
     let (username, display_name, active) = repo::user_names(&mut tx, grant.user_id)
         .await?

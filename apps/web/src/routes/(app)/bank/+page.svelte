@@ -9,7 +9,7 @@
 	import FormActions from '#lib/components/form-actions.svelte';
 	import Facts from '#lib/components/facts.svelte';
 	import FormError from '#lib/components/form-error.svelte';
-	import { formatDate, formatTime } from '#lib/format.js';
+	import { formatDate, formatTime, today } from '#lib/format.js';
 	import { session } from '#lib/session.svelte.js';
 
 	const facility_id = session.facilityId!;
@@ -17,7 +17,6 @@
 		reconcile: session.can('billing.statement.reconcile'),
 		manage: session.can('billing.gateway.manage')
 	};
-	const today = () => new Date().toLocaleDateString('sv-SE', { timeZone: 'Asia/Jakarta' });
 
 	let view = $state<'reconcile' | 'settings'>(can.reconcile ? 'reconcile' : 'settings');
 	let day = $state(today());

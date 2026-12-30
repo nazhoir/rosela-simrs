@@ -12,17 +12,6 @@ use http::StatusCode;
 use serde_json::{Value, json};
 use sqlx::PgPool;
 
-async fn tariff(c: &mut Client, f: &str, code: &str, amount: &str) -> String {
-    let res = c
-        .post(
-            &format!("/api/v1/facilities/{f}/tariffs"),
-            json!({ "code": code, "name": format!("Tarif {code}"), "amount": amount }),
-        )
-        .await;
-    assert_eq!(res.status, StatusCode::CREATED, "{}", res.body);
-    res.body["id"].as_str().unwrap().to_owned()
-}
-
 async fn paid_invoice(
     admin: &mut Client,
     doctor: &mut Client,
@@ -95,7 +84,7 @@ async fn books_follow_the_cashier(pool: PgPool) {
     let mut cashier = user_with_role(&mut admin, &f, "kasir", "cashier").await;
     let mut accountant = user_with_role(&mut admin, &f, "akuntan", "accountant").await;
     let handlers = rosela_worker::outbox::Handlers::builtin();
-    let reg = tariff(&mut admin, &f, "DAFTAR", "25000").await;
+    let reg = tariff(&mut admin, &f, "DAFTAR", "Tarif DAFTAR", "25000").await;
     admin
         .send(
             "PUT",

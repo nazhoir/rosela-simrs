@@ -3,8 +3,9 @@
 
 use crate::error::{ApiResult, ErrorBody};
 use crate::extract::{Auth, Meta};
-use axum::Json;
 use axum::extract::{Path, Query, State};
+use axum::routing::{get, post, put};
+use axum::{Json, Router};
 use http::StatusCode;
 use rosela_app::App;
 use rosela_app::dto::{
@@ -14,6 +15,57 @@ use rosela_app::dto::{
 };
 use rosela_app::usecase::finance as uc;
 use uuid::Uuid;
+
+pub fn routes() -> Router<App> {
+    Router::new()
+        .route(
+            "/facilities/{facility_id}/finance/accounts",
+            get(list_accounts).post(create_account),
+        )
+        .route(
+            "/facilities/{facility_id}/finance/accounts/basic",
+            post(basic_chart),
+        )
+        .route(
+            "/facilities/{facility_id}/finance/accounts/{account_id}",
+            put(update_account),
+        )
+        .route(
+            "/facilities/{facility_id}/finance/posting-rules",
+            get(rules).put(save_rules),
+        )
+        .route(
+            "/facilities/{facility_id}/finance/journals",
+            get(journals).post(create_journal),
+        )
+        .route(
+            "/facilities/{facility_id}/finance/journals/{journal_id}",
+            get(journal),
+        )
+        .route(
+            "/facilities/{facility_id}/finance/journals/{journal_id}/reverse",
+            post(reverse),
+        )
+        .route("/facilities/{facility_id}/finance/status", get(status))
+        .route("/facilities/{facility_id}/finance/catch-up", post(catch_up))
+        .route("/facilities/{facility_id}/finance/close", post(close))
+        .route(
+            "/facilities/{facility_id}/finance/reports/trial-balance",
+            get(trial_balance),
+        )
+        .route(
+            "/facilities/{facility_id}/finance/reports/income-statement",
+            get(income_statement),
+        )
+        .route(
+            "/facilities/{facility_id}/finance/reports/balance-sheet",
+            get(balance_sheet),
+        )
+        .route(
+            "/facilities/{facility_id}/finance/reports/ledger",
+            get(ledger),
+        )
+}
 
 #[utoipa::path(get, path = "/api/v1/facilities/{facility_id}/finance/accounts", operation_id = "listAccounts", tag = "finance",
     params(("facility_id" = Uuid, Path)),

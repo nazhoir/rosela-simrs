@@ -71,10 +71,8 @@ async fn mock_satusehat() -> (String, Arc<Mutex<Mock>>) {
                 }
             }),
         );
-    let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
-    let addr = listener.local_addr().unwrap();
-    tokio::spawn(async move { axum::serve(listener, app).await.unwrap() });
-    (format!("http://{addr}"), state)
+    let addr = serve(app).await;
+    (addr, state)
 }
 
 use axum::response::IntoResponse;

@@ -9,18 +9,20 @@
 //! reversal. When a posting rule is missing the invoice waits on a list
 //! until the rules are set and the catch-up is run.
 
-use super::{audit, validate};
+use super::{audit_for, lookup, validate};
 use crate::dto::{
     Account, AccountInput, AccountLedgerQuery, BalanceRow, BalanceSheet, CloseInput, FinanceStatus,
     IncomeStatement, Journal, JournalInput, JournalLine, Ledger, LedgerEntry, PendingPosting,
     PeriodQuery, PostingRule, PostingRulesInput, ReverseInput, TrialBalance,
 };
 use crate::state::Tx;
-use crate::usecase::jkn::Outcome;
+use crate::usecase::outbox::Outcome;
 use crate::{App, AppError, AppResult, RequestMeta};
 use rosela_auth::authz::Principal;
 use rosela_db::repo::core;
-use rosela_db::repo::finance::{self as repo, AccountRow, JournalRow, NewJournal, NewLine, SumRow};
+use rosela_db::repo::finance::{
+    self as repo, AccountRow, InvoiceFacts, JournalRow, NewJournal, NewLine, SumRow,
+};
 use rosela_domain::billing::{LineKind, PaymentMethod};
 use rosela_domain::finance::{
     AccountKind, BASIC_CHART, JournalSource, check_balanced, journal_number, line_key, payment_key,
@@ -109,14 +111,14 @@ pub async fn create_account(
     };
     let mut tx = app.facility_tx(facility).await?;
     repo::insert_account(&mut tx, &row).await?;
-    let mut r = audit(
+    let r = audit_for(
         meta,
-        Some(p.user_id.0),
-        Some(facility),
+        p,
+        facility,
         "finance.account.create",
         "account",
+        row.id,
     );
-    r.resource_id = Some(row.id.to_string());
     rosela_db::repo::audit::append(&mut tx, &r).await?;
     tx.commit().await?;
     Ok(account_dto(row))
@@ -141,14 +143,7 @@ pub async fn update_account(
     row.name = name;
     row.is_active = input.is_active;
     repo::update_account(&mut tx, &row).await?;
-    let mut r = audit(
-        meta,
-        Some(p.user_id.0),
-        Some(facility),
-        "finance.account.update",
-        "account",
-    );
-    r.resource_id = Some(id.to_string());
+    let r = audit_for(meta, p, facility, "finance.account.update", "account", id);
     rosela_db::repo::audit::append(&mut tx, &r).await?;
     tx.commit().await?;
     Ok(account_dto(row))
@@ -185,14 +180,14 @@ pub async fn use_basic_chart(
             repo::set_rule(&mut tx, facility, key, Some(id)).await?;
         }
     }
-    let mut r = audit(
+    let r = audit_for(
         meta,
-        Some(p.user_id.0),
-        Some(facility),
+        p,
+        facility,
         "finance.chart.basic",
         "facility",
+        facility,
     );
-    r.resource_id = Some(facility.to_string());
     rosela_db::repo::audit::append(&mut tx, &r).await?;
     let out = repo::list_accounts(&mut tx, facility)
         .await?
@@ -250,14 +245,14 @@ pub async fn save_rules(
         }
         repo::set_rule(&mut tx, facility, &r.key, r.account_id).await?;
     }
-    let mut a = audit(
+    let a = audit_for(
         meta,
-        Some(p.user_id.0),
-        Some(facility),
+        p,
+        facility,
         "finance.rules.save",
         "facility",
+        facility,
     );
-    a.resource_id = Some(facility.to_string());
     rosela_db::repo::audit::append(&mut tx, &a).await?;
     tx.commit().await?;
     rules(app, p, facility).await
@@ -307,16 +302,7 @@ async fn load(tx: &mut Tx, facility: Uuid, id: Uuid) -> AppResult<Journal> {
 }
 
 async fn period(tx: &mut Tx, facility: Uuid, q: &PeriodQuery) -> AppResult<(Date, Date)> {
-    let today = core::facility_today(tx, facility).await?.0;
-    let to = q.to.unwrap_or(today);
-    let from = match q.from {
-        Some(d) => d,
-        None => to.replace_day(1).unwrap_or(to),
-    };
-    if from > to {
-        return Err(AppError::invalid("from", "finance.period_invalid"));
-    }
-    Ok((from, to))
+    lookup::period(tx, facility, q.from, q.to, "finance.period_invalid").await
 }
 
 pub async fn journals(
@@ -356,6 +342,16 @@ struct Entry<'a> {
     source_id: Option<Uuid>,
     by: Option<Uuid>,
     lines: Vec<NewLine<'a>>,
+}
+
+/// A journal line without a memo.
+fn line(account_id: Uuid, debit: Decimal, credit: Decimal) -> NewLine<'static> {
+    NewLine {
+        account_id,
+        debit,
+        credit,
+        memo: None,
+    }
 }
 
 async fn post(tx: &mut Tx, facility: Uuid, e: Entry<'_>) -> AppResult<Uuid> {
@@ -431,14 +427,7 @@ pub async fn create_journal(
         },
     )
     .await?;
-    let mut r = audit(
-        meta,
-        Some(p.user_id.0),
-        Some(facility),
-        "finance.journal.create",
-        "journal",
-    );
-    r.resource_id = Some(id.to_string());
+    let r = audit_for(meta, p, facility, "finance.journal.create", "journal", id);
     rosela_db::repo::audit::append(&mut tx, &r).await?;
     let out = load(&mut tx, facility, id).await?;
     tx.commit().await?;
@@ -494,14 +483,7 @@ pub async fn reverse(
     if !repo::set_reversed_by(&mut tx, facility, id, rid).await? {
         return Err(AppError::Conflict("finance.already_reversed"));
     }
-    let mut r = audit(
-        meta,
-        Some(p.user_id.0),
-        Some(facility),
-        "finance.journal.reverse",
-        "journal",
-    );
-    r.resource_id = Some(id.to_string());
+    let mut r = audit_for(meta, p, facility, "finance.journal.reverse", "journal", id);
     r.details = json!({ "reversal": rid, "reason": reason });
     rosela_db::repo::audit::append(&mut tx, &r).await?;
     let out = load(&mut tx, facility, rid).await?;
@@ -519,15 +501,15 @@ async fn invoice_lines(
     invoice_id: Uuid,
     method: PaymentMethod,
     total: Decimal,
-) -> AppResult<Result<Vec<(Uuid, Decimal, Decimal, String)>, String>> {
+) -> AppResult<Result<Vec<NewLine<'static>>, String>> {
     let rules: HashMap<String, Uuid> = repo::list_rules(tx, facility).await?.into_iter().collect();
     let pay_key = payment_key(method);
     let Some(&pay_account) = rules.get(&pay_key) else {
         return Ok(Err(pay_key));
     };
-    let mut out = vec![(pay_account, total, Decimal::ZERO, String::new())];
+    let mut out = vec![line(pay_account, total, Decimal::ZERO)];
     // One credit per revenue account, adding up the kinds it takes.
-    let mut credits: Vec<(Uuid, Decimal, Vec<String>)> = Vec::new();
+    let mut credits: Vec<(Uuid, Decimal)> = Vec::new();
     for (kind, amount) in repo::invoice_kinds(tx, facility, invoice_id).await? {
         if amount.is_zero() {
             continue;
@@ -536,18 +518,54 @@ async fn invoice_lines(
         let Some(&account) = rules.get(&key) else {
             return Ok(Err(key));
         };
-        match credits.iter_mut().find(|(a, ..)| *a == account) {
-            Some((_, sum, kinds)) => {
-                *sum += amount;
-                kinds.push(kind);
-            }
-            None => credits.push((account, amount, vec![kind])),
+        match credits.iter_mut().find(|(a, _)| *a == account) {
+            Some((_, sum)) => *sum += amount,
+            None => credits.push((account, amount)),
         }
     }
-    for (account, amount, _) in credits {
-        out.push((account, Decimal::ZERO, amount, String::new()));
+    for (account, amount) in credits {
+        out.push(line(account, Decimal::ZERO, amount));
     }
     Ok(Ok(out))
+}
+
+/// The day to book on: the day itself, or the first open day when its
+/// period is closed.
+async fn open_day(tx: &mut Tx, facility: Uuid, day: Date) -> AppResult<Date> {
+    Ok(match repo::closed_to(tx, facility).await? {
+        Some(closed) if day <= closed => closed.next_day().unwrap_or(day),
+        _ => day,
+    })
+}
+
+/// Reverses the journal of a voided invoice; false when it has none.
+async fn reverse_invoice(
+    tx: &mut Tx,
+    facility: Uuid,
+    invoice_id: Uuid,
+    inv: &InvoiceFacts,
+) -> AppResult<bool> {
+    let kind = JournalSource::Invoice.as_str();
+    let Some(original) = repo::journal_of_source(tx, facility, kind, invoice_id).await? else {
+        return Ok(false);
+    };
+    let j = load(tx, facility, original).await?;
+    let voided = inv.voided_day.unwrap_or(j.entry_date);
+    let entry = Entry {
+        date: open_day(tx, facility, voided).await?,
+        description: &format!("Pembatalan tagihan {} ({})", inv.number, inv.patient_name),
+        source: JournalSource::InvoiceVoid,
+        source_id: Some(invoice_id),
+        by: None,
+        lines: j
+            .lines
+            .iter()
+            .map(|l| line(l.account_id, l.credit, l.debit))
+            .collect(),
+    };
+    let id = post(tx, facility, entry).await?;
+    repo::set_reversed_by(tx, facility, original, id).await?;
+    Ok(true)
 }
 
 /// Journalises one invoice event; safe to run again.
@@ -581,49 +599,9 @@ pub async fn post_invoice(
         return Ok(());
     }
     if source == JournalSource::InvoiceVoid {
-        // Reverse the invoice's journal, if it has one.
-        let Some(original) = repo::journal_of_source(
-            &mut tx,
-            facility,
-            JournalSource::Invoice.as_str(),
-            invoice_id,
-        )
-        .await?
-        else {
+        if !reverse_invoice(&mut tx, facility, invoice_id, &inv).await? {
             return Ok(());
-        };
-        let j = load(&mut tx, facility, original).await?;
-        let mut date = inv.voided_day.unwrap_or(j.entry_date);
-        if let Some(closed) = repo::closed_to(&mut tx, facility).await?
-            && date <= closed
-        {
-            date = closed.next_day().unwrap_or(date);
         }
-        let description = format!("Pembatalan tagihan {} ({})", inv.number, inv.patient_name);
-        let lines = j
-            .lines
-            .iter()
-            .map(|l| NewLine {
-                account_id: l.account_id,
-                debit: l.credit,
-                credit: l.debit,
-                memo: None,
-            })
-            .collect();
-        let id = post(
-            &mut tx,
-            facility,
-            Entry {
-                date,
-                description: &description,
-                source,
-                source_id: Some(invoice_id),
-                by: None,
-                lines,
-            },
-        )
-        .await?;
-        repo::set_reversed_by(&mut tx, facility, original, id).await?;
     } else {
         let lines = match invoice_lines(&mut tx, facility, invoice_id, method, inv.total).await? {
             Ok(lines) => lines,
@@ -633,36 +611,18 @@ pub async fn post_invoice(
                 return Ok(());
             }
         };
-        let mut date = inv
+        let paid = inv
             .paid_day
             .unwrap_or(core::facility_today(&mut tx, facility).await?.0);
-        if let Some(closed) = repo::closed_to(&mut tx, facility).await?
-            && date <= closed
-        {
-            date = closed.next_day().unwrap_or(date);
-        }
-        let description = format!("Tagihan {} ({})", inv.number, inv.patient_name);
-        post(
-            &mut tx,
-            facility,
-            Entry {
-                date,
-                description: &description,
-                source,
-                source_id: Some(invoice_id),
-                by: None,
-                lines: lines
-                    .iter()
-                    .map(|(a, d, c, _)| NewLine {
-                        account_id: *a,
-                        debit: *d,
-                        credit: *c,
-                        memo: None,
-                    })
-                    .collect(),
-            },
-        )
-        .await?;
+        let entry = Entry {
+            date: open_day(&mut tx, facility, paid).await?,
+            description: &format!("Tagihan {} ({})", inv.number, inv.patient_name),
+            source,
+            source_id: Some(invoice_id),
+            by: None,
+            lines,
+        };
+        post(&mut tx, facility, entry).await?;
     }
     repo::clear_pending(&mut tx, facility, invoice_id, event).await?;
     tx.commit().await?;
@@ -717,14 +677,14 @@ pub async fn catch_up(
         post_invoice(app, facility, *id, event).await?;
     }
     let mut tx = app.facility_tx(facility).await?;
-    let mut r = audit(
+    let mut r = audit_for(
         meta,
-        Some(p.user_id.0),
-        Some(facility),
+        p,
+        facility,
         "finance.journal.catch_up",
         "facility",
+        facility,
     );
-    r.resource_id = Some(facility.to_string());
     r.details = json!({ "invoices": todo.len() });
     rosela_db::repo::audit::append(&mut tx, &r).await?;
     tx.commit().await?;
@@ -752,14 +712,14 @@ pub async fn close(
         return Err(AppError::invalid("closed_to", "finance.close_backwards"));
     }
     repo::set_closed_to(&mut tx, facility, input.closed_to, p.user_id.0).await?;
-    let mut r = audit(
+    let mut r = audit_for(
         meta,
-        Some(p.user_id.0),
-        Some(facility),
+        p,
+        facility,
         "finance.period.close",
         "facility",
+        facility,
     );
-    r.resource_id = Some(facility.to_string());
     r.details = json!({ "closed_to": input.closed_to.to_string() });
     rosela_db::repo::audit::append(&mut tx, &r).await?;
     tx.commit().await?;

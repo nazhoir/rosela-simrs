@@ -4,8 +4,9 @@
 
 use crate::error::{ApiResult, ErrorBody};
 use crate::extract::{Auth, Meta};
-use axum::Json;
 use axum::extract::{Path, Query, State};
+use axum::routing::{get, post, put};
+use axum::{Json, Router};
 use http::StatusCode;
 use rosela_app::App;
 use rosela_app::dto::{
@@ -17,6 +18,52 @@ use rosela_app::usecase::stock as uc;
 use serde::Deserialize;
 use utoipa::IntoParams;
 use uuid::Uuid;
+
+pub fn routes() -> Router<App> {
+    Router::new()
+        .route(
+            "/facilities/{facility_id}/pharmacy/stores",
+            get(list_stores).post(create_store),
+        )
+        .route(
+            "/facilities/{facility_id}/pharmacy/stores/{store_id}",
+            put(update_store),
+        )
+        .route(
+            "/facilities/{facility_id}/pharmacy/suppliers",
+            get(list_suppliers).post(create_supplier),
+        )
+        .route(
+            "/facilities/{facility_id}/pharmacy/suppliers/{supplier_id}",
+            put(update_supplier),
+        )
+        .route("/facilities/{facility_id}/pharmacy/stock", get(list_stock))
+        .route(
+            "/facilities/{facility_id}/pharmacy/stock/{drug_id}/lots",
+            get(lots),
+        )
+        .route(
+            "/facilities/{facility_id}/pharmacy/stock/{drug_id}/ledger",
+            get(ledger),
+        )
+        .route(
+            "/facilities/{facility_id}/pharmacy/stock-documents",
+            get(documents),
+        )
+        .route(
+            "/facilities/{facility_id}/pharmacy/stock-documents/{document_id}",
+            get(document),
+        )
+        .route("/facilities/{facility_id}/pharmacy/receipts", post(receive))
+        .route(
+            "/facilities/{facility_id}/pharmacy/transfers",
+            post(transfer),
+        )
+        .route(
+            "/facilities/{facility_id}/pharmacy/stock-counts",
+            post(count),
+        )
+}
 
 #[utoipa::path(get, path = "/api/v1/facilities/{facility_id}/pharmacy/stores", operation_id = "listStores", tag = "stock",
     params(("facility_id" = Uuid, Path)),

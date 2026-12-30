@@ -88,13 +88,6 @@ pub async fn set_time_zone(c: &mut PgConnection, id: Uuid, zone: &str) -> sqlx::
     Ok(done.rows_affected() == 1)
 }
 
-pub async fn count_facilities(c: &mut PgConnection) -> sqlx::Result<i64> {
-    Ok(sqlx::query_scalar!("SELECT count(*) FROM core.facility")
-        .fetch_one(c)
-        .await?
-        .unwrap_or(0))
-}
-
 #[derive(Debug, Clone)]
 pub struct UnitRow {
     pub id: Uuid,

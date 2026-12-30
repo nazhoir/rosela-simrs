@@ -1,9 +1,10 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 use crate::error::{ApiResult, ErrorBody};
 use crate::extract::{Auth, Meta, PendingAuth, is_native_client};
-use axum::Json;
 use axum::extract::{Path, State};
 use axum::response::{IntoResponse, Response};
+use axum::routing::{delete, get, post};
+use axum::{Json, Router};
 use http::{HeaderMap, HeaderValue, StatusCode, header};
 use rosela_app::App;
 use rosela_app::dto::{
@@ -15,6 +16,41 @@ use rosela_app::sessions::SessionKind;
 use rosela_app::usecase::auth::{self, LoginOutcome};
 use rosela_app::usecase::passkeys;
 use uuid::Uuid;
+
+pub fn routes() -> Router<App> {
+    Router::new()
+        .route("/auth/login", post(login))
+        .route("/auth/mfa/verify", post(verify_mfa))
+        .route("/auth/logout", post(logout))
+        .route("/auth/me", get(me))
+        .route("/auth/mfa/totp/setup", post(totp_setup))
+        .route("/auth/mfa/totp/confirm", post(totp_confirm))
+        .route("/auth/refresh", post(refresh))
+        .route("/auth/passkeys", get(list_passkeys))
+        .route(
+            "/auth/passkeys/register/start",
+            post(passkey_register_start),
+        )
+        .route(
+            "/auth/passkeys/register/finish",
+            post(passkey_register_finish),
+        )
+        .route("/auth/passkeys/{passkey_id}", delete(delete_passkey))
+        .route("/auth/mfa/passkey/start", post(passkey_sign_in_start))
+        .route("/auth/mfa/passkey/finish", post(passkey_sign_in_finish))
+        .route("/auth/sessions", get(list_sessions))
+        .route("/auth/sessions/revoke-others", post(revoke_other_sessions))
+        .route("/auth/sessions/{session_id}", delete(revoke_session))
+        .route("/auth/notifications", get(list_notifications))
+        .route(
+            "/auth/notifications/read-all",
+            post(mark_all_notifications_read),
+        )
+        .route(
+            "/auth/notifications/{notification_id}/read",
+            post(mark_notification_read),
+        )
+}
 
 /// Browsers keep the device cookie for 400 days, the most they allow.
 const DEVICE_COOKIE_SECS: u64 = 400 * 86_400;

@@ -2,12 +2,12 @@
 //! The read-only FHIR R4 API for outside parties, under `/fhir/r4`, and its
 //! administration under `/api/v1`.
 
-use super::sso_provider::basic;
+use super::sso_provider::{INVALID_TOKEN, basic, challenge, token_refused};
 use crate::error::{ApiResult, ErrorBody};
-use crate::extract::{Auth, Meta};
+use crate::extract::{Auth, Meta, authorization};
 use axum::extract::{Path, Query, State};
 use axum::response::{IntoResponse, Response};
-use axum::routing::{get, post};
+use axum::routing::{get, post, put};
 use axum::{Form, Json, Router};
 use http::{HeaderMap, HeaderValue, StatusCode, header};
 use rosela_app::App;
@@ -19,10 +19,27 @@ use rosela_app::usecase::fhir_api::{self as uc, FhirFailure, Params};
 use serde_json::{Value, json};
 use uuid::Uuid;
 
+/// The administration of the parties, under `/api/v1`.
+pub fn routes() -> Router<App> {
+    Router::new()
+        .route(
+            "/facilities/{facility_id}/fhir/clients",
+            get(clients).post(create_client),
+        )
+        .route(
+            "/facilities/{facility_id}/fhir/clients/{client_id}",
+            put(update_client),
+        )
+        .route(
+            "/facilities/{facility_id}/fhir/clients/{client_id}/secret",
+            post(rotate_secret),
+        )
+}
+
 const FHIR_JSON: &str = "application/fhir+json; charset=utf-8";
 
 /// The routes under `/fhir/r4`.
-pub fn routes() -> Router<App> {
+pub fn fhir_routes() -> Router<App> {
     Router::new()
         .route("/metadata", get(metadata))
         .route("/auth/token", post(token))
@@ -41,10 +58,7 @@ fn failure(f: &FhirFailure) -> Response {
     let status = StatusCode::from_u16(f.status).unwrap_or(StatusCode::BAD_REQUEST);
     let mut res = fhir(status, &f.outcome());
     if status == StatusCode::UNAUTHORIZED {
-        res.headers_mut().insert(
-            header::WWW_AUTHENTICATE,
-            HeaderValue::from_static("Bearer error=\"invalid_token\""),
-        );
+        challenge(&mut res, INVALID_TOKEN);
     }
     if let Some(s) = f.retry_after
         && let Ok(v) = HeaderValue::from_str(&s.to_string())
@@ -59,14 +73,6 @@ fn answer(result: Result<Value, FhirFailure>) -> Response {
         Ok(v) => fhir(StatusCode::OK, &v),
         Err(f) => failure(&f),
     }
-}
-
-fn bearer(headers: &HeaderMap) -> Option<&str> {
-    headers
-        .get(header::AUTHORIZATION)
-        .and_then(|v| v.to_str().ok())
-        .and_then(|v| v.strip_prefix("Bearer "))
-        .map(str::trim)
 }
 
 async fn metadata(State(app): State<App>) -> Response {
@@ -86,17 +92,11 @@ pub async fn token(
 ) -> Response {
     match uc::token(&app, &meta, basic(&headers), &req).await {
         Ok(t) => Json(t).into_response(),
-        Err(f) => {
-            let status = StatusCode::from_u16(f.status).unwrap_or(StatusCode::BAD_REQUEST);
-            let mut res = (status, Json(json!({ "error": f.error }))).into_response();
-            if status == StatusCode::UNAUTHORIZED {
-                res.headers_mut().insert(
-                    header::WWW_AUTHENTICATE,
-                    HeaderValue::from_static("Basic realm=\"rosela-fhir\""),
-                );
-            }
-            res
-        }
+        Err(f) => token_refused(
+            f.status,
+            &json!({ "error": f.error }),
+            "Basic realm=\"rosela-fhir\"",
+        ),
     }
 }
 
@@ -107,7 +107,7 @@ async fn search(
     Path(kind): Path<String>,
     Query(params): Query<Params>,
 ) -> Response {
-    let client = match uc::authenticate(&app, bearer(&headers)).await {
+    let client = match uc::authenticate(&app, authorization(&headers, "Bearer")).await {
         Ok(c) => c,
         Err(f) => return failure(&f),
     };
@@ -120,7 +120,7 @@ async fn read(
     headers: HeaderMap,
     Path((kind, id)): Path<(String, String)>,
 ) -> Response {
-    let client = match uc::authenticate(&app, bearer(&headers)).await {
+    let client = match uc::authenticate(&app, authorization(&headers, "Bearer")).await {
         Ok(c) => c,
         Err(f) => return failure(&f),
     };

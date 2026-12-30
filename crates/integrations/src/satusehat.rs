@@ -69,13 +69,7 @@ impl Error {
 /// Checks the two base URLs: HTTPS, except a loopback address for tests
 /// and local mock servers.
 pub fn check_url(value: &str) -> Result<url::Url, Error> {
-    let u = url::Url::parse(value.trim()).map_err(|e| Error::Config(e.to_string()))?;
-    let loopback = matches!(u.host_str(), Some("localhost" | "127.0.0.1" | "[::1]"));
-    if u.scheme() == "https" || (u.scheme() == "http" && loopback) {
-        Ok(u)
-    } else {
-        Err(Error::Config("URL must use https".into()))
-    }
+    crate::https_url(value).map_err(Error::Config)
 }
 
 /// One resource that SATUSEHAT created from a transaction bundle.

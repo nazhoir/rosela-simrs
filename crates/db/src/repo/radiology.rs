@@ -281,6 +281,7 @@ pub async fn set_cancelled(
 #[derive(Debug, Clone)]
 pub struct ReportRow {
     pub id: Uuid,
+    pub order_id: Uuid,
     pub findings: String,
     pub impression: String,
     pub reporter_name: String,
@@ -288,21 +289,21 @@ pub struct ReportRow {
     pub addendum_reason: Option<String>,
 }
 
-/// The reports of an order, newest first.
+/// The reports of these orders, newest first.
 pub async fn reports_of(
     c: &mut PgConnection,
     facility_id: Uuid,
-    order_id: Uuid,
+    order_ids: &[Uuid],
 ) -> sqlx::Result<Vec<ReportRow>> {
     sqlx::query_as!(
         ReportRow,
-        "SELECT r.id, r.findings, r.impression, a.display_name AS reporter_name, r.reported_at,
-                r.addendum_reason
+        "SELECT r.id, r.order_id, r.findings, r.impression, a.display_name AS reporter_name,
+                r.reported_at, r.addendum_reason
          FROM radiology.report r JOIN iam.user_account a ON a.id = r.reported_by
-         WHERE r.facility_id = $1 AND r.order_id = $2
+         WHERE r.facility_id = $1 AND r.order_id = ANY($2)
          ORDER BY r.reported_at DESC, r.id DESC",
         facility_id,
-        order_id
+        order_ids
     )
     .fetch_all(c)
     .await

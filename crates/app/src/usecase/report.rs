@@ -4,6 +4,7 @@
 //! code, age group and sex (RL 4a and 4b) and outpatient visits by new
 //! and returning patients (RL 5).
 
+use super::lookup;
 use crate::dto::{
     InpatientReport, MorbidityQuery, MorbidityReport, MorbidityRow, OutpatientReport, ReportQuery,
     UnitVisits, WardCensus,
@@ -12,7 +13,7 @@ use crate::state::Tx;
 use crate::usecase::statistics::MAX_DAYS;
 use crate::{App, AppError, AppResult};
 use rosela_auth::authz::Principal;
-use rosela_db::repo::{core, report as repo};
+use rosela_db::repo::report as repo;
 use rosela_domain::ids::FacilityId;
 use rosela_domain::permission::codes;
 use rosela_domain::report::{self as domain, AgeGroup, Census, MorbidityCare};
@@ -26,12 +27,7 @@ async fn period(
     from: Option<Date>,
     to: Option<Date>,
 ) -> AppResult<(Date, Date)> {
-    let today = core::facility_today(tx, facility).await?.0;
-    let to = to.unwrap_or(today);
-    let from = from.unwrap_or(to.replace_day(1).unwrap_or(to));
-    if from > to {
-        return Err(AppError::invalid("from", "stats.range_reversed"));
-    }
+    let (from, to) = lookup::period(tx, facility, from, to, "stats.range_reversed").await?;
     if (to - from).whole_days() >= MAX_DAYS {
         return Err(AppError::invalid("from", "stats.range_too_long"));
     }

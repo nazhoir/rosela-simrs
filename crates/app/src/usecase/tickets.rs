@@ -4,12 +4,13 @@
 //! the counter calls it, and the call is shown and said like a polyclinic
 //! call ("K-007, silakan ke Kasir Loket 2").
 
-use super::audit;
+use super::{audit, audit_for};
 use crate::dto::{
     BoardTicket, BoardUnit, DeviceKind, DeviceSelf, KioskMenu, KioskServiceTicket, KioskTicketUnit,
     NewServiceTicket, ServiceTicket, TicketCall, TicketCallNext, TicketStatus,
 };
 use crate::events::Event;
+use crate::usecase::visits::take_number;
 use crate::{App, AppError, AppResult, RequestMeta};
 use rosela_auth::authz::Principal;
 use rosela_db::repo::core::{self, UnitRow};
@@ -18,7 +19,7 @@ use rosela_db::repo::visit;
 use rosela_domain::facility::UnitKind;
 use rosela_domain::ids::FacilityId;
 use rosela_domain::permission::codes;
-use rosela_domain::visit::{default_queue_prefix, public_initials, queue_code};
+use rosela_domain::visit::public_initials;
 use uuid::Uuid;
 
 /// Unit kinds that give queue tickets.
@@ -100,11 +101,7 @@ async fn issue_in(
     by: &Issuer,
 ) -> AppResult<TicketRow> {
     let (day, _) = core::facility_today(c, facility).await?;
-    let number = visit::next_queue_number(c, facility, unit.id, day).await?;
-    let prefix = unit
-        .queue_prefix
-        .clone()
-        .unwrap_or_else(|| default_queue_prefix(&unit.code));
+    let (number, code) = take_number(c, facility, unit, day).await?;
     let id = Uuid::now_v7();
     repo::insert(
         c,
@@ -114,7 +111,7 @@ async fn issue_in(
             unit_id: unit.id,
             ticket_date: day,
             number,
-            code: &queue_code(&prefix, number),
+            code: &code,
             visit_id,
             source: by.source,
             issued_by: by.user,
@@ -175,14 +172,7 @@ pub async fn issue(
         device: None,
     };
     let t = issue_in(&mut tx, facility, &unit, input.visit_id, &by).await?;
-    let mut r = audit(
-        meta,
-        Some(p.user_id.0),
-        Some(facility),
-        "visit.ticket.create",
-        "ticket",
-    );
-    r.resource_id = Some(t.id.to_string());
+    let mut r = audit_for(meta, p, facility, "visit.ticket.create", "ticket", t.id);
     r.details = serde_json::json!({ "queue_code": t.code, "visit_id": t.visit_id });
     rosela_db::repo::audit::append(&mut tx, &r).await?;
     tx.commit().await?;
@@ -208,14 +198,7 @@ async fn call_in(
     let t = repo::get(&mut tx, facility, id)
         .await?
         .ok_or(AppError::NotFound("ticket.not_found"))?;
-    let mut r = audit(
-        meta,
-        Some(p.user_id.0),
-        Some(facility),
-        "visit.ticket.call",
-        "ticket",
-    );
-    r.resource_id = Some(id.to_string());
+    let mut r = audit_for(meta, p, facility, "visit.ticket.call", "ticket", id);
     r.details = serde_json::json!({ "queue_code": t.code, "counter": t.counter });
     rosela_db::repo::audit::append(&mut tx, &r).await?;
     tx.commit().await?;
@@ -298,8 +281,7 @@ pub async fn finish(
     } else {
         "visit.ticket.skip"
     };
-    let mut r = audit(meta, Some(p.user_id.0), Some(facility), action, "ticket");
-    r.resource_id = Some(id.to_string());
+    let r = audit_for(meta, p, facility, action, "ticket", id);
     rosela_db::repo::audit::append(&mut tx, &r).await?;
     tx.commit().await?;
     changed(app, facility, &t).await;

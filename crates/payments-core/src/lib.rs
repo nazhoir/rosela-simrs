@@ -20,10 +20,6 @@ impl Rupiah {
     pub const fn from_whole(rupiah: i64) -> Self {
         Self(rupiah * 100)
     }
-
-    pub fn whole_part(self) -> i64 {
-        self.0 / 100
-    }
 }
 
 /// Bank Indonesia's per-transaction limit for QRIS, as published on the

@@ -3,8 +3,11 @@
 
 use crate::error::ApiError;
 use crate::extract::Auth;
+use crate::stream::{CHECK_EVERY, with_keep_alive};
+use axum::Router;
 use axum::extract::State;
-use axum::response::sse::{Event, KeepAlive, Sse};
+use axum::response::sse::{Event, Sse};
+use axum::routing::get;
 use futures_util::Stream;
 use rosela_app::App;
 use rosela_app::events::Subscription;
@@ -13,9 +16,9 @@ use std::convert::Infallible;
 use std::time::Duration;
 use uuid::Uuid;
 
-/// How often the stream checks that its session is still valid (not ended,
-/// not past its idle or absolute lifetime), so it stops with the session.
-const SESSION_CHECK: Duration = Duration::from_secs(60);
+pub fn routes() -> Router<App> {
+    Router::new().route("/events", get(stream))
+}
 
 struct StreamState {
     app: App,
@@ -79,13 +82,13 @@ pub async fn stream(
             }
         }
     });
-    Ok(Sse::new(stream).keep_alive(KeepAlive::new().interval(Duration::from_secs(25))))
+    Ok(with_keep_alive(stream))
 }
 
 /// The next check: in a minute, or at the session's absolute end if sooner.
 fn until_check(deadline: i64) -> Duration {
     let left = deadline - time::OffsetDateTime::now_utc().unix_timestamp();
-    SESSION_CHECK.min(Duration::from_secs(left.max(0) as u64))
+    CHECK_EVERY.min(Duration::from_secs(left.max(0) as u64))
 }
 
 fn ends(data: &serde_json::Value, session_id: Uuid) -> bool {

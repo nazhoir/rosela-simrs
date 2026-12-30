@@ -1,6 +1,6 @@
 {
   "db_name": "PostgreSQL",
-  "query": "SELECT v.id, v.facility_id, v.patient_id, p.mrn, p.full_name AS patient_name, p.sex,\n                p.birth_date, v.unit_id, u.name AS unit_name, u.call_voice AS unit_call_voice, v.practitioner_id,\n                e.full_name AS \"practitioner_name?\", v.schedule_id, v.visit_date, v.payer,\n                v.queue_number, v.queue_code, v.status, v.source, v.registered_at, v.called_at,\n                v.call_count, v.exam_started_at, v.finished_at, v.cancelled_reason\n         FROM visit.visit v\n         JOIN patient.patient p ON p.id = v.patient_id\n         JOIN core.unit u ON u.id = v.unit_id\n         LEFT JOIN core.employee e ON e.id = v.practitioner_id\n         WHERE v.facility_id = $1 AND v.id = $2",
+  "query": "SELECT v.id, v.facility_id, v.patient_id, p.mrn, p.full_name AS patient_name, p.sex,\n                p.birth_date, v.unit_id, u.name AS unit_name, u.call_voice AS unit_call_voice, v.practitioner_id,\n                e.full_name AS \"practitioner_name?\", v.schedule_id, v.visit_date, v.payer,\n                v.queue_number, v.queue_code, v.status, v.source, v.registered_at, v.called_at,\n                v.call_count, v.exam_started_at, v.finished_at, v.cancelled_reason\n         FROM visit.visit v\n         JOIN patient.patient p ON p.id = v.patient_id\n         JOIN core.unit u ON u.id = v.unit_id\n         LEFT JOIN core.employee e ON e.id = v.practitioner_id\n         WHERE v.facility_id = $1 AND v.id = ANY($2)",
   "describe": {
     "columns": [
       {
@@ -132,7 +132,7 @@
     "parameters": {
       "Left": [
         "Uuid",
-        "Uuid"
+        "UuidArray"
       ]
     },
     "nullable": [
@@ -163,5 +163,5 @@
       true
     ]
   },
-  "hash": "d82f27288961335030dc82ad8955768160b554563b02fe55d15bc9de06d655c3"
+  "hash": "3aaeca0cb82cbb89c0ce6389f0ae2a687f36debf3f79facaba67c1a42eb1067f"
 }

@@ -13,10 +13,13 @@
 	import { call } from '#lib/api.js';
 	import { clock } from '#lib/clock.svelte.js';
 	import { device } from '#lib/device.svelte.js';
+	import { printLines } from '#lib/print.js';
 
 	type Step = 'start' | 'identify' | 'service' | 'ticket';
 	const time = clock();
 	const IDLE_MS = 60_000;
+	const KEEP_TICKET = '^ Simpan tiket ini sampai dipanggil.';
+	const facilityName = () => device.me?.facility_name ?? 'Rosela-SIMRS';
 
 	let step = $state<Step>('start');
 	let identifier = $state('');
@@ -105,66 +108,30 @@
 		step = 'service';
 	}
 
-	// In the kiosk shell the ticket goes to the thermal printer (ESC/POS
-	// markup of crates/escpos); in a browser to the print dialog.
-	async function printTicket(t: Schemas['KioskTicket']) {
-		const invoke = (
-			window as unknown as {
-				__TAURI_INTERNALS__?: {
-					invoke: (cmd: string, args?: Record<string, unknown>) => Promise<unknown>;
-				};
-			}
-		).__TAURI_INTERNALS__?.invoke;
-		if (!invoke) {
-			setTimeout(() => window.print(), 300);
-			return;
-		}
-		try {
-			await invoke('print_ticket', {
-				lines: [
-					`## ${device.me?.facility_name ?? 'Rosela-SIMRS'}`,
-					`^ Nomor antrean ${t.unit_name}`,
-					`# ${t.queue_code}`,
-					`^ ${t.practitioner_name ?? ''}`,
-					'---',
-					`${t.initials} - ${t.mrn}`,
-					`${t.ahead} pasien di depan Anda`,
-					'---',
-					'^ Simpan tiket ini sampai dipanggil.'
-				]
-			});
-		} catch {
-			// No printer answered: the ticket stays on the screen.
-		}
+	function printTicket(t: Schemas['KioskTicket']) {
+		return printLines([
+			`## ${facilityName()}`,
+			`^ Nomor antrean ${t.unit_name}`,
+			`# ${t.queue_code}`,
+			`^ ${t.practitioner_name ?? ''}`,
+			'---',
+			`${t.initials} - ${t.mrn}`,
+			`${t.ahead} pasien di depan Anda`,
+			'---',
+			KEEP_TICKET
+		]);
 	}
 
-	async function printServiceTicket(t: Schemas['KioskServiceTicket']) {
-		const invoke = (
-			window as unknown as {
-				__TAURI_INTERNALS__?: {
-					invoke: (cmd: string, args?: Record<string, unknown>) => Promise<unknown>;
-				};
-			}
-		).__TAURI_INTERNALS__?.invoke;
-		if (!invoke) {
-			setTimeout(() => window.print(), 300);
-			return;
-		}
-		try {
-			await invoke('print_ticket', {
-				lines: [
-					`## ${device.me?.facility_name ?? 'Rosela-SIMRS'}`,
-					`^ Nomor antrean ${t.unit_name}`,
-					`# ${t.queue_code}`,
-					'---',
-					`${t.ahead} nomor di depan Anda`,
-					'---',
-					'^ Simpan tiket ini sampai dipanggil.'
-				]
-			});
-		} catch {
-			// No printer answered: the ticket stays on the screen.
-		}
+	function printServiceTicket(t: Schemas['KioskServiceTicket']) {
+		return printLines([
+			`## ${facilityName()}`,
+			`^ Nomor antrean ${t.unit_name}`,
+			`# ${t.queue_code}`,
+			'---',
+			`${t.ahead} nomor di depan Anda`,
+			'---',
+			KEEP_TICKET
+		]);
 	}
 
 	/** A number of the cashier, pharmacy or laboratory; no identity needed. */

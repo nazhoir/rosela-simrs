@@ -6,3 +6,6 @@
 
 pub mod icd10;
 pub mod icd9cm;
+mod import;
+
+pub use import::ImportError;

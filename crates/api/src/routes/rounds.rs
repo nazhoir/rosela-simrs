@@ -3,12 +3,17 @@
 
 use crate::error::{ApiResult, ErrorBody};
 use crate::extract::Auth;
-use axum::Json;
 use axum::extract::{Path, Query, State};
+use axum::routing::get;
+use axum::{Json, Router};
 use rosela_app::App;
 use rosela_app::dto::{Rounds, RoundsQuery};
 use rosela_app::usecase::rounds as uc;
 use uuid::Uuid;
+
+pub fn routes() -> Router<App> {
+    Router::new().route("/facilities/{facility_id}/rounds", get(list))
+}
 
 /// The signed-in practitioner's open visits, or every open visit of a unit
 #[utoipa::path(get, path = "/api/v1/facilities/{facility_id}/rounds", operation_id = "listRounds", tag = "clinical",

@@ -3,13 +3,28 @@
 
 use crate::error::{ApiResult, ErrorBody};
 use crate::extract::{Auth, Meta};
-use axum::Json;
 use axum::extract::{Path, Query, State};
+use axum::{Json, Router};
 use http::StatusCode;
 use rosela_app::App;
 use rosela_app::dto::{List, NewVisit, Visit, VisitCancel, VisitQuery};
 use rosela_app::usecase::visits as uc;
 use uuid::Uuid;
+
+pub fn routes() -> Router<App> {
+    use axum::routing::{get, post};
+
+    Router::new()
+        .route("/facilities/{facility_id}/visits", get(list).post(create))
+        .route(
+            "/facilities/{facility_id}/visits/{visit_id}",
+            get(self::get),
+        )
+        .route(
+            "/facilities/{facility_id}/visits/{visit_id}/cancel",
+            post(cancel),
+        )
+}
 
 #[utoipa::path(get, path = "/api/v1/facilities/{facility_id}/visits", operation_id = "listVisits", tag = "visits",
     params(("facility_id" = Uuid, Path), VisitQuery),

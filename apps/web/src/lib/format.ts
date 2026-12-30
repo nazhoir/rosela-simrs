@@ -44,3 +44,19 @@ export function readNumber(value: string | number | null | undefined): number | 
 	const text = String(value ?? '').trim();
 	return text === '' ? undefined : Number(text.replace(',', '.'));
 }
+
+const isoDay = new Intl.DateTimeFormat('sv-SE', { timeZone: 'Asia/Jakarta' });
+
+/** The calendar day in WIB of a moment as `YYYY-MM-DD`, as the API expects it. */
+export function dayOf(moment: Date | string): string {
+	return isoDay.format(new Date(moment));
+}
+
+export function today(): string {
+	return dayOf(new Date());
+}
+
+/** The first day of the current month. */
+export function monthStart(): string {
+	return `${today().slice(0, 8)}01`;
+}

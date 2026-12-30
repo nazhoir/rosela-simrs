@@ -12,21 +12,6 @@ use http::StatusCode;
 use serde_json::{Value, json};
 use sqlx::PgPool;
 
-fn id(res: &Res) -> String {
-    res.body["id"].as_str().unwrap().to_owned()
-}
-
-async fn tariff(c: &mut Client, f: &str, code: &str, name: &str, amount: &str) -> String {
-    let res = c
-        .post(
-            &format!("/api/v1/facilities/{f}/tariffs"),
-            json!({ "code": code, "name": name, "amount": amount }),
-        )
-        .await;
-    assert_eq!(res.status, StatusCode::CREATED, "{}", res.body);
-    id(&res)
-}
-
 async fn unit(c: &mut Client, f: &str, code: &str, name: &str, kind: &str) -> String {
     let res = c
         .post(

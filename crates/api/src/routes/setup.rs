@@ -1,12 +1,20 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 use crate::error::{ApiResult, ErrorBody};
 use crate::extract::Meta;
-use axum::Json;
 use axum::extract::State;
+use axum::routing::{get, post};
+use axum::{Json, Router};
 use http::StatusCode;
 use rosela_app::App;
 use rosela_app::dto::{SetupRequest, SetupStatus, TelemetryPreview, TelemetryPreviewRequest};
 use rosela_app::usecase::setup;
+
+pub fn routes() -> Router<App> {
+    Router::new()
+        .route("/setup/status", get(status))
+        .route("/setup", post(initialize))
+        .route("/setup/telemetry-preview", post(telemetry_preview))
+}
 
 #[utoipa::path(get, path = "/api/v1/setup/status", operation_id = "getSetupStatus", tag = "setup", responses((status = 200, body = SetupStatus)))]
 pub async fn status(State(app): State<App>) -> ApiResult<Json<SetupStatus>> {

@@ -2,11 +2,11 @@
 //! The drug list of a facility and the outpatient pharmacy: the work list,
 //! the pharmacist's review (telaah resep) and the handover.
 
-use super::{audit, validate};
+use super::{audit_for, lookup, validate};
 use crate::dto::{
-    Dispense, DispenseInput, DispensedBatch, DispensedItem, Drug, DrugInput, DrugPrice,
-    PatientSummary, PharmacyEntry, PharmacyPrescription, PharmacyQuery, PrescriptionReview,
-    ReviewInput,
+    Dispense, DispenseInput, DispenseItemInput, DispensedBatch, DispensedItem, Drug, DrugInput,
+    DrugPrice, PatientSummary, PharmacyEntry, PharmacyPrescription, PharmacyQuery,
+    PrescriptionReview, ReviewInput,
 };
 use crate::events::{Event, Topic};
 use crate::state::Tx;
@@ -15,10 +15,11 @@ use crate::usecase::patients::mask_nik;
 use crate::usecase::visits::age_on;
 use crate::{App, AppError, AppResult, RequestMeta};
 use rosela_auth::authz::Principal;
+use rosela_db::repo::emr::PrescriptionItemRow;
 use rosela_db::repo::pharmacy::{
     self as repo, DispenseItemRow, DispenseRow, DrugRow, ReviewRow, WorkRow,
 };
-use rosela_db::repo::{core, emr, patient};
+use rosela_db::repo::{emr, patient};
 use rosela_domain::emr::{DrugForm, PrescriptionStatus, ReceiverRelation};
 use rosela_domain::facility::validate_code;
 use rosela_domain::ids::FacilityId;
@@ -107,14 +108,7 @@ pub async fn create(
     fill(&mut row, input)?;
     let mut tx = app.facility_tx(facility).await?;
     repo::insert_drug(&mut tx, &row).await?;
-    let mut r = audit(
-        meta,
-        Some(p.user_id.0),
-        Some(facility),
-        "pharmacy.drug.create",
-        "drug",
-    );
-    r.resource_id = Some(row.id.to_string());
+    let mut r = audit_for(meta, p, facility, "pharmacy.drug.create", "drug", row.id);
     r.details = serde_json::json!({ "code": row.code, "price": row.price.to_string() });
     rosela_db::repo::audit::append(&mut tx, &r).await?;
     tx.commit().await?;
@@ -137,14 +131,7 @@ pub async fn update(
         .ok_or(AppError::NotFound("pharmacy.drug_not_found"))?;
     fill(&mut row, input)?;
     repo::update_drug(&mut tx, &row).await?;
-    let mut r = audit(
-        meta,
-        Some(p.user_id.0),
-        Some(facility),
-        "pharmacy.drug.update",
-        "drug",
-    );
-    r.resource_id = Some(id.to_string());
+    let mut r = audit_for(meta, p, facility, "pharmacy.drug.update", "drug", id);
     r.details = serde_json::json!({ "price": row.price.to_string(), "is_active": row.is_active });
     rosela_db::repo::audit::append(&mut tx, &r).await?;
     tx.commit().await?;
@@ -182,10 +169,7 @@ pub async fn work_list(
 ) -> AppResult<Vec<PharmacyEntry>> {
     p.require(FacilityId(facility), codes::PHARMACY_READ)?;
     let mut tx = app.facility_tx(facility).await?;
-    let day = match q.date {
-        Some(d) => d,
-        None => core::facility_today(&mut tx, facility).await?.0,
-    };
+    let day = lookup::day_or_today(&mut tx, facility, q.date).await?;
     let status = q.status.map(|s| s.as_str());
     Ok(repo::work_list(&mut tx, facility, day, status)
         .await?
@@ -297,15 +281,7 @@ fn rx_audit(
     action: &str,
     id: Uuid,
 ) -> rosela_audit::AuditRecord {
-    let mut r = audit(
-        meta,
-        Some(p.user_id.0),
-        Some(facility),
-        action,
-        "prescription",
-    );
-    r.resource_id = Some(id.to_string());
-    r
+    audit_for(meta, p, facility, action, "prescription", id)
 }
 
 /// One prescription with what the pharmacist needs to check it. Opening it
@@ -402,6 +378,54 @@ pub async fn review(
     Ok(out)
 }
 
+/// Checks what is handed over against the prescription and prices it.
+async fn dispensed_items(
+    tx: &mut Tx,
+    facility: Uuid,
+    prescribed: &[PrescriptionItemRow],
+    given: &[DispenseItemInput],
+) -> AppResult<Vec<DispenseItemRow>> {
+    if given.len() != prescribed.len() {
+        return Err(AppError::invalid("items", "pharmacy.items_mismatch"));
+    }
+    let mut items = Vec::with_capacity(prescribed.len());
+    for item in prescribed {
+        let mut matching = given.iter().filter(|i| i.prescription_item_id == item.id);
+        let (Some(given), None) = (matching.next(), matching.next()) else {
+            return Err(AppError::invalid("items", "pharmacy.items_mismatch"));
+        };
+        let q = given.quantity;
+        if q.is_sign_negative() || q.scale() > 2 || q > item.quantity {
+            return Err(AppError::invalid("quantity", "pharmacy.quantity_invalid"));
+        }
+        let short_reason = validate::optional("short_reason", given.short_reason.as_deref(), 500)?;
+        if q < item.quantity && short_reason.is_none() {
+            return Err(AppError::invalid(
+                "short_reason",
+                "pharmacy.short_reason_required",
+            ));
+        }
+        let drug = repo::get_drug(tx, facility, item.drug_id)
+            .await?
+            .ok_or(AppError::NotFound("pharmacy.drug_not_found"))?;
+        items.push(DispenseItemRow {
+            id: Uuid::now_v7(),
+            prescription_item_id: item.id,
+            drug_id: drug.id,
+            drug_name: item.drug_name.clone(),
+            unit: drug.unit,
+            quantity: q.round_dp(2),
+            unit_price: drug.price,
+            short_reason: if q < item.quantity {
+                short_reason
+            } else {
+                None
+            },
+        });
+    }
+    Ok(items)
+}
+
 /// Hands a reviewed prescription over. Every item is listed once; less than
 /// prescribed (none included) needs a reason. Prices are taken now, so the
 /// cashier charges what was handed over at today's price.
@@ -431,47 +455,7 @@ pub async fn dispense(
         return Err(AppError::Conflict("pharmacy.not_reviewed"));
     }
     let prescribed = emr::items_of(&mut tx, facility, id).await?;
-    if input.items.len() != prescribed.len() {
-        return Err(AppError::invalid("items", "pharmacy.items_mismatch"));
-    }
-    let mut items = Vec::with_capacity(prescribed.len());
-    for item in &prescribed {
-        let mut given = input
-            .items
-            .iter()
-            .filter(|i| i.prescription_item_id == item.id);
-        let (Some(given), None) = (given.next(), given.next()) else {
-            return Err(AppError::invalid("items", "pharmacy.items_mismatch"));
-        };
-        let q = given.quantity;
-        if q.is_sign_negative() || q.scale() > 2 || q > item.quantity {
-            return Err(AppError::invalid("quantity", "pharmacy.quantity_invalid"));
-        }
-        let short_reason = validate::optional("short_reason", given.short_reason.as_deref(), 500)?;
-        if q < item.quantity && short_reason.is_none() {
-            return Err(AppError::invalid(
-                "short_reason",
-                "pharmacy.short_reason_required",
-            ));
-        }
-        let drug = repo::get_drug(&mut tx, facility, item.drug_id)
-            .await?
-            .ok_or(AppError::NotFound("pharmacy.drug_not_found"))?;
-        items.push(DispenseItemRow {
-            id: Uuid::now_v7(),
-            prescription_item_id: item.id,
-            drug_id: drug.id,
-            drug_name: item.drug_name.clone(),
-            unit: drug.unit,
-            quantity: q.round_dp(2),
-            unit_price: drug.price,
-            short_reason: if q < item.quantity {
-                short_reason
-            } else {
-                None
-            },
-        });
-    }
+    let items = dispensed_items(&mut tx, facility, &prescribed, &input.items).await?;
     if !emr::set_prescription_status(
         &mut tx,
         facility,
@@ -530,13 +514,7 @@ pub async fn dispense(
     let out = load(&mut tx, facility, id).await?;
     tx.commit().await?;
     moved(app, facility, id, PrescriptionStatus::Dispensed).await;
-    app.events
-        .to_facility(
-            facility,
-            Topic::Billing,
-            Event::billing_changed(rx.visit_id),
-        )
-        .await;
+    app.events.billing_changed(facility, rx.visit_id).await;
     Ok(out)
 }
 

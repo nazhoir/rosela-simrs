@@ -10,10 +10,6 @@ use http::StatusCode;
 use serde_json::{Value, json};
 use sqlx::PgPool;
 
-fn id(res: &Res) -> String {
-    res.body["id"].as_str().unwrap().to_owned()
-}
-
 /// Two stores (a warehouse and the outpatient depot), a supplier and a drug.
 async fn store_setup(admin: &mut Client, f: &str) -> (String, String, String, String) {
     let base = format!("/api/v1/facilities/{f}/pharmacy");

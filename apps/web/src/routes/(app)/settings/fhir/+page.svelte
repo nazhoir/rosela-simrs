@@ -5,11 +5,15 @@
 <script lang="ts">
 	import type { Schemas } from '@rosela/api-client';
 	import { errorText, formatDateTime, t } from '@rosela/i18n';
-	import { Alert, Badge, Button, Card, Checkbox, Dialog, Field, Input, Textarea } from '@rosela/ui';
+	import { Badge, Button, Card, Checkbox, Dialog, Field, Input, Textarea } from '@rosela/ui';
 	import { onMount } from 'svelte';
 	import { api } from '#lib/api.js';
+	import ClientSecret, {
+		type ClientSecret as ClientSecretValue
+	} from '#lib/components/client-secret.svelte';
 	import FormActions from '#lib/components/form-actions.svelte';
 	import FormError from '#lib/components/form-error.svelte';
+	import { toggle } from '#lib/forms.js';
 	import { session } from '#lib/session.svelte.js';
 
 	const facility_id = session.facilityId!;
@@ -25,7 +29,7 @@
 	let failure = $state<string | null>(null);
 	let busy = $state(false);
 	let adding = $state(false);
-	let secret = $state<{ client_id: string; secret: string } | null>(null);
+	let secret = $state<ClientSecretValue | null>(null);
 	let editing = $state<string | null>(null);
 	let form = $state({
 		client_id: '',
@@ -42,10 +46,6 @@
 		is_active: true
 	});
 	const base = typeof window === 'undefined' ? '' : `${window.location.origin}/fhir/r4`;
-
-	function toggle(list: string[], key: string, on: boolean) {
-		return on ? [...list, key] : list.filter((k) => k !== key);
-	}
 
 	async function load() {
 		const { data, error } = await api.GET('/api/v1/facilities/{facility_id}/fhir/clients', {
@@ -122,6 +122,20 @@
 	}
 </script>
 
+{#snippet resourceTypes(target: { resource_types: string[] })}
+	{#each types as ty (ty.key)}
+		<label class="flex items-center gap-2 text-sm">
+			<Checkbox
+				checked={target.resource_types.includes(ty.key)}
+				onchange={(e) => {
+					target.resource_types = toggle(target.resource_types, ty.key, e.currentTarget.checked);
+				}}
+			/>
+			{ty.label}
+		</label>
+	{/each}
+{/snippet}
+
 <h1 class="text-2xl font-extrabold">{t('nav.fhir_clients')}</h1>
 <p class="text-sm text-muted-foreground">
 	Pihak luar (RS rujukan, asuransi, dinas kesehatan) bisa membaca rekam medis {session.facility
@@ -130,14 +144,10 @@
 	<code>{base}</code>
 </p>
 
-{#if secret}
-	<Alert tone="success">
-		Client secret untuk <b>{secret.client_id}</b>. Serahkan lewat jalur aman dan simpan sekarang,
-		karena tidak akan ditampilkan lagi:
-		<code class="mt-2 block break-all rounded bg-muted p-2">{secret.secret}</code>
-		<Button class="mt-2" variant="outline" onclick={() => (secret = null)}>Sudah disimpan</Button>
-	</Alert>
-{/if}
+<ClientSecret
+	bind:value={secret}
+	advice="Serahkan lewat jalur aman dan simpan sekarang, karena tidak akan ditampilkan lagi:"
+/>
 <FormError message={adding || editing ? null : failure} />
 
 <Card title="Pihak terdaftar">
@@ -190,16 +200,7 @@
 		</Field>
 		<div class="grid gap-1">
 			<span class="text-sm font-medium">Data yang boleh dibaca</span>
-			{#each types as ty (ty.key)}
-				<label class="flex items-center gap-2 text-sm">
-					<Checkbox
-						checked={form.resource_types.includes(ty.key)}
-						onchange={(e) =>
-							(form.resource_types = toggle(form.resource_types, ty.key, e.currentTarget.checked))}
-					/>
-					{ty.label}
-				</label>
-			{/each}
+			{@render resourceTypes(form)}
 		</div>
 		<label class="flex items-start gap-2 text-sm">
 			<Checkbox class="mt-0.5" bind:checked={form.include_contact} />
@@ -229,16 +230,7 @@
 			<Textarea id="edit-purpose" rows={2} bind:value={edit.purpose} />
 		</Field>
 		<div class="grid gap-1">
-			{#each types as ty (ty.key)}
-				<label class="flex items-center gap-2 text-sm">
-					<Checkbox
-						checked={edit.resource_types.includes(ty.key)}
-						onchange={(e) =>
-							(edit.resource_types = toggle(edit.resource_types, ty.key, e.currentTarget.checked))}
-					/>
-					{ty.label}
-				</label>
-			{/each}
+			{@render resourceTypes(edit)}
 		</div>
 		<label class="flex items-center gap-2 text-sm">
 			<Checkbox bind:checked={edit.include_contact} /> Sertakan telepon dan alamat pasien

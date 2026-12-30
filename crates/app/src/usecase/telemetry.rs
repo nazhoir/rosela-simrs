@@ -6,6 +6,7 @@
 use super::{audit, validate};
 use crate::config::telemetry_kill_switch;
 use crate::dto::{TelemetrySettingsInput, TelemetrySettingsView};
+use crate::state::Tx;
 use crate::{App, AppError, AppResult, RequestMeta, VERSION};
 use rosela_auth::authz::Principal;
 use rosela_auth::token;
@@ -228,6 +229,139 @@ async fn post(
     }
 }
 
+const UPDATE_CHECK: &str = "update_check";
+
+/// One request to the registry; `key` names it in the delivery log.
+struct Message {
+    key: String,
+    facility: Option<Uuid>,
+    url: String,
+    body: serde_json::Value,
+}
+
+/// What is due now: the update check, registrations and monthly statistics.
+async fn due_messages(
+    tx: &mut Tx,
+    base: &str,
+    installation: Uuid,
+    consents: &[repo::ConsentRow],
+    done: &[repo::DeliveryRow],
+) -> AppResult<Vec<Message>> {
+    let now = time::OffsetDateTime::now_utc();
+    let last = |key: &str| done.iter().find(|d| d.key == key);
+    let due = |key: &str, every: time::Duration| {
+        last(key)
+            .and_then(|d| d.last_sent_at)
+            .is_none_or(|t| now - t >= every)
+    };
+
+    let mut messages: Vec<Message> = Vec::new();
+    if consents.iter().any(|c| c.update_check) && due(UPDATE_CHECK, DAY) {
+        let body = serde_json::to_value(rosela_telemetry::UpdateCheckPayload {
+            schema_version: rosela_telemetry::SCHEMA_VERSION,
+            installation_id: installation,
+            rosela_version: VERSION.to_owned(),
+            os: std::env::consts::OS.to_owned(),
+        })
+        .unwrap_or_default();
+        messages.push(Message {
+            key: UPDATE_CHECK.into(),
+            facility: None,
+            url: format!("{base}/v1/update-check"),
+            body,
+        });
+    }
+    for c in consents {
+        let (facts, usage) =
+            facts_of(tx, installation, c.facility_id, c.contact_email.clone()).await?;
+        let input = TelemetrySettingsInput {
+            update_check: false,
+            register_facility: c.register_facility,
+            public_listing: c.public_listing && c.register_facility,
+            basic_stats: c.basic_stats,
+            contact_email: c.contact_email.clone(),
+        };
+        let p = build_preview(&input, installation, &facts, &usage);
+        let reg_key = format!("registration:{}", c.facility_id);
+        if let Some(reg) = p.facility_registration {
+            let body = serde_json::to_value(reg).unwrap_or_default();
+            let changed =
+                last(&reg_key).and_then(|d| d.payload_hash.as_deref()) != Some(&hash(&body)[..]);
+            if changed || due(&reg_key, WEEK) {
+                messages.push(Message {
+                    key: reg_key,
+                    facility: Some(c.facility_id),
+                    url: format!("{base}/v1/facilities"),
+                    body,
+                });
+            }
+        }
+        let stats_key = format!("stats:{}", c.facility_id);
+        if let Some(stats) = p.basic_stats {
+            let month = |t: time::OffsetDateTime| (t.year(), t.month());
+            let sent_this_month = last(&stats_key)
+                .and_then(|d| d.last_sent_at)
+                .is_some_and(|t| month(t) == month(now));
+            if !sent_this_month {
+                let body = serde_json::to_value(stats).unwrap_or_default();
+                messages.push(Message {
+                    key: stats_key,
+                    facility: Some(c.facility_id),
+                    url: format!("{base}/v1/stats"),
+                    body,
+                });
+            }
+        }
+    }
+    Ok(messages)
+}
+
+/// A facility that withdrew its registration is removed from the registry.
+fn due_withdrawals(
+    base: &str,
+    installation: Uuid,
+    consents: &[repo::ConsentRow],
+    done: &[repo::DeliveryRow],
+) -> Vec<Message> {
+    let mut withdrawals = Vec::new();
+    for d in done {
+        if let Some(f) = d.key.strip_prefix("registration:")
+            && let Ok(f) = f.parse::<Uuid>()
+            && d.last_sent_at.is_some()
+            && !consents
+                .iter()
+                .any(|c| c.facility_id == f && c.register_facility)
+        {
+            let body = serde_json::json!({
+                "schema_version": rosela_telemetry::SCHEMA_VERSION,
+                "installation_id": installation,
+                "facility_ref": rosela_telemetry::facility_ref(installation, f),
+            });
+            withdrawals.push(Message {
+                key: d.key.clone(),
+                facility: None,
+                url: format!("{base}/v1/facilities/withdraw"),
+                body,
+            });
+        }
+    }
+    withdrawals
+}
+
+/// Keeps the newest release the registry reported.
+async fn store_release(tx: &mut Tx, res: reqwest::Response) -> AppResult<()> {
+    if let Ok(answer) = res.json::<rosela_telemetry::UpdateAnswer>().await {
+        repo::set_release(
+            tx,
+            &answer.latest_version,
+            answer.release_url.as_deref(),
+            answer.security,
+        )
+        .await?;
+    }
+    Ok(())
+}
+
 /// Sends what is due: the daily update check, facility registrations when
 /// they changed or weekly (and their withdrawal), and monthly statistics.
 /// Nothing at all with the kill switch, without a registry URL, or before
@@ -246,100 +380,9 @@ pub async fn send_due(app: &App) -> AppResult<SendReport> {
     };
     let consents = repo::list_consents(&mut tx).await?;
     let done = repo::deliveries(&mut tx).await?;
-    let now = time::OffsetDateTime::now_utc();
-    let last = |key: &str| done.iter().find(|d| d.key == key);
-    let due = |key: &str, every: time::Duration| {
-        last(key)
-            .and_then(|d| d.last_sent_at)
-            .is_none_or(|t| now - t >= every)
-    };
-
     // Build every message first, inside the transaction.
-    let mut messages: Vec<(String, Option<Uuid>, String, serde_json::Value)> = Vec::new();
-    if consents.iter().any(|c| c.update_check) && due("update_check", DAY) {
-        let body = serde_json::to_value(rosela_telemetry::UpdateCheckPayload {
-            schema_version: rosela_telemetry::SCHEMA_VERSION,
-            installation_id: installation,
-            rosela_version: VERSION.to_owned(),
-            os: std::env::consts::OS.to_owned(),
-        })
-        .unwrap_or_default();
-        messages.push((
-            "update_check".into(),
-            None,
-            format!("{base}/v1/update-check"),
-            body,
-        ));
-    }
-    for c in &consents {
-        let (facts, usage) = facts_of(
-            &mut tx,
-            installation,
-            c.facility_id,
-            c.contact_email.clone(),
-        )
-        .await?;
-        let input = TelemetrySettingsInput {
-            update_check: false,
-            register_facility: c.register_facility,
-            public_listing: c.public_listing && c.register_facility,
-            basic_stats: c.basic_stats,
-            contact_email: c.contact_email.clone(),
-        };
-        let p = build_preview(&input, installation, &facts, &usage);
-        let reg_key = format!("registration:{}", c.facility_id);
-        if let Some(reg) = p.facility_registration {
-            let body = serde_json::to_value(reg).unwrap_or_default();
-            let changed =
-                last(&reg_key).and_then(|d| d.payload_hash.as_deref()) != Some(&hash(&body)[..]);
-            if changed || due(&reg_key, WEEK) {
-                messages.push((
-                    reg_key,
-                    Some(c.facility_id),
-                    format!("{base}/v1/facilities"),
-                    body,
-                ));
-            }
-        }
-        let stats_key = format!("stats:{}", c.facility_id);
-        if let Some(stats) = p.basic_stats {
-            let month = |t: time::OffsetDateTime| (t.year(), t.month());
-            let sent_this_month = last(&stats_key)
-                .and_then(|d| d.last_sent_at)
-                .is_some_and(|t| month(t) == month(now));
-            if !sent_this_month {
-                let body = serde_json::to_value(stats).unwrap_or_default();
-                messages.push((
-                    stats_key,
-                    Some(c.facility_id),
-                    format!("{base}/v1/stats"),
-                    body,
-                ));
-            }
-        }
-    }
-    // A facility that withdrew its registration is removed from the registry.
-    let mut withdrawals = Vec::new();
-    for d in &done {
-        if let Some(f) = d.key.strip_prefix("registration:")
-            && let Ok(f) = f.parse::<Uuid>()
-            && d.last_sent_at.is_some()
-            && !consents
-                .iter()
-                .any(|c| c.facility_id == f && c.register_facility)
-        {
-            let body = serde_json::json!({
-                "schema_version": rosela_telemetry::SCHEMA_VERSION,
-                "installation_id": installation,
-                "facility_ref": rosela_telemetry::facility_ref(installation, f),
-            });
-            withdrawals.push((
-                d.key.clone(),
-                format!("{base}/v1/facilities/withdraw"),
-                body,
-            ));
-        }
-    }
+    let messages = due_messages(&mut tx, &base, installation, &consents, &done).await?;
+    let withdrawals = due_withdrawals(&base, installation, &consents, &done);
     tx.commit().await?;
 
     let http = reqwest::Client::builder()
@@ -347,43 +390,35 @@ pub async fn send_due(app: &App) -> AppResult<SendReport> {
         .user_agent(format!("rosela-simrs/{VERSION}"))
         .build()
         .map_err(|e| anyhow::anyhow!(e))?;
-    for (key, facility, url, body) in messages {
-        let result = post(&http, url, &body).await;
+    for m in messages {
+        let result = post(&http, m.url, &m.body).await;
         let mut tx = app.system_tx().await?;
         match result {
             Ok(res) => {
-                if key == "update_check"
-                    && let Ok(answer) = res.json::<rosela_telemetry::UpdateAnswer>().await
-                {
-                    repo::set_release(
-                        &mut tx,
-                        &answer.latest_version,
-                        answer.release_url.as_deref(),
-                        answer.security,
-                    )
-                    .await?;
+                if m.key == UPDATE_CHECK {
+                    store_release(&mut tx, res).await?;
                 }
-                repo::record_sent(&mut tx, &key, facility, &hash(&body)).await?;
-                report.sent.push(key);
+                repo::record_sent(&mut tx, &m.key, m.facility, &hash(&m.body)).await?;
+                report.sent.push(m.key);
             }
             Err(e) => {
-                repo::record_error(&mut tx, &key, facility, &e).await?;
-                report.failed.push(key);
+                repo::record_error(&mut tx, &m.key, m.facility, &e).await?;
+                report.failed.push(m.key);
             }
         }
         tx.commit().await?;
     }
-    for (key, url, body) in withdrawals {
-        let result = post(&http, url, &body).await;
+    for m in withdrawals {
+        let result = post(&http, m.url, &m.body).await;
         let mut tx = app.system_tx().await?;
         match result {
             Ok(_) => {
-                repo::forget_delivery(&mut tx, &key).await?;
-                report.sent.push(format!("withdraw:{key}"));
+                repo::forget_delivery(&mut tx, &m.key).await?;
+                report.sent.push(format!("withdraw:{}", m.key));
             }
             Err(e) => {
-                repo::record_error(&mut tx, &key, None, &e).await?;
-                report.failed.push(format!("withdraw:{key}"));
+                repo::record_error(&mut tx, &m.key, None, &e).await?;
+                report.failed.push(format!("withdraw:{}", m.key));
             }
         }
         tx.commit().await?;

@@ -3,8 +3,9 @@
 
 use crate::error::{ApiResult, ErrorBody};
 use crate::extract::{Auth, Meta};
-use axum::Json;
 use axum::extract::{Path, Query, State};
+use axum::routing::{get, post};
+use axum::{Json, Router};
 use http::StatusCode;
 use rosela_app::App;
 use rosela_app::dto::{
@@ -12,6 +13,24 @@ use rosela_app::dto::{
 };
 use rosela_app::usecase::emergency as uc;
 use uuid::Uuid;
+
+pub fn routes() -> Router<App> {
+    Router::new()
+        .route("/facilities/{facility_id}/emergency/arrivals", post(arrive))
+        .route("/facilities/{facility_id}/emergency/board", get(board))
+        .route(
+            "/facilities/{facility_id}/emergency/visits/{visit_id}",
+            get(get_one),
+        )
+        .route(
+            "/facilities/{facility_id}/emergency/visits/{visit_id}/triage",
+            post(triage),
+        )
+        .route(
+            "/facilities/{facility_id}/emergency/visits/{visit_id}/disposition",
+            post(dispose),
+        )
+}
 
 /// Registers an arrival at the emergency department
 #[utoipa::path(post, path = "/api/v1/facilities/{facility_id}/emergency/arrivals", operation_id = "registerEmergencyArrival", tag = "emergency",

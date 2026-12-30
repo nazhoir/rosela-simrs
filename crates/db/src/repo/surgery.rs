@@ -167,14 +167,13 @@ pub struct BookingRow {
     pub cancelled_reason: Option<String>,
 }
 
-pub async fn get_booking(
-    c: &mut PgConnection,
-    facility_id: Uuid,
-    id: Uuid,
-) -> sqlx::Result<Option<BookingRow>> {
-    sqlx::query_as!(
-        BookingRow,
-        r#"SELECT b.id, b.number, b.visit_id, b.patient_id, p.mrn, p.full_name AS patient_name,
+/// Reads `BookingRow`: the columns and tables every query of it shares, then the
+/// rest of the query.
+macro_rules! select_booking {
+    ($rest:literal, $($arg:expr),+ $(,)?) => {
+        sqlx::query_as!(
+            BookingRow,
+            r#"SELECT b.id, b.number, b.visit_id, b.patient_id, p.mrn, p.full_name AS patient_name,
                   p.sex, p.birth_date, u.name AS unit_name, b.theatre_id, t.name AS theatre_name,
                   b.scheduled_at, b.expected_minutes, b.urgency, b.planned_procedure, b.diagnosis,
                   b.surgeon_id, s.full_name AS surgeon_name, b.anaesthetist_id,
@@ -188,7 +187,19 @@ pub async fn get_booking(
            JOIN surgery.theatre t ON t.id = b.theatre_id
            JOIN core.employee s ON s.id = b.surgeon_id
            LEFT JOIN core.employee a ON a.id = b.anaesthetist_id
-           LEFT JOIN core.tariff tf ON tf.id = b.tariff_id
+           LEFT JOIN core.tariff tf ON tf.id = b.tariff_id"# + $rest,
+            $($arg),+
+        )
+    };
+}
+
+pub async fn get_booking(
+    c: &mut PgConnection,
+    facility_id: Uuid,
+    id: Uuid,
+) -> sqlx::Result<Option<BookingRow>> {
+    select_booking!(
+        r#"
            WHERE b.facility_id = $1 AND b.id = $2"#,
         facility_id,
         id
@@ -205,23 +216,8 @@ pub async fn list_bookings(
     day: time::Date,
     visit_id: Option<Uuid>,
 ) -> sqlx::Result<Vec<BookingRow>> {
-    sqlx::query_as!(
-        BookingRow,
-        r#"SELECT b.id, b.number, b.visit_id, b.patient_id, p.mrn, p.full_name AS patient_name,
-                  p.sex, p.birth_date, u.name AS unit_name, b.theatre_id, t.name AS theatre_name,
-                  b.scheduled_at, b.expected_minutes, b.urgency, b.planned_procedure, b.diagnosis,
-                  b.surgeon_id, s.full_name AS surgeon_name, b.anaesthetist_id,
-                  a.full_name AS "anaesthetist_name?", b.anaesthesia, b.asa_class, b.asa_emergency,
-                  b.tariff_id, tf.name AS "tariff_name?", b.note, b.status, b.started_at,
-                  b.ended_at, b.cancelled_reason
-           FROM surgery.booking b
-           JOIN patient.patient p ON p.id = b.patient_id
-           JOIN visit.visit v ON v.id = b.visit_id
-           JOIN core.unit u ON u.id = v.unit_id
-           JOIN surgery.theatre t ON t.id = b.theatre_id
-           JOIN core.employee s ON s.id = b.surgeon_id
-           LEFT JOIN core.employee a ON a.id = b.anaesthetist_id
-           LEFT JOIN core.tariff tf ON tf.id = b.tariff_id
+    select_booking!(
+        r#"
            JOIN core.facility f ON f.id = b.facility_id
            WHERE b.facility_id = $1
              AND CASE WHEN $3::uuid IS NOT NULL THEN b.visit_id = $3
@@ -314,6 +310,7 @@ pub async fn set_status(
 
 #[derive(Debug, Clone)]
 pub struct ChecklistRow {
+    pub booking_id: Uuid,
     pub phase: String,
     pub answers: serde_json::Value,
     pub note: Option<String>,
@@ -321,19 +318,21 @@ pub struct ChecklistRow {
     pub recorded_at: OffsetDateTime,
 }
 
+/// The recorded checklist phases of these bookings, oldest first.
 pub async fn checklist_of(
     c: &mut PgConnection,
     facility_id: Uuid,
-    booking_id: Uuid,
+    booking_ids: &[Uuid],
 ) -> sqlx::Result<Vec<ChecklistRow>> {
     sqlx::query_as!(
         ChecklistRow,
-        "SELECT k.phase, k.answers, k.note, u.display_name AS recorded_by_name, k.recorded_at
+        "SELECT k.booking_id, k.phase, k.answers, k.note, u.display_name AS recorded_by_name,
+                k.recorded_at
          FROM surgery.checklist k JOIN iam.user_account u ON u.id = k.recorded_by
-         WHERE k.facility_id = $1 AND k.booking_id = $2
+         WHERE k.facility_id = $1 AND k.booking_id = ANY($2)
          ORDER BY k.recorded_at",
         facility_id,
-        booking_id
+        booking_ids
     )
     .fetch_all(c)
     .await
@@ -365,6 +364,7 @@ pub async fn insert_checklist(
 
 #[derive(Debug, Clone)]
 pub struct ReportRow {
+    pub booking_id: Uuid,
     pub preoperative_diagnosis: String,
     pub postoperative_diagnosis: String,
     pub procedure_performed: String,
@@ -377,27 +377,27 @@ pub struct ReportRow {
     pub written_at: OffsetDateTime,
 }
 
-pub async fn report_of(
+/// The operation reports of these bookings; a booking has at most one.
+pub async fn reports_of(
     c: &mut PgConnection,
     facility_id: Uuid,
-    booking_id: Uuid,
-) -> sqlx::Result<Option<ReportRow>> {
+    booking_ids: &[Uuid],
+) -> sqlx::Result<Vec<ReportRow>> {
     sqlx::query_as!(
         ReportRow,
-        "SELECT preoperative_diagnosis, postoperative_diagnosis, procedure_performed, findings,
-                complications, blood_loss_ml, specimen, implant, author_name, written_at
-         FROM surgery.report WHERE facility_id = $1 AND booking_id = $2",
+        "SELECT booking_id, preoperative_diagnosis, postoperative_diagnosis, procedure_performed,
+                findings, complications, blood_loss_ml, specimen, implant, author_name, written_at
+         FROM surgery.report WHERE facility_id = $1 AND booking_id = ANY($2)",
         facility_id,
-        booking_id
+        booking_ids
     )
-    .fetch_optional(c)
+    .fetch_all(c)
     .await
 }
 
 pub async fn insert_report(
     c: &mut PgConnection,
     facility_id: Uuid,
-    booking_id: Uuid,
     r: &ReportRow,
     by: Uuid,
 ) -> sqlx::Result<()> {
@@ -406,7 +406,7 @@ pub async fn insert_report(
                 postoperative_diagnosis, procedure_performed, findings, complications,
                 blood_loss_ml, specimen, implant, written_by, author_name)
          VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12)",
-        booking_id,
+        r.booking_id,
         facility_id,
         r.preoperative_diagnosis,
         r.postoperative_diagnosis,

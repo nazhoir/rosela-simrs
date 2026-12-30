@@ -4,8 +4,9 @@
 
 use crate::error::{ApiResult, ErrorBody};
 use crate::extract::{Auth, Meta};
-use axum::Json;
 use axum::extract::{Path, Query, State};
+use axum::routing::{get, post, put};
+use axum::{Json, Router};
 use http::StatusCode;
 use rosela_app::App;
 use rosela_app::dto::{
@@ -14,6 +15,46 @@ use rosela_app::dto::{
 };
 use rosela_app::usecase::nutrition as uc;
 use uuid::Uuid;
+
+pub fn routes() -> Router<App> {
+    Router::new()
+        .route(
+            "/facilities/{facility_id}/nutrition/diets",
+            get(list_diets).post(create_diet),
+        )
+        .route(
+            "/facilities/{facility_id}/nutrition/diets/{diet_id}",
+            put(update_diet),
+        )
+        .route(
+            "/facilities/{facility_id}/nutrition/meal-list",
+            get(meal_list),
+        )
+        .route(
+            "/facilities/{facility_id}/visits/{visit_id}/nutrition",
+            get(record),
+        )
+        .route(
+            "/facilities/{facility_id}/visits/{visit_id}/nutrition/diet-orders",
+            post(order),
+        )
+        .route(
+            "/facilities/{facility_id}/visits/{visit_id}/nutrition/screenings",
+            post(screen),
+        )
+        .route(
+            "/facilities/{facility_id}/visits/{visit_id}/nutrition/care-notes",
+            post(care_note),
+        )
+        .route(
+            "/facilities/{facility_id}/visits/{visit_id}/nutrition/meals",
+            post(serve),
+        )
+        .route(
+            "/facilities/{facility_id}/visits/{visit_id}/nutrition/intake",
+            post(intake),
+        )
+}
 
 #[utoipa::path(get, path = "/api/v1/facilities/{facility_id}/nutrition/diets", operation_id = "listDiets", tag = "nutrition",
     params(("facility_id" = Uuid, Path)),

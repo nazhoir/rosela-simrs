@@ -16,3 +16,13 @@ export function validate<S extends z.ZodType>(
 		errors: Object.fromEntries(Object.entries(codes).map(([k, v]) => [k, t(v)]))
 	};
 }
+
+/** What was typed without surrounding spaces; undefined when that is nothing. */
+export function given(text: string): string | undefined {
+	return text.trim() || undefined;
+}
+
+/** A list of ticked options with one of them ticked or cleared. */
+export function toggle(list: string[], key: string, on: boolean): string[] {
+	return on ? [...new Set([...list, key])] : list.filter((x) => x !== key);
+}

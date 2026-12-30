@@ -3,9 +3,10 @@
 
 use anyhow::Context;
 use clap::{Parser, Subcommand};
+use rosela_app::usecase::terminology;
 use rosela_app::{App, Config};
 use rosela_audit::ChainCheck;
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 
 #[derive(Parser)]
 #[command(
@@ -83,174 +84,201 @@ enum Command {
 
 #[tokio::main]
 async fn main() -> anyhow::Result<()> {
-    let cli = Cli::parse();
-    match cli.command {
-        Command::Openapi { output } => {
-            let json = rosela_api::openapi::json();
-            match output {
-                Some(path) => std::fs::write(&path, json)
-                    .with_context(|| format!("writing {}", path.display()))?,
-                None => print!("{json}"),
-            }
+    match Cli::parse().command {
+        Command::Openapi { output } => openapi(output),
+        Command::GenKey => {
+            println!("{}", rosela_auth::crypto::DataCipher::generate_key());
+            Ok(())
         }
-        Command::GenKey => println!("{}", rosela_auth::crypto::DataCipher::generate_key()),
-        Command::Upgrade { dry_run } => {
-            let report = rosela_app::maintenance::upgrade(&Config::load()?, dry_run).await?;
-            println!("Rosela-SIMRS {}.", report.version);
-            println!("Audit log intact: {} events checked.", report.audit_events);
-            if report.pending.is_empty() {
-                println!("The database is up to date.");
-            } else {
-                println!("Pending migrations:");
-                for (version, description) in &report.pending {
-                    println!("  {version}  {description}");
-                }
-            }
-            if report.applied {
-                println!("Upgrade finished and recorded in the audit log.");
-            } else if !report.pending.is_empty() {
-                println!("Dry run: nothing was changed.");
-            }
-        }
+        Command::Upgrade { dry_run } => upgrade(dry_run).await,
         Command::Migrate => {
             rosela_app::maintenance::migrate(&Config::load()?).await?;
             println!("Migrations applied.");
+            Ok(())
         }
         Command::ImportIcd10 { file, version } => {
-            let reader = std::fs::File::open(&file)
-                .with_context(|| format!("opening {}", file.display()))?;
-            let rows = rosela_terminology::icd10::parse_csv(reader)?;
-            let pairs: Vec<(String, String)> =
-                rows.into_iter().map(|r| (r.code, r.display)).collect();
-            let app = App::from_config(Config::load()?).await?;
-            let n = rosela_app::usecase::terminology::import_icd10(&app, &version, &pairs)
+            let rows = rosela_terminology::icd10::parse_csv(open(&file)?)?;
+            let pairs: Vec<_> = rows.into_iter().map(|r| (r.code, r.display)).collect();
+            let n = terminology::import_icd10(&app().await?, &version, &pairs)
                 .await
-                .map_err(|e| anyhow::anyhow!("{e}"))?;
-            println!(
-                "Imported {n} ICD-10 codes as version {version} and made it the active version."
-            );
+                .map_err(failed)?;
+            imported(n, "ICD-10", &version);
+            Ok(())
         }
         Command::ImportIcd9cm { file, version } => {
-            let reader = std::fs::File::open(&file)
-                .with_context(|| format!("opening {}", file.display()))?;
-            let rows = rosela_terminology::icd9cm::parse_csv(reader)?;
-            let pairs: Vec<(String, String)> =
-                rows.into_iter().map(|r| (r.code, r.display)).collect();
-            let app = App::from_config(Config::load()?).await?;
-            let n = rosela_app::usecase::terminology::import_icd9cm(&app, &version, &pairs)
+            let rows = rosela_terminology::icd9cm::parse_csv(open(&file)?)?;
+            let pairs: Vec<_> = rows.into_iter().map(|r| (r.code, r.display)).collect();
+            let n = terminology::import_icd9cm(&app().await?, &version, &pairs)
                 .await
-                .map_err(|e| anyhow::anyhow!("{e}"))?;
-            println!(
-                "Imported {n} ICD-9-CM codes as version {version} and made it the active version."
-            );
+                .map_err(failed)?;
+            imported(n, "ICD-9-CM", &version);
+            Ok(())
         }
-        Command::AuditVerify => {
-            let app = App::from_config(Config::load()?).await?;
-            match rosela_app::usecase::audit_log::verify_chain(&app)
-                .await
-                .map_err(|e| anyhow::anyhow!("{e}"))?
-            {
-                ChainCheck::Intact { events } => {
-                    println!("Audit log intact: {events} events checked.")
-                }
-                ChainCheck::Broken { at_seq } => {
-                    eprintln!("Audit log BROKEN from event number {at_seq}.");
-                    std::process::exit(2);
-                }
-            }
-        }
-        Command::Outbox { retry_dead } => {
-            let app = App::from_config(Config::load()?).await?;
-            let err = |e: rosela_app::AppError| anyhow::anyhow!("{e}");
-            if retry_dead {
-                let n = rosela_app::usecase::outbox::retry_dead(&app)
-                    .await
-                    .map_err(err)?;
-                println!("{n} messages queued again.");
-            }
-            let counts = rosela_app::usecase::outbox::counts(&app)
-                .await
-                .map_err(err)?;
-            if counts.is_empty() {
-                println!("The outbox is empty.");
-            }
-            for c in counts {
-                println!("{:<32} {:<8} {}", c.kind, c.status, c.count);
-            }
-        }
+        Command::AuditVerify => audit_verify().await,
+        Command::Outbox { retry_dead } => outbox(retry_dead).await,
         Command::ImportKhanza {
             facility,
             apply,
             stages,
             rejects,
-        } => {
-            let url = std::env::var("ROSELA_KHANZA_URL")
-                .context("set ROSELA_KHANZA_URL to the SIMRS-Khanza database (mysql://...)")?;
-            let app = App::from_config(Config::load()?).await?;
-            let facility_id: uuid::Uuid = match facility.parse() {
-                Ok(id) => id,
-                Err(_) => sqlx::query_scalar("SELECT id FROM core.facility WHERE code = $1")
-                    .bind(&facility)
-                    .fetch_optional(&app.db)
-                    .await?
-                    .with_context(|| format!("no facility with the code {facility}"))?,
-            };
-            let stages = if stages.is_empty() {
-                rosela_migrate_khanza::STAGES.to_vec()
-            } else {
-                stages
-                    .iter()
-                    .map(|s| {
-                        rosela_migrate_khanza::Stage::parse(s)
-                            .with_context(|| format!("unknown stage {s}"))
-                    })
-                    .collect::<anyhow::Result<Vec<_>>>()?
-            };
-            let source = rosela_migrate_khanza::source::connect(&url)
-                .await
-                .map_err(anyhow::Error::msg)?;
-            let opts = rosela_migrate_khanza::Options {
-                facility_id,
-                apply,
-                stages,
-            };
-            let report = rosela_migrate_khanza::run(&source, &app.db, &opts).await?;
-            println!(
-                "{}",
-                if report.dry_run {
-                    "Dry run: nothing was kept. Run again with --apply to import."
-                } else {
-                    "Imported."
-                }
-            );
-            println!(
-                "{:<22} {:>9} {:>9} {:>9}",
-                "", "written", "earlier", "refused"
-            );
-            for c in &report.counts {
-                println!(
-                    "{:<22} {:>9} {:>9} {:>9}",
-                    c.entity, c.written, c.already, c.rejected
-                );
-            }
-            for n in &report.notes {
-                println!("{n}");
-            }
-            if let Some(path) = rejects {
-                std::fs::write(&path, report.rejects_csv()?)
-                    .with_context(|| format!("cannot write {}", path.display()))?;
-                println!(
-                    "{} refused rows written to {}.",
-                    report.rejected.len(),
-                    path.display()
-                );
-            } else if !report.rejected.is_empty() {
-                println!(
-                    "{} rows were refused; add --rejects refused.csv to list them.",
-                    report.rejected.len()
-                );
-            }
+        } => import_khanza(&facility, apply, &stages, rejects).await,
+    }
+}
+
+async fn app() -> anyhow::Result<App> {
+    App::from_config(Config::load()?).await
+}
+
+fn failed(e: rosela_app::AppError) -> anyhow::Error {
+    anyhow::anyhow!("{e}")
+}
+
+fn open(file: &Path) -> anyhow::Result<std::fs::File> {
+    std::fs::File::open(file).with_context(|| format!("opening {}", file.display()))
+}
+
+fn imported(n: u64, system: &str, version: &str) {
+    println!("Imported {n} {system} codes as version {version} and made it the active version.");
+}
+
+fn openapi(output: Option<PathBuf>) -> anyhow::Result<()> {
+    let json = rosela_api::openapi::json();
+    match output {
+        Some(path) => {
+            std::fs::write(&path, json).with_context(|| format!("writing {}", path.display()))?
         }
+        None => print!("{json}"),
+    }
+    Ok(())
+}
+
+async fn upgrade(dry_run: bool) -> anyhow::Result<()> {
+    let report = rosela_app::maintenance::upgrade(&Config::load()?, dry_run).await?;
+    println!("Rosela-SIMRS {}.", report.version);
+    println!("Audit log intact: {} events checked.", report.audit_events);
+    if report.pending.is_empty() {
+        println!("The database is up to date.");
+    } else {
+        println!("Pending migrations:");
+        for (version, description) in &report.pending {
+            println!("  {version}  {description}");
+        }
+    }
+    if report.applied {
+        println!("Upgrade finished and recorded in the audit log.");
+    } else if !report.pending.is_empty() {
+        println!("Dry run: nothing was changed.");
+    }
+    Ok(())
+}
+
+async fn audit_verify() -> anyhow::Result<()> {
+    let app = app().await?;
+    match rosela_app::usecase::audit_log::verify_chain(&app)
+        .await
+        .map_err(failed)?
+    {
+        ChainCheck::Intact { events } => {
+            println!("Audit log intact: {events} events checked.")
+        }
+        ChainCheck::Broken { at_seq } => {
+            eprintln!("Audit log BROKEN from event number {at_seq}.");
+            std::process::exit(2);
+        }
+    }
+    Ok(())
+}
+
+async fn outbox(retry_dead: bool) -> anyhow::Result<()> {
+    let app = app().await?;
+    if retry_dead {
+        let n = rosela_app::usecase::outbox::retry_dead(&app)
+            .await
+            .map_err(failed)?;
+        println!("{n} messages queued again.");
+    }
+    let counts = rosela_app::usecase::outbox::counts(&app)
+        .await
+        .map_err(failed)?;
+    if counts.is_empty() {
+        println!("The outbox is empty.");
+    }
+    for c in counts {
+        println!("{:<32} {:<8} {}", c.kind, c.status, c.count);
+    }
+    Ok(())
+}
+
+async fn import_khanza(
+    facility: &str,
+    apply: bool,
+    stages: &[String],
+    rejects: Option<PathBuf>,
+) -> anyhow::Result<()> {
+    let url = std::env::var("ROSELA_KHANZA_URL")
+        .context("set ROSELA_KHANZA_URL to the SIMRS-Khanza database (mysql://...)")?;
+    let app = app().await?;
+    let facility_id: uuid::Uuid = match facility.parse() {
+        Ok(id) => id,
+        Err(_) => sqlx::query_scalar("SELECT id FROM core.facility WHERE code = $1")
+            .bind(facility)
+            .fetch_optional(&app.db)
+            .await?
+            .with_context(|| format!("no facility with the code {facility}"))?,
+    };
+    let stages = if stages.is_empty() {
+        rosela_migrate_khanza::STAGES.to_vec()
+    } else {
+        stages
+            .iter()
+            .map(|s| {
+                rosela_migrate_khanza::Stage::parse(s).with_context(|| format!("unknown stage {s}"))
+            })
+            .collect::<anyhow::Result<Vec<_>>>()?
+    };
+    let source = rosela_migrate_khanza::source::connect(&url)
+        .await
+        .map_err(anyhow::Error::msg)?;
+    let opts = rosela_migrate_khanza::Options {
+        facility_id,
+        apply,
+        stages,
+    };
+    let report = rosela_migrate_khanza::run(&source, &app.db, &opts).await?;
+    println!(
+        "{}",
+        if report.dry_run {
+            "Dry run: nothing was kept. Run again with --apply to import."
+        } else {
+            "Imported."
+        }
+    );
+    println!(
+        "{:<22} {:>9} {:>9} {:>9}",
+        "", "written", "earlier", "refused"
+    );
+    for c in &report.counts {
+        println!(
+            "{:<22} {:>9} {:>9} {:>9}",
+            c.entity, c.written, c.already, c.rejected
+        );
+    }
+    for n in &report.notes {
+        println!("{n}");
+    }
+    if let Some(path) = rejects {
+        std::fs::write(&path, report.rejects_csv()?)
+            .with_context(|| format!("cannot write {}", path.display()))?;
+        println!(
+            "{} refused rows written to {}.",
+            report.rejected.len(),
+            path.display()
+        );
+    } else if !report.rejected.is_empty() {
+        println!(
+            "{} rows were refused; add --rejects refused.csv to list them.",
+            report.rejected.len()
+        );
     }
     Ok(())
 }

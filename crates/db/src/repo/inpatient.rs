@@ -72,16 +72,27 @@ pub async fn update_room(
     Ok(done.rows_affected() == 1)
 }
 
+/// Reads `RoomRow`: the columns and tables every query of it shares, then the
+/// rest of the query.
+macro_rules! select_room {
+    ($rest:literal, $($arg:expr),+ $(,)?) => {
+        sqlx::query_as!(
+            RoomRow,
+            "SELECT r.id, r.facility_id, r.unit_id, u.name AS unit_name, r.code, r.name,
+                r.care_class, r.sex, r.is_active
+         FROM inpatient.room r JOIN core.unit u ON u.id = r.unit_id" + $rest,
+            $($arg),+
+        )
+    };
+}
+
 pub async fn get_room(
     c: &mut PgConnection,
     facility_id: Uuid,
     id: Uuid,
 ) -> sqlx::Result<Option<RoomRow>> {
-    sqlx::query_as!(
-        RoomRow,
-        "SELECT r.id, r.facility_id, r.unit_id, u.name AS unit_name, r.code, r.name,
-                r.care_class, r.sex, r.is_active
-         FROM inpatient.room r JOIN core.unit u ON u.id = r.unit_id
+    select_room!(
+        "
          WHERE r.facility_id = $1 AND r.id = $2",
         facility_id,
         id
@@ -91,11 +102,8 @@ pub async fn get_room(
 }
 
 pub async fn list_rooms(c: &mut PgConnection, facility_id: Uuid) -> sqlx::Result<Vec<RoomRow>> {
-    sqlx::query_as!(
-        RoomRow,
-        "SELECT r.id, r.facility_id, r.unit_id, u.name AS unit_name, r.code, r.name,
-                r.care_class, r.sex, r.is_active
-         FROM inpatient.room r JOIN core.unit u ON u.id = r.unit_id
+    select_room!(
+        "
          WHERE r.facility_id = $1
          ORDER BY u.code, r.code",
         facility_id
@@ -432,14 +440,13 @@ pub struct AdmissionRow {
     pub discharged_day: Option<Date>,
 }
 
-pub async fn get_admission(
-    c: &mut PgConnection,
-    facility_id: Uuid,
-    visit_id: Uuid,
-) -> sqlx::Result<Option<AdmissionRow>> {
-    sqlx::query_as!(
-        AdmissionRow,
-        r#"SELECT a.visit_id, a.facility_id, a.patient_id, a.admitted_at, a.origin,
+/// Reads `AdmissionRow`: the columns and tables every query of it shares, then the
+/// rest of the query.
+macro_rules! select_admission {
+    ($rest:literal, $($arg:expr),+ $(,)?) => {
+        sqlx::query_as!(
+            AdmissionRow,
+            r#"SELECT a.visit_id, a.facility_id, a.patient_id, a.admitted_at, a.origin,
                       a.origin_visit_id, a.attending_id, e.full_name AS attending_name,
                       a.care_class, a.entitled_class, a.admission_diagnosis, a.admission_note,
                       ua.display_name AS admitted_by_name, a.discharged_at, a.discharge_kind,
@@ -459,7 +466,19 @@ pub async fn get_admission(
                    WHERE visit_id = a.visit_id ORDER BY started_at DESC LIMIT 1
                ) cur ON true
                LEFT JOIN inpatient.bed b ON b.id = cur.bed_id
-               LEFT JOIN inpatient.room r ON r.id = b.room_id
+               LEFT JOIN inpatient.room r ON r.id = b.room_id"# + $rest,
+            $($arg),+
+        )
+    };
+}
+
+pub async fn get_admission(
+    c: &mut PgConnection,
+    facility_id: Uuid,
+    visit_id: Uuid,
+) -> sqlx::Result<Option<AdmissionRow>> {
+    select_admission!(
+        r#"
                WHERE a.facility_id = $1 AND a.visit_id = $2"#,
         facility_id,
         visit_id
@@ -476,29 +495,8 @@ pub async fn list_admissions(
     unit_id: Option<Uuid>,
     since: OffsetDateTime,
 ) -> sqlx::Result<Vec<AdmissionRow>> {
-    sqlx::query_as!(
-        AdmissionRow,
-        r#"SELECT a.visit_id, a.facility_id, a.patient_id, a.admitted_at, a.origin,
-                      a.origin_visit_id, a.attending_id, e.full_name AS attending_name,
-                      a.care_class, a.entitled_class, a.admission_diagnosis, a.admission_note,
-                      ua.display_name AS admitted_by_name, a.discharged_at, a.discharge_kind,
-                      a.discharge_condition, a.time_of_death, a.referred_to, a.discharge_reason,
-                      a.hospital_course, a.discharge_instructions, a.follow_up,
-                      ud.display_name AS "discharged_by_name?",
-                      b.id AS "bed_id?", b.code AS "bed_code?", r.name AS "room_name?",
-                      (a.admitted_at AT TIME ZONE f.time_zone)::date AS "admitted_day!",
-                      (a.discharged_at AT TIME ZONE f.time_zone)::date AS "discharged_day?"
-               FROM inpatient.admission a
-               JOIN core.facility f ON f.id = a.facility_id
-               JOIN core.employee e ON e.id = a.attending_id
-               JOIN iam.user_account ua ON ua.id = a.admitted_by
-               LEFT JOIN iam.user_account ud ON ud.id = a.discharged_by
-               LEFT JOIN LATERAL (
-                   SELECT bed_id FROM inpatient.bed_stay
-                   WHERE visit_id = a.visit_id ORDER BY started_at DESC LIMIT 1
-               ) cur ON true
-               LEFT JOIN inpatient.bed b ON b.id = cur.bed_id
-               LEFT JOIN inpatient.room r ON r.id = b.room_id
+    select_admission!(
+        r#"
                JOIN visit.visit v ON v.id = a.visit_id
              WHERE a.facility_id = $1 AND ($2::uuid IS NULL OR v.unit_id = $2)
                AND (a.discharged_at IS NULL OR a.discharged_at >= $3)

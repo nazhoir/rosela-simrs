@@ -60,18 +60,6 @@ pub async fn update_account(c: &mut PgConnection, a: &AccountRow) -> sqlx::Resul
     Ok(done.rows_affected() == 1)
 }
 
-/// True when any journal line uses the account.
-pub async fn account_used(c: &mut PgConnection, facility_id: Uuid, id: Uuid) -> sqlx::Result<bool> {
-    Ok(sqlx::query_scalar!(
-        r#"SELECT count(*) AS "n!" FROM finance.journal_line WHERE facility_id = $1 AND account_id = $2"#,
-        facility_id,
-        id
-    )
-    .fetch_one(c)
-    .await?
-        > 0)
-}
-
 pub async fn list_rules(
     c: &mut PgConnection,
     facility_id: Uuid,
@@ -251,16 +239,27 @@ pub struct JournalRow {
     pub posted_at: OffsetDateTime,
 }
 
+/// Reads `JournalRow`: the columns and tables every query of it shares, then the
+/// rest of the query.
+macro_rules! select_journal {
+    ($rest:literal, $($arg:expr),+ $(,)?) => {
+        sqlx::query_as!(
+            JournalRow,
+            r#"SELECT j.id, j.number, j.entry_date, j.description, j.source, j.source_id, j.total,
+                  j.reversed_by, u.display_name AS "posted_by_name?", j.posted_at
+           FROM finance.journal j LEFT JOIN iam.user_account u ON u.id = j.posted_by"# + $rest,
+            $($arg),+
+        )
+    };
+}
+
 pub async fn get_journal(
     c: &mut PgConnection,
     facility_id: Uuid,
     id: Uuid,
 ) -> sqlx::Result<Option<JournalRow>> {
-    sqlx::query_as!(
-        JournalRow,
-        r#"SELECT j.id, j.number, j.entry_date, j.description, j.source, j.source_id, j.total,
-                  j.reversed_by, u.display_name AS "posted_by_name?", j.posted_at
-           FROM finance.journal j LEFT JOIN iam.user_account u ON u.id = j.posted_by
+    select_journal!(
+        r#"
            WHERE j.facility_id = $1 AND j.id = $2"#,
         facility_id,
         id
@@ -292,11 +291,8 @@ pub async fn list_journals(
     from: Date,
     to: Date,
 ) -> sqlx::Result<Vec<JournalRow>> {
-    sqlx::query_as!(
-        JournalRow,
-        r#"SELECT j.id, j.number, j.entry_date, j.description, j.source, j.source_id, j.total,
-                  j.reversed_by, u.display_name AS "posted_by_name?", j.posted_at
-           FROM finance.journal j LEFT JOIN iam.user_account u ON u.id = j.posted_by
+    select_journal!(
+        r#"
            WHERE j.facility_id = $1 AND j.entry_date BETWEEN $2 AND $3
            ORDER BY j.entry_date DESC, j.number DESC
            LIMIT 500"#,

@@ -2254,7 +2254,6 @@ name = "rosela-kiosk"
 version = "0.1.0"
 dependencies = [
  "rosela-escpos",
- "serde",
  "serde_json",
  "tauri",
  "tauri-build",

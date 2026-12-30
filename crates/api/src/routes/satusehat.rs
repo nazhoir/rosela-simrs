@@ -3,8 +3,9 @@
 
 use crate::error::{ApiResult, ErrorBody};
 use crate::extract::{Auth, Meta};
-use axum::Json;
 use axum::extract::{Path, Query, State};
+use axum::routing::{get, post, put};
+use axum::{Json, Router};
 use http::StatusCode;
 use rosela_app::App;
 use rosela_app::dto::{
@@ -13,6 +14,27 @@ use rosela_app::dto::{
 };
 use rosela_app::usecase::satusehat as uc;
 use uuid::Uuid;
+
+pub fn routes() -> Router<App> {
+    Router::new()
+        .route(
+            "/facilities/{facility_id}/satusehat/settings",
+            get(settings).put(save_settings),
+        )
+        .route(
+            "/facilities/{facility_id}/satusehat/locations/{unit_id}",
+            put(set_location),
+        )
+        .route("/facilities/{facility_id}/satusehat/check", post(check))
+        .route(
+            "/facilities/{facility_id}/satusehat/submissions",
+            get(submissions),
+        )
+        .route(
+            "/facilities/{facility_id}/satusehat/submissions/{visit_id}/resend",
+            post(resend),
+        )
+}
 
 /// The facility's SATUSEHAT settings (never the client secret) and the
 /// Location of each polyclinic

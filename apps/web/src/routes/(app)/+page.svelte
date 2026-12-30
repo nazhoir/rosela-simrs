@@ -6,6 +6,7 @@
 	import { Alert, Badge, Card } from '@rosela/ui';
 	import { onMount } from 'svelte';
 	import { api } from '#lib/api.js';
+	import { openExternal } from '#lib/browser.js';
 	import FacilityTimeZone from '#lib/components/facility-time-zone.svelte';
 	import { session } from '#lib/session.svelte.js';
 
@@ -35,7 +36,7 @@
 			<button
 				type="button"
 				class="font-medium text-primary underline"
-				onclick={() => window.open(release!.release_url!, '_blank', 'noopener,noreferrer')}
+				onclick={() => openExternal(release!.release_url!)}
 			>
 				Lihat catatan rilis
 			</button>

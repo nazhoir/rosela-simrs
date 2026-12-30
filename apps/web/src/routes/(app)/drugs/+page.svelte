@@ -5,8 +5,9 @@
 	import type { Schemas } from '@rosela/api-client';
 	import { drugForm, drugFormKind } from '@rosela/forms';
 	import { errorText, formatRupiah, t } from '@rosela/i18n';
-	import { Badge, Button, Card, DataTable, Dialog, Field, Input, Select } from '@rosela/ui';
+	import { Button, Card, DataTable, Dialog, Field, Input, Select } from '@rosela/ui';
 	import { api } from '#lib/api.js';
+	import ActiveBadge from '#lib/components/active-badge.svelte';
 	import FormActions from '#lib/components/form-actions.svelte';
 	import FormError from '#lib/components/form-error.svelte';
 	import { validate } from '#lib/forms.js';
@@ -203,9 +204,7 @@
 			<td class="px-3 py-2">{d.unit}</td>
 			<td class="px-3 py-2 tabular-nums">{formatRupiah(d.price)}</td>
 			<td class="px-3 py-2">
-				<Badge tone={d.is_active ? 'success' : 'neutral'}>
-					{d.is_active ? 'Aktif' : 'Nonaktif'}
-				</Badge>
+				<ActiveBadge active={d.is_active} />
 			</td>
 			<td class="px-3 py-2 text-right">
 				{#if canManage}

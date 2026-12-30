@@ -4,8 +4,9 @@
 
 use crate::error::{ApiResult, ErrorBody};
 use crate::extract::{Auth, Meta};
-use axum::Json;
 use axum::extract::{Path, Query, State};
+use axum::routing::{get, post, put};
+use axum::{Json, Router};
 use http::StatusCode;
 use rosela_app::App;
 use rosela_app::dto::{
@@ -14,6 +15,43 @@ use rosela_app::dto::{
 };
 use rosela_app::usecase::radiology as uc;
 use uuid::Uuid;
+
+pub fn routes() -> Router<App> {
+    Router::new()
+        .route(
+            "/facilities/{facility_id}/radiology/exams",
+            get(list_exams).post(create_exam),
+        )
+        .route(
+            "/facilities/{facility_id}/radiology/exams/{exam_id}",
+            put(update_exam),
+        )
+        .route(
+            "/facilities/{facility_id}/radiology/settings",
+            get(settings).put(save_settings),
+        )
+        .route(
+            "/facilities/{facility_id}/visits/{visit_id}/radiology-orders",
+            get(of_visit).post(order),
+        )
+        .route("/facilities/{facility_id}/radiology/orders", get(list))
+        .route(
+            "/facilities/{facility_id}/radiology/orders/{order_id}",
+            get(get_one),
+        )
+        .route(
+            "/facilities/{facility_id}/radiology/orders/{order_id}/perform",
+            post(perform),
+        )
+        .route(
+            "/facilities/{facility_id}/radiology/orders/{order_id}/report",
+            post(report),
+        )
+        .route(
+            "/facilities/{facility_id}/radiology/orders/{order_id}/cancel",
+            post(cancel),
+        )
+}
 
 #[utoipa::path(get, path = "/api/v1/facilities/{facility_id}/radiology/exams", operation_id = "listRadiologyExams", tag = "radiology",
     params(("facility_id" = Uuid, Path), RadiologyExamQuery),

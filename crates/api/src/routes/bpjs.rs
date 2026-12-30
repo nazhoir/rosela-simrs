@@ -4,8 +4,9 @@
 
 use crate::error::{ApiResult, ErrorBody};
 use crate::extract::{Auth, Meta};
-use axum::Json;
 use axum::extract::{Path, Query, State};
+use axum::routing::{get, post, put};
+use axum::{Json, Router};
 use http::StatusCode;
 use rosela_app::App;
 use rosela_app::dto::{
@@ -15,6 +16,44 @@ use rosela_app::dto::{
 };
 use rosela_app::usecase::bpjs as uc;
 use uuid::Uuid;
+
+pub fn routes() -> Router<App> {
+    Router::new()
+        .route(
+            "/facilities/{facility_id}/bpjs/settings",
+            get(settings).put(save_settings),
+        )
+        .route("/facilities/{facility_id}/bpjs/mappings", get(mappings))
+        .route(
+            "/facilities/{facility_id}/bpjs/units/{unit_id}",
+            put(set_unit),
+        )
+        .route(
+            "/facilities/{facility_id}/bpjs/doctors/{employee_id}",
+            put(set_doctor),
+        )
+        .route(
+            "/facilities/{facility_id}/bpjs/participant",
+            get(participant),
+        )
+        .route("/facilities/{facility_id}/bpjs/referrals", get(referrals))
+        .route(
+            "/facilities/{facility_id}/visits/{visit_id}/bpjs",
+            get(of_visit),
+        )
+        .route(
+            "/facilities/{facility_id}/visits/{visit_id}/sep",
+            post(create_sep),
+        )
+        .route(
+            "/facilities/{facility_id}/visits/{visit_id}/sep/delete",
+            post(delete_sep),
+        )
+        .route(
+            "/facilities/{facility_id}/visits/{visit_id}/control-letters",
+            post(create_control),
+        )
+}
 
 #[utoipa::path(get, path = "/api/v1/facilities/{facility_id}/bpjs/settings", operation_id = "getBpjsSettings", tag = "bpjs",
     params(("facility_id" = Uuid, Path)),

@@ -7,8 +7,9 @@
 
 use crate::error::{ApiResult, ErrorBody};
 use crate::extract::{Auth, Meta};
-use axum::Json;
 use axum::extract::{Path, State};
+use axum::routing::{get, post};
+use axum::{Json, Router};
 use http::HeaderMap;
 use rosela_app::App;
 use rosela_app::dto::{
@@ -17,6 +18,20 @@ use rosela_app::dto::{
 use rosela_app::usecase::jkn::{self as uc, WsReply};
 use serde_json::{Value, json};
 use uuid::Uuid;
+
+pub fn routes() -> Router<App> {
+    Router::new()
+        .route(
+            "/facilities/{facility_id}/bpjs/antrean",
+            get(settings).put(save_settings),
+        )
+        .route("/jkn/{facility_id}/token", get(token))
+        .route("/jkn/{facility_id}/antrean/status", post(status))
+        .route("/jkn/{facility_id}/antrean", post(book))
+        .route("/jkn/{facility_id}/antrean/sisa", post(remaining))
+        .route("/jkn/{facility_id}/antrean/batal", post(cancel))
+        .route("/jkn/{facility_id}/antrean/checkin", post(checkin))
+}
 
 #[utoipa::path(get, path = "/api/v1/facilities/{facility_id}/bpjs/antrean", operation_id = "getAntreanSettings", tag = "bpjs",
     params(("facility_id" = Uuid, Path)),

@@ -4,13 +4,24 @@
 use crate::error::{ApiResult, ErrorBody};
 use crate::extract::{Auth, Meta, PendingAuth, cookie};
 use crate::routes::auth::{browser_cookies, cookie_header};
-use axum::Json;
 use axum::extract::{Query, State};
 use axum::response::{IntoResponse, Response};
+use axum::routing::{get, post};
+use axum::{Json, Router};
 use http::{HeaderMap, HeaderValue, StatusCode, header};
 use rosela_app::App;
 use rosela_app::dto::{List, MfaMethods, SsoCallback, SsoIdentity, SsoRedirect, SsoStatus};
 use rosela_app::usecase::{auth, sso};
+
+pub fn routes() -> Router<App> {
+    Router::new()
+        .route("/auth/oidc", get(status))
+        .route("/auth/oidc/start", get(start))
+        .route("/auth/oidc/callback", get(callback))
+        .route("/auth/oidc/link", post(link))
+        .route("/auth/oidc/identities", get(identities).delete(unlink))
+        .route("/auth/mfa/methods", get(mfa_methods))
+}
 
 /// Ties the provider's callback to the browser that started the sign-in.
 const FLOW_COOKIE: &str = "rosela_oidc";
