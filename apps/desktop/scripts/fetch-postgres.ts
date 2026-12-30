@@ -163,7 +163,11 @@ const work = join(tmpdir(), `rosela-postgres-${process.pid}`);
 mkdirSync(work, { recursive: true });
 const archive = join(work, 'postgres.txz');
 writeFileSync(archive, txz);
-const tar = Bun.spawnSync(['tar', '-xJf', archive, '-C', dest], {
+// The archive is named relative to the working folder: GNU tar (Git Bash on
+// Windows) reads `C:\...` after -f as a remote host and fails, and bsdtar on
+// macOS has no --force-local to turn that off.
+const tar = Bun.spawnSync(['tar', '-xJf', 'postgres.txz', '-C', dest], {
+	cwd: work,
 	stdio: ['ignore', 'inherit', 'inherit']
 });
 rmSync(work, { recursive: true, force: true });
