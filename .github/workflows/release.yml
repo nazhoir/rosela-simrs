@@ -37,26 +37,41 @@ jobs:
             echo "prerelease=false" >> "$GITHUB_OUTPUT"
           fi
       # One release for the tag, made before the installers are uploaded to it,
-      # so the desktop jobs do not race to create it.
+      # so the desktop jobs do not race to create it. A release that already
+      # exists for the tag (made from the Releases page, which also pushes the
+      # tag, or left by an earlier run) is used as it is, with its title and
+      # notes; a pre-release tag only makes sure it is marked as a pre-release.
       - id: create
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           TAG: ${{ github.ref_name }}
           PRERELEASE: ${{ steps.kind.outputs.prerelease }}
         run: |
-          if [[ "$PRERELEASE" == "true" ]]; then
-            kind=(--prerelease --latest=false)
+          find_release() {
+            gh api "repos/$GITHUB_REPOSITORY/releases?per_page=100" --paginate \
+              --jq ".[] | select(.tag_name == \"$TAG\") | .id" | head -n 1
+          }
+          id=$(find_release)
+          if [[ -z "$id" ]]; then
+            if [[ "$PRERELEASE" == "true" ]]; then
+              kind=(--prerelease --latest=false)
+            else
+              kind=(--draft)
+            fi
+            gh release create "$TAG" \
+              --repo "$GITHUB_REPOSITORY" \
+              --verify-tag \
+              --title "Rosela-SIMRS $TAG" \
+              --generate-notes \
+              "${kind[@]}"
+            id=$(find_release)
           else
-            kind=(--draft)
+            echo "Using the existing release $id for $TAG."
+            if [[ "$PRERELEASE" == "true" ]]; then
+              gh api -X PATCH "repos/$GITHUB_REPOSITORY/releases/$id" \
+                -F prerelease=true -f make_latest=false --silent
+            fi
           fi
-          gh release create "$TAG" \
-            --repo "$GITHUB_REPOSITORY" \
-            --verify-tag \
-            --title "Rosela-SIMRS $TAG" \
-            --generate-notes \
-            "${kind[@]}"
-          id=$(gh api "repos/$GITHUB_REPOSITORY/releases" --paginate \
-            --jq ".[] | select(.tag_name == \"$TAG\") | .id" | head -n 1)
           [[ -n "$id" ]] || { echo "release for $TAG not found" >&2; exit 1; }
           echo "id=$id" >> "$GITHUB_OUTPUT"
 
