@@ -41,7 +41,7 @@ cbc = { version = "0.1", features = ["alloc"] }
 clap = { version = "4", features = ["derive", "env"] }
 csv = "1"
 futures-util = { version = "0.3", default-features = false, features = ["std"] }
-figment = { version = "0.10", features = ["toml", "env"] }
+figment = { version = "0.11", features = ["toml", "env"] }
 hex = "0.4"
 hmac = "0.12"
 # BPJS responses are LZ-String compressed.
