@@ -21,6 +21,7 @@ jobs:
       frontend: ${{ steps.filter.outputs.frontend }}
       infra: ${{ steps.filter.outputs.infra }}
       postgres-bundle: ${{ steps.filter.outputs.postgres-bundle }}
+      desktop-native: ${{ steps.filter.outputs.desktop-native }}
     steps:
       - uses: actions/checkout@v7
       - uses: dorny/paths-filter@v3
@@ -40,6 +41,10 @@ jobs:
               - 'scripts/backup-smoke-test.sh'
             postgres-bundle:
               - 'apps/desktop/scripts/fetch-postgres.ts'
+              - '.github/workflows/release.yml'
+              - '.github/workflows/ci.yml'
+            desktop-native:
+              - 'apps/desktop/src-tauri/**'
               - '.github/workflows/release.yml'
               - '.github/workflows/ci.yml'
             frontend:
@@ -236,6 +241,32 @@ jobs:
             https://github.com/tauri-apps/binary-releases/releases/download/linuxdeploy-07333c6/linuxdeploy-x86_64.AppImage
           chmod +x "$RUNNER_TEMP/linuxdeploy"
           "$RUNNER_TEMP/linuxdeploy" --appdir "$appdir" --executable "$appdir/usr/bin/rosela-desktop"
+
+  # The release builds the desktop app on Windows and macOS, which the Linux
+  # `desktop` job above does not compile for (native libraries such as
+  # OpenSSL differ). This checks those builds, build scripts included, when
+  # the desktop crate, its lock file or the workflows change.
+  desktop-native:
+    needs: changes
+    if: needs.changes.outputs.desktop-native == 'true'
+    strategy:
+      fail-fast: false
+      matrix:
+        platform: [windows-latest, macos-latest]
+    runs-on: ${{ matrix.platform }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+        with: { workspaces: 'apps/desktop/src-tauri -> target' }
+      # tauri's build step needs the web build folder; an empty page is enough
+      # to compile.
+      - shell: bash
+        run: |
+          mkdir -p apps/web/build-static
+          echo '<!doctype html><title>Rosela-SIMRS</title>' > apps/web/build-static/index.html
+      - run: cargo check --manifest-path apps/desktop/src-tauri/Cargo.toml --locked
+        env: { SQLX_OFFLINE: 'true' }
 
   backup:
     needs: changes
