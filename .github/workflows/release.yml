@@ -104,6 +104,8 @@ jobs:
   desktop:
     needs: release
     strategy:
+      # One platform failing does not cancel the installers of the others.
+      fail-fast: false
       matrix:
         platform: [ubuntu-22.04, windows-latest, macos-latest]
     runs-on: ${{ matrix.platform }}
