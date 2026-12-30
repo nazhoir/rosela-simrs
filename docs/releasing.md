@@ -33,6 +33,14 @@ To try a beta on a test server, set `ROSELA_VERSION=v0.4.0-beta.1` in its `infra
 `infra/upgrade.sh`. A database that a beta migrated cannot go back to an older release
 (`roselactl upgrade` refuses it), so do not point a production server at a beta.
 
+### From the Releases page
+
+A beta can also be made on GitHub under **Releases > Draft a new release**: choose a new tag such
+as `v0.4.0-beta.1` on `main`, tick **Set as a pre-release**, and publish. Publishing pushes the tag,
+which runs the workflow; it finds that release, keeps its title and notes (or the generated ones,
+if you pressed **Generate release notes**), makes sure it is marked as a pre-release and attaches
+the installers to it. A release saved as a draft there runs nothing until it is published.
+
 ## Stable releases
 
 ```sh
@@ -52,4 +60,5 @@ publish it. The images are already tagged `:v0.4.0` and `:latest` by then.
   the latest stable release (`releases/latest/download/latest.json`), which never includes a
   pre-release, so stable users are not offered beta builds.
 - A tag that has to be redone: delete the release and the tag on GitHub, then tag again. Image
-  tags in GHCR are overwritten by the new run.
+  tags in GHCR are overwritten by the new run. Re-running a failed run uses the workflow as it was
+  at the tagged commit, so after a fix to this workflow, tag a commit that has the fix.
