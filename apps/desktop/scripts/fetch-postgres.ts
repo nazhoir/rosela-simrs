@@ -137,20 +137,27 @@ function txzFromJar(jar: Uint8Array): Uint8Array {
  * Development headers, static libraries and the unversioned library names
  * (libicudata.dylib next to libicudata.68.dylib; nothing loads those) are
  * not needed at run time. On macOS the archive holds them as full copies.
+ *
+ * PL/Perl, PL/Python and PL/Tcl (and their transforms) are dropped too: they
+ * need a system libperl, libpython or libtcl that the app does not ship, so
+ * they could never load, and linuxdeploy stops the AppImage build on their
+ * missing dependencies. Rosela uses only PL/pgSQL.
  */
 function prune(dir: string) {
 	rmSync(join(dir, 'include'), { recursive: true, force: true });
 	for (const entry of readdirSync(join(dir, 'lib'))) {
 		if (/^lib[^.]+\.(dylib|so)$/.test(entry)) rmSync(join(dir, 'lib', entry), { force: true });
 	}
+	const otherLanguages = /pl(perl|python|tcl)/i;
 	const walk = (d: string) => {
 		for (const entry of readdirSync(d)) {
 			const p = join(d, entry);
 			if (statSync(p).isDirectory()) walk(p);
-			else if (entry.endsWith('.a')) rmSync(p);
+			else if (entry.endsWith('.a') || otherLanguages.test(entry)) rmSync(p);
 		}
 	};
 	walk(join(dir, 'lib'));
+	walk(join(dir, 'share'));
 }
 
 console.log(`Downloading PostgreSQL ${label}`);

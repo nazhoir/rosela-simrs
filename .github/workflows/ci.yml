@@ -220,6 +220,22 @@ jobs:
           ls src-tauri/resources/postgres
           src-tauri/resources/postgres/bin/postgres --version
           test ! -e src-tauri/resources/postgres/postgres.txz
+          test -z "$(find src-tauri/resources/postgres -iname '*plperl*' -o -iname '*plpython*' -o -iname '*pltcl*')"
+      # The AppImage step of `tauri build` runs linuxdeploy over the bundled
+      # PostgreSQL; run it here on the same layout (usr/lib/<product>/postgres).
+      - if: startsWith(matrix.platform, 'ubuntu')
+        name: linuxdeploy accepts the bundled PostgreSQL
+        env:
+          APPIMAGE_EXTRACT_AND_RUN: '1'
+        run: |
+          appdir="$RUNNER_TEMP/AppDir"
+          mkdir -p "$appdir/usr/bin" "$appdir/usr/lib/Rosela-SIMRS"
+          cp /bin/true "$appdir/usr/bin/rosela-desktop"
+          cp -r src-tauri/resources/postgres "$appdir/usr/lib/Rosela-SIMRS/"
+          curl -fsSL -o "$RUNNER_TEMP/linuxdeploy" \
+            https://github.com/tauri-apps/binary-releases/releases/download/linuxdeploy-07333c6/linuxdeploy-x86_64.AppImage
+          chmod +x "$RUNNER_TEMP/linuxdeploy"
+          "$RUNNER_TEMP/linuxdeploy" --appdir "$appdir" --executable "$appdir/usr/bin/rosela-desktop"
 
   backup:
     needs: changes
