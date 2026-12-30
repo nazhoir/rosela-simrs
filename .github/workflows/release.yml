@@ -128,6 +128,8 @@ jobs:
       - uses: tauri-apps/tauri-action@v0
         env:
           SQLX_OFFLINE: 'true'
+          # tauri-action uploads the installers to the release with this token.
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         with:
           projectPath: apps/desktop
           tauriScript: bunx tauri

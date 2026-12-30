@@ -11,8 +11,7 @@
 //
 // Needs `tar` with xz support (Git Bash on Windows, as on GitHub's runners).
 import { createHash } from 'node:crypto';
-import { mkdirSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
+import { readdirSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { inflateRawSync } from 'node:zlib';
 
@@ -138,20 +137,27 @@ function txzFromJar(jar: Uint8Array): Uint8Array {
  * Development headers, static libraries and the unversioned library names
  * (libicudata.dylib next to libicudata.68.dylib; nothing loads those) are
  * not needed at run time. On macOS the archive holds them as full copies.
+ *
+ * PL/Perl, PL/Python and PL/Tcl (and their transforms) are dropped too: they
+ * need a system libperl, libpython or libtcl that the app does not ship, so
+ * they could never load, and linuxdeploy stops the AppImage build on their
+ * missing dependencies. Rosela uses only PL/pgSQL.
  */
 function prune(dir: string) {
 	rmSync(join(dir, 'include'), { recursive: true, force: true });
 	for (const entry of readdirSync(join(dir, 'lib'))) {
 		if (/^lib[^.]+\.(dylib|so)$/.test(entry)) rmSync(join(dir, 'lib', entry), { force: true });
 	}
+	const otherLanguages = /pl(perl|python|tcl)/i;
 	const walk = (d: string) => {
 		for (const entry of readdirSync(d)) {
 			const p = join(d, entry);
 			if (statSync(p).isDirectory()) walk(p);
-			else if (entry.endsWith('.a')) rmSync(p);
+			else if (entry.endsWith('.a') || otherLanguages.test(entry)) rmSync(p);
 		}
 	};
 	walk(join(dir, 'lib'));
+	walk(join(dir, 'share'));
 }
 
 console.log(`Downloading PostgreSQL ${label}`);
@@ -159,18 +165,18 @@ const txz = txzFromJar(await download());
 for (const entry of readdirSync(dest)) {
 	if (entry !== 'README.md') rmSync(join(dest, entry), { recursive: true, force: true });
 }
-const work = join(tmpdir(), `rosela-postgres-${process.pid}`);
-mkdirSync(work, { recursive: true });
-const archive = join(work, 'postgres.txz');
-writeFileSync(archive, txz);
-// The archive is named relative to the working folder: GNU tar (Git Bash on
-// Windows) reads `C:\...` after -f as a remote host and fails, and bsdtar on
-// macOS has no --force-local to turn that off.
-const tar = Bun.spawnSync(['tar', '-xJf', 'postgres.txz', '-C', dest], {
-	cwd: work,
+// The archive is written into the destination and tar runs there with
+// relative names only. GNU tar from Git Bash (the Windows runners) misreads
+// absolute Windows paths: `C:\...` after -f as a remote host, and a path
+// after -C gets mangled. bsdtar on macOS has no --force-local, so relative
+// names are what works for every tar.
+const archiveName = 'postgres.txz';
+writeFileSync(join(dest, archiveName), txz);
+const tar = Bun.spawnSync(['tar', '-xJf', archiveName], {
+	cwd: dest,
 	stdio: ['ignore', 'inherit', 'inherit']
 });
-rmSync(work, { recursive: true, force: true });
+rmSync(join(dest, archiveName), { force: true });
 if (tar.exitCode !== 0) {
 	console.error('Unpacking failed: tar with xz support is needed (Git Bash on Windows).');
 	process.exit(1);
