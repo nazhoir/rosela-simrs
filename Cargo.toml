@@ -43,7 +43,7 @@ csv = "1"
 futures-util = { version = "0.3", default-features = false, features = ["std"] }
 figment = { version = "0.10", features = ["toml", "env"] }
 hex = "0.4"
-hmac = "0.12"
+hmac = "0.13"
 # BPJS responses are LZ-String compressed.
 lz-str = "0.2"
 # Single sign-on (OpenID Connect, authorization code flow with PKCE).

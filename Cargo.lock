@@ -3023,7 +3023,7 @@ dependencies = [
  "base64 0.22.1",
  "cbc",
  "hex",
- "hmac 0.12.1",
+ "hmac 0.13.0",
  "http",
  "lz-str",
  "reqwest",
@@ -3079,7 +3079,7 @@ version = "0.1.0"
 dependencies = [
  "base64 0.22.1",
  "hex",
- "hmac 0.12.1",
+ "hmac 0.13.0",
  "reqwest",
  "ring",
  "rosela-payments-core",
