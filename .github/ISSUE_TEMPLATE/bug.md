@@ -1,6 +1,10 @@
 ---
 name: Bug report
 about: Something does not work as it should
+title: ''
+labels: ''
+assignees: ''
+
 ---
 
 **Rosela-SIMRS version:**
