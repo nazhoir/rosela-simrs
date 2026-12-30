@@ -91,6 +91,8 @@ audit log chain, applies the migrations and records the upgrade in the audit log
 the services. `roselactl upgrade --dry-run` lists pending migrations without changing anything.
 If something goes wrong after the backup, `infra/restore.sh` brings the database back.
 
+Pre-release images such as `v0.4.0-beta.1` never move `latest`; see [Releasing](releasing.md).
+
 An installation that started on the earlier `postgres:17-alpine` image moves to this Debian based
 image with `docker compose exec postgres psql -U rosela -c 'REINDEX DATABASE rosela'` after the
 first start, because the C library's sorting rules differ.

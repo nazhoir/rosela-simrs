@@ -2,6 +2,14 @@
 # On a version tag: server images to GHCR and desktop installers.
 # Android and iOS builds of the Expo app are added in phase 2 (EAS Build or
 # expo prebuild + Gradle/Xcode on CI runners).
+#
+# A tag with a pre-release suffix (v0.4.0-beta.1, v0.4.0-rc.1, v0.4.0-alpha.1:
+# anything with a hyphen, as in SemVer) is a test build. It is published at
+# once as a GitHub pre-release with generated notes, is never marked as the
+# latest release, and its images are tagged with the version only, so `latest`
+# keeps pointing at the last stable release. A stable tag (v0.4.0) still
+# creates a draft release for the maintainer to write and publish, and moves
+# `latest`. See docs/releasing.md.
 name: Release
 
 on:
@@ -13,7 +21,47 @@ permissions:
   packages: write
 
 jobs:
+  release:
+    runs-on: ubuntu-latest
+    outputs:
+      id: ${{ steps.create.outputs.id }}
+      prerelease: ${{ steps.kind.outputs.prerelease }}
+    steps:
+      - id: kind
+        env:
+          TAG: ${{ github.ref_name }}
+        run: |
+          if [[ "$TAG" == *-* ]]; then
+            echo "prerelease=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "prerelease=false" >> "$GITHUB_OUTPUT"
+          fi
+      # One release for the tag, made before the installers are uploaded to it,
+      # so the desktop jobs do not race to create it.
+      - id: create
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: ${{ github.ref_name }}
+          PRERELEASE: ${{ steps.kind.outputs.prerelease }}
+        run: |
+          if [[ "$PRERELEASE" == "true" ]]; then
+            kind=(--prerelease --latest=false)
+          else
+            kind=(--draft)
+          fi
+          gh release create "$TAG" \
+            --repo "$GITHUB_REPOSITORY" \
+            --verify-tag \
+            --title "Rosela-SIMRS $TAG" \
+            --generate-notes \
+            "${kind[@]}"
+          id=$(gh api "repos/$GITHUB_REPOSITORY/releases" --paginate \
+            --jq ".[] | select(.tag_name == \"$TAG\") | .id" | head -n 1)
+          [[ -n "$id" ]] || { echo "release for $TAG not found" >&2; exit 1; }
+          echo "id=$id" >> "$GITHUB_OUTPUT"
+
   images:
+    needs: release
     runs-on: ubuntu-latest
     strategy:
       matrix:
@@ -33,11 +81,13 @@ jobs:
           file: infra/docker/${{ matrix.image }}.Dockerfile
           platforms: linux/amd64,linux/arm64
           push: true
+          # `latest` only for a stable tag; the empty line for a pre-release is ignored.
           tags: |
             ghcr.io/${{ github.repository_owner }}/rosela-${{ matrix.image }}:${{ github.ref_name }}
-            ghcr.io/${{ github.repository_owner }}/rosela-${{ matrix.image }}:latest
+            ${{ needs.release.outputs.prerelease == 'false' && format('ghcr.io/{0}/rosela-{1}:latest', github.repository_owner, matrix.image) || '' }}
 
   desktop:
+    needs: release
     strategy:
       matrix:
         platform: [ubuntu-22.04, windows-latest, macos-latest]
@@ -57,12 +107,11 @@ jobs:
         shell: bash
       # Code signing (Windows certificate, Apple notarisation) and the Tauri
       # updater key are configured as repository secrets before the first release.
+      # The installers go to the release made above, draft or pre-release alike.
       - uses: tauri-apps/tauri-action@v0
         env:
           SQLX_OFFLINE: 'true'
         with:
           projectPath: apps/desktop
           tauriScript: bunx tauri
-          tagName: ${{ github.ref_name }}
-          releaseName: Rosela-SIMRS ${{ github.ref_name }}
-          releaseDraft: true
+          releaseId: ${{ needs.release.outputs.id }}
