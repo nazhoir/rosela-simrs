@@ -218,6 +218,12 @@ async fn shifts_roster_attendance_and_leave(pool: PgPool) {
     assert_eq!(res.body["correction"], "Lupa presensi, sesuai buku jaga");
 
     // Leave: counted in rostered days, checked against the entitlement.
+    // Annual leave stays within one calendar year and is charged to the year
+    // it falls in, so near the end of December the dates below are kept in
+    // tomorrow's year and the balance checks follow the year the leave is in.
+    let leave_year = tomorrow[..4].to_owned();
+    let leave_last_day = std::cmp::min(day(3).await, format!("{leave_year}-12-31"));
+    let leave_this_year = today[..4] == leave_year;
     let res = nurse
         .post(
             &api("me/leave"),
@@ -229,7 +235,7 @@ async fn shifts_roster_attendance_and_leave(pool: PgPool) {
     let res = nurse
         .post(
             &api("me/leave"),
-            json!({ "kind": "annual", "first_day": tomorrow, "last_day": day(3).await,
+            json!({ "kind": "annual", "first_day": tomorrow, "last_day": leave_last_day,
                     "reason": "Acara keluarga" }),
         )
         .await;
@@ -240,7 +246,7 @@ async fn shifts_roster_attendance_and_leave(pool: PgPool) {
     let res = nurse
         .post(
             &api("me/leave"),
-            json!({ "kind": "permission", "first_day": day(2).await, "last_day": day(2).await,
+            json!({ "kind": "permission", "first_day": tomorrow, "last_day": tomorrow,
                     "reason": "Urusan pribadi" }),
         )
         .await;
@@ -296,9 +302,12 @@ async fn shifts_roster_attendance_and_leave(pool: PgPool) {
         .post(&decide(&leave), json!({ "approve": false, "note": "x" }))
         .await;
     assert_eq!(res.body["error"]["code"], "hr.leave_decided");
+    // `me` shows this year's balance: the approved day counts there unless
+    // tomorrow is already in the next year.
+    let used = i64::from(leave_this_year);
     let res = nurse.get(&api("me")).await;
-    assert_eq!(res.body["annual_leave"]["approved"], 1);
-    assert_eq!(res.body["annual_leave"]["remaining"], 11);
+    assert_eq!(res.body["annual_leave"]["approved"], used);
+    assert_eq!(res.body["annual_leave"]["remaining"], 12 - used);
 
     // An approved leave that has not started can be cancelled.
     let res = nurse
