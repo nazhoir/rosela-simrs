@@ -5,6 +5,7 @@ pub mod audit;
 pub mod auth;
 pub mod billing;
 pub mod bpjs;
+pub mod cashier;
 pub mod claim;
 pub mod clinical;
 pub mod devices;
@@ -54,6 +55,7 @@ pub fn v1() -> Router<App> {
         audit::routes(),
         auth::routes(),
         billing::routes(),
+        cashier::routes(),
         bpjs::routes(),
         claim::routes(),
         clinical::routes(),

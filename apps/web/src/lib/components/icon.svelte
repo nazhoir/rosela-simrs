@@ -19,6 +19,7 @@
 		satusehat:
 			'M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5L18 18M6 18l2.5-2.5M15.5 8.5L18 6',
 		cashier: 'M3 7h18v12H3zM3 7l3-4h12l3 4M16 13h2',
+		receivable: 'M4 4h16v16H4zM8 9h8M8 13h5M16 16l2 2 3-4',
 		statistics: 'M4 20V10M10 20V4M16 20v-7M22 20H2',
 		hr: 'M16 11a4 4 0 1 0-8 0M4 21a8 8 0 0 1 16 0',
 		clock: 'M12 7v5l3 2M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0',

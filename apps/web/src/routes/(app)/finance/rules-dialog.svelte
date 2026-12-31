@@ -8,7 +8,7 @@
 	import { api } from '#lib/api.js';
 	import FormActions from '#lib/components/form-actions.svelte';
 	import { session } from '#lib/session.svelte.js';
-	import { ruleLabel } from './rules.js';
+	import { ruleAccounts, ruleLabel } from './rules.js';
 
 	type Rule = Schemas['PostingRule'];
 	let {
@@ -54,7 +54,7 @@
 <Dialog
 	{open}
 	title="Aturan posting"
-	description="Akun aset untuk tiap cara bayar, akun pendapatan untuk tiap jenis rincian."
+	description="Akun yang dipakai untuk tiap cara bayar, jenis rincian tagihan dan piutang."
 	size="lg"
 	error={failure}
 	onclose={close}
@@ -72,7 +72,7 @@
 						}}
 					>
 						<option value="">Belum diisi</option>
-						{#each accounts.filter((a) => a.is_active && a.kind === (r.key.startsWith('payment.') ? 'asset' : 'revenue')) as a (a.id)}
+						{#each accounts.filter((a) => a.is_active && ruleAccounts(r.key).includes(a.kind)) as a (a.id)}
 							<option value={a.id}>{a.code} {a.name}</option>
 						{/each}
 					</Select>

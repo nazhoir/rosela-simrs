@@ -63,6 +63,7 @@ pub enum Audience {
     Finance,
     Supplies,
     Assets,
+    Receivables,
 }
 
 #[derive(Debug, Clone, Copy)]
@@ -87,6 +88,18 @@ pub struct Dataset {
 pub const PERIODS: &[&str] = &["day", "month", "year", "weekday", "hour"];
 
 const YES_NO: &[&str] = &["yes", "no"];
+
+/// Ways of paying an invoice.
+const METHODS: &[&str] = &[
+    "cash",
+    "edc",
+    "transfer",
+    "virtual_account",
+    "qris",
+    "bpjs",
+    "deposit",
+    "receivable",
+];
 
 /// Free values.
 const fn text(code: &'static str, sql: &'static str) -> Dimension {
@@ -1019,6 +1032,8 @@ pub const DATASETS: &[Dataset] = &[
                         "room",
                         "doctor_visit",
                         "surgery",
+                        "extra",
+                        "discount",
                     ],
                 ),
                 text("item", "l.description"),
@@ -1058,7 +1073,7 @@ pub const DATASETS: &[Dataset] = &[
                     "method",
                     "py.method",
                     "payment.method",
-                    &["cash", "edc", "bpjs", "virtual_account", "qris"],
+                    METHODS,
                 ),
                 text(
                     "recorded_by",
@@ -1070,11 +1085,114 @@ pub const DATASETS: &[Dataset] = &[
             PATIENT,
         ],
         measures: &[
-            measure("amount", "sum(py.amount)", Unit::Money),
+            measure(
+                "amount",
+                "sum(py.amount - py.deposit_amount - py.receivable_amount)",
+                Unit::Money,
+            ),
+            measure("from_deposit", "sum(py.deposit_amount)", Unit::Money),
+            measure("owed", "sum(py.receivable_amount)", Unit::Money),
             measure("payments", "count(*)", Unit::Count),
             PATIENTS,
         ],
         audience: Audience::Finance,
+        clinical: false,
+    },
+    Dataset {
+        code: "cash",
+        from: "billing.cash_event e JOIN core.facility f ON f.id = e.facility_id
+               JOIN iam.user_account a ON a.id = e.user_id",
+        facility: "e.facility_id",
+        day: "(e.at AT TIME ZONE f.time_zone)::date",
+        at: Some("e.at"),
+        only: "e.method <> 'bpjs'",
+        dimensions: &[&[
+            coded(
+                "cash_source",
+                "e.source",
+                "cash.source",
+                &["invoice", "deposit", "receivable"],
+            ),
+            coded("method", "e.method", "payment.method", METHODS),
+            text("recorded_by", "a.display_name"),
+            text("document", "e.number"),
+        ]],
+        measures: &[
+            measure("amount", "sum(e.amount)", Unit::Money),
+            measure("payments", "count(*)", Unit::Count),
+        ],
+        audience: Audience::Finance,
+        clinical: false,
+    },
+    Dataset {
+        code: "receivables",
+        from: "billing.receivable r JOIN core.facility f ON f.id = r.facility_id
+               LEFT JOIN patient.patient p ON p.id = r.patient_id
+               LEFT JOIN billing.guarantor g ON g.id = r.guarantor_id
+               LEFT JOIN billing.invoice inv ON inv.id = r.invoice_id
+               LEFT JOIN visit.visit v ON v.id = inv.visit_id
+               LEFT JOIN core.unit u ON u.id = v.unit_id
+               LEFT JOIN inpatient.admission ad ON ad.visit_id = v.id",
+        facility: "r.facility_id",
+        day: "r.issued_on",
+        at: None,
+        only: "r.status <> 'void'",
+        dimensions: &[&[
+            coded(
+                "receivable_kind",
+                "r.kind",
+                "receivable.kind",
+                &["invoice", "service", "loan"],
+            ),
+            coded(
+                "debtor",
+                "r.debtor",
+                "receivable.debtor",
+                &["patient", "guarantor", "bpjs", "person"],
+            ),
+            text("guarantor", "g.name"),
+            Dimension {
+                code: "debtor_name",
+                sql: "CASE r.debtor WHEN 'bpjs' THEN 'BPJS Kesehatan' WHEN 'guarantor' THEN g.name
+                      WHEN 'patient' THEN p.mrn || ' ' || p.full_name ELSE r.person_name END",
+                labels: None,
+                values: &[],
+                personal: true,
+            },
+            coded(
+                "receivable_status",
+                "r.status",
+                "receivable.status",
+                &["open", "settled"],
+            ),
+            coded(
+                "overdue",
+                "CASE WHEN r.status <> 'open' THEN 'settled'
+                      WHEN r.due_on >= current_date THEN 'not_due'
+                      WHEN r.due_on >= current_date - 30 THEN 'd30'
+                      WHEN r.due_on >= current_date - 90 THEN 'd90' ELSE 'older' END",
+                "receivable.overdue",
+                &["not_due", "d30", "d90", "older", "settled"],
+            ),
+            coded(
+                "care",
+                "CASE WHEN v.id IS NULL THEN NULL WHEN ad.visit_id IS NOT NULL THEN 'inpatient'
+                      WHEN u.kind = 'emergency' THEN 'emergency' ELSE 'outpatient' END",
+                "unit.kind",
+                &["outpatient", "emergency", "inpatient"],
+            ),
+            text("unit", "u.name"),
+            text("receivable_category", "r.category"),
+            text("document", "r.number"),
+            text("invoice", "inv.number"),
+        ]],
+        measures: &[
+            measure("receivables", "count(*)", Unit::Count),
+            measure("amount", "sum(r.amount)", Unit::Money),
+            measure("settled", "sum(r.settled)", Unit::Money),
+            measure("outstanding", "sum(r.amount - r.settled)", Unit::Money),
+        ],
+        audience: Audience::Receivables,
         clinical: false,
     },
     Dataset {

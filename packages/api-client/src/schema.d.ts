@@ -1123,6 +1123,74 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/facilities/{facility_id}/cashier-shifts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Cashier shifts of a period */
+        get: operations["listCashierShifts"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/facilities/{facility_id}/cashier-shifts/close": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Ends the shift with the cash counted */
+        post: operations["closeCashierShift"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/facilities/{facility_id}/cashier-shifts/current": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The signed-in user's open shift */
+        get: operations["getCurrentCashierShift"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/facilities/{facility_id}/cashier-shifts/open": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Starts a shift with the cash in the drawer */
+        post: operations["openCashierShift"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/facilities/{facility_id}/claims": {
         parameters: {
             query?: never;
@@ -1234,6 +1302,109 @@ export interface paths {
         };
         get: operations["getEklaimSettings"];
         put: operations["saveEklaimSettings"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/facilities/{facility_id}/collections": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Bills to guarantors and BPJS */
+        get: operations["listCollections"];
+        put?: never;
+        /** Bills several receivables at once */
+        post: operations["createCollection"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/facilities/{facility_id}/collections/{collection_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** A bill with what is on it */
+        get: operations["getCollection"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/facilities/{facility_id}/collections/{collection_id}/decision": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Approves or cancels a draft bill */
+        post: operations["decideCollection"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/facilities/{facility_id}/collections/{collection_id}/payments": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Records one payment for a whole bill */
+        post: operations["payCollection"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/facilities/{facility_id}/deposit-balances": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Patients with money on deposit */
+        get: operations["listDepositBalances"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/facilities/{facility_id}/deposits": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Deposits taken, used and given back in a period */
+        get: operations["listDeposits"];
+        put?: never;
         post?: never;
         delete?: never;
         options?: never;
@@ -1804,6 +1975,41 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/facilities/{facility_id}/guarantors": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Insurers and companies that pay for patients */
+        get: operations["listGuarantors"];
+        put?: never;
+        /** Adds a guarantor */
+        post: operations["createGuarantor"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/facilities/{facility_id}/guarantors/{guarantor_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Changes a guarantor */
+        put: operations["updateGuarantor"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/facilities/{facility_id}/hr/attendance": {
         parameters: {
             query?: never;
@@ -2280,6 +2486,24 @@ export interface paths {
         get?: never;
         put?: never;
         post: operations["addBed"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/facilities/{facility_id}/invoice-settings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Settings of the invoices */
+        get: operations["getInvoiceSettings"];
+        /** Changes the settings of the invoices */
+        put: operations["saveInvoiceSettings"];
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -2803,6 +3027,24 @@ export interface paths {
         put?: never;
         /** Sets an allergy aside (recorded by mistake); it stays in the record */
         post: operations["removeAllergy"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/facilities/{facility_id}/patients/{patient_id}/deposit": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** A patient's deposit and its history */
+        get: operations["getPatientDeposit"];
+        put?: never;
+        /** Takes a deposit or gives it back */
+        post: operations["recordDeposit"];
         delete?: never;
         options?: never;
         head?: never;
@@ -3571,6 +3813,58 @@ export interface paths {
         /** Sets the PACS viewer URL template (`{accession}`, `{study_uid}`) */
         put: operations["saveRadiologySettings"];
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/facilities/{facility_id}/receivables": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** What patients, guarantors, BPJS and others owe */
+        get: operations["listReceivables"];
+        put?: never;
+        /** Writes down a service outside a visit, or a loan */
+        post: operations["createReceivable"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/facilities/{facility_id}/receivables/{receivable_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** A receivable with its payments */
+        get: operations["getReceivable"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/facilities/{facility_id}/receivables/{receivable_id}/payments": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Records a payment or a write-off */
+        post: operations["payReceivable"];
         delete?: never;
         options?: never;
         head?: never;
@@ -4476,6 +4770,41 @@ export interface paths {
         put?: never;
         post?: never;
         delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/facilities/{facility_id}/visits/{visit_id}/adjustments": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Extra charges and discounts of a visit */
+        get: operations["listAdjustments"];
+        put?: never;
+        /** Adds an extra charge or a discount to an unpaid visit */
+        post: operations["addAdjustment"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/facilities/{facility_id}/visits/{visit_id}/adjustments/{adjustment_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Takes an extra charge or a discount off again */
+        delete: operations["removeAdjustment"];
         options?: never;
         head?: never;
         patch?: never;
@@ -5545,6 +5874,30 @@ export interface components {
         };
         /** @enum {string} */
         AccountKind: "asset" | "liability" | "equity" | "revenue" | "expense";
+        /** @description A charge or discount added by hand to what a visit owes. */
+        Adjustment: {
+            /** @example 150000.00 */
+            amount: string;
+            /** Format: date-time */
+            created_at: string;
+            created_by_name: string;
+            description: string;
+            /** Format: uuid */
+            id: string;
+            kind: components["schemas"]["AdjustmentKind"];
+        };
+        AdjustmentInput: {
+            /**
+             * @description Above zero, for a discount too.
+             * @example 150000.00
+             */
+            amount: string;
+            /** @description What it is for; patients read it on the invoice. */
+            description: string;
+            kind: components["schemas"]["AdjustmentKind"];
+        };
+        /** @enum {string} */
+        AdjustmentKind: "extra" | "discount";
         Admission: {
             admission_diagnosis: string;
             admission_note?: string | null;
@@ -6472,6 +6825,37 @@ export interface components {
             visit_status: components["schemas"]["VisitStatus"];
             waiting_for?: null | components["schemas"]["BillingWait"];
         };
+        /** @description A cashier's turn at the counter, from the opening cash to the count. */
+        CashierShift: {
+            /** Format: date-time */
+            closed_at?: string | null;
+            /** @example 150000.00 */
+            counted_cash?: string | null;
+            /**
+             * @description The cash there should be: now for an open shift, at closing otherwise.
+             * @example 150000.00
+             */
+            expected_cash: string;
+            /** Format: uuid */
+            id: string;
+            note?: string | null;
+            /** Format: date-time */
+            opened_at: string;
+            /** @example 150000.00 */
+            opening_cash: string;
+            sums: components["schemas"]["CashSum"][];
+            user_name: string;
+        };
+        /** @description What came in and went out during a shift, by source and method. */
+        CashSum: {
+            /** @example 150000.00 */
+            amount: string;
+            /** Format: int64 */
+            count: number;
+            method: components["schemas"]["PaymentMethod"];
+            /** @description `invoice`, `deposit` or `receivable`. */
+            source: string;
+        };
         ChecklistEntry: {
             answers: {
                 [key: string]: components["schemas"]["Answer"];
@@ -6643,6 +7027,73 @@ export interface components {
             /** Format: date */
             closed_to: string;
         };
+        CloseShiftInput: {
+            /** @example 150000.00 */
+            counted_cash: string;
+            note?: string | null;
+        };
+        /** @description A bill to a guarantor or BPJS for several receivables. */
+        Collection: {
+            /** @example 150000.00 */
+            amount: string;
+            /** Format: date-time */
+            approved_at?: string | null;
+            approved_by_name?: string | null;
+            created_by_name: string;
+            debtor: components["schemas"]["Debtor"];
+            debtor_address?: string | null;
+            debtor_name: string;
+            /** Format: date */
+            due_on: string;
+            /** Format: uuid */
+            guarantor_id?: string | null;
+            /** Format: uuid */
+            id: string;
+            /** Format: date */
+            issued_on: string;
+            /** Format: int64 */
+            items: number;
+            note?: string | null;
+            number: string;
+            /** @example 150000.00 */
+            settled: string;
+            status: components["schemas"]["CollectionStatus"];
+        };
+        CollectionDecision: {
+            /** @description Cancels the draft instead; its receivables can be billed again. */
+            cancel?: boolean;
+        };
+        CollectionDetail: {
+            collection: components["schemas"]["Collection"];
+            /** @description The facility's text for the foot of bills. */
+            invoice_note?: string | null;
+            receivables: components["schemas"]["Receivable"][];
+        };
+        CollectionInput: {
+            /** Format: date */
+            due_on?: string | null;
+            /**
+             * Format: uuid
+             * @description Empty for a bill to BPJS Kesehatan.
+             */
+            guarantor_id?: string | null;
+            note?: string | null;
+            receivable_ids: string[];
+        };
+        /** @description Payment of everything still open on a bill at once. */
+        CollectionPaymentInput: {
+            /**
+             * @description What came in; it must be all that is open.
+             * @example 150000.00
+             */
+            amount: string;
+            method: components["schemas"]["MoneyMethod"];
+            /** Format: date */
+            paid_on?: string | null;
+            reference?: string | null;
+        };
+        /** @enum {string} */
+        CollectionStatus: "draft" | "approved" | "cancelled";
         ConnectionCheck: {
             detail?: string | null;
             ok: boolean;
@@ -6689,6 +7140,10 @@ export interface components {
             /** @description Required when the count differs from the system. */
             reason?: string | null;
         };
+        /** @description The shift of the signed-in user, if one is open. */
+        CurrentCashierShift: {
+            shift?: null | components["schemas"]["CashierShift"];
+        };
         DayCount: {
             /** Format: int64 */
             cancelled: number;
@@ -6697,6 +7152,51 @@ export interface components {
             /** Format: int64 */
             visits: number;
         };
+        /** @enum {string} */
+        Debtor: "patient" | "guarantor" | "bpjs" | "person";
+        /** @description One time a deposit went up or down. */
+        Deposit: {
+            /**
+             * @description Below zero when the deposit shrank.
+             * @example 150000.00
+             */
+            amount: string;
+            /** Format: date-time */
+            created_at: string;
+            created_by_name: string;
+            /** Format: uuid */
+            id: string;
+            invoice_number?: string | null;
+            kind: components["schemas"]["DepositKind"];
+            method?: null | components["schemas"]["MoneyMethod"];
+            mrn: string;
+            note?: string | null;
+            number: string;
+            /** Format: uuid */
+            patient_id: string;
+            patient_name: string;
+            reference?: string | null;
+        };
+        DepositBalance: {
+            /** @example 150000.00 */
+            balance: string;
+            mrn: string;
+            /** Format: uuid */
+            patient_id: string;
+            patient_name: string;
+        };
+        DepositInput: {
+            /** @example 150000.00 */
+            amount: string;
+            method: components["schemas"]["MoneyMethod"];
+            note?: string | null;
+            /** @description The approval code of the EDC terminal or the transfer reference. */
+            reference?: string | null;
+            /** @description Gives money back instead of taking it. */
+            refund?: boolean;
+        };
+        /** @enum {string} */
+        DepositKind: "received" | "refunded" | "applied" | "returned";
         Device: {
             /** Format: date-time */
             created_at: string;
@@ -7686,6 +8186,41 @@ export interface components {
         };
         /** @enum {string} */
         Growth: "pending" | "no_growth" | "growth" | "contaminated";
+        /** @description Someone who pays for patients besides themselves and BPJS. */
+        Guarantor: {
+            address?: string | null;
+            code: string;
+            contact?: string | null;
+            email?: string | null;
+            /** Format: uuid */
+            id: string;
+            is_active: boolean;
+            kind: components["schemas"]["GuarantorKind"];
+            name: string;
+            /**
+             * Format: int32
+             * @description Days it has to pay a bill.
+             */
+            payment_days: number;
+            phone?: string | null;
+        };
+        GuarantorInput: {
+            address?: string | null;
+            code: string;
+            contact?: string | null;
+            email?: string | null;
+            is_active: boolean;
+            kind: components["schemas"]["GuarantorKind"];
+            name: string;
+            /** Format: int32 */
+            payment_days: number;
+            phone?: string | null;
+        };
+        /**
+         * @description Who pays for patients besides themselves and BPJS.
+         * @enum {string}
+         */
+        GuarantorKind: "insurance" | "company" | "government" | "other";
         Health: {
             status: string;
             version: string;
@@ -7748,6 +8283,8 @@ export interface components {
             /** Format: uuid */
             id: string;
             lines: components["schemas"]["InvoiceLine"][];
+            /** @description The facility's text for the foot of every invoice. */
+            note?: string | null;
             number: string;
             /** Format: date-time */
             paid_at?: string | null;
@@ -7770,6 +8307,11 @@ export interface components {
             quantity: string;
             /** @example 25000.00 */
             unit_price: string;
+        };
+        /** @description Settings of the facility's invoices. */
+        InvoiceSettings: {
+            /** @description Text at the foot of every invoice, such as the bank account. */
+            note?: string | null;
         };
         /** @enum {string} */
         InvoiceStatus: "open" | "paid" | "void";
@@ -7829,7 +8371,7 @@ export interface components {
             memo?: string | null;
         };
         /** @enum {string} */
-        JournalSource: "manual" | "invoice" | "invoice_void" | "reversal";
+        JournalSource: "manual" | "invoice" | "invoice_void" | "reversal" | "deposit" | "receivable" | "receivable_payment";
         /**
          * @description A returning patient identifies with their record number or NIK and
          *     their birth date; both must match.
@@ -8174,7 +8716,7 @@ export interface components {
             user_name: string;
         };
         /** @enum {string} */
-        LineKind: "registration" | "consultation" | "procedure" | "drug" | "laboratory" | "radiology" | "room" | "doctor_visit" | "surgery";
+        LineKind: "registration" | "consultation" | "procedure" | "drug" | "laboratory" | "radiology" | "room" | "doctor_visit" | "surgery" | "extra" | "discount";
         /** @description Wrapper for list responses, leaving room for a cursor later. */
         List_Account: {
             items: {
@@ -8184,6 +8726,20 @@ export interface components {
                 is_active: boolean;
                 kind: components["schemas"]["AccountKind"];
                 name: string;
+            }[];
+        };
+        /** @description Wrapper for list responses, leaving room for a cursor later. */
+        List_Adjustment: {
+            items: {
+                /** @example 150000.00 */
+                amount: string;
+                /** Format: date-time */
+                created_at: string;
+                created_by_name: string;
+                description: string;
+                /** Format: uuid */
+                id: string;
+                kind: components["schemas"]["AdjustmentKind"];
             }[];
         };
         /** @description Wrapper for list responses, leaving room for a cursor later. */
@@ -8472,6 +9028,29 @@ export interface components {
             }[];
         };
         /** @description Wrapper for list responses, leaving room for a cursor later. */
+        List_CashierShift: {
+            items: {
+                /** Format: date-time */
+                closed_at?: string | null;
+                /** @example 150000.00 */
+                counted_cash?: string | null;
+                /**
+                 * @description The cash there should be: now for an open shift, at closing otherwise.
+                 * @example 150000.00
+                 */
+                expected_cash: string;
+                /** Format: uuid */
+                id: string;
+                note?: string | null;
+                /** Format: date-time */
+                opened_at: string;
+                /** @example 150000.00 */
+                opening_cash: string;
+                sums: components["schemas"]["CashSum"][];
+                user_name: string;
+            }[];
+        };
+        /** @description Wrapper for list responses, leaving room for a cursor later. */
         List_ChecklistPhaseItems: {
             items: {
                 items: components["schemas"]["ChecklistItem"][];
@@ -8486,6 +9065,71 @@ export interface components {
                 /** Format: uuid */
                 tariff_id?: string | null;
                 tariff_name?: string | null;
+            }[];
+        };
+        /** @description Wrapper for list responses, leaving room for a cursor later. */
+        List_Collection: {
+            items: {
+                /** @example 150000.00 */
+                amount: string;
+                /** Format: date-time */
+                approved_at?: string | null;
+                approved_by_name?: string | null;
+                created_by_name: string;
+                debtor: components["schemas"]["Debtor"];
+                debtor_address?: string | null;
+                debtor_name: string;
+                /** Format: date */
+                due_on: string;
+                /** Format: uuid */
+                guarantor_id?: string | null;
+                /** Format: uuid */
+                id: string;
+                /** Format: date */
+                issued_on: string;
+                /** Format: int64 */
+                items: number;
+                note?: string | null;
+                number: string;
+                /** @example 150000.00 */
+                settled: string;
+                status: components["schemas"]["CollectionStatus"];
+            }[];
+        };
+        /** @description Wrapper for list responses, leaving room for a cursor later. */
+        List_Deposit: {
+            items: {
+                /**
+                 * @description Below zero when the deposit shrank.
+                 * @example 150000.00
+                 */
+                amount: string;
+                /** Format: date-time */
+                created_at: string;
+                created_by_name: string;
+                /** Format: uuid */
+                id: string;
+                invoice_number?: string | null;
+                kind: components["schemas"]["DepositKind"];
+                method?: null | components["schemas"]["MoneyMethod"];
+                mrn: string;
+                note?: string | null;
+                number: string;
+                /** Format: uuid */
+                patient_id: string;
+                patient_name: string;
+                reference?: string | null;
+            }[];
+        };
+        /** @description Wrapper for list responses, leaving room for a cursor later. */
+        List_DepositBalance: {
+            items: {
+                /** @example 150000.00 */
+                balance: string;
+                mrn: string;
+                /** Format: uuid */
+                patient_id: string;
+                patient_name: string;
             }[];
         };
         /** @description Wrapper for list responses, leaving room for a cursor later. */
@@ -8715,6 +9359,26 @@ export interface components {
                 /** @description Filled again and again during a visit. */
                 series: boolean;
                 title: string;
+            }[];
+        };
+        /** @description Wrapper for list responses, leaving room for a cursor later. */
+        List_Guarantor: {
+            items: {
+                address?: string | null;
+                code: string;
+                contact?: string | null;
+                email?: string | null;
+                /** Format: uuid */
+                id: string;
+                is_active: boolean;
+                kind: components["schemas"]["GuarantorKind"];
+                name: string;
+                /**
+                 * Format: int32
+                 * @description Days it has to pay a bill.
+                 */
+                payment_days: number;
+                phone?: string | null;
             }[];
         };
         /** @description Wrapper for list responses, leaving room for a cursor later. */
@@ -9199,6 +9863,46 @@ export interface components {
                 viewer_link?: string | null;
                 /** Format: uuid */
                 visit_id: string;
+            }[];
+        };
+        /** @description Wrapper for list responses, leaving room for a cursor later. */
+        List_Receivable: {
+            items: {
+                /** @example 150000.00 */
+                amount: string;
+                category?: string | null;
+                /** Format: uuid */
+                collection_id?: string | null;
+                collection_number?: string | null;
+                debtor: components["schemas"]["Debtor"];
+                /** @description The guarantor, the person, the patient or BPJS Kesehatan. */
+                debtor_name: string;
+                description: string;
+                /** Format: date */
+                due_on: string;
+                /** Format: uuid */
+                guarantor_id?: string | null;
+                /** Format: uuid */
+                id: string;
+                /** Format: uuid */
+                invoice_id?: string | null;
+                invoice_number?: string | null;
+                /** Format: date */
+                issued_on: string;
+                kind: components["schemas"]["ReceivableKind"];
+                mrn?: string | null;
+                number: string;
+                /** @example 150000.00 */
+                outstanding: string;
+                /** Format: uuid */
+                patient_id?: string | null;
+                patient_name?: string | null;
+                /**
+                 * @description Paid or written off so far.
+                 * @example 150000.00
+                 */
+                settled: string;
+                status: components["schemas"]["ReceivableStatus"];
             }[];
         };
         /** @description Wrapper for list responses, leaving room for a cursor later. */
@@ -9981,6 +10685,11 @@ export interface components {
          */
         Modality: "CR" | "DX" | "CT" | "MR" | "US" | "MG" | "FL" | "OT";
         /**
+         * @description Money that is taken or given at a counter by hand.
+         * @enum {string}
+         */
+        MoneyMethod: "cash" | "edc" | "transfer";
+        /**
          * @description Which patients a morbidity report covers.
          * @enum {string}
          */
@@ -10195,6 +10904,10 @@ export interface components {
             /** Format: uuid */
             visit_id: string;
         };
+        OpenShiftInput: {
+            /** @example 150000.00 */
+            opening_cash: string;
+        };
         OperationReport: {
             author_name: string;
             /** Format: int32 */
@@ -10232,6 +10945,21 @@ export interface components {
             /** Format: int64 */
             total: number;
             units: components["schemas"]["UnitVisits"][];
+        };
+        /** @description The part of an invoice that stays owed. */
+        OwedInput: {
+            /** @example 150000.00 */
+            amount: string;
+            /**
+             * Format: date
+             * @description By default the guarantor's payment days from today, 30 for a patient.
+             */
+            due_on?: string | null;
+            /**
+             * Format: uuid
+             * @description Who owes it; the patient when empty.
+             */
+            guarantor_id?: string | null;
         };
         PairRequest: {
             pairing_code: string;
@@ -10326,6 +11054,16 @@ export interface components {
             updated_at: string;
             village?: string | null;
         };
+        /** @description A patient's deposit with everything that happened to it. */
+        PatientDeposit: {
+            /** @example 150000.00 */
+            balance: string;
+            entries: components["schemas"]["Deposit"][];
+            mrn: string;
+            /** Format: uuid */
+            patient_id: string;
+            patient_name: string;
+        };
         /**
          * @description What registration staff fill in. Identity follows Permenkes 24/2022
          *     article 14: a NIK, or the reason there is none.
@@ -10404,12 +11142,25 @@ export interface components {
         Payment: {
             /** @example 409000.00 */
             amount: string;
-            /** @description The virtual account number or QRIS reference of a bank payment. */
+            /**
+             * @description The virtual account number or QRIS reference of a bank payment, or
+             *     what the cashier noted of a transfer.
+             */
             bank_reference?: string | null;
             /** @example 91000.00 */
             change?: string | null;
+            /**
+             * @description The part the patient's deposit covered.
+             * @example 0.00
+             */
+            deposit_amount: string;
             edc_reference?: string | null;
             method: components["schemas"]["PaymentMethod"];
+            /**
+             * @description The part that stays owed.
+             * @example 0.00
+             */
+            receivable_amount: string;
             /** Format: date-time */
             received_at: string;
             receiver_name: string;
@@ -10460,10 +11211,16 @@ export interface components {
             valid_minutes: number;
         };
         /**
-         * @description Payment in full. Cash needs what the patient handed over; a card needs
+         * @description Payment in full. The patient's deposit may cover a part and a part may
+         *     stay owed; the method is for the rest and is ignored when nothing is
+         *     left. Cash needs what the patient handed over; a card needs
          *     the approval code the EDC terminal printed (never the card number).
          */
         PaymentInput: {
+            /** @description The reference of a transfer the cashier saw on the bank account. */
+            bank_reference?: string | null;
+            /** @example 100000.00 */
+            deposit_amount?: string | null;
             edc_reference?: string | null;
             /**
              * @description The total the cashier showed the patient; payment stops if the
@@ -10472,11 +11229,12 @@ export interface components {
              */
             expected_total: string;
             method: components["schemas"]["PaymentMethod"];
+            receivable?: null | components["schemas"]["OwedInput"];
             /** @example 500000 */
             tendered?: string | null;
         };
         /** @enum {string} */
-        PaymentMethod: "cash" | "edc" | "bpjs" | "virtual_account" | "qris";
+        PaymentMethod: "cash" | "edc" | "bpjs" | "virtual_account" | "qris" | "transfer" | "deposit" | "receivable";
         /**
          * @description An emergency patient whose disposition was "admitted" and who has no
          *     bed yet.
@@ -10501,10 +11259,14 @@ export interface components {
             visit_id: string;
         };
         PendingPosting: {
-            /** @description `paid` or `void`. */
+            /** @description `paid` or `void` for an invoice, otherwise the kind of journal. */
             event: string;
-            /** Format: uuid */
+            /**
+             * Format: uuid
+             * @description The invoice, or the deposit or receivable.
+             */
             invoice_id: string;
+            /** @description The invoice's number, or a description of what waits. */
             invoice_number: string;
             /** Format: date-time */
             noted_at: string;
@@ -11061,6 +11823,105 @@ export interface components {
              */
             unit_cost: string;
         };
+        /** @description Something someone owes the facility. */
+        Receivable: {
+            /** @example 150000.00 */
+            amount: string;
+            category?: string | null;
+            /** Format: uuid */
+            collection_id?: string | null;
+            collection_number?: string | null;
+            debtor: components["schemas"]["Debtor"];
+            /** @description The guarantor, the person, the patient or BPJS Kesehatan. */
+            debtor_name: string;
+            description: string;
+            /** Format: date */
+            due_on: string;
+            /** Format: uuid */
+            guarantor_id?: string | null;
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            invoice_id?: string | null;
+            invoice_number?: string | null;
+            /** Format: date */
+            issued_on: string;
+            kind: components["schemas"]["ReceivableKind"];
+            mrn?: string | null;
+            number: string;
+            /** @example 150000.00 */
+            outstanding: string;
+            /** Format: uuid */
+            patient_id?: string | null;
+            patient_name?: string | null;
+            /**
+             * @description Paid or written off so far.
+             * @example 150000.00
+             */
+            settled: string;
+            status: components["schemas"]["ReceivableStatus"];
+        };
+        ReceivableDetail: {
+            payments: components["schemas"]["ReceivablePayment"][];
+            receivable: components["schemas"]["Receivable"];
+        };
+        /** @description A service billed outside a visit, or money lent. */
+        ReceivableInput: {
+            /** @example 150000.00 */
+            amount: string;
+            category?: string | null;
+            description: string;
+            /** Format: date */
+            due_on?: string | null;
+            /**
+             * Format: uuid
+             * @description Who owes it: a guarantor, or a person by name.
+             */
+            guarantor_id?: string | null;
+            /** Format: date */
+            issued_on?: string | null;
+            /** @description `service` or `loan`; an invoice makes its own. */
+            kind: components["schemas"]["ReceivableKind"];
+            method?: null | components["schemas"]["MoneyMethod"];
+            person_name?: string | null;
+        };
+        /** @enum {string} */
+        ReceivableKind: "invoice" | "service" | "loan";
+        ReceivablePayment: {
+            /** @example 150000.00 */
+            amount: string;
+            /**
+             * @description Written off when above zero; paid on top when below.
+             * @example 150000.00
+             */
+            difference: string;
+            /** Format: uuid */
+            id: string;
+            method?: null | components["schemas"]["MoneyMethod"];
+            note?: string | null;
+            number: string;
+            /** Format: date */
+            paid_on: string;
+            received_by_name: string;
+            reference?: string | null;
+        };
+        /** @description Money received for a receivable, or what is written off. */
+        ReceivablePaymentInput: {
+            /** @example 150000.00 */
+            amount: string;
+            /**
+             * @description Above zero to write off a part, below when more was paid than owed.
+             * @example 150000.00
+             */
+            difference?: string | null;
+            method?: null | components["schemas"]["MoneyMethod"];
+            note?: string | null;
+            /** Format: date */
+            paid_on?: string | null;
+            reference?: string | null;
+        };
+        /** @enum {string} */
+        ReceivableStatus: "open" | "settled" | "void";
         Received: {
             /** @example 8415000.00 */
             amount: string;
@@ -14968,6 +15829,165 @@ export interface operations {
             };
         };
     };
+    listCashierShifts: {
+        parameters: {
+            query?: {
+                from?: string;
+                to?: string;
+            };
+            header?: never;
+            path: {
+                facility_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["List_CashierShift"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    closeCashierShift: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                facility_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CloseShiftInput"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CashierShift"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    getCurrentCashierShift: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                facility_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CurrentCashierShift"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    openCashierShift: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                facility_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["OpenShiftInput"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CurrentCashierShift"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
     claimOverview: {
         parameters: {
             query?: {
@@ -15306,6 +16326,299 @@ export interface operations {
                 };
             };
             422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    listCollections: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                facility_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["List_Collection"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    createCollection: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                facility_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CollectionInput"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CollectionDetail"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    getCollection: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                collection_id: string;
+                facility_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CollectionDetail"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    decideCollection: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                collection_id: string;
+                facility_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CollectionDecision"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CollectionDetail"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    payCollection: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                collection_id: string;
+                facility_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CollectionPaymentInput"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CollectionDetail"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    listDepositBalances: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                facility_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["List_DepositBalance"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    listDeposits: {
+        parameters: {
+            query?: {
+                from?: string;
+                to?: string;
+            };
+            header?: never;
+            path: {
+                facility_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["List_Deposit"];
+                };
+            };
+            403: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -16978,6 +18291,142 @@ export interface operations {
             };
         };
     };
+    listGuarantors: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                facility_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["List_Guarantor"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    createGuarantor: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                facility_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GuarantorInput"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Guarantor"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    updateGuarantor: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                facility_id: string;
+                guarantor_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GuarantorInput"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Guarantor"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
     listAttendance: {
         parameters: {
             query?: {
@@ -18451,6 +19900,84 @@ export interface operations {
                 };
             };
             409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    getInvoiceSettings: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                facility_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["InvoiceSettings"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    saveInvoiceSettings: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                facility_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["InvoiceSettings"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["InvoiceSettings"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            422: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -19940,6 +21467,102 @@ export interface operations {
                 content?: never;
             };
             404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    getPatientDeposit: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                facility_id: string;
+                patient_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PatientDeposit"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    recordDeposit: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                facility_id: string;
+                patient_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DepositInput"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PatientDeposit"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            422: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -21892,6 +23515,189 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["RadiologySettings"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    listReceivables: {
+        parameters: {
+            query?: {
+                debtor?: "patient" | "guarantor" | "bpjs" | "person";
+                /** @description Days of issue. */
+                from?: string;
+                guarantor_id?: string;
+                kind?: "invoice" | "service" | "loan";
+                patient_id?: string;
+                status?: "open" | "settled" | "void";
+                to?: string;
+            };
+            header?: never;
+            path: {
+                facility_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["List_Receivable"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    createReceivable: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                facility_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReceivableInput"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReceivableDetail"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    getReceivable: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                facility_id: string;
+                receivable_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReceivableDetail"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    payReceivable: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                facility_id: string;
+                receivable_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReceivablePaymentInput"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReceivableDetail"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
                 };
             };
             422: {
@@ -24407,6 +26213,157 @@ export interface operations {
                 };
             };
             404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    listAdjustments: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                facility_id: string;
+                visit_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["List_Adjustment"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    addAdjustment: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                facility_id: string;
+                visit_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AdjustmentInput"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["List_Adjustment"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    removeAdjustment: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                adjustment_id: string;
+                facility_id: string;
+                visit_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["List_Adjustment"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            422: {
                 headers: {
                     [name: string]: unknown;
                 };

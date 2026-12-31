@@ -107,8 +107,17 @@ pub struct Payment {
     #[serde(with = "rust_decimal::serde::str_option")]
     pub change: Option<Decimal>,
     pub edc_reference: Option<String>,
-    /// The virtual account number or QRIS reference of a bank payment.
+    /// The virtual account number or QRIS reference of a bank payment, or
+    /// what the cashier noted of a transfer.
     pub bank_reference: Option<String>,
+    /// The part the patient's deposit covered.
+    #[schema(value_type = String, example = "0.00")]
+    #[serde(with = "rust_decimal::serde::str")]
+    pub deposit_amount: Decimal,
+    /// The part that stays owed.
+    #[schema(value_type = String, example = "0.00")]
+    #[serde(with = "rust_decimal::serde::str")]
+    pub receivable_amount: Decimal,
     pub receiver_name: String,
     #[serde(with = "time::serde::rfc3339")]
     pub received_at: OffsetDateTime,
@@ -134,9 +143,28 @@ pub struct Invoice {
     #[serde(with = "time::serde::rfc3339::option")]
     pub voided_at: Option<OffsetDateTime>,
     pub void_reason: Option<String>,
+    /// The facility's text for the foot of every invoice.
+    pub note: Option<String>,
 }
 
-/// Payment in full. Cash needs what the patient handed over; a card needs
+/// The part of an invoice that stays owed.
+#[derive(Debug, Deserialize, ToSchema)]
+pub struct OwedInput {
+    /// Who owes it; the patient when empty.
+    #[serde(default)]
+    pub guarantor_id: Option<Uuid>,
+    #[schema(value_type = String, example = "150000.00")]
+    #[serde(with = "rust_decimal::serde::str")]
+    pub amount: Decimal,
+    /// By default the guarantor's payment days from today, 30 for a patient.
+    #[serde(default, with = "iso_date::option")]
+    #[schema(value_type = Option<String>, format = Date)]
+    pub due_on: Option<Date>,
+}
+
+/// Payment in full. The patient's deposit may cover a part and a part may
+/// stay owed; the method is for the rest and is ignored when nothing is
+/// left. Cash needs what the patient handed over; a card needs
 /// the approval code the EDC terminal printed (never the card number).
 #[derive(Debug, Deserialize, ToSchema)]
 pub struct PaymentInput {
@@ -151,6 +179,14 @@ pub struct PaymentInput {
     pub tendered: Option<Decimal>,
     #[serde(default)]
     pub edc_reference: Option<String>,
+    /// The reference of a transfer the cashier saw on the bank account.
+    #[serde(default)]
+    pub bank_reference: Option<String>,
+    #[schema(value_type = Option<String>, example = "100000.00")]
+    #[serde(default, with = "rust_decimal::serde::str_option")]
+    pub deposit_amount: Option<Decimal>,
+    #[serde(default)]
+    pub receivable: Option<OwedInput>,
 }
 
 #[derive(Debug, Deserialize, ToSchema)]

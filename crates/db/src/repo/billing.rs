@@ -437,6 +437,10 @@ pub struct PaymentRow {
     /// The virtual account number or QRIS reference of a bank payment.
     pub bank_reference: Option<String>,
     pub request_id: Option<Uuid>,
+    /// The part the patient's deposit covered.
+    pub deposit_amount: Decimal,
+    /// The part that stays owed.
+    pub receivable_amount: Decimal,
     pub received_by: Uuid,
     pub receiver_name: String,
     pub received_at: OffsetDateTime,
@@ -445,8 +449,9 @@ pub struct PaymentRow {
 pub async fn insert_payment(c: &mut PgConnection, p: &PaymentRow) -> sqlx::Result<()> {
     sqlx::query!(
         "INSERT INTO billing.payment (id, facility_id, invoice_id, method, amount, tendered,
-                change, edc_reference, bank_reference, request_id, received_by)
-         VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11)",
+                change, edc_reference, bank_reference, request_id, deposit_amount,
+                receivable_amount, received_by)
+         VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13)",
         p.id,
         p.facility_id,
         p.invoice_id,
@@ -457,6 +462,8 @@ pub async fn insert_payment(c: &mut PgConnection, p: &PaymentRow) -> sqlx::Resul
         p.edc_reference,
         p.bank_reference,
         p.request_id,
+        p.deposit_amount,
+        p.receivable_amount,
         p.received_by
     )
     .execute(c)
@@ -472,7 +479,8 @@ pub async fn payment_of(
     sqlx::query_as!(
         PaymentRow,
         "SELECT p.id, p.facility_id, p.invoice_id, p.method, p.amount, p.tendered, p.change,
-                p.edc_reference, p.bank_reference, p.request_id, p.received_by,
+                p.edc_reference, p.bank_reference, p.request_id, p.deposit_amount,
+                p.receivable_amount, p.received_by,
                 a.display_name AS receiver_name, p.received_at
          FROM billing.payment p JOIN iam.user_account a ON a.id = p.received_by
          WHERE p.facility_id = $1 AND p.invoice_id = $2",
@@ -546,20 +554,19 @@ pub async fn cashier_day(
     .await
 }
 
-/// Money received on a day, in the facility's time zone, by method.
+/// Money received on a day, in the facility's time zone, by method: paid
+/// invoices, deposits and receivables, less what was given back.
 pub async fn received_on(
     c: &mut PgConnection,
     facility_id: Uuid,
     day: Date,
 ) -> sqlx::Result<Vec<(String, i64, Decimal)>> {
     let rows = sqlx::query!(
-        r#"SELECT pm.method, count(*) AS "count!", coalesce(sum(pm.amount), 0) AS "amount!"
-           FROM billing.payment pm
-           JOIN billing.invoice i ON i.id = pm.invoice_id
-           WHERE pm.facility_id = $1 AND i.status = 'paid'
-             AND pm.received_at >= core.day_start($1, $2)
-             AND pm.received_at < core.day_start($1, $2::date + 1)
-           GROUP BY pm.method ORDER BY pm.method"#,
+        r#"SELECT e.method AS "method!", count(*) AS "count!", coalesce(sum(e.amount), 0) AS "amount!"
+           FROM billing.cash_event e
+           WHERE e.facility_id = $1 AND e.at >= core.day_start($1, $2)
+             AND e.at < core.day_start($1, $2::date + 1)
+           GROUP BY e.method ORDER BY e.method"#,
         facility_id,
         day
     )

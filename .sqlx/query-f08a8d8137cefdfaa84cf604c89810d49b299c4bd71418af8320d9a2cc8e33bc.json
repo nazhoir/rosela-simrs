@@ -1,0 +1,15 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO billing.setting (facility_id, invoice_note) VALUES ($1, $2)\n         ON CONFLICT (facility_id) DO UPDATE SET invoice_note = EXCLUDED.invoice_note",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Text"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "f08a8d8137cefdfaa84cf604c89810d49b299c4bd71418af8320d9a2cc8e33bc"
+}

@@ -333,6 +333,10 @@ async fn tariff_sums(
         let (lines, _) = billing::charges(tx, facility, v).await?;
         for l in lines {
             let kind = LineKind::parse(&l.kind).unwrap_or(LineKind::Procedure);
+            // The hospital's tariff is sent to E-Klaim before any discount.
+            if kind == LineKind::Discount {
+                continue;
+            }
             *sums
                 .entry(TariffCategory::of_line(kind).as_str())
                 .or_default() += l.amount;

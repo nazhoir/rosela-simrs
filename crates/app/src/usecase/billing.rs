@@ -6,7 +6,7 @@
 //! patient pays once for everything. Each invoice is paid in full, in cash
 //! or by card on the facility's EDC terminal.
 
-use super::{audit_for, lookup, validate};
+use super::{audit_for, cashier, lookup, validate};
 use crate::dto::{
     CashierDay, CashierEntry, Invoice, InvoiceLine, PatientSummary, Payment, PaymentInput,
     Received, UnitTariff, UnitTariffInput,
@@ -22,7 +22,7 @@ use rosela_db::repo::visit::{self as visits, VisitView};
 use rosela_db::repo::{core, patient};
 use rosela_domain::billing::{
     BillingWait, InvoiceStatus, LineKind, PaymentMethod, cash_change, check_edc_reference,
-    invoice_number,
+    invoice_number, split_payment,
 };
 use rosela_domain::emr::PrescriptionStatus;
 use rosela_domain::ids::FacilityId;
@@ -223,6 +223,33 @@ pub(crate) async fn charges(
             },
         ));
     }
+    // Discounts come last and never take the total below zero.
+    let mut left: Decimal = all
+        .iter()
+        .map(|(_, c)| (c.quantity * c.unit_price).round_dp(2))
+        .sum();
+    for a in rosela_db::repo::cashier::adjustments(tx, facility, v.id).await? {
+        let discount = a.kind == "discount";
+        let amount = if discount {
+            -a.amount.min(left)
+        } else {
+            a.amount
+        };
+        left += amount;
+        all.push((
+            if discount {
+                LineKind::Discount
+            } else {
+                LineKind::Extra
+            },
+            Charge {
+                source_id: a.id,
+                description: a.description,
+                quantity: Decimal::ONE,
+                unit_price: amount,
+            },
+        ));
+    }
     let mut total = Decimal::ZERO;
     let lines = all
         .into_iter()
@@ -321,6 +348,7 @@ pub(crate) async fn invoice_dto(
         .ok_or(AppError::NotFound("core.facility_not_found"))?;
     let lines = repo::lines_of(tx, facility, inv.id).await?;
     let payment = repo::payment_of(tx, facility, inv.id).await?;
+    let note = rosela_db::repo::cashier::invoice_note(tx, facility).await?;
     Ok(Invoice {
         id: inv.id,
         number: inv.number,
@@ -356,11 +384,14 @@ pub(crate) async fn invoice_dto(
             change: p.change,
             edc_reference: p.edc_reference,
             bank_reference: p.bank_reference,
+            deposit_amount: p.deposit_amount,
+            receivable_amount: p.receivable_amount,
             receiver_name: p.receiver_name,
             received_at: p.received_at,
         }),
         voided_at: inv.voided_at,
         void_reason: inv.void_reason,
+        note,
     })
 }
 
@@ -481,21 +512,43 @@ pub(crate) async fn refresh(
     Ok(total)
 }
 
-/// What the cashier took: cash and change, or the EDC reference.
-type Tender = (Option<Decimal>, Option<Decimal>, Option<String>);
+/// What the cashier took: cash and change, the EDC reference, or the
+/// reference of a transfer.
+#[derive(Default)]
+struct Tender {
+    tendered: Option<Decimal>,
+    change: Option<Decimal>,
+    edc_reference: Option<String>,
+    bank_reference: Option<String>,
+}
 
 fn tender(input: &PaymentInput, total: Decimal) -> AppResult<Tender> {
     Ok(match input.method {
         PaymentMethod::VirtualAccount | PaymentMethod::Qris => {
             return Err(AppError::invalid("method", "billing.method_bank_only"));
         }
-        PaymentMethod::Bpjs => (None, None, None),
+        PaymentMethod::Deposit | PaymentMethod::Receivable => {
+            return Err(AppError::invalid("method", "billing.method_nothing_left"));
+        }
+        PaymentMethod::Bpjs => Tender::default(),
+        PaymentMethod::Transfer => Tender {
+            bank_reference: Some(validate::required(
+                "bank_reference",
+                input.bank_reference.as_deref().unwrap_or(""),
+                60,
+            )?),
+            ..Tender::default()
+        },
         PaymentMethod::Cash => {
             let tendered = input
                 .tendered
                 .ok_or(AppError::invalid("tendered", "common.required"))?;
             let change = cash_change(total, tendered)?;
-            (Some(tendered), Some(change), None)
+            Tender {
+                tendered: Some(tendered),
+                change: Some(change),
+                ..Tender::default()
+            }
         }
         PaymentMethod::Edc => {
             let raw = validate::required(
@@ -503,7 +556,10 @@ fn tender(input: &PaymentInput, total: Decimal) -> AppResult<Tender> {
                 input.edc_reference.as_deref().unwrap_or(""),
                 40,
             )?;
-            (None, None, Some(check_edc_reference(&raw)?))
+            Tender {
+                edc_reference: Some(check_edc_reference(&raw)?),
+                ..Tender::default()
+            }
         }
     })
 }
@@ -526,6 +582,12 @@ pub async fn pay(
         tx.commit().await?;
         return Err(AppError::Conflict("billing.total_changed"));
     }
+    let from_deposit = input.deposit_amount.unwrap_or_default();
+    let owed = input
+        .receivable
+        .as_ref()
+        .map_or(Decimal::ZERO, |r| r.amount);
+    let rest = split_payment(total, from_deposit, owed)?;
     // A BPJS visit is settled by its SEP; a self-paying one never is.
     let bpjs_visit = Payer::parse(&v.payer) == Some(Payer::Bpjs);
     if bpjs_visit != (input.method == PaymentMethod::Bpjs) {
@@ -538,18 +600,35 @@ pub async fn pay(
     {
         return Err(AppError::Conflict("bpjs.sep_not_found"));
     }
-    let (tendered, change, edc_reference) = tender(input, total)?;
+    if bpjs_visit && rest != total {
+        return Err(AppError::invalid("method", "billing.method_payer_mismatch"));
+    }
+    // With nothing left to pay, the payment is named after what covered it.
+    let method = if !rest.is_zero() || total.is_zero() {
+        input.method
+    } else if owed.is_zero() {
+        PaymentMethod::Deposit
+    } else {
+        PaymentMethod::Receivable
+    };
+    let taken = if method == input.method {
+        tender(input, rest)?
+    } else {
+        Tender::default()
+    };
     let payment = PaymentRow {
         id: Uuid::now_v7(),
         facility_id: facility,
         invoice_id: inv.id,
-        method: input.method.as_str().into(),
+        method: method.as_str().into(),
         amount: total,
-        tendered,
-        change,
-        edc_reference,
-        bank_reference: None,
+        tendered: taken.tendered,
+        change: taken.change,
+        edc_reference: taken.edc_reference,
+        bank_reference: taken.bank_reference,
         request_id: None,
+        deposit_amount: from_deposit,
+        receivable_amount: owed,
         received_by: p.user_id.0,
         receiver_name: String::new(),
         received_at: time::OffsetDateTime::now_utc(),
@@ -558,6 +637,7 @@ pub async fn pay(
     if !repo::mark_paid(&mut tx, facility, inv.id).await? {
         return Err(AppError::Conflict("billing.invoice_paid"));
     }
+    cashier::settle_parts(&mut tx, facility, p.user_id.0, &inv, &payment, input).await?;
     crate::usecase::finance::queue_invoice(&mut tx, facility, inv.id, "paid").await?;
     let mut r = audit_for(
         meta,
@@ -569,8 +649,10 @@ pub async fn pay(
     );
     r.details = serde_json::json!({
         "number": inv.number,
-        "method": input.method.as_str(),
+        "method": method.as_str(),
         "amount": total.to_string(),
+        "from_deposit": from_deposit.to_string(),
+        "owed": owed.to_string(),
     });
     rosela_db::repo::audit::append(&mut tx, &r).await?;
     let inv = repo::get_invoice(&mut tx, facility, inv.id)
@@ -601,6 +683,7 @@ pub async fn void(
     if !repo::void(&mut tx, facility, id, p.user_id.0, &reason).await? {
         return Err(AppError::Conflict("billing.invoice_void"));
     }
+    cashier::undo_parts(&mut tx, facility, p.user_id.0, &inv).await?;
     crate::usecase::finance::queue_invoice(&mut tx, facility, id, "void").await?;
     let mut r = audit_for(meta, p, facility, "billing.invoice.void", "invoice", id);
     r.details = serde_json::json!({ "number": inv.number, "was": inv.status, "total": inv.total.to_string() });

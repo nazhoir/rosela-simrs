@@ -92,7 +92,9 @@ impl TariffCategory {
             LineKind::Registration | LineKind::Consultation | LineKind::DoctorVisit => {
                 TariffCategory::Consultation
             }
-            LineKind::Procedure => TariffCategory::NonSurgicalProcedure,
+            LineKind::Procedure | LineKind::Extra | LineKind::Discount => {
+                TariffCategory::NonSurgicalProcedure
+            }
             LineKind::Surgery => TariffCategory::SurgicalProcedure,
             LineKind::Drug => TariffCategory::Drug,
             LineKind::Laboratory => TariffCategory::Laboratory,

@@ -3211,6 +3211,252 @@
         }
       }
     },
+    "/api/v1/facilities/{facility_id}/cashier-shifts": {
+      "get": {
+        "tags": [
+          "billing"
+        ],
+        "summary": "Cashier shifts of a period",
+        "operationId": "listCashierShifts",
+        "parameters": [
+          {
+            "name": "facility_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "from",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          },
+          {
+            "name": "to",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/List_CashierShift"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/facilities/{facility_id}/cashier-shifts/close": {
+      "post": {
+        "tags": [
+          "billing"
+        ],
+        "summary": "Ends the shift with the cash counted",
+        "operationId": "closeCashierShift",
+        "parameters": [
+          {
+            "name": "facility_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CloseShiftInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CashierShift"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/facilities/{facility_id}/cashier-shifts/current": {
+      "get": {
+        "tags": [
+          "billing"
+        ],
+        "summary": "The signed-in user's open shift",
+        "operationId": "getCurrentCashierShift",
+        "parameters": [
+          {
+            "name": "facility_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CurrentCashierShift"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/facilities/{facility_id}/cashier-shifts/open": {
+      "post": {
+        "tags": [
+          "billing"
+        ],
+        "summary": "Starts a shift with the cash in the drawer",
+        "operationId": "openCashierShift",
+        "parameters": [
+          {
+            "name": "facility_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/OpenShiftInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CurrentCashierShift"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/facilities/{facility_id}/claims": {
       "get": {
         "tags": [
@@ -3743,6 +3989,463 @@
             }
           },
           "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/facilities/{facility_id}/collections": {
+      "get": {
+        "tags": [
+          "billing"
+        ],
+        "summary": "Bills to guarantors and BPJS",
+        "operationId": "listCollections",
+        "parameters": [
+          {
+            "name": "facility_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/List_Collection"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "billing"
+        ],
+        "summary": "Bills several receivables at once",
+        "operationId": "createCollection",
+        "parameters": [
+          {
+            "name": "facility_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CollectionInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CollectionDetail"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/facilities/{facility_id}/collections/{collection_id}": {
+      "get": {
+        "tags": [
+          "billing"
+        ],
+        "summary": "A bill with what is on it",
+        "operationId": "getCollection",
+        "parameters": [
+          {
+            "name": "facility_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "collection_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CollectionDetail"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/facilities/{facility_id}/collections/{collection_id}/decision": {
+      "post": {
+        "tags": [
+          "billing"
+        ],
+        "summary": "Approves or cancels a draft bill",
+        "operationId": "decideCollection",
+        "parameters": [
+          {
+            "name": "facility_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "collection_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CollectionDecision"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CollectionDetail"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/facilities/{facility_id}/collections/{collection_id}/payments": {
+      "post": {
+        "tags": [
+          "billing"
+        ],
+        "summary": "Records one payment for a whole bill",
+        "operationId": "payCollection",
+        "parameters": [
+          {
+            "name": "facility_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "collection_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CollectionPaymentInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CollectionDetail"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/facilities/{facility_id}/deposit-balances": {
+      "get": {
+        "tags": [
+          "billing"
+        ],
+        "summary": "Patients with money on deposit",
+        "operationId": "listDepositBalances",
+        "parameters": [
+          {
+            "name": "facility_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/List_DepositBalance"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/facilities/{facility_id}/deposits": {
+      "get": {
+        "tags": [
+          "billing"
+        ],
+        "summary": "Deposits taken, used and given back in a period",
+        "operationId": "listDeposits",
+        "parameters": [
+          {
+            "name": "facility_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "from",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          },
+          {
+            "name": "to",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/List_Deposit"
+                }
+              }
+            }
+          },
+          "403": {
             "description": "",
             "content": {
               "application/json": {
@@ -6411,6 +7114,209 @@
         }
       }
     },
+    "/api/v1/facilities/{facility_id}/guarantors": {
+      "get": {
+        "tags": [
+          "billing"
+        ],
+        "summary": "Insurers and companies that pay for patients",
+        "operationId": "listGuarantors",
+        "parameters": [
+          {
+            "name": "facility_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/List_Guarantor"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "billing"
+        ],
+        "summary": "Adds a guarantor",
+        "operationId": "createGuarantor",
+        "parameters": [
+          {
+            "name": "facility_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/GuarantorInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Guarantor"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/facilities/{facility_id}/guarantors/{guarantor_id}": {
+      "put": {
+        "tags": [
+          "billing"
+        ],
+        "summary": "Changes a guarantor",
+        "operationId": "updateGuarantor",
+        "parameters": [
+          {
+            "name": "facility_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "guarantor_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/GuarantorInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Guarantor"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/facilities/{facility_id}/hr/attendance": {
       "get": {
         "tags": [
@@ -8690,6 +9596,118 @@
             }
           },
           "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/facilities/{facility_id}/invoice-settings": {
+      "get": {
+        "tags": [
+          "billing"
+        ],
+        "summary": "Settings of the invoices",
+        "operationId": "getInvoiceSettings",
+        "parameters": [
+          {
+            "name": "facility_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InvoiceSettings"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "billing"
+        ],
+        "summary": "Changes the settings of the invoices",
+        "operationId": "saveInvoiceSettings",
+        "parameters": [
+          {
+            "name": "facility_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/InvoiceSettings"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InvoiceSettings"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "422": {
             "description": "",
             "content": {
               "application/json": {
@@ -11128,6 +12146,156 @@
             "description": ""
           },
           "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/facilities/{facility_id}/patients/{patient_id}/deposit": {
+      "get": {
+        "tags": [
+          "billing"
+        ],
+        "summary": "A patient's deposit and its history",
+        "operationId": "getPatientDeposit",
+        "parameters": [
+          {
+            "name": "facility_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "patient_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PatientDeposit"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "billing"
+        ],
+        "summary": "Takes a deposit or gives it back",
+        "operationId": "recordDeposit",
+        "parameters": [
+          {
+            "name": "facility_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "patient_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DepositInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PatientDeposit"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "422": {
             "description": "",
             "content": {
               "application/json": {
@@ -14327,6 +15495,347 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/RadiologySettings"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/facilities/{facility_id}/receivables": {
+      "get": {
+        "tags": [
+          "billing"
+        ],
+        "summary": "What patients, guarantors, BPJS and others owe",
+        "operationId": "listReceivables",
+        "parameters": [
+          {
+            "name": "facility_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "kind",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "invoice",
+                "service",
+                "loan"
+              ]
+            }
+          },
+          {
+            "name": "debtor",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "patient",
+                "guarantor",
+                "bpjs",
+                "person"
+              ]
+            }
+          },
+          {
+            "name": "status",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "open",
+                "settled",
+                "void"
+              ]
+            }
+          },
+          {
+            "name": "guarantor_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "patient_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "from",
+            "in": "query",
+            "description": "Days of issue.",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          },
+          {
+            "name": "to",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/List_Receivable"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "billing"
+        ],
+        "summary": "Writes down a service outside a visit, or a loan",
+        "operationId": "createReceivable",
+        "parameters": [
+          {
+            "name": "facility_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReceivableInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReceivableDetail"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/facilities/{facility_id}/receivables/{receivable_id}": {
+      "get": {
+        "tags": [
+          "billing"
+        ],
+        "summary": "A receivable with its payments",
+        "operationId": "getReceivable",
+        "parameters": [
+          {
+            "name": "facility_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "receivable_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReceivableDetail"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/facilities/{facility_id}/receivables/{receivable_id}/payments": {
+      "post": {
+        "tags": [
+          "billing"
+        ],
+        "summary": "Records a payment or a write-off",
+        "operationId": "payReceivable",
+        "parameters": [
+          {
+            "name": "facility_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "receivable_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReceivablePaymentInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReceivableDetail"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
                 }
               }
             }
@@ -18326,6 +19835,246 @@
         }
       }
     },
+    "/api/v1/facilities/{facility_id}/visits/{visit_id}/adjustments": {
+      "get": {
+        "tags": [
+          "billing"
+        ],
+        "summary": "Extra charges and discounts of a visit",
+        "operationId": "listAdjustments",
+        "parameters": [
+          {
+            "name": "facility_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "visit_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/List_Adjustment"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "billing"
+        ],
+        "summary": "Adds an extra charge or a discount to an unpaid visit",
+        "operationId": "addAdjustment",
+        "parameters": [
+          {
+            "name": "facility_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "visit_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AdjustmentInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/List_Adjustment"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/facilities/{facility_id}/visits/{visit_id}/adjustments/{adjustment_id}": {
+      "delete": {
+        "tags": [
+          "billing"
+        ],
+        "summary": "Takes an extra charge or a discount off again",
+        "operationId": "removeAdjustment",
+        "parameters": [
+          {
+            "name": "facility_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "visit_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "adjustment_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/List_Adjustment"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/facilities/{facility_id}/visits/{visit_id}/bpjs": {
       "get": {
         "tags": [
@@ -22096,6 +23845,70 @@
           "expense"
         ]
       },
+      "Adjustment": {
+        "type": "object",
+        "description": "A charge or discount added by hand to what a visit owes.",
+        "required": [
+          "id",
+          "kind",
+          "description",
+          "amount",
+          "created_by_name",
+          "created_at"
+        ],
+        "properties": {
+          "amount": {
+            "type": "string",
+            "example": "150000.00"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "created_by_name": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "kind": {
+            "$ref": "#/components/schemas/AdjustmentKind"
+          }
+        }
+      },
+      "AdjustmentInput": {
+        "type": "object",
+        "required": [
+          "kind",
+          "description",
+          "amount"
+        ],
+        "properties": {
+          "amount": {
+            "type": "string",
+            "description": "Above zero, for a discount too.",
+            "example": "150000.00"
+          },
+          "description": {
+            "type": "string",
+            "description": "What it is for; patients read it on the invoice."
+          },
+          "kind": {
+            "$ref": "#/components/schemas/AdjustmentKind"
+          }
+        }
+      },
+      "AdjustmentKind": {
+        "type": "string",
+        "enum": [
+          "extra",
+          "discount"
+        ]
+      },
       "Admission": {
         "type": "object",
         "required": [
@@ -24930,6 +26743,33 @@
           "old"
         ]
       },
+      "CashSum": {
+        "type": "object",
+        "description": "What came in and went out during a shift, by source and method.",
+        "required": [
+          "source",
+          "method",
+          "count",
+          "amount"
+        ],
+        "properties": {
+          "amount": {
+            "type": "string",
+            "example": "150000.00"
+          },
+          "count": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "method": {
+            "$ref": "#/components/schemas/PaymentMethod"
+          },
+          "source": {
+            "type": "string",
+            "description": "`invoice`, `deposit` or `receivable`."
+          }
+        }
+      },
       "CashierDay": {
         "type": "object",
         "required": [
@@ -25047,6 +26887,66 @@
                 "description": "What the visit still waits for before payment; none when it is ready."
               }
             ]
+          }
+        }
+      },
+      "CashierShift": {
+        "type": "object",
+        "description": "A cashier's turn at the counter, from the opening cash to the count.",
+        "required": [
+          "id",
+          "user_name",
+          "opened_at",
+          "opening_cash",
+          "expected_cash",
+          "sums"
+        ],
+        "properties": {
+          "closed_at": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
+          "counted_cash": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "example": "150000.00"
+          },
+          "expected_cash": {
+            "type": "string",
+            "description": "The cash there should be: now for an open shift, at closing otherwise.",
+            "example": "150000.00"
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "note": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "opened_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "opening_cash": {
+            "type": "string",
+            "example": "150000.00"
+          },
+          "sums": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CashSum"
+            }
+          },
+          "user_name": {
+            "type": "string"
           }
         }
       },
@@ -25603,6 +27503,223 @@
           }
         }
       },
+      "CloseShiftInput": {
+        "type": "object",
+        "required": [
+          "counted_cash"
+        ],
+        "properties": {
+          "counted_cash": {
+            "type": "string",
+            "example": "150000.00"
+          },
+          "note": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        }
+      },
+      "Collection": {
+        "type": "object",
+        "description": "A bill to a guarantor or BPJS for several receivables.",
+        "required": [
+          "id",
+          "number",
+          "debtor",
+          "debtor_name",
+          "status",
+          "issued_on",
+          "due_on",
+          "items",
+          "amount",
+          "settled",
+          "created_by_name"
+        ],
+        "properties": {
+          "amount": {
+            "type": "string",
+            "example": "150000.00"
+          },
+          "approved_at": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
+          "approved_by_name": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "created_by_name": {
+            "type": "string"
+          },
+          "debtor": {
+            "$ref": "#/components/schemas/Debtor"
+          },
+          "debtor_address": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "debtor_name": {
+            "type": "string"
+          },
+          "due_on": {
+            "type": "string",
+            "format": "date"
+          },
+          "guarantor_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "issued_on": {
+            "type": "string",
+            "format": "date"
+          },
+          "items": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "note": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "number": {
+            "type": "string"
+          },
+          "settled": {
+            "type": "string",
+            "example": "150000.00"
+          },
+          "status": {
+            "$ref": "#/components/schemas/CollectionStatus"
+          }
+        }
+      },
+      "CollectionDecision": {
+        "type": "object",
+        "properties": {
+          "cancel": {
+            "type": "boolean",
+            "description": "Cancels the draft instead; its receivables can be billed again."
+          }
+        }
+      },
+      "CollectionDetail": {
+        "type": "object",
+        "required": [
+          "collection",
+          "receivables"
+        ],
+        "properties": {
+          "collection": {
+            "$ref": "#/components/schemas/Collection"
+          },
+          "invoice_note": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "The facility's text for the foot of bills."
+          },
+          "receivables": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Receivable"
+            }
+          }
+        }
+      },
+      "CollectionInput": {
+        "type": "object",
+        "required": [
+          "receivable_ids"
+        ],
+        "properties": {
+          "due_on": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date"
+          },
+          "guarantor_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid",
+            "description": "Empty for a bill to BPJS Kesehatan."
+          },
+          "note": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "receivable_ids": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        }
+      },
+      "CollectionPaymentInput": {
+        "type": "object",
+        "description": "Payment of everything still open on a bill at once.",
+        "required": [
+          "method",
+          "amount"
+        ],
+        "properties": {
+          "amount": {
+            "type": "string",
+            "description": "What came in; it must be all that is open.",
+            "example": "150000.00"
+          },
+          "method": {
+            "$ref": "#/components/schemas/MoneyMethod"
+          },
+          "paid_on": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date"
+          },
+          "reference": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        }
+      },
+      "CollectionStatus": {
+        "type": "string",
+        "enum": [
+          "draft",
+          "approved",
+          "cancelled"
+        ]
+      },
       "ConnectionCheck": {
         "type": "object",
         "required": [
@@ -25747,6 +27864,22 @@
           }
         }
       },
+      "CurrentCashierShift": {
+        "type": "object",
+        "description": "The shift of the signed-in user, if one is open.",
+        "properties": {
+          "shift": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/CashierShift"
+              }
+            ]
+          }
+        }
+      },
       "DayCount": {
         "type": "object",
         "required": [
@@ -25768,6 +27901,159 @@
             "format": "int64"
           }
         }
+      },
+      "Debtor": {
+        "type": "string",
+        "enum": [
+          "patient",
+          "guarantor",
+          "bpjs",
+          "person"
+        ]
+      },
+      "Deposit": {
+        "type": "object",
+        "description": "One time a deposit went up or down.",
+        "required": [
+          "id",
+          "number",
+          "patient_id",
+          "mrn",
+          "patient_name",
+          "kind",
+          "amount",
+          "created_by_name",
+          "created_at"
+        ],
+        "properties": {
+          "amount": {
+            "type": "string",
+            "description": "Below zero when the deposit shrank.",
+            "example": "150000.00"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "created_by_name": {
+            "type": "string"
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "invoice_number": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "kind": {
+            "$ref": "#/components/schemas/DepositKind"
+          },
+          "method": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/MoneyMethod"
+              }
+            ]
+          },
+          "mrn": {
+            "type": "string"
+          },
+          "note": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "number": {
+            "type": "string"
+          },
+          "patient_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "patient_name": {
+            "type": "string"
+          },
+          "reference": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        }
+      },
+      "DepositBalance": {
+        "type": "object",
+        "required": [
+          "patient_id",
+          "mrn",
+          "patient_name",
+          "balance"
+        ],
+        "properties": {
+          "balance": {
+            "type": "string",
+            "example": "150000.00"
+          },
+          "mrn": {
+            "type": "string"
+          },
+          "patient_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "patient_name": {
+            "type": "string"
+          }
+        }
+      },
+      "DepositInput": {
+        "type": "object",
+        "required": [
+          "amount",
+          "method"
+        ],
+        "properties": {
+          "amount": {
+            "type": "string",
+            "example": "150000.00"
+          },
+          "method": {
+            "$ref": "#/components/schemas/MoneyMethod"
+          },
+          "note": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "reference": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "The approval code of the EDC terminal or the transfer reference."
+          },
+          "refund": {
+            "type": "boolean",
+            "description": "Gives money back instead of taking it."
+          }
+        }
+      },
+      "DepositKind": {
+        "type": "string",
+        "enum": [
+          "received",
+          "refunded",
+          "applied",
+          "returned"
+        ]
       },
       "Device": {
         "type": "object",
@@ -29033,6 +31319,129 @@
           "contaminated"
         ]
       },
+      "Guarantor": {
+        "type": "object",
+        "description": "Someone who pays for patients besides themselves and BPJS.",
+        "required": [
+          "id",
+          "kind",
+          "code",
+          "name",
+          "payment_days",
+          "is_active"
+        ],
+        "properties": {
+          "address": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "code": {
+            "type": "string"
+          },
+          "contact": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "email": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "is_active": {
+            "type": "boolean"
+          },
+          "kind": {
+            "$ref": "#/components/schemas/GuarantorKind"
+          },
+          "name": {
+            "type": "string"
+          },
+          "payment_days": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Days it has to pay a bill."
+          },
+          "phone": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        }
+      },
+      "GuarantorInput": {
+        "type": "object",
+        "required": [
+          "kind",
+          "code",
+          "name",
+          "payment_days",
+          "is_active"
+        ],
+        "properties": {
+          "address": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "code": {
+            "type": "string"
+          },
+          "contact": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "email": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "is_active": {
+            "type": "boolean"
+          },
+          "kind": {
+            "$ref": "#/components/schemas/GuarantorKind"
+          },
+          "name": {
+            "type": "string"
+          },
+          "payment_days": {
+            "type": "integer",
+            "format": "int32",
+            "maximum": 365,
+            "minimum": 0
+          },
+          "phone": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        }
+      },
+      "GuarantorKind": {
+        "type": "string",
+        "description": "Who pays for patients besides themselves and BPJS.",
+        "enum": [
+          "insurance",
+          "company",
+          "government",
+          "other"
+        ]
+      },
       "Health": {
         "type": "object",
         "required": [
@@ -29253,6 +31662,13 @@
               "$ref": "#/components/schemas/InvoiceLine"
             }
           },
+          "note": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "The facility's text for the foot of every invoice."
+          },
           "number": {
             "type": "string"
           },
@@ -29328,6 +31744,19 @@
           "unit_price": {
             "type": "string",
             "example": "25000.00"
+          }
+        }
+      },
+      "InvoiceSettings": {
+        "type": "object",
+        "description": "Settings of the facility's invoices.",
+        "properties": {
+          "note": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Text at the foot of every invoice, such as the bank account."
           }
         }
       },
@@ -29527,7 +31956,10 @@
           "manual",
           "invoice",
           "invoice_void",
-          "reversal"
+          "reversal",
+          "deposit",
+          "receivable",
+          "receivable_payment"
         ]
       },
       "KioskIdentify": {
@@ -30643,7 +33075,9 @@
           "radiology",
           "room",
           "doctor_visit",
-          "surgery"
+          "surgery",
+          "extra",
+          "discount"
         ]
       },
       "List_Account": {
@@ -30680,6 +33114,53 @@
                 },
                 "name": {
                   "type": "string"
+                }
+              }
+            }
+          }
+        }
+      },
+      "List_Adjustment": {
+        "type": "object",
+        "description": "Wrapper for list responses, leaving room for a cursor later.",
+        "required": [
+          "items"
+        ],
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "description": "A charge or discount added by hand to what a visit owes.",
+              "required": [
+                "id",
+                "kind",
+                "description",
+                "amount",
+                "created_by_name",
+                "created_at"
+              ],
+              "properties": {
+                "amount": {
+                  "type": "string",
+                  "example": "150000.00"
+                },
+                "created_at": {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                "created_by_name": {
+                  "type": "string"
+                },
+                "description": {
+                  "type": "string"
+                },
+                "id": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "kind": {
+                  "$ref": "#/components/schemas/AdjustmentKind"
                 }
               }
             }
@@ -31694,6 +34175,78 @@
           }
         }
       },
+      "List_CashierShift": {
+        "type": "object",
+        "description": "Wrapper for list responses, leaving room for a cursor later.",
+        "required": [
+          "items"
+        ],
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "description": "A cashier's turn at the counter, from the opening cash to the count.",
+              "required": [
+                "id",
+                "user_name",
+                "opened_at",
+                "opening_cash",
+                "expected_cash",
+                "sums"
+              ],
+              "properties": {
+                "closed_at": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "format": "date-time"
+                },
+                "counted_cash": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "example": "150000.00"
+                },
+                "expected_cash": {
+                  "type": "string",
+                  "description": "The cash there should be: now for an open shift, at closing otherwise.",
+                  "example": "150000.00"
+                },
+                "id": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "note": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "opened_at": {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                "opening_cash": {
+                  "type": "string",
+                  "example": "150000.00"
+                },
+                "sums": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/CashSum"
+                  }
+                },
+                "user_name": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      },
       "List_ChecklistPhaseItems": {
         "type": "object",
         "description": "Wrapper for list responses, leaving room for a cursor later.",
@@ -31760,6 +34313,234 @@
                     "string",
                     "null"
                   ]
+                }
+              }
+            }
+          }
+        }
+      },
+      "List_Collection": {
+        "type": "object",
+        "description": "Wrapper for list responses, leaving room for a cursor later.",
+        "required": [
+          "items"
+        ],
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "description": "A bill to a guarantor or BPJS for several receivables.",
+              "required": [
+                "id",
+                "number",
+                "debtor",
+                "debtor_name",
+                "status",
+                "issued_on",
+                "due_on",
+                "items",
+                "amount",
+                "settled",
+                "created_by_name"
+              ],
+              "properties": {
+                "amount": {
+                  "type": "string",
+                  "example": "150000.00"
+                },
+                "approved_at": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "format": "date-time"
+                },
+                "approved_by_name": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "created_by_name": {
+                  "type": "string"
+                },
+                "debtor": {
+                  "$ref": "#/components/schemas/Debtor"
+                },
+                "debtor_address": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "debtor_name": {
+                  "type": "string"
+                },
+                "due_on": {
+                  "type": "string",
+                  "format": "date"
+                },
+                "guarantor_id": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "format": "uuid"
+                },
+                "id": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "issued_on": {
+                  "type": "string",
+                  "format": "date"
+                },
+                "items": {
+                  "type": "integer",
+                  "format": "int64"
+                },
+                "note": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "number": {
+                  "type": "string"
+                },
+                "settled": {
+                  "type": "string",
+                  "example": "150000.00"
+                },
+                "status": {
+                  "$ref": "#/components/schemas/CollectionStatus"
+                }
+              }
+            }
+          }
+        }
+      },
+      "List_Deposit": {
+        "type": "object",
+        "description": "Wrapper for list responses, leaving room for a cursor later.",
+        "required": [
+          "items"
+        ],
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "description": "One time a deposit went up or down.",
+              "required": [
+                "id",
+                "number",
+                "patient_id",
+                "mrn",
+                "patient_name",
+                "kind",
+                "amount",
+                "created_by_name",
+                "created_at"
+              ],
+              "properties": {
+                "amount": {
+                  "type": "string",
+                  "description": "Below zero when the deposit shrank.",
+                  "example": "150000.00"
+                },
+                "created_at": {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                "created_by_name": {
+                  "type": "string"
+                },
+                "id": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "invoice_number": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "kind": {
+                  "$ref": "#/components/schemas/DepositKind"
+                },
+                "method": {
+                  "oneOf": [
+                    {
+                      "type": "null"
+                    },
+                    {
+                      "$ref": "#/components/schemas/MoneyMethod"
+                    }
+                  ]
+                },
+                "mrn": {
+                  "type": "string"
+                },
+                "note": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "number": {
+                  "type": "string"
+                },
+                "patient_id": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "patient_name": {
+                  "type": "string"
+                },
+                "reference": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      },
+      "List_DepositBalance": {
+        "type": "object",
+        "description": "Wrapper for list responses, leaving room for a cursor later.",
+        "required": [
+          "items"
+        ],
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "patient_id",
+                "mrn",
+                "patient_name",
+                "balance"
+              ],
+              "properties": {
+                "balance": {
+                  "type": "string",
+                  "example": "150000.00"
+                },
+                "mrn": {
+                  "type": "string"
+                },
+                "patient_id": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "patient_name": {
+                  "type": "string"
                 }
               }
             }
@@ -32566,6 +35347,77 @@
                 },
                 "title": {
                   "type": "string"
+                }
+              }
+            }
+          }
+        }
+      },
+      "List_Guarantor": {
+        "type": "object",
+        "description": "Wrapper for list responses, leaving room for a cursor later.",
+        "required": [
+          "items"
+        ],
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "description": "Someone who pays for patients besides themselves and BPJS.",
+              "required": [
+                "id",
+                "kind",
+                "code",
+                "name",
+                "payment_days",
+                "is_active"
+              ],
+              "properties": {
+                "address": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "code": {
+                  "type": "string"
+                },
+                "contact": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "email": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "id": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "is_active": {
+                  "type": "boolean"
+                },
+                "kind": {
+                  "$ref": "#/components/schemas/GuarantorKind"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "payment_days": {
+                  "type": "integer",
+                  "format": "int32",
+                  "description": "Days it has to pay a bill."
+                },
+                "phone": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
                 }
               }
             }
@@ -34288,6 +37140,140 @@
                 "visit_id": {
                   "type": "string",
                   "format": "uuid"
+                }
+              }
+            }
+          }
+        }
+      },
+      "List_Receivable": {
+        "type": "object",
+        "description": "Wrapper for list responses, leaving room for a cursor later.",
+        "required": [
+          "items"
+        ],
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "description": "Something someone owes the facility.",
+              "required": [
+                "id",
+                "number",
+                "kind",
+                "debtor",
+                "debtor_name",
+                "description",
+                "amount",
+                "settled",
+                "outstanding",
+                "status",
+                "issued_on",
+                "due_on"
+              ],
+              "properties": {
+                "amount": {
+                  "type": "string",
+                  "example": "150000.00"
+                },
+                "category": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "collection_id": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "format": "uuid"
+                },
+                "collection_number": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "debtor": {
+                  "$ref": "#/components/schemas/Debtor"
+                },
+                "debtor_name": {
+                  "type": "string",
+                  "description": "The guarantor, the person, the patient or BPJS Kesehatan."
+                },
+                "description": {
+                  "type": "string"
+                },
+                "due_on": {
+                  "type": "string",
+                  "format": "date"
+                },
+                "guarantor_id": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "format": "uuid"
+                },
+                "id": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "invoice_id": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "format": "uuid"
+                },
+                "invoice_number": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "issued_on": {
+                  "type": "string",
+                  "format": "date"
+                },
+                "kind": {
+                  "$ref": "#/components/schemas/ReceivableKind"
+                },
+                "mrn": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "number": {
+                  "type": "string"
+                },
+                "outstanding": {
+                  "type": "string",
+                  "example": "150000.00"
+                },
+                "patient_id": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "format": "uuid"
+                },
+                "patient_name": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "settled": {
+                  "type": "string",
+                  "description": "Paid or written off so far.",
+                  "example": "150000.00"
+                },
+                "status": {
+                  "$ref": "#/components/schemas/ReceivableStatus"
                 }
               }
             }
@@ -36824,6 +39810,15 @@
           "OT"
         ]
       },
+      "MoneyMethod": {
+        "type": "string",
+        "description": "Money that is taken or given at a counter by hand.",
+        "enum": [
+          "cash",
+          "edc",
+          "transfer"
+        ]
+      },
       "MorbidityCare": {
         "type": "string",
         "description": "Which patients a morbidity report covers.",
@@ -37538,6 +40533,18 @@
           }
         }
       },
+      "OpenShiftInput": {
+        "type": "object",
+        "required": [
+          "opening_cash"
+        ],
+        "properties": {
+          "opening_cash": {
+            "type": "string",
+            "example": "150000.00"
+          }
+        }
+      },
       "OperationReport": {
         "type": "object",
         "required": [
@@ -37683,6 +40690,35 @@
             "items": {
               "$ref": "#/components/schemas/UnitVisits"
             }
+          }
+        }
+      },
+      "OwedInput": {
+        "type": "object",
+        "description": "The part of an invoice that stays owed.",
+        "required": [
+          "amount"
+        ],
+        "properties": {
+          "amount": {
+            "type": "string",
+            "example": "150000.00"
+          },
+          "due_on": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date",
+            "description": "By default the guarantor's payment days from today, 30 for a patient."
+          },
+          "guarantor_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid",
+            "description": "Who owes it; the patient when empty."
           }
         }
       },
@@ -38052,6 +41088,39 @@
           }
         }
       },
+      "PatientDeposit": {
+        "type": "object",
+        "description": "A patient's deposit with everything that happened to it.",
+        "required": [
+          "patient_id",
+          "mrn",
+          "patient_name",
+          "balance",
+          "entries"
+        ],
+        "properties": {
+          "balance": {
+            "type": "string",
+            "example": "150000.00"
+          },
+          "entries": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Deposit"
+            }
+          },
+          "mrn": {
+            "type": "string"
+          },
+          "patient_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "patient_name": {
+            "type": "string"
+          }
+        }
+      },
       "PatientInput": {
         "type": "object",
         "description": "What registration staff fill in. Identity follows Permenkes 24/2022\narticle 14: a NIK, or the reason there is none.",
@@ -38321,6 +41390,8 @@
         "required": [
           "method",
           "amount",
+          "deposit_amount",
+          "receivable_amount",
           "receiver_name",
           "received_at"
         ],
@@ -38334,7 +41405,7 @@
               "string",
               "null"
             ],
-            "description": "The virtual account number or QRIS reference of a bank payment."
+            "description": "The virtual account number or QRIS reference of a bank payment, or\nwhat the cashier noted of a transfer."
           },
           "change": {
             "type": [
@@ -38342,6 +41413,11 @@
               "null"
             ],
             "example": "91000.00"
+          },
+          "deposit_amount": {
+            "type": "string",
+            "description": "The part the patient's deposit covered.",
+            "example": "0.00"
           },
           "edc_reference": {
             "type": [
@@ -38351,6 +41427,11 @@
           },
           "method": {
             "$ref": "#/components/schemas/PaymentMethod"
+          },
+          "receivable_amount": {
+            "type": "string",
+            "description": "The part that stays owed.",
+            "example": "0.00"
           },
           "received_at": {
             "type": "string",
@@ -38522,12 +41603,26 @@
       },
       "PaymentInput": {
         "type": "object",
-        "description": "Payment in full. Cash needs what the patient handed over; a card needs\nthe approval code the EDC terminal printed (never the card number).",
+        "description": "Payment in full. The patient's deposit may cover a part and a part may\nstay owed; the method is for the rest and is ignored when nothing is\nleft. Cash needs what the patient handed over; a card needs\nthe approval code the EDC terminal printed (never the card number).",
         "required": [
           "method",
           "expected_total"
         ],
         "properties": {
+          "bank_reference": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "The reference of a transfer the cashier saw on the bank account."
+          },
+          "deposit_amount": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "example": "100000.00"
+          },
           "edc_reference": {
             "type": [
               "string",
@@ -38541,6 +41636,16 @@
           },
           "method": {
             "$ref": "#/components/schemas/PaymentMethod"
+          },
+          "receivable": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/OwedInput"
+              }
+            ]
           },
           "tendered": {
             "type": [
@@ -38558,7 +41663,10 @@
           "edc",
           "bpjs",
           "virtual_account",
-          "qris"
+          "qris",
+          "transfer",
+          "deposit",
+          "receivable"
         ]
       },
       "PendingAdmission": {
@@ -38639,14 +41747,16 @@
         "properties": {
           "event": {
             "type": "string",
-            "description": "`paid` or `void`."
+            "description": "`paid` or `void` for an invoice, otherwise the kind of journal."
           },
           "invoice_id": {
             "type": "string",
-            "format": "uuid"
+            "format": "uuid",
+            "description": "The invoice, or the deposit or receivable."
           },
           "invoice_number": {
-            "type": "string"
+            "type": "string",
+            "description": "The invoice's number, or a description of what waits."
           },
           "noted_at": {
             "type": "string",
@@ -40519,6 +43629,337 @@
             "example": "250.00"
           }
         }
+      },
+      "Receivable": {
+        "type": "object",
+        "description": "Something someone owes the facility.",
+        "required": [
+          "id",
+          "number",
+          "kind",
+          "debtor",
+          "debtor_name",
+          "description",
+          "amount",
+          "settled",
+          "outstanding",
+          "status",
+          "issued_on",
+          "due_on"
+        ],
+        "properties": {
+          "amount": {
+            "type": "string",
+            "example": "150000.00"
+          },
+          "category": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "collection_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
+          },
+          "collection_number": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "debtor": {
+            "$ref": "#/components/schemas/Debtor"
+          },
+          "debtor_name": {
+            "type": "string",
+            "description": "The guarantor, the person, the patient or BPJS Kesehatan."
+          },
+          "description": {
+            "type": "string"
+          },
+          "due_on": {
+            "type": "string",
+            "format": "date"
+          },
+          "guarantor_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "invoice_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
+          },
+          "invoice_number": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "issued_on": {
+            "type": "string",
+            "format": "date"
+          },
+          "kind": {
+            "$ref": "#/components/schemas/ReceivableKind"
+          },
+          "mrn": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "number": {
+            "type": "string"
+          },
+          "outstanding": {
+            "type": "string",
+            "example": "150000.00"
+          },
+          "patient_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
+          },
+          "patient_name": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "settled": {
+            "type": "string",
+            "description": "Paid or written off so far.",
+            "example": "150000.00"
+          },
+          "status": {
+            "$ref": "#/components/schemas/ReceivableStatus"
+          }
+        }
+      },
+      "ReceivableDetail": {
+        "type": "object",
+        "required": [
+          "receivable",
+          "payments"
+        ],
+        "properties": {
+          "payments": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ReceivablePayment"
+            }
+          },
+          "receivable": {
+            "$ref": "#/components/schemas/Receivable"
+          }
+        }
+      },
+      "ReceivableInput": {
+        "type": "object",
+        "description": "A service billed outside a visit, or money lent.",
+        "required": [
+          "kind",
+          "description",
+          "amount"
+        ],
+        "properties": {
+          "amount": {
+            "type": "string",
+            "example": "150000.00"
+          },
+          "category": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "description": {
+            "type": "string"
+          },
+          "due_on": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date"
+          },
+          "guarantor_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid",
+            "description": "Who owes it: a guarantor, or a person by name."
+          },
+          "issued_on": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date"
+          },
+          "kind": {
+            "$ref": "#/components/schemas/ReceivableKind",
+            "description": "`service` or `loan`; an invoice makes its own."
+          },
+          "method": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/MoneyMethod",
+                "description": "How the money of a loan was handed out."
+              }
+            ]
+          },
+          "person_name": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        }
+      },
+      "ReceivableKind": {
+        "type": "string",
+        "enum": [
+          "invoice",
+          "service",
+          "loan"
+        ]
+      },
+      "ReceivablePayment": {
+        "type": "object",
+        "required": [
+          "id",
+          "number",
+          "paid_on",
+          "amount",
+          "difference",
+          "received_by_name"
+        ],
+        "properties": {
+          "amount": {
+            "type": "string",
+            "example": "150000.00"
+          },
+          "difference": {
+            "type": "string",
+            "description": "Written off when above zero; paid on top when below.",
+            "example": "150000.00"
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "method": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/MoneyMethod"
+              }
+            ]
+          },
+          "note": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "number": {
+            "type": "string"
+          },
+          "paid_on": {
+            "type": "string",
+            "format": "date"
+          },
+          "received_by_name": {
+            "type": "string"
+          },
+          "reference": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        }
+      },
+      "ReceivablePaymentInput": {
+        "type": "object",
+        "description": "Money received for a receivable, or what is written off.",
+        "required": [
+          "amount"
+        ],
+        "properties": {
+          "amount": {
+            "type": "string",
+            "example": "150000.00"
+          },
+          "difference": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Above zero to write off a part, below when more was paid than owed.",
+            "example": "150000.00"
+          },
+          "method": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/MoneyMethod"
+              }
+            ]
+          },
+          "note": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "paid_on": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date"
+          },
+          "reference": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        }
+      },
+      "ReceivableStatus": {
+        "type": "string",
+        "enum": [
+          "open",
+          "settled",
+          "void"
+        ]
       },
       "ReceiveInput": {
         "type": "object",

@@ -1,0 +1,71 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT s.id, s.user_id, u.display_name AS user_name, s.opened_at, s.opening_cash,\n                s.closed_at, s.expected_cash, s.counted_cash, s.note\n         FROM billing.shift s JOIN iam.user_account u ON u.id = s.user_id\n         WHERE s.facility_id = $1 AND s.user_id = $2 AND s.closed_at IS NULL\n         FOR UPDATE OF s",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 1,
+        "name": "user_id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 2,
+        "name": "user_name",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 3,
+        "name": "opened_at",
+        "type_info": "Timestamptz"
+      },
+      {
+        "ordinal": 4,
+        "name": "opening_cash",
+        "type_info": "Numeric"
+      },
+      {
+        "ordinal": 5,
+        "name": "closed_at",
+        "type_info": "Timestamptz"
+      },
+      {
+        "ordinal": 6,
+        "name": "expected_cash",
+        "type_info": "Numeric"
+      },
+      {
+        "ordinal": 7,
+        "name": "counted_cash",
+        "type_info": "Numeric"
+      },
+      {
+        "ordinal": 8,
+        "name": "note",
+        "type_info": "Text"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      true,
+      true,
+      true,
+      true
+    ]
+  },
+  "hash": "41b9ec890c77aa658ad08beb424dc755246eb055c96ebc310013c96ee6315540"
+}

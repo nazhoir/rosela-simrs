@@ -171,6 +171,12 @@
 					perm: 'billing.invoice.read'
 				},
 				{
+					href: '/(app)/receivables',
+					label: t('nav.receivables'),
+					icon: 'receivable',
+					perm: ['billing.receivable.read', 'billing.guarantor.manage']
+				},
+				{
 					href: '/(app)/claims',
 					label: t('nav.claims'),
 					icon: 'claim',

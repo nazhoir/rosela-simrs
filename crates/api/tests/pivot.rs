@@ -315,6 +315,8 @@ async fn who_may_count_what(pool: PgPool) {
         [
             "income",
             "payments",
+            "cash",
+            "receivables",
             "supplies",
             "supply_documents",
             "assets",

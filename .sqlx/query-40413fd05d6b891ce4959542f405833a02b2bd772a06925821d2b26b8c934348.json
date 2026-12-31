@@ -1,0 +1,18 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE billing.receivable SET collection_id = $2\n         WHERE facility_id = $1 AND id = ANY($5) AND status = 'open' AND collection_id IS NULL\n           AND debtor = $3 AND guarantor_id IS NOT DISTINCT FROM $4",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid",
+        "Text",
+        "Uuid",
+        "UuidArray"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "40413fd05d6b891ce4959542f405833a02b2bd772a06925821d2b26b8c934348"
+}

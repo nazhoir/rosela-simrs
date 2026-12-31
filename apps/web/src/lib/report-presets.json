@@ -1843,6 +1843,245 @@
 		"measures": ["amount"]
 	},
 	{
+		"group": "Piutang dan kas",
+		"title": "Rekap uang per kasir",
+		"dataset": "cash",
+		"rows": ["recorded_by"],
+		"column": "method",
+		"measures": ["amount"]
+	},
+	{
+		"group": "Piutang dan kas",
+		"title": "Rekap uang per hari",
+		"dataset": "cash",
+		"rows": ["day"],
+		"column": "method",
+		"measures": ["amount"]
+	},
+	{
+		"group": "Piutang dan kas",
+		"title": "Rekap uang per jam",
+		"dataset": "cash",
+		"rows": ["hour"],
+		"column": "method",
+		"measures": ["amount"]
+	},
+	{
+		"group": "Piutang dan kas",
+		"title": "Payment point per kasir dan sumber",
+		"dataset": "cash",
+		"rows": ["recorded_by", "cash_source"],
+		"measures": ["payments", "amount"]
+	},
+	{
+		"group": "Piutang dan kas",
+		"title": "Daftar uang masuk dan keluar kasir",
+		"dataset": "cash",
+		"rows": ["day", "document", "cash_source", "method", "recorded_by"],
+		"measures": ["amount"]
+	},
+	{
+		"group": "Piutang dan kas",
+		"title": "Uang muka pasien per hari",
+		"dataset": "cash",
+		"rows": ["day"],
+		"column": "method",
+		"measures": ["amount"],
+		"filters": [
+			{
+				"dimension": "cash_source",
+				"values": ["deposit"]
+			}
+		]
+	},
+	{
+		"group": "Piutang dan kas",
+		"title": "Penerimaan piutang per hari",
+		"dataset": "cash",
+		"rows": ["day"],
+		"column": "method",
+		"measures": ["amount"],
+		"filters": [
+			{
+				"dimension": "cash_source",
+				"values": ["receivable"]
+			}
+		]
+	},
+	{
+		"group": "Piutang dan kas",
+		"title": "Piutang pasien",
+		"dataset": "receivables",
+		"rows": ["debtor_name", "document", "invoice"],
+		"measures": ["amount", "settled", "outstanding"],
+		"filters": [
+			{
+				"dimension": "debtor",
+				"values": ["patient"]
+			}
+		]
+	},
+	{
+		"group": "Piutang dan kas",
+		"title": "Rincian piutang pasien",
+		"dataset": "receivables",
+		"rows": ["debtor_name", "day", "document", "receivable_status"],
+		"measures": ["amount", "settled", "outstanding"],
+		"filters": [
+			{
+				"dimension": "receivable_kind",
+				"values": ["invoice"]
+			}
+		]
+	},
+	{
+		"group": "Piutang dan kas",
+		"title": "Piutang belum lunas",
+		"dataset": "receivables",
+		"rows": ["debtor", "debtor_name", "document"],
+		"measures": ["outstanding"],
+		"filters": [
+			{
+				"dimension": "receivable_status",
+				"values": ["open"]
+			}
+		]
+	},
+	{
+		"group": "Piutang dan kas",
+		"title": "Piutang rawat jalan",
+		"dataset": "receivables",
+		"rows": ["unit", "debtor"],
+		"measures": ["amount", "settled", "outstanding"],
+		"filters": [
+			{
+				"dimension": "care",
+				"values": ["outpatient", "emergency"]
+			}
+		]
+	},
+	{
+		"group": "Piutang dan kas",
+		"title": "Piutang rawat inap",
+		"dataset": "receivables",
+		"rows": ["unit", "debtor"],
+		"measures": ["amount", "settled", "outstanding"],
+		"filters": [
+			{
+				"dimension": "care",
+				"values": ["inpatient"]
+			}
+		]
+	},
+	{
+		"group": "Piutang dan kas",
+		"title": "Piutang per penjamin",
+		"dataset": "receivables",
+		"rows": ["debtor", "guarantor"],
+		"measures": ["receivables", "amount", "settled", "outstanding"]
+	},
+	{
+		"group": "Piutang dan kas",
+		"title": "Nilai piutang per penjamin per bulan",
+		"dataset": "receivables",
+		"rows": ["guarantor"],
+		"column": "month",
+		"measures": ["amount"],
+		"filters": [
+			{
+				"dimension": "debtor",
+				"values": ["guarantor"]
+			}
+		]
+	},
+	{
+		"group": "Piutang dan kas",
+		"title": "Umur piutang",
+		"dataset": "receivables",
+		"rows": ["debtor", "guarantor"],
+		"column": "overdue",
+		"measures": ["outstanding"],
+		"filters": [
+			{
+				"dimension": "receivable_status",
+				"values": ["open"]
+			}
+		]
+	},
+	{
+		"group": "Piutang dan kas",
+		"title": "Piutang BPJS",
+		"dataset": "receivables",
+		"rows": ["month"],
+		"measures": ["receivables", "amount", "settled", "outstanding"],
+		"filters": [
+			{
+				"dimension": "debtor",
+				"values": ["bpjs"]
+			}
+		]
+	},
+	{
+		"group": "Piutang dan kas",
+		"title": "Piutang jasa perusahaan",
+		"dataset": "receivables",
+		"rows": ["guarantor", "receivable_category", "document"],
+		"measures": ["amount", "settled", "outstanding"],
+		"filters": [
+			{
+				"dimension": "receivable_kind",
+				"values": ["service"]
+			}
+		]
+	},
+	{
+		"group": "Piutang dan kas",
+		"title": "Piutang jasa perusahaan belum lunas",
+		"dataset": "receivables",
+		"rows": ["guarantor", "document"],
+		"measures": ["outstanding"],
+		"filters": [
+			{
+				"dimension": "receivable_kind",
+				"values": ["service"]
+			},
+			{
+				"dimension": "receivable_status",
+				"values": ["open"]
+			}
+		]
+	},
+	{
+		"group": "Piutang dan kas",
+		"title": "Piutang pinjaman",
+		"dataset": "receivables",
+		"rows": ["debtor_name", "document"],
+		"measures": ["amount", "settled", "outstanding"],
+		"filters": [
+			{
+				"dimension": "receivable_kind",
+				"values": ["loan"]
+			}
+		]
+	},
+	{
+		"group": "Piutang dan kas",
+		"title": "Piutang pinjaman belum lunas",
+		"dataset": "receivables",
+		"rows": ["debtor_name", "document"],
+		"measures": ["outstanding"],
+		"filters": [
+			{
+				"dimension": "receivable_kind",
+				"values": ["loan"]
+			},
+			{
+				"dimension": "receivable_status",
+				"values": ["open"]
+			}
+		]
+	},
+	{
 		"group": "Gizi",
 		"title": "Porsi per diet per hari",
 		"dataset": "meals",

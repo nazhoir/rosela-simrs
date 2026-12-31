@@ -21,12 +21,13 @@ use crate::{App, AppError, AppResult, RequestMeta};
 use rosela_auth::authz::Principal;
 use rosela_db::repo::core;
 use rosela_db::repo::finance::{
-    self as repo, AccountRow, InvoiceFacts, JournalRow, NewJournal, NewLine, SumRow,
+    self as repo, AccountRow, InvoiceFacts, JournalRow, NewJournal, NewLine, PendingEntryRow,
+    SumRow,
 };
 use rosela_domain::billing::{LineKind, PaymentMethod};
 use rosela_domain::finance::{
     AccountKind, BASIC_CHART, JournalSource, check_balanced, journal_number, line_key, payment_key,
-    rule_keys,
+    rule_accounts, rule_keys,
 };
 use rosela_domain::ids::FacilityId;
 use rosela_domain::permission::codes;
@@ -234,12 +235,10 @@ pub async fn save_rules(
                 .iter()
                 .find(|x| x.id == a && x.is_active)
                 .ok_or(AppError::invalid("rules", "finance.account_not_found"))?;
-            let wanted = if r.key.starts_with("payment.") {
-                "asset"
-            } else {
-                "revenue"
-            };
-            if acc.kind != wanted {
+            if !rule_accounts(&r.key)
+                .iter()
+                .any(|kind| kind.as_str() == acc.kind)
+            {
                 return Err(AppError::invalid("rules", "finance.rule_kind_mismatch"));
             }
         }
@@ -500,14 +499,28 @@ async fn invoice_lines(
     facility: Uuid,
     invoice_id: Uuid,
     method: PaymentMethod,
-    total: Decimal,
+    inv: &InvoiceFacts,
 ) -> AppResult<Result<Vec<NewLine<'static>>, String>> {
     let rules: HashMap<String, Uuid> = repo::list_rules(tx, facility).await?.into_iter().collect();
-    let pay_key = payment_key(method);
-    let Some(&pay_account) = rules.get(&pay_key) else {
-        return Ok(Err(pay_key));
-    };
-    let mut out = vec![line(pay_account, total, Decimal::ZERO)];
+    let mut out = Vec::new();
+    // What was paid now, what the deposit covered and what stays owed.
+    for (part, amount) in [
+        (
+            method,
+            inv.total - inv.deposit_amount - inv.receivable_amount,
+        ),
+        (PaymentMethod::Deposit, inv.deposit_amount),
+        (PaymentMethod::Receivable, inv.receivable_amount),
+    ] {
+        if amount.is_zero() {
+            continue;
+        }
+        let key = payment_key(part);
+        let Some(&account) = rules.get(&key) else {
+            return Ok(Err(key));
+        };
+        out.push(line(account, amount, Decimal::ZERO));
+    }
     // One credit per revenue account, adding up the kinds it takes.
     let mut credits: Vec<(Uuid, Decimal)> = Vec::new();
     for (kind, amount) in repo::invoice_kinds(tx, facility, invoice_id).await? {
@@ -524,7 +537,12 @@ async fn invoice_lines(
         }
     }
     for (account, amount) in credits {
-        out.push(line(account, Decimal::ZERO, amount));
+        // A discount booked on its own account is a debit.
+        if amount.is_sign_negative() {
+            out.push(line(account, -amount, Decimal::ZERO));
+        } else if !amount.is_zero() {
+            out.push(line(account, Decimal::ZERO, amount));
+        }
     }
     Ok(Ok(out))
 }
@@ -603,7 +621,7 @@ pub async fn post_invoice(
             return Ok(());
         }
     } else {
-        let lines = match invoice_lines(&mut tx, facility, invoice_id, method, inv.total).await? {
+        let lines = match invoice_lines(&mut tx, facility, invoice_id, method, &inv).await? {
             Ok(lines) => lines,
             Err(missing) => {
                 repo::note_pending(&mut tx, facility, invoice_id, event, &missing).await?;
@@ -634,6 +652,98 @@ pub async fn post_invoice(
     Ok(())
 }
 
+/// Something other than an invoice to journalise: each line names a posting
+/// rule and is on the debit side when above zero.
+pub(crate) struct Record<'a> {
+    pub source: JournalSource,
+    pub source_id: Uuid,
+    pub date: Date,
+    pub description: &'a str,
+    pub lines: Vec<(String, Decimal)>,
+    pub by: Option<Uuid>,
+}
+
+/// Journalises a record at once, or keeps it on the waiting list when one
+/// of its posting rules is missing.
+pub(crate) async fn record(tx: &mut Tx, facility: Uuid, r: Record<'_>) -> AppResult<()> {
+    let rules: HashMap<String, Uuid> = repo::list_rules(tx, facility).await?.into_iter().collect();
+    let mut lines = Vec::new();
+    let mut missing = None;
+    for (key, amount) in r.lines.iter().filter(|(_, a)| !a.is_zero()) {
+        match rules.get(key) {
+            Some(&account) if amount.is_sign_negative() => {
+                lines.push(line(account, Decimal::ZERO, -*amount));
+            }
+            Some(&account) => lines.push(line(account, *amount, Decimal::ZERO)),
+            None => missing = missing.or(Some(key.clone())),
+        }
+    }
+    if let Some(reason) = missing {
+        let row = PendingEntryRow {
+            source: r.source.as_str().into(),
+            source_id: r.source_id,
+            entry_date: r.date,
+            description: r.description.into(),
+            lines: json!(
+                r.lines
+                    .iter()
+                    .map(|(k, a)| json!([k, a.to_string()]))
+                    .collect::<Vec<_>>()
+            ),
+            reason,
+            noted_at: time::OffsetDateTime::now_utc(),
+        };
+        repo::note_pending_entry(tx, facility, &row).await?;
+        return Ok(());
+    }
+    if lines.is_empty() {
+        return Ok(());
+    }
+    let entry = Entry {
+        date: open_day(tx, facility, r.date).await?,
+        description: r.description,
+        source: r.source,
+        source_id: Some(r.source_id),
+        by: r.by,
+        lines,
+    };
+    post(tx, facility, entry).await?;
+    Ok(())
+}
+
+/// Tries a waiting record again.
+async fn retry(tx: &mut Tx, facility: Uuid, r: PendingEntryRow) -> AppResult<()> {
+    let Some(source) = JournalSource::parse(&r.source) else {
+        return Ok(());
+    };
+    let lines = r
+        .lines
+        .as_array()
+        .into_iter()
+        .flatten()
+        .filter_map(|l| {
+            Some((
+                l.get(0)?.as_str()?.to_owned(),
+                l.get(1)?.as_str()?.parse().ok()?,
+            ))
+        })
+        .collect();
+    repo::clear_pending_entry(tx, facility, &r.source, r.source_id).await?;
+    record(
+        tx,
+        facility,
+        Record {
+            source,
+            source_id: r.source_id,
+            date: r.entry_date,
+            description: &r.description,
+            lines,
+            by: None,
+        },
+    )
+    .await
+}
+
 /// The outbox job queued when an invoice is paid or voided.
 pub async fn post_job(app: &App, facility: Uuid, payload: &Value) -> AppResult<Outcome> {
     let Some(id) = payload["invoice_id"]
@@ -650,6 +760,7 @@ pub async fn post_job(app: &App, facility: Uuid, payload: &Value) -> AppResult<O
 pub async fn status(app: &App, p: &Principal, facility: Uuid) -> AppResult<FinanceStatus> {
     can_read(p, facility)?;
     let mut tx = app.facility_tx(facility).await?;
+    let entries = repo::pending_entries(&mut tx, facility).await?;
     Ok(FinanceStatus {
         has_accounts: !repo::list_accounts(&mut tx, facility).await?.is_empty(),
         closed_to: repo::closed_to(&mut tx, facility).await?,
@@ -663,11 +774,19 @@ pub async fn status(app: &App, p: &Principal, facility: Uuid) -> AppResult<Finan
                 reason: r.reason,
                 noted_at: r.noted_at,
             })
+            .chain(entries.into_iter().map(|r| PendingPosting {
+                invoice_id: r.source_id,
+                invoice_number: r.description,
+                event: r.source,
+                reason: r.reason,
+                noted_at: r.noted_at,
+            }))
             .collect(),
     })
 }
 
-/// Journalises every paid or voided invoice that has no journal yet.
+/// Journalises every paid or voided invoice that has no journal yet, and
+/// the other records on the waiting list.
 pub async fn catch_up(
     app: &App,
     meta: &RequestMeta,
@@ -682,6 +801,9 @@ pub async fn catch_up(
         post_invoice(app, facility, *id, event).await?;
     }
     let mut tx = app.facility_tx(facility).await?;
+    for r in repo::pending_entries(&mut tx, facility).await? {
+        retry(&mut tx, facility, r).await?;
+    }
     let mut r = audit_for(
         meta,
         p,
