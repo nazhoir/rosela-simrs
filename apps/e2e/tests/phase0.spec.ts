@@ -64,6 +64,26 @@ test('the header stays at the top and the side menu scrolls on its own', async (
 	await expect(header).toBeInViewport();
 });
 
+test('the admin follows the step-by-step guide', async ({ page }) => {
+	await signIn(page, ADMIN.username, ADMIN.password);
+	await expect(
+		page.getByRole('heading', { name: 'Panduan admin: menyiapkan fasyankes' })
+	).toBeVisible();
+	await page
+		.getByRole('navigation', { name: 'Navigasi utama' })
+		.getByRole('link', { name: 'Panduan' })
+		.click();
+	await expect(page.getByRole('heading', { name: 'Panduan', exact: true })).toBeVisible();
+	await expect(page.getByRole('tab', { name: /Admin/ })).toHaveAttribute('aria-selected', 'true');
+	await page.getByRole('checkbox', { name: 'Tandai selesai: Amankan akun Anda' }).check();
+	await expect(page.getByText(/^1 dari \d+ langkah selesai$/)).toBeVisible();
+	await page.getByRole('tab', { name: 'Dokter' }).click();
+	await expect(page.getByText('Tulis CPPT dengan format SOAP')).toBeVisible();
+	await page.getByRole('tab', { name: /Admin/ }).click();
+	await page.getByRole('link', { name: 'Buka Unit' }).click();
+	await expect(page).toHaveURL(/\/units$/);
+});
+
 test('a wrong password is refused with an Indonesian message', async ({ page }) => {
 	await signIn(page, ADMIN.username, 'salah-salah-salah-1');
 	await expect(page.getByText('Nama pengguna atau kata sandi salah.')).toBeVisible();

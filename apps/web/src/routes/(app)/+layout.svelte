@@ -48,6 +48,7 @@
 			label: t('nav.group.services'),
 			items: [
 				{ href: '/(app)', label: t('nav.home'), icon: 'home', perm: null },
+				{ href: '/(app)/guide', label: t('nav.guide'), icon: 'help', perm: null },
 				{
 					href: '/(app)/attendance',
 					label: t('nav.attendance'),
@@ -340,6 +341,15 @@
 					</Select>
 				</label>
 				<div class="ms-auto flex items-center gap-1.5">
+					<Button
+						variant="ghost"
+						size="icon"
+						href={resolve('/(app)/guide')}
+						aria-label={t('nav.guide')}
+						title={t('nav.guide')}
+					>
+						<Icon name="help" />
+					</Button>
 					<Button
 						variant="ghost"
 						size="icon"

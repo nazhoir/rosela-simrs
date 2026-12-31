@@ -222,6 +222,7 @@ export const messages = {
 	// Labels
 	'app.name': 'Rosela-SIMRS',
 	'nav.home': 'Beranda',
+	'nav.guide': 'Panduan',
 	'nav.units': 'Unit',
 	'nav.employees': 'Pegawai',
 	'nav.tariffs': 'Tarif',
