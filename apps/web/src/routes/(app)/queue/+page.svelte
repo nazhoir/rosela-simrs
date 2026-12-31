@@ -36,6 +36,7 @@
 
 	const canQueue = $derived(session.can('visit.queue.manage'));
 	const canVitals = $derived(session.can('emr.vital.record'));
+	const canScreen = session.can('emr.form.record');
 	const doctors = $derived(schedules.filter((s) => s.unit_id === unitId));
 	const unit = $derived(units.find((u) => u.id === unitId));
 	const calling = $derived(
@@ -410,6 +411,15 @@
 									{#if canVitals && ['waiting', 'ready', 'called', 'in_exam'].includes(e.visit.status)}
 										<Button size="sm" variant="outline" onclick={() => openTriage(e)}>
 											{e.vitals ? 'Ubah TTV' : 'Ukur TTV'}
+										</Button>
+									{/if}
+									{#if canScreen}
+										<Button
+											size="sm"
+											variant="outline"
+											href={resolve('/(app)/forms/visit/[visitId]', { visitId: e.visit.id })}
+										>
+											Skrining
 										</Button>
 									{/if}
 									{#if canQueue && ['waiting', 'ready', 'skipped'].includes(e.visit.status)}

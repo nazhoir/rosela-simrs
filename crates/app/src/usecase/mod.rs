@@ -12,6 +12,7 @@ pub mod events;
 pub mod facilities;
 pub mod fhir_api;
 pub mod finance;
+pub mod forms;
 pub mod hr;
 pub mod idempotency;
 pub mod inpatient;

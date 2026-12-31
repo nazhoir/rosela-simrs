@@ -1,0 +1,174 @@
+{
+	"code": "dental_toddler",
+	"title": "Skrining gigi dan mulut balita",
+	"category": "screening",
+	"group": "Gigi dan mulut",
+	"applies": {
+		"below_age_months": 72
+	},
+	"sources": [
+		{
+			"citation": "WHO. Oral health surveys: basic methods, fifth edition, 2013"
+		},
+		{
+			"citation": "Permenkes No. 89 Tahun 2015 tentang Upaya Kesehatan Gigi dan Mulut"
+		}
+	],
+	"sections": [
+		{
+			"title": "Kebiasaan",
+			"items": [
+				{
+					"id": "seen_dentist",
+					"label": "Pernah periksa ke dokter gigi",
+					"kind": "yes_no"
+				},
+				{
+					"id": "bottle_to_sleep",
+					"label": "Minum susu botol sampai tertidur",
+					"kind": "yes_no"
+				},
+				{
+					"id": "sweet_snacks",
+					"label": "Sering makan manis di antara waktu makan",
+					"kind": "yes_no"
+				},
+				{
+					"id": "holds_food",
+					"label": "Suka mengemut makanan",
+					"kind": "yes_no"
+				},
+				{
+					"id": "brush_before_bed",
+					"label": "Sikat gigi sebelum tidur",
+					"kind": "yes_no"
+				}
+			]
+		},
+		{
+			"title": "Pemeriksaan",
+			"items": [
+				{
+					"id": "teeth_present",
+					"label": "Gigi yang sudah tumbuh",
+					"kind": "number",
+					"unit": "gigi",
+					"min": 0,
+					"max": 28
+				},
+				{
+					"id": "decayed_teeth",
+					"label": "Gigi berlubang",
+					"kind": "number",
+					"unit": "gigi",
+					"min": 0,
+					"max": 28
+				},
+				{
+					"id": "plaque",
+					"label": "Plak atau gigi kotor terlihat",
+					"kind": "yes_no"
+				},
+				{
+					"id": "coated_tongue",
+					"label": "Lidah kotor",
+					"kind": "yes_no"
+				},
+				{
+					"id": "cleft",
+					"label": "Celah bibir atau langit-langit",
+					"kind": "yes_no"
+				},
+				{
+					"id": "abscess",
+					"label": "Gusi bengkak atau bernanah",
+					"kind": "yes_no"
+				},
+				{
+					"id": "note",
+					"label": "Keterangan",
+					"kind": "long_text",
+					"optional": true
+				}
+			]
+		}
+	],
+	"conclusions": [
+		{
+			"when": {
+				"any": [
+					{
+						"item": "abscess",
+						"is": true
+					},
+					{
+						"item": "cleft",
+						"is": true
+					}
+				]
+			},
+			"label": "Perlu dirujuk",
+			"level": "high",
+			"advice": "Rujuk ke dokter gigi atau dokter bedah mulut."
+		},
+		{
+			"when": {
+				"item": "decayed_teeth",
+				"gte": 1
+			},
+			"label": "Ada gigi berlubang",
+			"level": "high",
+			"advice": "Rujuk ke dokter gigi."
+		},
+		{
+			"when": {
+				"all": [
+					{
+						"age_months": true,
+						"gte": 13
+					},
+					{
+						"item": "teeth_present",
+						"lt": 1
+					}
+				]
+			},
+			"label": "Gigi terlambat tumbuh",
+			"level": "moderate",
+			"advice": "Periksa ke dokter gigi."
+		},
+		{
+			"when": {
+				"any": [
+					{
+						"item": "plaque",
+						"is": true
+					},
+					{
+						"item": "bottle_to_sleep",
+						"is": true
+					},
+					{
+						"item": "sweet_snacks",
+						"is": true
+					},
+					{
+						"item": "brush_before_bed",
+						"is": false
+					}
+				]
+			},
+			"label": "Berisiko gigi berlubang",
+			"level": "moderate",
+			"advice": "Ajarkan sikat gigi dua kali sehari dengan pasta gigi berfluoride dan hentikan botol saat tidur."
+		},
+		{
+			"when": {
+				"otherwise": true
+			},
+			"label": "Gigi dan mulut sehat",
+			"level": "normal",
+			"advice": "Periksa ke dokter gigi setiap 6 bulan."
+		}
+	]
+}

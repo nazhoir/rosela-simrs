@@ -1,0 +1,191 @@
+{
+	"code": "nutrition_pregnancy",
+	"title": "Skrining gizi ibu hamil",
+	"category": "screening",
+	"group": "Gizi",
+	"applies": {
+		"sex": "female"
+	},
+	"sources": [
+		{
+			"citation": "Kementerian Kesehatan RI. Tata Laksana Ibu Hamil Bermasalah Gizi. Direktorat Gizi dan Kesehatan Ibu dan Anak, 2024"
+		}
+	],
+	"sections": [
+		{
+			"title": "Kehamilan",
+			"items": [
+				{
+					"id": "trimester",
+					"label": "Trimester",
+					"kind": "choice",
+					"options": [
+						{
+							"value": "1",
+							"label": "Trimester 1"
+						},
+						{
+							"value": "2",
+							"label": "Trimester 2"
+						},
+						{
+							"value": "3",
+							"label": "Trimester 3"
+						}
+					]
+				},
+				{
+					"id": "arm_circumference",
+					"label": "Lingkar lengan atas (LiLA)",
+					"kind": "number",
+					"unit": "cm",
+					"min": 10,
+					"max": 60,
+					"decimals": 1
+				},
+				{
+					"id": "prepregnancy_bmi",
+					"label": "IMT sebelum hamil atau pada trimester 1",
+					"kind": "number",
+					"unit": "kg/m²",
+					"min": 10,
+					"max": 70,
+					"optional": true,
+					"decimals": 1
+				},
+				{
+					"id": "haemoglobin",
+					"label": "Hemoglobin",
+					"kind": "number",
+					"unit": "g/dL",
+					"min": 2,
+					"max": 25,
+					"optional": true,
+					"decimals": 1
+				},
+				{
+					"id": "monthly_gain",
+					"label": "Kenaikan berat badan sebulan terakhir",
+					"kind": "number",
+					"unit": "kg",
+					"min": -10,
+					"max": 15,
+					"optional": true,
+					"decimals": 1
+				}
+			]
+		},
+		{
+			"title": "Asupan dan penyakit",
+			"items": [
+				{
+					"id": "poor_intake",
+					"label": "Makan berkurang karena mual, muntah atau nafsu makan turun",
+					"kind": "yes_no"
+				},
+				{
+					"id": "metabolic_disease",
+					"label": "Ada penyakit yang mempengaruhi gizi, misalnya diabetes, hipertiroid, infeksi kronik",
+					"kind": "yes_no"
+				},
+				{
+					"id": "note",
+					"label": "Keterangan",
+					"kind": "long_text",
+					"optional": true
+				}
+			]
+		}
+	],
+	"conclusions": [
+		{
+			"when": {
+				"any": [
+					{
+						"item": "haemoglobin",
+						"lt": 10
+					},
+					{
+						"all": [
+							{
+								"item": "trimester",
+								"is": "1"
+							},
+							{
+								"item": "monthly_gain",
+								"lt": 1
+							}
+						]
+					},
+					{
+						"all": [
+							{
+								"item": "trimester",
+								"any_of": ["2", "3"]
+							},
+							{
+								"item": "monthly_gain",
+								"lt": 2
+							}
+						]
+					}
+				]
+			},
+			"label": "Perlu dirujuk",
+			"level": "high",
+			"advice": "Rujuk: Hb di bawah 10 g/dL atau kenaikan berat badan tidak cukup."
+		},
+		{
+			"when": {
+				"item": "prepregnancy_bmi",
+				"lt": 18.5
+			},
+			"label": "Kurang energi kronik (KEK)",
+			"level": "high",
+			"advice": "Beri makanan tambahan minimal 120 hari dan konseling gizi."
+		},
+		{
+			"when": {
+				"item": "arm_circumference",
+				"lt": 23.5
+			},
+			"label": "Berisiko kurang energi kronik (KEK)",
+			"level": "moderate",
+			"advice": "Beri makanan tambahan minimal 120 hari dan konseling gizi."
+		},
+		{
+			"when": {
+				"item": "haemoglobin",
+				"lt": 11
+			},
+			"label": "Anemia ringan",
+			"level": "moderate",
+			"advice": "Beri tablet tambah darah dan konseling gizi."
+		},
+		{
+			"when": {
+				"any": [
+					{
+						"item": "poor_intake",
+						"is": true
+					},
+					{
+						"item": "metabolic_disease",
+						"is": true
+					}
+				]
+			},
+			"label": "Perlu asesmen gizi",
+			"level": "moderate",
+			"advice": "Konsultasikan dengan ahli gizi."
+		},
+		{
+			"when": {
+				"otherwise": true
+			},
+			"label": "Status gizi baik",
+			"level": "normal",
+			"advice": "Lanjutkan pemeriksaan kehamilan dan konseling gizi."
+		}
+	]
+}

@@ -1,0 +1,462 @@
+{
+	"code": "psi",
+	"title": "Indeks keparahan pneumonia (PSI/PORT)",
+	"category": "screening",
+	"group": "Paru",
+	"applies": {
+		"min_age_months": 216
+	},
+	"sources": [
+		{
+			"citation": "Fine MJ, dkk. A prediction rule to identify low-risk patients with community-acquired pneumonia. N Engl J Med 1997;336:243-250",
+			"url": "https://www.msdmanuals.com/professional/multimedia/table/risk-stratification-for-community-acquired-pneumonia-the-pneumonia-severity-index"
+		}
+	],
+	"sections": [
+		{
+			"title": "Penyakit penyerta",
+			"items": [
+				{
+					"id": "nursing_home",
+					"label": "Tinggal di panti",
+					"kind": "yes_no",
+					"points": [
+						{
+							"when": {
+								"item": "nursing_home",
+								"is": true
+							},
+							"score": 10
+						}
+					]
+				},
+				{
+					"id": "cancer",
+					"label": "Kanker aktif",
+					"kind": "yes_no",
+					"points": [
+						{
+							"when": {
+								"item": "cancer",
+								"is": true
+							},
+							"score": 30
+						}
+					]
+				},
+				{
+					"id": "liver",
+					"label": "Penyakit hati",
+					"kind": "yes_no",
+					"points": [
+						{
+							"when": {
+								"item": "liver",
+								"is": true
+							},
+							"score": 20
+						}
+					]
+				},
+				{
+					"id": "heart_failure",
+					"label": "Gagal jantung",
+					"kind": "yes_no",
+					"points": [
+						{
+							"when": {
+								"item": "heart_failure",
+								"is": true
+							},
+							"score": 10
+						}
+					]
+				},
+				{
+					"id": "stroke",
+					"label": "Penyakit serebrovaskular",
+					"kind": "yes_no",
+					"points": [
+						{
+							"when": {
+								"item": "stroke",
+								"is": true
+							},
+							"score": 10
+						}
+					]
+				},
+				{
+					"id": "kidney",
+					"label": "Penyakit ginjal",
+					"kind": "yes_no",
+					"points": [
+						{
+							"when": {
+								"item": "kidney",
+								"is": true
+							},
+							"score": 10
+						}
+					]
+				}
+			]
+		},
+		{
+			"title": "Pemeriksaan fisik",
+			"items": [
+				{
+					"id": "altered_mental",
+					"label": "Perubahan status mental",
+					"kind": "yes_no",
+					"points": [
+						{
+							"when": {
+								"item": "altered_mental",
+								"is": true
+							},
+							"score": 20
+						}
+					]
+				},
+				{
+					"id": "respiratory_rate",
+					"label": "Frekuensi napas",
+					"kind": "number",
+					"unit": "x/menit",
+					"min": 0,
+					"max": 100,
+					"points": [
+						{
+							"when": {
+								"item": "respiratory_rate",
+								"gte": 30
+							},
+							"score": 20
+						}
+					],
+					"vital": "respiratory_rate"
+				},
+				{
+					"id": "systolic",
+					"label": "Tekanan darah sistolik",
+					"kind": "number",
+					"unit": "mmHg",
+					"min": 30,
+					"max": 300,
+					"points": [
+						{
+							"when": {
+								"item": "systolic",
+								"lt": 90
+							},
+							"score": 20
+						}
+					],
+					"vital": "systolic"
+				},
+				{
+					"id": "temperature",
+					"label": "Suhu",
+					"kind": "number",
+					"unit": "°C",
+					"min": 25,
+					"max": 45,
+					"points": [
+						{
+							"when": {
+								"any": [
+									{
+										"item": "temperature",
+										"lt": 35
+									},
+									{
+										"item": "temperature",
+										"gte": 40
+									}
+								]
+							},
+							"score": 15
+						}
+					],
+					"vital": "temperature",
+					"decimals": 1
+				},
+				{
+					"id": "pulse",
+					"label": "Nadi",
+					"kind": "number",
+					"unit": "x/menit",
+					"min": 0,
+					"max": 300,
+					"points": [
+						{
+							"when": {
+								"item": "pulse",
+								"gte": 125
+							},
+							"score": 10
+						}
+					],
+					"vital": "pulse"
+				}
+			]
+		},
+		{
+			"title": "Laboratorium dan rontgen",
+			"hint": "Pemeriksaan yang tidak dilakukan dihitung normal.",
+			"items": [
+				{
+					"id": "ph",
+					"label": "pH arteri",
+					"kind": "number",
+					"unit": "",
+					"min": 6.5,
+					"max": 8,
+					"points": [
+						{
+							"when": {
+								"item": "ph",
+								"lt": 7.35
+							},
+							"score": 30
+						}
+					],
+					"optional": true,
+					"decimals": 2
+				},
+				{
+					"id": "bun",
+					"label": "BUN",
+					"kind": "number",
+					"unit": "mg/dL",
+					"min": 1,
+					"max": 300,
+					"points": [
+						{
+							"when": {
+								"item": "bun",
+								"gte": 30
+							},
+							"score": 20
+						}
+					],
+					"optional": true
+				},
+				{
+					"id": "sodium",
+					"label": "Natrium",
+					"kind": "number",
+					"unit": "mEq/L",
+					"min": 90,
+					"max": 200,
+					"points": [
+						{
+							"when": {
+								"item": "sodium",
+								"lt": 130
+							},
+							"score": 20
+						}
+					],
+					"optional": true
+				},
+				{
+					"id": "glucose",
+					"label": "Glukosa",
+					"kind": "number",
+					"unit": "mg/dL",
+					"min": 10,
+					"max": 1500,
+					"points": [
+						{
+							"when": {
+								"item": "glucose",
+								"gte": 250
+							},
+							"score": 10
+						}
+					],
+					"optional": true
+				},
+				{
+					"id": "haematocrit",
+					"label": "Hematokrit",
+					"kind": "number",
+					"unit": "%",
+					"min": 5,
+					"max": 75,
+					"points": [
+						{
+							"when": {
+								"item": "haematocrit",
+								"lt": 30
+							},
+							"score": 10
+						}
+					],
+					"optional": true
+				},
+				{
+					"id": "hypoxaemia",
+					"label": "PaO2 kurang dari 60 mmHg atau SpO2 kurang dari 90%",
+					"kind": "yes_no",
+					"points": [
+						{
+							"when": {
+								"item": "hypoxaemia",
+								"is": true
+							},
+							"score": 10
+						}
+					]
+				},
+				{
+					"id": "effusion",
+					"label": "Efusi pleura",
+					"kind": "yes_no",
+					"points": [
+						{
+							"when": {
+								"item": "effusion",
+								"is": true
+							},
+							"score": 10
+						}
+					]
+				},
+				{
+					"id": "note",
+					"label": "Keterangan",
+					"kind": "long_text",
+					"optional": true
+				}
+			]
+		}
+	],
+	"scores": [
+		{
+			"id": "total",
+			"label": "Skor PSI",
+			"extra": [
+				{
+					"when": {
+						"sex": "female"
+					},
+					"score": -10
+				}
+			],
+			"add_age_years": true,
+			"bands": [
+				{
+					"max": 70,
+					"label": "Kelas II",
+					"level": "low",
+					"advice": "Rawat jalan."
+				},
+				{
+					"min": 71,
+					"max": 90,
+					"label": "Kelas III",
+					"level": "moderate",
+					"advice": "Rawat jalan dengan pengawasan atau observasi singkat."
+				},
+				{
+					"min": 91,
+					"max": 130,
+					"label": "Kelas IV",
+					"level": "high",
+					"advice": "Rawat inap."
+				},
+				{
+					"min": 131,
+					"label": "Kelas V",
+					"level": "critical",
+					"advice": "Rawat inap, nilai kebutuhan ICU."
+				}
+			]
+		}
+	],
+	"conclusions": [
+		{
+			"when": {
+				"all": [
+					{
+						"age_months": true,
+						"lt": 612
+					},
+					{
+						"not": {
+							"any": [
+								{
+									"item": "cancer",
+									"is": true
+								},
+								{
+									"item": "liver",
+									"is": true
+								},
+								{
+									"item": "heart_failure",
+									"is": true
+								},
+								{
+									"item": "stroke",
+									"is": true
+								},
+								{
+									"item": "kidney",
+									"is": true
+								}
+							]
+						}
+					},
+					{
+						"not": {
+							"any": [
+								{
+									"item": "altered_mental",
+									"is": true
+								},
+								{
+									"item": "respiratory_rate",
+									"gte": 30
+								},
+								{
+									"item": "systolic",
+									"lt": 90
+								},
+								{
+									"item": "temperature",
+									"lt": 35
+								},
+								{
+									"item": "temperature",
+									"gte": 40
+								},
+								{
+									"item": "pulse",
+									"gte": 125
+								}
+							]
+						}
+					}
+				]
+			},
+			"label": "Kelas I",
+			"level": "low",
+			"advice": "Rawat jalan."
+		}
+	],
+	"alerts": [
+		{
+			"when": {
+				"item": "hypoxaemia",
+				"is": true
+			},
+			"label": "Hipoksemia",
+			"level": "critical",
+			"advice": "Beri oksigen. Banyak klinisi merawat inap pasien ini berapa pun skornya."
+		}
+	]
+}

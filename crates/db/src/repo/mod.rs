@@ -9,6 +9,7 @@ pub mod emergency;
 pub mod emr;
 pub mod fhir;
 pub mod finance;
+pub mod forms;
 pub mod hr;
 pub mod iam;
 pub mod inpatient;

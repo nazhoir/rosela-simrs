@@ -1,0 +1,325 @@
+// SPDX-License-Identifier: AGPL-3.0-or-later
+//! The shape of a form definition.
+
+use serde::{Deserialize, Serialize};
+use utoipa::ToSchema;
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize, ToSchema)]
+#[serde(rename_all = "snake_case")]
+#[schema(as = FormCategory)]
+pub enum Category {
+    /// Looking for a disease or a risk in someone not known to have it.
+    Screening,
+}
+
+impl Category {
+    pub fn as_str(self) -> &'static str {
+        match self {
+            Category::Screening => "screening",
+        }
+    }
+
+    pub fn parse(value: &str) -> Option<Self> {
+        [Category::Screening]
+            .into_iter()
+            .find(|c| c.as_str() == value)
+    }
+}
+
+/// Who may fill a form.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default, Serialize, Deserialize, ToSchema)]
+#[serde(rename_all = "snake_case")]
+#[schema(as = FormAuthor)]
+pub enum Author {
+    /// Any clinical staff who may record forms.
+    #[default]
+    Staff,
+    /// Doctors only.
+    Doctor,
+}
+
+/// How much attention a result needs.
+#[derive(
+    Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize, Deserialize, ToSchema,
+)]
+#[serde(rename_all = "snake_case")]
+#[schema(as = FormLevel)]
+pub enum Level {
+    Normal,
+    Low,
+    Moderate,
+    High,
+    Critical,
+}
+
+impl Level {
+    pub fn as_str(self) -> &'static str {
+        match self {
+            Level::Normal => "normal",
+            Level::Low => "low",
+            Level::Moderate => "moderate",
+            Level::High => "high",
+            Level::Critical => "critical",
+        }
+    }
+
+    pub fn parse(value: &str) -> Option<Self> {
+        [
+            Level::Normal,
+            Level::Low,
+            Level::Moderate,
+            Level::High,
+            Level::Critical,
+        ]
+        .into_iter()
+        .find(|l| l.as_str() == value)
+    }
+}
+
+/// Where the questions, points and cut-offs come from.
+#[derive(Debug, Clone, Serialize, Deserialize, ToSchema)]
+#[serde(deny_unknown_fields)]
+#[schema(as = FormSource)]
+pub struct Source {
+    pub citation: String,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub url: Option<String>,
+}
+
+/// Whom the form is meant for. Outside it the form can still be filled;
+/// the result says that it was.
+#[derive(Debug, Clone, Default, Serialize, Deserialize, ToSchema)]
+#[serde(deny_unknown_fields)]
+#[schema(as = FormApplies)]
+pub struct Applies {
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub sex: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub min_age_months: Option<i32>,
+    /// The first age, in months, that is too old.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub below_age_months: Option<i32>,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize, ToSchema)]
+#[serde(deny_unknown_fields)]
+#[schema(as = FormDefinition)]
+pub struct Definition {
+    pub code: String,
+    pub title: String,
+    pub category: Category,
+    /// Groups the form in lists: "Gizi", "Kanker".
+    pub group: String,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub description: Option<String>,
+    #[serde(default)]
+    pub author: Author,
+    /// The wording belongs to someone else, so the form takes scores only.
+    #[serde(default)]
+    pub licensed: bool,
+    pub sources: Vec<Source>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub applies: Option<Applies>,
+    pub sections: Vec<Section>,
+    #[serde(default)]
+    pub scores: Vec<Score>,
+    /// The first rule that holds is the conclusion. Without one, the first
+    /// score's band is.
+    #[serde(default)]
+    pub conclusions: Vec<Rule>,
+    /// Every rule that holds is shown.
+    #[serde(default)]
+    pub alerts: Vec<Rule>,
+}
+
+impl Definition {
+    pub fn items(&self) -> impl Iterator<Item = &Item> {
+        self.sections.iter().flat_map(|s| &s.items)
+    }
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize, ToSchema)]
+#[serde(deny_unknown_fields)]
+#[schema(as = FormSection)]
+pub struct Section {
+    pub title: String,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub hint: Option<String>,
+    pub items: Vec<Item>,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, ToSchema)]
+#[serde(rename_all = "snake_case")]
+#[schema(as = FormItemKind)]
+pub enum ItemKind {
+    /// Answered `true` or `false`.
+    YesNo,
+    /// One of `options`.
+    Choice,
+    /// Any of `options`, as a list.
+    Multi,
+    Number,
+    Text,
+    LongText,
+    Date,
+    /// Worked out from other answers by `formula`.
+    Calculated,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize, ToSchema)]
+#[serde(deny_unknown_fields)]
+#[schema(as = FormOption)]
+pub struct Opt {
+    pub value: String,
+    pub label: String,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub score: Option<i32>,
+}
+
+/// Points of a number, yes/no answer or anything a condition can test.
+#[derive(Debug, Clone, Serialize, Deserialize, ToSchema)]
+#[serde(deny_unknown_fields)]
+#[schema(as = FormPoints)]
+pub struct Points {
+    #[schema(value_type = Object)]
+    pub when: Condition,
+    pub score: i32,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, ToSchema)]
+#[serde(rename_all = "snake_case")]
+#[schema(as = FormFormula)]
+pub enum Formula {
+    /// Weight in kg over height in cm, as kg/m².
+    Bmi,
+    /// Cigarettes a day over 20, times years smoked.
+    PackYears,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize, ToSchema)]
+#[serde(deny_unknown_fields)]
+#[schema(as = FormItem)]
+pub struct Item {
+    pub id: String,
+    pub label: String,
+    pub kind: ItemKind,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub hint: Option<String>,
+    /// Questions may be left open.
+    #[serde(default)]
+    pub optional: bool,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub options: Vec<Opt>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub unit: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub min: Option<f64>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub max: Option<f64>,
+    /// Digits after the decimal separator; whole numbers by default.
+    #[serde(default)]
+    pub decimals: u8,
+    /// Asked only when this holds.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[schema(value_type = Option<Object>)]
+    pub show_if: Option<Condition>,
+    /// The first that holds gives the points.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub points: Vec<Points>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub formula: Option<Formula>,
+    /// The answers a formula works on, in its order.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub from: Vec<String>,
+    /// The vital sign that fills the answer at first (`weight`, `systolic`).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub vital: Option<String>,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize, ToSchema)]
+#[serde(deny_unknown_fields)]
+#[schema(as = FormScore)]
+pub struct Score {
+    pub id: String,
+    pub label: String,
+    /// The items it adds up; every item with points when left out.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub items: Vec<String>,
+    /// Number answers added as they are, such as the scores of scales.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub sum: Vec<String>,
+    /// Points that do not come from an answer, such as age.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub extra: Vec<Points>,
+    /// The patient's age in years is added to the score.
+    #[serde(default)]
+    pub add_age_years: bool,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub bands: Vec<Band>,
+}
+
+/// What a range of a score means; both ends belong to it.
+#[derive(Debug, Clone, Serialize, Deserialize, ToSchema)]
+#[serde(deny_unknown_fields)]
+#[schema(as = FormBand)]
+pub struct Band {
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub min: Option<i32>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub max: Option<i32>,
+    pub label: String,
+    pub level: Level,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub advice: Option<String>,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize, ToSchema)]
+#[serde(deny_unknown_fields)]
+#[schema(as = FormRule)]
+pub struct Rule {
+    #[schema(value_type = Object)]
+    pub when: Condition,
+    pub label: String,
+    pub level: Level,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub advice: Option<String>,
+}
+
+/// A test on the answers, the scores or the patient. The fields that are
+/// given must all hold; an answer that is missing fails every test on it.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct Condition {
+    /// The item to test with `is`, `any_of`, `gte` or `lt`.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub item: Option<String>,
+    /// The score to test with `gte` or `lt`.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub score: Option<String>,
+    /// Tests the patient's age in months with `gte` or `lt`.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub age_months: bool,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub sex: Option<String>,
+    /// Equal to this value; for a list of answers, holds it.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub is: Option<serde_json::Value>,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub any_of: Vec<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub gte: Option<f64>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub lt: Option<f64>,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub all: Vec<Condition>,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub any: Vec<Condition>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub not: Option<Box<Condition>>,
+    /// How many of these items were answered yes, tested with `gte` or `lt`.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub yes_count: Vec<String>,
+    /// Always holds: the last rule of a list.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub otherwise: bool,
+}

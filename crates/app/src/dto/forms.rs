@@ -1,0 +1,209 @@
+// SPDX-License-Identifier: AGPL-3.0-or-later
+//! Clinical forms: the catalogue, checking answers, records and register.
+
+use super::{PatientSummary, iso_date};
+use rosela_clinical_forms::{Answers, Applies, Author, Category, Definition, Evaluation, Level};
+use rosela_domain::emr::FormStatus;
+use rosela_domain::patient::Sex;
+use serde::{Deserialize, Serialize};
+use time::{Date, OffsetDateTime};
+use utoipa::{IntoParams, ToSchema};
+use uuid::Uuid;
+
+pub use rosela_clinical_forms::Definition as FormDefinition;
+
+/// A form in the list of forms to fill.
+#[derive(Debug, Serialize, ToSchema)]
+pub struct FormSummary {
+    pub code: String,
+    pub title: String,
+    pub category: Category,
+    pub group: String,
+    pub description: Option<String>,
+    pub author: Author,
+    /// Takes scores only, because the wording belongs to someone else.
+    pub licensed: bool,
+    pub applies: Option<Applies>,
+}
+
+/// Answers by item: true or false, a value of an option, a list of those,
+/// a number, text or a date (`YYYY-MM-DD`).
+#[derive(Debug, Deserialize, ToSchema)]
+pub struct FormAnswers {
+    #[schema(value_type = BTreeMap<String, serde_json::Value>)]
+    pub answers: Answers,
+}
+
+/// What answers come to, without saving them.
+#[derive(Debug, Serialize, ToSchema)]
+pub struct FormCheck {
+    /// The questions that apply, given the answers so far. Empty when an
+    /// answer is invalid.
+    pub asked: Vec<String>,
+    /// Required questions still open.
+    pub missing: Vec<String>,
+    /// Answers that cannot be saved.
+    pub invalid: Vec<FormAnswerError>,
+    /// The answers as they would be saved, with calculated ones.
+    #[schema(value_type = BTreeMap<String, serde_json::Value>)]
+    pub answers: Answers,
+    pub result: Option<Evaluation>,
+}
+
+#[derive(Debug, Serialize, ToSchema)]
+pub struct FormAnswerError {
+    pub item: String,
+    pub code: String,
+}
+
+#[derive(Debug, Deserialize, ToSchema)]
+pub struct FormInput {
+    /// Code of the form.
+    pub form: String,
+    #[schema(value_type = BTreeMap<String, serde_json::Value>)]
+    pub answers: Answers,
+    /// Signs at once; otherwise the record stays a draft.
+    #[serde(default)]
+    pub sign: bool,
+}
+
+#[derive(Debug, Deserialize, ToSchema)]
+pub struct FormUpdate {
+    #[schema(value_type = BTreeMap<String, serde_json::Value>)]
+    pub answers: Answers,
+    #[serde(default)]
+    pub sign: bool,
+}
+
+#[derive(Debug, Deserialize, ToSchema)]
+pub struct FormCorrection {
+    #[schema(value_type = BTreeMap<String, serde_json::Value>)]
+    pub answers: Answers,
+    pub reason: String,
+}
+
+#[derive(Debug, Deserialize, ToSchema)]
+pub struct FormVoid {
+    pub reason: String,
+}
+
+/// A record in a list.
+#[derive(Debug, Serialize, ToSchema)]
+pub struct FormEntry {
+    pub id: Uuid,
+    pub visit_id: Uuid,
+    pub form: String,
+    pub title: String,
+    pub category: Category,
+    pub status: FormStatus,
+    /// The conclusion; empty while a draft is incomplete.
+    pub outcome: Option<String>,
+    pub level: Option<Level>,
+    pub author_name: String,
+    pub author_profession: Option<String>,
+    pub is_mine: bool,
+    #[serde(with = "time::serde::rfc3339")]
+    pub created_at: OffsetDateTime,
+    #[serde(with = "time::serde::rfc3339::option")]
+    pub signed_at: Option<OffsetDateTime>,
+    /// A later record corrects this one.
+    pub replaced_by: Option<Uuid>,
+}
+
+/// A record with the form it was filled with.
+#[derive(Debug, Serialize, ToSchema)]
+pub struct FormRecord {
+    #[serde(flatten)]
+    pub entry: FormEntry,
+    pub patient: PatientSummary,
+    pub unit_name: String,
+    #[serde(with = "iso_date")]
+    #[schema(value_type = String, format = Date)]
+    pub visit_date: Date,
+    /// Age in months on the day of the visit, as scoring uses it.
+    pub age_months: i32,
+    pub definition: Definition,
+    /// The questions that applied.
+    pub asked: Vec<String>,
+    #[schema(value_type = BTreeMap<String, serde_json::Value>)]
+    pub answers: Answers,
+    pub result: Evaluation,
+    pub replaces: Option<Uuid>,
+    pub correction_reason: Option<String>,
+    #[serde(with = "time::serde::rfc3339::option")]
+    pub voided_at: Option<OffsetDateTime>,
+    pub voided_by_name: Option<String>,
+    pub void_reason: Option<String>,
+    /// The viewer may still change, correct or void it.
+    pub editable: bool,
+}
+
+#[derive(Debug, Deserialize, IntoParams)]
+#[into_params(parameter_in = Query)]
+pub struct PatientFormsQuery {
+    /// Only this form.
+    pub form: Option<String>,
+}
+
+#[derive(Debug, Deserialize, IntoParams)]
+#[into_params(parameter_in = Query)]
+pub struct FormRegisterQuery {
+    pub category: Category,
+    /// Only this form.
+    pub form: Option<String>,
+    pub level: Option<Level>,
+    /// First day (`YYYY-MM-DD`); the first of this month by default.
+    #[serde(default, with = "iso_date::option")]
+    #[param(value_type = Option<String>, format = Date)]
+    pub from: Option<Date>,
+    /// Last day; today by default. At most 366 days after `from`.
+    #[serde(default, with = "iso_date::option")]
+    #[param(value_type = Option<String>, format = Date)]
+    pub to: Option<Date>,
+}
+
+/// Signed forms of a period: how many at each level, and the records.
+#[derive(Debug, Serialize, ToSchema)]
+pub struct FormRegister {
+    #[serde(with = "iso_date")]
+    #[schema(value_type = String, format = Date)]
+    pub from: Date,
+    #[serde(with = "iso_date")]
+    #[schema(value_type = String, format = Date)]
+    pub to: Date,
+    pub recap: Vec<FormRecap>,
+    pub total: i64,
+    /// The newest records, at most 2000; `total` counts them all.
+    pub items: Vec<FormRegisterEntry>,
+}
+
+#[derive(Debug, Serialize, ToSchema)]
+pub struct FormRecap {
+    pub form: String,
+    pub title: String,
+    pub level: Level,
+    pub records: i64,
+    pub patients: i64,
+}
+
+#[derive(Debug, Serialize, ToSchema)]
+pub struct FormRegisterEntry {
+    pub id: Uuid,
+    pub visit_id: Uuid,
+    pub patient_id: Uuid,
+    pub mrn: String,
+    pub patient_name: String,
+    pub sex: Sex,
+    pub age_years: i32,
+    #[serde(with = "iso_date")]
+    #[schema(value_type = String, format = Date)]
+    pub visit_date: Date,
+    pub unit_name: String,
+    pub form: String,
+    pub title: String,
+    pub outcome: String,
+    pub level: Level,
+    pub author_name: String,
+    #[serde(with = "time::serde::rfc3339::option")]
+    pub signed_at: Option<OffsetDateTime>,
+}

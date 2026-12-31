@@ -1,0 +1,349 @@
+{
+	"code": "srq20",
+	"title": "Skrining kesehatan jiwa (SRQ-20)",
+	"category": "screening",
+	"group": "Kesehatan jiwa",
+	"applies": {
+		"min_age_months": 180
+	},
+	"sources": [
+		{
+			"citation": "WHO. A user's guide to the Self Reporting Questionnaire (SRQ), WHO/MNH/PSF/94.8, 1994"
+		},
+		{
+			"citation": "Batas 6 untuk Indonesia, dipakai Riskesdas",
+			"url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC7745230"
+		}
+	],
+	"sections": [
+		{
+			"title": "Dalam 30 hari terakhir",
+			"hint": "Bacakan pertanyaan apa adanya di ruang yang tertutup.",
+			"items": [
+				{
+					"id": "q1",
+					"label": "Apakah Anda sering sakit kepala?",
+					"kind": "yes_no",
+					"points": [
+						{
+							"when": {
+								"item": "q1",
+								"is": true
+							},
+							"score": 1
+						}
+					]
+				},
+				{
+					"id": "q2",
+					"label": "Apakah nafsu makan Anda buruk?",
+					"kind": "yes_no",
+					"points": [
+						{
+							"when": {
+								"item": "q2",
+								"is": true
+							},
+							"score": 1
+						}
+					]
+				},
+				{
+					"id": "q3",
+					"label": "Apakah tidur Anda tidak nyenyak?",
+					"kind": "yes_no",
+					"points": [
+						{
+							"when": {
+								"item": "q3",
+								"is": true
+							},
+							"score": 1
+						}
+					]
+				},
+				{
+					"id": "q4",
+					"label": "Apakah Anda mudah takut?",
+					"kind": "yes_no",
+					"points": [
+						{
+							"when": {
+								"item": "q4",
+								"is": true
+							},
+							"score": 1
+						}
+					]
+				},
+				{
+					"id": "q5",
+					"label": "Apakah tangan Anda gemetar?",
+					"kind": "yes_no",
+					"points": [
+						{
+							"when": {
+								"item": "q5",
+								"is": true
+							},
+							"score": 1
+						}
+					]
+				},
+				{
+					"id": "q6",
+					"label": "Apakah Anda merasa cemas, tegang atau khawatir?",
+					"kind": "yes_no",
+					"points": [
+						{
+							"when": {
+								"item": "q6",
+								"is": true
+							},
+							"score": 1
+						}
+					]
+				},
+				{
+					"id": "q7",
+					"label": "Apakah pencernaan Anda buruk?",
+					"kind": "yes_no",
+					"points": [
+						{
+							"when": {
+								"item": "q7",
+								"is": true
+							},
+							"score": 1
+						}
+					]
+				},
+				{
+					"id": "q8",
+					"label": "Apakah Anda sulit berpikir jernih?",
+					"kind": "yes_no",
+					"points": [
+						{
+							"when": {
+								"item": "q8",
+								"is": true
+							},
+							"score": 1
+						}
+					]
+				},
+				{
+					"id": "q9",
+					"label": "Apakah Anda merasa tidak bahagia?",
+					"kind": "yes_no",
+					"points": [
+						{
+							"when": {
+								"item": "q9",
+								"is": true
+							},
+							"score": 1
+						}
+					]
+				},
+				{
+					"id": "q10",
+					"label": "Apakah Anda lebih sering menangis daripada biasanya?",
+					"kind": "yes_no",
+					"points": [
+						{
+							"when": {
+								"item": "q10",
+								"is": true
+							},
+							"score": 1
+						}
+					]
+				},
+				{
+					"id": "q11",
+					"label": "Apakah Anda sulit menikmati kegiatan sehari-hari?",
+					"kind": "yes_no",
+					"points": [
+						{
+							"when": {
+								"item": "q11",
+								"is": true
+							},
+							"score": 1
+						}
+					]
+				},
+				{
+					"id": "q12",
+					"label": "Apakah Anda sulit mengambil keputusan?",
+					"kind": "yes_no",
+					"points": [
+						{
+							"when": {
+								"item": "q12",
+								"is": true
+							},
+							"score": 1
+						}
+					]
+				},
+				{
+					"id": "q13",
+					"label": "Apakah pekerjaan sehari-hari Anda terganggu?",
+					"kind": "yes_no",
+					"points": [
+						{
+							"when": {
+								"item": "q13",
+								"is": true
+							},
+							"score": 1
+						}
+					]
+				},
+				{
+					"id": "q14",
+					"label": "Apakah Anda merasa tidak mampu berperan dalam hidup?",
+					"kind": "yes_no",
+					"points": [
+						{
+							"when": {
+								"item": "q14",
+								"is": true
+							},
+							"score": 1
+						}
+					]
+				},
+				{
+					"id": "q15",
+					"label": "Apakah Anda kehilangan minat terhadap banyak hal?",
+					"kind": "yes_no",
+					"points": [
+						{
+							"when": {
+								"item": "q15",
+								"is": true
+							},
+							"score": 1
+						}
+					]
+				},
+				{
+					"id": "q16",
+					"label": "Apakah Anda merasa tidak berharga?",
+					"kind": "yes_no",
+					"points": [
+						{
+							"when": {
+								"item": "q16",
+								"is": true
+							},
+							"score": 1
+						}
+					]
+				},
+				{
+					"id": "q17",
+					"label": "Apakah Anda pernah berpikir untuk mengakhiri hidup?",
+					"kind": "yes_no",
+					"points": [
+						{
+							"when": {
+								"item": "q17",
+								"is": true
+							},
+							"score": 1
+						}
+					]
+				},
+				{
+					"id": "q18",
+					"label": "Apakah Anda merasa lelah sepanjang waktu?",
+					"kind": "yes_no",
+					"points": [
+						{
+							"when": {
+								"item": "q18",
+								"is": true
+							},
+							"score": 1
+						}
+					]
+				},
+				{
+					"id": "q19",
+					"label": "Apakah perut Anda terasa tidak enak?",
+					"kind": "yes_no",
+					"points": [
+						{
+							"when": {
+								"item": "q19",
+								"is": true
+							},
+							"score": 1
+						}
+					]
+				},
+				{
+					"id": "q20",
+					"label": "Apakah Anda mudah lelah?",
+					"kind": "yes_no",
+					"points": [
+						{
+							"when": {
+								"item": "q20",
+								"is": true
+							},
+							"score": 1
+						}
+					]
+				}
+			]
+		},
+		{
+			"title": "Catatan",
+			"items": [
+				{
+					"id": "note",
+					"label": "Keterangan",
+					"kind": "long_text",
+					"optional": true
+				}
+			]
+		}
+	],
+	"scores": [
+		{
+			"id": "total",
+			"label": "Skor SRQ-20",
+			"bands": [
+				{
+					"min": 0,
+					"max": 5,
+					"label": "Tidak ada tanda gangguan mental emosional",
+					"level": "normal"
+				},
+				{
+					"min": 6,
+					"max": 20,
+					"label": "Ada tanda gangguan mental emosional",
+					"level": "high",
+					"advice": "Rujuk ke dokter, psikolog klinis atau psikiater untuk wawancara lanjutan."
+				}
+			]
+		}
+	],
+	"alerts": [
+		{
+			"when": {
+				"item": "q17",
+				"is": true
+			},
+			"label": "Ada pikiran mengakhiri hidup",
+			"level": "critical",
+			"advice": "Jangan tinggalkan pasien sendiri. Nilai risikonya sekarang dan hubungi dokter atau psikiater."
+		}
+	]
+}

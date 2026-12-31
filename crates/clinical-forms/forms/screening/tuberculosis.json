@@ -1,0 +1,257 @@
+{
+	"code": "tuberculosis",
+	"title": "Skrining TBC",
+	"category": "screening",
+	"group": "Penyakit menular",
+	"sources": [
+		{
+			"citation": "WHO consolidated guidelines on tuberculosis. Module 2: screening, 2021",
+			"url": "https://tbksp.who.int/en/node/1320"
+		},
+		{
+			"citation": "Permenkes No. 67 Tahun 2016 tentang Penanggulangan Tuberkulosis"
+		}
+	],
+	"sections": [
+		{
+			"title": "Riwayat",
+			"items": [
+				{
+					"id": "contact",
+					"label": "Kontak dengan pasien TBC",
+					"kind": "choice",
+					"options": [
+						{
+							"value": "none",
+							"label": "Tidak ada"
+						},
+						{
+							"value": "household",
+							"label": "Serumah"
+						},
+						{
+							"value": "close",
+							"label": "Kontak erat, tidak serumah"
+						}
+					]
+				},
+				{
+					"id": "contact_type",
+					"label": "Jenis TBC pada pasien sumber",
+					"kind": "choice",
+					"options": [
+						{
+							"value": "bacteriological",
+							"label": "Paru, terkonfirmasi bakteriologis"
+						},
+						{
+							"value": "clinical",
+							"label": "Paru, terdiagnosis klinis"
+						},
+						{
+							"value": "extrapulmonary",
+							"label": "Ekstraparu"
+						},
+						{
+							"value": "unknown",
+							"label": "Tidak tahu"
+						}
+					],
+					"show_if": {
+						"item": "contact",
+						"any_of": ["household", "close"]
+					}
+				},
+				{
+					"id": "previous_tb",
+					"label": "Pernah sakit TBC",
+					"kind": "choice",
+					"options": [
+						{
+							"value": "no",
+							"label": "Tidak"
+						},
+						{
+							"value": "completed",
+							"label": "Ya, pengobatan selesai"
+						},
+						{
+							"value": "incomplete",
+							"label": "Ya, pengobatan tidak selesai"
+						}
+					]
+				}
+			]
+		},
+		{
+			"title": "Gejala",
+			"items": [
+				{
+					"id": "cough",
+					"label": "Batuk, berapa pun lamanya",
+					"kind": "yes_no"
+				},
+				{
+					"id": "weight_loss",
+					"label": "Berat badan turun, tidak naik, atau nafsu makan turun tanpa sebab jelas",
+					"kind": "yes_no"
+				},
+				{
+					"id": "fever",
+					"label": "Demam yang tidak diketahui sebabnya",
+					"kind": "yes_no"
+				},
+				{
+					"id": "night_sweats",
+					"label": "Berkeringat malam tanpa kegiatan",
+					"kind": "yes_no"
+				},
+				{
+					"id": "other_symptoms",
+					"label": "Gejala lain",
+					"kind": "text",
+					"optional": true
+				}
+			]
+		},
+		{
+			"title": "Faktor risiko",
+			"items": [
+				{
+					"id": "hiv",
+					"label": "Hidup dengan HIV",
+					"kind": "yes_no"
+				},
+				{
+					"id": "diabetes",
+					"label": "Diabetes",
+					"kind": "yes_no"
+				},
+				{
+					"id": "smoker",
+					"label": "Merokok",
+					"kind": "yes_no"
+				},
+				{
+					"id": "prison",
+					"label": "Warga binaan pemasyarakatan",
+					"kind": "yes_no"
+				},
+				{
+					"id": "crowded_housing",
+					"label": "Tinggal di asrama, pengungsian atau permukiman padat",
+					"kind": "yes_no"
+				}
+			]
+		},
+		{
+			"title": "Rontgen dada",
+			"items": [
+				{
+					"id": "chest_xray",
+					"label": "Hasil rontgen dada",
+					"kind": "choice",
+					"options": [
+						{
+							"value": "not_done",
+							"label": "Belum dilakukan"
+						},
+						{
+							"value": "normal",
+							"label": "Normal"
+						},
+						{
+							"value": "tb",
+							"label": "Kelainan mengarah TBC"
+						},
+						{
+							"value": "other",
+							"label": "Kelainan lain"
+						}
+					]
+				},
+				{
+					"id": "note",
+					"label": "Keterangan",
+					"kind": "long_text",
+					"optional": true
+				}
+			]
+		}
+	],
+	"conclusions": [
+		{
+			"when": {
+				"any": [
+					{
+						"item": "cough",
+						"is": true
+					},
+					{
+						"item": "weight_loss",
+						"is": true
+					},
+					{
+						"item": "fever",
+						"is": true
+					},
+					{
+						"item": "night_sweats",
+						"is": true
+					},
+					{
+						"item": "chest_xray",
+						"is": "tb"
+					}
+				]
+			},
+			"label": "Terduga TBC",
+			"level": "high",
+			"advice": "Lakukan tes cepat molekuler (TCM) dahak dan catat di SITB."
+		},
+		{
+			"when": {
+				"item": "contact",
+				"any_of": ["household", "close"]
+			},
+			"label": "Kontak TBC tanpa gejala",
+			"level": "moderate",
+			"advice": "Lakukan investigasi kontak dan pertimbangkan terapi pencegahan TBC (TPT)."
+		},
+		{
+			"when": {
+				"any": [
+					{
+						"item": "hiv",
+						"is": true
+					},
+					{
+						"item": "previous_tb",
+						"any_of": ["completed", "incomplete"]
+					}
+				]
+			},
+			"label": "Kelompok berisiko tanpa gejala",
+			"level": "moderate",
+			"advice": "Anjurkan rontgen dada dan skrining ulang setiap kunjungan."
+		},
+		{
+			"when": {
+				"otherwise": true
+			},
+			"label": "Tidak ada tanda TBC",
+			"level": "normal"
+		}
+	],
+	"alerts": [
+		{
+			"when": {
+				"item": "previous_tb",
+				"is": "incomplete"
+			},
+			"label": "Pernah putus berobat TBC",
+			"level": "high",
+			"advice": "Periksa kemungkinan TBC resisten obat."
+		}
+	]
+}

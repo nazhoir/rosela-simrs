@@ -421,6 +421,7 @@ export const messages = {
 	'permission.emr.record.read': 'Melihat rekam medis kunjungan',
 	'permission.emr.vital.record': 'Mencatat tanda-tanda vital',
 	'permission.emr.note.write': 'Menulis dan menandatangani CPPT',
+	'permission.emr.form.record': 'Mengisi dan menandatangani skrining dan formulir klinis',
 	'permission.emr.diagnosis.write': 'Mengode diagnosis dan tindakan',
 	'permission.emr.prescription.write': 'Menulis resep',
 	'permission.emr.allergy.write': 'Mencatat alergi pasien',
@@ -559,6 +560,7 @@ export const messages = {
 
 	// Navigation: outpatient services
 	'nav.registration': 'Pendaftaran',
+	'nav.screening': 'Skrining',
 	'nav.visits': 'Kunjungan hari ini',
 	'nav.schedules': 'Jadwal praktik',
 
@@ -675,6 +677,22 @@ export const messages = {
 	'emr.note_not_correctable': 'Catatan ini sudah diperbaiki atau belum ditandatangani.',
 	'emr.correction_window_passed':
 		'Catatan hanya bisa diperbaiki dalam 2 x 24 jam setelah ditandatangani.',
+	'form.not_found': 'Formulir tidak ditemukan.',
+	'form.record_not_found': 'Formulir ini tidak ditemukan atau masih draf petugas lain.',
+	'form.answer_invalid': 'Jawaban tidak sesuai dengan pertanyaannya.',
+	'form.answer_out_of_range': 'Angka di luar rentang yang wajar. Periksa kembali.',
+	'form.incomplete': 'Jawab semua pertanyaan wajib sebelum menandatangani.',
+	'form.empty': 'Isi paling sedikit satu pertanyaan.',
+	'form.already_signed': 'Formulir sudah ditandatangani. Gunakan koreksi untuk mengubahnya.',
+	'form.not_correctable': 'Formulir ini sudah dikoreksi, dibatalkan atau belum ditandatangani.',
+	'form.status.draft': 'Draf',
+	'form.status.signed': 'Ditandatangani',
+	'form.status.voided': 'Dibatalkan',
+	'form.level.normal': 'Normal',
+	'form.level.low': 'Rendah',
+	'form.level.moderate': 'Sedang',
+	'form.level.high': 'Tinggi',
+	'form.level.critical': 'Gawat',
 	'emr.code_unknown': 'Kode tidak ditemukan di versi kode yang aktif.',
 	'emr.diagnosis_exists': 'Diagnosis ini sudah dicatat untuk kunjungan ini.',
 	'emr.primary_exists': 'Diagnosis primer sudah ada. Tambahkan sebagai diagnosis sekunder.',

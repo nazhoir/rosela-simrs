@@ -1,0 +1,21 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE emr.form_record\n         SET answers = $3, result = $4, outcome = $5, level = $6, status = $7, signed_at = $8,\n             updated_at = now()\n         WHERE facility_id = $1 AND id = $2 AND status = 'draft'",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid",
+        "Jsonb",
+        "Jsonb",
+        "Text",
+        "Text",
+        "Text",
+        "Timestamptz"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "b41e7146c9a30b7415cc63012db0e3261e92678a3a6a482aa28d619ff7c74ccd"
+}
