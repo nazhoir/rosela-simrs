@@ -72,6 +72,8 @@ pub mod codes {
     pub const SATUSEHAT_READ: &str = "integration.satusehat.read";
     pub const SATUSEHAT_MANAGE: &str = "integration.satusehat.manage";
     pub const STOCK_READ: &str = "pharmacy.stock.read";
+    pub const STOCK_REQUEST: &str = "pharmacy.stock.request";
+    pub const RECEIPT_VERIFY: &str = "pharmacy.receipt.verify";
     pub const STOCK_MANAGE: &str = "pharmacy.stock.manage";
     pub const LAB_TEST_MANAGE: &str = "lab.test.manage";
     pub const LAB_ORDER_CREATE: &str = "lab.order.create";
@@ -191,6 +193,8 @@ pub mod codes {
         SATUSEHAT_READ,
         SATUSEHAT_MANAGE,
         STOCK_READ,
+        STOCK_REQUEST,
+        RECEIPT_VERIFY,
         STOCK_MANAGE,
         LAB_TEST_MANAGE,
         LAB_ORDER_CREATE,

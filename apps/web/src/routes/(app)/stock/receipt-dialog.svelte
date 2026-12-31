@@ -2,12 +2,13 @@
 <!-- Goods received from a supplier, batch by batch, as on the invoice. -->
 <script lang="ts">
 	import type { Schemas } from '@rosela/api-client';
-	import { errorText, formatRupiah } from '@rosela/i18n';
-	import { Button, Dialog, Field, Input, Select, Table } from '@rosela/ui';
+	import { errorText } from '@rosela/i18n';
+	import { Dialog, Field, Input, Select } from '@rosela/ui';
 	import { api } from '#lib/api.js';
 	import FormActions from '#lib/components/form-actions.svelte';
 	import { session } from '#lib/session.svelte.js';
-	import { drugName } from './batches.js';
+	import { blankReceiptLine } from './batches.js';
+	import ReceiptLines from './receipt-lines.svelte';
 
 	let {
 		open = $bindable(),
@@ -33,20 +34,6 @@
 		failure = null;
 	}
 
-	type ReceiptLine = {
-		drug_id: string;
-		batch_no: string;
-		expiry_date: string;
-		quantity: string;
-		unit_cost: string;
-	};
-	const blankReceiptLine = (): ReceiptLine => ({
-		drug_id: '',
-		batch_no: '',
-		expiry_date: '',
-		quantity: '',
-		unit_cost: ''
-	});
 	let receipt = $state({
 		store_id: '',
 		supplier_id: '',
@@ -55,13 +42,6 @@
 		note: '',
 		items: [blankReceiptLine()]
 	});
-	const receiptTotal = $derived(
-		receipt.items.reduce(
-			(sum, l) => sum + (Number(l.quantity) || 0) * (Number(l.unit_cost) || 0),
-			0
-		)
-	);
-
 	async function saveReceipt(e: SubmitEvent) {
 		e.preventDefault();
 		busy = true;
@@ -110,80 +90,7 @@
 				<Input id="r-date" type="date" bind:value={receipt.invoice_date} />
 			</Field>
 		</div>
-		<div class="overflow-x-auto">
-			<Table.Root class="w-full min-w-200 text-left text-sm">
-				<Table.Header class="border-b text-muted-foreground">
-					<Table.Row>
-						<Table.Head class="px-2 py-2 font-medium">Obat</Table.Head>
-						<Table.Head class="px-2 py-2 font-medium">No. batch</Table.Head>
-						<Table.Head class="px-2 py-2 font-medium">Kedaluwarsa</Table.Head>
-						<Table.Head class="px-2 py-2 font-medium">Jumlah</Table.Head>
-						<Table.Head class="px-2 py-2 font-medium">Harga beli satuan</Table.Head>
-						<Table.Head></Table.Head>
-					</Table.Row>
-				</Table.Header>
-				<Table.Body>
-					{#each receipt.items as line, i (i)}
-						<Table.Row>
-							<Table.Cell class="px-2 py-1.5">
-								<Select bind:value={line.drug_id} aria-label="Obat baris {i + 1}">
-									<option value="" disabled>Pilih obat</option>
-									{#each drugs as d (d.id)}<option value={d.id}>
-											{drugName(drugs, d.id)}
-										</option>{/each}
-								</Select>
-							</Table.Cell>
-							<Table.Cell class="px-2 py-1.5">
-								<Input bind:value={line.batch_no} aria-label="Nomor batch baris {i + 1}" />
-							</Table.Cell>
-							<Table.Cell class="px-2 py-1.5">
-								<Input
-									type="date"
-									bind:value={line.expiry_date}
-									aria-label="Kedaluwarsa baris {i + 1}"
-								/>
-							</Table.Cell>
-							<Table.Cell class="px-2 py-1.5">
-								<Input
-									bind:value={line.quantity}
-									inputmode="decimal"
-									aria-label="Jumlah baris {i + 1}"
-								/>
-							</Table.Cell>
-							<Table.Cell class="px-2 py-1.5">
-								<Input
-									bind:value={line.unit_cost}
-									inputmode="decimal"
-									aria-label="Harga beli baris {i + 1}"
-								/>
-							</Table.Cell>
-							<Table.Cell class="px-2 py-1.5 text-right">
-								{#if receipt.items.length > 1}
-									<Button
-										size="sm"
-										variant="ghost"
-										onclick={() => (receipt.items = receipt.items.filter((_, j) => j !== i))}
-									>
-										Hapus
-									</Button>
-								{/if}
-							</Table.Cell>
-						</Table.Row>
-					{/each}
-				</Table.Body>
-			</Table.Root>
-		</div>
-		<div class="flex flex-wrap items-center justify-between gap-3">
-			<Button
-				variant="outline"
-				onclick={() => (receipt.items = [...receipt.items, blankReceiptLine()])}
-			>
-				Tambah baris
-			</Button>
-			<p class="text-sm">
-				Nilai faktur <strong class="tabular-nums">{formatRupiah(receiptTotal.toFixed(2))}</strong>
-			</p>
-		</div>
+		<ReceiptLines bind:lines={receipt.items} {drugs} />
 		<Field label="Catatan" id="r-note">
 			<Input id="r-note" bind:value={receipt.note} />
 		</Field>

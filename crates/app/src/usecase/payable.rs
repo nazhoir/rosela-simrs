@@ -485,6 +485,52 @@ async fn changeable(tx: &mut Tx, facility: Uuid, id: Uuid) -> AppResult<PayableR
     Ok(row)
 }
 
+/// Goods of a receipt went back to the supplier: the facility owes that
+/// much less. What was already paid is not touched; the amount taken off is
+/// returned.
+pub(crate) async fn returned(
+    tx: &mut Tx,
+    facility: Uuid,
+    by: Uuid,
+    receipt_id: Uuid,
+    value: Decimal,
+) -> AppResult<Decimal> {
+    let Some(id) = repo::payable_of_receipt(tx, facility, receipt_id).await? else {
+        return Ok(Decimal::ZERO);
+    };
+    repo::lock_payables(tx, facility, &[id]).await?;
+    let row = one(tx, facility, id).await?;
+    let off = value.round_dp(2).min(row.amount - row.settled);
+    if row.status != PayableStatus::Open.as_str() || off <= Decimal::ZERO {
+        return Ok(Decimal::ZERO);
+    }
+    let total = row.amount - off;
+    let status = if total == row.settled {
+        // Nothing was paid and everything went back.
+        if total.is_zero() {
+            PayableStatus::Void
+        } else {
+            PayableStatus::Settled
+        }
+    } else {
+        PayableStatus::Open
+    };
+    repo::update_payable(
+        tx,
+        &PayableChange {
+            id,
+            facility_id: facility,
+            invoice_no: row.invoice_no.as_deref(),
+            amount: if total.is_zero() { row.amount } else { total },
+            due_on: row.due_on,
+            status: status.as_str(),
+        },
+    )
+    .await?;
+    journal_change(tx, facility, by, &row, -off).await?;
+    Ok(off)
+}
+
 /// Makes an open debt match the invoice that came with it.
 pub async fn change_payable(
     app: &App,

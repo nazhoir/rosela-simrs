@@ -138,7 +138,7 @@
 					href: '/(app)/stock',
 					label: t('nav.stock'),
 					icon: 'stock',
-					perm: 'pharmacy.stock.read'
+					perm: ['pharmacy.stock.read', 'pharmacy.stock.request']
 				},
 				{
 					href: '/(app)/supplies',

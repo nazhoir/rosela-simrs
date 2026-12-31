@@ -94,21 +94,6 @@ pub async fn list_stores(c: &mut PgConnection, facility_id: Uuid) -> sqlx::Resul
     .await
 }
 
-/// The store the outpatient pharmacy dispenses from, if the facility has one.
-pub async fn outpatient_store(
-    c: &mut PgConnection,
-    facility_id: Uuid,
-) -> sqlx::Result<Option<StoreRow>> {
-    sqlx::query_as!(
-        StoreRow,
-        "SELECT id, facility_id, code, name, kind, serves_outpatient, is_active
-         FROM pharmacy.store WHERE facility_id = $1 AND serves_outpatient",
-        facility_id
-    )
-    .fetch_optional(c)
-    .await
-}
-
 #[derive(Debug, Clone)]
 pub struct SupplierRow {
     pub id: Uuid,
@@ -479,6 +464,43 @@ pub async fn summary(
     .await
 }
 
+/// The same at the end of an earlier day, added up from the stock ledger.
+pub async fn summary_on(
+    c: &mut PgConnection,
+    facility_id: Uuid,
+    store_id: Option<Uuid>,
+    query: Option<&str>,
+    day: Date,
+) -> sqlx::Result<Vec<SummaryRow>> {
+    sqlx::query_as!(
+        SummaryRow,
+        r#"SELECT d.id AS drug_id, d.code, d.name, d.strength, d.unit, d.min_stock,
+                  coalesce(sum(s.quantity) FILTER (WHERE b.expiry_date >= $4), 0) AS "quantity!",
+                  coalesce(sum(s.quantity) FILTER (WHERE b.expiry_date < $4), 0) AS "expired!",
+                  min(b.expiry_date) FILTER (WHERE b.expiry_date >= $4) AS nearest_expiry
+           FROM pharmacy.drug d
+           LEFT JOIN (
+               SELECT m.drug_id, m.batch_id, sum(m.quantity) AS quantity
+               FROM pharmacy.stock_movement m JOIN core.facility f ON f.id = m.facility_id
+               WHERE m.facility_id = $1 AND ($2::uuid IS NULL OR m.store_id = $2)
+                 AND (m.created_at AT TIME ZONE f.time_zone)::date <= $4
+               GROUP BY m.drug_id, m.batch_id HAVING sum(m.quantity) > 0) s ON s.drug_id = d.id
+           LEFT JOIN pharmacy.batch b ON b.id = s.batch_id
+           WHERE d.facility_id = $1 AND d.is_active
+             AND ($3::text IS NULL OR d.name ILIKE '%' || $3 || '%'
+                  OR d.generic_name ILIKE '%' || $3 || '%' OR d.code = upper($3))
+           GROUP BY d.id
+           ORDER BY d.name
+           LIMIT 500"#,
+        facility_id,
+        store_id,
+        query,
+        day
+    )
+    .fetch_all(c)
+    .await
+}
+
 /// Usable (not expired) stock of a drug in a store.
 pub async fn available(
     c: &mut PgConnection,
@@ -514,6 +536,11 @@ pub struct DocRow {
     pub user_name: String,
     pub created_at: OffsetDateTime,
     pub item_count: i64,
+    /// Why goods were destroyed or returned.
+    pub reason: Option<String>,
+    pub verified_by_name: Option<String>,
+    pub verified_at: Option<OffsetDateTime>,
+    pub verify_note: Option<String>,
 }
 
 #[allow(clippy::too_many_arguments)]
@@ -584,19 +611,21 @@ pub async fn insert_transfer(
     from: Uuid,
     to: Uuid,
     note: Option<&str>,
+    request_id: Option<Uuid>,
     user: Uuid,
 ) -> sqlx::Result<()> {
     sqlx::query!(
         "INSERT INTO pharmacy.transfer (id, facility_id, number, from_store_id, to_store_id, note,
-                created_by)
-         VALUES ($1, $2, $3, $4, $5, $6, $7)",
+                created_by, request_id)
+         VALUES ($1, $2, $3, $4, $5, $6, $7, $8)",
         id,
         facility_id,
         number,
         from,
         to,
         note,
-        user
+        user,
+        request_id
     )
     .execute(c)
     .await?;
@@ -679,30 +708,42 @@ pub async fn insert_count_item(
     Ok(())
 }
 
-/// Receipts, transfers and stock counts, newest first.
+/// Every document of the pharmacy store, newest first.
 pub async fn documents(
     c: &mut PgConnection,
     facility_id: Uuid,
     id: Option<Uuid>,
+    kind: Option<&str>,
     limit: i64,
 ) -> sqlx::Result<Vec<DocRow>> {
     sqlx::query_as!(
         DocRow,
-        "SELECT r.id AS \"id!\", 'receipt' AS \"kind!\", r.number AS \"number!\",
-                s.name AS \"store_name!\", sp.name AS other_name,
-                r.invoice_no AS reference, r.note, a.display_name AS \"user_name!\",
-                r.received_at AS \"created_at!\",
-                (SELECT count(*) FROM pharmacy.receipt_item i WHERE i.receipt_id = r.id) AS \"item_count!\"
+        "SELECT x.id AS \"id!\", x.kind AS \"kind!\", x.number AS \"number!\",
+                x.store_name AS \"store_name!\", x.other_name, x.reference, x.note,
+                x.user_name AS \"user_name!\", x.created_at AS \"created_at!\",
+                x.item_count AS \"item_count!\", x.reason, x.verified_by_name, x.verified_at,
+                x.verify_note
+         FROM (
+         SELECT r.id, 'receipt' AS kind, r.number,
+                s.name AS store_name, sp.name AS other_name,
+                r.invoice_no AS reference, r.note, a.display_name AS user_name,
+                r.received_at AS created_at,
+                (SELECT count(*) FROM pharmacy.receipt_item i WHERE i.receipt_id = r.id) AS item_count,
+                NULL::text AS reason, v.display_name AS verified_by_name, r.verified_at,
+                r.verify_note
          FROM pharmacy.receipt r
          JOIN pharmacy.store s ON s.id = r.store_id
          JOIN pharmacy.supplier sp ON sp.id = r.supplier_id
          JOIN iam.user_account a ON a.id = r.received_by
+         LEFT JOIN iam.user_account v ON v.id = r.verified_by
          WHERE r.facility_id = $1 AND ($3::uuid IS NULL OR r.id = $3)
          UNION ALL
-         SELECT t.id, 'transfer', t.number, s.name, s2.name, NULL, t.note, a.display_name,
+         SELECT t.id, 'transfer', t.number, s.name, s2.name, q.number, t.note, a.display_name,
                 t.created_at,
-                (SELECT count(*) FROM pharmacy.transfer_item i WHERE i.transfer_id = t.id)
+                (SELECT count(*) FROM pharmacy.transfer_item i WHERE i.transfer_id = t.id),
+                NULL, NULL, NULL, NULL
          FROM pharmacy.transfer t
+         LEFT JOIN pharmacy.stock_request q ON q.id = t.request_id
          JOIN pharmacy.store s ON s.id = t.from_store_id
          JOIN pharmacy.store s2 ON s2.id = t.to_store_id
          JOIN iam.user_account a ON a.id = t.created_by
@@ -710,16 +751,33 @@ pub async fn documents(
          UNION ALL
          SELECT k.id, 'stock_count', k.number, s.name, NULL, NULL, k.note, a.display_name,
                 k.posted_at,
-                (SELECT count(*) FROM pharmacy.stock_count_item i WHERE i.stock_count_id = k.id)
+                (SELECT count(*) FROM pharmacy.stock_count_item i WHERE i.stock_count_id = k.id),
+                NULL, NULL, NULL, NULL
          FROM pharmacy.stock_count k
          JOIN pharmacy.store s ON s.id = k.store_id
          JOIN iam.user_account a ON a.id = k.counted_by
          WHERE k.facility_id = $1 AND ($3::uuid IS NULL OR k.id = $3)
-         ORDER BY 9 DESC
+         UNION ALL
+         SELECT d.id, d.kind, d.number, s.name, coalesce(u.name, d.party, sp.name),
+                coalesce(q.number, r.number), d.note, a.display_name, d.created_at,
+                (SELECT count(*) FROM pharmacy.stock_document_item i WHERE i.document_id = d.id),
+                d.reason, NULL, NULL, NULL
+         FROM pharmacy.stock_document d
+         JOIN pharmacy.store s ON s.id = d.store_id
+         JOIN iam.user_account a ON a.id = d.created_by
+         LEFT JOIN core.unit u ON u.id = d.unit_id
+         LEFT JOIN pharmacy.receipt r ON r.id = d.receipt_id
+         LEFT JOIN pharmacy.supplier sp ON sp.id = r.supplier_id
+         LEFT JOIN pharmacy.stock_request q ON q.id = d.request_id
+         WHERE d.facility_id = $1 AND ($3::uuid IS NULL OR d.id = $3)
+         ) x
+         WHERE $4::text IS NULL OR x.kind = $4
+         ORDER BY x.created_at DESC
          LIMIT $2",
         facility_id,
         limit,
-        id
+        id,
+        kind
     )
     .fetch_all(c)
     .await
@@ -728,6 +786,8 @@ pub async fn documents(
 /// One line of a document: which drug and batch, how much.
 #[derive(Debug, Clone)]
 pub struct DocLineRow {
+    pub batch_id: Uuid,
+    pub drug_id: Uuid,
     pub drug_name: String,
     pub unit: String,
     pub batch_no: String,
@@ -738,7 +798,7 @@ pub struct DocLineRow {
     pub reason: Option<String>,
 }
 
-/// The lines of a receipt, transfer or stock count.
+/// The lines of a document.
 pub async fn document_lines(
     c: &mut PgConnection,
     facility_id: Uuid,
@@ -746,7 +806,7 @@ pub async fn document_lines(
 ) -> sqlx::Result<Vec<DocLineRow>> {
     sqlx::query_as!(
         DocLineRow,
-        "SELECT d.name AS \"drug_name!\", d.unit AS \"unit!\", b.batch_no AS \"batch_no!\",
+        "SELECT x.batch_id AS \"batch_id!\", x.drug_id AS \"drug_id!\", d.name AS \"drug_name!\", d.unit AS \"unit!\", b.batch_no AS \"batch_no!\",
                 b.expiry_date AS \"expiry_date!\", x.quantity AS \"quantity!\", x.unit_cost,
                 x.system_qty, x.reason
          FROM (
@@ -759,6 +819,9 @@ pub async fn document_lines(
              UNION ALL
              SELECT batch_id, drug_id, counted_qty, NULL, system_qty, reason
              FROM pharmacy.stock_count_item WHERE facility_id = $1 AND stock_count_id = $2
+             UNION ALL
+             SELECT batch_id, drug_id, quantity, unit_cost, NULL, NULL
+             FROM pharmacy.stock_document_item WHERE facility_id = $1 AND document_id = $2
          ) x
          JOIN pharmacy.drug d ON d.id = x.drug_id
          JOIN pharmacy.batch b ON b.id = x.batch_id

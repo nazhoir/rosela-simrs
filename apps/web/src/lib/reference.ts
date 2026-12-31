@@ -17,6 +17,14 @@ export async function activeUnits(facility_id: string, kind: Schemas['Unit']['ki
 	return { units: (data?.items ?? []).filter((u) => u.kind === kind && u.is_active), error };
 }
 
+/** Every unit in use, whatever its kind. */
+export async function allUnits(facility_id: string): Promise<Schemas['Unit'][]> {
+	const { data } = await api.GET('/api/v1/facilities/{facility_id}/units', {
+		params: { path: { facility_id } }
+	});
+	return (data?.items ?? []).filter((u) => u.is_active);
+}
+
 /** The employees who work here now. */
 export async function activeEmployees(facility_id: string): Promise<Schemas['Employee'][]> {
 	const { data } = await api.GET('/api/v1/facilities/{facility_id}/employees', {

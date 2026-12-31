@@ -1,0 +1,19 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO pharmacy.stock_request_item (id, facility_id, request_id, position,\n                    drug_id, quantity)\n             VALUES ($1, $2, $3, $4, $5, $6)",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid",
+        "Uuid",
+        "Int2",
+        "Uuid",
+        "Numeric"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "c2e5aff3d6bf6758303c1c30df31a188ed06efa53a4d3b5444932e9eaabeb4e6"
+}

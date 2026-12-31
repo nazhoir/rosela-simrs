@@ -16,9 +16,12 @@ pub struct Store {
     pub code: String,
     pub name: String,
     pub kind: StoreKind,
-    /// The outpatient pharmacy dispenses from this store.
+    /// The outpatient pharmacy dispenses from this store, and so does every
+    /// unit no other store serves.
     pub serves_outpatient: bool,
     pub is_active: bool,
+    /// The units this store dispenses for.
+    pub unit_ids: Vec<Uuid>,
 }
 
 #[derive(Debug, Deserialize, ToSchema)]
@@ -33,6 +36,10 @@ pub struct StoreInput {
     pub serves_outpatient: bool,
     #[serde(default = "crate::dto::yes")]
     pub is_active: bool,
+    /// The units it dispenses for, taken from other stores; unchanged when
+    /// left out.
+    #[serde(default)]
+    pub unit_ids: Option<Vec<Uuid>>,
 }
 
 #[derive(Debug, Serialize, ToSchema)]
@@ -74,6 +81,10 @@ pub struct StockQuery {
     /// Only drugs at or below their minimum stock.
     #[serde(default)]
     pub low: bool,
+    /// Stock at the end of this day; now when left out.
+    #[serde(default, with = "iso_date::option")]
+    #[param(value_type = Option<String>, format = Date)]
+    pub on: Option<Date>,
 }
 
 /// Stock of one drug, summed over the chosen stores.
@@ -215,7 +226,13 @@ pub struct StockCountInput {
     pub items: Vec<CountItemInput>,
 }
 
-/// A receipt, transfer or stock count.
+#[derive(Debug, Deserialize, IntoParams)]
+#[into_params(parameter_in = Query)]
+pub struct StockDocumentQuery {
+    pub kind: Option<StockDocument>,
+}
+
+/// A document of the pharmacy store.
 #[derive(Debug, Serialize, ToSchema)]
 pub struct StockDocumentEntry {
     pub id: Uuid,
@@ -223,19 +240,30 @@ pub struct StockDocumentEntry {
     pub number: String,
     /// The receiving store; for a transfer, the store it left.
     pub store_name: String,
-    /// The supplier of a receipt, or the store a transfer went to.
+    /// The supplier, whoever gave the goods, or the store or unit that got
+    /// them.
     pub other_name: Option<String>,
-    /// The supplier's invoice number of a receipt.
+    /// The supplier's invoice number of a receipt, or the number of the
+    /// request or receipt a document follows.
     pub reference: Option<String>,
     pub note: Option<String>,
     pub user_name: String,
     #[serde(with = "time::serde::rfc3339")]
     pub created_at: OffsetDateTime,
     pub item_count: i64,
+    /// Why goods were destroyed or returned.
+    pub reason: Option<String>,
+    /// Who checked a receipt; none until someone did.
+    pub verified_by_name: Option<String>,
+    #[serde(with = "time::serde::rfc3339::option")]
+    pub verified_at: Option<OffsetDateTime>,
+    pub verify_note: Option<String>,
 }
 
 #[derive(Debug, Serialize, ToSchema)]
 pub struct StockDocumentLine {
+    pub batch_id: Uuid,
+    pub drug_id: Uuid,
     pub drug_name: String,
     pub unit: String,
     pub batch_no: String,

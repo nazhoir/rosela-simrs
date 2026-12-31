@@ -44,6 +44,34 @@ code_enum! {
 }
 
 code_enum! {
+    /// What an entry of the drug list is.
+    pub enum DrugKind {
+        Drug => "drug",
+        /// Medical supplies that are used up (BMHP).
+        Supply => "supply",
+        /// Devices (alkes).
+        Device => "device",
+    }
+}
+
+code_enum! {
+    /// Who may get a drug and how (golongan obat).
+    pub enum DrugClass {
+        /// Obat bebas.
+        Otc => "otc",
+        /// Obat bebas terbatas.
+        LimitedOtc => "limited_otc",
+        /// Obat keras.
+        Prescription => "prescription",
+        Psychotropic => "psychotropic",
+        Narcotic => "narcotic",
+        Precursor => "precursor",
+        /// Obat tradisional, herbal.
+        Traditional => "traditional",
+    }
+}
+
+code_enum! {
     pub enum DrugForm {
         Tablet => "tablet",
         Capsule => "capsule",

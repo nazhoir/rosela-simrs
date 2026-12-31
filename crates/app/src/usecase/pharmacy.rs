@@ -20,7 +20,7 @@ use rosela_db::repo::pharmacy::{
     self as repo, DispenseItemRow, DispenseRow, DrugRow, ReviewRow, WorkRow,
 };
 use rosela_db::repo::{emr, patient};
-use rosela_domain::emr::{DrugForm, PrescriptionStatus, ReceiverRelation};
+use rosela_domain::emr::{DrugClass, DrugForm, DrugKind, PrescriptionStatus, ReceiverRelation};
 use rosela_domain::facility::validate_code;
 use rosela_domain::ids::FacilityId;
 use rosela_domain::patient::Sex;
@@ -40,6 +40,13 @@ fn drug_dto(d: DrugRow) -> Drug {
         kfa_code: d.kfa_code,
         is_active: d.is_active,
         min_stock: d.min_stock,
+        kind: DrugKind::parse(&d.kind).unwrap_or(DrugKind::Drug),
+        drug_class: d.drug_class.as_deref().and_then(DrugClass::parse),
+        category: d.category,
+        manufacturer: d.manufacturer,
+        purchase_unit: d.purchase_unit,
+        per_purchase: d.per_purchase,
+        high_alert: d.high_alert,
     }
 }
 
@@ -61,6 +68,22 @@ fn fill(row: &mut DrugRow, input: &DrugInput) -> AppResult<()> {
         }
         row.min_stock = m;
     }
+    if let Some(kind) = input.kind {
+        row.kind = kind.as_str().into();
+    }
+    row.drug_class = input.drug_class.map(|c| c.as_str().into());
+    row.category = validate::optional("category", input.category.as_deref(), 100)?;
+    row.manufacturer = validate::optional("manufacturer", input.manufacturer.as_deref(), 200)?;
+    row.purchase_unit = validate::optional("purchase_unit", input.purchase_unit.as_deref(), 40)?;
+    let per = input.per_purchase.unwrap_or(rust_decimal::Decimal::ONE);
+    if per.is_sign_negative() || per.is_zero() || per.scale() > 2 {
+        return Err(AppError::invalid(
+            "per_purchase",
+            "pharmacy.quantity_invalid",
+        ));
+    }
+    row.per_purchase = per;
+    row.high_alert = input.high_alert;
     Ok(())
 }
 
@@ -104,6 +127,13 @@ pub async fn create(
         kfa_code: None,
         is_active: true,
         min_stock: rust_decimal::Decimal::ZERO,
+        kind: DrugKind::Drug.as_str().into(),
+        drug_class: None,
+        category: None,
+        manufacturer: None,
+        purchase_unit: None,
+        per_purchase: rust_decimal::Decimal::ONE,
+        high_alert: false,
     };
     fill(&mut row, input)?;
     let mut tx = app.facility_tx(facility).await?;
@@ -198,7 +228,8 @@ async fn load(tx: &mut Tx, facility: Uuid, id: Uuid) -> AppResult<PharmacyPrescr
             continue;
         }
         if let Some(d) = repo::get_drug(tx, facility, item.drug_id).await? {
-            let available = crate::usecase::stock::outpatient_available(tx, facility, d.id).await?;
+            let available =
+                crate::usecase::stock::available_for(tx, facility, w.unit_id, d.id).await?;
             prices.push(DrugPrice {
                 drug_id: d.id,
                 unit: d.unit,
@@ -496,6 +527,7 @@ pub async fn dispense(
     crate::usecase::stock::take_for_dispense(
         &mut tx,
         facility,
+        w.unit_id,
         p.user_id.0,
         (row.id, &reference),
         &takes,

@@ -180,6 +180,21 @@ pub async fn payables(
     .await
 }
 
+/// The debt that follows a receipt of the pharmacy store.
+pub async fn payable_of_receipt(
+    c: &mut PgConnection,
+    facility_id: Uuid,
+    receipt_id: Uuid,
+) -> sqlx::Result<Option<Uuid>> {
+    sqlx::query_scalar!(
+        "SELECT id FROM finance.payable WHERE facility_id = $1 AND receipt_id = $2",
+        facility_id,
+        receipt_id
+    )
+    .fetch_optional(c)
+    .await
+}
+
 /// Locks debts until the end of the transaction, in one order.
 pub async fn lock_payables(
     c: &mut PgConnection,

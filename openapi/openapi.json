@@ -15353,6 +15353,78 @@
         }
       }
     },
+    "/api/v1/facilities/{facility_id}/pharmacy/disposals": {
+      "post": {
+        "tags": [
+          "stock"
+        ],
+        "summary": "Goods that are damaged, expired or lost",
+        "operationId": "disposeStock",
+        "parameters": [
+          {
+            "name": "facility_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DisposalInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StockDocumentDetail"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/facilities/{facility_id}/pharmacy/events": {
       "get": {
         "tags": [
@@ -15377,6 +15449,276 @@
             "description": "Event stream",
             "content": {
               "text/event-stream": {}
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/facilities/{facility_id}/pharmacy/grants": {
+      "post": {
+        "tags": [
+          "stock"
+        ],
+        "summary": "Goods given to the facility",
+        "operationId": "grantStock",
+        "parameters": [
+          {
+            "name": "facility_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/GrantInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StockDocumentDetail"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/facilities/{facility_id}/pharmacy/indicators": {
+      "get": {
+        "tags": [
+          "stock"
+        ],
+        "summary": "How the drug stock was managed over a period",
+        "operationId": "drugIndicators",
+        "parameters": [
+          {
+            "name": "facility_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "from",
+            "in": "query",
+            "description": "First day (`YYYY-MM-DD`); the first of this month by default.",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          },
+          {
+            "name": "to",
+            "in": "query",
+            "description": "Last day (`YYYY-MM-DD`); today by default.",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DrugIndicators"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/facilities/{facility_id}/pharmacy/issues": {
+      "post": {
+        "tags": [
+          "stock"
+        ],
+        "summary": "Hand goods to a unit",
+        "operationId": "issueStock",
+        "parameters": [
+          {
+            "name": "facility_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/IssueInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StockDocumentDetail"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/facilities/{facility_id}/pharmacy/planning": {
+      "get": {
+        "tags": [
+          "stock"
+        ],
+        "summary": "What to buy, from the stock and its use",
+        "operationId": "planPurchases",
+        "parameters": [
+          {
+            "name": "facility_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "months",
+            "in": "query",
+            "description": "Months of use to look back on; 3 when left out.",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "format": "int32",
+              "minimum": 0
+            }
+          },
+          {
+            "name": "cover",
+            "in": "query",
+            "description": "Months the stock should last; 1 when left out.",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "format": "int32",
+              "minimum": 0
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/List_PlanLine"
+                }
+              }
             }
           },
           "403": {
@@ -15727,6 +16069,97 @@
         }
       }
     },
+    "/api/v1/facilities/{facility_id}/pharmacy/receipts/{receipt_id}/check": {
+      "post": {
+        "tags": [
+          "stock"
+        ],
+        "summary": "Check a receipt someone else took in",
+        "operationId": "checkReceipt",
+        "parameters": [
+          {
+            "name": "facility_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "receipt_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReceiptCheckInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StockDocumentDetail"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/facilities/{facility_id}/pharmacy/stock": {
       "get": {
         "tags": [
@@ -15769,6 +16202,16 @@
             "required": false,
             "schema": {
               "type": "boolean"
+            }
+          },
+          {
+            "name": "on",
+            "in": "query",
+            "description": "Stock at the end of this day; now when left out.",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "date"
             }
           }
         ],
@@ -15863,7 +16306,7 @@
         "tags": [
           "stock"
         ],
-        "summary": "Receipts, transfers and stock counts, newest first",
+        "summary": "The documents of the pharmacy store, newest first",
         "operationId": "listStockDocuments",
         "parameters": [
           {
@@ -15873,6 +16316,14 @@
             "schema": {
               "type": "string",
               "format": "uuid"
+            }
+          },
+          {
+            "name": "kind",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "$ref": "#/components/schemas/StockDocument"
             }
           }
         ],
@@ -15938,6 +16389,478 @@
             }
           },
           "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/facilities/{facility_id}/pharmacy/stock-requests": {
+      "get": {
+        "tags": [
+          "stock"
+        ],
+        "summary": "Requests for stock; only one's own without the right to see the stock",
+        "operationId": "listStockRequests",
+        "parameters": [
+          {
+            "name": "facility_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "status",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "$ref": "#/components/schemas/StockRequestStatus"
+            }
+          },
+          {
+            "name": "from",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          },
+          {
+            "name": "to",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/List_StockRequest"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "stock"
+        ],
+        "summary": "Ask a store for stock",
+        "operationId": "requestStock",
+        "parameters": [
+          {
+            "name": "facility_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/StockRequestInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StockRequestDetail"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/facilities/{facility_id}/pharmacy/stock-requests/{request_id}": {
+      "get": {
+        "tags": [
+          "stock"
+        ],
+        "summary": "A request and what was asked",
+        "operationId": "getStockRequest",
+        "parameters": [
+          {
+            "name": "facility_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "request_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StockRequestDetail"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/facilities/{facility_id}/pharmacy/stock-requests/{request_id}/cancel": {
+      "post": {
+        "tags": [
+          "stock"
+        ],
+        "summary": "Withdraw one's own request",
+        "operationId": "cancelStockRequest",
+        "parameters": [
+          {
+            "name": "facility_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "request_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/StockRequestEnd"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StockRequestDetail"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/facilities/{facility_id}/pharmacy/stock-requests/{request_id}/hand-over": {
+      "post": {
+        "tags": [
+          "stock"
+        ],
+        "summary": "Hand over what was asked",
+        "operationId": "fulfilStockRequest",
+        "parameters": [
+          {
+            "name": "facility_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "request_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/StockRequestGrant"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StockRequestDetail"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/facilities/{facility_id}/pharmacy/stock-requests/{request_id}/reject": {
+      "post": {
+        "tags": [
+          "stock"
+        ],
+        "summary": "Refuse a request",
+        "operationId": "rejectStockRequest",
+        "parameters": [
+          {
+            "name": "facility_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "request_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/StockRequestEnd"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StockRequestDetail"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "422": {
             "description": "",
             "content": {
               "application/json": {
@@ -16218,6 +17141,78 @@
             }
           },
           "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/facilities/{facility_id}/pharmacy/supplier-returns": {
+      "post": {
+        "tags": [
+          "stock"
+        ],
+        "summary": "Goods that go back to their supplier",
+        "operationId": "returnToSupplier",
+        "parameters": [
+          {
+            "name": "facility_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SupplierReturnInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StockDocumentDetail"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "409": {
             "description": "",
             "content": {
               "application/json": {
@@ -20160,6 +21155,77 @@
             }
           },
           "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/facilities/{facility_id}/supplies/documents/{document_id}/check": {
+      "post": {
+        "tags": [
+          "supplies"
+        ],
+        "summary": "Checks goods another person received",
+        "operationId": "checkSupplyReceipt",
+        "parameters": [
+          {
+            "name": "facility_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "document_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SupplyCheck"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SupplyDocument"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "409": {
             "description": "",
             "content": {
               "application/json": {
@@ -32171,6 +33237,35 @@
           }
         }
       },
+      "DisposalInput": {
+        "type": "object",
+        "description": "Goods that are damaged, expired or lost.",
+        "required": [
+          "store_id",
+          "reason"
+        ],
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/BatchQuantity"
+            }
+          },
+          "note": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "reason": {
+            "type": "string"
+          },
+          "store_id": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      },
       "Disposition": {
         "type": "string",
         "description": "How an emergency visit ends.",
@@ -32240,11 +33335,30 @@
           "unit",
           "price",
           "is_active",
-          "min_stock"
+          "min_stock",
+          "kind",
+          "per_purchase",
+          "high_alert"
         ],
         "properties": {
+          "category": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
           "code": {
             "type": "string"
+          },
+          "drug_class": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/DrugClass"
+              }
+            ]
           },
           "form": {
             "$ref": "#/components/schemas/DrugForm"
@@ -32254,6 +33368,10 @@
               "string",
               "null"
             ]
+          },
+          "high_alert": {
+            "type": "boolean",
+            "description": "Needs a second check before it is given."
           },
           "id": {
             "type": "string",
@@ -32268,6 +33386,15 @@
               "null"
             ]
           },
+          "kind": {
+            "$ref": "#/components/schemas/DrugKind"
+          },
+          "manufacturer": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
           "min_stock": {
             "type": "string",
             "description": "Below this quantity, across all stores, the drug shows as low.",
@@ -32276,9 +33403,21 @@
           "name": {
             "type": "string"
           },
+          "per_purchase": {
+            "type": "string",
+            "description": "How many units make one purchase unit.",
+            "example": "100"
+          },
           "price": {
             "type": "string",
             "example": "1500.00"
+          },
+          "purchase_unit": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "What it is bought in, such as a box."
           },
           "strength": {
             "type": [
@@ -32290,6 +33429,19 @@
             "type": "string"
           }
         }
+      },
+      "DrugClass": {
+        "type": "string",
+        "description": "Who may get a drug and how (golongan obat).",
+        "enum": [
+          "otc",
+          "limited_otc",
+          "prescription",
+          "psychotropic",
+          "narcotic",
+          "precursor",
+          "traditional"
+        ]
       },
       "DrugForm": {
         "type": "string",
@@ -32309,6 +33461,77 @@
           "other"
         ]
       },
+      "DrugIndicators": {
+        "type": "object",
+        "description": "How the drug stock was managed over a period.",
+        "required": [
+          "from",
+          "to",
+          "drugs",
+          "in_stock",
+          "below_minimum",
+          "idle",
+          "stock_value",
+          "expired_value",
+          "used_value"
+        ],
+        "properties": {
+          "below_minimum": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "drugs": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Active entries of the drug list."
+          },
+          "expired_value": {
+            "type": "string",
+            "example": "150000.00"
+          },
+          "from": {
+            "type": "string",
+            "format": "date"
+          },
+          "idle": {
+            "type": "integer",
+            "format": "int64",
+            "description": "In stock but not used for 90 days."
+          },
+          "in_stock": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "months_of_stock": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "How long the stock lasts at the use of the period.",
+            "example": "150000.00"
+          },
+          "stock_value": {
+            "type": "string",
+            "example": "150000.00"
+          },
+          "to": {
+            "type": "string",
+            "format": "date"
+          },
+          "turnover": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Value used over the average value in stock.",
+            "example": "150000.00"
+          },
+          "used_value": {
+            "type": "string",
+            "example": "150000.00"
+          }
+        }
+      },
       "DrugInput": {
         "type": "object",
         "required": [
@@ -32319,8 +33542,24 @@
           "price"
         ],
         "properties": {
+          "category": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
           "code": {
             "type": "string"
+          },
+          "drug_class": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/DrugClass"
+              }
+            ]
           },
           "form": {
             "$ref": "#/components/schemas/DrugForm"
@@ -32331,10 +33570,30 @@
               "null"
             ]
           },
+          "high_alert": {
+            "type": "boolean"
+          },
           "is_active": {
             "type": "boolean"
           },
           "kfa_code": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "kind": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/DrugKind",
+                "description": "`drug` for a new entry; unchanged when left out."
+              }
+            ]
+          },
+          "manufacturer": {
             "type": [
               "string",
               "null"
@@ -32350,9 +33609,22 @@
           "name": {
             "type": "string"
           },
+          "per_purchase": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "example": "100"
+          },
           "price": {
             "type": "string",
             "example": "1500.00"
+          },
+          "purchase_unit": {
+            "type": [
+              "string",
+              "null"
+            ]
           },
           "strength": {
             "type": [
@@ -32364,6 +33636,15 @@
             "type": "string"
           }
         }
+      },
+      "DrugKind": {
+        "type": "string",
+        "description": "What an entry of the drug list is.",
+        "enum": [
+          "drug",
+          "supply",
+          "device"
+        ]
       },
       "DrugPrice": {
         "type": "object",
@@ -35032,6 +36313,53 @@
           }
         }
       },
+      "GrantInput": {
+        "type": "object",
+        "description": "Goods given to the facility.",
+        "required": [
+          "store_id",
+          "party"
+        ],
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ReceiptItemInput"
+            }
+          },
+          "note": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "party": {
+            "type": "string",
+            "description": "Who gave them."
+          },
+          "store_id": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      },
+      "GrantedItem": {
+        "type": "object",
+        "required": [
+          "item_id",
+          "granted"
+        ],
+        "properties": {
+          "granted": {
+            "type": "string",
+            "example": "150000.00"
+          },
+          "item_id": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      },
       "Growth": {
         "type": "string",
         "enum": [
@@ -35671,6 +36999,36 @@
               "null"
             ],
             "description": "Resistance found: ESBL, MRSA, a carbapenemase."
+          }
+        }
+      },
+      "IssueInput": {
+        "type": "object",
+        "description": "Goods handed to a unit that uses them up.",
+        "required": [
+          "store_id",
+          "unit_id"
+        ],
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/BatchQuantity"
+            }
+          },
+          "note": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "store_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "unit_id": {
+            "type": "string",
+            "format": "uuid"
           }
         }
       },
@@ -38914,11 +40272,30 @@
                 "unit",
                 "price",
                 "is_active",
-                "min_stock"
+                "min_stock",
+                "kind",
+                "per_purchase",
+                "high_alert"
               ],
               "properties": {
+                "category": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
                 "code": {
                   "type": "string"
+                },
+                "drug_class": {
+                  "oneOf": [
+                    {
+                      "type": "null"
+                    },
+                    {
+                      "$ref": "#/components/schemas/DrugClass"
+                    }
+                  ]
                 },
                 "form": {
                   "$ref": "#/components/schemas/DrugForm"
@@ -38928,6 +40305,10 @@
                     "string",
                     "null"
                   ]
+                },
+                "high_alert": {
+                  "type": "boolean",
+                  "description": "Needs a second check before it is given."
                 },
                 "id": {
                   "type": "string",
@@ -38942,6 +40323,15 @@
                     "null"
                   ]
                 },
+                "kind": {
+                  "$ref": "#/components/schemas/DrugKind"
+                },
+                "manufacturer": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
                 "min_stock": {
                   "type": "string",
                   "description": "Below this quantity, across all stores, the drug shows as low.",
@@ -38950,9 +40340,21 @@
                 "name": {
                   "type": "string"
                 },
+                "per_purchase": {
+                  "type": "string",
+                  "description": "How many units make one purchase unit.",
+                  "example": "100"
+                },
                 "price": {
                   "type": "string",
                   "example": "1500.00"
+                },
+                "purchase_unit": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "description": "What it is bought in, such as a box."
                 },
                 "strength": {
                   "type": [
@@ -41343,6 +42745,112 @@
           }
         }
       },
+      "List_PlanLine": {
+        "type": "object",
+        "description": "Wrapper for list responses, leaving room for a cursor later.",
+        "required": [
+          "items"
+        ],
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "description": "One drug in the plan of what to buy.",
+              "required": [
+                "drug_id",
+                "code",
+                "name",
+                "unit",
+                "per_purchase",
+                "min_stock",
+                "stock",
+                "used",
+                "monthly_use",
+                "to_buy",
+                "unit_cost",
+                "cost"
+              ],
+              "properties": {
+                "code": {
+                  "type": "string"
+                },
+                "cost": {
+                  "type": "string",
+                  "example": "150000.00"
+                },
+                "drug_id": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "last_used": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "format": "date"
+                },
+                "min_stock": {
+                  "type": "string",
+                  "example": "150000.00"
+                },
+                "monthly_use": {
+                  "type": "string",
+                  "example": "150000.00"
+                },
+                "months_left": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "description": "How long the stock lasts; none for a drug nobody used.",
+                  "example": "150000.00"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "per_purchase": {
+                  "type": "string",
+                  "example": "150000.00"
+                },
+                "purchase_unit": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "stock": {
+                  "type": "string",
+                  "example": "150000.00"
+                },
+                "strength": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "to_buy": {
+                  "type": "string",
+                  "example": "150000.00"
+                },
+                "unit": {
+                  "type": "string"
+                },
+                "unit_cost": {
+                  "type": "string",
+                  "description": "The last price paid.",
+                  "example": "150000.00"
+                },
+                "used": {
+                  "type": "string",
+                  "description": "Handed to patients and units over the months looked at.",
+                  "example": "150000.00"
+                }
+              }
+            }
+          }
+        }
+      },
       "List_PortalFacility": {
         "type": "object",
         "description": "Wrapper for list responses, leaving room for a cursor later.",
@@ -42798,7 +44306,7 @@
             "type": "array",
             "items": {
               "type": "object",
-              "description": "A receipt, transfer or stock count.",
+              "description": "A document of the pharmacy store.",
               "required": [
                 "id",
                 "kind",
@@ -42838,14 +44346,21 @@
                     "string",
                     "null"
                   ],
-                  "description": "The supplier of a receipt, or the store a transfer went to."
+                  "description": "The supplier, whoever gave the goods, or the store or unit that got\nthem."
+                },
+                "reason": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "description": "Why goods were destroyed or returned."
                 },
                 "reference": {
                   "type": [
                     "string",
                     "null"
                   ],
-                  "description": "The supplier's invoice number of a receipt."
+                  "description": "The supplier's invoice number of a receipt, or the number of the\nrequest or receipt a document follows."
                 },
                 "store_name": {
                   "type": "string",
@@ -42853,6 +44368,26 @@
                 },
                 "user_name": {
                   "type": "string"
+                },
+                "verified_at": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "format": "date-time"
+                },
+                "verified_by_name": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "description": "Who checked a receipt; none until someone did."
+                },
+                "verify_note": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
                 }
               }
             }
@@ -42979,6 +44514,123 @@
           }
         }
       },
+      "List_StockRequest": {
+        "type": "object",
+        "description": "Wrapper for list responses, leaving room for a cursor later.",
+        "required": [
+          "items"
+        ],
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "description": "A request to a store for stock.",
+              "required": [
+                "id",
+                "number",
+                "store_id",
+                "store_name",
+                "for_name",
+                "urgent",
+                "status",
+                "requested_by_name",
+                "requested_at",
+                "item_count",
+                "mine"
+              ],
+              "properties": {
+                "decided_at": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "format": "date-time"
+                },
+                "decided_by_name": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "decision_note": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "document_number": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "description": "The transfer or issue that met it."
+                },
+                "for_name": {
+                  "type": "string"
+                },
+                "id": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "item_count": {
+                  "type": "integer",
+                  "format": "int64"
+                },
+                "mine": {
+                  "type": "boolean",
+                  "description": "The person signed in asked for it."
+                },
+                "note": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "number": {
+                  "type": "string"
+                },
+                "requested_at": {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                "requested_by_name": {
+                  "type": "string"
+                },
+                "status": {
+                  "$ref": "#/components/schemas/StockRequestStatus"
+                },
+                "store_id": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "store_name": {
+                  "type": "string"
+                },
+                "to_store_id": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "format": "uuid",
+                  "description": "The store that gets it, or"
+                },
+                "unit_id": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "format": "uuid",
+                  "description": "the unit that uses it up."
+                },
+                "urgent": {
+                  "type": "boolean"
+                }
+              }
+            }
+          }
+        }
+      },
       "List_Store": {
         "type": "object",
         "description": "Wrapper for list responses, leaving room for a cursor later.",
@@ -42996,7 +44648,8 @@
                 "name",
                 "kind",
                 "serves_outpatient",
-                "is_active"
+                "is_active",
+                "unit_ids"
               ],
               "properties": {
                 "code": {
@@ -43017,7 +44670,15 @@
                 },
                 "serves_outpatient": {
                   "type": "boolean",
-                  "description": "The outpatient pharmacy dispenses from this store."
+                  "description": "The outpatient pharmacy dispenses from this store, and so does every\nunit no other store serves."
+                },
+                "unit_ids": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "description": "The units this store dispenses for."
                 }
               }
             }
@@ -44736,7 +46397,11 @@
           "transfer_out",
           "transfer_in",
           "dispense",
-          "adjustment"
+          "adjustment",
+          "grant",
+          "issue",
+          "disposal",
+          "supplier_return"
         ]
       },
       "MyAttendance": {
@@ -47438,6 +49103,100 @@
           }
         }
       },
+      "PlanLine": {
+        "type": "object",
+        "description": "One drug in the plan of what to buy.",
+        "required": [
+          "drug_id",
+          "code",
+          "name",
+          "unit",
+          "per_purchase",
+          "min_stock",
+          "stock",
+          "used",
+          "monthly_use",
+          "to_buy",
+          "unit_cost",
+          "cost"
+        ],
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "cost": {
+            "type": "string",
+            "example": "150000.00"
+          },
+          "drug_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "last_used": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date"
+          },
+          "min_stock": {
+            "type": "string",
+            "example": "150000.00"
+          },
+          "monthly_use": {
+            "type": "string",
+            "example": "150000.00"
+          },
+          "months_left": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "How long the stock lasts; none for a drug nobody used.",
+            "example": "150000.00"
+          },
+          "name": {
+            "type": "string"
+          },
+          "per_purchase": {
+            "type": "string",
+            "example": "150000.00"
+          },
+          "purchase_unit": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "stock": {
+            "type": "string",
+            "example": "150000.00"
+          },
+          "strength": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "to_buy": {
+            "type": "string",
+            "example": "150000.00"
+          },
+          "unit": {
+            "type": "string"
+          },
+          "unit_cost": {
+            "type": "string",
+            "description": "The last price paid.",
+            "example": "150000.00"
+          },
+          "used": {
+            "type": "string",
+            "description": "Handed to patients and units over the months looked at.",
+            "example": "150000.00"
+          }
+        }
+      },
       "PortalAccess": {
         "type": "object",
         "properties": {
@@ -48843,6 +50602,18 @@
           "rostered": {
             "type": "integer",
             "format": "int64"
+          }
+        }
+      },
+      "ReceiptCheckInput": {
+        "type": "object",
+        "properties": {
+          "note": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "What was not right, if anything."
           }
         }
       },
@@ -51290,7 +53061,11 @@
         "enum": [
           "receipt",
           "transfer",
-          "stock_count"
+          "stock_count",
+          "grant",
+          "issue",
+          "disposal",
+          "supplier_return"
         ]
       },
       "StockDocumentDetail": {
@@ -51313,7 +53088,7 @@
       },
       "StockDocumentEntry": {
         "type": "object",
-        "description": "A receipt, transfer or stock count.",
+        "description": "A document of the pharmacy store.",
         "required": [
           "id",
           "kind",
@@ -51353,14 +53128,21 @@
               "string",
               "null"
             ],
-            "description": "The supplier of a receipt, or the store a transfer went to."
+            "description": "The supplier, whoever gave the goods, or the store or unit that got\nthem."
+          },
+          "reason": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Why goods were destroyed or returned."
           },
           "reference": {
             "type": [
               "string",
               "null"
             ],
-            "description": "The supplier's invoice number of a receipt."
+            "description": "The supplier's invoice number of a receipt, or the number of the\nrequest or receipt a document follows."
           },
           "store_name": {
             "type": "string",
@@ -51368,12 +53150,34 @@
           },
           "user_name": {
             "type": "string"
+          },
+          "verified_at": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
+          "verified_by_name": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Who checked a receipt; none until someone did."
+          },
+          "verify_note": {
+            "type": [
+              "string",
+              "null"
+            ]
           }
         }
       },
       "StockDocumentLine": {
         "type": "object",
         "required": [
+          "batch_id",
+          "drug_id",
           "drug_name",
           "unit",
           "batch_no",
@@ -51381,8 +53185,16 @@
           "quantity"
         ],
         "properties": {
+          "batch_id": {
+            "type": "string",
+            "format": "uuid"
+          },
           "batch_no": {
             "type": "string"
+          },
+          "drug_id": {
+            "type": "string",
+            "format": "uuid"
           },
           "drug_name": {
             "type": "string"
@@ -51518,6 +53330,278 @@
           }
         }
       },
+      "StockRequest": {
+        "type": "object",
+        "description": "A request to a store for stock.",
+        "required": [
+          "id",
+          "number",
+          "store_id",
+          "store_name",
+          "for_name",
+          "urgent",
+          "status",
+          "requested_by_name",
+          "requested_at",
+          "item_count",
+          "mine"
+        ],
+        "properties": {
+          "decided_at": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
+          "decided_by_name": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "decision_note": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "document_number": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "The transfer or issue that met it."
+          },
+          "for_name": {
+            "type": "string"
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "item_count": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "mine": {
+            "type": "boolean",
+            "description": "The person signed in asked for it."
+          },
+          "note": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "number": {
+            "type": "string"
+          },
+          "requested_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "requested_by_name": {
+            "type": "string"
+          },
+          "status": {
+            "$ref": "#/components/schemas/StockRequestStatus"
+          },
+          "store_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "store_name": {
+            "type": "string"
+          },
+          "to_store_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid",
+            "description": "The store that gets it, or"
+          },
+          "unit_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid",
+            "description": "the unit that uses it up."
+          },
+          "urgent": {
+            "type": "boolean"
+          }
+        }
+      },
+      "StockRequestDetail": {
+        "type": "object",
+        "required": [
+          "request",
+          "items"
+        ],
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/StockRequestItem"
+            }
+          },
+          "request": {
+            "$ref": "#/components/schemas/StockRequest"
+          }
+        }
+      },
+      "StockRequestEnd": {
+        "type": "object",
+        "properties": {
+          "note": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Required to refuse a request."
+          }
+        }
+      },
+      "StockRequestGrant": {
+        "type": "object",
+        "description": "Hands over what was asked, the batches that expire first first.",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/GrantedItem"
+            },
+            "description": "Quantities other than asked for; the rest is handed over in full."
+          },
+          "note": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        }
+      },
+      "StockRequestInput": {
+        "type": "object",
+        "required": [
+          "store_id"
+        ],
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/StockRequestItemInput"
+            }
+          },
+          "note": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "store_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "to_store_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid",
+            "description": "Either a store or a unit gets it."
+          },
+          "unit_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
+          },
+          "urgent": {
+            "type": "boolean"
+          }
+        }
+      },
+      "StockRequestItem": {
+        "type": "object",
+        "required": [
+          "id",
+          "drug_id",
+          "drug_name",
+          "unit",
+          "quantity",
+          "available"
+        ],
+        "properties": {
+          "available": {
+            "type": "string",
+            "description": "Usable stock at the store asked.",
+            "example": "150000.00"
+          },
+          "drug_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "drug_name": {
+            "type": "string"
+          },
+          "granted": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "None until the request is dealt with.",
+            "example": "150000.00"
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "quantity": {
+            "type": "string",
+            "example": "150000.00"
+          },
+          "strength": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "unit": {
+            "type": "string"
+          }
+        }
+      },
+      "StockRequestItemInput": {
+        "type": "object",
+        "required": [
+          "drug_id",
+          "quantity"
+        ],
+        "properties": {
+          "drug_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "quantity": {
+            "type": "string",
+            "example": "150000.00"
+          }
+        }
+      },
+      "StockRequestStatus": {
+        "type": "string",
+        "enum": [
+          "submitted",
+          "done",
+          "rejected",
+          "cancelled"
+        ]
+      },
       "Store": {
         "type": "object",
         "required": [
@@ -51526,7 +53610,8 @@
           "name",
           "kind",
           "serves_outpatient",
-          "is_active"
+          "is_active",
+          "unit_ids"
         ],
         "properties": {
           "code": {
@@ -51547,7 +53632,15 @@
           },
           "serves_outpatient": {
             "type": "boolean",
-            "description": "The outpatient pharmacy dispenses from this store."
+            "description": "The outpatient pharmacy dispenses from this store, and so does every\nunit no other store serves."
+          },
+          "unit_ids": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "description": "The units this store dispenses for."
           }
         }
       },
@@ -51575,6 +53668,17 @@
           "serves_outpatient": {
             "type": "boolean",
             "description": "At most one store serves the outpatient pharmacy; setting it here\ntakes it from the other store."
+          },
+          "unit_ids": {
+            "type": [
+              "array",
+              "null"
+            ],
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "description": "The units it dispenses for, taken from other stores; unchanged when\nleft out."
           }
         }
       },
@@ -52200,6 +54304,52 @@
               "string",
               "null"
             ]
+          }
+        }
+      },
+      "SupplierReturnInput": {
+        "type": "object",
+        "description": "Goods that go back to the supplier they were received from.",
+        "required": [
+          "store_id",
+          "receipt_id",
+          "reason"
+        ],
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/BatchQuantity"
+            }
+          },
+          "note": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "reason": {
+            "type": "string"
+          },
+          "receipt_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "store_id": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      },
+      "SupplyCheck": {
+        "type": "object",
+        "properties": {
+          "note": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "What was not right, if anything."
           }
         }
       },

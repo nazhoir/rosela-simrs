@@ -1,0 +1,66 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT i.id, i.drug_id, d.name AS drug_name, d.strength, d.unit, i.quantity, i.granted,\n                  (SELECT coalesce(sum(s.quantity), 0) FROM pharmacy.stock s\n                   JOIN pharmacy.batch b ON b.id = s.batch_id\n                   WHERE s.store_id = q.store_id AND s.drug_id = i.drug_id\n                     AND b.expiry_date >= $3) AS \"available!\"\n           FROM pharmacy.stock_request_item i\n           JOIN pharmacy.stock_request q ON q.id = i.request_id\n           JOIN pharmacy.drug d ON d.id = i.drug_id\n           WHERE i.facility_id = $1 AND i.request_id = $2 ORDER BY i.position",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 1,
+        "name": "drug_id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 2,
+        "name": "drug_name",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 3,
+        "name": "strength",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 4,
+        "name": "unit",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 5,
+        "name": "quantity",
+        "type_info": "Numeric"
+      },
+      {
+        "ordinal": 6,
+        "name": "granted",
+        "type_info": "Numeric"
+      },
+      {
+        "ordinal": 7,
+        "name": "available!",
+        "type_info": "Numeric"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid",
+        "Date"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      true,
+      false,
+      false,
+      true,
+      null
+    ]
+  },
+  "hash": "3c1cde7d3c6b986d14e310dd2dac29d7672f7dfc27de30ed4ee93cd5174d704f"
+}

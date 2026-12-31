@@ -1,0 +1,103 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT x.id AS \"id!\", x.kind AS \"kind!\", x.number AS \"number!\",\n                x.store_name AS \"store_name!\", x.other_name, x.reference, x.note,\n                x.user_name AS \"user_name!\", x.created_at AS \"created_at!\",\n                x.item_count AS \"item_count!\", x.reason, x.verified_by_name, x.verified_at,\n                x.verify_note\n         FROM (\n         SELECT r.id, 'receipt' AS kind, r.number,\n                s.name AS store_name, sp.name AS other_name,\n                r.invoice_no AS reference, r.note, a.display_name AS user_name,\n                r.received_at AS created_at,\n                (SELECT count(*) FROM pharmacy.receipt_item i WHERE i.receipt_id = r.id) AS item_count,\n                NULL::text AS reason, v.display_name AS verified_by_name, r.verified_at,\n                r.verify_note\n         FROM pharmacy.receipt r\n         JOIN pharmacy.store s ON s.id = r.store_id\n         JOIN pharmacy.supplier sp ON sp.id = r.supplier_id\n         JOIN iam.user_account a ON a.id = r.received_by\n         LEFT JOIN iam.user_account v ON v.id = r.verified_by\n         WHERE r.facility_id = $1 AND ($3::uuid IS NULL OR r.id = $3)\n         UNION ALL\n         SELECT t.id, 'transfer', t.number, s.name, s2.name, q.number, t.note, a.display_name,\n                t.created_at,\n                (SELECT count(*) FROM pharmacy.transfer_item i WHERE i.transfer_id = t.id),\n                NULL, NULL, NULL, NULL\n         FROM pharmacy.transfer t\n         LEFT JOIN pharmacy.stock_request q ON q.id = t.request_id\n         JOIN pharmacy.store s ON s.id = t.from_store_id\n         JOIN pharmacy.store s2 ON s2.id = t.to_store_id\n         JOIN iam.user_account a ON a.id = t.created_by\n         WHERE t.facility_id = $1 AND ($3::uuid IS NULL OR t.id = $3)\n         UNION ALL\n         SELECT k.id, 'stock_count', k.number, s.name, NULL, NULL, k.note, a.display_name,\n                k.posted_at,\n                (SELECT count(*) FROM pharmacy.stock_count_item i WHERE i.stock_count_id = k.id),\n                NULL, NULL, NULL, NULL\n         FROM pharmacy.stock_count k\n         JOIN pharmacy.store s ON s.id = k.store_id\n         JOIN iam.user_account a ON a.id = k.counted_by\n         WHERE k.facility_id = $1 AND ($3::uuid IS NULL OR k.id = $3)\n         UNION ALL\n         SELECT d.id, d.kind, d.number, s.name, coalesce(u.name, d.party, sp.name),\n                coalesce(q.number, r.number), d.note, a.display_name, d.created_at,\n                (SELECT count(*) FROM pharmacy.stock_document_item i WHERE i.document_id = d.id),\n                d.reason, NULL, NULL, NULL\n         FROM pharmacy.stock_document d\n         JOIN pharmacy.store s ON s.id = d.store_id\n         JOIN iam.user_account a ON a.id = d.created_by\n         LEFT JOIN core.unit u ON u.id = d.unit_id\n         LEFT JOIN pharmacy.receipt r ON r.id = d.receipt_id\n         LEFT JOIN pharmacy.supplier sp ON sp.id = r.supplier_id\n         LEFT JOIN pharmacy.stock_request q ON q.id = d.request_id\n         WHERE d.facility_id = $1 AND ($3::uuid IS NULL OR d.id = $3)\n         ) x\n         WHERE $4::text IS NULL OR x.kind = $4\n         ORDER BY x.created_at DESC\n         LIMIT $2",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id!",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 1,
+        "name": "kind!",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 2,
+        "name": "number!",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 3,
+        "name": "store_name!",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 4,
+        "name": "other_name",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 5,
+        "name": "reference",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 6,
+        "name": "note",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 7,
+        "name": "user_name!",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 8,
+        "name": "created_at!",
+        "type_info": "Timestamptz"
+      },
+      {
+        "ordinal": 9,
+        "name": "item_count!",
+        "type_info": "Int8"
+      },
+      {
+        "ordinal": 10,
+        "name": "reason",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 11,
+        "name": "verified_by_name",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 12,
+        "name": "verified_at",
+        "type_info": "Timestamptz"
+      },
+      {
+        "ordinal": 13,
+        "name": "verify_note",
+        "type_info": "Text"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Int8",
+        "Uuid",
+        "Text"
+      ]
+    },
+    "nullable": [
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null
+    ]
+  },
+  "hash": "79c71ea23196661f4618c58a748450a11bf5756f7e73648215b4911329119a1b"
+}

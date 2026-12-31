@@ -3,9 +3,10 @@
      the minimum stock below which the pharmacy store shows it as low. -->
 <script lang="ts">
 	import type { Schemas } from '@rosela/api-client';
-	import { drugForm, drugFormKind } from '@rosela/forms';
+	import { drugClass, drugForm, drugFormKind, drugKind } from '@rosela/forms';
 	import { errorText, formatRupiah, t } from '@rosela/i18n';
 	import {
+		Badge,
 		Button,
 		Card,
 		Checkbox,
@@ -33,7 +34,14 @@
 		unit: 'tablet',
 		price: '',
 		kfa_code: '',
-		min_stock: ''
+		min_stock: '',
+		kind: 'drug',
+		drug_class: '',
+		category: '',
+		manufacturer: '',
+		purchase_unit: '',
+		per_purchase: '',
+		high_alert: false
 	};
 	let items = $state<Schemas['Drug'][]>([]);
 	let q = $state('');
@@ -80,7 +88,14 @@
 			unit: d.unit,
 			price: d.price,
 			kfa_code: d.kfa_code ?? '',
-			min_stock: d.min_stock === '0' ? '' : d.min_stock
+			min_stock: d.min_stock === '0' ? '' : d.min_stock,
+			kind: d.kind,
+			drug_class: d.drug_class ?? '',
+			category: d.category ?? '',
+			manufacturer: d.manufacturer ?? '',
+			purchase_unit: d.purchase_unit ?? '',
+			per_purchase: Number(d.per_purchase) === 1 ? '' : String(Number(d.per_purchase)),
+			high_alert: d.high_alert
 		};
 	}
 
@@ -113,18 +128,7 @@
 	async function toggle(d: Schemas['Drug']) {
 		const { error } = await api.PUT('/api/v1/facilities/{facility_id}/drugs/{drug_id}', {
 			params: { path: { facility_id, drug_id: d.id } },
-			body: {
-				code: d.code,
-				name: d.name,
-				generic_name: d.generic_name ?? undefined,
-				form: d.form,
-				strength: d.strength ?? undefined,
-				unit: d.unit,
-				price: d.price,
-				kfa_code: d.kfa_code ?? undefined,
-				min_stock: d.min_stock,
-				is_active: !d.is_active
-			}
+			body: { ...d, is_active: !d.is_active }
 		});
 		if (error) failure = errorText(error);
 		else await load();
@@ -181,6 +185,41 @@
 			<Field label="Stok minimum" id="min_stock" error={errors.min_stock}>
 				<Input id="min_stock" bind:value={form.min_stock} inputmode="decimal" placeholder="0" />
 			</Field>
+			<Field label="Jenis barang" id="kind">
+				<Select id="kind" bind:value={form.kind}>
+					{#each drugKind.options as k (k)}
+						<option value={k}>{t(`drug.kind.${k}`)}</option>
+					{/each}
+				</Select>
+			</Field>
+			<Field label="Golongan" id="drug_class">
+				<Select id="drug_class" bind:value={form.drug_class}>
+					<option value="">Tidak ditentukan</option>
+					{#each drugClass.options as k (k)}
+						<option value={k}>{t(`drug.class.${k}`)}</option>
+					{/each}
+				</Select>
+			</Field>
+			<Field label="Kategori" id="category" error={errors.category}>
+				<Input id="category" bind:value={form.category} placeholder="Antibiotik" />
+			</Field>
+			<Field label="Industri farmasi" id="manufacturer" error={errors.manufacturer}>
+				<Input id="manufacturer" bind:value={form.manufacturer} />
+			</Field>
+			<Field label="Satuan pembelian" id="purchase_unit" error={errors.purchase_unit}>
+				<Input id="purchase_unit" bind:value={form.purchase_unit} placeholder="dus" />
+			</Field>
+			<Field
+				label="Isi per satuan pembelian"
+				id="per_purchase"
+				error={errors.per_purchase}
+				hint="Misalnya 100 bila satu dus berisi 100 tablet."
+			>
+				<Input id="per_purchase" bind:value={form.per_purchase} inputmode="decimal" />
+			</Field>
+			<label class="flex min-h-11 items-center gap-2 text-sm sm:col-span-2">
+				<Checkbox bind:checked={form.high_alert} /> High alert, perlu pemeriksaan ganda sebelum diberikan
+			</label>
 		</div>
 		<FormActions
 			label={editing === 'new' ? t('action.add') : t('action.save')}
@@ -201,16 +240,23 @@
 			<Checkbox bind:checked={all} /> Tampilkan yang nonaktif
 		</label>
 	</div>
-	<DataTable columns={['Kode', 'Obat', 'Sediaan', 'Satuan', 'Harga', 'Status', '']} rows={items}>
+	<DataTable
+		columns={['Kode', 'Obat', 'Sediaan', 'Golongan', 'Satuan', 'Harga', 'Status', '']}
+		rows={items}
+	>
 		{#snippet row(d)}
 			<Table.Cell class="px-3 py-2 font-mono text-xs">{d.code}</Table.Cell>
 			<Table.Cell class="px-3 py-2">
 				<span class="font-medium">{d.name} {d.strength ?? ''}</span>
+				{#if d.high_alert}<Badge tone="danger">High alert</Badge>{/if}
 				{#if d.generic_name}<span class="block text-xs text-muted-foreground">
 						{d.generic_name}
 					</span>{/if}
 			</Table.Cell>
 			<Table.Cell class="px-3 py-2">{t(`drug.form.${d.form}`)}</Table.Cell>
+			<Table.Cell class="px-3 py-2">
+				{d.drug_class ? t(`drug.class.${d.drug_class}`) : t(`drug.kind.${d.kind}`)}
+			</Table.Cell>
 			<Table.Cell class="px-3 py-2">{d.unit}</Table.Cell>
 			<Table.Cell class="px-3 py-2 tabular-nums">{formatRupiah(d.price)}</Table.Cell>
 			<Table.Cell class="px-3 py-2">

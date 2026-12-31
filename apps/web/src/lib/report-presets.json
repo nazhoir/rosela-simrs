@@ -3309,5 +3309,154 @@
 		"dataset": "cost_requests",
 		"rows": ["request_status"],
 		"measures": ["requests", "amount", "approved"]
+	},
+	{
+		"group": "Gudang farmasi",
+		"title": "Ringkasan permintaan obat dan BHP",
+		"dataset": "stock_requests",
+		"rows": ["asked_for", "drug"],
+		"measures": ["quantity", "quantity_approved"]
+	},
+	{
+		"group": "Gudang farmasi",
+		"title": "Permintaan obat dan BHP per bulan",
+		"dataset": "stock_requests",
+		"rows": ["asked_for"],
+		"measures": ["documents"],
+		"column": "month"
+	},
+	{
+		"group": "Gudang farmasi",
+		"title": "Permintaan yang belum diproses",
+		"dataset": "stock_requests",
+		"rows": ["document", "asked_for", "drug"],
+		"measures": ["quantity"],
+		"filters": [
+			{
+				"dimension": "document_status",
+				"values": ["submitted"]
+			}
+		]
+	},
+	{
+		"group": "Gudang farmasi",
+		"title": "Ringkasan stok keluar obat dan BHP",
+		"dataset": "stock_documents",
+		"rows": ["unit", "drug"],
+		"measures": ["quantity", "cost"],
+		"filters": [
+			{
+				"dimension": "document_kind",
+				"values": ["issue"]
+			}
+		]
+	},
+	{
+		"group": "Gudang farmasi",
+		"title": "Nilai stok keluar per unit per bulan",
+		"dataset": "stock_documents",
+		"rows": ["unit"],
+		"measures": ["cost"],
+		"column": "month",
+		"filters": [
+			{
+				"dimension": "document_kind",
+				"values": ["issue"]
+			}
+		]
+	},
+	{
+		"group": "Gudang farmasi",
+		"title": "Ringkasan hibah obat dan BHP",
+		"dataset": "stock_documents",
+		"rows": ["giver", "drug"],
+		"measures": ["quantity", "cost"],
+		"filters": [
+			{
+				"dimension": "document_kind",
+				"values": ["grant"]
+			}
+		]
+	},
+	{
+		"group": "Gudang farmasi",
+		"title": "Ringkasan retur ke pemasok",
+		"dataset": "stock_documents",
+		"rows": ["supplier", "drug"],
+		"measures": ["quantity", "cost"],
+		"filters": [
+			{
+				"dimension": "document_kind",
+				"values": ["supplier_return"]
+			}
+		]
+	},
+	{
+		"group": "Gudang farmasi",
+		"title": "Obat rusak, kedaluwarsa atau hilang",
+		"dataset": "stock_documents",
+		"rows": ["reason", "drug"],
+		"measures": ["quantity", "cost"],
+		"filters": [
+			{
+				"dimension": "document_kind",
+				"values": ["disposal"]
+			}
+		]
+	},
+	{
+		"group": "Gudang farmasi",
+		"title": "Ringkasan pengadaan obat dan BHP",
+		"dataset": "purchases",
+		"rows": ["supplier", "document"],
+		"measures": ["quantity", "cost"]
+	},
+	{
+		"group": "Gudang farmasi",
+		"title": "Penerimaan yang belum diverifikasi",
+		"dataset": "purchases",
+		"rows": ["day", "document", "supplier"],
+		"measures": ["cost"],
+		"filters": [
+			{
+				"dimension": "checked",
+				"values": ["no"]
+			}
+		]
+	},
+	{
+		"group": "Gudang farmasi",
+		"title": "Penerimaan menurut golongan obat",
+		"dataset": "purchases",
+		"rows": ["drug_class"],
+		"measures": ["cost"],
+		"column": "month"
+	},
+	{
+		"group": "Gudang farmasi",
+		"title": "Pemakaian narkotika, psikotropika dan prekursor",
+		"dataset": "stock",
+		"rows": ["drug_class", "drug"],
+		"measures": ["quantity_in", "quantity_out"],
+		"filters": [
+			{
+				"dimension": "drug_class",
+				"values": ["narcotic", "psychotropic", "precursor"]
+			}
+		]
+	},
+	{
+		"group": "Gudang farmasi",
+		"title": "Mutasi stok menurut industri farmasi",
+		"dataset": "stock",
+		"rows": ["maker"],
+		"measures": ["quantity_in", "quantity_out"]
+	},
+	{
+		"group": "Gudang farmasi",
+		"title": "Mutasi stok menurut jenis barang",
+		"dataset": "stock",
+		"rows": ["drug_kind", "drug_category"],
+		"measures": ["quantity_in", "quantity_out"]
 	}
 ]

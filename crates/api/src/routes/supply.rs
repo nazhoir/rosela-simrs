@@ -9,8 +9,9 @@ use axum::{Json, Router};
 use http::StatusCode;
 use rosela_app::App;
 use rosela_app::dto::{
-    List, SupplyClose, SupplyDecision, SupplyDocument, SupplyDocumentEntry, SupplyDocumentInput,
-    SupplyDocumentQuery, SupplyItem, SupplyItemInput, SupplyItemQuery, SupplyMovement,
+    List, SupplyCheck, SupplyClose, SupplyDecision, SupplyDocument, SupplyDocumentEntry,
+    SupplyDocumentInput, SupplyDocumentQuery, SupplyItem, SupplyItemInput, SupplyItemQuery,
+    SupplyMovement,
 };
 use rosela_app::usecase::supply as uc;
 use uuid::Uuid;
@@ -44,6 +45,10 @@ pub fn routes() -> Router<App> {
         .route(
             "/facilities/{facility_id}/supplies/documents/{document_id}/close",
             post(close),
+        )
+        .route(
+            "/facilities/{facility_id}/supplies/documents/{document_id}/check",
+            post(check),
         )
 }
 
@@ -168,6 +173,22 @@ pub async fn decide(
 ) -> ApiResult<Json<SupplyDocument>> {
     Ok(Json(
         uc::decide(&app, &meta, &a.principal, facility_id, document_id, &req).await?,
+    ))
+}
+
+/// Checks goods another person received
+#[utoipa::path(post, path = "/api/v1/facilities/{facility_id}/supplies/documents/{document_id}/check", operation_id = "checkSupplyReceipt", tag = "supplies",
+    params(("facility_id" = Uuid, Path), ("document_id" = Uuid, Path)), request_body = SupplyCheck,
+    responses((status = 200, body = SupplyDocument), (status = 404, body = ErrorBody), (status = 409, body = ErrorBody)))]
+pub async fn check(
+    State(app): State<App>,
+    Meta(meta): Meta,
+    a: Auth,
+    Path((facility_id, document_id)): Path<(Uuid, Uuid)>,
+    Json(req): Json<SupplyCheck>,
+) -> ApiResult<Json<SupplyDocument>> {
+    Ok(Json(
+        uc::check_receipt(&app, &meta, &a.principal, facility_id, document_id, &req).await?,
     ))
 }
 

@@ -8,9 +8,9 @@
 
 use super::{audit_for, validate};
 use crate::dto::{
-    SupplyClose, SupplyDecision, SupplyDocument, SupplyDocumentEntry, SupplyDocumentInput,
-    SupplyDocumentKind as Kind, SupplyDocumentQuery, SupplyDomain, SupplyItem, SupplyItemInput,
-    SupplyLine, SupplyLineInput, SupplyMovement, SupplyStatus as Status,
+    SupplyCheck, SupplyClose, SupplyDecision, SupplyDocument, SupplyDocumentEntry,
+    SupplyDocumentInput, SupplyDocumentKind as Kind, SupplyDocumentQuery, SupplyDomain, SupplyItem,
+    SupplyItemInput, SupplyLine, SupplyLineInput, SupplyMovement, SupplyStatus as Status,
 };
 use crate::state::Tx;
 use crate::usecase::payable::{Received, received};
@@ -612,6 +612,60 @@ pub async fn decide(
     };
     repo::decide(&mut tx, id, status.as_str(), &name, note.as_deref()).await?;
     let mut a = audit_for(meta, p, facility, action, "supply_document", id);
+    a.reason = note;
+    rosela_db::repo::audit::append(&mut tx, &a).await?;
+    let saved = detail(&mut tx, p, facility, id).await?;
+    tx.commit().await?;
+    Ok(saved)
+}
+
+/// Notes that goods received were checked, by someone other than who took
+/// them in.
+pub async fn check_receipt(
+    app: &App,
+    meta: &RequestMeta,
+    p: &Principal,
+    facility: Uuid,
+    id: Uuid,
+    input: &SupplyCheck,
+) -> AppResult<SupplyDocument> {
+    p.require(FacilityId(facility), codes::SUPPLY_APPROVE)?;
+    let note = validate::optional("note", input.note.as_deref(), 1000)?;
+    let mut tx = app.facility_tx(facility).await?;
+    let status = repo::lock_document(&mut tx, facility, id)
+        .await?
+        .ok_or(AppError::NotFound("supply.document_not_found"))?;
+    let filter = DocumentFilter {
+        id: Some(id),
+        ..DocumentFilter::default()
+    };
+    let row = repo::documents(&mut tx, facility, filter, 1)
+        .await?
+        .pop()
+        .ok_or(AppError::NotFound("supply.document_not_found"))?;
+    if ![Kind::Receipt, Kind::Grant]
+        .iter()
+        .any(|k| k.as_str() == row.kind)
+    {
+        return Err(AppError::Conflict("supply.not_a_receipt"));
+    }
+    if row.decided_at.is_some() || status == Status::Cancelled.as_str() {
+        return Err(AppError::Conflict("supply.already_decided"));
+    }
+    if row.created_by == p.user_id.0 {
+        return Err(AppError::Conflict("stock.own_receipt"));
+    }
+    let (name, _) = emr::author_of(&mut tx, facility, p.user_id.0).await?;
+    // The goods are already in the store: the status stays as it is.
+    repo::decide(&mut tx, id, &status, &name, note.as_deref()).await?;
+    let mut a = audit_for(
+        meta,
+        p,
+        facility,
+        "supply.document.check",
+        "supply_document",
+        id,
+    );
     a.reason = note;
     rosela_db::repo::audit::append(&mut tx, &a).await?;
     let saved = detail(&mut tx, p, facility, id).await?;

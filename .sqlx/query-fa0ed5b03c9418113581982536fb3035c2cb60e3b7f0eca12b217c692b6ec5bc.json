@@ -1,0 +1,30 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT sum(i.quantity) - coalesce((\n                      SELECT sum(o.quantity) FROM pharmacy.stock_document_item o\n                      JOIN pharmacy.stock_document d ON d.id = o.document_id\n                      WHERE d.receipt_id = $2 AND o.batch_id = $3), 0) AS \"left!\",\n                  max(i.unit_cost) AS \"cost!\"\n           FROM pharmacy.receipt_item i\n           WHERE i.facility_id = $1 AND i.receipt_id = $2 AND i.batch_id = $3\n           GROUP BY i.batch_id",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "left!",
+        "type_info": "Numeric"
+      },
+      {
+        "ordinal": 1,
+        "name": "cost!",
+        "type_info": "Numeric"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid",
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      null,
+      null
+    ]
+  },
+  "hash": "fa0ed5b03c9418113581982536fb3035c2cb60e3b7f0eca12b217c692b6ec5bc"
+}

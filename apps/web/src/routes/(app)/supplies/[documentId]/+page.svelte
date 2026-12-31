@@ -69,6 +69,22 @@
 		document?.status === 'submitted' && session.can('supply.document.approve')
 	);
 	const canManage = session.can('supply.stock.manage');
+	/** Goods another person received can be checked once. */
+	const checking = $derived(
+		!!document &&
+			['receipt', 'grant'].includes(document.kind) &&
+			!document.decided_at &&
+			session.can('supply.document.approve')
+	);
+	async function check() {
+		busy = true;
+		took(
+			await api.POST('/api/v1/facilities/{facility_id}/supplies/documents/{document_id}/check', {
+				params: { path: { facility_id, document_id } },
+				body: { note: given(note) }
+			})
+		);
+	}
 	const following = $derived(document && canManage ? next(document) : null);
 	const isOpen = $derived(
 		!!document && ['submitted', 'approved', 'open'].includes(document.status)
@@ -117,7 +133,7 @@
 	</div>
 	<Card>
 		<dl class="grid gap-x-6 gap-y-2 text-sm sm:grid-cols-2">
-			{#each [['Unit', document.unit_name], ['Pemasok', document.supplier_name], ['Nomor rujukan', document.reference_no], ['Dibuat oleh', `${document.created_by_name}, ${formatDateTime(document.created_at)}`], ['Diputuskan oleh', document.decided_by_name && document.decided_at ? `${document.decided_by_name}, ${formatDateTime(document.decided_at)}` : null], ['Catatan keputusan', document.decision_note], ['Catatan', document.note]].filter((r) => r[1]) as [label, value] (label)}
+			{#each [['Unit', document.unit_name], ['Pemasok', document.supplier_name], ['Nomor rujukan', document.reference_no], ['Dibuat oleh', `${document.created_by_name}, ${formatDateTime(document.created_at)}`], [['receipt', 'grant'].includes(document.kind) ? 'Diperiksa oleh' : 'Diputuskan oleh', document.decided_by_name && document.decided_at ? `${document.decided_by_name}, ${formatDateTime(document.decided_at)}` : null], [['receipt', 'grant'].includes(document.kind) ? 'Catatan pemeriksaan' : 'Catatan keputusan', document.decision_note], ['Catatan', document.note]].filter((r) => r[1]) as [label, value] (label)}
 				<div>
 					<dt class="text-muted-foreground">{label}</dt>
 					<dd class="font-medium">{value}</dd>
@@ -206,6 +222,16 @@
 			<div class="flex gap-2">
 				<Button loading={busy} onclick={() => decide(true)}>Setujui</Button>
 				<Button variant="outline" loading={busy} onclick={() => decide(false)}>Tolak</Button>
+			</div>
+		</Card>
+	{/if}
+	{#if checking}
+		<Card title="Pemeriksaan penerimaan" class="print:hidden" contentClass="grid gap-3">
+			<Field label="Catatan (kosongkan bila sesuai)" id="check-note">
+				<Input id="check-note" bind:value={note} />
+			</Field>
+			<div>
+				<Button loading={busy} onclick={check}>Tandai sudah diperiksa</Button>
 			</div>
 		</Card>
 	{/if}

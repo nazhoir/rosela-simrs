@@ -1,6 +1,6 @@
 {
   "db_name": "PostgreSQL",
-  "query": "SELECT rx.id AS prescription_id, rx.visit_id, rx.patient_id, rx.status, rx.submitted_at,\n                p.mrn, p.full_name AS patient_name, p.sex, p.birth_date, v.visit_date, v.queue_code,\n                u.name AS unit_name, a.display_name AS prescriber_name,\n                (SELECT count(*) FROM emr.prescription_item i\n                 WHERE i.prescription_id = rx.id AND i.removed_at IS NULL) AS \"item_count!\",\n                r.reviewed_at AS \"reviewed_at?\", d.dispensed_at AS \"dispensed_at?\"\n         FROM emr.prescription rx\n         JOIN visit.visit v ON v.id = rx.visit_id\n         JOIN patient.patient p ON p.id = rx.patient_id\n         JOIN core.unit u ON u.id = v.unit_id\n         JOIN iam.user_account a ON a.id = rx.prescriber_id\n         LEFT JOIN pharmacy.review r ON r.prescription_id = rx.id\n         LEFT JOIN pharmacy.dispense d ON d.prescription_id = rx.id\n         WHERE rx.facility_id = $1 AND rx.id = $2",
+  "query": "SELECT rx.id AS prescription_id, rx.visit_id, rx.patient_id, rx.status, rx.submitted_at,\n                p.mrn, p.full_name AS patient_name, p.sex, p.birth_date, v.visit_date, v.queue_code,\n                v.unit_id, u.name AS unit_name, a.display_name AS prescriber_name,\n                (SELECT count(*) FROM emr.prescription_item i\n                 WHERE i.prescription_id = rx.id AND i.removed_at IS NULL) AS \"item_count!\",\n                r.reviewed_at AS \"reviewed_at?\", d.dispensed_at AS \"dispensed_at?\"\n         FROM emr.prescription rx\n         JOIN visit.visit v ON v.id = rx.visit_id\n         JOIN patient.patient p ON p.id = rx.patient_id\n         JOIN core.unit u ON u.id = v.unit_id\n         JOIN iam.user_account a ON a.id = rx.prescriber_id\n         LEFT JOIN pharmacy.review r ON r.prescription_id = rx.id\n         LEFT JOIN pharmacy.dispense d ON d.prescription_id = rx.id\n         WHERE rx.facility_id = $1 AND rx.id = $2",
   "describe": {
     "columns": [
       {
@@ -60,26 +60,31 @@
       },
       {
         "ordinal": 11,
+        "name": "unit_id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 12,
         "name": "unit_name",
         "type_info": "Text"
       },
       {
-        "ordinal": 12,
+        "ordinal": 13,
         "name": "prescriber_name",
         "type_info": "Text"
       },
       {
-        "ordinal": 13,
+        "ordinal": 14,
         "name": "item_count!",
         "type_info": "Int8"
       },
       {
-        "ordinal": 14,
+        "ordinal": 15,
         "name": "reviewed_at?",
         "type_info": "Timestamptz"
       },
       {
-        "ordinal": 15,
+        "ordinal": 16,
         "name": "dispensed_at?",
         "type_info": "Timestamptz"
       }
@@ -104,10 +109,11 @@
       false,
       false,
       false,
+      false,
       null,
       false,
       false
     ]
   },
-  "hash": "7debb559da788588b902ef5122cd6c70981c5b277d3d64841bdd9ae8908cdca0"
+  "hash": "3f53717714c85de827ee01ff219e5244ff0a6e3a26d9c38f521405fefa234c4a"
 }

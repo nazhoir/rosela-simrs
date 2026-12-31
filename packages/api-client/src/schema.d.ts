@@ -3637,6 +3637,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/facilities/{facility_id}/pharmacy/disposals": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Goods that are damaged, expired or lost */
+        post: operations["disposeStock"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/facilities/{facility_id}/pharmacy/events": {
         parameters: {
             query?: never;
@@ -3650,6 +3667,74 @@ export interface paths {
          *     list. Events missed while disconnected are not repeated.
          */
         get: operations["pharmacyEvents"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/facilities/{facility_id}/pharmacy/grants": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Goods given to the facility */
+        post: operations["grantStock"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/facilities/{facility_id}/pharmacy/indicators": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** How the drug stock was managed over a period */
+        get: operations["drugIndicators"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/facilities/{facility_id}/pharmacy/issues": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Hand goods to a unit */
+        post: operations["issueStock"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/facilities/{facility_id}/pharmacy/planning": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** What to buy, from the stock and its use */
+        get: operations["planPurchases"];
         put?: never;
         post?: never;
         delete?: never;
@@ -3743,6 +3828,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/facilities/{facility_id}/pharmacy/receipts/{receipt_id}/check": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Check a receipt someone else took in */
+        post: operations["checkReceipt"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/facilities/{facility_id}/pharmacy/stock": {
         parameters: {
             query?: never;
@@ -3784,7 +3886,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Receipts, transfers and stock counts, newest first */
+        /** The documents of the pharmacy store, newest first */
         get: operations["listStockDocuments"];
         put?: never;
         post?: never;
@@ -3804,6 +3906,92 @@ export interface paths {
         get: operations["getStockDocument"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/facilities/{facility_id}/pharmacy/stock-requests": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Requests for stock; only one's own without the right to see the stock */
+        get: operations["listStockRequests"];
+        put?: never;
+        /** Ask a store for stock */
+        post: operations["requestStock"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/facilities/{facility_id}/pharmacy/stock-requests/{request_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** A request and what was asked */
+        get: operations["getStockRequest"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/facilities/{facility_id}/pharmacy/stock-requests/{request_id}/cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Withdraw one's own request */
+        post: operations["cancelStockRequest"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/facilities/{facility_id}/pharmacy/stock-requests/{request_id}/hand-over": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Hand over what was asked */
+        post: operations["fulfilStockRequest"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/facilities/{facility_id}/pharmacy/stock-requests/{request_id}/reject": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Refuse a request */
+        post: operations["rejectStockRequest"];
         delete?: never;
         options?: never;
         head?: never;
@@ -3870,6 +4058,23 @@ export interface paths {
         get?: never;
         put: operations["updateStore"];
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/facilities/{facility_id}/pharmacy/supplier-returns": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Goods that go back to their supplier */
+        post: operations["returnToSupplier"];
         delete?: never;
         options?: never;
         head?: never;
@@ -4731,6 +4936,23 @@ export interface paths {
         get: operations["getSupplyDocument"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/facilities/{facility_id}/supplies/documents/{document_id}/check": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Checks goods another person received */
+        post: operations["checkSupplyReceipt"];
         delete?: never;
         options?: never;
         head?: never;
@@ -8089,6 +8311,14 @@ export interface components {
             quantity: string;
             short_reason?: string | null;
         };
+        /** @description Goods that are damaged, expired or lost. */
+        DisposalInput: {
+            items?: components["schemas"]["BatchQuantity"][];
+            note?: string | null;
+            reason: string;
+            /** Format: uuid */
+            store_id: string;
+        };
         /**
          * @description How an emergency visit ends.
          * @enum {string}
@@ -8111,40 +8341,108 @@ export interface components {
             time_of_death?: string | null;
         };
         Drug: {
+            category?: string | null;
             code: string;
+            drug_class?: null | components["schemas"]["DrugClass"];
             form: components["schemas"]["DrugForm"];
             generic_name?: string | null;
+            /** @description Needs a second check before it is given. */
+            high_alert: boolean;
             /** Format: uuid */
             id: string;
             is_active: boolean;
             kfa_code?: string | null;
+            kind: components["schemas"]["DrugKind"];
+            manufacturer?: string | null;
             /**
              * @description Below this quantity, across all stores, the drug shows as low.
              * @example 100
              */
             min_stock: string;
             name: string;
+            /**
+             * @description How many units make one purchase unit.
+             * @example 100
+             */
+            per_purchase: string;
             /** @example 1500.00 */
             price: string;
+            /** @description What it is bought in, such as a box. */
+            purchase_unit?: string | null;
             strength?: string | null;
             unit: string;
         };
+        /**
+         * @description Who may get a drug and how (golongan obat).
+         * @enum {string}
+         */
+        DrugClass: "otc" | "limited_otc" | "prescription" | "psychotropic" | "narcotic" | "precursor" | "traditional";
         /** @enum {string} */
         DrugForm: "tablet" | "capsule" | "syrup" | "suspension" | "injection" | "infusion" | "cream" | "ointment" | "drops" | "inhaler" | "suppository" | "powder" | "other";
+        /** @description How the drug stock was managed over a period. */
+        DrugIndicators: {
+            /** Format: int64 */
+            below_minimum: number;
+            /**
+             * Format: int64
+             * @description Active entries of the drug list.
+             */
+            drugs: number;
+            /** @example 150000.00 */
+            expired_value: string;
+            /** Format: date */
+            from: string;
+            /**
+             * Format: int64
+             * @description In stock but not used for 90 days.
+             */
+            idle: number;
+            /** Format: int64 */
+            in_stock: number;
+            /**
+             * @description How long the stock lasts at the use of the period.
+             * @example 150000.00
+             */
+            months_of_stock?: string | null;
+            /** @example 150000.00 */
+            stock_value: string;
+            /** Format: date */
+            to: string;
+            /**
+             * @description Value used over the average value in stock.
+             * @example 150000.00
+             */
+            turnover?: string | null;
+            /** @example 150000.00 */
+            used_value: string;
+        };
         DrugInput: {
+            category?: string | null;
             code: string;
+            drug_class?: null | components["schemas"]["DrugClass"];
             form: components["schemas"]["DrugForm"];
             generic_name?: string | null;
+            high_alert?: boolean;
             is_active?: boolean;
             kfa_code?: string | null;
+            kind?: null | components["schemas"]["DrugKind"];
+            manufacturer?: string | null;
             /** @example 100 */
             min_stock?: string | null;
             name: string;
+            /** @example 100 */
+            per_purchase?: string | null;
             /** @example 1500.00 */
             price: string;
+            purchase_unit?: string | null;
             strength?: string | null;
             unit: string;
         };
+        /**
+         * @description What an entry of the drug list is.
+         * @enum {string}
+         */
+        DrugKind: "drug" | "supply" | "device";
         DrugPrice: {
             /**
              * @description Usable stock in the store that serves the outpatient pharmacy; left
@@ -8985,6 +9283,21 @@ export interface components {
         FormVoid: {
             reason: string;
         };
+        GrantedItem: {
+            /** @example 150000.00 */
+            granted: string;
+            /** Format: uuid */
+            item_id: string;
+        };
+        /** @description Goods given to the facility. */
+        GrantInput: {
+            items?: components["schemas"]["ReceiptItemInput"][];
+            note?: string | null;
+            /** @description Who gave them. */
+            party: string;
+            /** Format: uuid */
+            store_id: string;
+        };
         /** @enum {string} */
         Growth: "pending" | "no_growth" | "growth" | "contaminated";
         /** @description Someone who pays for patients besides themselves and BPJS. */
@@ -9169,6 +9482,15 @@ export interface components {
             quantity?: string | null;
             /** @description Resistance found: ESBL, MRSA, a carbapenemase. */
             resistance?: string | null;
+        };
+        /** @description Goods handed to a unit that uses them up. */
+        IssueInput: {
+            items?: components["schemas"]["BatchQuantity"][];
+            note?: string | null;
+            /** Format: uuid */
+            store_id: string;
+            /** Format: uuid */
+            unit_id: string;
         };
         Journal: {
             description: string;
@@ -10108,21 +10430,34 @@ export interface components {
         /** @description Wrapper for list responses, leaving room for a cursor later. */
         List_Drug: {
             items: {
+                category?: string | null;
                 code: string;
+                drug_class?: null | components["schemas"]["DrugClass"];
                 form: components["schemas"]["DrugForm"];
                 generic_name?: string | null;
+                /** @description Needs a second check before it is given. */
+                high_alert: boolean;
                 /** Format: uuid */
                 id: string;
                 is_active: boolean;
                 kfa_code?: string | null;
+                kind: components["schemas"]["DrugKind"];
+                manufacturer?: string | null;
                 /**
                  * @description Below this quantity, across all stores, the drug shows as low.
                  * @example 100
                  */
                 min_stock: string;
                 name: string;
+                /**
+                 * @description How many units make one purchase unit.
+                 * @example 100
+                 */
+                per_purchase: string;
                 /** @example 1500.00 */
                 price: string;
+                /** @description What it is bought in, such as a box. */
+                purchase_unit?: string | null;
                 strength?: string | null;
                 unit: string;
             }[];
@@ -10818,6 +11153,47 @@ export interface components {
             }[];
         };
         /** @description Wrapper for list responses, leaving room for a cursor later. */
+        List_PlanLine: {
+            items: {
+                code: string;
+                /** @example 150000.00 */
+                cost: string;
+                /** Format: uuid */
+                drug_id: string;
+                /** Format: date */
+                last_used?: string | null;
+                /** @example 150000.00 */
+                min_stock: string;
+                /** @example 150000.00 */
+                monthly_use: string;
+                /**
+                 * @description How long the stock lasts; none for a drug nobody used.
+                 * @example 150000.00
+                 */
+                months_left?: string | null;
+                name: string;
+                /** @example 150000.00 */
+                per_purchase: string;
+                purchase_unit?: string | null;
+                /** @example 150000.00 */
+                stock: string;
+                strength?: string | null;
+                /** @example 150000.00 */
+                to_buy: string;
+                unit: string;
+                /**
+                 * @description The last price paid.
+                 * @example 150000.00
+                 */
+                unit_cost: string;
+                /**
+                 * @description Handed to patients and units over the months looked at.
+                 * @example 150000.00
+                 */
+                used: string;
+            }[];
+        };
+        /** @description Wrapper for list responses, leaving room for a cursor later. */
         List_PortalFacility: {
             items: {
                 /** Format: uuid */
@@ -11262,13 +11638,26 @@ export interface components {
                 kind: components["schemas"]["StockDocument"];
                 note?: string | null;
                 number: string;
-                /** @description The supplier of a receipt, or the store a transfer went to. */
+                /**
+                 * @description The supplier, whoever gave the goods, or the store or unit that got
+                 *     them.
+                 */
                 other_name?: string | null;
-                /** @description The supplier's invoice number of a receipt. */
+                /** @description Why goods were destroyed or returned. */
+                reason?: string | null;
+                /**
+                 * @description The supplier's invoice number of a receipt, or the number of the
+                 *     request or receipt a document follows.
+                 */
                 reference?: string | null;
                 /** @description The receiving store; for a transfer, the store it left. */
                 store_name: string;
                 user_name: string;
+                /** Format: date-time */
+                verified_at?: string | null;
+                /** @description Who checked a receipt; none until someone did. */
+                verified_by_name?: string | null;
+                verify_note?: string | null;
             }[];
         };
         /** @description Wrapper for list responses, leaving room for a cursor later. */
@@ -11314,6 +11703,44 @@ export interface components {
             }[];
         };
         /** @description Wrapper for list responses, leaving room for a cursor later. */
+        List_StockRequest: {
+            items: {
+                /** Format: date-time */
+                decided_at?: string | null;
+                decided_by_name?: string | null;
+                decision_note?: string | null;
+                /** @description The transfer or issue that met it. */
+                document_number?: string | null;
+                for_name: string;
+                /** Format: uuid */
+                id: string;
+                /** Format: int64 */
+                item_count: number;
+                /** @description The person signed in asked for it. */
+                mine: boolean;
+                note?: string | null;
+                number: string;
+                /** Format: date-time */
+                requested_at: string;
+                requested_by_name: string;
+                status: components["schemas"]["StockRequestStatus"];
+                /** Format: uuid */
+                store_id: string;
+                store_name: string;
+                /**
+                 * Format: uuid
+                 * @description The store that gets it, or
+                 */
+                to_store_id?: string | null;
+                /**
+                 * Format: uuid
+                 * @description the unit that uses it up.
+                 */
+                unit_id?: string | null;
+                urgent: boolean;
+            }[];
+        };
+        /** @description Wrapper for list responses, leaving room for a cursor later. */
         List_Store: {
             items: {
                 code: string;
@@ -11322,8 +11749,13 @@ export interface components {
                 is_active: boolean;
                 kind: components["schemas"]["StoreKind"];
                 name: string;
-                /** @description The outpatient pharmacy dispenses from this store. */
+                /**
+                 * @description The outpatient pharmacy dispenses from this store, and so does every
+                 *     unit no other store serves.
+                 */
                 serves_outpatient: boolean;
+                /** @description The units this store dispenses for. */
+                unit_ids: string[];
             }[];
         };
         /** @description Wrapper for list responses, leaving room for a cursor later. */
@@ -11849,7 +12281,7 @@ export interface components {
          * @description One line of the stock ledger (kartu stok).
          * @enum {string}
          */
-        MovementKind: "receipt" | "transfer_out" | "transfer_in" | "dispense" | "adjustment";
+        MovementKind: "receipt" | "transfer_out" | "transfer_in" | "dispense" | "adjustment" | "grant" | "issue" | "disposal" | "supplier_return";
         /**
          * @description What the signed-in employee sees: today's shift, the attendance they
          *     have not clocked out of, recent attendance and their leave.
@@ -12669,6 +13101,45 @@ export interface components {
             /** @description One for each column. */
             values: (number | null)[];
         };
+        /** @description One drug in the plan of what to buy. */
+        PlanLine: {
+            code: string;
+            /** @example 150000.00 */
+            cost: string;
+            /** Format: uuid */
+            drug_id: string;
+            /** Format: date */
+            last_used?: string | null;
+            /** @example 150000.00 */
+            min_stock: string;
+            /** @example 150000.00 */
+            monthly_use: string;
+            /**
+             * @description How long the stock lasts; none for a drug nobody used.
+             * @example 150000.00
+             */
+            months_left?: string | null;
+            name: string;
+            /** @example 150000.00 */
+            per_purchase: string;
+            purchase_unit?: string | null;
+            /** @example 150000.00 */
+            stock: string;
+            strength?: string | null;
+            /** @example 150000.00 */
+            to_buy: string;
+            unit: string;
+            /**
+             * @description The last price paid.
+             * @example 150000.00
+             */
+            unit_cost: string;
+            /**
+             * @description Handed to patients and units over the months looked at.
+             * @example 150000.00
+             */
+            used: string;
+        };
         PortalAccess: {
             /** Format: date-time */
             activated_at?: string | null;
@@ -13084,6 +13555,10 @@ export interface components {
             present: number;
             /** Format: int64 */
             rostered: number;
+        };
+        ReceiptCheckInput: {
+            /** @description What was not right, if anything. */
+            note?: string | null;
         };
         /** @description Goods received from a supplier into a store. */
         ReceiptInput: {
@@ -13877,12 +14352,12 @@ export interface components {
          * @description Kinds of numbered pharmacy documents.
          * @enum {string}
          */
-        StockDocument: "receipt" | "transfer" | "stock_count";
+        StockDocument: "receipt" | "transfer" | "stock_count" | "grant" | "issue" | "disposal" | "supplier_return";
         StockDocumentDetail: {
             document: components["schemas"]["StockDocumentEntry"];
             lines: components["schemas"]["StockDocumentLine"][];
         };
-        /** @description A receipt, transfer or stock count. */
+        /** @description A document of the pharmacy store. */
         StockDocumentEntry: {
             /** Format: date-time */
             created_at: string;
@@ -13893,16 +14368,33 @@ export interface components {
             kind: components["schemas"]["StockDocument"];
             note?: string | null;
             number: string;
-            /** @description The supplier of a receipt, or the store a transfer went to. */
+            /**
+             * @description The supplier, whoever gave the goods, or the store or unit that got
+             *     them.
+             */
             other_name?: string | null;
-            /** @description The supplier's invoice number of a receipt. */
+            /** @description Why goods were destroyed or returned. */
+            reason?: string | null;
+            /**
+             * @description The supplier's invoice number of a receipt, or the number of the
+             *     request or receipt a document follows.
+             */
             reference?: string | null;
             /** @description The receiving store; for a transfer, the store it left. */
             store_name: string;
             user_name: string;
+            /** Format: date-time */
+            verified_at?: string | null;
+            /** @description Who checked a receipt; none until someone did. */
+            verified_by_name?: string | null;
+            verify_note?: string | null;
         };
         StockDocumentLine: {
+            /** Format: uuid */
+            batch_id: string;
             batch_no: string;
+            /** Format: uuid */
+            drug_id: string;
             drug_name: string;
             /** Format: date */
             expiry_date: string;
@@ -13959,6 +14451,99 @@ export interface components {
             /** Format: uuid */
             store_id: string;
         };
+        /** @description A request to a store for stock. */
+        StockRequest: {
+            /** Format: date-time */
+            decided_at?: string | null;
+            decided_by_name?: string | null;
+            decision_note?: string | null;
+            /** @description The transfer or issue that met it. */
+            document_number?: string | null;
+            for_name: string;
+            /** Format: uuid */
+            id: string;
+            /** Format: int64 */
+            item_count: number;
+            /** @description The person signed in asked for it. */
+            mine: boolean;
+            note?: string | null;
+            number: string;
+            /** Format: date-time */
+            requested_at: string;
+            requested_by_name: string;
+            status: components["schemas"]["StockRequestStatus"];
+            /** Format: uuid */
+            store_id: string;
+            store_name: string;
+            /**
+             * Format: uuid
+             * @description The store that gets it, or
+             */
+            to_store_id?: string | null;
+            /**
+             * Format: uuid
+             * @description the unit that uses it up.
+             */
+            unit_id?: string | null;
+            urgent: boolean;
+        };
+        StockRequestDetail: {
+            items: components["schemas"]["StockRequestItem"][];
+            request: components["schemas"]["StockRequest"];
+        };
+        StockRequestEnd: {
+            /** @description Required to refuse a request. */
+            note?: string | null;
+        };
+        /** @description Hands over what was asked, the batches that expire first first. */
+        StockRequestGrant: {
+            /** @description Quantities other than asked for; the rest is handed over in full. */
+            items?: components["schemas"]["GrantedItem"][];
+            note?: string | null;
+        };
+        StockRequestInput: {
+            items?: components["schemas"]["StockRequestItemInput"][];
+            note?: string | null;
+            /** Format: uuid */
+            store_id: string;
+            /**
+             * Format: uuid
+             * @description Either a store or a unit gets it.
+             */
+            to_store_id?: string | null;
+            /** Format: uuid */
+            unit_id?: string | null;
+            urgent?: boolean;
+        };
+        StockRequestItem: {
+            /**
+             * @description Usable stock at the store asked.
+             * @example 150000.00
+             */
+            available: string;
+            /** Format: uuid */
+            drug_id: string;
+            drug_name: string;
+            /**
+             * @description None until the request is dealt with.
+             * @example 150000.00
+             */
+            granted?: string | null;
+            /** Format: uuid */
+            id: string;
+            /** @example 150000.00 */
+            quantity: string;
+            strength?: string | null;
+            unit: string;
+        };
+        StockRequestItemInput: {
+            /** Format: uuid */
+            drug_id: string;
+            /** @example 150000.00 */
+            quantity: string;
+        };
+        /** @enum {string} */
+        StockRequestStatus: "submitted" | "done" | "rejected" | "cancelled";
         Store: {
             code: string;
             /** Format: uuid */
@@ -13966,8 +14551,13 @@ export interface components {
             is_active: boolean;
             kind: components["schemas"]["StoreKind"];
             name: string;
-            /** @description The outpatient pharmacy dispenses from this store. */
+            /**
+             * @description The outpatient pharmacy dispenses from this store, and so does every
+             *     unit no other store serves.
+             */
             serves_outpatient: boolean;
+            /** @description The units this store dispenses for. */
+            unit_ids: string[];
         };
         StoreInput: {
             /** @description Ignored when changing a store. */
@@ -13980,6 +14570,11 @@ export interface components {
              *     takes it from the other store.
              */
             serves_outpatient?: boolean;
+            /**
+             * @description The units it dispenses for, taken from other stores; unchanged when
+             *     left out.
+             */
+            unit_ids?: string[] | null;
         };
         /** @enum {string} */
         StoreKind: "warehouse" | "dispensary";
@@ -14153,6 +14748,20 @@ export interface components {
              */
             payment_days?: number | null;
             phone?: string | null;
+        };
+        /** @description Goods that go back to the supplier they were received from. */
+        SupplierReturnInput: {
+            items?: components["schemas"]["BatchQuantity"][];
+            note?: string | null;
+            reason: string;
+            /** Format: uuid */
+            receipt_id: string;
+            /** Format: uuid */
+            store_id: string;
+        };
+        SupplyCheck: {
+            /** @description What was not right, if anything. */
+            note?: string | null;
         };
         SupplyClose: {
             /** @description Cancels it instead of marking it complete. */
@@ -24796,6 +25405,55 @@ export interface operations {
             };
         };
     };
+    disposeStock: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                facility_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DisposalInput"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StockDocumentDetail"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
     pharmacyEvents: {
         parameters: {
             query?: never;
@@ -24814,6 +25472,172 @@ export interface operations {
                 };
                 content: {
                     "text/event-stream": unknown;
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    grantStock: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                facility_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GrantInput"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StockDocumentDetail"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    drugIndicators: {
+        parameters: {
+            query?: {
+                /** @description First day (`YYYY-MM-DD`); the first of this month by default. */
+                from?: string;
+                /** @description Last day (`YYYY-MM-DD`); today by default. */
+                to?: string;
+            };
+            header?: never;
+            path: {
+                facility_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DrugIndicators"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    issueStock: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                facility_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["IssueInput"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StockDocumentDetail"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    planPurchases: {
+        parameters: {
+            query?: {
+                /** @description Months the stock should last; 1 when left out. */
+                cover?: number;
+                /** @description Months of use to look back on; 3 when left out. */
+                months?: number;
+            };
+            header?: never;
+            path: {
+                facility_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["List_PlanLine"];
                 };
             };
             403: {
@@ -25030,11 +25854,71 @@ export interface operations {
             };
         };
     };
+    checkReceipt: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                facility_id: string;
+                receipt_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReceiptCheckInput"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StockDocumentDetail"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
     listStock: {
         parameters: {
             query?: {
                 /** @description Only drugs at or below their minimum stock. */
                 low?: boolean;
+                /** @description Stock at the end of this day; now when left out. */
+                on?: string;
                 q?: string;
                 /** @description One store; all stores when left out. */
                 store_id?: string;
@@ -25108,7 +25992,9 @@ export interface operations {
     };
     listStockDocuments: {
         parameters: {
-            query?: never;
+            query?: {
+                kind?: components["schemas"]["StockDocument"];
+            };
             header?: never;
             path: {
                 facility_id: string;
@@ -25156,6 +26042,300 @@ export interface operations {
                 };
             };
             404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    listStockRequests: {
+        parameters: {
+            query?: {
+                from?: string;
+                status?: components["schemas"]["StockRequestStatus"];
+                to?: string;
+            };
+            header?: never;
+            path: {
+                facility_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["List_StockRequest"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    requestStock: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                facility_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["StockRequestInput"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StockRequestDetail"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    getStockRequest: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                facility_id: string;
+                request_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StockRequestDetail"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    cancelStockRequest: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                facility_id: string;
+                request_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["StockRequestEnd"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StockRequestDetail"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    fulfilStockRequest: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                facility_id: string;
+                request_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["StockRequestGrant"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StockRequestDetail"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    rejectStockRequest: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                facility_id: string;
+                request_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["StockRequestEnd"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StockRequestDetail"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            422: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -25324,6 +26504,55 @@ export interface operations {
                 };
             };
             404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    returnToSupplier: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                facility_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SupplierReturnInput"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StockDocumentDetail"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            409: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -27725,6 +28954,48 @@ export interface operations {
                 };
             };
             404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    checkSupplyReceipt: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                document_id: string;
+                facility_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SupplyCheck"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SupplyDocument"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            409: {
                 headers: {
                     [name: string]: unknown;
                 };

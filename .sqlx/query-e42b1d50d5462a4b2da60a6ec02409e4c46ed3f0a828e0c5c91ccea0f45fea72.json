@@ -1,0 +1,77 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT x.batch_id AS \"batch_id!\", x.drug_id AS \"drug_id!\", d.name AS \"drug_name!\", d.unit AS \"unit!\", b.batch_no AS \"batch_no!\",\n                b.expiry_date AS \"expiry_date!\", x.quantity AS \"quantity!\", x.unit_cost,\n                x.system_qty, x.reason\n         FROM (\n             SELECT batch_id, drug_id, quantity, unit_cost, NULL::numeric AS system_qty,\n                    NULL::text AS reason\n             FROM pharmacy.receipt_item WHERE facility_id = $1 AND receipt_id = $2\n             UNION ALL\n             SELECT batch_id, drug_id, quantity, NULL, NULL, NULL\n             FROM pharmacy.transfer_item WHERE facility_id = $1 AND transfer_id = $2\n             UNION ALL\n             SELECT batch_id, drug_id, counted_qty, NULL, system_qty, reason\n             FROM pharmacy.stock_count_item WHERE facility_id = $1 AND stock_count_id = $2\n             UNION ALL\n             SELECT batch_id, drug_id, quantity, unit_cost, NULL, NULL\n             FROM pharmacy.stock_document_item WHERE facility_id = $1 AND document_id = $2\n         ) x\n         JOIN pharmacy.drug d ON d.id = x.drug_id\n         JOIN pharmacy.batch b ON b.id = x.batch_id\n         ORDER BY d.name, b.expiry_date",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "batch_id!",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 1,
+        "name": "drug_id!",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 2,
+        "name": "drug_name!",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 3,
+        "name": "unit!",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 4,
+        "name": "batch_no!",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 5,
+        "name": "expiry_date!",
+        "type_info": "Date"
+      },
+      {
+        "ordinal": 6,
+        "name": "quantity!",
+        "type_info": "Numeric"
+      },
+      {
+        "ordinal": 7,
+        "name": "unit_cost",
+        "type_info": "Numeric"
+      },
+      {
+        "ordinal": 8,
+        "name": "system_qty",
+        "type_info": "Numeric"
+      },
+      {
+        "ordinal": 9,
+        "name": "reason",
+        "type_info": "Text"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      null,
+      null,
+      false,
+      false,
+      false,
+      false,
+      null,
+      null,
+      null,
+      null
+    ]
+  },
+  "hash": "e42b1d50d5462a4b2da60a6ec02409e4c46ed3f0a828e0c5c91ccea0f45fea72"
+}
