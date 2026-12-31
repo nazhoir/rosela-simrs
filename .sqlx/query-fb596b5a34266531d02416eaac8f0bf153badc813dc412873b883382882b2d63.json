@@ -1,0 +1,73 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT s.id, s.user_id, u.display_name AS user_name, s.opened_at, s.opening_cash,\n                s.closed_at, s.expected_cash, s.counted_cash, s.note\n         FROM billing.shift s JOIN iam.user_account u ON u.id = s.user_id\n         WHERE s.facility_id = $1 AND ($2::uuid IS NULL OR s.user_id = $2)\n           AND s.opened_at >= core.day_start($1, $3)\n           AND s.opened_at < core.day_start($1, $4::date + 1)\n         ORDER BY s.opened_at DESC\n         LIMIT 500",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 1,
+        "name": "user_id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 2,
+        "name": "user_name",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 3,
+        "name": "opened_at",
+        "type_info": "Timestamptz"
+      },
+      {
+        "ordinal": 4,
+        "name": "opening_cash",
+        "type_info": "Numeric"
+      },
+      {
+        "ordinal": 5,
+        "name": "closed_at",
+        "type_info": "Timestamptz"
+      },
+      {
+        "ordinal": 6,
+        "name": "expected_cash",
+        "type_info": "Numeric"
+      },
+      {
+        "ordinal": 7,
+        "name": "counted_cash",
+        "type_info": "Numeric"
+      },
+      {
+        "ordinal": 8,
+        "name": "note",
+        "type_info": "Text"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid",
+        "Date",
+        "Date"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      true,
+      true,
+      true,
+      true
+    ]
+  },
+  "hash": "fb596b5a34266531d02416eaac8f0bf153badc813dc412873b883382882b2d63"
+}

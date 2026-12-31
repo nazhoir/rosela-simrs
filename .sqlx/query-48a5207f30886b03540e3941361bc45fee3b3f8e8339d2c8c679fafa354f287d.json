@@ -1,0 +1,15 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE billing.receivable SET collection_id = NULL\n         WHERE facility_id = $1 AND collection_id = $2",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "48a5207f30886b03540e3941361bc45fee3b3f8e8339d2c8c679fafa354f287d"
+}

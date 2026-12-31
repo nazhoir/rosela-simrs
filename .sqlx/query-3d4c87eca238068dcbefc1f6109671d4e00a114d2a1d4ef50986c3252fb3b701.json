@@ -1,0 +1,40 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT p.id AS patient_id, p.mrn, p.full_name AS patient_name,\n                  sum(d.amount) AS \"balance!\"\n           FROM billing.deposit d JOIN patient.patient p ON p.id = d.patient_id\n           WHERE d.facility_id = $1\n           GROUP BY p.id, p.mrn, p.full_name\n           HAVING sum(d.amount) <> 0\n           ORDER BY p.full_name",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "patient_id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 1,
+        "name": "mrn",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 2,
+        "name": "patient_name",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 3,
+        "name": "balance!",
+        "type_info": "Numeric"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      null
+    ]
+  },
+  "hash": "3d4c87eca238068dcbefc1f6109671d4e00a114d2a1d4ef50986c3252fb3b701"
+}

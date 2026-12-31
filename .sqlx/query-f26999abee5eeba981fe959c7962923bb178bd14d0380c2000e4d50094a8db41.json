@@ -1,0 +1,24 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO billing.guarantor (id, facility_id, kind, code, name, contact, phone, email,\n                address, payment_days, is_active)\n         VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11)\n         ON CONFLICT (id) DO UPDATE SET kind = EXCLUDED.kind, code = EXCLUDED.code,\n                name = EXCLUDED.name, contact = EXCLUDED.contact, phone = EXCLUDED.phone,\n                email = EXCLUDED.email, address = EXCLUDED.address,\n                payment_days = EXCLUDED.payment_days, is_active = EXCLUDED.is_active",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid",
+        "Text",
+        "Text",
+        "Text",
+        "Text",
+        "Text",
+        "Text",
+        "Text",
+        "Int2",
+        "Bool"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "f26999abee5eeba981fe959c7962923bb178bd14d0380c2000e4d50094a8db41"
+}

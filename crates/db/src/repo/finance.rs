@@ -345,6 +345,9 @@ pub struct InvoiceFacts {
     pub paid_day: Option<Date>,
     pub voided_day: Option<Date>,
     pub method: Option<String>,
+    /// The parts the deposit covered and that stay owed.
+    pub deposit_amount: Decimal,
+    pub receivable_amount: Decimal,
 }
 
 pub async fn invoice_facts(
@@ -357,7 +360,9 @@ pub async fn invoice_facts(
         r#"SELECT i.number, i.status, i.total, p.full_name AS patient_name,
                   (i.paid_at AT TIME ZONE f.time_zone)::date AS paid_day,
                   (i.voided_at AT TIME ZONE f.time_zone)::date AS voided_day,
-                  pay.method AS "method?"
+                  pay.method AS "method?",
+                  coalesce(pay.deposit_amount, 0) AS "deposit_amount!",
+                  coalesce(pay.receivable_amount, 0) AS "receivable_amount!"
            FROM billing.invoice i
            JOIN core.facility f ON f.id = i.facility_id
            JOIN patient.patient p ON p.id = i.patient_id
@@ -386,6 +391,73 @@ pub async fn invoice_kinds(
     .fetch_all(c)
     .await?;
     Ok(rows.into_iter().map(|r| (r.kind, r.amount)).collect())
+}
+
+/// A journal that waits for a posting rule, with its lines as JSON.
+#[derive(Debug, Clone)]
+pub struct PendingEntryRow {
+    pub source: String,
+    pub source_id: Uuid,
+    pub entry_date: Date,
+    pub description: String,
+    pub lines: serde_json::Value,
+    pub reason: String,
+    pub noted_at: OffsetDateTime,
+}
+
+pub async fn note_pending_entry(
+    c: &mut PgConnection,
+    facility_id: Uuid,
+    r: &PendingEntryRow,
+) -> sqlx::Result<()> {
+    sqlx::query!(
+        "INSERT INTO finance.pending_entry (source, source_id, facility_id, entry_date, description,
+                lines, reason)
+         VALUES ($1, $2, $3, $4, $5, $6, $7)
+         ON CONFLICT (source, source_id) DO UPDATE SET reason = EXCLUDED.reason, noted_at = now()",
+        r.source,
+        r.source_id,
+        facility_id,
+        r.entry_date,
+        r.description,
+        r.lines,
+        r.reason
+    )
+    .execute(c)
+    .await?;
+    Ok(())
+}
+
+pub async fn pending_entries(
+    c: &mut PgConnection,
+    facility_id: Uuid,
+) -> sqlx::Result<Vec<PendingEntryRow>> {
+    sqlx::query_as!(
+        PendingEntryRow,
+        "SELECT source, source_id, entry_date, description, lines, reason, noted_at
+         FROM finance.pending_entry WHERE facility_id = $1 ORDER BY noted_at",
+        facility_id
+    )
+    .fetch_all(c)
+    .await
+}
+
+pub async fn clear_pending_entry(
+    c: &mut PgConnection,
+    facility_id: Uuid,
+    source: &str,
+    source_id: Uuid,
+) -> sqlx::Result<()> {
+    sqlx::query!(
+        "DELETE FROM finance.pending_entry
+         WHERE facility_id = $1 AND source = $2 AND source_id = $3",
+        facility_id,
+        source,
+        source_id
+    )
+    .execute(c)
+    .await?;
+    Ok(())
 }
 
 pub async fn note_pending(

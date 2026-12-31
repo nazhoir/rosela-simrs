@@ -48,6 +48,12 @@ pub mod codes {
     pub const INVOICE_MANAGE: &str = "billing.invoice.manage";
     pub const INVOICE_VOID: &str = "billing.invoice.void";
     pub const TARIFF_ASSIGN: &str = "billing.tariff.assign";
+    pub const ADJUSTMENT_MANAGE: &str = "billing.adjustment.manage";
+    pub const DEPOSIT_MANAGE: &str = "billing.deposit.manage";
+    pub const GUARANTOR_MANAGE: &str = "billing.guarantor.manage";
+    pub const RECEIVABLE_READ: &str = "billing.receivable.read";
+    pub const RECEIVABLE_MANAGE: &str = "billing.receivable.manage";
+    pub const RECEIVABLE_APPROVE: &str = "billing.receivable.approve";
     pub const GATEWAY_MANAGE: &str = "billing.gateway.manage";
     pub const RECONCILE: &str = "billing.statement.reconcile";
     pub const ACCOUNT_MANAGE: &str = "finance.account.manage";
@@ -152,6 +158,12 @@ pub mod codes {
         INVOICE_MANAGE,
         INVOICE_VOID,
         TARIFF_ASSIGN,
+        ADJUSTMENT_MANAGE,
+        DEPOSIT_MANAGE,
+        GUARANTOR_MANAGE,
+        RECEIVABLE_READ,
+        RECEIVABLE_MANAGE,
+        RECEIVABLE_APPROVE,
         GATEWAY_MANAGE,
         RECONCILE,
         ACCOUNT_MANAGE,

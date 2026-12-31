@@ -1,0 +1,35 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT e.method AS \"method!\", count(*) AS \"count!\", coalesce(sum(e.amount), 0) AS \"amount!\"\n           FROM billing.cash_event e\n           WHERE e.facility_id = $1 AND e.at >= core.day_start($1, $2)\n             AND e.at < core.day_start($1, $2::date + 1)\n           GROUP BY e.method ORDER BY e.method",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "method!",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 1,
+        "name": "count!",
+        "type_info": "Int8"
+      },
+      {
+        "ordinal": 2,
+        "name": "amount!",
+        "type_info": "Numeric"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Date"
+      ]
+    },
+    "nullable": [
+      true,
+      null,
+      null
+    ]
+  },
+  "hash": "71992d8be2c2ae3380b4fa29e8ca80e98af60996b8e6a7cd3b8cea8c419fa5d8"
+}

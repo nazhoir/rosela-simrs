@@ -6,7 +6,8 @@
 <script lang="ts">
 	import type { Schemas } from '@rosela/api-client';
 	import { errorText, formatDateTime, formatRupiah, t } from '@rosela/i18n';
-	import { Badge, Button, Card, Empty, Field, Input, Table } from '@rosela/ui';
+	import { Badge, Button, Card, Checkbox, Empty, Field, Input, Select, Table } from '@rosela/ui';
+	import { resolve } from '$app/paths';
 	import { api } from '#lib/api.js';
 	import BankPayment from '#lib/components/bank-payment.svelte';
 	import FormError from '#lib/components/form-error.svelte';
@@ -14,6 +15,10 @@
 	import { connectEvents } from '#lib/events.js';
 	import { receiptLines } from '#lib/receipts.js';
 	import { session } from '#lib/session.svelte.js';
+	import Adjustments from './adjustments.svelte';
+	import DepositDialog from './deposit-dialog.svelte';
+	import { rupiahInput, rupiahValue } from './money.js';
+	import Shift from './shift.svelte';
 
 	type Entry = Schemas['CashierEntry'];
 	const facility_id = session.facilityId!;
@@ -31,6 +36,34 @@
 	let edcReference = $state('');
 	let voidReason = $state('');
 	let voiding = $state(false);
+	let bankReference = $state('');
+	let deposit = $state<Schemas['PatientDeposit'] | null>(null);
+	let depositDialog = $state<ReturnType<typeof DepositDialog>>();
+	let guarantors = $state<Schemas['Guarantor'][]>([]);
+	let useDeposit = $state(false);
+	let fromDeposit = $state('');
+	let owes = $state(false);
+	let owed = $state('');
+	let guarantor_id = $state('');
+	let due_on = $state('');
+	const methods = $derived(
+		invoice?.visit.payer === 'bpjs'
+			? ['bpjs']
+			: useDeposit || owes
+				? ['cash', 'edc', 'transfer']
+				: ['cash', 'edc', 'transfer', 'bank']
+	);
+	$effect(() => {
+		if (!methods.includes(method)) method = methods[0] as typeof method;
+	});
+	/** What is left to pay now after the deposit and what stays owed. */
+	const rest = $derived(
+		invoice
+			? Number(invoice.total) -
+					(useDeposit ? rupiahValue(fromDeposit) : 0) -
+					(owes ? rupiahValue(owed) : 0)
+			: 0
+	);
 
 	const entries = $derived(day?.entries ?? []);
 	const groups = $derived({
@@ -42,9 +75,8 @@
 	const receivedCount = $derived((day?.received ?? []).reduce((s, r) => s + r.count, 0));
 	const change = $derived.by(() => {
 		if (!invoice) return null;
-		const given = Number(tendered.replace(/\./g, '').replace(',', '.'));
-		if (!tendered.trim() || !Number.isFinite(given)) return null;
-		return given - Number(invoice.total);
+		if (!tendered.trim()) return null;
+		return rupiahValue(tendered) - rest;
 	});
 
 	async function loadDay() {
@@ -82,10 +114,36 @@
 		);
 		if (data) {
 			invoice = data;
-			tendered = '';
-			edcReference = '';
+			tendered = edcReference = bankReference = '';
+			resetParts();
+			void loadDeposit(data.patient.id);
 			method = data.visit.payer === 'bpjs' ? 'bpjs' : 'cash';
 		} else failure = errorText(error);
+		await loadDay();
+	}
+
+	function resetParts() {
+		useDeposit = owes = false;
+		fromDeposit = owed = guarantor_id = due_on = '';
+	}
+
+	async function loadDeposit(patient_id: string) {
+		const { data } = await api.GET(
+			'/api/v1/facilities/{facility_id}/patients/{patient_id}/deposit',
+			{ params: { path: { facility_id, patient_id } } }
+		);
+		deposit = data ?? null;
+	}
+
+	/** Brings the open invoice up to date after its charges changed. */
+	async function refresh() {
+		if (!invoice) return;
+		const { data, error } = await api.POST(
+			'/api/v1/facilities/{facility_id}/visits/{visit_id}/invoice',
+			{ params: { path: { facility_id, visit_id: invoice.visit.id } } }
+		);
+		if (data) invoice = data;
+		else failure = errorText(error);
 		await loadDay();
 	}
 
@@ -116,6 +174,12 @@
 	}
 
 	$effect(() => {
+		api
+			.GET('/api/v1/facilities/{facility_id}/guarantors', { params: { path: { facility_id } } })
+			.then(({ data }) => (guarantors = data?.items.filter((g) => g.is_active) ?? []));
+	});
+
+	$effect(() => {
 		void loadDay();
 		return connectEvents(
 			{
@@ -140,15 +204,25 @@
 				body: {
 					method: method as Schemas['PaymentMethod'],
 					expected_total: invoice.total,
-					tendered:
-						method === 'cash' ? tendered.replace(/\./g, '').replace(',', '.').trim() : undefined,
-					edc_reference: method === 'edc' ? edcReference : undefined
+					tendered: method === 'cash' && rest > 0 ? rupiahInput(tendered) : undefined,
+					edc_reference: method === 'edc' ? edcReference : undefined,
+					bank_reference: method === 'transfer' ? bankReference : undefined,
+					deposit_amount: useDeposit ? rupiahInput(fromDeposit) : undefined,
+					receivable: owes
+						? {
+								amount: rupiahInput(owed),
+								guarantor_id: guarantor_id || null,
+								due_on: due_on || null
+							}
+						: undefined
 				}
 			}
 		);
 		busy = false;
-		if (data) invoice = data;
-		else {
+		if (data) {
+			invoice = data;
+			resetParts();
+		} else {
 			failure = errorText(error);
 			const code = (error as { error?: { code?: string } })?.error?.code;
 			if (code === 'billing.total_changed') {
@@ -190,12 +264,21 @@
 
 <div class="flex flex-wrap items-end justify-between gap-4 print:hidden">
 	<div>
-		<h1 class="text-2xl font-extrabold">Kasir rawat jalan</h1>
+		<h1 class="text-2xl font-extrabold">Kasir</h1>
 		<p class="text-sm text-muted-foreground">
-			Pasien membayar sekali setelah pemeriksaan selesai dan obat diserahkan.
+			Pasien membayar sekali setelah pemeriksaan selesai dan obat diserahkan. Uang muka dan piutang
+			bisa dipakai untuk sebagian tagihan.
 		</p>
 	</div>
-	<div class="flex gap-6 text-right">
+	<div class="flex flex-wrap items-center gap-6 text-right">
+		{#if canPay}
+			<div class="flex gap-2">
+				<Button size="sm" variant="outline" href={resolve('/(app)/cashier/estimate')}>
+					Perkiraan biaya
+				</Button>
+				<Shift />
+			</div>
+		{/if}
 		<div>
 			<p class="text-xs text-muted-foreground">Diterima hari ini</p>
 			<p class="font-heading text-xl font-extrabold tabular-nums">
@@ -347,12 +430,28 @@
 								</p>
 							{:else if invoice.payment.method === 'bpjs'}
 								<p>Dijamin BPJS dengan SEP kunjungan ini.</p>
+							{:else if invoice.payment.method === 'transfer'}
+								<p>Referensi transfer {invoice.payment.bank_reference}</p>
 							{:else if invoice.payment.bank_reference}
 								<p>Dikonfirmasi bank · referensi {invoice.payment.bank_reference}</p>
-							{:else}
+							{:else if invoice.payment.edc_reference}
 								<p>Kode approval EDC {invoice.payment.edc_reference}</p>
 							{/if}
+							{#if Number(invoice.payment.deposit_amount)}
+								<p class="tabular-nums">
+									Dari uang muka {formatRupiah(invoice.payment.deposit_amount)}
+								</p>
+							{/if}
+							{#if Number(invoice.payment.receivable_amount)}
+								<p class="tabular-nums">
+									Belum dibayar {formatRupiah(invoice.payment.receivable_amount)}, dicatat sebagai
+									piutang
+								</p>
+							{/if}
 						</div>
+					{/if}
+					{#if invoice.note}
+						<p class="text-sm whitespace-pre-line text-muted-foreground">{invoice.note}</p>
 					{/if}
 					{#if invoice.status === 'void'}
 						<p class="text-sm text-destructive">
@@ -362,11 +461,83 @@
 				</div>
 			</Card>
 
+			{#if invoice.status === 'open' && session.can('billing.adjustment.manage')}
+				{#key invoice.id}
+					<Adjustments visit_id={invoice.visit.id} onchange={refresh} />
+				{/key}
+			{/if}
+
 			{#if invoice.status === 'open' && canPay}
 				<Card title="Metode pembayaran" class="print:hidden">
 					<form class="grid gap-4" onsubmit={pay}>
+						{#if invoice.visit.payer !== 'bpjs'}
+							<div class="grid gap-3 rounded-lg border p-3 text-sm">
+								<div class="flex flex-wrap items-center justify-between gap-2">
+									<label class="flex items-center gap-2">
+										<Checkbox
+											bind:checked={useDeposit}
+											disabled={!Number(deposit?.balance ?? 0)}
+											onCheckedChange={(on: boolean) =>
+												(fromDeposit = on
+													? String(
+															Math.min(Number(deposit?.balance ?? 0), Number(invoice?.total ?? 0))
+														).replace('.', ',')
+													: '')}
+										/>
+										Pakai uang muka (saldo {formatRupiah(deposit?.balance ?? '0')})
+									</label>
+									<Button
+										size="sm"
+										variant="ghost"
+										onclick={() => invoice && depositDialog?.start(invoice.patient.id)}
+									>
+										Uang muka
+									</Button>
+								</div>
+								{#if useDeposit}
+									<Field label="Dari uang muka (Rp)" id="from-deposit">
+										<Input
+											id="from-deposit"
+											bind:value={fromDeposit}
+											inputmode="decimal"
+											required
+										/>
+									</Field>
+								{/if}
+								<label class="flex items-center gap-2">
+									<Checkbox bind:checked={owes} />
+									Sebagian atau seluruhnya dibayar nanti
+								</label>
+								{#if owes}
+									<div class="grid gap-3 sm:grid-cols-3">
+										<Field label="Dibayar oleh" id="owed-by">
+											<Select id="owed-by" bind:value={guarantor_id}>
+												<option value="">Pasien</option>
+												{#each guarantors as g (g.id)}
+													<option value={g.id}>{g.name}</option>
+												{/each}
+											</Select>
+										</Field>
+										<Field label="Nominal (Rp)" id="owed">
+											<Input id="owed" bind:value={owed} inputmode="decimal" required />
+										</Field>
+										<Field label="Jatuh tempo (opsional)" id="due">
+											<Input id="due" type="date" bind:value={due_on} />
+										</Field>
+									</div>
+								{/if}
+								{#if useDeposit || owes}
+									<p>
+										Dibayar sekarang
+										<strong class={['tabular-nums', { 'text-destructive': rest < 0 }]}>
+											{formatRupiah(rest.toFixed(2))}
+										</strong>
+									</p>
+								{/if}
+							</div>
+						{/if}
 						<div class="flex flex-wrap gap-2" role="radiogroup" aria-label="Metode pembayaran">
-							{#each invoice.visit.payer === 'bpjs' ? ['bpjs'] : ['cash', 'edc', 'bank'] as m (m)}
+							{#each methods as m (m)}
 								<Button
 									variant={method === m ? 'default' : 'outline'}
 									role="radio"
@@ -377,7 +548,9 @@
 								</Button>
 							{/each}
 						</div>
-						{#if method === 'cash'}
+						{#if rest <= 0 && (useDeposit || owes)}
+							<p class="text-sm">Tidak ada yang perlu dibayar sekarang.</p>
+						{:else if method === 'cash'}
 							<div class="grid gap-3 sm:grid-cols-2 sm:items-end">
 								<Field label="Uang diterima (Rp)" id="tendered">
 									<Input id="tendered" bind:value={tendered} inputmode="numeric" required />
@@ -409,6 +582,13 @@
 							<p class="text-sm">
 								Kunjungan ini dijamin BPJS dengan SEP. Pasien tidak membayar; rincian ini menjadi
 								dasar klaim.
+							</p>
+						{:else if method === 'transfer'}
+							<Field label="Referensi transfer" id="transfer">
+								<Input id="transfer" bind:value={bankReference} autocomplete="off" required />
+							</Field>
+							<p class="text-xs text-muted-foreground">
+								Pastikan uangnya sudah terlihat di rekening fasilitas.
 							</p>
 						{:else}
 							<Field label="Kode approval dari struk EDC" id="edc">
@@ -471,3 +651,5 @@
 		{/if}
 	</section>
 </div>
+
+<DepositDialog bind:this={depositDialog} onsaved={(d) => (deposit = d)} />

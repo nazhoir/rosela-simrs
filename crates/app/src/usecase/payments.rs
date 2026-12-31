@@ -635,6 +635,8 @@ async fn settle(tx: &mut Tx, facility: Uuid, r: &RequestRow) -> AppResult<()> {
                         .to_owned(),
                 ),
                 request_id: Some(r.id),
+                deposit_amount: Decimal::ZERO,
+                receivable_amount: Decimal::ZERO,
                 received_by: r.created_by,
                 receiver_name: String::new(),
                 received_at: OffsetDateTime::now_utc(),

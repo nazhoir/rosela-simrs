@@ -136,9 +136,11 @@ pub struct AccountLedgerQuery {
 
 #[derive(Debug, Serialize, ToSchema)]
 pub struct PendingPosting {
+    /// The invoice, or the deposit or receivable.
     pub invoice_id: Uuid,
+    /// The invoice's number, or a description of what waits.
     pub invoice_number: String,
-    /// `paid` or `void`.
+    /// `paid` or `void` for an invoice, otherwise the kind of journal.
     pub event: String,
     /// The posting rule key that is missing.
     pub reason: String,

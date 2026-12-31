@@ -1,0 +1,71 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT i.number, i.status, i.total, p.full_name AS patient_name,\n                  (i.paid_at AT TIME ZONE f.time_zone)::date AS paid_day,\n                  (i.voided_at AT TIME ZONE f.time_zone)::date AS voided_day,\n                  pay.method AS \"method?\",\n                  coalesce(pay.deposit_amount, 0) AS \"deposit_amount!\",\n                  coalesce(pay.receivable_amount, 0) AS \"receivable_amount!\"\n           FROM billing.invoice i\n           JOIN core.facility f ON f.id = i.facility_id\n           JOIN patient.patient p ON p.id = i.patient_id\n           LEFT JOIN billing.payment pay ON pay.invoice_id = i.id\n           WHERE i.facility_id = $1 AND i.id = $2",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "number",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 1,
+        "name": "status",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 2,
+        "name": "total",
+        "type_info": "Numeric"
+      },
+      {
+        "ordinal": 3,
+        "name": "patient_name",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 4,
+        "name": "paid_day",
+        "type_info": "Date"
+      },
+      {
+        "ordinal": 5,
+        "name": "voided_day",
+        "type_info": "Date"
+      },
+      {
+        "ordinal": 6,
+        "name": "method?",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 7,
+        "name": "deposit_amount!",
+        "type_info": "Numeric"
+      },
+      {
+        "ordinal": 8,
+        "name": "receivable_amount!",
+        "type_info": "Numeric"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false,
+      null,
+      null,
+      false,
+      null,
+      null
+    ]
+  },
+  "hash": "54986f0652f74bc2e76e8afaeae60800c8d9a298edd5f83c229d780989e80b0f"
+}

@@ -1,0 +1,152 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT r.id, r.number, r.kind, r.debtor, r.patient_id, p.mrn AS \"mrn?\",\n                  p.full_name AS \"patient_name?\", r.guarantor_id, g.name AS \"guarantor_name?\",\n                  r.person_name, r.invoice_id, i.number AS \"invoice_number?\", r.collection_id,\n                  k.number AS \"collection_number?\", r.category, r.description, r.amount, r.settled,\n                  r.status, r.issued_on, r.due_on\n           FROM billing.receivable r\n           LEFT JOIN patient.patient p ON p.id = r.patient_id\n           LEFT JOIN billing.guarantor g ON g.id = r.guarantor_id\n           LEFT JOIN billing.invoice i ON i.id = r.invoice_id\n           LEFT JOIN billing.collection k ON k.id = r.collection_id\n           WHERE r.facility_id = $1 AND ($2::uuid IS NULL OR r.id = $2)\n             AND ($3::uuid IS NULL OR r.collection_id = $3)\n             AND ($4::uuid IS NULL OR r.invoice_id = $4)\n             AND ($5::uuid IS NULL OR r.patient_id = $5)\n             AND ($6::uuid IS NULL OR r.guarantor_id = $6)\n             AND ($7::text IS NULL OR r.kind = $7)\n             AND ($8::text IS NULL OR r.debtor = $8)\n             AND ($9::text IS NULL OR r.status = $9)\n             AND ($10::date IS NULL OR r.issued_on >= $10)\n             AND ($11::date IS NULL OR r.issued_on <= $11)\n           ORDER BY r.due_on, r.number\n           LIMIT 2000",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 1,
+        "name": "number",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 2,
+        "name": "kind",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 3,
+        "name": "debtor",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 4,
+        "name": "patient_id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 5,
+        "name": "mrn?",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 6,
+        "name": "patient_name?",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 7,
+        "name": "guarantor_id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 8,
+        "name": "guarantor_name?",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 9,
+        "name": "person_name",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 10,
+        "name": "invoice_id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 11,
+        "name": "invoice_number?",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 12,
+        "name": "collection_id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 13,
+        "name": "collection_number?",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 14,
+        "name": "category",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 15,
+        "name": "description",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 16,
+        "name": "amount",
+        "type_info": "Numeric"
+      },
+      {
+        "ordinal": 17,
+        "name": "settled",
+        "type_info": "Numeric"
+      },
+      {
+        "ordinal": 18,
+        "name": "status",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 19,
+        "name": "issued_on",
+        "type_info": "Date"
+      },
+      {
+        "ordinal": 20,
+        "name": "due_on",
+        "type_info": "Date"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid",
+        "Uuid",
+        "Uuid",
+        "Uuid",
+        "Uuid",
+        "Text",
+        "Text",
+        "Text",
+        "Date",
+        "Date"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false,
+      true,
+      false,
+      false,
+      true,
+      false,
+      true,
+      true,
+      false,
+      true,
+      false,
+      true,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false
+    ]
+  },
+  "hash": "e0159f66e1d200966c60a495a80c6cac1f523b1ff19a72182c9522840b62b9b2"
+}

@@ -42,6 +42,11 @@ code_enum! {
         InvoiceVoid => "invoice_void",
         /// The reversal of a manual journal.
         Reversal => "reversal",
+        /// A deposit taken or given back.
+        Deposit => "deposit",
+        /// Something owed that no invoice explains: a service or a loan.
+        Receivable => "receivable",
+        ReceivablePayment => "receivable_payment",
     }
 }
 
@@ -55,13 +60,34 @@ pub fn line_key(k: LineKind) -> String {
     format!("line.{}", k.as_str())
 }
 
+/// Services billed outside a visit.
+pub const SERVICE_INCOME: &str = "receivable.service";
+/// Money lent and not paid back yet.
+pub const LOANS: &str = "receivable.loan";
+/// What was written off, or paid on top, when a receivable was settled.
+pub const RECEIVABLE_DIFFERENCE: &str = "receivable.difference";
+
 /// Every posting rule key, payment methods first.
 pub fn rule_keys() -> Vec<String> {
     PaymentMethod::ALL
         .iter()
         .map(|&m| payment_key(m))
         .chain(LineKind::ALL.iter().map(|&k| line_key(k)))
+        .chain([SERVICE_INCOME, LOANS, RECEIVABLE_DIFFERENCE].map(String::from))
         .collect()
+}
+
+/// The kinds of account a posting rule may point to.
+pub fn rule_accounts(key: &str) -> &'static [AccountKind] {
+    use AccountKind::{Asset, Expense, Liability, Revenue};
+    match key {
+        // What patients paid in advance is still theirs.
+        "payment.deposit" => &[Liability],
+        "line.discount" | RECEIVABLE_DIFFERENCE => &[Revenue, Expense],
+        LOANS => &[Asset],
+        _ if key.starts_with("payment.") => &[Asset],
+        _ => &[Revenue],
+    }
 }
 
 /// Checks journal lines: at least two, each on one side only with a
@@ -105,7 +131,11 @@ pub const BASIC_CHART: &[(&str, &str, AccountKind, &[&str])] = &[
         "1.1.02",
         "Bank",
         AccountKind::Asset,
-        &["payment.virtual_account", "payment.qris"],
+        &[
+            "payment.virtual_account",
+            "payment.qris",
+            "payment.transfer",
+        ],
     ),
     (
         "1.1.03",
@@ -125,9 +155,27 @@ pub const BASIC_CHART: &[(&str, &str, AccountKind, &[&str])] = &[
         AccountKind::Asset,
         &[],
     ),
+    (
+        "1.1.06",
+        "Piutang pasien dan penjamin",
+        AccountKind::Asset,
+        &["payment.receivable"],
+    ),
+    (
+        "1.1.07",
+        "Piutang pinjaman",
+        AccountKind::Asset,
+        &["receivable.loan"],
+    ),
     ("1.2.01", "Peralatan medis", AccountKind::Asset, &[]),
     ("2.1.01", "Utang usaha", AccountKind::Liability, &[]),
     ("2.1.02", "Utang jasa medis", AccountKind::Liability, &[]),
+    (
+        "2.1.03",
+        "Uang muka pasien",
+        AccountKind::Liability,
+        &["payment.deposit"],
+    ),
     ("3.1.01", "Modal", AccountKind::Equity, &[]),
     (
         "4.1.01",
@@ -171,6 +219,18 @@ pub const BASIC_CHART: &[(&str, &str, AccountKind, &[&str])] = &[
         AccountKind::Revenue,
         &["line.surgery"],
     ),
+    (
+        "4.1.08",
+        "Pendapatan layanan lain",
+        AccountKind::Revenue,
+        &["line.extra", "receivable.service"],
+    ),
+    (
+        "4.9.01",
+        "Potongan dan selisih tagihan",
+        AccountKind::Revenue,
+        &["line.discount", "receivable.difference"],
+    ),
     ("5.1.01", "Beban gaji", AccountKind::Expense, &[]),
     ("5.1.02", "Beban obat dan BMHP", AccountKind::Expense, &[]),
     ("5.1.03", "Beban listrik dan air", AccountKind::Expense, &[]),
@@ -212,6 +272,11 @@ mod tests {
                     .any(|(_, _, _, keys)| keys.contains(&key.as_str())),
                 "{key}"
             );
+        }
+        for (code, _, kind, keys) in BASIC_CHART {
+            for key in *keys {
+                assert!(rule_accounts(key).contains(kind), "{code} {key}");
+            }
         }
         assert_eq!(AccountKind::Revenue.balance(d("10"), d("25")), d("15"));
         assert_eq!(AccountKind::Asset.balance(d("10"), d("25")), d("-15"));
