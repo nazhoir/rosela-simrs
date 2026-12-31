@@ -68,14 +68,17 @@ pub async fn run(app: App, shutdown: impl std::future::Future<Output = ()>) -> a
     }
 }
 
-/// Hourly jobs, starting right away: next month's audit log partition and
-/// the registry messages that are due.
+/// Hourly jobs, starting right away: next month's audit log partition, bank
+/// payments whose time ran out and the registry messages that are due.
 async fn housekeeping(app: App) {
     let mut every_hour = tokio::time::interval(Duration::from_secs(3600));
     loop {
         every_hour.tick().await;
         if let Err(err) = rosela_app::usecase::audit_log::prepare_partitions(&app).await {
             tracing::warn!(error = ?err, "could not create next month's audit partition");
+        }
+        if let Err(err) = rosela_app::usecase::payments::confirm_overdue(&app).await {
+            tracing::warn!(error = ?err, "could not check overdue bank payments");
         }
         match rosela_app::usecase::telemetry::send_due(&app).await {
             Ok(r) if !r.failed.is_empty() => {

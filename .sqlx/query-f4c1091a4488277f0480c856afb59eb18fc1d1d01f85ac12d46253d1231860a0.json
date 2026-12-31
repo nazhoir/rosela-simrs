@@ -1,0 +1,28 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT facility_id, id FROM billing.payment_request\n         WHERE status IN ('pending', 'cancelled')\n           AND expires_at < now() - interval '15 minutes'\n           AND (status = 'pending'\n                OR checked_at < expires_at AND expires_at > now() - interval '7 days')\n         ORDER BY facility_id, expires_at LIMIT $1",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "facility_id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 1,
+        "name": "id",
+        "type_info": "Uuid"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Int8"
+      ]
+    },
+    "nullable": [
+      false,
+      false
+    ]
+  },
+  "hash": "f4c1091a4488277f0480c856afb59eb18fc1d1d01f85ac12d46253d1231860a0"
+}

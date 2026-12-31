@@ -238,21 +238,57 @@ pub async fn list_requests(
     .await
 }
 
-pub async fn set_status(
+/// Closes a pending request without a payment: `expired` or `cancelled`.
+pub async fn close_request(
     c: &mut PgConnection,
     facility_id: Uuid,
     id: Uuid,
     status: &str,
+) -> sqlx::Result<bool> {
+    let done = sqlx::query!(
+        "UPDATE billing.payment_request SET status = $3, checked_at = now()
+         WHERE facility_id = $1 AND id = $2 AND status = 'pending'",
+        facility_id,
+        id,
+        status
+    )
+    .execute(c)
+    .await?;
+    Ok(done.rows_affected() == 1)
+}
+
+/// Gives up on a pending request the bank no longer answers for.
+pub async fn give_up_on_request(
+    c: &mut PgConnection,
+    facility_id: Uuid,
+    id: Uuid,
+) -> sqlx::Result<bool> {
+    let done = sqlx::query!(
+        "UPDATE billing.payment_request SET status = 'expired', checked_at = now()
+         WHERE facility_id = $1 AND id = $2 AND status = 'pending'
+           AND expires_at < now() - interval '1 day'",
+        facility_id,
+        id
+    )
+    .execute(c)
+    .await?;
+    Ok(done.rows_affected() == 1)
+}
+
+/// Marks a request paid, also one that was closed before: the bank has the
+/// money whatever was decided here in the meantime.
+pub async fn mark_request_paid(
+    c: &mut PgConnection,
+    facility_id: Uuid,
+    id: Uuid,
     mismatch: bool,
 ) -> sqlx::Result<bool> {
     let done = sqlx::query!(
         "UPDATE billing.payment_request
-         SET status = $3, mismatch = $4, checked_at = now(),
-             paid_at = CASE WHEN $3 = 'paid' THEN now() END
-         WHERE facility_id = $1 AND id = $2 AND status = 'pending'",
+         SET status = 'paid', mismatch = $3, checked_at = now(), paid_at = now()
+         WHERE facility_id = $1 AND id = $2 AND status <> 'paid'",
         facility_id,
         id,
-        status,
         mismatch
     )
     .execute(c)
@@ -271,16 +307,22 @@ pub async fn touch(c: &mut PgConnection, facility_id: Uuid, id: Uuid) -> sqlx::R
     Ok(())
 }
 
-/// Pending requests whose time ran out.
-pub async fn expire_due(c: &mut PgConnection, facility_id: Uuid) -> sqlx::Result<u64> {
-    let done = sqlx::query!(
-        "UPDATE billing.payment_request SET status = 'expired', checked_at = now()
-         WHERE facility_id = $1 AND status = 'pending' AND expires_at < now() - interval '15 minutes'",
-        facility_id
+/// Requests of every facility whose time ran out and that the bank must be
+/// asked about once more: the pending ones, and those cancelled here, which
+/// could still be paid at the bank until they expired.
+pub async fn overdue_requests(c: &mut PgConnection, limit: i64) -> sqlx::Result<Vec<(Uuid, Uuid)>> {
+    let rows = sqlx::query!(
+        "SELECT facility_id, id FROM billing.payment_request
+         WHERE status IN ('pending', 'cancelled')
+           AND expires_at < now() - interval '15 minutes'
+           AND (status = 'pending'
+                OR checked_at < expires_at AND expires_at > now() - interval '7 days')
+         ORDER BY facility_id, expires_at LIMIT $1",
+        limit
     )
-    .execute(c)
+    .fetch_all(c)
     .await?;
-    Ok(done.rows_affected())
+    Ok(rows.into_iter().map(|r| (r.facility_id, r.id)).collect())
 }
 
 // ----- the bank statement -----------------------------------------------------------
