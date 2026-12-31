@@ -29149,6 +29149,120 @@
         }
       }
     },
+    "/api/v1/facilities/{facility_id}/satusehat/follow-ups": {
+      "get": {
+        "tags": [
+          "satusehat"
+        ],
+        "summary": "What followed the visits of a day: reports and other parts of the record",
+        "operationId": "listSatusehatFollowUps",
+        "parameters": [
+          {
+            "name": "facility_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "date",
+            "in": "query",
+            "description": "Day of the visits (`YYYY-MM-DD`); today in the facility's time zone by default.",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/List_SatusehatFollowUp"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/facilities/{facility_id}/satusehat/follow-ups/{kind}/{order_id}/resend": {
+      "post": {
+        "tags": [
+          "satusehat"
+        ],
+        "summary": "Sends a follow-up again once its problem was fixed",
+        "operationId": "resendSatusehatFollowUp",
+        "parameters": [
+          {
+            "name": "facility_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "kind",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/ReportKind"
+            }
+          },
+          {
+            "name": "order_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "202": {
+            "description": ""
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/facilities/{facility_id}/satusehat/locations/{unit_id}": {
       "put": {
         "tags": [
@@ -29396,6 +29510,101 @@
             }
           },
           "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/facilities/{facility_id}/satusehat/terms": {
+      "get": {
+        "tags": [
+          "satusehat"
+        ],
+        "summary": "The vaccines and diets in use here and their codes at SATUSEHAT",
+        "operationId": "getSatusehatTerms",
+        "parameters": [
+          {
+            "name": "facility_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SatusehatTerms"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "satusehat"
+        ],
+        "summary": "Sets the code SATUSEHAT has for a vaccine or a diet",
+        "operationId": "setSatusehatTerm",
+        "parameters": [
+          {
+            "name": "facility_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SatusehatTermInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": ""
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "422": {
             "description": "",
             "content": {
               "application/json": {
@@ -38001,6 +38210,16 @@
           "recorded_at"
         ],
         "properties": {
+          "category": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/AllergyCategory"
+              }
+            ]
+          },
           "id": {
             "type": "string",
             "format": "uuid"
@@ -38030,12 +38249,33 @@
           }
         }
       },
+      "AllergyCategory": {
+        "type": "string",
+        "description": "What kind of thing a patient reacts to.",
+        "enum": [
+          "medication",
+          "food",
+          "environment",
+          "biologic"
+        ]
+      },
       "AllergyInput": {
         "type": "object",
         "required": [
           "substance"
         ],
         "properties": {
+          "category": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/AllergyCategory",
+                "description": "What it is; allergies without one stay out of SATUSEHAT."
+              }
+            ]
+          },
           "reaction": {
             "type": [
               "string",
@@ -44834,6 +45074,21 @@
           }
         }
       },
+      "DietTermOption": {
+        "type": "object",
+        "required": [
+          "code",
+          "name"
+        ],
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          }
+        }
+      },
       "Disability": {
         "type": "string",
         "enum": [
@@ -50548,6 +50803,13 @@
             "type": "boolean",
             "description": "Given somewhere else and copied from a card."
           },
+          "expires_on": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date"
+          },
           "given_by": {
             "type": [
               "string",
@@ -50561,6 +50823,16 @@
           "id": {
             "type": "string",
             "format": "uuid"
+          },
+          "programme": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/VaccineProgramme"
+              }
+            ]
           },
           "reaction": {
             "type": [
@@ -50609,6 +50881,14 @@
           "elsewhere": {
             "type": "boolean"
           },
+          "expires_on": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date",
+            "description": "The expiry date on the vial."
+          },
           "given_by": {
             "type": [
               "string",
@@ -50618,6 +50898,16 @@
           "given_on": {
             "type": "string",
             "format": "date"
+          },
+          "programme": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/VaccineProgramme"
+              }
+            ]
           },
           "reaction": {
             "type": [
@@ -53009,6 +53299,16 @@
                 "recorded_at"
               ],
               "properties": {
+                "category": {
+                  "oneOf": [
+                    {
+                      "type": "null"
+                    },
+                    {
+                      "$ref": "#/components/schemas/AllergyCategory"
+                    }
+                  ]
+                },
                 "id": {
                   "type": "string",
                   "format": "uuid"
@@ -57438,6 +57738,13 @@
                   "type": "boolean",
                   "description": "Given somewhere else and copied from a card."
                 },
+                "expires_on": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "format": "date"
+                },
                 "given_by": {
                   "type": [
                     "string",
@@ -57451,6 +57758,16 @@
                 "id": {
                   "type": "string",
                   "format": "uuid"
+                },
+                "programme": {
+                  "oneOf": [
+                    {
+                      "type": "null"
+                    },
+                    {
+                      "$ref": "#/components/schemas/VaccineProgramme"
+                    }
+                  ]
                 },
                 "reaction": {
                   "type": [
@@ -61155,6 +61472,86 @@
           }
         }
       },
+      "List_SatusehatFollowUp": {
+        "type": "object",
+        "description": "Wrapper for list responses, leaving room for a cursor later.",
+        "required": [
+          "items"
+        ],
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "description": "What followed a visit: a report or another part of the record.",
+              "required": [
+                "order_id",
+                "kind",
+                "status",
+                "attempts",
+                "mrn",
+                "patient_name",
+                "queue_code",
+                "visit_sent"
+              ],
+              "properties": {
+                "attempts": {
+                  "type": "integer",
+                  "format": "int32"
+                },
+                "detail": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "description": "SATUSEHAT's own answer, for the operator."
+                },
+                "kind": {
+                  "$ref": "#/components/schemas/ReportKind"
+                },
+                "mrn": {
+                  "type": "string"
+                },
+                "order_id": {
+                  "type": "string",
+                  "format": "uuid",
+                  "description": "The order, prescription, immunisation or visit it is about."
+                },
+                "patient_name": {
+                  "type": "string"
+                },
+                "problem": {
+                  "oneOf": [
+                    {
+                      "type": "null"
+                    },
+                    {
+                      "$ref": "#/components/schemas/SubmissionProblem"
+                    }
+                  ]
+                },
+                "queue_code": {
+                  "type": "string"
+                },
+                "sent_at": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "format": "date-time"
+                },
+                "status": {
+                  "$ref": "#/components/schemas/SubmissionStatus"
+                },
+                "visit_sent": {
+                  "type": "boolean",
+                  "description": "False while it waits for the visit itself to be sent."
+                }
+              }
+            }
+          }
+        }
+      },
       "List_Schedule": {
         "type": "object",
         "description": "Wrapper for list responses, leaving room for a cursor later.",
@@ -64254,6 +64651,16 @@
               "null"
             ]
           },
+          "prognosis": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/Prognosis"
+              }
+            ]
+          },
           "replaced_by": {
             "type": [
               "string",
@@ -64334,6 +64741,16 @@
             "type": [
               "string",
               "null"
+            ]
+          },
+          "prognosis": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/Prognosis"
+              }
             ]
           },
           "subjective": {
@@ -68664,6 +69081,16 @@
           }
         }
       },
+      "Prognosis": {
+        "type": "string",
+        "description": "How the doctor expects the illness to go.",
+        "enum": [
+          "good",
+          "fair",
+          "guarded",
+          "poor"
+        ]
+      },
       "Project": {
         "type": "object",
         "required": [
@@ -70418,6 +70845,24 @@
           }
         }
       },
+      "ReportKind": {
+        "type": "string",
+        "description": "What follows a visit to SATUSEHAT, each in a message of its own.",
+        "enum": [
+          "laboratory",
+          "radiology",
+          "microbiology",
+          "pathology",
+          "allergies",
+          "impression",
+          "care_plan",
+          "coverage",
+          "summary",
+          "dispense",
+          "immunization",
+          "diets"
+        ]
+      },
       "ReportMeasure": {
         "type": "object",
         "required": [
@@ -71540,6 +71985,74 @@
           "production"
         ]
       },
+      "SatusehatFollowUp": {
+        "type": "object",
+        "description": "What followed a visit: a report or another part of the record.",
+        "required": [
+          "order_id",
+          "kind",
+          "status",
+          "attempts",
+          "mrn",
+          "patient_name",
+          "queue_code",
+          "visit_sent"
+        ],
+        "properties": {
+          "attempts": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "detail": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "SATUSEHAT's own answer, for the operator."
+          },
+          "kind": {
+            "$ref": "#/components/schemas/ReportKind"
+          },
+          "mrn": {
+            "type": "string"
+          },
+          "order_id": {
+            "type": "string",
+            "format": "uuid",
+            "description": "The order, prescription, immunisation or visit it is about."
+          },
+          "patient_name": {
+            "type": "string"
+          },
+          "problem": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/SubmissionProblem"
+              }
+            ]
+          },
+          "queue_code": {
+            "type": "string"
+          },
+          "sent_at": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
+          "status": {
+            "$ref": "#/components/schemas/SubmissionStatus"
+          },
+          "visit_sent": {
+            "type": "boolean",
+            "description": "False while it waits for the visit itself to be sent."
+          }
+        }
+      },
       "SatusehatLocation": {
         "type": "object",
         "required": [
@@ -71573,6 +72086,7 @@
           "organization_id",
           "client_id",
           "has_secret",
+          "extended",
           "locations"
         ],
         "properties": {
@@ -71600,6 +72114,10 @@
                 "$ref": "#/components/schemas/SatusehatEnvironment"
               }
             ]
+          },
+          "extended": {
+            "type": "boolean",
+            "description": "Also send what follows a visit: allergies, assessment, plan,\ncoverage, summary, medicines handed over, immunisations and diets."
           },
           "has_secret": {
             "type": "boolean"
@@ -71656,8 +72174,82 @@
           "environment": {
             "$ref": "#/components/schemas/SatusehatEnvironment"
           },
+          "extended": {
+            "type": "boolean"
+          },
           "organization_id": {
             "type": "string"
+          }
+        }
+      },
+      "SatusehatTerm": {
+        "type": "object",
+        "description": "A vaccine or a diet of this facility and its code at SATUSEHAT.",
+        "required": [
+          "kind",
+          "local",
+          "name"
+        ],
+        "properties": {
+          "code": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "kind": {
+            "$ref": "#/components/schemas/TermKind"
+          },
+          "local": {
+            "type": "string",
+            "description": "The vaccine as written on records, or the id of the diet."
+          },
+          "name": {
+            "type": "string"
+          }
+        }
+      },
+      "SatusehatTermInput": {
+        "type": "object",
+        "required": [
+          "kind",
+          "local"
+        ],
+        "properties": {
+          "code": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "The KFA product code of a vaccine, or the code of a diet; empty to\nforget it."
+          },
+          "kind": {
+            "$ref": "#/components/schemas/TermKind"
+          },
+          "local": {
+            "type": "string"
+          }
+        }
+      },
+      "SatusehatTerms": {
+        "type": "object",
+        "required": [
+          "items",
+          "diets"
+        ],
+        "properties": {
+          "diets": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DietTermOption"
+            },
+            "description": "The diets SATUSEHAT has a code for."
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SatusehatTerm"
+            }
           }
         }
       },
@@ -73926,7 +74518,9 @@
           "location_missing",
           "unauthorized",
           "rejected",
-          "unreachable"
+          "unreachable",
+          "code_missing",
+          "sep_missing"
         ]
       },
       "SubmissionStatus": {
@@ -75094,6 +75688,14 @@
           }
         }
       },
+      "TermKind": {
+        "type": "string",
+        "description": "Names of this facility that SATUSEHAT has a code for.",
+        "enum": [
+          "vaccine",
+          "diet"
+        ]
+      },
       "Theatre": {
         "type": "object",
         "required": [
@@ -75758,6 +76360,19 @@
             "description": "The user's roles in this facility. Empty removes the user from it."
           }
         }
+      },
+      "VaccineProgramme": {
+        "type": "string",
+        "description": "Why a vaccine was given: part of the national programme, or chosen.",
+        "enum": [
+          "basic",
+          "toddler",
+          "school",
+          "women",
+          "additional",
+          "special",
+          "elective"
+        ]
       },
       "ValidateInput": {
         "type": "object",

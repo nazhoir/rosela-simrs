@@ -1,6 +1,6 @@
 {
   "db_name": "PostgreSQL",
-  "query": "SELECT i.id, i.vaccine, i.given_on, i.dose_number, i.batch_no, i.site, i.elsewhere,\n                i.given_by, i.reaction, u.display_name AS recorded_by_name, i.recorded_at\n         FROM emr.immunization i JOIN iam.user_account u ON u.id = i.recorded_by\n         WHERE i.facility_id = $1 AND i.patient_id = $2 AND i.removed_at IS NULL\n         ORDER BY i.given_on, i.recorded_at",
+  "query": "SELECT i.id, i.vaccine, i.given_on, i.dose_number, i.batch_no, i.site, i.elsewhere,\n                i.given_by, i.reaction, i.expires_on, i.programme,\n                u.display_name AS recorded_by_name, i.recorded_at\n         FROM emr.immunization i JOIN iam.user_account u ON u.id = i.recorded_by\n         WHERE i.facility_id = $1 AND i.patient_id = $2 AND i.removed_at IS NULL\n         ORDER BY i.given_on, i.recorded_at",
   "describe": {
     "columns": [
       {
@@ -50,11 +50,21 @@
       },
       {
         "ordinal": 9,
+        "name": "expires_on",
+        "type_info": "Date"
+      },
+      {
+        "ordinal": 10,
+        "name": "programme",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 11,
         "name": "recorded_by_name",
         "type_info": "Text"
       },
       {
-        "ordinal": 10,
+        "ordinal": 12,
         "name": "recorded_at",
         "type_info": "Timestamptz"
       }
@@ -75,9 +85,11 @@
       false,
       true,
       true,
+      true,
+      true,
       false,
       false
     ]
   },
-  "hash": "ff78b919b20e90f8edec0524523b8b9e18f4ddd8f90d3cdc8061c9aac19e8a05"
+  "hash": "f3ada0ada16c594710516e8e9d5b320d247159c04787283826cacc4b3b7be4bb"
 }

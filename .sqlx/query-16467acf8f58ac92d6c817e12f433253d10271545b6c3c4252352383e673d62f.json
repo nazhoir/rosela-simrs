@@ -1,0 +1,29 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT kind, order_id FROM integration.satusehat_report\n         WHERE facility_id = $1 AND visit_id = $2 AND status = 'queued'\n         ORDER BY queued_at, kind",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "kind",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 1,
+        "name": "order_id",
+        "type_info": "Uuid"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false,
+      false
+    ]
+  },
+  "hash": "16467acf8f58ac92d6c817e12f433253d10271545b6c3c4252352383e673d62f"
+}

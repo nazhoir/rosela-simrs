@@ -2,7 +2,7 @@
 <!-- The immunisations of a patient, given here or copied from a card. -->
 <script lang="ts">
 	import type { Schemas } from '@rosela/api-client';
-	import { errorText } from '@rosela/i18n';
+	import { errorText, t } from '@rosela/i18n';
 	import {
 		Button,
 		Card,
@@ -12,6 +12,7 @@
 		Field,
 		Input,
 		Label,
+		Select,
 		Table
 	} from '@rosela/ui';
 	import { api } from '#lib/api.js';
@@ -33,8 +34,19 @@
 		site: '',
 		elsewhere: false,
 		given_by: '',
-		reaction: ''
+		reaction: '',
+		expires_on: '',
+		programme: '' as Schemas['VaccineProgramme'] | ''
 	};
+	const programmes: Schemas['VaccineProgramme'][] = [
+		'basic',
+		'toddler',
+		'school',
+		'women',
+		'additional',
+		'special',
+		'elective'
+	];
 	let items = $state<Schemas['Immunization'][]>([]);
 	let vaccines = $state<string[]>([]);
 	let form = $state({ ...empty });
@@ -83,7 +95,9 @@
 					site: given(form.site),
 					elsewhere: form.elsewhere,
 					given_by: given(form.given_by),
-					reaction: given(form.reaction)
+					reaction: given(form.reaction),
+					expires_on: given(form.expires_on),
+					programme: form.programme || undefined
 				}
 			}
 		);
@@ -162,6 +176,15 @@
 			</Field>
 			<Field label="Nomor batch (opsional)" id="batch_no">
 				<Input id="batch_no" maxlength={50} bind:value={form.batch_no} />
+			</Field>
+			<Field label="Kedaluwarsa (opsional)" id="expires_on">
+				<Input id="expires_on" type="date" bind:value={form.expires_on} />
+			</Field>
+			<Field label="Program (opsional)" id="programme">
+				<Select id="programme" bind:value={form.programme}>
+					<option value="">Tidak dicatat</option>
+					{#each programmes as x (x)}<option value={x}>{t(`vaccine.programme.${x}`)}</option>{/each}
+				</Select>
 			</Field>
 			<Field label="Lokasi suntikan (opsional)" id="vaccine-site">
 				<Input id="vaccine-site" maxlength={100} bind:value={form.site} />

@@ -6307,6 +6307,40 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/facilities/{facility_id}/satusehat/follow-ups": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** What followed the visits of a day: reports and other parts of the record */
+        get: operations["listSatusehatFollowUps"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/facilities/{facility_id}/satusehat/follow-ups/{kind}/{order_id}/resend": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Sends a follow-up again once its problem was fixed */
+        post: operations["resendSatusehatFollowUp"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/facilities/{facility_id}/satusehat/locations/{unit_id}": {
         parameters: {
             query?: never;
@@ -6373,6 +6407,24 @@ export interface paths {
         put?: never;
         /** Sends a visit again once its problem was fixed */
         post: operations["resendSatusehat"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/facilities/{facility_id}/satusehat/terms": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The vaccines and diets in use here and their codes at SATUSEHAT */
+        get: operations["getSatusehatTerms"];
+        /** Sets the code SATUSEHAT has for a vaccine or a diet */
+        put: operations["setSatusehatTerm"];
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -8483,6 +8535,7 @@ export interface components {
          */
         AgeUnit: "day" | "month" | "year";
         Allergy: {
+            category?: null | components["schemas"]["AllergyCategory"];
             /** Format: uuid */
             id: string;
             reaction?: string | null;
@@ -8491,7 +8544,13 @@ export interface components {
             severity?: null | components["schemas"]["AllergySeverity"];
             substance: string;
         };
+        /**
+         * @description What kind of thing a patient reacts to.
+         * @enum {string}
+         */
+        AllergyCategory: "medication" | "food" | "environment" | "biologic";
         AllergyInput: {
+            category?: null | components["schemas"]["AllergyCategory"];
             reaction?: string | null;
             severity?: null | components["schemas"]["AllergySeverity"];
             /** @description A drug, food or other substance, for example "Amoxicillin". */
@@ -10562,6 +10621,10 @@ export interface components {
              */
             starts_on: string;
         };
+        DietTermOption: {
+            code: string;
+            name: string;
+        };
         /** @enum {string} */
         Disability: "physical" | "vision" | "hearing" | "speech" | "intellectual" | "mental";
         Discharge: {
@@ -12315,11 +12378,14 @@ export interface components {
             dose_number?: number | null;
             /** @description Given somewhere else and copied from a card. */
             elsewhere: boolean;
+            /** Format: date */
+            expires_on?: string | null;
             given_by?: string | null;
             /** Format: date */
             given_on: string;
             /** Format: uuid */
             id: string;
+            programme?: null | components["schemas"]["VaccineProgramme"];
             reaction?: string | null;
             /** Format: date-time */
             recorded_at: string;
@@ -12332,9 +12398,15 @@ export interface components {
             /** Format: int32 */
             dose_number?: number | null;
             elsewhere?: boolean;
+            /**
+             * Format: date
+             * @description The expiry date on the vial.
+             */
+            expires_on?: string | null;
             given_by?: string | null;
             /** Format: date */
             given_on: string;
+            programme?: null | components["schemas"]["VaccineProgramme"];
             reaction?: string | null;
             site?: string | null;
             vaccine: string;
@@ -13045,6 +13117,7 @@ export interface components {
         /** @description Wrapper for list responses, leaving room for a cursor later. */
         List_Allergy: {
             items: {
+                category?: null | components["schemas"]["AllergyCategory"];
                 /** Format: uuid */
                 id: string;
                 reaction?: string | null;
@@ -14309,11 +14382,14 @@ export interface components {
                 dose_number?: number | null;
                 /** @description Given somewhere else and copied from a card. */
                 elsewhere: boolean;
+                /** Format: date */
+                expires_on?: string | null;
                 given_by?: string | null;
                 /** Format: date */
                 given_on: string;
                 /** Format: uuid */
                 id: string;
+                programme?: null | components["schemas"]["VaccineProgramme"];
                 reaction?: string | null;
                 /** Format: date-time */
                 recorded_at: string;
@@ -15380,6 +15456,30 @@ export interface components {
             }[];
         };
         /** @description Wrapper for list responses, leaving room for a cursor later. */
+        List_SatusehatFollowUp: {
+            items: {
+                /** Format: int32 */
+                attempts: number;
+                /** @description SATUSEHAT's own answer, for the operator. */
+                detail?: string | null;
+                kind: components["schemas"]["ReportKind"];
+                mrn: string;
+                /**
+                 * Format: uuid
+                 * @description The order, prescription, immunisation or visit it is about.
+                 */
+                order_id: string;
+                patient_name: string;
+                problem?: null | components["schemas"]["SubmissionProblem"];
+                queue_code: string;
+                /** Format: date-time */
+                sent_at?: string | null;
+                status: components["schemas"]["SubmissionStatus"];
+                /** @description False while it waits for the visit itself to be sent. */
+                visit_sent: boolean;
+            }[];
+        };
+        /** @description Wrapper for list responses, leaving room for a cursor later. */
         List_Schedule: {
             items: {
                 /**
@@ -16339,6 +16439,7 @@ export interface components {
             is_mine: boolean;
             objective?: string | null;
             plan?: string | null;
+            prognosis?: null | components["schemas"]["Prognosis"];
             /**
              * Format: uuid
              * @description Set when a later note corrected this one.
@@ -16366,6 +16467,7 @@ export interface components {
             assessment?: string | null;
             objective?: string | null;
             plan?: string | null;
+            prognosis?: null | components["schemas"]["Prognosis"];
             subjective?: string | null;
         };
         /** @enum {string} */
@@ -17674,6 +17776,11 @@ export interface components {
              */
             tariff_id?: string | null;
         };
+        /**
+         * @description How the doctor expects the illness to go.
+         * @enum {string}
+         */
+        Prognosis: "good" | "fair" | "guarded" | "poor";
         Project: {
             contractor?: string | null;
             /**
@@ -18203,6 +18310,11 @@ export interface components {
             findings: string;
             impression: string;
         };
+        /**
+         * @description What follows a visit to SATUSEHAT, each in a message of its own.
+         * @enum {string}
+         */
+        ReportKind: "laboratory" | "radiology" | "microbiology" | "pathology" | "allergies" | "impression" | "care_plan" | "coverage" | "summary" | "dispense" | "immunization" | "diets";
         ReportMeasure: {
             code: string;
             /** @description `count`, `quantity`, `money`, `minutes`, `days` or `percent`. */
@@ -18560,6 +18672,28 @@ export interface components {
         };
         /** @enum {string} */
         SatusehatEnvironment: "development" | "staging" | "production";
+        /** @description What followed a visit: a report or another part of the record. */
+        SatusehatFollowUp: {
+            /** Format: int32 */
+            attempts: number;
+            /** @description SATUSEHAT's own answer, for the operator. */
+            detail?: string | null;
+            kind: components["schemas"]["ReportKind"];
+            mrn: string;
+            /**
+             * Format: uuid
+             * @description The order, prescription, immunisation or visit it is about.
+             */
+            order_id: string;
+            patient_name: string;
+            problem?: null | components["schemas"]["SubmissionProblem"];
+            queue_code: string;
+            /** Format: date-time */
+            sent_at?: string | null;
+            status: components["schemas"]["SubmissionStatus"];
+            /** @description False while it waits for the visit itself to be sent. */
+            visit_sent: boolean;
+        };
         SatusehatLocation: {
             location_id?: string | null;
             /** Format: uuid */
@@ -18574,6 +18708,11 @@ export interface components {
             configured: boolean;
             enabled: boolean;
             environment?: null | components["schemas"]["SatusehatEnvironment"];
+            /**
+             * @description Also send what follows a visit: allergies, assessment, plan,
+             *     coverage, summary, medicines handed over, immunisations and diets.
+             */
+            extended: boolean;
             has_secret: boolean;
             locations: components["schemas"]["SatusehatLocation"][];
             organization_id: string;
@@ -18589,7 +18728,30 @@ export interface components {
             client_secret?: string | null;
             enabled: boolean;
             environment: components["schemas"]["SatusehatEnvironment"];
+            extended?: boolean;
             organization_id: string;
+        };
+        /** @description A vaccine or a diet of this facility and its code at SATUSEHAT. */
+        SatusehatTerm: {
+            code?: string | null;
+            kind: components["schemas"]["TermKind"];
+            /** @description The vaccine as written on records, or the id of the diet. */
+            local: string;
+            name: string;
+        };
+        SatusehatTermInput: {
+            /**
+             * @description The KFA product code of a vaccine, or the code of a diet; empty to
+             *     forget it.
+             */
+            code?: string | null;
+            kind: components["schemas"]["TermKind"];
+            local: string;
+        };
+        SatusehatTerms: {
+            /** @description The diets SATUSEHAT has a code for. */
+            diets: components["schemas"]["DietTermOption"][];
+            items: components["schemas"]["SatusehatTerm"][];
         };
         Schedule: {
             /**
@@ -19335,7 +19497,7 @@ export interface components {
          * @description Why a visit was not sent; the screen explains each one.
          * @enum {string}
          */
-        SubmissionProblem: "not_configured" | "patient_without_nik" | "patient_not_found" | "practitioner_missing" | "practitioner_not_found" | "location_missing" | "unauthorized" | "rejected" | "unreachable";
+        SubmissionProblem: "not_configured" | "patient_without_nik" | "patient_not_found" | "practitioner_missing" | "practitioner_not_found" | "location_missing" | "unauthorized" | "rejected" | "unreachable" | "code_missing" | "sep_missing";
         /**
          * @description Where a visit stands with SATUSEHAT.
          * @enum {string}
@@ -19682,6 +19844,11 @@ export interface components {
             /** Format: date-time */
             updated_at?: string | null;
         };
+        /**
+         * @description Names of this facility that SATUSEHAT has a code for.
+         * @enum {string}
+         */
+        TermKind: "vaccine" | "diet";
         Theatre: {
             code: string;
             /** Format: uuid */
@@ -19888,6 +20055,11 @@ export interface components {
             /** @description The user's roles in this facility. Empty removes the user from it. */
             role_ids: string[];
         };
+        /**
+         * @description Why a vaccine was given: part of the national programme, or chosen.
+         * @enum {string}
+         */
+        VaccineProgramme: "basic" | "toddler" | "school" | "women" | "additional" | "special" | "elective";
         ValidateInput: {
             /** @description The validator's interpretation, printed on the report. */
             conclusion?: string | null;
@@ -38744,6 +38916,75 @@ export interface operations {
             };
         };
     };
+    listSatusehatFollowUps: {
+        parameters: {
+            query?: {
+                /** @description Day of the visits (`YYYY-MM-DD`); today in the facility's time zone by default. */
+                date?: string;
+            };
+            header?: never;
+            path: {
+                facility_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["List_SatusehatFollowUp"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    resendSatusehatFollowUp: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                facility_id: string;
+                kind: components["schemas"]["ReportKind"];
+                order_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
     setSatusehatLocation: {
         parameters: {
             query?: never;
@@ -38899,6 +39140,74 @@ export interface operations {
                 };
             };
             409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    getSatusehatTerms: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                facility_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SatusehatTerms"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    setSatusehatTerm: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                facility_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SatusehatTermInput"];
+            };
+        };
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            422: {
                 headers: {
                     [name: string]: unknown;
                 };

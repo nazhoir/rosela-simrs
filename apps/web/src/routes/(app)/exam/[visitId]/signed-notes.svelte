@@ -4,7 +4,7 @@
 <script lang="ts">
 	import type { Schemas } from '@rosela/api-client';
 	import { errorText, formatDateTime, t } from '@rosela/i18n';
-	import { Button, Card, Dialog, Field, Input, Textarea } from '@rosela/ui';
+	import { Button, Card, Dialog, Field, Input, Select, Textarea } from '@rosela/ui';
 	import { api } from '#lib/api.js';
 	import FormActions from '#lib/components/form-actions.svelte';
 	import { session } from '#lib/session.svelte.js';
@@ -15,7 +15,15 @@
 	const canWrite = session.can('emr.note.write');
 	let failure = $state<string | null>(null);
 	let correcting = $state<Schemas['Note'] | null>(null);
-	let correction = $state({ subjective: '', objective: '', assessment: '', plan: '', reason: '' });
+	const prognoses: Schemas['Prognosis'][] = ['good', 'fair', 'guarded', 'poor'];
+	let correction = $state({
+		subjective: '',
+		objective: '',
+		assessment: '',
+		plan: '',
+		prognosis: '' as Schemas['Prognosis'] | '',
+		reason: ''
+	});
 
 	function close() {
 		correcting = null;
@@ -30,6 +38,7 @@
 			objective: n.objective ?? '',
 			assessment: n.assessment ?? '',
 			plan: n.plan ?? '',
+			prognosis: n.prognosis ?? '',
 			reason: ''
 		};
 	}
@@ -39,7 +48,7 @@
 		if (!correcting) return;
 		const { error } = await api.POST('/api/v1/facilities/{facility_id}/notes/{note_id}/correct', {
 			params: { path: { facility_id, note_id: correcting.id } },
-			body: correction
+			body: { ...correction, prognosis: correction.prognosis || undefined }
 		});
 		if (error) {
 			failure = errorText(error);
@@ -69,6 +78,7 @@
 							{v}
 						</p>{/if}
 				{/each}
+				{#if n.prognosis}<p>Prognosis: {t(`prognosis.${n.prognosis}`)}</p>{/if}
 				{#if n.is_mine && !n.replaced_by && canWrite}
 					<Button size="sm" variant="ghost" onclick={() => startCorrection(n)}>Perbaiki</Button>
 				{/if}
@@ -93,6 +103,12 @@
 				<Textarea id="c_{k}" bind:value={correction[k as 'subjective']} rows={2} />
 			</Field>
 		{/each}
+		<Field label="Prognosis (opsional)" id="c_prognosis">
+			<Select id="c_prognosis" bind:value={correction.prognosis}>
+				<option value="">Belum ditulis</option>
+				{#each prognoses as x (x)}<option value={x}>{t(`prognosis.${x}`)}</option>{/each}
+			</Select>
+		</Field>
 		<Field label="Alasan perbaikan" id="c_reason">
 			<Input id="c_reason" bind:value={correction.reason} required />
 		</Field>

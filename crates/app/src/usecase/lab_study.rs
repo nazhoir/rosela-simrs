@@ -502,6 +502,15 @@ pub async fn report(
             repo::insert_isolate(&mut tx, facility, report_id, &i.organism, &names, &results)
                 .await?;
         }
+        super::satusehat::queue_report(
+            &mut tx,
+            facility,
+            kind.as_str(),
+            id,
+            s.visit_id,
+            correcting,
+        )
+        .await?;
     }
     let action = match (input.release, correcting) {
         (false, _) => "lab.study.draft",

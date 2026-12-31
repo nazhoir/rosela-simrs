@@ -128,21 +128,25 @@ pub struct AllergyRow {
     pub substance: String,
     pub reaction: Option<String>,
     pub severity: Option<String>,
+    /// Medicine, food, environment or biologic.
+    pub category: Option<String>,
     pub recorded_at: OffsetDateTime,
     pub recorded_by: Uuid,
 }
 
 pub async fn insert_allergy(c: &mut PgConnection, a: &AllergyRow) -> sqlx::Result<()> {
     sqlx::query!(
-        "INSERT INTO emr.allergy (id, facility_id, patient_id, substance, reaction, severity, recorded_by)
-         VALUES ($1, $2, $3, $4, $5, $6, $7)",
+        "INSERT INTO emr.allergy (id, facility_id, patient_id, substance, reaction, severity,
+                                  recorded_by, category)
+         VALUES ($1, $2, $3, $4, $5, $6, $7, $8)",
         a.id,
         a.facility_id,
         a.patient_id,
         a.substance,
         a.reaction,
         a.severity,
-        a.recorded_by
+        a.recorded_by,
+        a.category
     )
     .execute(c)
     .await?;
@@ -177,7 +181,8 @@ pub async fn allergies_of(
 ) -> sqlx::Result<Vec<AllergyRow>> {
     sqlx::query_as!(
         AllergyRow,
-        "SELECT id, facility_id, patient_id, substance, reaction, severity, recorded_at, recorded_by
+        "SELECT id, facility_id, patient_id, substance, reaction, severity, category, recorded_at,
+                recorded_by
          FROM emr.allergy
          WHERE facility_id = $1 AND patient_id = $2 AND removed_at IS NULL
          ORDER BY recorded_at",
@@ -203,6 +208,7 @@ pub struct NoteRow {
     pub objective: Option<String>,
     pub assessment: Option<String>,
     pub plan: Option<String>,
+    pub prognosis: Option<String>,
     pub status: String,
     pub created_at: OffsetDateTime,
     pub updated_at: OffsetDateTime,
@@ -216,8 +222,8 @@ pub async fn insert_note(c: &mut PgConnection, n: &NoteRow) -> sqlx::Result<()> 
     sqlx::query!(
         "INSERT INTO emr.progress_note (id, facility_id, visit_id, patient_id, author_id,
                 author_name, author_profession, subjective, objective, assessment, plan, status,
-                signed_at, replaces, correction_reason)
-         VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15)",
+                signed_at, replaces, correction_reason, prognosis)
+         VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16)",
         n.id,
         n.facility_id,
         n.visit_id,
@@ -232,7 +238,8 @@ pub async fn insert_note(c: &mut PgConnection, n: &NoteRow) -> sqlx::Result<()> 
         n.status,
         n.signed_at,
         n.replaces,
-        n.correction_reason
+        n.correction_reason,
+        n.prognosis
     )
     .execute(c)
     .await?;
@@ -243,14 +250,15 @@ pub async fn insert_note(c: &mut PgConnection, n: &NoteRow) -> sqlx::Result<()> 
 pub async fn update_draft(c: &mut PgConnection, n: &NoteRow) -> sqlx::Result<bool> {
     let done = sqlx::query!(
         "UPDATE emr.progress_note SET subjective = $3, objective = $4, assessment = $5, plan = $6,
-                updated_at = now()
+                prognosis = $7, updated_at = now()
          WHERE facility_id = $1 AND id = $2 AND status = 'draft'",
         n.facility_id,
         n.id,
         n.subjective,
         n.objective,
         n.assessment,
-        n.plan
+        n.plan,
+        n.prognosis
     )
     .execute(c)
     .await?;
@@ -294,7 +302,7 @@ macro_rules! select_note {
         sqlx::query_as!(
             NoteRow,
             "SELECT id, facility_id, visit_id, patient_id, author_id, author_name, author_profession,
-                subjective, objective, assessment, plan, status, created_at, updated_at, signed_at,
+                subjective, objective, assessment, plan, prognosis, status, created_at, updated_at, signed_at,
                 replaces, replaced_by, correction_reason" + $rest,
             $($arg),+
         )

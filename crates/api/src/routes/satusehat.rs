@@ -9,10 +9,11 @@ use axum::{Json, Router};
 use http::StatusCode;
 use rosela_app::App;
 use rosela_app::dto::{
-    ConnectionCheck, List, LocationInput, SatusehatLocation, SatusehatSettings,
-    SatusehatSettingsInput, Submission, SubmissionQuery,
+    ConnectionCheck, List, LocationInput, SatusehatFollowUp, SatusehatLocation, SatusehatSettings,
+    SatusehatSettingsInput, SatusehatTermInput, SatusehatTerms, Submission, SubmissionQuery,
 };
-use rosela_app::usecase::satusehat as uc;
+use rosela_app::usecase::{followup, satusehat as uc};
+use rosela_domain::integration::ReportKind;
 use uuid::Uuid;
 
 pub fn routes() -> Router<App> {
@@ -33,6 +34,18 @@ pub fn routes() -> Router<App> {
         .route(
             "/facilities/{facility_id}/satusehat/submissions/{visit_id}/resend",
             post(resend),
+        )
+        .route(
+            "/facilities/{facility_id}/satusehat/follow-ups",
+            get(follow_ups),
+        )
+        .route(
+            "/facilities/{facility_id}/satusehat/follow-ups/{kind}/{order_id}/resend",
+            post(resend_follow_up),
+        )
+        .route(
+            "/facilities/{facility_id}/satusehat/terms",
+            get(terms).put(set_term),
         )
 }
 
@@ -122,4 +135,70 @@ pub async fn resend(
 ) -> ApiResult<StatusCode> {
     uc::resend(&app, &meta, &a.principal, facility_id, visit_id).await?;
     Ok(StatusCode::ACCEPTED)
+}
+
+/// What followed the visits of a day: reports and other parts of the record
+#[utoipa::path(get, path = "/api/v1/facilities/{facility_id}/satusehat/follow-ups", operation_id = "listSatusehatFollowUps", tag = "satusehat",
+    params(("facility_id" = Uuid, Path), SubmissionQuery),
+    responses((status = 200, body = List<SatusehatFollowUp>), (status = 403, body = ErrorBody)))]
+pub async fn follow_ups(
+    State(app): State<App>,
+    a: Auth,
+    Path(facility_id): Path<Uuid>,
+    Query(q): Query<SubmissionQuery>,
+) -> ApiResult<Json<List<SatusehatFollowUp>>> {
+    Ok(Json(List {
+        items: followup::list_day(&app, &a.principal, facility_id, q.date).await?,
+    }))
+}
+
+/// Sends a follow-up again once its problem was fixed
+#[utoipa::path(post, path = "/api/v1/facilities/{facility_id}/satusehat/follow-ups/{kind}/{order_id}/resend", operation_id = "resendSatusehatFollowUp", tag = "satusehat",
+    params(("facility_id" = Uuid, Path), ("kind" = ReportKind, Path), ("order_id" = Uuid, Path)),
+    responses((status = 202), (status = 404, body = ErrorBody), (status = 409, body = ErrorBody)))]
+pub async fn resend_follow_up(
+    State(app): State<App>,
+    Meta(meta): Meta,
+    a: Auth,
+    Path((facility_id, kind, order_id)): Path<(Uuid, ReportKind, Uuid)>,
+) -> ApiResult<StatusCode> {
+    followup::resend(
+        &app,
+        &meta,
+        &a.principal,
+        facility_id,
+        kind.as_str(),
+        order_id,
+    )
+    .await?;
+    Ok(StatusCode::ACCEPTED)
+}
+
+/// The vaccines and diets in use here and their codes at SATUSEHAT
+#[utoipa::path(get, path = "/api/v1/facilities/{facility_id}/satusehat/terms", operation_id = "getSatusehatTerms", tag = "satusehat",
+    params(("facility_id" = Uuid, Path)),
+    responses((status = 200, body = SatusehatTerms), (status = 403, body = ErrorBody)))]
+pub async fn terms(
+    State(app): State<App>,
+    a: Auth,
+    Path(facility_id): Path<Uuid>,
+) -> ApiResult<Json<SatusehatTerms>> {
+    Ok(Json(
+        followup::terms(&app, &a.principal, facility_id).await?,
+    ))
+}
+
+/// Sets the code SATUSEHAT has for a vaccine or a diet
+#[utoipa::path(put, path = "/api/v1/facilities/{facility_id}/satusehat/terms", operation_id = "setSatusehatTerm", tag = "satusehat",
+    params(("facility_id" = Uuid, Path)), request_body = SatusehatTermInput,
+    responses((status = 204), (status = 403, body = ErrorBody), (status = 422, body = ErrorBody)))]
+pub async fn set_term(
+    State(app): State<App>,
+    Meta(meta): Meta,
+    a: Auth,
+    Path(facility_id): Path<Uuid>,
+    Json(input): Json<SatusehatTermInput>,
+) -> ApiResult<StatusCode> {
+    followup::set_term(&app, &meta, &a.principal, facility_id, &input).await?;
+    Ok(StatusCode::NO_CONTENT)
 }

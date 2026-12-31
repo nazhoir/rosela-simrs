@@ -37,28 +37,56 @@ worker (`rosela-api worker`) then:
 3. keeps the ids SATUSEHAT returns.
 
 Each visit is sent once. A diagnosis or procedure corrected after the visit was sent is not sent
-again in phase 1.
+again.
 
-Laboratory results (phase 2) follow the visit. When the laboratory validates an order, a second
-message is queued; once the visit's Encounter is in SATUSEHAT, the worker posts ServiceRequest,
+Laboratory results follow the visit. When the laboratory validates an order, it is put on a list;
+once the visit's Encounter is in SATUSEHAT, the worker posts ServiceRequest,
 Specimen (SNOMED CT type), one Observation per test (LOINC when the test has a code, UCUM unit,
-interpretation and reference range) and DiagnosticReport, all pointing to that Encounter. Until the
-Encounter is sent the message waits and is retried. A corrected result sends the order again with
+interpretation and reference range) and DiagnosticReport, all pointing to that Encounter. Until then it
+waits, however long the stay lasts. A corrected result sends the order again with
 status `corrected`. Fill in LOINC codes on the laboratory test list for coded results.
 
 Radiology reports follow the same path: once the radiologist reports an order, the worker posts
 ServiceRequest, one Observation with the findings and DiagnosticReport (category RAD) with the
 impression as its conclusion. An addendum sends the order again with status `corrected`.
 
-Emergency visits (phase 2) are sent when the doctor records the disposition, as an Encounter of
+Reports of anatomical pathology and microbiology go the same way once released, with their words as
+Observations (categories SP and MB). The specimen is sent without a coded type, because it is
+written freely on the order.
+
+Emergency visits are sent when the doctor records the disposition, as an Encounter of
 class `EMER` with `hospitalization.dischargeDisposition` (HL7 codes: `home`, `other-hcf` for a
 referral, `aadvice` for discharge against advice, `exp` for a death, `oth` for an admission). A
 patient registered without identity is skipped until a NIK is filled in; a patient who left before
 being seen is not sent.
 
+### More than the visit
+
+Tick **Kirim juga data lanjutan** to send more of the record. It is off until someone turns it on,
+because the words of the doctor's note go along. Each of these is a transaction bundle of its own
+that points to the Encounter, so a refusal of one holds back nothing else:
+
+| What                    | Resource                         | When it is sent                                                                        |
+| ----------------------- | -------------------------------- | -------------------------------------------------------------------------------------- |
+| Allergies               | AllergyIntolerance               | recorded during the visit, with a kind chosen                                          |
+| Assessment              | ClinicalImpression               | the doctor's last note has a prognosis, which SATUSEHAT requires                       |
+| Plan                    | CarePlan                         | the doctor's last note has a plan                                                      |
+| Who pays                | Coverage                         | always; a JKN visit needs its SEP for the card number                                  |
+| Summary                 | Composition                      | the visit has a signed note of a doctor                                                |
+| Medicines handed over   | Medication and MedicationDispense | the pharmacy hands over drugs with a KFA code                                          |
+| Immunisations           | Immunization                     | given here on the day of a visit; the vaccine needs a KFA code in **Padanan vaksin dan diet** |
+| Diets of an inpatient   | NutritionOrder                   | the diet has a counterpart in **Padanan vaksin dan diet**                              |
+
+A MedicationDispense names the MedicationRequest sent with the visit when the prescription did not
+change since. The pharmacist is named when their SATUSEHAT id is known, else the organization.
+
+Not sent yet: the pharmacist's review of a prescription (QuestionnaireResponse), medicines brought
+from home (MedicationStatement) and procedures coded in KPTL, because the public documentation does
+not settle how they are coded, and signed documents.
+
 ## When something goes wrong
 
-The page lists today's visits with their status. A problem a person must fix says what to do, for
+The page lists today's visits, and what followed them, with their status. A problem a person must fix says what to do, for
 example a polyclinic without a Location ID or a NIK SATUSEHAT does not know; fix it and press
 **Kirim ulang**. When SATUSEHAT cannot be reached, the worker tries again by itself with growing
 pauses, up to 12 times; `roselactl outbox --retry-dead` requeues what was given up.

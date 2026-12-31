@@ -19,7 +19,9 @@ use rosela_db::repo::life_event::{
 };
 use rosela_db::repo::{core, patient, terminology, visit};
 use rosela_domain::ids::FacilityId;
-use rosela_domain::life_event::{BirthOutcome, DeathPlace, Delivery, VACCINES, newborn_name};
+use rosela_domain::life_event::{
+    BirthOutcome, DeathPlace, Delivery, VACCINES, VaccineProgramme, newborn_name,
+};
 use rosela_domain::patient::{NikAbsentReason, Sex, format_mrn};
 use rosela_domain::permission::codes;
 use rust_decimal::Decimal;
@@ -479,6 +481,8 @@ fn immunization_dto(i: ImmunizationRow) -> Immunization {
         elsewhere: i.elsewhere,
         given_by: i.given_by,
         reaction: i.reaction,
+        expires_on: i.expires_on,
+        programme: i.programme.as_deref().and_then(VaccineProgramme::parse),
         recorded_by_name: i.recorded_by_name,
         recorded_at: i.recorded_at,
     }
@@ -542,8 +546,13 @@ pub async fn immunize(
         elsewhere: input.elsewhere,
         given_by: given_by.as_deref(),
         reaction: reaction.as_deref(),
+        expires_on: input.expires_on,
+        programme: input.programme.map(|x| x.as_str()),
     };
     repo::insert_immunization(&mut tx, facility, &new, p.user_id.0).await?;
+    if !input.elsewhere {
+        super::followup::immunized(&mut tx, facility, patient_id, input.given_on, id).await?;
+    }
     let mut r = audit_for(
         meta,
         p,

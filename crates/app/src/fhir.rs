@@ -97,11 +97,11 @@ impl EncounterClass {
     }
 }
 
-fn at(t: OffsetDateTime) -> String {
+pub(crate) fn at(t: OffsetDateTime) -> String {
     t.format(&Rfc3339).unwrap_or_default()
 }
 
-fn num(d: Decimal) -> Value {
+pub(crate) fn num(d: Decimal) -> Value {
     d.normalize()
         .to_string()
         .parse::<f64>()
@@ -109,7 +109,7 @@ fn num(d: Decimal) -> Value {
         .unwrap_or(Value::Null)
 }
 
-fn entry(full_url: &str, resource: Value) -> Value {
+pub(crate) fn entry(full_url: &str, resource: Value) -> Value {
     let kind = resource["resourceType"]
         .as_str()
         .unwrap_or_default()
@@ -121,7 +121,7 @@ fn entry(full_url: &str, resource: Value) -> Value {
     })
 }
 
-fn urn() -> String {
+pub(crate) fn urn() -> String {
     format!("urn:uuid:{}", Uuid::new_v4())
 }
 
@@ -288,7 +288,7 @@ fn procedure(v: &Visit, encounter: &str, p: &Procedure) -> Value {
     })
 }
 
-fn medication(m: &Medication) -> Value {
+pub(crate) fn medication(m: &Medication) -> Value {
     json!({
         "resourceType": "Medication",
         "meta": { "profile": ["https://fhir.kemkes.go.id/r4/StructureDefinition/Medication"] },
@@ -373,7 +373,7 @@ pub enum ReportValue {
 /// whose Encounter is already in SATUSEHAT.
 #[derive(Debug, Clone)]
 pub struct Report {
-    /// `LAB` or `RAD` (HL7 v2 diagnostic service section).
+    /// `LAB`, `MB`, `SP` or `RAD` (HL7 v2 diagnostic service section).
     pub category: &'static str,
     pub order_number: String,
     pub encounter_id: String,
@@ -401,7 +401,7 @@ fn code_of(item: &ReportItem) -> Value {
 
 impl Report {
     fn is_lab(&self) -> bool {
-        self.category == "LAB"
+        self.category != "RAD"
     }
 
     fn subject(&self) -> Value {
@@ -541,7 +541,12 @@ fn diagnostic_report(
         "category": [{ "coding": [{
             "system": "http://terminology.hl7.org/CodeSystem/v2-0074",
             "code": x.category,
-            "display": if x.is_lab() { "Laboratory" } else { "Radiology" }
+            "display": match x.category {
+                "MB" => "Microbiology",
+                "SP" => "Surgical Pathology",
+                "RAD" => "Radiology",
+                _ => "Laboratory",
+            }
         }] }],
         "code": { "text": x.names() },
         "subject": x.subject(),

@@ -1,0 +1,23 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO integration.satusehat_setting (facility_id, enabled, environment, auth_url,\n                base_url, organization_id, client_id, client_secret, updated_by, extended)\n         VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10)\n         ON CONFLICT (facility_id) DO UPDATE SET enabled = $2, environment = $3, auth_url = $4,\n                base_url = $5, organization_id = $6, client_id = $7, client_secret = $8,\n                updated_by = $9, extended = $10, updated_at = now()",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Bool",
+        "Text",
+        "Text",
+        "Text",
+        "Text",
+        "Text",
+        "Bytea",
+        "Uuid",
+        "Bool"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "cebe2c9916ec2c2b278d2e04ef6fa3495953b0059d0296b304a09c08fcabfcd2"
+}
