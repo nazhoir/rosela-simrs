@@ -250,6 +250,8 @@ use utoipa::openapi::security::{ApiKey, ApiKeyValue, HttpAuthScheme, HttpBuilder
         routes::report::inpatient,
         routes::report::morbidity,
         routes::report::outpatient,
+        routes::report::datasets,
+        routes::report::count,
         routes::claim::settings,
         routes::claim::save_settings,
         routes::claim::overview,

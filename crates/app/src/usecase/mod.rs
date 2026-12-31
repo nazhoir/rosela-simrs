@@ -26,6 +26,7 @@ pub mod patients;
 pub mod payments;
 pub mod pharmacy;
 pub mod phrases;
+pub mod pivot;
 pub mod portal;
 pub mod quality;
 pub mod queue;

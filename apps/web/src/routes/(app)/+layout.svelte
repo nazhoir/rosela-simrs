@@ -239,6 +239,13 @@
 					icon: 'report',
 					perm: 'report.statistics.read'
 				},
+				{
+					href: '/(app)/reports/pivot',
+					label: t('nav.pivot'),
+					icon: 'statistics',
+					// Any of these: each opens some of the data.
+					perm: ['report.statistics.read', 'finance.report.read', 'pharmacy.stock.read']
+				},
 				{ href: '/(app)/audit', label: t('nav.audit'), icon: 'audit', perm: 'audit.event.read' },
 				{
 					href: '/(app)/settings/registry',
@@ -275,7 +282,12 @@
 		}
 	] as const satisfies readonly {
 		label: string;
-		items: readonly { href: string; label: string; icon: IconName; perm: string | null }[];
+		items: readonly {
+			href: string;
+			label: string;
+			icon: IconName;
+			perm: string | readonly string[] | null;
+		}[];
 	}[];
 	const visible = $derived(
 		groups
@@ -286,7 +298,7 @@
 						? device.isDesktop()
 						: i.perm === 'device:local'
 							? desktop.isLocal && session.can('iam.user.manage')
-							: !i.perm || session.can(i.perm)
+							: !i.perm || [i.perm].flat().some((p) => session.can(p))
 				)
 			}))
 			.filter((g) => g.items.length > 0)

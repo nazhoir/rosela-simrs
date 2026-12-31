@@ -13812,6 +13812,48 @@
         }
       }
     },
+    "/api/v1/facilities/{facility_id}/reports/datasets": {
+      "get": {
+        "tags": [
+          "reports"
+        ],
+        "summary": "What the user can count, by what",
+        "operationId": "listReportDatasets",
+        "parameters": [
+          {
+            "name": "facility_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/List_ReportDataset"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/facilities/{facility_id}/reports/inpatient": {
       "get": {
         "tags": [
@@ -14012,6 +14054,78 @@
             }
           },
           "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/facilities/{facility_id}/reports/pivot": {
+      "post": {
+        "tags": [
+          "reports"
+        ],
+        "summary": "Counts records by their properties. A POST because of its filters; it\nchanges nothing.",
+        "operationId": "pivotReport",
+        "parameters": [
+          {
+            "name": "facility_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PivotQuery"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PivotReport"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "404": {
             "description": "",
             "content": {
               "application/json": {
@@ -32127,6 +32241,45 @@
           }
         }
       },
+      "List_ReportDataset": {
+        "type": "object",
+        "description": "Wrapper for list responses, leaving room for a cursor later.",
+        "required": [
+          "items"
+        ],
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "description": "Something that can be counted, such as visits or drugs handed out.",
+              "required": [
+                "code",
+                "dimensions",
+                "measures"
+              ],
+              "properties": {
+                "code": {
+                  "type": "string"
+                },
+                "dimensions": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/ReportDimension"
+                  },
+                  "description": "What to count by, `day`, `month`, `year`, `weekday` and `hour`\nincluded."
+                },
+                "measures": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/ReportMeasure"
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
       "List_Role": {
         "type": "object",
         "description": "Wrapper for list responses, leaving room for a cursor later.",
@@ -36431,6 +36584,175 @@
           }
         }
       },
+      "PivotFilter": {
+        "type": "object",
+        "required": [
+          "dimension",
+          "values"
+        ],
+        "properties": {
+          "dimension": {
+            "type": "string"
+          },
+          "values": {
+            "type": "array",
+            "items": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "description": "Records with one of these; `null` for not recorded."
+          }
+        }
+      },
+      "PivotQuery": {
+        "type": "object",
+        "required": [
+          "dataset",
+          "from",
+          "to",
+          "measures"
+        ],
+        "properties": {
+          "column": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "A column for each value; without it a column for each measure."
+          },
+          "dataset": {
+            "type": "string"
+          },
+          "filters": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PivotFilter"
+            }
+          },
+          "from": {
+            "type": "string",
+            "format": "date"
+          },
+          "measures": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Up to eight, or exactly one together with `column`."
+          },
+          "rows": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Up to five dimensions; a row for each combination."
+          },
+          "to": {
+            "type": "string",
+            "format": "date"
+          },
+          "top": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int32",
+            "description": "Only the first rows, the largest first unless rows have an order of\ntheir own.",
+            "minimum": 0
+          }
+        }
+      },
+      "PivotReport": {
+        "type": "object",
+        "required": [
+          "columns",
+          "rows",
+          "totals",
+          "row_count"
+        ],
+        "properties": {
+          "columns": {
+            "type": "array",
+            "items": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "description": "Values of the column dimension, or the measures."
+          },
+          "row_count": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Rows there are without `top`."
+          },
+          "rows": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PivotRow"
+            }
+          },
+          "total": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "format": "double",
+            "description": "The total over all rows and columns."
+          },
+          "totals": {
+            "type": "array",
+            "items": {
+              "type": [
+                "number",
+                "null"
+              ],
+              "format": "double"
+            },
+            "description": "Totals over all rows, also those that `top` leaves out."
+          }
+        }
+      },
+      "PivotRow": {
+        "type": "object",
+        "required": [
+          "labels",
+          "values"
+        ],
+        "properties": {
+          "labels": {
+            "type": "array",
+            "items": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "description": "One value for each dimension of the rows; `null` for not recorded."
+          },
+          "total": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "format": "double",
+            "description": "Over all columns. Not a sum where records count under several\ncolumns or the measure is an average."
+          },
+          "values": {
+            "type": "array",
+            "items": {
+              "type": [
+                "number",
+                "null"
+              ],
+              "format": "double"
+            },
+            "description": "One for each column."
+          }
+        }
+      },
       "PortalAccess": {
         "type": "object",
         "properties": {
@@ -38097,6 +38419,64 @@
           }
         }
       },
+      "ReportDataset": {
+        "type": "object",
+        "description": "Something that can be counted, such as visits or drugs handed out.",
+        "required": [
+          "code",
+          "dimensions",
+          "measures"
+        ],
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "dimensions": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ReportDimension"
+            },
+            "description": "What to count by, `day`, `month`, `year`, `weekday` and `hour`\nincluded."
+          },
+          "measures": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ReportMeasure"
+            }
+          }
+        }
+      },
+      "ReportDimension": {
+        "type": "object",
+        "required": [
+          "code",
+          "values",
+          "personal"
+        ],
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "labels": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "The values are codes; their names are messages under this key."
+          },
+          "personal": {
+            "type": "boolean",
+            "description": "Names patients: opening such a report is logged."
+          },
+          "values": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "The possible values in order, when they are few."
+          }
+        }
+      },
       "ReportInput": {
         "type": "object",
         "required": [
@@ -38116,6 +38496,22 @@
           },
           "impression": {
             "type": "string"
+          }
+        }
+      },
+      "ReportMeasure": {
+        "type": "object",
+        "required": [
+          "code",
+          "unit"
+        ],
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "unit": {
+            "type": "string",
+            "description": "`count`, `quantity`, `money`, `minutes`, `days` or `percent`."
           }
         }
       },
