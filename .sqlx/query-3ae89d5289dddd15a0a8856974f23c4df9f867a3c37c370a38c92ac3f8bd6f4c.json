@@ -1,0 +1,16 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO hr.payslip (id, facility_id, payroll_id, employee_id, full_name, position)\n         SELECT gen_random_uuid(), e.facility_id, $2, e.id, e.full_name,\n                coalesce(p.position, e.profession)\n         FROM core.employee e\n         LEFT JOIN hr.profile p ON p.employee_id = e.id\n         WHERE e.facility_id = $1 AND e.is_active\n           AND (p.left_on IS NULL OR p.left_on >= $3::date)\n           AND EXISTS (SELECT FROM hr.pay_item i WHERE i.employee_id = e.id)",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid",
+        "Date"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "3ae89d5289dddd15a0a8856974f23c4df9f867a3c37c370a38c92ac3f8bd6f4c"
+}

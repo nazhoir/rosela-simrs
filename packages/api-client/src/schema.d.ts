@@ -2593,6 +2593,92 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/facilities/{facility_id}/hr/career/{career_id}/remove": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Takes out a step entered by mistake */
+        post: operations["removeCareerEntry"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/facilities/{facility_id}/hr/document-kinds": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Papers the facility keeps of its employees */
+        get: operations["listDocumentKinds"];
+        put?: never;
+        /** Adds a kind of paper */
+        post: operations["createDocumentKind"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/facilities/{facility_id}/hr/document-kinds/{kind_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Changes a kind of paper */
+        put: operations["updateDocumentKind"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/facilities/{facility_id}/hr/documents/{document_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Opens a document from an employee's file */
+        get: operations["openEmployeeDocument"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/facilities/{facility_id}/hr/documents/{document_id}/remove": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Takes a document out of the file */
+        post: operations["removeEmployeeDocument"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/facilities/{facility_id}/hr/leave": {
         parameters: {
             query?: never;
@@ -2701,6 +2787,196 @@ export interface paths {
         get?: never;
         put?: never;
         post: operations["cancelLeave"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/facilities/{facility_id}/hr/me/payslips": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The signed-in employee's own payslips that were paid */
+        get: operations["myPayslips"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/facilities/{facility_id}/hr/payrolls": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Payrolls, newest month first */
+        get: operations["listPayrolls"];
+        put?: never;
+        /** Makes a payroll in draft from the pay items */
+        post: operations["createPayroll"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/facilities/{facility_id}/hr/payrolls/{payroll_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** A payroll with its payslips */
+        get: operations["getPayroll"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/facilities/{facility_id}/hr/payrolls/{payroll_id}/pay": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Pays a payroll and journalises it */
+        post: operations["payPayroll"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/facilities/{facility_id}/hr/payrolls/{payroll_id}/payslips/{payslip_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Changes a payslip while the payroll is in draft */
+        put: operations["savePayslip"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/facilities/{facility_id}/hr/payrolls/{payroll_id}/void": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Cancels a payroll and reverses its journal */
+        post: operations["voidPayroll"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/facilities/{facility_id}/hr/personnel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Employees with what head counts go by */
+        get: operations["listPersonnel"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/facilities/{facility_id}/hr/personnel/{employee_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** An employee's file */
+        get: operations["getPersonnel"];
+        /** Saves what is kept of an employee */
+        put: operations["saveEmployeeProfile"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/facilities/{facility_id}/hr/personnel/{employee_id}/career": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Adds a step in an employee's career */
+        post: operations["addCareerEntry"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/facilities/{facility_id}/hr/personnel/{employee_id}/documents": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Adds a scanned document to an employee's file */
+        post: operations["addEmployeeDocument"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/facilities/{facility_id}/hr/personnel/{employee_id}/pay-items": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** What an employee gets every month */
+        get: operations["listPayItems"];
+        /** Sets what an employee gets every month */
+        put: operations["savePayItems"];
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -8455,6 +8731,42 @@ export interface components {
          * @enum {string}
          */
         CareClass: "vvip" | "vip" | "class_1" | "class_2" | "class_3" | "icu" | "iccu" | "nicu" | "picu" | "hcu" | "isolation";
+        /** @description A step in the career: a position, a training, an award or a warning. */
+        CareerEntry: {
+            /** @example 150000.00 */
+            amount?: string | null;
+            /** Format: date */
+            ends_on?: string | null;
+            given_by?: string | null;
+            /** Format: uuid */
+            id: string;
+            kind: components["schemas"]["CareerKind"];
+            letter_no?: string | null;
+            note?: string | null;
+            recorded_by_name: string;
+            /** Format: date */
+            starts_on: string;
+            title: string;
+        };
+        CareerInput: {
+            /**
+             * @description The new pay, for a raise.
+             * @example 150000.00
+             */
+            amount?: string | null;
+            /** Format: date */
+            ends_on?: string | null;
+            /** @description The school, the organiser, or who signed the letter. */
+            given_by?: string | null;
+            kind: components["schemas"]["CareerKind"];
+            letter_no?: string | null;
+            note?: string | null;
+            /** Format: date */
+            starts_on: string;
+            title: string;
+        };
+        /** @enum {string} */
+        CareerKind: "position" | "education" | "pay_raise" | "training" | "research" | "award" | "warning";
         /** @enum {string} */
         CareKind: "inpatient" | "outpatient";
         /**
@@ -9529,6 +9841,19 @@ export interface components {
             /** Format: date-time */
             time_of_death?: string | null;
         };
+        /** @description A paper the facility keeps of its employees. */
+        DocumentKind: {
+            /** Format: uuid */
+            id: string;
+            is_active: boolean;
+            is_required: boolean;
+            name: string;
+        };
+        DocumentKindInput: {
+            is_active?: boolean;
+            is_required?: boolean;
+            name: string;
+        };
         Dose: {
             cancel_reason?: string | null;
             /** Format: date-time */
@@ -9767,6 +10092,11 @@ export interface components {
         };
         /** @enum {string} */
         Education: "none" | "primary" | "junior_high" | "senior_high" | "diploma" | "bachelor" | "master" | "doctorate";
+        /**
+         * @description The highest education an employee finished.
+         * @enum {string}
+         */
+        EducationLevel: "primary" | "junior_high" | "senior_high" | "diploma" | "bachelor" | "profession" | "master" | "specialist" | "doctorate";
         EklaimSettings: {
             coder_nik: string;
             configured: boolean;
@@ -9841,6 +10171,68 @@ export interface components {
             practitioner_kind?: null | components["schemas"]["PractitionerKind"];
             profession: string;
         };
+        EmployeeDocument: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            kind_id?: string | null;
+            kind_name?: string | null;
+            media_type: string;
+            /** Format: int32 */
+            size: number;
+            title: string;
+            /** Format: date-time */
+            uploaded_at: string;
+            uploaded_by_name: string;
+            /** Format: date */
+            valid_until?: string | null;
+        };
+        EmployeeDocumentInput: {
+            /** @description The document in Base64: a PDF, JPEG, PNG or WebP of at most 10 MB. */
+            content: string;
+            /** Format: uuid */
+            kind_id?: string | null;
+            title: string;
+            /** Format: date */
+            valid_until?: string | null;
+        };
+        /** @description What is kept of an employee besides the name. */
+        EmployeeProfile: {
+            address?: string | null;
+            /** Format: date */
+            birth_date?: string | null;
+            birth_place?: string | null;
+            /** @description The part of the facility, such as nursing or finance. */
+            division?: string | null;
+            education?: null | components["schemas"]["EducationLevel"];
+            email?: string | null;
+            /** @description What the employee does in an emergency. */
+            emergency_group?: string | null;
+            employment?: null | components["schemas"]["Employment"];
+            /** Format: date */
+            joined_on?: string | null;
+            /** Format: date */
+            left_on?: string | null;
+            /** @description The licence to practise (SIP). */
+            licence_no?: string | null;
+            /** Format: date */
+            licence_until?: string | null;
+            note?: string | null;
+            phone?: string | null;
+            position?: string | null;
+            position_group?: string | null;
+            position_level?: string | null;
+            /** @description The professional registration (STR). */
+            registration_no?: string | null;
+            /** Format: date */
+            registration_until?: string | null;
+            /** @description The occupational risk the work carries. */
+            risk_group?: string | null;
+            sex?: null | components["schemas"]["Sex"];
+            tax_status?: null | components["schemas"]["TaxStatus"];
+            /** Format: uuid */
+            unit_id?: string | null;
+        };
         EmployeeUpdate: {
             full_name: string;
             ihs_number?: string | null;
@@ -9849,6 +10241,8 @@ export interface components {
             practitioner_kind?: null | components["schemas"]["PractitionerKind"];
             profession: string;
         };
+        /** @enum {string} */
+        Employment: "permanent" | "contract" | "honorary" | "part_time" | "outsourced" | "internship";
         /**
          * @description The class a BPJS participant is entitled to (hak kelas).
          * @enum {string}
@@ -10959,7 +11353,7 @@ export interface components {
             memo?: string | null;
         };
         /** @enum {string} */
-        JournalSource: "manual" | "invoice" | "invoice_void" | "reversal" | "deposit" | "receivable" | "receivable_payment" | "payable" | "payable_change" | "payable_payment" | "drug_sale" | "drug_sale_return" | "cash_entry" | "cash_entry_void" | "fee" | "fee_void" | "fee_payment" | "fee_payment_void";
+        JournalSource: "manual" | "invoice" | "invoice_void" | "reversal" | "deposit" | "receivable" | "receivable_payment" | "payable" | "payable_change" | "payable_payment" | "drug_sale" | "drug_sale_return" | "cash_entry" | "cash_entry_void" | "fee" | "fee_void" | "fee_payment" | "fee_payment_void" | "payroll" | "payroll_void";
         /**
          * @description A returning patient identifies with their record number or NIK and
          *     their birth date; both must match.
@@ -12050,6 +12444,16 @@ export interface components {
             }[];
         };
         /** @description Wrapper for list responses, leaving room for a cursor later. */
+        List_DocumentKind: {
+            items: {
+                /** Format: uuid */
+                id: string;
+                is_active: boolean;
+                is_required: boolean;
+                name: string;
+            }[];
+        };
+        /** @description Wrapper for list responses, leaving room for a cursor later. */
         List_Drug: {
             items: {
                 category?: string | null;
@@ -12771,6 +13175,74 @@ export interface components {
             }[];
         };
         /** @description Wrapper for list responses, leaving room for a cursor later. */
+        List_PayLine: {
+            items: {
+                /** @example 150000.00 */
+                amount: string;
+                kind: components["schemas"]["PayKind"];
+                name: string;
+            }[];
+        };
+        /** @description Wrapper for list responses, leaving room for a cursor later. */
+        List_Payroll: {
+            items: {
+                account_name?: string | null;
+                created_by_name: string;
+                /** @example 150000.00 */
+                deductions: string;
+                /** @example 150000.00 */
+                earnings: string;
+                /** Format: int64 */
+                employees: number;
+                /** Format: uuid */
+                id: string;
+                method?: null | components["schemas"]["PayMethod"];
+                /**
+                 * Format: date
+                 * @description The first day of the month it is for.
+                 */
+                month: string;
+                /** @example 150000.00 */
+                net: string;
+                number: string;
+                paid_by_name?: string | null;
+                /** Format: date */
+                paid_on?: string | null;
+                reference?: string | null;
+                status: components["schemas"]["PayrollStatus"];
+                title: string;
+                void_reason?: string | null;
+            }[];
+        };
+        /** @description Wrapper for list responses, leaving room for a cursor later. */
+        List_Payslip: {
+            items: {
+                /** @example 150000.00 */
+                deductions: string;
+                /** @example 150000.00 */
+                earnings: string;
+                /** Format: uuid */
+                employee_id: string;
+                employee_number: string;
+                full_name: string;
+                /** Format: uuid */
+                id: string;
+                lines: components["schemas"]["PayLine"][];
+                /** Format: date */
+                month: string;
+                /** @example 150000.00 */
+                net: string;
+                note?: string | null;
+                number: string;
+                /** Format: date */
+                paid_on?: string | null;
+                /** Format: uuid */
+                payroll_id: string;
+                position?: string | null;
+                title: string;
+            }[];
+        };
+        /** @description Wrapper for list responses, leaving room for a cursor later. */
         List_PendingAdmission: {
             items: {
                 /** @description The ward the emergency doctor wrote down. */
@@ -12798,6 +13270,41 @@ export interface components {
                 code: string;
                 /** @description English description from the catalogue; clients show their own text. */
                 description: string;
+            }[];
+        };
+        /** @description Wrapper for list responses, leaving room for a cursor later. */
+        List_PersonnelMember: {
+            items: {
+                division?: string | null;
+                education?: null | components["schemas"]["EducationLevel"];
+                emergency_group?: string | null;
+                employee_number: string;
+                employment?: null | components["schemas"]["Employment"];
+                full_name: string;
+                /** Format: uuid */
+                id: string;
+                is_active: boolean;
+                /** Format: date */
+                joined_on?: string | null;
+                /** Format: date */
+                left_on?: string | null;
+                /** Format: date */
+                licence_until?: string | null;
+                /**
+                 * Format: int64
+                 * @description Required papers that are not in the file.
+                 */
+                missing_documents: number;
+                position?: string | null;
+                position_group?: string | null;
+                position_level?: string | null;
+                profession: string;
+                /** Format: date */
+                registration_until?: string | null;
+                risk_group?: string | null;
+                sex?: null | components["schemas"]["Sex"];
+                tax_status?: null | components["schemas"]["TaxStatus"];
+                unit_name?: string | null;
             }[];
         };
         /** @description Wrapper for list responses, leaving room for a cursor later. */
@@ -14698,6 +15205,19 @@ export interface components {
          * @enum {string}
          */
         Payer: "self_pay" | "bpjs";
+        /** @description What an employee gets every month. */
+        PayItemsInput: {
+            items?: components["schemas"]["PayLine"][];
+        };
+        /** @enum {string} */
+        PayKind: "earning" | "deduction";
+        /** @description Something earned or kept back. */
+        PayLine: {
+            /** @example 150000.00 */
+            amount: string;
+            kind: components["schemas"]["PayKind"];
+            name: string;
+        };
         Payment: {
             /** @example 409000.00 */
             amount: string;
@@ -14799,6 +15319,97 @@ export interface components {
          * @enum {string}
          */
         PayMethod: "cash" | "transfer";
+        Payroll: {
+            account_name?: string | null;
+            created_by_name: string;
+            /** @example 150000.00 */
+            deductions: string;
+            /** @example 150000.00 */
+            earnings: string;
+            /** Format: int64 */
+            employees: number;
+            /** Format: uuid */
+            id: string;
+            method?: null | components["schemas"]["PayMethod"];
+            /**
+             * Format: date
+             * @description The first day of the month it is for.
+             */
+            month: string;
+            /** @example 150000.00 */
+            net: string;
+            number: string;
+            paid_by_name?: string | null;
+            /** Format: date */
+            paid_on?: string | null;
+            reference?: string | null;
+            status: components["schemas"]["PayrollStatus"];
+            title: string;
+            void_reason?: string | null;
+        };
+        PayrollDetail: {
+            payroll: components["schemas"]["Payroll"];
+            payslips: components["schemas"]["Payslip"][];
+        };
+        PayrollInput: {
+            /**
+             * Format: date
+             * @description Any day of the month it is for.
+             */
+            month: string;
+            title: string;
+        };
+        PayrollPayment: {
+            /**
+             * Format: uuid
+             * @description The cash account it goes through; the method's by default.
+             */
+            account_id?: string | null;
+            /**
+             * @description The total on the screen, so that a late change is noticed.
+             * @example 150000.00
+             */
+            expected_net: string;
+            method: components["schemas"]["PayMethod"];
+            /**
+             * Format: date
+             * @description Today by default.
+             */
+            paid_on?: string | null;
+            reference?: string | null;
+        };
+        /** @enum {string} */
+        PayrollStatus: "draft" | "paid" | "voided";
+        Payslip: {
+            /** @example 150000.00 */
+            deductions: string;
+            /** @example 150000.00 */
+            earnings: string;
+            /** Format: uuid */
+            employee_id: string;
+            employee_number: string;
+            full_name: string;
+            /** Format: uuid */
+            id: string;
+            lines: components["schemas"]["PayLine"][];
+            /** Format: date */
+            month: string;
+            /** @example 150000.00 */
+            net: string;
+            note?: string | null;
+            number: string;
+            /** Format: date */
+            paid_on?: string | null;
+            /** Format: uuid */
+            payroll_id: string;
+            position?: string | null;
+            title: string;
+        };
+        /** @description The new lines of a payslip; without any the employee is taken out. */
+        PayslipInput: {
+            lines?: components["schemas"]["PayLine"][];
+            note?: string | null;
+        };
         /**
          * @description An emergency patient whose disposition was "admitted" and who has no
          *     bed yet.
@@ -14848,6 +15459,54 @@ export interface components {
             code: string;
             /** @description English description from the catalogue; clients show their own text. */
             description: string;
+        };
+        /** @description An employee's file. */
+        Personnel: {
+            career: components["schemas"]["CareerEntry"][];
+            documents: components["schemas"]["EmployeeDocument"][];
+            employee_number: string;
+            full_name: string;
+            /** Format: uuid */
+            id: string;
+            is_active: boolean;
+            profession: string;
+            profile: components["schemas"]["EmployeeProfile"];
+        };
+        /** @description One employee with what head counts go by. */
+        PersonnelMember: {
+            division?: string | null;
+            education?: null | components["schemas"]["EducationLevel"];
+            emergency_group?: string | null;
+            employee_number: string;
+            employment?: null | components["schemas"]["Employment"];
+            full_name: string;
+            /** Format: uuid */
+            id: string;
+            is_active: boolean;
+            /** Format: date */
+            joined_on?: string | null;
+            /** Format: date */
+            left_on?: string | null;
+            /** Format: date */
+            licence_until?: string | null;
+            /**
+             * Format: int64
+             * @description Required papers that are not in the file.
+             */
+            missing_documents: number;
+            position?: string | null;
+            position_group?: string | null;
+            position_level?: string | null;
+            profession: string;
+            /** Format: date */
+            registration_until?: string | null;
+            risk_group?: string | null;
+            sex?: null | components["schemas"]["Sex"];
+            tax_status?: null | components["schemas"]["TaxStatus"];
+            unit_name?: string | null;
+        };
+        PersonnelRemoval: {
+            reason: string;
         };
         /** @description A prescription in the pharmacy's work list. */
         PharmacyEntry: {
@@ -17135,6 +17794,11 @@ export interface components {
             amount: string;
             part: components["schemas"]["FeePart"];
         };
+        /**
+         * @description Income tax status: single (TK) or married (K), with dependants.
+         * @enum {string}
+         */
+        TaxStatus: "tk0" | "tk1" | "tk2" | "tk3" | "k0" | "k1" | "k2" | "k3";
         /**
          * @description Exactly what would be sent for the current settings. `None` means that
          *     message is not sent. Shown to admins through "Lihat contoh data".
@@ -24412,6 +25076,289 @@ export interface operations {
             };
         };
     };
+    removeCareerEntry: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                career_id: string;
+                facility_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PersonnelRemoval"];
+            };
+        };
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    listDocumentKinds: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                facility_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["List_DocumentKind"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    createDocumentKind: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                facility_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DocumentKindInput"];
+            };
+        };
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    updateDocumentKind: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                facility_id: string;
+                kind_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DocumentKindInput"];
+            };
+        };
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    openEmployeeDocument: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                document_id: string;
+                facility_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The document */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/octet-stream": unknown;
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    removeEmployeeDocument: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                document_id: string;
+                facility_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PersonnelRemoval"];
+            };
+        };
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
     listLeave: {
         parameters: {
             query?: {
@@ -24719,6 +25666,663 @@ export interface operations {
                 };
             };
             403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    myPayslips: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                facility_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["List_Payslip"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    listPayrolls: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                facility_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["List_Payroll"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    createPayroll: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                facility_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PayrollInput"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PayrollDetail"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    getPayroll: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                facility_id: string;
+                payroll_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PayrollDetail"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    payPayroll: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                facility_id: string;
+                payroll_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PayrollPayment"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PayrollDetail"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    savePayslip: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                facility_id: string;
+                payroll_id: string;
+                payslip_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PayslipInput"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PayrollDetail"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    voidPayroll: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                facility_id: string;
+                payroll_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PersonnelRemoval"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PayrollDetail"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    listPersonnel: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                facility_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["List_PersonnelMember"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    getPersonnel: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                employee_id: string;
+                facility_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Personnel"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    saveEmployeeProfile: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                employee_id: string;
+                facility_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["EmployeeProfile"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Personnel"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    addCareerEntry: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                employee_id: string;
+                facility_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CareerInput"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Personnel"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    addEmployeeDocument: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                employee_id: string;
+                facility_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["EmployeeDocumentInput"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Personnel"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    listPayItems: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                employee_id: string;
+                facility_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["List_PayLine"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    savePayItems: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                employee_id: string;
+                facility_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PayItemsInput"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["List_PayLine"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            404: {
                 headers: {
                     [name: string]: unknown;
                 };

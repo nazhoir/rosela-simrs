@@ -34,6 +34,74 @@ code_enum! {
     }
 }
 
+code_enum! {
+    /// The highest education an employee finished.
+    pub enum EducationLevel {
+        Primary => "primary",
+        JuniorHigh => "junior_high",
+        SeniorHigh => "senior_high",
+        Diploma => "diploma",
+        Bachelor => "bachelor",
+        /// Pendidikan profesi, such as ners or apoteker.
+        Profession => "profession",
+        Master => "master",
+        Specialist => "specialist",
+        Doctorate => "doctorate",
+    }
+}
+
+code_enum! {
+    pub enum Employment {
+        Permanent => "permanent",
+        Contract => "contract",
+        Honorary => "honorary",
+        PartTime => "part_time",
+        Outsourced => "outsourced",
+        Internship => "internship",
+    }
+}
+
+code_enum! {
+    /// Income tax status: single (TK) or married (K), with dependants.
+    pub enum TaxStatus {
+        Tk0 => "tk0",
+        Tk1 => "tk1",
+        Tk2 => "tk2",
+        Tk3 => "tk3",
+        K0 => "k0",
+        K1 => "k1",
+        K2 => "k2",
+        K3 => "k3",
+    }
+}
+
+code_enum! {
+    pub enum CareerKind {
+        Position => "position",
+        Education => "education",
+        PayRaise => "pay_raise",
+        Training => "training",
+        Research => "research",
+        Award => "award",
+        Warning => "warning",
+    }
+}
+
+code_enum! {
+    pub enum PayKind {
+        Earning => "earning",
+        Deduction => "deduction",
+    }
+}
+
+code_enum! {
+    pub enum PayrollStatus {
+        Draft => "draft",
+        Paid => "paid",
+        Voided => "voided",
+    }
+}
+
 /// A shift code: one to six capital letters or digits, such as P, S, M or
 /// PS12.
 pub fn check_shift_code(value: &str) -> Result<String, DomainError> {

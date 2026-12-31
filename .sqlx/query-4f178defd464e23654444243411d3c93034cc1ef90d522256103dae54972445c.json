@@ -1,0 +1,84 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT s.id, s.payroll_id, s.employee_id, e.employee_number, s.full_name, s.position,\n                s.note, r.number, r.title, r.month, r.paid_on\n         FROM hr.payslip s\n         JOIN hr.payroll r ON r.id = s.payroll_id\n         JOIN core.employee e ON e.id = s.employee_id\n         WHERE s.facility_id = $1 AND ($2::uuid IS NULL OR s.payroll_id = $2)\n           AND ($3::uuid IS NULL OR (s.employee_id = $3 AND r.status = 'paid'))\n         ORDER BY r.month DESC, s.full_name, s.id\n         LIMIT 5000",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 1,
+        "name": "payroll_id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 2,
+        "name": "employee_id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 3,
+        "name": "employee_number",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 4,
+        "name": "full_name",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 5,
+        "name": "position",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 6,
+        "name": "note",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 7,
+        "name": "number",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 8,
+        "name": "title",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 9,
+        "name": "month",
+        "type_info": "Date"
+      },
+      {
+        "ordinal": 10,
+        "name": "paid_on",
+        "type_info": "Date"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid",
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      true,
+      true,
+      false,
+      false,
+      false,
+      true
+    ]
+  },
+  "hash": "4f178defd464e23654444243411d3c93034cc1ef90d522256103dae54972445c"
+}

@@ -131,6 +131,9 @@ pub mod codes {
     pub const HR_RECORD: &str = "hr.attendance.record";
     pub const HR_READ: &str = "hr.attendance.read";
     pub const ROSTER_MANAGE: &str = "hr.roster.manage";
+    pub const PERSONNEL_READ: &str = "hr.personnel.read";
+    pub const PERSONNEL_MANAGE: &str = "hr.personnel.manage";
+    pub const PAYROLL_MANAGE: &str = "hr.payroll.manage";
     pub const LEAVE_APPROVE: &str = "hr.leave.approve";
     pub const PORTAL_MANAGE: &str = "portal.access.manage";
     pub const PORTAL_ANSWER: &str = "portal.message.answer";
@@ -265,6 +268,9 @@ pub mod codes {
         HR_RECORD,
         HR_READ,
         ROSTER_MANAGE,
+        PERSONNEL_READ,
+        PERSONNEL_MANAGE,
+        PAYROLL_MANAGE,
         LEAVE_APPROVE,
         PORTAL_MANAGE,
         PORTAL_ANSWER,

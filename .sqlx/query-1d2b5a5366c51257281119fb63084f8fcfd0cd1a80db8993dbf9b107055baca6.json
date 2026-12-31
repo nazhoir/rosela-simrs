@@ -1,0 +1,77 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT r.id, r.kind, r.title, r.given_by, r.letter_no, r.starts_on, r.ends_on, r.amount,\n                r.note, u.display_name AS recorded_by_name\n         FROM hr.career r JOIN iam.user_account u ON u.id = r.recorded_by\n         WHERE r.facility_id = $1 AND r.employee_id = $2 AND r.removed_at IS NULL\n         ORDER BY r.starts_on DESC, r.recorded_at DESC",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 1,
+        "name": "kind",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 2,
+        "name": "title",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 3,
+        "name": "given_by",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 4,
+        "name": "letter_no",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 5,
+        "name": "starts_on",
+        "type_info": "Date"
+      },
+      {
+        "ordinal": 6,
+        "name": "ends_on",
+        "type_info": "Date"
+      },
+      {
+        "ordinal": 7,
+        "name": "amount",
+        "type_info": "Numeric"
+      },
+      {
+        "ordinal": 8,
+        "name": "note",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 9,
+        "name": "recorded_by_name",
+        "type_info": "Text"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      true,
+      true,
+      false,
+      true,
+      true,
+      true,
+      false
+    ]
+  },
+  "hash": "1d2b5a5366c51257281119fb63084f8fcfd0cd1a80db8993dbf9b107055baca6"
+}

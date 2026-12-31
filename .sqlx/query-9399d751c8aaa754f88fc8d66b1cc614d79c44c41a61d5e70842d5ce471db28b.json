@@ -1,0 +1,17 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE hr.payslip SET note = $4 WHERE facility_id = $1 AND payroll_id = $2 AND id = $3",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid",
+        "Uuid",
+        "Text"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "9399d751c8aaa754f88fc8d66b1cc614d79c44c41a61d5e70842d5ce471db28b"
+}

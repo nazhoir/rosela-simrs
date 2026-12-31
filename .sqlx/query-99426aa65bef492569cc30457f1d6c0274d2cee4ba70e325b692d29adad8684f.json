@@ -1,0 +1,15 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "DELETE FROM hr.payslip_line WHERE facility_id = $1 AND payslip_id = $2",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "99426aa65bef492569cc30457f1d6c0274d2cee4ba70e325b692d29adad8684f"
+}

@@ -64,6 +64,9 @@ code_enum! {
         /// Fees paid to an employee.
         FeePayment => "fee_payment",
         FeePaymentVoid => "fee_payment_void",
+        /// Salaries paid for a month.
+        Payroll => "payroll",
+        PayrollVoid => "payroll_void",
     }
 }
 
@@ -192,6 +195,11 @@ pub const FEE_PAYABLE: &str = "fee.payable";
 pub const FEE_PARTNER: &str = "fee.partner";
 /// Income tax kept back from fees.
 pub const FEE_TAX: &str = "fee.tax";
+/// What employees earn every month.
+pub const SALARY_EXPENSE: &str = "salary.expense";
+/// What is kept back from salaries until it is handed over, such as income
+/// tax and insurance.
+pub const SALARY_DEDUCTION: &str = "salary.deduction";
 
 /// The posting rule key of goods bought, `purchase.pharmacy`.
 pub fn purchase_key(d: PurchaseDomain) -> String {
@@ -208,6 +216,7 @@ pub fn rule_keys() -> Vec<String> {
         .chain(PurchaseDomain::ALL.iter().map(|&d| purchase_key(d)))
         .chain([SUPPLIER_DEBT, OTHER_DEBT, PAYABLE_DIFFERENCE].map(String::from))
         .chain([FEE_EXPENSE, FEE_PAYABLE, FEE_PARTNER, FEE_TAX].map(String::from))
+        .chain([SALARY_EXPENSE, SALARY_DEDUCTION].map(String::from))
         .collect()
 }
 
@@ -219,8 +228,10 @@ pub fn rule_accounts(key: &str) -> &'static [AccountKind] {
         "payment.deposit" => &[Liability],
         "line.discount" | RECEIVABLE_DIFFERENCE | PAYABLE_DIFFERENCE => &[Revenue, Expense],
         LOANS => &[Asset],
-        SUPPLIER_DEBT | OTHER_DEBT | FEE_PAYABLE | FEE_PARTNER | FEE_TAX => &[Liability],
-        FEE_EXPENSE => &[Expense],
+        SUPPLIER_DEBT | OTHER_DEBT | FEE_PAYABLE | FEE_PARTNER | FEE_TAX | SALARY_DEDUCTION => {
+            &[Liability]
+        }
+        FEE_EXPENSE | SALARY_EXPENSE => &[Expense],
         // Kept as stock, or written off when bought.
         _ if key.starts_with("purchase.") => &[Asset, Expense],
         _ if key.starts_with("payment.") => &[Asset],
@@ -347,6 +358,12 @@ pub const BASIC_CHART: &[(&str, &str, AccountKind, &[&str])] = &[
         AccountKind::Liability,
         &["fee.tax"],
     ),
+    (
+        "2.1.07",
+        "Utang potongan gaji",
+        AccountKind::Liability,
+        &["salary.deduction"],
+    ),
     ("3.1.01", "Modal", AccountKind::Equity, &[]),
     (
         "4.1.01",
@@ -408,7 +425,12 @@ pub const BASIC_CHART: &[(&str, &str, AccountKind, &[&str])] = &[
         AccountKind::Revenue,
         &["payable.difference"],
     ),
-    ("5.1.01", "Beban gaji", AccountKind::Expense, &[]),
+    (
+        "5.1.01",
+        "Beban gaji",
+        AccountKind::Expense,
+        &["salary.expense"],
+    ),
     ("5.1.02", "Beban obat dan BMHP", AccountKind::Expense, &[]),
     ("5.1.03", "Beban listrik dan air", AccountKind::Expense, &[]),
     (

@@ -30,6 +30,7 @@ pub mod nutrition;
 pub mod patients;
 pub mod payable;
 pub mod payments;
+pub mod personnel;
 pub mod pharmacy;
 pub mod planning;
 pub mod portal;
@@ -66,6 +67,7 @@ pub fn v1() -> Router<App> {
         auth::routes(),
         billing::routes(),
         consultation::routes(),
+        personnel::routes(),
         portal_message::routes(),
         life_event::routes(),
         planning::routes(),

@@ -1,0 +1,20 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE hr.payroll SET status = 'paid', paid_on = $3, paid_at = now(), paid_by = $4,\n                method = $5, account_id = $6, reference = $7\n         WHERE facility_id = $1 AND id = $2",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid",
+        "Date",
+        "Uuid",
+        "Text",
+        "Uuid",
+        "Text"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "44c28bf944e03f022887e236fca653af461a155dfddf27a7da046d9a1656be04"
+}

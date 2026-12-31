@@ -183,8 +183,13 @@ pub async fn open_file(
     Path((facility_id, file_id)): Path<(Uuid, Uuid)>,
 ) -> ApiResult<Response> {
     let (media, content) = uc::open_file(&app, &meta, &a.principal, facility_id, file_id).await?;
-    // Shown in the page, never as a page of its own: nothing in it runs.
-    Ok((
+    Ok(document(media, content))
+}
+
+/// A document as an answer. Shown in the page, never as a page of its own:
+/// nothing in it runs.
+pub(crate) fn document(media: String, content: Vec<u8>) -> Response {
+    (
         [
             (header::CONTENT_TYPE, media),
             (header::CONTENT_DISPOSITION, "attachment".to_owned()),
@@ -195,7 +200,7 @@ pub async fn open_file(
         ],
         content,
     )
-        .into_response())
+        .into_response()
 }
 
 /// Takes a scanned document out of the list

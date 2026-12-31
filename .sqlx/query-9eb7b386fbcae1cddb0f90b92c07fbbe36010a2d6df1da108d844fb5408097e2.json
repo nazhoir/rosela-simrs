@@ -1,0 +1,78 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT d.id, d.employee_id, d.kind_id, k.name AS \"kind_name?\", d.title, d.media_type,\n                  d.size, d.valid_until, d.uploaded_at, u.display_name AS uploaded_by_name\n           FROM hr.document d\n           JOIN iam.user_account u ON u.id = d.uploaded_by\n           LEFT JOIN hr.document_kind k ON k.id = d.kind_id\n           WHERE d.facility_id = $1 AND d.removed_at IS NULL\n             AND ($2::uuid IS NULL OR d.employee_id = $2) AND ($3::uuid IS NULL OR d.id = $3)\n           ORDER BY k.name NULLS LAST, d.uploaded_at DESC",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 1,
+        "name": "employee_id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 2,
+        "name": "kind_id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 3,
+        "name": "kind_name?",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 4,
+        "name": "title",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 5,
+        "name": "media_type",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 6,
+        "name": "size",
+        "type_info": "Int4"
+      },
+      {
+        "ordinal": 7,
+        "name": "valid_until",
+        "type_info": "Date"
+      },
+      {
+        "ordinal": 8,
+        "name": "uploaded_at",
+        "type_info": "Timestamptz"
+      },
+      {
+        "ordinal": 9,
+        "name": "uploaded_by_name",
+        "type_info": "Text"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid",
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      true,
+      false,
+      false,
+      false,
+      false,
+      true,
+      false,
+      false
+    ]
+  },
+  "hash": "9eb7b386fbcae1cddb0f90b92c07fbbe36010a2d6df1da108d844fb5408097e2"
+}
