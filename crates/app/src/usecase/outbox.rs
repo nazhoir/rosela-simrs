@@ -21,7 +21,8 @@ pub enum Outcome {
 
 /// Attempts before a message is given up (status `dead`).
 pub const MAX_ATTEMPTS: i32 = 12;
-/// How long a worker may hold a message while sending it.
+/// How long a worker may hold a message while sending it: longer than any
+/// handler takes when every call it makes times out.
 const HOLD_SECS: f64 = 300.0;
 
 /// Adds a message in the caller's transaction. It is sent only if that
@@ -41,12 +42,12 @@ pub fn backoff(attempts: i32) -> Duration {
     Duration::from_secs((30u64 << exp.min(10)).min(6 * 3600))
 }
 
-/// Takes due messages of the kinds this worker knows.
-pub async fn claim(app: &App, kinds: &[String], limit: i64) -> AppResult<Vec<OutboxRow>> {
+/// Takes the next due message of these kinds.
+pub async fn claim(app: &App, kinds: &[String]) -> AppResult<Option<OutboxRow>> {
     let mut tx = app.system_tx().await?;
-    let rows = outbox::claim(&mut tx, kinds, limit, HOLD_SECS).await?;
+    let row = outbox::claim(&mut tx, kinds, HOLD_SECS).await?;
     tx.commit().await?;
-    Ok(rows)
+    Ok(row)
 }
 
 /// Records what happened to a claimed message.

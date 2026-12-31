@@ -181,6 +181,53 @@ async fn outbox_messages_are_sent_after_commit_and_retried_with_backoff(pool: Pg
     assert_eq!(row(failing).await.0, "pending");
 }
 
+/// Writes down the messages it is given, after waiting.
+struct Records(std::sync::Arc<std::sync::Mutex<Vec<i64>>>, Duration);
+
+impl rosela_worker::outbox::Handler for Records {
+    fn send<'a>(
+        &'a self,
+        _app: &'a rosela_app::App,
+        m: &'a rosela_app::usecase::outbox::OutboxRow,
+    ) -> rosela_worker::outbox::HandlerFuture<'a> {
+        Box::pin(async {
+            tokio::time::sleep(self.1).await;
+            self.0
+                .lock()
+                .unwrap()
+                .push(m.payload["n"].as_i64().unwrap());
+            Ok(())
+        })
+    }
+}
+
+#[sqlx::test(migrator = "rosela_db::MIGRATOR")]
+async fn a_slow_system_holds_up_no_other_and_order_is_kept(pool: PgPool) {
+    let (app, _router) = app(pool.clone()).await;
+    let fast = std::sync::Arc::new(std::sync::Mutex::new(Vec::new()));
+    let mut handlers = rosela_worker::outbox::Handlers::default();
+    handlers.add("slow.send", Records(fast.clone(), Duration::from_secs(60)));
+    handlers.add("fast.first", Records(fast.clone(), Duration::ZERO));
+    handlers.add("fast.second", Records(fast.clone(), Duration::ZERO));
+    // One transaction, so every message becomes due at the same instant.
+    let mut tx = app.system_tx().await.unwrap();
+    for n in 0..40 {
+        for kind in ["slow.send", ["fast.first", "fast.second"][n % 2]] {
+            rosela_app::usecase::outbox::enqueue(&mut tx, None, kind, &json!({ "n": n }))
+                .await
+                .unwrap();
+        }
+    }
+    tx.commit().await.unwrap();
+    let worker = tokio::spawn(rosela_worker::outbox::run(app, handlers));
+    let deadline = tokio::time::Instant::now() + Duration::from_secs(10);
+    while fast.lock().unwrap().len() < 40 && tokio::time::Instant::now() < deadline {
+        tokio::time::sleep(Duration::from_millis(20)).await;
+    }
+    worker.abort();
+    assert_eq!(*fast.lock().unwrap(), (0..40).collect::<Vec<i64>>());
+}
+
 #[sqlx::test(migrator = "rosela_db::MIGRATOR")]
 async fn facility_outbox_rows_follow_row_level_security(pool: PgPool) {
     let (app, _router) = app(pool.clone()).await;

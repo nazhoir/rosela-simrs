@@ -623,6 +623,11 @@ pub async fn post_invoice(
             lines,
         };
         post(&mut tx, facility, entry).await?;
+        // The invoice was voided before this was posted, so its own event
+        // found nothing to reverse.
+        if inv.voided_day.is_some() {
+            reverse_invoice(&mut tx, facility, invoice_id, &inv).await?;
+        }
     }
     repo::clear_pending(&mut tx, facility, invoice_id, event).await?;
     tx.commit().await?;
