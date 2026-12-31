@@ -1444,6 +1444,538 @@
         }
       }
     },
+    "/api/v1/facilities/{facility_id}/asset-work": {
+      "get": {
+        "tags": [
+          "assets"
+        ],
+        "summary": "Repairs and other work; without the right to read all, one's own requests",
+        "operationId": "listAssetWork",
+        "parameters": [
+          {
+            "name": "facility_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "kind",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "$ref": "#/components/schemas/AssetWorkKind"
+            }
+          },
+          {
+            "name": "status",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "$ref": "#/components/schemas/AssetWorkStatus"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/List_AssetWork"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "assets"
+        ],
+        "summary": "Reports something broken or asks for other work",
+        "operationId": "requestAssetWork",
+        "parameters": [
+          {
+            "name": "facility_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AssetWorkInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AssetWork"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/facilities/{facility_id}/asset-work/{work_id}": {
+      "post": {
+        "tags": [
+          "assets"
+        ],
+        "summary": "Starts, finishes or cancels work",
+        "operationId": "updateAssetWork",
+        "parameters": [
+          {
+            "name": "facility_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "work_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AssetWorkUpdate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AssetWork"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/facilities/{facility_id}/assets": {
+      "get": {
+        "tags": [
+          "assets"
+        ],
+        "summary": "The register",
+        "operationId": "listAssets",
+        "parameters": [
+          {
+            "name": "facility_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/List_Asset"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "assets"
+        ],
+        "summary": "Registers a piece",
+        "operationId": "createAsset",
+        "parameters": [
+          {
+            "name": "facility_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AssetInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AssetDetail"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/facilities/{facility_id}/assets/{asset_id}": {
+      "get": {
+        "tags": [
+          "assets"
+        ],
+        "summary": "One piece with where it went and the work on it",
+        "operationId": "getAsset",
+        "parameters": [
+          {
+            "name": "facility_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "asset_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AssetDetail"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "assets"
+        ],
+        "summary": "Changes what is known about a piece, not its place",
+        "operationId": "updateAsset",
+        "parameters": [
+          {
+            "name": "facility_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "asset_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AssetInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AssetDetail"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/facilities/{facility_id}/assets/{asset_id}/movements": {
+      "post": {
+        "tags": [
+          "assets"
+        ],
+        "summary": "Moves, lends, takes back or retires a piece",
+        "operationId": "moveAsset",
+        "parameters": [
+          {
+            "name": "facility_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "asset_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AssetMovementInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AssetDetail"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/facilities/{facility_id}/audit-events": {
       "get": {
         "tags": [
@@ -19581,6 +20113,705 @@
           "other"
         ]
       },
+      "Asset": {
+        "type": "object",
+        "required": [
+          "id",
+          "number",
+          "name",
+          "kind",
+          "source",
+          "status",
+          "condition"
+        ],
+        "properties": {
+          "acquired_on": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date"
+          },
+          "brand": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "calibration_due": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date"
+          },
+          "calibration_months": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int32"
+          },
+          "category": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "The facility's own grouping."
+          },
+          "condition": {
+            "$ref": "#/components/schemas/AssetCondition"
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "kind": {
+            "$ref": "#/components/schemas/AssetKind"
+          },
+          "maintenance_due": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date"
+          },
+          "maintenance_months": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int32",
+            "description": "Months between two rounds of maintenance."
+          },
+          "maker": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "model": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "name": {
+            "type": "string"
+          },
+          "note": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "number": {
+            "type": "string"
+          },
+          "place": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "price": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "serial_no": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "source": {
+            "$ref": "#/components/schemas/AssetSource"
+          },
+          "status": {
+            "$ref": "#/components/schemas/AssetStatus"
+          },
+          "sterile_days": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int32",
+            "description": "Days a set stays sterile, for instrument sets."
+          },
+          "sterile_until": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date"
+          },
+          "supplier_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
+          },
+          "supplier_name": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "unit_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid",
+            "description": "Where it is. Moving it later is a movement."
+          },
+          "unit_name": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "warranty_until": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date"
+          }
+        }
+      },
+      "AssetCondition": {
+        "type": "string",
+        "description": "Its state.",
+        "enum": [
+          "good",
+          "minor_damage",
+          "broken"
+        ]
+      },
+      "AssetDetail": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/Asset"
+          },
+          {
+            "type": "object",
+            "required": [
+              "movements",
+              "work"
+            ],
+            "properties": {
+              "movements": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/AssetMovement"
+                }
+              },
+              "work": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/AssetWork"
+                }
+              }
+            }
+          }
+        ]
+      },
+      "AssetInput": {
+        "type": "object",
+        "description": "The body to add or change a piece.",
+        "required": [
+          "number",
+          "name",
+          "kind",
+          "source",
+          "condition"
+        ],
+        "properties": {
+          "acquired_on": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date"
+          },
+          "brand": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "calibration_due": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date"
+          },
+          "calibration_months": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int32"
+          },
+          "category": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "The facility's own grouping."
+          },
+          "condition": {
+            "$ref": "#/components/schemas/AssetCondition"
+          },
+          "kind": {
+            "$ref": "#/components/schemas/AssetKind"
+          },
+          "maintenance_due": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date"
+          },
+          "maintenance_months": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int32",
+            "description": "Months between two rounds of maintenance."
+          },
+          "maker": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "model": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "name": {
+            "type": "string"
+          },
+          "note": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "number": {
+            "type": "string",
+            "description": "The number on its label."
+          },
+          "place": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "price": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "serial_no": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "source": {
+            "$ref": "#/components/schemas/AssetSource"
+          },
+          "sterile_days": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int32",
+            "description": "Days a set stays sterile, for instrument sets."
+          },
+          "supplier_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
+          },
+          "unit_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid",
+            "description": "Where it is. Moving it later is a movement."
+          },
+          "warranty_until": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date"
+          }
+        }
+      },
+      "AssetKind": {
+        "type": "string",
+        "description": "What sort of thing it is.",
+        "enum": [
+          "medical",
+          "instrument_set",
+          "office",
+          "computer",
+          "furniture",
+          "vehicle",
+          "building",
+          "other"
+        ]
+      },
+      "AssetMovement": {
+        "type": "object",
+        "required": [
+          "kind",
+          "recorded_by",
+          "created_at"
+        ],
+        "properties": {
+          "borrower": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "due_back": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date"
+          },
+          "kind": {
+            "$ref": "#/components/schemas/AssetMovementKind"
+          },
+          "note": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "place": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "recorded_by": {
+            "type": "string"
+          },
+          "unit_name": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        }
+      },
+      "AssetMovementInput": {
+        "type": "object",
+        "required": [
+          "kind"
+        ],
+        "properties": {
+          "borrower": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Needed when it is lent."
+          },
+          "due_back": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date"
+          },
+          "kind": {
+            "$ref": "#/components/schemas/AssetMovementKind"
+          },
+          "note": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Needed when it is retired."
+          },
+          "place": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "unit_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid",
+            "description": "The new unit for a move, or where it is put back."
+          }
+        }
+      },
+      "AssetMovementKind": {
+        "type": "string",
+        "description": "What happened to its place.",
+        "enum": [
+          "move",
+          "lend",
+          "return",
+          "retire"
+        ]
+      },
+      "AssetSource": {
+        "type": "string",
+        "description": "How the facility got it.",
+        "enum": [
+          "purchase",
+          "grant",
+          "other"
+        ]
+      },
+      "AssetStatus": {
+        "type": "string",
+        "description": "Whether it is in use.",
+        "enum": [
+          "in_use",
+          "stored",
+          "lent",
+          "retired"
+        ]
+      },
+      "AssetWork": {
+        "type": "object",
+        "required": [
+          "id",
+          "number",
+          "kind",
+          "subject",
+          "urgent",
+          "description",
+          "status",
+          "requested_by_name",
+          "requested_at"
+        ],
+        "properties": {
+          "asset_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
+          },
+          "asset_number": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "cost": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "description": {
+            "type": "string"
+          },
+          "done_by": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "finished_at": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "kind": {
+            "$ref": "#/components/schemas/AssetWorkKind"
+          },
+          "number": {
+            "type": "string"
+          },
+          "outside": {
+            "type": [
+              "boolean",
+              "null"
+            ]
+          },
+          "requested_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "requested_by_name": {
+            "type": "string"
+          },
+          "result": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "started_at": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
+          "status": {
+            "$ref": "#/components/schemas/AssetWorkStatus"
+          },
+          "subject": {
+            "type": "string",
+            "description": "The name of the piece, or what was named instead."
+          },
+          "unit_name": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "urgent": {
+            "type": "boolean"
+          }
+        }
+      },
+      "AssetWorkInput": {
+        "type": "object",
+        "required": [
+          "kind",
+          "description"
+        ],
+        "properties": {
+          "asset_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid",
+            "description": "The piece, or `subject` for work without one."
+          },
+          "description": {
+            "type": "string"
+          },
+          "kind": {
+            "$ref": "#/components/schemas/AssetWorkKind"
+          },
+          "subject": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "What needs work when it is not registered, such as a leaking roof."
+          },
+          "unit_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
+          },
+          "urgent": {
+            "type": "boolean"
+          }
+        }
+      },
+      "AssetWorkKind": {
+        "type": "string",
+        "description": "Work on a piece.",
+        "enum": [
+          "repair",
+          "maintenance",
+          "calibration",
+          "sterilization"
+        ]
+      },
+      "AssetWorkStatus": {
+        "type": "string",
+        "description": "Where the work stands.",
+        "enum": [
+          "requested",
+          "in_progress",
+          "done",
+          "not_possible",
+          "cancelled"
+        ]
+      },
+      "AssetWorkUpdate": {
+        "type": "object",
+        "description": "The next step of work. Finishing it needs who did it and the result.",
+        "required": [
+          "status"
+        ],
+        "properties": {
+          "condition": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/AssetCondition",
+                "description": "The state of the piece after the work."
+              }
+            ]
+          },
+          "cost": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "done_by": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "outside": {
+            "type": "boolean"
+          },
+          "result": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "status": {
+            "$ref": "#/components/schemas/AssetWorkStatus"
+          }
+        }
+      },
       "Attendance": {
         "type": "object",
         "required": [
@@ -25263,6 +26494,303 @@
                 },
                 "unit_name": {
                   "type": "string"
+                }
+              }
+            }
+          }
+        }
+      },
+      "List_Asset": {
+        "type": "object",
+        "description": "Wrapper for list responses, leaving room for a cursor later.",
+        "required": [
+          "items"
+        ],
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "id",
+                "number",
+                "name",
+                "kind",
+                "source",
+                "status",
+                "condition"
+              ],
+              "properties": {
+                "acquired_on": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "format": "date"
+                },
+                "brand": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "calibration_due": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "format": "date"
+                },
+                "calibration_months": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ],
+                  "format": "int32"
+                },
+                "category": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "description": "The facility's own grouping."
+                },
+                "condition": {
+                  "$ref": "#/components/schemas/AssetCondition"
+                },
+                "id": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "kind": {
+                  "$ref": "#/components/schemas/AssetKind"
+                },
+                "maintenance_due": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "format": "date"
+                },
+                "maintenance_months": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ],
+                  "format": "int32",
+                  "description": "Months between two rounds of maintenance."
+                },
+                "maker": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "model": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "name": {
+                  "type": "string"
+                },
+                "note": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "number": {
+                  "type": "string"
+                },
+                "place": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "price": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "serial_no": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "source": {
+                  "$ref": "#/components/schemas/AssetSource"
+                },
+                "status": {
+                  "$ref": "#/components/schemas/AssetStatus"
+                },
+                "sterile_days": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ],
+                  "format": "int32",
+                  "description": "Days a set stays sterile, for instrument sets."
+                },
+                "sterile_until": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "format": "date"
+                },
+                "supplier_id": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "format": "uuid"
+                },
+                "supplier_name": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "unit_id": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "format": "uuid",
+                  "description": "Where it is. Moving it later is a movement."
+                },
+                "unit_name": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "warranty_until": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "format": "date"
+                }
+              }
+            }
+          }
+        }
+      },
+      "List_AssetWork": {
+        "type": "object",
+        "description": "Wrapper for list responses, leaving room for a cursor later.",
+        "required": [
+          "items"
+        ],
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "id",
+                "number",
+                "kind",
+                "subject",
+                "urgent",
+                "description",
+                "status",
+                "requested_by_name",
+                "requested_at"
+              ],
+              "properties": {
+                "asset_id": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "format": "uuid"
+                },
+                "asset_number": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "cost": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "description": {
+                  "type": "string"
+                },
+                "done_by": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "finished_at": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "format": "date-time"
+                },
+                "id": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "kind": {
+                  "$ref": "#/components/schemas/AssetWorkKind"
+                },
+                "number": {
+                  "type": "string"
+                },
+                "outside": {
+                  "type": [
+                    "boolean",
+                    "null"
+                  ]
+                },
+                "requested_at": {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                "requested_by_name": {
+                  "type": "string"
+                },
+                "result": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "started_at": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "format": "date-time"
+                },
+                "status": {
+                  "$ref": "#/components/schemas/AssetWorkStatus"
+                },
+                "subject": {
+                  "type": "string",
+                  "description": "The name of the piece, or what was named instead."
+                },
+                "unit_name": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "urgent": {
+                  "type": "boolean"
                 }
               }
             }

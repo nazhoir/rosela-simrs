@@ -1,0 +1,71 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT m.kind, m.unit_id, u.name AS \"unit_name?\", m.place, m.borrower, m.due_back,\n                  m.note, m.recorded_by, m.created_at\n           FROM asset.movement m LEFT JOIN core.unit u ON u.id = m.unit_id\n           WHERE m.facility_id = $1 AND m.asset_id = $2 ORDER BY m.created_at DESC, m.id DESC",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "kind",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 1,
+        "name": "unit_id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 2,
+        "name": "unit_name?",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 3,
+        "name": "place",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 4,
+        "name": "borrower",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 5,
+        "name": "due_back",
+        "type_info": "Date"
+      },
+      {
+        "ordinal": 6,
+        "name": "note",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 7,
+        "name": "recorded_by",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 8,
+        "name": "created_at",
+        "type_info": "Timestamptz"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false,
+      true,
+      false,
+      true,
+      true,
+      true,
+      true,
+      false,
+      false
+    ]
+  },
+  "hash": "f8ceaf9240867cad021851869a40d69011506e43c8b04d6338f647c60f8c5592"
+}

@@ -10,6 +10,7 @@
 - [Desktop counter, kiosk and their devices](devices.md)
 - [Reports: counting records by anything, ready-made reports](reports.md)
 - [Supplies and purchasing: requests, orders, receipts, stock](supplies.md)
+- [Equipment: register, repairs, maintenance, calibration, sterilization](assets.md)
 - [Mobile app for doctors and nurses](mobile.md)
 - [UI components: shadcn-svelte in packages/ui](ui.md)
 - [Importing from SIMRS-Khanza](khanza-import.md)

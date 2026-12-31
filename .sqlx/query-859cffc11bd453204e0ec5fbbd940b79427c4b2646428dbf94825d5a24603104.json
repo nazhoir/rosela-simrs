@@ -1,0 +1,40 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO asset.asset (id, facility_id, number, name, kind, category, brand, maker, model, serial_no, source, supplier_id, acquired_on,\n                price, warranty_until, maintenance_months, maintenance_due, calibration_months, calibration_due, sterile_days,\n                sterile_until, condition, status, unit_id, place, note, created_by)\n         VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18, $19, $20, $21, $22, $23, $24, $25, $26, $27)",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid",
+        "Text",
+        "Text",
+        "Text",
+        "Text",
+        "Text",
+        "Text",
+        "Text",
+        "Text",
+        "Text",
+        "Uuid",
+        "Date",
+        "Numeric",
+        "Date",
+        "Int2",
+        "Date",
+        "Int2",
+        "Date",
+        "Int2",
+        "Date",
+        "Text",
+        "Text",
+        "Uuid",
+        "Text",
+        "Text",
+        "Uuid"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "859cffc11bd453204e0ec5fbbd940b79427c4b2646428dbf94825d5a24603104"
+}

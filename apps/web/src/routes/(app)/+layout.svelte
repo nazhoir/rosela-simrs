@@ -129,6 +129,12 @@
 					perm: 'supply.request.create'
 				},
 				{
+					href: '/(app)/assets',
+					label: t('nav.assets'),
+					icon: 'devices',
+					perm: 'asset.work.request'
+				},
+				{
 					href: '/(app)/icd10',
 					label: t('nav.icd10'),
 					icon: 'icd10',
@@ -232,7 +238,13 @@
 					label: t('nav.pivot'),
 					icon: 'statistics',
 					// Any of these: each opens some of the data.
-					perm: ['report.statistics.read', 'finance.report.read', 'pharmacy.stock.read']
+					perm: [
+						'report.statistics.read',
+						'finance.report.read',
+						'pharmacy.stock.read',
+						'supply.stock.read',
+						'asset.asset.read'
+					]
 				},
 				{ href: '/(app)/audit', label: t('nav.audit'), icon: 'audit', perm: 'audit.event.read' },
 				{

@@ -2350,5 +2350,168 @@
 				"values": ["grant"]
 			}
 		]
+	},
+	{
+		"group": "Aset",
+		"title": "Jumlah aset per ruang",
+		"dataset": "assets",
+		"rows": ["unit", "place"],
+		"measures": ["pieces", "value"],
+		"filters": [
+			{
+				"dimension": "asset_status",
+				"values": ["in_use", "stored", "lent"]
+			}
+		]
+	},
+	{
+		"group": "Aset",
+		"title": "Jumlah aset per jenis",
+		"dataset": "assets",
+		"rows": ["asset_kind"],
+		"measures": ["pieces", "value"],
+		"filters": [
+			{
+				"dimension": "asset_status",
+				"values": ["in_use", "stored", "lent"]
+			}
+		]
+	},
+	{
+		"group": "Aset",
+		"title": "Jumlah aset per kategori",
+		"dataset": "assets",
+		"rows": ["item_kind"],
+		"measures": ["pieces", "value"],
+		"filters": [
+			{
+				"dimension": "asset_status",
+				"values": ["in_use", "stored", "lent"]
+			}
+		]
+	},
+	{
+		"group": "Aset",
+		"title": "Jumlah aset per merek",
+		"dataset": "assets",
+		"rows": ["brand"],
+		"measures": ["pieces", "value"],
+		"filters": [
+			{
+				"dimension": "asset_status",
+				"values": ["in_use", "stored", "lent"]
+			}
+		]
+	},
+	{
+		"group": "Aset",
+		"title": "Jumlah aset per produsen",
+		"dataset": "assets",
+		"rows": ["maker"],
+		"measures": ["pieces", "value"],
+		"filters": [
+			{
+				"dimension": "asset_status",
+				"values": ["in_use", "stored", "lent"]
+			}
+		]
+	},
+	{
+		"group": "Aset",
+		"title": "Kondisi aset per unit",
+		"dataset": "assets",
+		"rows": ["unit"],
+		"column": "asset_condition",
+		"measures": ["pieces"],
+		"filters": [
+			{
+				"dimension": "asset_status",
+				"values": ["in_use", "stored", "lent"]
+			}
+		]
+	},
+	{
+		"group": "Aset",
+		"title": "Perolehan aset per tahun",
+		"dataset": "assets",
+		"rows": ["asset_kind"],
+		"column": "year",
+		"measures": ["value"]
+	},
+	{
+		"group": "Aset",
+		"title": "Perbaikan per hari",
+		"dataset": "asset_work",
+		"rows": ["day"],
+		"column": "work_status",
+		"measures": ["jobs"],
+		"filters": [
+			{
+				"dimension": "work_kind",
+				"values": ["repair"]
+			}
+		]
+	},
+	{
+		"group": "Aset",
+		"title": "Perbaikan per bulan",
+		"dataset": "asset_work",
+		"rows": ["subject"],
+		"column": "month",
+		"measures": ["jobs"],
+		"filters": [
+			{
+				"dimension": "work_kind",
+				"values": ["repair"]
+			}
+		]
+	},
+	{
+		"group": "Aset",
+		"title": "Perbaikan per tahun",
+		"dataset": "asset_work",
+		"rows": ["subject"],
+		"column": "year",
+		"measures": ["jobs"],
+		"filters": [
+			{
+				"dimension": "work_kind",
+				"values": ["repair"]
+			}
+		]
+	},
+	{
+		"group": "Aset",
+		"title": "Perbaikan per pelaksana dan status",
+		"dataset": "asset_work",
+		"rows": ["done_by"],
+		"column": "work_status",
+		"measures": ["jobs"],
+		"filters": [
+			{
+				"dimension": "work_kind",
+				"values": ["repair"]
+			}
+		]
+	},
+	{
+		"group": "Aset",
+		"title": "Biaya perbaikan dan pemeliharaan",
+		"dataset": "asset_work",
+		"rows": ["work_kind", "subject"],
+		"measures": ["jobs", "value"]
+	},
+	{
+		"group": "Aset",
+		"title": "Lama pelayanan CSSD",
+		"dataset": "asset_work",
+		"rows": ["subject"],
+		"measures": ["jobs", "wait_average", "whole_average", "whole_median", "whole_p90"],
+		"filters": [
+			{
+				"dimension": "work_kind",
+				"values": ["sterilization"]
+			}
+		]
 	}
 ]

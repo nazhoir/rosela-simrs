@@ -1,0 +1,39 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE asset.asset SET number = $3, name = $4, kind = $5, category = $6,\n                brand = $7, maker = $8, model = $9, serial_no = $10,\n                source = $11, supplier_id = $12, acquired_on = $13, price = $14,\n                warranty_until = $15, maintenance_months = $16, maintenance_due = $17, calibration_months = $18,\n                calibration_due = $19, sterile_days = $20, sterile_until = $21, condition = $22,\n                status = $23, unit_id = $24, place = $25, note = $26\n         WHERE id = $1 AND facility_id = $2",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid",
+        "Text",
+        "Text",
+        "Text",
+        "Text",
+        "Text",
+        "Text",
+        "Text",
+        "Text",
+        "Text",
+        "Uuid",
+        "Date",
+        "Numeric",
+        "Date",
+        "Int2",
+        "Date",
+        "Int2",
+        "Date",
+        "Int2",
+        "Date",
+        "Text",
+        "Text",
+        "Uuid",
+        "Text",
+        "Text"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "cb66d4047d506d9cf8ad7d716d74f7195992c7888f80452db7454396fac98cee"
+}

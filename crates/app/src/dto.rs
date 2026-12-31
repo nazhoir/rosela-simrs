@@ -775,6 +775,7 @@ pub struct MfaMethods {
     pub csrf_token: String,
 }
 
+mod asset;
 mod billing;
 mod bpjs;
 mod claim;
@@ -802,6 +803,7 @@ mod stock;
 mod supply;
 mod surgery;
 mod ticket;
+pub use asset::*;
 pub use billing::*;
 pub use bpjs::*;
 pub use claim::*;

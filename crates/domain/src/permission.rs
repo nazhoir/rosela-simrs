@@ -69,6 +69,10 @@ pub mod codes {
     pub const BPJS_PARTICIPANT_READ: &str = "bpjs.participant.read";
     pub const BPJS_SEP_MANAGE: &str = "bpjs.sep.manage";
     pub const BPJS_CONTROL_CREATE: &str = "bpjs.control.create";
+    pub const ASSET_READ: &str = "asset.asset.read";
+    pub const ASSET_MANAGE: &str = "asset.asset.manage";
+    pub const ASSET_WORK_REQUEST: &str = "asset.work.request";
+    pub const ASSET_WORK_MANAGE: &str = "asset.work.manage";
     pub const SUPPLY_READ: &str = "supply.stock.read";
     pub const SUPPLY_MANAGE: &str = "supply.stock.manage";
     pub const SUPPLY_REQUEST: &str = "supply.request.create";
@@ -163,6 +167,10 @@ pub mod codes {
         BPJS_PARTICIPANT_READ,
         BPJS_SEP_MANAGE,
         BPJS_CONTROL_CREATE,
+        ASSET_READ,
+        ASSET_MANAGE,
+        ASSET_WORK_REQUEST,
+        ASSET_WORK_MANAGE,
         SUPPLY_READ,
         SUPPLY_MANAGE,
         SUPPLY_REQUEST,

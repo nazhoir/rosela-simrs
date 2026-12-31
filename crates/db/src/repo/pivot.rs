@@ -62,6 +62,7 @@ pub enum Audience {
     Pharmacy,
     Finance,
     Supplies,
+    Assets,
 }
 
 #[derive(Debug, Clone, Copy)]
@@ -546,6 +547,8 @@ const LAB_WORK: [Measure; 3] = minutes!("work", "o.collected_at", "o.validated_a
 const RAD: [Measure; 3] = minutes!("result", "o.ordered_at", "rep.reported_at");
 const RAD_WAIT: [Measure; 3] = minutes!("wait", "o.ordered_at", "o.performed_at");
 const DRUG: [Measure; 3] = minutes!("wait", "rx.submitted_at", "ds.dispensed_at");
+const JOB_WAIT: [Measure; 3] = minutes!("wait", "w.requested_at", "w.started_at");
+const JOB: [Measure; 3] = minutes!("whole", "w.requested_at", "w.finished_at");
 const SURGERY: [Measure; 3] = minutes!("surgery", "b.started_at", "b.ended_at");
 
 pub const DATASETS: &[Dataset] = &[
@@ -1189,6 +1192,113 @@ pub const DATASETS: &[Dataset] = &[
             measure("documents", "count(DISTINCT d.id)", Unit::Count),
         ],
         audience: Audience::Supplies,
+        clinical: false,
+    },
+    Dataset {
+        code: "assets",
+        from: "asset.asset a JOIN core.facility f ON f.id = a.facility_id
+               LEFT JOIN core.unit u ON u.id = a.unit_id
+               LEFT JOIN pharmacy.supplier su ON su.id = a.supplier_id",
+        facility: "a.facility_id",
+        day: "coalesce(a.acquired_on, (a.created_at AT TIME ZONE f.time_zone)::date)",
+        at: None,
+        only: "true",
+        dimensions: &[&[coded(
+                "asset_kind",
+                "a.kind",
+                "asset.kind",
+                &["medical", "instrument_set", "office", "computer", "furniture", "vehicle", "building", "other"],
+            ),
+            text("asset", "a.number || ' ' || a.name"),
+            text("item_kind", "a.category"),
+            text("brand", "a.brand"),
+            text("maker", "a.maker"),
+            text("unit", "u.name"),
+            text("place", "a.place"),
+            text("supplier", "su.name"),
+            coded(
+                "asset_source",
+                "a.source",
+                "asset.source",
+                &["purchase", "grant", "other"],
+            ),
+            coded(
+                "asset_status",
+                "a.status",
+                "asset.status",
+                &["in_use", "stored", "lent", "retired"],
+            ),
+            coded(
+                "asset_condition",
+                "a.condition",
+                "asset.condition",
+                &["good", "minor_damage", "broken"],
+            ),
+        ]],
+        measures: &[
+            measure("pieces", "count(*)", Unit::Count),
+            measure("value", "sum(a.price)", Unit::Money),
+        ],
+        audience: Audience::Assets,
+        clinical: false,
+    },
+    Dataset {
+        code: "asset_work",
+        from: "asset.work w JOIN core.facility f ON f.id = w.facility_id
+               LEFT JOIN asset.asset a ON a.id = w.asset_id
+               LEFT JOIN core.unit u ON u.id = w.unit_id",
+        facility: "w.facility_id",
+        day: "(w.requested_at AT TIME ZONE f.time_zone)::date",
+        at: Some("w.requested_at"),
+        only: "true",
+        dimensions: &[&[coded(
+                "asset_kind",
+                "a.kind",
+                "asset.kind",
+                &["medical", "instrument_set", "office", "computer", "furniture", "vehicle", "building", "other"],
+            ),
+            text("asset", "a.number || ' ' || a.name"),
+            text("item_kind", "a.category"),
+            text("brand", "a.brand"),
+            text("maker", "a.maker"),
+            text("unit", "u.name"),
+            coded(
+                "work_kind",
+                "w.kind",
+                "asset.work_kind",
+                &["repair", "maintenance", "calibration", "sterilization"],
+            ),
+            text("subject", "coalesce(a.name, w.subject)"),
+            coded(
+                "work_status",
+                "w.status",
+                "asset.work_status",
+                &["requested", "in_progress", "done", "not_possible", "cancelled"],
+            ),
+            coded(
+                "outside",
+                "CASE WHEN w.outside THEN 'yes' WHEN NOT w.outside THEN 'no' END",
+                "report.yes_no",
+                YES_NO,
+            ),
+            text("done_by", "w.done_by"),
+            coded(
+                "urgent",
+                "CASE WHEN w.urgent THEN 'yes' ELSE 'no' END",
+                "report.yes_no",
+                YES_NO,
+            ),
+        ]],
+        measures: &[
+            measure("jobs", "count(*)", Unit::Count),
+            measure("value", "sum(w.cost)", Unit::Money),
+            JOB_WAIT[0],
+            JOB_WAIT[1],
+            JOB[0],
+            JOB[1],
+            JOB[2],
+        ],
+        audience: Audience::Assets,
         clinical: false,
     },
     Dataset {

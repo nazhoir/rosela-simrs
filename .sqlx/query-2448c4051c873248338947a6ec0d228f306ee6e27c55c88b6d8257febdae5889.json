@@ -1,0 +1,22 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE asset.work SET status = $3, started_at = $4, finished_at = $5, outside = $6,\n                done_by = $7, cost = $8, result = $9\n         WHERE facility_id = $1 AND id = $2",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid",
+        "Text",
+        "Timestamptz",
+        "Timestamptz",
+        "Bool",
+        "Text",
+        "Numeric",
+        "Text"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "2448c4051c873248338947a6ec0d228f306ee6e27c55c88b6d8257febdae5889"
+}
