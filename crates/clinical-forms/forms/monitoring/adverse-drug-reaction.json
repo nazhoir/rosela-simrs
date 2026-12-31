@@ -1,0 +1,258 @@
+{
+	"code": "adverse_drug_reaction",
+	"title": "Monitoring efek samping obat",
+	"category": "monitoring",
+	"group": "Farmasi klinik",
+	"series": true,
+	"sources": [
+		{
+			"citation": "Permenkes No. 72 Tahun 2016 tentang Standar Pelayanan Kefarmasian di Rumah Sakit"
+		},
+		{
+			"citation": "Uppsala Monitoring Centre. The use of the WHO-UMC system for standardised case causality assessment"
+		}
+	],
+	"sections": [
+		{
+			"title": "Reaksi",
+			"items": [
+				{
+					"id": "reaction",
+					"label": "Reaksi yang timbul",
+					"kind": "long_text"
+				},
+				{
+					"id": "started_on",
+					"label": "Mulai timbul",
+					"kind": "date"
+				},
+				{
+					"id": "ended_on",
+					"label": "Hilang",
+					"kind": "date",
+					"optional": true
+				},
+				{
+					"id": "seriousness",
+					"label": "Tingkat keseriusan",
+					"kind": "multi",
+					"options": [
+						{
+							"value": "none",
+							"label": "Tidak serius"
+						},
+						{
+							"value": "hospital",
+							"label": "Dirawat atau rawat diperpanjang"
+						},
+						{
+							"value": "life",
+							"label": "Mengancam jiwa"
+						},
+						{
+							"value": "disability",
+							"label": "Cacat menetap"
+						},
+						{
+							"value": "congenital",
+							"label": "Kelainan bawaan"
+						},
+						{
+							"value": "death",
+							"label": "Meninggal"
+						},
+						{
+							"value": "other",
+							"label": "Penting secara medis"
+						}
+					]
+				},
+				{
+					"id": "outcome",
+					"label": "Kesudahan",
+					"kind": "choice",
+					"options": [
+						{
+							"value": "recovered",
+							"label": "Sembuh"
+						},
+						{
+							"value": "sequelae",
+							"label": "Sembuh dengan gejala sisa"
+						},
+						{
+							"value": "recovering",
+							"label": "Membaik"
+						},
+						{
+							"value": "ongoing",
+							"label": "Belum sembuh"
+						},
+						{
+							"value": "death",
+							"label": "Meninggal"
+						},
+						{
+							"value": "unknown",
+							"label": "Tidak diketahui"
+						}
+					]
+				}
+			]
+		},
+		{
+			"title": "Obat",
+			"items": [
+				{
+					"id": "suspect",
+					"label": "Obat yang dicurigai",
+					"kind": "text"
+				},
+				{
+					"id": "batch",
+					"label": "Nomor batch",
+					"kind": "text",
+					"optional": true
+				},
+				{
+					"id": "dose",
+					"label": "Dosis, rute dan aturan pakai",
+					"kind": "text"
+				},
+				{
+					"id": "indication",
+					"label": "Indikasi",
+					"kind": "text"
+				},
+				{
+					"id": "given_from",
+					"label": "Mulai diberikan",
+					"kind": "date"
+				},
+				{
+					"id": "given_to",
+					"label": "Dihentikan",
+					"kind": "date",
+					"optional": true
+				},
+				{
+					"id": "others",
+					"label": "Obat lain yang dipakai bersamaan",
+					"kind": "long_text",
+					"optional": true
+				}
+			]
+		},
+		{
+			"title": "Penilaian",
+			"items": [
+				{
+					"id": "dechallenge",
+					"label": "Setelah obat dihentikan atau dikurangi",
+					"kind": "choice",
+					"options": [
+						{
+							"value": "better",
+							"label": "Membaik"
+						},
+						{
+							"value": "same",
+							"label": "Tidak berubah"
+						},
+						{
+							"value": "not_done",
+							"label": "Tidak dihentikan"
+						},
+						{
+							"value": "unknown",
+							"label": "Tidak diketahui"
+						}
+					]
+				},
+				{
+					"id": "rechallenge",
+					"label": "Saat obat diberikan lagi",
+					"kind": "choice",
+					"options": [
+						{
+							"value": "again",
+							"label": "Timbul lagi"
+						},
+						{
+							"value": "none",
+							"label": "Tidak timbul"
+						},
+						{
+							"value": "not_done",
+							"label": "Tidak diberikan lagi"
+						}
+					]
+				},
+				{
+					"id": "history",
+					"label": "Penyakit lain, alergi dan kondisi yang mempermudah",
+					"kind": "long_text",
+					"optional": true
+				},
+				{
+					"id": "treatment",
+					"label": "Penanganan",
+					"kind": "long_text"
+				},
+				{
+					"id": "causality",
+					"label": "Kausalitas menurut WHO-UMC",
+					"kind": "choice",
+					"options": [
+						{
+							"value": "certain",
+							"label": "Certain"
+						},
+						{
+							"value": "probable",
+							"label": "Probable"
+						},
+						{
+							"value": "possible",
+							"label": "Possible"
+						},
+						{
+							"value": "unlikely",
+							"label": "Unlikely"
+						},
+						{
+							"value": "conditional",
+							"label": "Conditional"
+						},
+						{
+							"value": "unassessable",
+							"label": "Unassessable"
+						}
+					]
+				},
+				{
+					"id": "reported",
+					"label": "Sudah dilaporkan ke BPOM",
+					"kind": "yes_no"
+				},
+				{
+					"id": "note",
+					"label": "Catatan",
+					"kind": "long_text",
+					"optional": true
+				}
+			]
+		}
+	],
+	"alerts": [
+		{
+			"when": {
+				"item": "seriousness",
+				"any_of": ["hospital", "life", "disability", "congenital", "death", "other"]
+			},
+			"label": "Efek samping serius",
+			"level": "high",
+			"advice": "Beri tahu dokter penanggung jawab dan tim farmasi, lalu laporkan ke BPOM."
+		}
+	]
+}

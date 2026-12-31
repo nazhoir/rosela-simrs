@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
-// A drug is given to the facility, asked for by a unit and handed over. Runs
-// after phase0, which sets the installation up.
+// A drug is given to the facility, asked for by a unit, handed over and sold.
+// Runs after phase0, which sets the installation up.
 import { expect, test } from '@playwright/test';
 
 test('a unit asks the pharmacy store for stock', async ({ page }) => {
@@ -64,4 +64,23 @@ test('a unit asks the pharmacy store for stock', async ({ page }) => {
 	await expect(page.getByRole('row', { name: /KASA-01/ })).toContainText('70 lembar');
 	await page.getByRole('tab', { name: 'Perencanaan' }).click();
 	await expect(page.getByText('Nilai pemakaian')).toBeVisible();
+
+	// Two of them are sold over the counter, and one comes back.
+	await page.goto('/sales');
+	await page.getByRole('button', { name: 'Penjualan baru' }).click();
+	const sale = page.getByRole('dialog', { name: 'Penjualan baru' });
+	await sale.getByLabel('Dari depo').selectOption({ label: 'Gudang Uji' });
+	await sale.getByLabel('Nama pembeli').fill('Bu Contoh');
+	await sale.getByLabel('Tambah obat atau BMHP').fill('Kasa');
+	await sale.getByRole('option', { name: /Kasa steril/ }).click();
+	await sale.getByLabel('Jumlah Kasa steril').fill('2');
+	await expect(sale.getByText('Rp 3.000').first()).toBeVisible();
+	await sale.getByRole('button', { name: 'Simpan penjualan' }).click();
+	await expect(page.getByRole('heading', { name: /Penjualan JB-/ })).toBeVisible();
+	await page.getByRole('button', { name: 'Retur dari pembeli' }).click();
+	const back = page.getByRole('dialog', { name: 'Retur dari pembeli' });
+	await back.getByLabel('Jumlah retur Kasa steril').fill('1');
+	await back.getByLabel('Alasan').fill('Kelebihan');
+	await back.getByRole('button', { name: 'Simpan retur' }).click();
+	await expect(page.getByRole('row', { name: /RJ-/ })).toContainText('Tunai');
 });

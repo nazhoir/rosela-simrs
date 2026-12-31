@@ -1781,6 +1781,67 @@
 		]
 	},
 	{
+		"group": "Farmasi",
+		"title": "Penjualan bebas per tanggal",
+		"dataset": "drug_sales",
+		"rows": ["day"],
+		"measures": ["documents", "quantity", "sales"]
+	},
+	{
+		"group": "Farmasi",
+		"title": "Penjualan bebas dan resep luar per obat",
+		"dataset": "drug_sales",
+		"rows": ["sale_kind", "drug"],
+		"measures": ["quantity", "quantity_returned", "sales"]
+	},
+	{
+		"group": "Farmasi",
+		"title": "Keuntungan penjualan bebas per bulan",
+		"dataset": "drug_sales",
+		"rows": ["month"],
+		"measures": ["sales", "cost", "margin"]
+	},
+	{
+		"group": "Farmasi",
+		"title": "Keuntungan penjualan bebas per obat",
+		"dataset": "drug_sales",
+		"rows": ["drug"],
+		"measures": ["quantity", "sales", "cost", "margin"]
+	},
+	{
+		"group": "Farmasi",
+		"title": "Keuntungan obat resep per bulan",
+		"dataset": "drugs",
+		"rows": ["month"],
+		"measures": ["sales", "cost", "margin"]
+	},
+	{
+		"group": "Farmasi",
+		"title": "Resep luar per dokter",
+		"dataset": "drug_sales",
+		"rows": ["prescriber"],
+		"measures": ["documents", "quantity", "sales"],
+		"filters": [
+			{
+				"dimension": "sale_kind",
+				"values": ["outside_prescription"]
+			}
+		]
+	},
+	{
+		"group": "Farmasi",
+		"title": "Piutang penjualan obat",
+		"dataset": "receivables",
+		"rows": ["debtor_name"],
+		"measures": ["receivables", "amount", "outstanding"],
+		"filters": [
+			{
+				"dimension": "receivable_kind",
+				"values": ["drug_sale"]
+			}
+		]
+	},
+	{
 		"group": "Keuangan",
 		"title": "Pendapatan per jenis layanan per bulan",
 		"dataset": "income",

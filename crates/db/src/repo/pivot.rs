@@ -1073,6 +1073,69 @@ pub const DATASETS: &[Dataset] = &[
         clinical: true,
     },
     Dataset {
+        code: "drug_sales",
+        // Goods given back count against the sale, on the day they came back.
+        from: "(SELECT i.facility_id, i.sale_id, i.drug_id, i.drug_name, s.sold_at AS at, b.quantity,
+                       b.quantity * i.unit_price
+                         * (1 - s.discount / nullif(s.items_total, 0)) AS sales,
+                       b.quantity * b.unit_cost AS cost
+                FROM pharmacy.sale_batch b JOIN pharmacy.sale_item i ON i.id = b.sale_item_id
+                JOIN pharmacy.sale s ON s.id = i.sale_id
+                UNION ALL
+                SELECT i.facility_id, i.sale_id, i.drug_id, i.drug_name, t.created_at, -ri.quantity,
+                       -ri.amount, -ri.quantity * b.unit_cost
+                FROM pharmacy.sale_return_item ri JOIN pharmacy.sale_return t ON t.id = ri.return_id
+                JOIN pharmacy.sale_batch b ON b.id = ri.sale_batch_id
+                JOIN pharmacy.sale_item i ON i.id = b.sale_item_id) x
+               JOIN pharmacy.sale s ON s.id = x.sale_id
+               JOIN core.facility f ON f.id = x.facility_id
+               JOIN pharmacy.drug dr ON dr.id = x.drug_id
+               JOIN pharmacy.store st ON st.id = s.store_id",
+        facility: "x.facility_id",
+        day: "(x.at AT TIME ZONE f.time_zone)::date",
+        at: Some("x.at"),
+        only: "true",
+        dimensions: &[
+            DRUG_ITEM,
+            &[
+                text("drug", "x.drug_name"),
+                coded(
+                    "sale_kind",
+                    "s.kind",
+                    "sale.kind",
+                    &["otc", "outside_prescription"],
+                ),
+                coded(
+                    "sale_payment",
+                    "coalesce(s.method, 'receivable')",
+                    "payment.method",
+                    METHODS,
+                ),
+                text("store", "st.name"),
+                text("document", "s.number"),
+                text("prescriber", "s.prescriber"),
+                text(
+                    "recorded_by",
+                    "(SELECT a.display_name FROM iam.user_account a WHERE a.id = s.sold_by)",
+                ),
+            ],
+        ],
+        measures: &[
+            measure("quantity", "sum(x.quantity)", Unit::Quantity),
+            measure(
+                "quantity_returned",
+                "-sum(x.quantity) FILTER (WHERE x.quantity < 0)",
+                Unit::Quantity,
+            ),
+            measure("documents", "count(DISTINCT s.id)", Unit::Count),
+            measure("sales", "sum(x.sales)", Unit::Money),
+            cost("cost", "sum(x.cost)"),
+            cost("margin", "sum(x.sales) - sum(x.cost)"),
+        ],
+        audience: Audience::Pharmacy,
+        clinical: false,
+    },
+    Dataset {
         code: "stock",
         from: "pharmacy.stock_movement m
                JOIN core.facility f ON f.id = m.facility_id
@@ -1089,7 +1152,7 @@ pub const DATASETS: &[Dataset] = &[
                 "movement",
                 "m.kind",
                 "movement.kind",
-                &["receipt", "transfer_out", "transfer_in", "dispense", "adjustment", "grant", "issue", "disposal", "supplier_return", "visit_use", "patient_return"],
+                &["receipt", "transfer_out", "transfer_in", "dispense", "adjustment", "grant", "issue", "disposal", "supplier_return", "visit_use", "patient_return", "sale", "sale_return"],
             ),
             text(
                 "recorded_by",
@@ -1371,7 +1434,7 @@ pub const DATASETS: &[Dataset] = &[
                 "cash_source",
                 "e.source",
                 "cash.source",
-                &["invoice", "deposit", "receivable", "payable", "cash_book"],
+                &["invoice", "deposit", "receivable", "payable", "cash_book", "drug_sale"],
             ),
             coded("method", "e.method", "payment.method", METHODS),
             text("recorded_by", "a.display_name"),
@@ -1402,7 +1465,7 @@ pub const DATASETS: &[Dataset] = &[
                 "receivable_kind",
                 "r.kind",
                 "receivable.kind",
-                &["invoice", "service", "loan"],
+                &["invoice", "service", "loan", "drug_sale"],
             ),
             coded(
                 "debtor",

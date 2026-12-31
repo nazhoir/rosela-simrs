@@ -523,6 +523,30 @@ pub async fn settle_receivable(
     Ok(done.rows_affected() == 1)
 }
 
+/// Takes something off an open receivable that was not billed yet: it is
+/// settled when nothing else is owed, and void when nothing is left of it.
+pub async fn reduce_receivable(
+    c: &mut PgConnection,
+    facility_id: Uuid,
+    id: Uuid,
+    by: Decimal,
+) -> sqlx::Result<bool> {
+    let done = sqlx::query!(
+        "UPDATE billing.receivable
+         SET amount = CASE WHEN amount = $3 THEN amount ELSE amount - $3 END,
+             status = CASE WHEN amount = $3 THEN 'void'
+                           WHEN settled = amount - $3 THEN 'settled' ELSE 'open' END
+         WHERE facility_id = $1 AND id = $2 AND status = 'open' AND collection_id IS NULL
+           AND amount - settled >= $3",
+        facility_id,
+        id,
+        by
+    )
+    .execute(c)
+    .await?;
+    Ok(done.rows_affected() == 1)
+}
+
 /// Cancels a receivable nothing was paid on yet.
 pub async fn void_receivable(
     c: &mut PgConnection,

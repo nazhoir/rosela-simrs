@@ -3897,6 +3897,75 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/facilities/{facility_id}/pharmacy/sales": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Drugs sold without a visit, newest first */
+        get: operations["listDrugSales"];
+        put?: never;
+        /** Sell drugs without a visit */
+        post: operations["createDrugSale"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/facilities/{facility_id}/pharmacy/sales/{sale_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** One sale with its goods and returns */
+        get: operations["getDrugSale"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/facilities/{facility_id}/pharmacy/sales/{sale_id}/returns": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Take goods back from the buyer */
+        post: operations["returnDrugSale"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/facilities/{facility_id}/pharmacy/sales/quote": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** What a sale would cost */
+        post: operations["quoteDrugSale"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/facilities/{facility_id}/pharmacy/stock": {
         parameters: {
             query?: never;
@@ -9867,7 +9936,7 @@ export interface components {
             memo?: string | null;
         };
         /** @enum {string} */
-        JournalSource: "manual" | "invoice" | "invoice_void" | "reversal" | "deposit" | "receivable" | "receivable_payment" | "payable" | "payable_change" | "payable_payment" | "cash_entry" | "cash_entry_void" | "fee" | "fee_void" | "fee_payment" | "fee_payment_void";
+        JournalSource: "manual" | "invoice" | "invoice_void" | "reversal" | "deposit" | "receivable" | "receivable_payment" | "payable" | "payable_change" | "payable_payment" | "drug_sale" | "drug_sale_return" | "cash_entry" | "cash_entry_void" | "fee" | "fee_void" | "fee_payment" | "fee_payment_void";
         /**
          * @description A returning patient identifies with their record number or NIK and
          *     their birth date; both must match.
@@ -11800,6 +11869,36 @@ export interface components {
             }[];
         };
         /** @description Wrapper for list responses, leaving room for a cursor later. */
+        List_Sale: {
+            items: {
+                buyer_name: string;
+                /** Format: uuid */
+                id: string;
+                kind: components["schemas"]["SaleKind"];
+                method?: null | components["schemas"]["MoneyMethod"];
+                number: string;
+                /**
+                 * @description Still owed; zero when paid at once.
+                 * @example 10.00
+                 */
+                owed: string;
+                prescriber?: string | null;
+                /**
+                 * @description What the goods given back were worth.
+                 * @example 10.00
+                 */
+                returned: string;
+                /** Format: date-time */
+                sold_at: string;
+                sold_by_name: string;
+                /** Format: uuid */
+                store_id: string;
+                store_name: string;
+                /** @example 10.00 */
+                total: string;
+            }[];
+        };
+        /** @description Wrapper for list responses, leaving room for a cursor later. */
         List_Schedule: {
             items: {
                 /**
@@ -12611,7 +12710,7 @@ export interface components {
          * @description One line of the stock ledger (kartu stok).
          * @enum {string}
          */
-        MovementKind: "receipt" | "transfer_out" | "transfer_in" | "dispense" | "adjustment" | "grant" | "issue" | "disposal" | "supplier_return" | "visit_use" | "patient_return";
+        MovementKind: "receipt" | "transfer_out" | "transfer_in" | "dispense" | "adjustment" | "grant" | "issue" | "disposal" | "supplier_return" | "visit_use" | "patient_return" | "sale" | "sale_return";
         /**
          * @description What the signed-in employee sees: today's shift, the attendance they
          *     have not clocked out of, recent attendance and their leave.
@@ -14010,7 +14109,7 @@ export interface components {
             person_name?: string | null;
         };
         /** @enum {string} */
-        ReceivableKind: "invoice" | "service" | "loan";
+        ReceivableKind: "invoice" | "service" | "loan" | "drug_sale";
         ReceivablePayment: {
             /** @example 150000.00 */
             amount: string;
@@ -14320,6 +14419,178 @@ export interface components {
         };
         /** @enum {string} */
         Route: "oral" | "topical" | "inhalation" | "ophthalmic" | "otic" | "nasal" | "rectal" | "vaginal" | "injection" | "other";
+        /** @description One sale in the list. */
+        Sale: {
+            buyer_name: string;
+            /** Format: uuid */
+            id: string;
+            kind: components["schemas"]["SaleKind"];
+            method?: null | components["schemas"]["MoneyMethod"];
+            number: string;
+            /**
+             * @description Still owed; zero when paid at once.
+             * @example 10.00
+             */
+            owed: string;
+            prescriber?: string | null;
+            /**
+             * @description What the goods given back were worth.
+             * @example 10.00
+             */
+            returned: string;
+            /** Format: date-time */
+            sold_at: string;
+            sold_by_name: string;
+            /** Format: uuid */
+            store_id: string;
+            store_name: string;
+            /** @example 10.00 */
+            total: string;
+        };
+        SaleDetail: {
+            buyer_phone?: string | null;
+            /** @example 10.00 */
+            compounding_fee: string;
+            /** @example 10.00 */
+            discount: string;
+            items: components["schemas"]["SaleItem"][];
+            /** @example 10.00 */
+            items_total: string;
+            note?: string | null;
+            pharmacist_reason?: string | null;
+            /** Format: date */
+            prescribed_on?: string | null;
+            prescription_no?: string | null;
+            receivable_number?: string | null;
+            reference?: string | null;
+            returns: components["schemas"]["SaleReturn"][];
+            sale: components["schemas"]["Sale"];
+            /** @example 10.00 */
+            service_fee: string;
+        };
+        /**
+         * @description What is sold and to whom. Without a method it stays owed, by the
+         *     guarantor or by the buyer.
+         */
+        SaleInput: {
+            buyer_name: string;
+            buyer_phone?: string | null;
+            /** @example 10.00 */
+            compounding_fee?: string | null;
+            /**
+             * @description Needs the right to give discounts.
+             * @example 10.00
+             */
+            discount?: string | null;
+            /** Format: date */
+            due_on?: string | null;
+            /**
+             * @description What the buyer was told; refused when it changed.
+             * @example 10.00
+             */
+            expected_total: string;
+            /** Format: uuid */
+            guarantor_id?: string | null;
+            items?: components["schemas"]["SaleItemInput"][];
+            kind: components["schemas"]["SaleKind"];
+            method?: null | components["schemas"]["MoneyMethod"];
+            note?: string | null;
+            /** @description Needed for a prescription-only drug sold without a prescription. */
+            pharmacist_reason?: string | null;
+            /** Format: date */
+            prescribed_on?: string | null;
+            prescriber?: string | null;
+            prescription_no?: string | null;
+            reference?: string | null;
+            /** Format: uuid */
+            store_id: string;
+        };
+        SaleItem: {
+            batches: string[];
+            /** @description Drugs with the same name here are mixed. */
+            compound?: string | null;
+            /** Format: uuid */
+            drug_id: string;
+            drug_name: string;
+            /** Format: uuid */
+            id: string;
+            instructions?: string | null;
+            /** @example 10.00 */
+            quantity: string;
+            /** @example 10.00 */
+            returned: string;
+            unit: string;
+            /** @example 10.00 */
+            unit_price: string;
+        };
+        SaleItemInput: {
+            /** @description Give drugs that are mixed the same name. */
+            compound?: string | null;
+            /** Format: uuid */
+            drug_id: string;
+            instructions?: string | null;
+            /** @example 10.00 */
+            quantity: string;
+        };
+        /**
+         * @description How drugs are sold without a visit.
+         * @enum {string}
+         */
+        SaleKind: "otc" | "outside_prescription";
+        /** @description What a sale would cost, before a discount and a fee for compounding. */
+        SaleQuote: {
+            items: components["schemas"]["SaleQuoteItem"][];
+            /** @example 10.00 */
+            items_total: string;
+            /** @example 10.00 */
+            service_fee: string;
+        };
+        SaleQuoteInput: {
+            items?: components["schemas"]["SaleItemInput"][];
+            kind: components["schemas"]["SaleKind"];
+            /** Format: uuid */
+            store_id: string;
+        };
+        SaleQuoteItem: {
+            /** @example 10.00 */
+            available: string;
+            /** Format: uuid */
+            drug_id: string;
+            /** @example 10.00 */
+            unit_price: string;
+        };
+        SaleReturn: {
+            /**
+             * @description What the goods were worth.
+             * @example 10.00
+             */
+            amount: string;
+            /** Format: date-time */
+            created_at: string;
+            created_by_name: string;
+            /** Format: uuid */
+            id: string;
+            method?: null | components["schemas"]["MoneyMethod"];
+            number: string;
+            reason: string;
+            /**
+             * @description Paid back; the rest came off what was owed.
+             * @example 10.00
+             */
+            refund: string;
+        };
+        SaleReturnInput: {
+            items?: components["schemas"]["SaleReturnItemInput"][];
+            method?: null | components["schemas"]["MoneyMethod"];
+            reason: string;
+            reference?: string | null;
+        };
+        SaleReturnItemInput: {
+            /** @example 10.00 */
+            quantity: string;
+            /** Format: uuid */
+            sale_item_id: string;
+        };
         /** @enum {string} */
         SatusehatEnvironment: "development" | "staging" | "production";
         SatusehatLocation: {
@@ -26526,6 +26797,235 @@ export interface operations {
             };
         };
     };
+    listDrugSales: {
+        parameters: {
+            query?: {
+                from?: string;
+                kind?: components["schemas"]["SaleKind"];
+                /** @description Part of the number, buyer or prescriber. */
+                q?: string;
+                to?: string;
+            };
+            header?: never;
+            path: {
+                facility_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["List_Sale"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    createDrugSale: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                facility_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SaleInput"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SaleDetail"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    getDrugSale: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                facility_id: string;
+                sale_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SaleDetail"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    returnDrugSale: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                facility_id: string;
+                sale_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SaleReturnInput"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SaleDetail"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    quoteDrugSale: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                facility_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SaleQuoteInput"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SaleQuote"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
     listStock: {
         parameters: {
             query?: {
@@ -28255,7 +28755,7 @@ export interface operations {
                 /** @description Days of issue. */
                 from?: string;
                 guarantor_id?: string;
-                kind?: "invoice" | "service" | "loan";
+                kind?: "invoice" | "service" | "loan" | "drug_sale";
                 patient_id?: string;
                 status?: "open" | "settled" | "void";
                 to?: string;

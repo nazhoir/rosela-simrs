@@ -117,6 +117,12 @@
 					perm: 'pharmacy.prescription.read'
 				},
 				{
+					href: '/(app)/sales',
+					label: t('nav.sales'),
+					icon: 'cashier',
+					perm: 'pharmacy.sale.read'
+				},
+				{
 					href: '/(app)/laboratory',
 					label: t('nav.laboratory'),
 					icon: 'laboratory',

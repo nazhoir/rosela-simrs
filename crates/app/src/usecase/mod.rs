@@ -39,6 +39,7 @@ pub mod queue;
 pub mod radiology;
 pub mod report;
 pub mod rounds;
+pub mod sale;
 pub mod satusehat;
 pub mod setup;
 pub mod sso;

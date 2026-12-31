@@ -1,0 +1,171 @@
+{
+	"code": "pharmacy_counselling",
+	"title": "Konseling obat",
+	"category": "care",
+	"group": "Farmasi klinik",
+	"series": true,
+	"sources": [
+		{
+			"citation": "Permenkes No. 72 Tahun 2016 tentang Standar Pelayanan Kefarmasian di Rumah Sakit"
+		},
+		{
+			"citation": "Permenkes No. 24 Tahun 2022 tentang Rekam Medis"
+		}
+	],
+	"sections": [
+		{
+			"title": "Pasien dan obat",
+			"items": [
+				{
+					"id": "receiver",
+					"label": "Yang diberi konseling",
+					"kind": "choice",
+					"options": [
+						{
+							"value": "patient",
+							"label": "Pasien"
+						},
+						{
+							"value": "family",
+							"label": "Keluarga"
+						},
+						{
+							"value": "both",
+							"label": "Keduanya"
+						}
+					]
+				},
+				{
+					"id": "reasons",
+					"label": "Alasan konseling",
+					"kind": "multi",
+					"options": [
+						{
+							"value": "many",
+							"label": "Banyak obat"
+						},
+						{
+							"value": "chronic",
+							"label": "Penyakit kronis"
+						},
+						{
+							"value": "narrow",
+							"label": "Obat dengan rentang terapi sempit"
+						},
+						{
+							"value": "device",
+							"label": "Alat khusus seperti inhaler atau insulin"
+						},
+						{
+							"value": "adherence",
+							"label": "Kepatuhan rendah"
+						},
+						{
+							"value": "special",
+							"label": "Lansia, anak, hamil atau menyusui"
+						},
+						{
+							"value": "request",
+							"label": "Atas permintaan"
+						},
+						{
+							"value": "other",
+							"label": "Lainnya"
+						}
+					]
+				},
+				{
+					"id": "medicines",
+					"label": "Obat yang dibahas",
+					"kind": "long_text"
+				},
+				{
+					"id": "known",
+					"label": "Yang sudah dipahami pasien",
+					"kind": "long_text",
+					"optional": true
+				}
+			]
+		},
+		{
+			"title": "Konseling",
+			"items": [
+				{
+					"id": "topics",
+					"label": "Yang disampaikan",
+					"kind": "multi",
+					"options": [
+						{
+							"value": "purpose",
+							"label": "Kegunaan obat"
+						},
+						{
+							"value": "schedule",
+							"label": "Waktu dan cara pakai"
+						},
+						{
+							"value": "duration",
+							"label": "Lama pemakaian"
+						},
+						{
+							"value": "side_effect",
+							"label": "Efek samping dan yang harus dilakukan"
+						},
+						{
+							"value": "interaction",
+							"label": "Interaksi dengan obat, makanan atau minuman"
+						},
+						{
+							"value": "missed",
+							"label": "Bila lupa minum obat"
+						},
+						{
+							"value": "storage",
+							"label": "Penyimpanan dan pembuangan"
+						},
+						{
+							"value": "technique",
+							"label": "Teknik memakai alat"
+						}
+					]
+				},
+				{
+					"id": "advice",
+					"label": "Saran dan rencana tindak lanjut",
+					"kind": "long_text"
+				},
+				{
+					"id": "understanding",
+					"label": "Pemahaman",
+					"kind": "choice",
+					"options": [
+						{
+							"value": "understood",
+							"label": "Mengerti dan bisa mengulang"
+						},
+						{
+							"value": "repeat",
+							"label": "Perlu diulang"
+						}
+					]
+				},
+				{
+					"id": "note",
+					"label": "Catatan",
+					"kind": "long_text",
+					"optional": true
+				}
+			]
+		}
+	],
+	"alerts": [
+		{
+			"when": {
+				"item": "understanding",
+				"is": "repeat"
+			},
+			"label": "Konseling perlu diulang",
+			"level": "moderate"
+		}
+	]
+}

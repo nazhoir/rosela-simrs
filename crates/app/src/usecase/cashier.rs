@@ -41,7 +41,7 @@ use time::{Date, Duration, OffsetDateTime};
 use uuid::Uuid;
 
 /// Days a patient has to pay what stays owed, unless a date is given.
-const PATIENT_DAYS: i64 = 30;
+pub(crate) const PATIENT_DAYS: i64 = 30;
 
 /// An amount above zero in whole sen.
 fn positive(field: &'static str, v: Decimal) -> AppResult<Decimal> {
@@ -52,7 +52,7 @@ fn positive(field: &'static str, v: Decimal) -> AppResult<Decimal> {
 }
 
 /// The posting rule of money taken by hand.
-fn money_key(m: MoneyMethod) -> String {
+pub(crate) fn money_key(m: MoneyMethod) -> String {
     payment_key(match m {
         MoneyMethod::Cash => PaymentMethod::Cash,
         MoneyMethod::Edc => PaymentMethod::Edc,
@@ -62,7 +62,7 @@ fn money_key(m: MoneyMethod) -> String {
 
 /// The reference that goes with a method: none for cash, the approval code
 /// of an EDC terminal, or anything that identifies a transfer.
-fn reference(method: MoneyMethod, given: Option<&str>) -> AppResult<Option<String>> {
+pub(crate) fn reference(method: MoneyMethod, given: Option<&str>) -> AppResult<Option<String>> {
     Ok(match method {
         MoneyMethod::Cash => None,
         MoneyMethod::Edc => Some(check_edc_reference(&validate::required(
@@ -253,7 +253,13 @@ fn guarantor_dto(g: GuarantorRow) -> Guarantor {
 
 pub async fn guarantors(app: &App, p: &Principal, facility: Uuid) -> AppResult<Vec<Guarantor>> {
     let f = FacilityId(facility);
-    if !p.can(f, codes::RECEIVABLE_READ) && !p.can(f, codes::GUARANTOR_MANAGE) {
+    // Whoever bills or sells to a guarantor picks one.
+    let may = [
+        codes::RECEIVABLE_READ,
+        codes::GUARANTOR_MANAGE,
+        codes::SALE_MANAGE,
+    ];
+    if !may.iter().any(|c| p.can(f, c)) {
         p.require(f, codes::INVOICE_READ)?;
     }
     let mut tx = app.facility_tx(facility).await?;
@@ -311,7 +317,11 @@ pub async fn save_guarantor(
     Ok(guarantor_dto(row))
 }
 
-async fn active_guarantor(tx: &mut Tx, facility: Uuid, id: Uuid) -> AppResult<GuarantorRow> {
+pub(crate) async fn active_guarantor(
+    tx: &mut Tx,
+    facility: Uuid,
+    id: Uuid,
+) -> AppResult<GuarantorRow> {
     repo::get_guarantor(tx, facility, id)
         .await?
         .filter(|g| g.is_active)
@@ -769,7 +779,7 @@ pub async fn create_receivable(
         (ReceivableKind::Loan, None) => {
             return Err(AppError::invalid("method", "common.required"));
         }
-        (ReceivableKind::Invoice, _) => {
+        (ReceivableKind::Invoice | ReceivableKind::DrugSale, _) => {
             return Err(AppError::invalid("kind", "billing.receivable_kind"));
         }
     };

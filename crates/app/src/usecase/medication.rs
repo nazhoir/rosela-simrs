@@ -73,6 +73,27 @@ impl Pricer {
         })
     }
 
+    /// For a sale without a visit.
+    pub(crate) async fn for_sale(tx: &mut Tx, facility: Uuid) -> AppResult<Self> {
+        Ok(Self {
+            of: VisitCareRow {
+                payer: Payer::SelfPay.as_str().into(),
+                admitted: false,
+                emergency: false,
+                care_class: None,
+            },
+            care: PriceCare::Sale,
+            setting: repo::price_setting(tx, facility).await?,
+            rules: repo::price_rules(tx, facility).await?,
+            methods: Vec::new(),
+        })
+    }
+
+    /// Embalase and tuslah for one label.
+    pub(crate) fn label_fee(&self) -> Decimal {
+        self.setting.packaging_fee + self.setting.service_fee
+    }
+
     /// The price of one unit of a drug.
     pub(crate) async fn price(&self, tx: &mut Tx, drug: &DrugRow) -> AppResult<Decimal> {
         let rules: Vec<PriceRule<'_>> = self

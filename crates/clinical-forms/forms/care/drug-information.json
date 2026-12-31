@@ -1,0 +1,162 @@
+{
+	"code": "drug_information",
+	"title": "Pelayanan informasi obat",
+	"category": "care",
+	"group": "Farmasi klinik",
+	"series": true,
+	"sources": [
+		{
+			"citation": "Permenkes No. 72 Tahun 2016 tentang Standar Pelayanan Kefarmasian di Rumah Sakit"
+		},
+		{
+			"citation": "Permenkes No. 24 Tahun 2022 tentang Rekam Medis"
+		}
+	],
+	"sections": [
+		{
+			"title": "Pertanyaan",
+			"items": [
+				{
+					"id": "asker",
+					"label": "Penanya",
+					"kind": "choice",
+					"options": [
+						{
+							"value": "patient",
+							"label": "Pasien atau keluarga"
+						},
+						{
+							"value": "doctor",
+							"label": "Dokter"
+						},
+						{
+							"value": "nurse",
+							"label": "Perawat atau bidan"
+						},
+						{
+							"value": "other",
+							"label": "Petugas lain"
+						}
+					]
+				},
+				{
+					"id": "asker_name",
+					"label": "Nama penanya",
+					"kind": "text",
+					"optional": true
+				},
+				{
+					"id": "way",
+					"label": "Cara bertanya",
+					"kind": "choice",
+					"options": [
+						{
+							"value": "direct",
+							"label": "Langsung"
+						},
+						{
+							"value": "phone",
+							"label": "Telepon"
+						},
+						{
+							"value": "written",
+							"label": "Tertulis"
+						}
+					]
+				},
+				{
+					"id": "subjects",
+					"label": "Pokok pertanyaan",
+					"kind": "multi",
+					"options": [
+						{
+							"value": "identity",
+							"label": "Identifikasi obat"
+						},
+						{
+							"value": "dose",
+							"label": "Dosis dan cara pemberian"
+						},
+						{
+							"value": "interaction",
+							"label": "Interaksi"
+						},
+						{
+							"value": "side_effect",
+							"label": "Efek samping"
+						},
+						{
+							"value": "contraindication",
+							"label": "Kontraindikasi"
+						},
+						{
+							"value": "pregnancy",
+							"label": "Kehamilan dan menyusui"
+						},
+						{
+							"value": "compatibility",
+							"label": "Kompatibilitas dan stabilitas"
+						},
+						{
+							"value": "availability",
+							"label": "Ketersediaan"
+						},
+						{
+							"value": "poisoning",
+							"label": "Keracunan"
+						},
+						{
+							"value": "other",
+							"label": "Lainnya"
+						}
+					]
+				},
+				{
+					"id": "question",
+					"label": "Pertanyaan",
+					"kind": "long_text"
+				}
+			]
+		},
+		{
+			"title": "Jawaban",
+			"items": [
+				{
+					"id": "answer",
+					"label": "Jawaban",
+					"kind": "long_text"
+				},
+				{
+					"id": "references",
+					"label": "Sumber yang dipakai",
+					"kind": "long_text"
+				},
+				{
+					"id": "speed",
+					"label": "Kecepatan jawaban",
+					"kind": "choice",
+					"options": [
+						{
+							"value": "at_once",
+							"label": "Langsung"
+						},
+						{
+							"value": "day",
+							"label": "Dalam 24 jam"
+						},
+						{
+							"value": "later",
+							"label": "Lebih dari 24 jam"
+						}
+					]
+				},
+				{
+					"id": "note",
+					"label": "Catatan",
+					"kind": "long_text",
+					"optional": true
+				}
+			]
+		}
+	]
+}

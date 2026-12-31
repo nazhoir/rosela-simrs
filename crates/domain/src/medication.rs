@@ -110,6 +110,52 @@ fn factor(percent: Decimal) -> Decimal {
     Decimal::ONE + percent / Decimal::ONE_HUNDRED
 }
 
+code_enum! {
+    /// How drugs are sold without a visit.
+    pub enum SaleKind {
+        /// Over the counter.
+        Otc => "otc",
+        /// On a prescription written elsewhere.
+        OutsidePrescription => "outside_prescription",
+    }
+}
+
+/// What must be known before a drug of this class is sold without a
+/// prescription.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum OtcRule {
+    Free,
+    /// Prescription-only: the pharmacist says why.
+    NeedsReason,
+    Never,
+}
+
+pub fn otc_rule(drug_class: Option<&str>) -> OtcRule {
+    match drug_class {
+        Some("narcotic" | "psychotropic") => OtcRule::Never,
+        Some("prescription" | "precursor") => OtcRule::NeedsReason,
+        _ => OtcRule::Free,
+    }
+}
+
+/// What goods given back are worth: their price less their part of the
+/// discount, never more than what is left of the sale.
+pub fn return_value(
+    price: Decimal,
+    items_total: Decimal,
+    discount: Decimal,
+    given_back: Decimal,
+) -> Decimal {
+    let paid = items_total - discount;
+    if items_total <= Decimal::ZERO {
+        return Decimal::ZERO;
+    }
+    (price * paid / items_total)
+        .round_dp(2)
+        .min(paid - given_back)
+        .max(Decimal::ZERO)
+}
+
 /// `RO-2026-000001`: drugs given back from the ward.
 pub fn return_number(year: i32, n: i32) -> String {
     format!("RO-{year}-{n:06}")
@@ -121,6 +167,28 @@ mod tests {
 
     fn d(s: &str) -> Decimal {
         s.parse().unwrap_or_default()
+    }
+
+    #[test]
+    fn strong_drugs_are_not_sold_over_the_counter() {
+        assert_eq!(otc_rule(None), OtcRule::Free);
+        assert_eq!(otc_rule(Some("otc")), OtcRule::Free);
+        assert_eq!(otc_rule(Some("prescription")), OtcRule::NeedsReason);
+        assert_eq!(otc_rule(Some("narcotic")), OtcRule::Never);
+    }
+
+    #[test]
+    fn a_return_carries_its_part_of_the_discount() {
+        assert_eq!(
+            return_value(d("5000"), d("10000"), d("1000"), d("0")),
+            d("4500")
+        );
+        // Rounding never gives back more than was paid.
+        assert_eq!(
+            return_value(d("3333.34"), d("10000"), d("0"), d("6666.67")),
+            d("3333.33")
+        );
+        assert_eq!(return_value(d("0"), d("0"), d("0"), d("0")), d("0"));
     }
 
     fn rule(

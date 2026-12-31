@@ -1,0 +1,66 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "WITH m AS (\n               SELECT m.drug_id, m.batch_id, m.kind, m.quantity,\n                      (m.created_at AT TIME ZONE f.time_zone)::date AS day\n               FROM pharmacy.stock_movement m JOIN core.facility f ON f.id = m.facility_id\n               WHERE m.facility_id = $1),\n           b AS (\n               SELECT m.batch_id, m.drug_id, x.expiry_date, pharmacy.batch_cost(m.batch_id) AS cost,\n                      coalesce(sum(m.quantity) FILTER (WHERE m.day < $2), 0) AS opening,\n                      coalesce(sum(m.quantity) FILTER (WHERE m.day <= $3), 0) AS closing,\n                      coalesce(-sum(m.quantity) FILTER (WHERE m.day BETWEEN $2 AND $3\n                          AND m.kind IN ('dispense', 'issue', 'visit_use', 'patient_return',\n                                    'sale', 'sale_return')), 0) AS used\n               FROM m JOIN pharmacy.batch x ON x.id = m.batch_id\n               GROUP BY m.batch_id, m.drug_id, x.expiry_date),\n           d AS (\n               SELECT d.id, d.min_stock,\n                      coalesce((SELECT sum(b.closing) FROM b\n                                WHERE b.drug_id = d.id AND b.expiry_date >= $3), 0) AS usable,\n                      EXISTS (SELECT FROM m WHERE m.drug_id = d.id\n                                AND m.kind IN ('dispense', 'issue', 'visit_use', 'patient_return',\n                                    'sale', 'sale_return')\n                                AND m.day BETWEEN $3::date - 90 AND $3) AS moved\n               FROM pharmacy.drug d WHERE d.facility_id = $1 AND d.is_active)\n           SELECT (SELECT count(*) FROM d) AS \"drugs!\",\n                  (SELECT count(*) FROM d WHERE usable > 0) AS \"in_stock!\",\n                  (SELECT count(*) FROM d WHERE usable <= min_stock) AS \"below_minimum!\",\n                  (SELECT count(*) FROM d WHERE usable > 0 AND NOT moved) AS \"idle!\",\n                  (SELECT coalesce(sum(closing * cost) FILTER (WHERE expiry_date < $3), 0) FROM b)\n                      AS \"expired_value!\",\n                  (SELECT coalesce(sum(opening * cost), 0) FROM b) AS \"opening_value!\",\n                  (SELECT coalesce(sum(closing * cost), 0) FROM b) AS \"closing_value!\",\n                  (SELECT coalesce(sum(used * cost), 0) FROM b) AS \"used_value!\"",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "drugs!",
+        "type_info": "Int8"
+      },
+      {
+        "ordinal": 1,
+        "name": "in_stock!",
+        "type_info": "Int8"
+      },
+      {
+        "ordinal": 2,
+        "name": "below_minimum!",
+        "type_info": "Int8"
+      },
+      {
+        "ordinal": 3,
+        "name": "idle!",
+        "type_info": "Int8"
+      },
+      {
+        "ordinal": 4,
+        "name": "expired_value!",
+        "type_info": "Numeric"
+      },
+      {
+        "ordinal": 5,
+        "name": "opening_value!",
+        "type_info": "Numeric"
+      },
+      {
+        "ordinal": 6,
+        "name": "closing_value!",
+        "type_info": "Numeric"
+      },
+      {
+        "ordinal": 7,
+        "name": "used_value!",
+        "type_info": "Numeric"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Date",
+        "Date"
+      ]
+    },
+    "nullable": [
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null
+    ]
+  },
+  "hash": "234b70407219da73cc3b5bbc49bc58f825a629039cccae11cff4f35946ee3004"
+}
