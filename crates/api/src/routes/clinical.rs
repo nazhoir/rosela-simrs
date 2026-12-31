@@ -11,8 +11,8 @@ use http::StatusCode;
 use rosela_app::App;
 use rosela_app::dto::{
     Allergy, AllergyInput, ClinicalRecord, Diagnosis, DiagnosisInput, Drug, DrugInput, DrugQuery,
-    List, Note, NoteCorrection, NoteInput, Prescription, PrescriptionInput, Procedure,
-    ProcedureInput, RemoveEntry, SignNote, Visit,
+    List, Note, NoteCorrection, NoteInput, PatientOverview, Prescription, PrescriptionInput,
+    Procedure, ProcedureInput, RemoveEntry, SignNote, Visit,
 };
 use rosela_app::usecase::{clinical as uc, pharmacy};
 use uuid::Uuid;
@@ -22,6 +22,10 @@ pub fn routes() -> Router<App> {
         .route(
             "/facilities/{facility_id}/visits/{visit_id}/record",
             get(record),
+        )
+        .route(
+            "/facilities/{facility_id}/patients/{patient_id}/overview",
+            get(patient_overview),
         )
         .route(
             "/facilities/{facility_id}/visits/{visit_id}/note",
@@ -75,6 +79,21 @@ pub fn routes() -> Router<App> {
             "/facilities/{facility_id}/drugs/{drug_id}",
             put(update_drug),
         )
+}
+
+/// The finished visits of a patient with diagnoses, procedures and drugs (recorded in the audit log)
+#[utoipa::path(get, path = "/api/v1/facilities/{facility_id}/patients/{patient_id}/overview", operation_id = "getPatientOverview", tag = "clinical",
+    params(("facility_id" = Uuid, Path), ("patient_id" = Uuid, Path)),
+    responses((status = 200, body = PatientOverview), (status = 403, body = ErrorBody), (status = 404, body = ErrorBody)))]
+pub async fn patient_overview(
+    State(app): State<App>,
+    Meta(meta): Meta,
+    a: Auth,
+    Path((facility_id, patient_id)): Path<(Uuid, Uuid)>,
+) -> ApiResult<Json<PatientOverview>> {
+    Ok(Json(
+        uc::patient_overview(&app, &meta, &a.principal, facility_id, patient_id).await?,
+    ))
 }
 
 /// The record of a visit for the examination screen (recorded in the audit log)

@@ -17,6 +17,7 @@
 	import PatientFiles from '#lib/components/patient-files.svelte';
 	import RadiologyOrders from '#lib/components/radiology-orders.svelte';
 	import TemplatePicker from '#lib/components/template-picker.svelte';
+	import VisitBirths from '#lib/components/visit-births.svelte';
 	import VisitConsultations from '#lib/components/visit-consultations.svelte';
 	import VisitForms from '#lib/components/visit-forms.svelte';
 	import VisitReferrals from '#lib/components/visit-referrals.svelte';
@@ -186,6 +187,20 @@
 				{rec.visit.unit_name} · kunjungan ke-{rec.history.length + 1}
 			</p>
 			<Badge>{t(`visit.status.${rec.visit.status}`)}</Badge>
+			<div class="mt-2 flex flex-wrap justify-end gap-3">
+				<a
+					class="text-primary underline"
+					href={resolve('/(app)/patients/[id]/overview', { id: rec.patient.id })}
+				>
+					Ringkasan riwayat
+				</a>
+				<a
+					class="text-primary underline"
+					href={resolve('/(app)/exam/[visitId]/resume', { visitId: visit_id })}
+				>
+					Resume medis
+				</a>
+			</div>
 		</div>
 	</Card>
 
@@ -300,6 +315,9 @@
 			<VisitConsultations visitId={visit_id} editable={rec.editable} />
 			{#if session.can('visit.referral.manage')}
 				<VisitReferrals visitId={visit_id} diagnosis={primaryText} />
+			{/if}
+			{#if rec.patient.sex === 'female'}
+				<VisitBirths visitId={visit_id} />
 			{/if}
 			<PatientFiles patientId={rec.patient.id} visitId={visit_id} />
 			{#if rec?.visit.payer === 'bpjs'}

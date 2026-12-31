@@ -1477,6 +1477,53 @@
 		]
 	},
 	{
+		"group": "Laboratorium dan radiologi",
+		"title": "Lama pelayanan patologi anatomi",
+		"dataset": "lab_studies",
+		"rows": ["exam"],
+		"measures": ["exams", "result_average", "result_median", "result_p90", "work_average"],
+		"filters": [
+			{
+				"dimension": "study_kind",
+				"values": ["pathology"]
+			},
+			{
+				"dimension": "order_status",
+				"values": ["reported"]
+			}
+		]
+	},
+	{
+		"group": "Laboratorium dan radiologi",
+		"title": "Lama pelayanan mikrobiologi",
+		"dataset": "lab_studies",
+		"rows": ["exam"],
+		"measures": ["exams", "result_average", "result_median", "result_p90", "work_average"],
+		"filters": [
+			{
+				"dimension": "study_kind",
+				"values": ["microbiology"]
+			},
+			{
+				"dimension": "order_status",
+				"values": ["reported"]
+			}
+		]
+	},
+	{
+		"group": "Laboratorium dan radiologi",
+		"title": "Dosis radiologi per pemeriksaan",
+		"dataset": "radiology",
+		"rows": ["modality", "exam", "dose_unit"],
+		"measures": ["exams", "exposures", "dose_average", "dose_most"],
+		"filters": [
+			{
+				"dimension": "dose_unit",
+				"values": ["mgy", "mgy_cm", "gy_cm2", "mgy_cm2", "msv"]
+			}
+		]
+	},
+	{
 		"group": "Waktu layanan",
 		"title": "Lama pelayanan rawat jalan per unit",
 		"dataset": "visits",
@@ -4285,6 +4332,14 @@
 		]
 	},
 	{
+		"group": "Kunjungan",
+		"title": "Imunisasi per vaksin dan dosis",
+		"dataset": "immunizations",
+		"rows": ["vaccine"],
+		"measures": ["immunizations"],
+		"column": "dose_number"
+	},
+	{
 		"group": "Rawat inap",
 		"title": "Konsultasi per dokter yang diminta",
 		"dataset": "consultations",
@@ -4303,5 +4358,68 @@
 				"values": ["requested"]
 			}
 		]
+	},
+	{
+		"group": "Kelahiran dan kematian",
+		"title": "Kelahiran per cara lahir (RL 3.4)",
+		"dataset": "births",
+		"rows": ["delivery"],
+		"measures": ["births"],
+		"column": "birth_outcome"
+	},
+	{
+		"group": "Kelahiran dan kematian",
+		"title": "Kelahiran per bulan",
+		"dataset": "births",
+		"rows": ["month"],
+		"measures": ["births"],
+		"column": "child_sex"
+	},
+	{
+		"group": "Kelahiran dan kematian",
+		"title": "Berat lahir",
+		"dataset": "births",
+		"rows": ["birth_weight"],
+		"measures": ["births", "weight_average"]
+	},
+	{
+		"group": "Kelahiran dan kematian",
+		"title": "Kelahiran per usia kehamilan",
+		"dataset": "births",
+		"rows": ["gestation"],
+		"measures": ["births"],
+		"column": "birth_outcome"
+	},
+	{
+		"group": "Kelahiran dan kematian",
+		"title": "Kelahiran per penolong",
+		"dataset": "births",
+		"rows": ["attendant"],
+		"measures": ["births"],
+		"column": "delivery"
+	},
+	{
+		"group": "Kelahiran dan kematian",
+		"title": "Kematian per penyebab dasar",
+		"dataset": "deaths",
+		"rows": ["underlying_cause"],
+		"measures": ["deaths"],
+		"column": "sex"
+	},
+	{
+		"group": "Kelahiran dan kematian",
+		"title": "Kematian per bulan dan tempat",
+		"dataset": "deaths",
+		"rows": ["month"],
+		"measures": ["deaths"],
+		"column": "death_place"
+	},
+	{
+		"group": "Kelahiran dan kematian",
+		"title": "Kematian per kelompok umur",
+		"dataset": "deaths",
+		"rows": ["age_group"],
+		"measures": ["deaths"],
+		"column": "sex"
 	}
 ]

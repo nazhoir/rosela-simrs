@@ -1,6 +1,6 @@
 {
   "db_name": "PostgreSQL",
-  "query": "SELECT o.id, o.number, o.visit_id, o.patient_id, p.mrn, p.full_name AS patient_name,\n                p.sex, p.birth_date, v.visit_date, u.name AS unit_name, o.exam_name, o.modality,\n                o.body_part, o.loinc_code, o.ordered_by, a.display_name AS ordered_by_name,\n                o.ordered_at, o.priority, o.clinical_note, o.status, o.performed_at,\n                pa.display_name AS \"performed_by_name?\", o.study_instance_uid, o.performed_note,\n                o.cancelled_reason\n         FROM radiology.order o\n         JOIN visit.visit v ON v.id = o.visit_id\n         JOIN patient.patient p ON p.id = o.patient_id\n         JOIN core.unit u ON u.id = v.unit_id\n         JOIN iam.user_account a ON a.id = o.ordered_by\n         LEFT JOIN iam.user_account pa ON pa.id = o.performed_by\n         WHERE o.facility_id = $1\n           AND ($2::date IS NULL OR v.visit_date = $2)\n           AND ($3::uuid IS NULL OR o.visit_id = $3)\n           AND ($4::uuid IS NULL OR o.id = $4)\n           AND ($5::text IS NULL OR o.status = $5)\n         ORDER BY o.ordered_at DESC\n         LIMIT 500",
+  "query": "SELECT o.id, o.number, o.visit_id, o.patient_id, p.mrn, p.full_name AS patient_name,\n                p.sex, p.birth_date, v.visit_date, u.name AS unit_name, o.exam_name, o.modality,\n                o.body_part, o.loinc_code, o.ordered_by, a.display_name AS ordered_by_name,\n                o.ordered_at, o.priority, o.clinical_note, o.status, o.performed_at,\n                pa.display_name AS \"performed_by_name?\", o.study_instance_uid, o.performed_note,\n                o.tube_voltage, o.tube_charge, o.exposures, o.dose, o.dose_unit,\n                o.cancelled_reason\n         FROM radiology.order o\n         JOIN visit.visit v ON v.id = o.visit_id\n         JOIN patient.patient p ON p.id = o.patient_id\n         JOIN core.unit u ON u.id = v.unit_id\n         JOIN iam.user_account a ON a.id = o.ordered_by\n         LEFT JOIN iam.user_account pa ON pa.id = o.performed_by\n         WHERE o.facility_id = $1\n           AND ($2::date IS NULL OR v.visit_date = $2)\n           AND ($3::uuid IS NULL OR o.visit_id = $3)\n           AND ($4::uuid IS NULL OR o.id = $4)\n           AND ($5::text IS NULL OR o.status = $5)\n         ORDER BY o.ordered_at DESC\n         LIMIT 500",
   "describe": {
     "columns": [
       {
@@ -125,6 +125,31 @@
       },
       {
         "ordinal": 24,
+        "name": "tube_voltage",
+        "type_info": "Numeric"
+      },
+      {
+        "ordinal": 25,
+        "name": "tube_charge",
+        "type_info": "Numeric"
+      },
+      {
+        "ordinal": 26,
+        "name": "exposures",
+        "type_info": "Int2"
+      },
+      {
+        "ordinal": 27,
+        "name": "dose",
+        "type_info": "Numeric"
+      },
+      {
+        "ordinal": 28,
+        "name": "dose_unit",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 29,
         "name": "cancelled_reason",
         "type_info": "Text"
       }
@@ -163,8 +188,13 @@
       false,
       true,
       true,
+      true,
+      true,
+      true,
+      true,
+      true,
       true
     ]
   },
-  "hash": "4d7d57d0a0b2702b63b315cf8b0c1d9d692fd9ca50c30c75e7b04a90ef42c039"
+  "hash": "c931c0452e6ab3b4e2cad41ff00ecd32a21c7b08e6fbfe6759b2d51805fe12a5"
 }

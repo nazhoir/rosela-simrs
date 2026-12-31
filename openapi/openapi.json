@@ -2946,6 +2946,150 @@
         }
       }
     },
+    "/api/v1/facilities/{facility_id}/births": {
+      "get": {
+        "tags": [
+          "life events"
+        ],
+        "summary": "Births of a period",
+        "operationId": "listBirths",
+        "parameters": [
+          {
+            "name": "facility_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "from",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          },
+          {
+            "name": "to",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/List_Birth"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/facilities/{facility_id}/births/{birth_id}/void": {
+      "post": {
+        "tags": [
+          "life events"
+        ],
+        "summary": "Takes back a birth",
+        "operationId": "voidBirth",
+        "parameters": [
+          {
+            "name": "facility_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "birth_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/VisitCancel"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": ""
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/facilities/{facility_id}/bpjs/antrean": {
       "get": {
         "tags": [
@@ -6098,6 +6242,66 @@
             }
           },
           "422": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/facilities/{facility_id}/deaths": {
+      "get": {
+        "tags": [
+          "life events"
+        ],
+        "summary": "Deaths of a period",
+        "operationId": "listDeaths",
+        "parameters": [
+          {
+            "name": "facility_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "from",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          },
+          {
+            "name": "to",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/List_Death"
+                }
+              }
+            }
+          },
+          "403": {
             "description": "",
             "content": {
               "application/json": {
@@ -11317,6 +11521,90 @@
         }
       }
     },
+    "/api/v1/facilities/{facility_id}/immunizations/{immunization_id}/remove": {
+      "post": {
+        "tags": [
+          "life events"
+        ],
+        "summary": "Takes back an immunisation",
+        "operationId": "removeImmunization",
+        "parameters": [
+          {
+            "name": "facility_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "immunization_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/VisitCancel"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": ""
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/facilities/{facility_id}/inpatient/admissions": {
       "get": {
         "tags": [
@@ -15155,6 +15443,240 @@
         }
       }
     },
+    "/api/v1/facilities/{facility_id}/patients/{patient_id}/death": {
+      "get": {
+        "tags": [
+          "life events"
+        ],
+        "summary": "Whether and when a patient died",
+        "operationId": "getPatientDeath",
+        "parameters": [
+          {
+            "name": "facility_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "patient_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DeathOf"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "life events"
+        ],
+        "summary": "Records a death, or completes its causes",
+        "operationId": "savePatientDeath",
+        "parameters": [
+          {
+            "name": "facility_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "patient_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DeathInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Death"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/facilities/{facility_id}/patients/{patient_id}/death/remove": {
+      "post": {
+        "tags": [
+          "life events"
+        ],
+        "summary": "Takes back a death recorded by mistake",
+        "operationId": "removePatientDeath",
+        "parameters": [
+          {
+            "name": "facility_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "patient_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/VisitCancel"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": ""
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/facilities/{facility_id}/patients/{patient_id}/deposit": {
       "get": {
         "tags": [
@@ -15628,6 +16150,217 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/List_FormEntry"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/facilities/{facility_id}/patients/{patient_id}/immunizations": {
+      "get": {
+        "tags": [
+          "life events"
+        ],
+        "summary": "Immunisations of a patient",
+        "operationId": "listImmunizations",
+        "parameters": [
+          {
+            "name": "facility_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "patient_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/List_Immunization"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "life events"
+        ],
+        "summary": "Records an immunisation",
+        "operationId": "recordImmunization",
+        "parameters": [
+          {
+            "name": "facility_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "patient_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ImmunizationInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/List_Immunization"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/facilities/{facility_id}/patients/{patient_id}/overview": {
+      "get": {
+        "tags": [
+          "clinical"
+        ],
+        "summary": "The finished visits of a patient with diagnoses, procedures and drugs (recorded in the audit log)",
+        "operationId": "getPatientOverview",
+        "parameters": [
+          {
+            "name": "facility_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "patient_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PatientOverview"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
                 }
               }
             }
@@ -21308,6 +22041,48 @@
         }
       }
     },
+    "/api/v1/facilities/{facility_id}/reports/beds": {
+      "get": {
+        "tags": [
+          "reports"
+        ],
+        "summary": "The beds of each ward and care class as they are now",
+        "operationId": "bedReport",
+        "parameters": [
+          {
+            "name": "facility_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/List_BedCount"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/facilities/{facility_id}/reports/datasets": {
       "get": {
         "tags": [
@@ -25322,6 +26097,48 @@
         }
       }
     },
+    "/api/v1/facilities/{facility_id}/vaccines": {
+      "get": {
+        "tags": [
+          "life events"
+        ],
+        "summary": "Vaccines to pick from",
+        "operationId": "listVaccines",
+        "parameters": [
+          {
+            "name": "facility_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/List_String"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/facilities/{facility_id}/visits": {
       "get": {
         "tags": [
@@ -25704,6 +26521,156 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/List_Adjustment"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/facilities/{facility_id}/visits/{visit_id}/births": {
+      "get": {
+        "tags": [
+          "life events"
+        ],
+        "summary": "Births in a visit of the mother",
+        "operationId": "listVisitBirths",
+        "parameters": [
+          {
+            "name": "facility_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "visit_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/List_Birth"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "life events"
+        ],
+        "summary": "Records a birth and makes the record of the child",
+        "operationId": "recordBirth",
+        "parameters": [
+          {
+            "name": "facility_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "visit_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BirthInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Birth"
                 }
               }
             }
@@ -32559,6 +33526,42 @@
           }
         }
       },
+      "BedCount": {
+        "type": "object",
+        "description": "Beds of a ward in one care class, as they are now (RL 1.3).",
+        "required": [
+          "unit_id",
+          "unit_name",
+          "care_class",
+          "beds",
+          "occupied",
+          "out_of_use"
+        ],
+        "properties": {
+          "beds": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "care_class": {
+            "$ref": "#/components/schemas/CareClass"
+          },
+          "occupied": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "out_of_use": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "unit_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "unit_name": {
+            "type": "string"
+          }
+        }
+      },
       "BedInput": {
         "type": "object",
         "required": [
@@ -32727,6 +33730,299 @@
         "enum": [
           "examination",
           "pharmacy"
+        ]
+      },
+      "Birth": {
+        "type": "object",
+        "required": [
+          "id",
+          "visit_id",
+          "mother_id",
+          "mother_mrn",
+          "mother_name",
+          "outcome",
+          "born_at",
+          "sex",
+          "delivery",
+          "birth_order",
+          "recorded_by_name",
+          "recorded_at"
+        ],
+        "properties": {
+          "apgar_1": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int32"
+          },
+          "apgar_10": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int32"
+          },
+          "apgar_5": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int32"
+          },
+          "attendant_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
+          },
+          "attendant_name": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "birth_order": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "born_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "child_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid",
+            "description": "The record of a child born alive."
+          },
+          "child_mrn": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "child_name": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "child_number": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int32"
+          },
+          "complication": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "delivery": {
+            "$ref": "#/components/schemas/Delivery"
+          },
+          "father_name": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "gestation_weeks": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int32"
+          },
+          "head_cm": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "example": "49.5"
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "length_cm": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "example": "49.5"
+          },
+          "mother_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "mother_mrn": {
+            "type": "string"
+          },
+          "mother_name": {
+            "type": "string"
+          },
+          "note": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "outcome": {
+            "$ref": "#/components/schemas/BirthOutcome"
+          },
+          "recorded_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "recorded_by_name": {
+            "type": "string"
+          },
+          "sex": {
+            "$ref": "#/components/schemas/Sex"
+          },
+          "visit_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "weight_g": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int32"
+          }
+        }
+      },
+      "BirthInput": {
+        "type": "object",
+        "required": [
+          "outcome",
+          "born_at",
+          "sex",
+          "delivery"
+        ],
+        "properties": {
+          "apgar_1": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int32"
+          },
+          "apgar_10": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int32"
+          },
+          "apgar_5": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int32"
+          },
+          "attendant_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
+          },
+          "birth_order": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int32",
+            "description": "Which of a multiple birth; 1 when left out."
+          },
+          "born_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "child_number": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int32",
+            "description": "Which child of the mother."
+          },
+          "complication": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "delivery": {
+            "$ref": "#/components/schemas/Delivery"
+          },
+          "father_name": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "gestation_weeks": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int32"
+          },
+          "head_cm": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "example": "49.5"
+          },
+          "length_cm": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "example": "49.5"
+          },
+          "note": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "outcome": {
+            "$ref": "#/components/schemas/BirthOutcome"
+          },
+          "several": {
+            "type": "boolean",
+            "description": "More than one child in this birth."
+          },
+          "sex": {
+            "$ref": "#/components/schemas/Sex"
+          },
+          "weight_g": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int32"
+          }
+        }
+      },
+      "BirthOutcome": {
+        "type": "string",
+        "enum": [
+          "live",
+          "stillborn"
         ]
       },
       "BoardBed": {
@@ -35507,6 +36803,188 @@
           }
         }
       },
+      "Death": {
+        "type": "object",
+        "required": [
+          "patient_id",
+          "mrn",
+          "patient_name",
+          "sex",
+          "birth_date",
+          "died_at",
+          "place",
+          "recorded_by_name",
+          "recorded_at"
+        ],
+        "properties": {
+          "antecedent_cause": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "birth_date": {
+            "type": "string",
+            "format": "date"
+          },
+          "died_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "immediate_cause": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "mrn": {
+            "type": "string"
+          },
+          "note": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "other_conditions": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "patient_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "patient_name": {
+            "type": "string"
+          },
+          "place": {
+            "$ref": "#/components/schemas/DeathPlace"
+          },
+          "recorded_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "recorded_by_name": {
+            "type": "string"
+          },
+          "sex": {
+            "$ref": "#/components/schemas/Sex"
+          },
+          "underlying_cause": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "underlying_code": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "ICD-10 of the underlying cause."
+          },
+          "unit_name": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "visit_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
+          }
+        }
+      },
+      "DeathInput": {
+        "type": "object",
+        "required": [
+          "died_at",
+          "place"
+        ],
+        "properties": {
+          "antecedent_cause": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "died_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "immediate_cause": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "note": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "other_conditions": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "place": {
+            "$ref": "#/components/schemas/DeathPlace"
+          },
+          "underlying_cause": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "underlying_code": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "visit_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
+          }
+        }
+      },
+      "DeathOf": {
+        "type": "object",
+        "description": "When a patient died, or nothing.",
+        "properties": {
+          "death": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/Death"
+              }
+            ]
+          }
+        }
+      },
+      "DeathPlace": {
+        "type": "string",
+        "enum": [
+          "here",
+          "before_arrival",
+          "home",
+          "other_facility",
+          "other"
+        ]
+      },
       "Debtor": {
         "type": "string",
         "enum": [
@@ -35514,6 +36992,16 @@
           "guarantor",
           "bpjs",
           "person"
+        ]
+      },
+      "Delivery": {
+        "type": "string",
+        "enum": [
+          "spontaneous",
+          "assisted_breech",
+          "vacuum",
+          "forceps",
+          "caesarean"
         ]
       },
       "Deposit": {
@@ -36660,6 +38148,17 @@
           "missed"
         ]
       },
+      "DoseUnit": {
+        "type": "string",
+        "description": "How the modality states the dose: air kerma, dose length product,\ndose area product or an effective dose.",
+        "enum": [
+          "mgy",
+          "mgy_cm",
+          "gy_cm2",
+          "mgy_cm2",
+          "msv"
+        ]
+      },
       "Drug": {
         "type": "object",
         "required": [
@@ -37580,6 +39079,54 @@
             "propertyNames": {
               "type": "string"
             }
+          }
+        }
+      },
+      "Exposure": {
+        "type": "object",
+        "description": "The settings and radiation dose of an exam with X-rays.",
+        "properties": {
+          "dose": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "The dose, in `dose_unit`; both or neither.",
+            "example": "0.35"
+          },
+          "dose_unit": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/DoseUnit"
+              }
+            ]
+          },
+          "exposures": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int32",
+            "description": "How many exposures."
+          },
+          "tube_charge": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Tube current and time, mAs.",
+            "example": "12.5"
+          },
+          "tube_voltage": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Tube voltage, kV.",
+            "example": "70"
           }
         }
       },
@@ -40247,6 +41794,122 @@
             "type": "string"
           },
           "display": {
+            "type": "string"
+          }
+        }
+      },
+      "Immunization": {
+        "type": "object",
+        "required": [
+          "id",
+          "vaccine",
+          "given_on",
+          "elsewhere",
+          "recorded_by_name",
+          "recorded_at"
+        ],
+        "properties": {
+          "batch_no": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "dose_number": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int32"
+          },
+          "elsewhere": {
+            "type": "boolean",
+            "description": "Given somewhere else and copied from a card."
+          },
+          "given_by": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "given_on": {
+            "type": "string",
+            "format": "date"
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "reaction": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "recorded_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "recorded_by_name": {
+            "type": "string"
+          },
+          "site": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "vaccine": {
+            "type": "string"
+          }
+        }
+      },
+      "ImmunizationInput": {
+        "type": "object",
+        "required": [
+          "vaccine",
+          "given_on"
+        ],
+        "properties": {
+          "batch_no": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "dose_number": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int32"
+          },
+          "elsewhere": {
+            "type": "boolean"
+          },
+          "given_by": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "given_on": {
+            "type": "string",
+            "format": "date"
+          },
+          "reaction": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "site": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "vaccine": {
             "type": "string"
           }
         }
@@ -43112,6 +44775,234 @@
           }
         }
       },
+      "List_BedCount": {
+        "type": "object",
+        "description": "Wrapper for list responses, leaving room for a cursor later.",
+        "required": [
+          "items"
+        ],
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "description": "Beds of a ward in one care class, as they are now (RL 1.3).",
+              "required": [
+                "unit_id",
+                "unit_name",
+                "care_class",
+                "beds",
+                "occupied",
+                "out_of_use"
+              ],
+              "properties": {
+                "beds": {
+                  "type": "integer",
+                  "format": "int64"
+                },
+                "care_class": {
+                  "$ref": "#/components/schemas/CareClass"
+                },
+                "occupied": {
+                  "type": "integer",
+                  "format": "int64"
+                },
+                "out_of_use": {
+                  "type": "integer",
+                  "format": "int64"
+                },
+                "unit_id": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "unit_name": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      },
+      "List_Birth": {
+        "type": "object",
+        "description": "Wrapper for list responses, leaving room for a cursor later.",
+        "required": [
+          "items"
+        ],
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "id",
+                "visit_id",
+                "mother_id",
+                "mother_mrn",
+                "mother_name",
+                "outcome",
+                "born_at",
+                "sex",
+                "delivery",
+                "birth_order",
+                "recorded_by_name",
+                "recorded_at"
+              ],
+              "properties": {
+                "apgar_1": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ],
+                  "format": "int32"
+                },
+                "apgar_10": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ],
+                  "format": "int32"
+                },
+                "apgar_5": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ],
+                  "format": "int32"
+                },
+                "attendant_id": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "format": "uuid"
+                },
+                "attendant_name": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "birth_order": {
+                  "type": "integer",
+                  "format": "int32"
+                },
+                "born_at": {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                "child_id": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "format": "uuid",
+                  "description": "The record of a child born alive."
+                },
+                "child_mrn": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "child_name": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "child_number": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ],
+                  "format": "int32"
+                },
+                "complication": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "delivery": {
+                  "$ref": "#/components/schemas/Delivery"
+                },
+                "father_name": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "gestation_weeks": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ],
+                  "format": "int32"
+                },
+                "head_cm": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "example": "49.5"
+                },
+                "id": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "length_cm": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "example": "49.5"
+                },
+                "mother_id": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "mother_mrn": {
+                  "type": "string"
+                },
+                "mother_name": {
+                  "type": "string"
+                },
+                "note": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "outcome": {
+                  "$ref": "#/components/schemas/BirthOutcome"
+                },
+                "recorded_at": {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                "recorded_by_name": {
+                  "type": "string"
+                },
+                "sex": {
+                  "$ref": "#/components/schemas/Sex"
+                },
+                "visit_id": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "weight_g": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ],
+                  "format": "int32"
+                }
+              }
+            }
+          }
+        }
+      },
       "List_BoardBed": {
         "type": "object",
         "description": "Wrapper for list responses, leaving room for a cursor later.",
@@ -43952,6 +45843,115 @@
                     "string",
                     "null"
                   ]
+                }
+              }
+            }
+          }
+        }
+      },
+      "List_Death": {
+        "type": "object",
+        "description": "Wrapper for list responses, leaving room for a cursor later.",
+        "required": [
+          "items"
+        ],
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "patient_id",
+                "mrn",
+                "patient_name",
+                "sex",
+                "birth_date",
+                "died_at",
+                "place",
+                "recorded_by_name",
+                "recorded_at"
+              ],
+              "properties": {
+                "antecedent_cause": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "birth_date": {
+                  "type": "string",
+                  "format": "date"
+                },
+                "died_at": {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                "immediate_cause": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "mrn": {
+                  "type": "string"
+                },
+                "note": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "other_conditions": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "patient_id": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "patient_name": {
+                  "type": "string"
+                },
+                "place": {
+                  "$ref": "#/components/schemas/DeathPlace"
+                },
+                "recorded_at": {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                "recorded_by_name": {
+                  "type": "string"
+                },
+                "sex": {
+                  "$ref": "#/components/schemas/Sex"
+                },
+                "underlying_cause": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "underlying_code": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "description": "ICD-10 of the underlying cause."
+                },
+                "unit_name": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "visit_id": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "format": "uuid"
                 }
               }
             }
@@ -45303,6 +47303,84 @@
                   "type": "string"
                 },
                 "display": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      },
+      "List_Immunization": {
+        "type": "object",
+        "description": "Wrapper for list responses, leaving room for a cursor later.",
+        "required": [
+          "items"
+        ],
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "id",
+                "vaccine",
+                "given_on",
+                "elsewhere",
+                "recorded_by_name",
+                "recorded_at"
+              ],
+              "properties": {
+                "batch_no": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "dose_number": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ],
+                  "format": "int32"
+                },
+                "elsewhere": {
+                  "type": "boolean",
+                  "description": "Given somewhere else and copied from a card."
+                },
+                "given_by": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "given_on": {
+                  "type": "string",
+                  "format": "date"
+                },
+                "id": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "reaction": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "recorded_at": {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                "recorded_by_name": {
+                  "type": "string"
+                },
+                "site": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "vaccine": {
                   "type": "string"
                 }
               }
@@ -47516,6 +49594,17 @@
                 "exam_name": {
                   "type": "string"
                 },
+                "exposure": {
+                  "oneOf": [
+                    {
+                      "type": "null"
+                    },
+                    {
+                      "$ref": "#/components/schemas/Exposure",
+                      "description": "What the modality stated, when it was written down."
+                    }
+                  ]
+                },
                 "id": {
                   "type": "string",
                   "format": "uuid"
@@ -48918,6 +51007,21 @@
                   "description": "The units this store dispenses for."
                 }
               }
+            }
+          }
+        }
+      },
+      "List_String": {
+        "type": "object",
+        "description": "Wrapper for list responses, leaving room for a cursor later.",
+        "required": [
+          "items"
+        ],
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "string"
             }
           }
         }
@@ -51419,6 +53523,60 @@
           }
         }
       },
+      "OverviewVisit": {
+        "type": "object",
+        "description": "One finished visit in the overview of a patient.",
+        "required": [
+          "visit_id",
+          "visit_date",
+          "unit_name",
+          "inpatient",
+          "diagnoses",
+          "procedures",
+          "drugs"
+        ],
+        "properties": {
+          "diagnoses": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Code and name, the primary one first."
+          },
+          "drugs": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "inpatient": {
+            "type": "boolean"
+          },
+          "practitioner_name": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "procedures": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "unit_name": {
+            "type": "string"
+          },
+          "visit_date": {
+            "type": "string",
+            "format": "date"
+          },
+          "visit_id": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      },
       "OwedInput": {
         "type": "object",
         "description": "The part of an invoice that stays owed.",
@@ -52203,6 +54361,33 @@
               "string",
               "null"
             ]
+          }
+        }
+      },
+      "PatientOverview": {
+        "type": "object",
+        "description": "The course of a patient's care on one page, for whoever sees them next.",
+        "required": [
+          "patient",
+          "allergies",
+          "visits"
+        ],
+        "properties": {
+          "allergies": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Allergy"
+            }
+          },
+          "patient": {
+            "$ref": "#/components/schemas/PatientSummary"
+          },
+          "visits": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/OverviewVisit"
+            },
+            "description": "The latest finished visits, newest first, at most a hundred."
           }
         }
       },
@@ -53312,6 +55497,16 @@
       "PerformInput": {
         "type": "object",
         "properties": {
+          "exposure": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/Exposure"
+              }
+            ]
+          },
           "note": {
             "type": [
               "string",
@@ -55098,6 +57293,17 @@
           },
           "exam_name": {
             "type": "string"
+          },
+          "exposure": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/Exposure",
+                "description": "What the modality stated, when it was written down."
+              }
+            ]
           },
           "id": {
             "type": "string",

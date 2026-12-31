@@ -821,6 +821,61 @@ pub async fn history_of(
     .await
 }
 
+#[derive(Debug, Clone)]
+pub struct OverviewRow {
+    pub visit_id: Uuid,
+    pub visit_date: Date,
+    pub unit_name: String,
+    pub practitioner_name: Option<String>,
+    pub inpatient: bool,
+    pub diagnoses: Vec<String>,
+    pub procedures: Vec<String>,
+    pub drugs: Vec<String>,
+}
+
+/// The finished visits of a patient with their diagnoses, procedures and
+/// what was prescribed.
+pub async fn overview_of(
+    c: &mut PgConnection,
+    facility_id: Uuid,
+    patient_id: Uuid,
+    limit: i64,
+) -> sqlx::Result<Vec<OverviewRow>> {
+    sqlx::query_as!(
+        OverviewRow,
+        r#"SELECT v.id AS visit_id, v.visit_date, u.name AS unit_name,
+                  e.full_name AS "practitioner_name?", u.kind = 'inpatient' AS "inpatient!",
+                  ARRAY(SELECT d.code || ' ' || d.display FROM emr.diagnosis d
+                        WHERE d.visit_id = v.id AND d.removed_at IS NULL
+                        ORDER BY d.kind <> 'primary', d.recorded_at) AS "diagnoses!",
+                  ARRAY(SELECT x.display FROM emr.procedure x
+                        WHERE x.visit_id = v.id AND x.removed_at IS NULL
+                        ORDER BY x.recorded_at) AS "procedures!",
+                  ARRAY(SELECT DISTINCT i.drug_name || ' ' || i.dose || ', ' || i.frequency
+                        FROM emr.prescription_item i
+                        JOIN emr.prescription rx ON rx.id = i.prescription_id
+                        WHERE rx.visit_id = v.id AND rx.status NOT IN ('draft', 'cancelled')
+                          AND i.removed_at IS NULL AND i.compound_id IS NULL
+                        UNION
+                        SELECT k.name || ' ' || k.dose || ', ' || k.frequency
+                        FROM emr.prescription_compound k
+                        JOIN emr.prescription rx ON rx.id = k.prescription_id
+                        WHERE rx.visit_id = v.id AND k.removed_at IS NULL AND rx.status NOT IN ('draft', 'cancelled')
+                        ORDER BY 1) AS "drugs!"
+           FROM visit.visit v
+           JOIN core.unit u ON u.id = v.unit_id
+           LEFT JOIN core.employee e ON e.id = v.practitioner_id
+           WHERE v.facility_id = $1 AND v.patient_id = $2 AND v.status = 'finished'
+           ORDER BY v.visit_date DESC, v.registered_at DESC
+           LIMIT $3"#,
+        facility_id,
+        patient_id,
+        limit
+    )
+    .fetch_all(c)
+    .await
+}
+
 /// True when the visit has a primary diagnosis that is not removed.
 pub async fn has_primary_diagnosis(
     c: &mut PgConnection,

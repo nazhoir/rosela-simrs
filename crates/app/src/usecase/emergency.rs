@@ -21,7 +21,7 @@ use crate::{App, AppError, AppResult, RequestMeta};
 use rosela_auth::authz::Principal;
 use rosela_db::repo::emergency::{self as repo, ArrivalRow, DispositionRow, NewArrival};
 use rosela_db::repo::visit::{self as visits, VisitView};
-use rosela_db::repo::{core, patient};
+use rosela_db::repo::{core, life_event, patient};
 use rosela_domain::emergency::{ArrivalMode, CaseKind, Disposition, TriageLevel};
 use rosela_domain::facility::UnitKind;
 use rosela_domain::ids::FacilityId;
@@ -528,6 +528,24 @@ pub async fn dispose(
     .await?
     {
         return Err(AppError::Conflict("emergency.disposition_recorded"));
+    }
+    match (kind, time_of_death) {
+        (Disposition::Died, Some(at)) => {
+            life_event::died_in_visit(&mut tx, facility, visit_id, at, "here", p.user_id.0).await?;
+        }
+        (Disposition::DeadOnArrival, at) => {
+            let at = at.unwrap_or(v.registered_at);
+            life_event::died_in_visit(
+                &mut tx,
+                facility,
+                visit_id,
+                at,
+                "before_arrival",
+                p.user_id.0,
+            )
+            .await?;
+        }
+        _ => {}
     }
     if kind.was_seen() {
         from = through_exam(&mut tx, facility, visit_id, from).await?;

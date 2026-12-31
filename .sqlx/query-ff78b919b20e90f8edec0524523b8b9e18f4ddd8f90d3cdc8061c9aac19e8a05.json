@@ -1,0 +1,83 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT i.id, i.vaccine, i.given_on, i.dose_number, i.batch_no, i.site, i.elsewhere,\n                i.given_by, i.reaction, u.display_name AS recorded_by_name, i.recorded_at\n         FROM emr.immunization i JOIN iam.user_account u ON u.id = i.recorded_by\n         WHERE i.facility_id = $1 AND i.patient_id = $2 AND i.removed_at IS NULL\n         ORDER BY i.given_on, i.recorded_at",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 1,
+        "name": "vaccine",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 2,
+        "name": "given_on",
+        "type_info": "Date"
+      },
+      {
+        "ordinal": 3,
+        "name": "dose_number",
+        "type_info": "Int2"
+      },
+      {
+        "ordinal": 4,
+        "name": "batch_no",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 5,
+        "name": "site",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 6,
+        "name": "elsewhere",
+        "type_info": "Bool"
+      },
+      {
+        "ordinal": 7,
+        "name": "given_by",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 8,
+        "name": "reaction",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 9,
+        "name": "recorded_by_name",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 10,
+        "name": "recorded_at",
+        "type_info": "Timestamptz"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      true,
+      true,
+      true,
+      false,
+      true,
+      true,
+      false,
+      false
+    ]
+  },
+  "hash": "ff78b919b20e90f8edec0524523b8b9e18f4ddd8f90d3cdc8061c9aac19e8a05"
+}

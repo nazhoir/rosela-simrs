@@ -20,6 +20,8 @@ period, up to eight dimensions for the rows, one across, up to eight measures, a
 | `laboratory`, `radiology` | a test or exam, with the time until its result |
 | `notes`, `vitals` | a signed progress note, a set of vital signs |
 | `appointments`, `referrals`, `consultations` | what is described in [around a visit](visit-planning.md) |
+| `births`, `deaths`, `immunizations` | the registers of [births, deaths and immunisations](life-events.md) |
+| `lab_studies` | specimens for pathology and microbiology, with the time from the order to the report |
 | `form_answers` | an option chosen in a signed clinical form |
 | `drugs` | a line of a prescription handed out, with what it cost |
 | `stock`, `purchases` | a stock movement, a line of a receipt |

@@ -42,6 +42,18 @@ code_enum! {
     }
 }
 
+code_enum! {
+    /// How the modality states the dose: air kerma, dose length product,
+    /// dose area product or an effective dose.
+    pub enum DoseUnit {
+        Mgy => "mgy",
+        MgyCm => "mgy_cm",
+        GyCm2 => "gy_cm2",
+        MgyCm2 => "mgy_cm2",
+        Msv => "msv",
+    }
+}
+
 /// Fills a PACS viewer URL template. Values are percent-encoded; a
 /// template without a placeholder is refused when it is saved.
 pub fn viewer_link(template: &str, accession: &str, study_uid: Option<&str>) -> String {

@@ -73,6 +73,12 @@
 					icon: 'registry',
 					perm: 'visit.referral.manage'
 				},
+				{
+					href: '/(app)/life-events',
+					label: t('nav.life_events'),
+					icon: 'hr',
+					perm: 'emr.record.read'
+				},
 				{ href: '/(app)/queue', label: t('nav.queue'), icon: 'queue', perm: 'visit.visit.read' },
 				{
 					href: '/(app)/consultations',

@@ -1,0 +1,18 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO patient.death (patient_id, facility_id, visit_id, died_at, place, recorded_by,\n                updated_by)\n         SELECT v.patient_id, v.facility_id, v.id, $3, $4, $5, $5\n         FROM visit.visit v WHERE v.facility_id = $1 AND v.id = $2\n         ON CONFLICT (patient_id) DO NOTHING",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid",
+        "Timestamptz",
+        "Text",
+        "Uuid"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "5ac9ded83c0145aece1fe2cde6f9fe0a75a1f1170c7d048a1d50f1bcf2b7b200"
+}

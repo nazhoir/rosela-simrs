@@ -33,6 +33,35 @@ pub async fn wards(c: &mut PgConnection, facility_id: Uuid) -> sqlx::Result<Vec<
 }
 
 #[derive(Debug, Clone)]
+pub struct BedRow {
+    pub unit_id: Uuid,
+    pub unit_name: String,
+    pub care_class: String,
+    pub beds: i64,
+    pub occupied: i64,
+    pub out_of_use: i64,
+}
+
+/// The beds of each ward and care class as they are now.
+pub async fn beds(c: &mut PgConnection, facility_id: Uuid) -> sqlx::Result<Vec<BedRow>> {
+    sqlx::query_as!(
+        BedRow,
+        r#"SELECT u.id AS unit_id, u.name AS unit_name, r.care_class, count(*) AS "beds!",
+                  count(*) FILTER (WHERE b.status = 'occupied') AS "occupied!",
+                  count(*) FILTER (WHERE b.status = 'maintenance') AS "out_of_use!"
+           FROM inpatient.bed b
+           JOIN inpatient.room r ON r.id = b.room_id
+           JOIN core.unit u ON u.id = r.unit_id
+           WHERE b.facility_id = $1 AND b.is_active AND r.is_active
+           GROUP BY u.id, u.name, r.care_class
+           ORDER BY u.name, r.care_class"#,
+        facility_id
+    )
+    .fetch_all(c)
+    .await
+}
+
+#[derive(Debug, Clone)]
 pub struct StayRow {
     pub visit_id: Uuid,
     pub unit_id: Uuid,

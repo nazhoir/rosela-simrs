@@ -9,7 +9,7 @@
 
 use super::{audit, audit_for, group_by_id, lookup, validate};
 use crate::dto::{
-    CancelOrderInput, PerformInput, RadiologyExam, RadiologyExamInput, RadiologyOrder,
+    CancelOrderInput, Exposure, PerformInput, RadiologyExam, RadiologyExamInput, RadiologyOrder,
     RadiologyOrderInput, RadiologyQuery, RadiologyReport, RadiologySettings, ReportInput,
 };
 use crate::state::Tx;
@@ -18,13 +18,14 @@ use crate::usecase::visits::age_on;
 use crate::{App, AppError, AppResult, RequestMeta};
 use rosela_auth::authz::Principal;
 use rosela_db::repo::core;
-use rosela_db::repo::radiology::{self as repo, ExamRow, OrderRow, ReportRow};
+use rosela_db::repo::radiology::{self as repo, ExamRow, ExposureRow, OrderRow, ReportRow};
 use rosela_domain::facility::validate_code;
 use rosela_domain::ids::FacilityId;
 use rosela_domain::lab::{Priority, order_number};
 use rosela_domain::patient::Sex;
 use rosela_domain::permission::codes;
-use rosela_domain::radiology::{Modality, RadiologyStatus, has_placeholder, viewer_link};
+use rosela_domain::radiology::{DoseUnit, Modality, RadiologyStatus, has_placeholder, viewer_link};
+use rust_decimal::Decimal;
 use std::collections::HashSet;
 use uuid::Uuid;
 
@@ -210,6 +211,17 @@ fn order_dto(o: OrderRow, reports: Vec<ReportRow>, viewer: Option<&str>) -> Radi
     let report = reports.next();
     RadiologyOrder {
         id: o.id,
+        exposure: (o.tube_voltage.is_some()
+            || o.tube_charge.is_some()
+            || o.exposures.is_some()
+            || o.dose.is_some())
+        .then(|| Exposure {
+            tube_voltage: o.tube_voltage,
+            tube_charge: o.tube_charge,
+            exposures: o.exposures,
+            dose: o.dose,
+            dose_unit: o.dose_unit.as_deref().and_then(DoseUnit::parse),
+        }),
         viewer_link: viewer
             .filter(|_| o.status == "performed" || o.status == "reported")
             .map(|t| viewer_link(t, &o.number, o.study_instance_uid.as_deref())),
@@ -375,6 +387,41 @@ async fn locked(tx: &mut Tx, facility: Uuid, id: Uuid) -> AppResult<RadiologySta
 }
 
 /// The radiographer took the images.
+fn exposure_row(x: Option<&Exposure>) -> AppResult<ExposureRow<'static>> {
+    let Some(x) = x else {
+        return Ok(ExposureRow::default());
+    };
+    // The least value is the last decimal the database keeps.
+    for (field, v, decimals, most) in [
+        ("exposure.tube_voltage", x.tube_voltage, 1, 1000),
+        ("exposure.tube_charge", x.tube_charge, 2, 100_000),
+        (
+            "exposure.exposures",
+            x.exposures.map(Decimal::from),
+            0,
+            1000,
+        ),
+        ("exposure.dose", x.dose, 4, 10_000_000),
+    ] {
+        if v.is_some_and(|v| v < Decimal::new(1, decimals) || v > Decimal::from(most)) {
+            return Err(AppError::invalid(field, "radiology.dose_range"));
+        }
+    }
+    if x.dose.is_some() != x.dose_unit.is_some() {
+        return Err(AppError::invalid(
+            "exposure.dose_unit",
+            "radiology.dose_unit",
+        ));
+    }
+    Ok(ExposureRow {
+        tube_voltage: x.tube_voltage,
+        tube_charge: x.tube_charge,
+        exposures: x.exposures,
+        dose: x.dose,
+        dose_unit: x.dose_unit.map(DoseUnit::as_str),
+    })
+}
+
 pub async fn perform(
     app: &App,
     meta: &RequestMeta,
@@ -400,6 +447,7 @@ pub async fn perform(
         ));
     }
     let note = validate::optional("note", input.note.as_deref(), 1000)?;
+    let exposure = exposure_row(input.exposure.as_ref())?;
     let mut tx = app.facility_tx(facility).await?;
     if locked(&mut tx, facility, id).await? != RadiologyStatus::Ordered {
         return Err(AppError::Conflict("radiology.status_changed"));
@@ -411,6 +459,7 @@ pub async fn perform(
         p.user_id.0,
         uid.as_deref(),
         note.as_deref(),
+        &exposure,
     )
     .await?;
     let r = order_audit(meta, p, facility, "radiology.order.perform", id);

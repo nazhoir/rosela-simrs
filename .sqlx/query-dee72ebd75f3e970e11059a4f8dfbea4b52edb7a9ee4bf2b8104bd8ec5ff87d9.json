@@ -1,0 +1,25 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO patient.death (patient_id, facility_id, visit_id, died_at, place,\n                immediate_cause, antecedent_cause, underlying_cause, underlying_code,\n                other_conditions, note, recorded_by, updated_by)\n         VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $12)\n         ON CONFLICT (patient_id) DO UPDATE SET\n             visit_id = coalesce(patient.death.visit_id, $3), died_at = $4, place = $5,\n             immediate_cause = $6, antecedent_cause = $7, underlying_cause = $8,\n             underlying_code = $9, other_conditions = $10, note = $11, updated_by = $12,\n             updated_at = now()",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid",
+        "Uuid",
+        "Timestamptz",
+        "Text",
+        "Text",
+        "Text",
+        "Text",
+        "Text",
+        "Text",
+        "Text",
+        "Uuid"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "dee72ebd75f3e970e11059a4f8dfbea4b52edb7a9ee4bf2b8104bd8ec5ff87d9"
+}

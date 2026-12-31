@@ -1,0 +1,52 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT u.id AS unit_id, u.name AS unit_name, r.care_class, count(*) AS \"beds!\",\n                  count(*) FILTER (WHERE b.status = 'occupied') AS \"occupied!\",\n                  count(*) FILTER (WHERE b.status = 'maintenance') AS \"out_of_use!\"\n           FROM inpatient.bed b\n           JOIN inpatient.room r ON r.id = b.room_id\n           JOIN core.unit u ON u.id = r.unit_id\n           WHERE b.facility_id = $1 AND b.is_active AND r.is_active\n           GROUP BY u.id, u.name, r.care_class\n           ORDER BY u.name, r.care_class",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "unit_id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 1,
+        "name": "unit_name",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 2,
+        "name": "care_class",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 3,
+        "name": "beds!",
+        "type_info": "Int8"
+      },
+      {
+        "ordinal": 4,
+        "name": "occupied!",
+        "type_info": "Int8"
+      },
+      {
+        "ordinal": 5,
+        "name": "out_of_use!",
+        "type_info": "Int8"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      null,
+      null,
+      null
+    ]
+  },
+  "hash": "75a48214e757c7e81590f10aeb5bdc24ba4a44399e9cb742e8b17797dea0fc81"
+}

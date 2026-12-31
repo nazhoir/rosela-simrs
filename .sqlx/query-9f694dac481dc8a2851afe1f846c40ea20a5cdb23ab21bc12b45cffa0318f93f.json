@@ -1,0 +1,23 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE radiology.order SET status = 'performed', performed_at = now(), performed_by = $3,\n                study_instance_uid = $4, performed_note = $5, tube_voltage = $6, tube_charge = $7,\n                exposures = $8, dose = $9, dose_unit = $10\n         WHERE facility_id = $1 AND id = $2",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid",
+        "Uuid",
+        "Text",
+        "Text",
+        "Numeric",
+        "Numeric",
+        "Int2",
+        "Numeric",
+        "Text"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "9f694dac481dc8a2851afe1f846c40ea20a5cdb23ab21bc12b45cffa0318f93f"
+}

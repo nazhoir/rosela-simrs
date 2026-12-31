@@ -11,6 +11,8 @@
 	import { api } from '#lib/api.js';
 	import FormActions from '#lib/components/form-actions.svelte';
 	import FormError from '#lib/components/form-error.svelte';
+	import Immunizations from '#lib/components/immunizations.svelte';
+	import PatientDeath from '#lib/components/patient-death.svelte';
 	import PatientDetails from '#lib/components/patient-details.svelte';
 	import PatientFiles from '#lib/components/patient-files.svelte';
 	import PatientForm, { fromPatient } from '#lib/components/patient-form.svelte';
@@ -132,8 +134,20 @@
 		<p class="text-sm text-muted-foreground">Pasien › {patient?.mrn ?? ''}</p>
 		<h1 class="text-3xl font-extrabold tracking-tight">{patient?.full_name ?? 'Pasien'}</h1>
 	</div>
-	{#if patient && session.can('patient.patient.manage')}
-		<Button variant="outline" onclick={start}>Perbaiki identitas</Button>
+	{#if patient}
+		<div class="flex flex-wrap gap-2">
+			{#if session.can('emr.record.read')}
+				<Button
+					variant="outline"
+					href={resolve('/(app)/patients/[id]/overview', { id: patient_id })}
+				>
+					Ringkasan riwayat
+				</Button>
+			{/if}
+			{#if session.can('patient.patient.manage')}
+				<Button variant="outline" onclick={start}>Perbaiki identitas</Button>
+			{/if}
+		</div>
 	{/if}
 </div>
 
@@ -141,6 +155,8 @@
 {#if saved}<p class="text-sm text-accent-foreground" role="status">Perubahan disimpan.</p>{/if}
 
 {#if patient}
+	<PatientDeath patientId={patient_id} />
+
 	<Card title="Identitas">
 		<dl class="grid gap-x-6 gap-y-3 text-sm sm:grid-cols-2 lg:grid-cols-3">
 			{#each facts as [label, value] (label)}
@@ -158,6 +174,10 @@
 	</Card>
 
 	<PatientDetails patientId={patient_id} />
+
+	{#if session.can('emr.record.read')}
+		<Immunizations patientId={patient_id} />
+	{/if}
 
 	{#if session.can('emr.record.read') || session.can('emr.file.manage')}
 		<PatientFiles patientId={patient_id} />

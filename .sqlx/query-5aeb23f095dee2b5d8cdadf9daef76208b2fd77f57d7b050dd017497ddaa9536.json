@@ -1,0 +1,121 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT d.patient_id, p.mrn, p.full_name AS patient_name, p.sex, p.birth_date, d.visit_id,\n                  un.name AS \"unit_name?\", d.died_at, d.place, d.immediate_cause,\n                  d.antecedent_cause, d.underlying_cause, d.underlying_code, d.other_conditions,\n                  d.note, u.display_name AS recorded_by_name, d.recorded_at\n           FROM patient.death d\n           JOIN core.facility f ON f.id = d.facility_id\n           JOIN patient.patient p ON p.id = d.patient_id\n           JOIN iam.user_account u ON u.id = d.updated_by\n           LEFT JOIN visit.visit v ON v.id = d.visit_id\n           LEFT JOIN core.unit un ON un.id = v.unit_id\n           WHERE d.facility_id = $1 AND ($2::uuid IS NULL OR d.patient_id = $2)\n             AND ($3::date IS NULL OR (d.died_at AT TIME ZONE f.time_zone)::date >= $3)\n             AND ($4::date IS NULL OR (d.died_at AT TIME ZONE f.time_zone)::date <= $4)\n           ORDER BY d.died_at DESC LIMIT 2000",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "patient_id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 1,
+        "name": "mrn",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 2,
+        "name": "patient_name",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 3,
+        "name": "sex",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 4,
+        "name": "birth_date",
+        "type_info": "Date"
+      },
+      {
+        "ordinal": 5,
+        "name": "visit_id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 6,
+        "name": "unit_name?",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 7,
+        "name": "died_at",
+        "type_info": "Timestamptz"
+      },
+      {
+        "ordinal": 8,
+        "name": "place",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 9,
+        "name": "immediate_cause",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 10,
+        "name": "antecedent_cause",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 11,
+        "name": "underlying_cause",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 12,
+        "name": "underlying_code",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 13,
+        "name": "other_conditions",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 14,
+        "name": "note",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 15,
+        "name": "recorded_by_name",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 16,
+        "name": "recorded_at",
+        "type_info": "Timestamptz"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid",
+        "Date",
+        "Date"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      true,
+      false,
+      false,
+      false,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      false,
+      false
+    ]
+  },
+  "hash": "5aeb23f095dee2b5d8cdadf9daef76208b2fd77f57d7b050dd017497ddaa9536"
+}

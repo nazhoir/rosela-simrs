@@ -18,6 +18,7 @@
 - [Drugs sold without a visit](drug-sales.md)
 - [Patient details: ethnic group, disability, force, note](patient-details.md)
 - [Around a visit: appointments, referrals, consultations, scanned documents](visit-planning.md)
+- [Births, deaths, immunisations and the medical résumé](life-events.md)
 - [Supplies and purchasing: requests, orders, receipts, stock](supplies.md)
 - [Equipment: register, repairs, maintenance, calibration, sterilization](assets.md)
 - [Laboratory: ranges by sex and age, panels and the report](laboratory.md)

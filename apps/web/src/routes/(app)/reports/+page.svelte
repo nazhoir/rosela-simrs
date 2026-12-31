@@ -1,19 +1,19 @@
 <!-- SPDX-License-Identifier: AGPL-3.0-or-later -->
 <!-- Hospital reports for a period: the inpatient census and indicators per
-     ward (RL 3.1), morbidity of inpatients and outpatients (RL 4a and 4b)
+     ward (RL 3.1), the beds as they are now (RL 1.3), morbidity of inpatients and outpatients (RL 4a and 4b)
      and outpatient visits by new and returning patients (RL 5), each
      downloadable as CSV. -->
 <script lang="ts">
 	import type { Schemas } from '@rosela/api-client';
 	import { errorText, t } from '@rosela/i18n';
-	import { Button, Card, Field, Input, Table } from '@rosela/ui';
+	import { Button, Card, DataTable, Field, Input, Table } from '@rosela/ui';
 	import { api } from '#lib/api.js';
 	import { downloadCsv, toCsv } from '#lib/browser.js';
 	import FormError from '#lib/components/form-error.svelte';
 	import { formatDate, monthStart, today } from '#lib/format.js';
 	import { session } from '#lib/session.svelte.js';
 
-	type View = 'inpatient' | 'morbidity_inpatient' | 'morbidity_outpatient' | 'outpatient';
+	type View = 'inpatient' | 'beds' | 'morbidity_inpatient' | 'morbidity_outpatient' | 'outpatient';
 	const facility_id = session.facilityId!;
 	let view = $state<View>('inpatient');
 	let from = $state(monthStart());
@@ -22,9 +22,11 @@
 	let inpatient = $state<Schemas['InpatientReport'] | null>(null);
 	let morbidity = $state<Schemas['MorbidityReport'] | null>(null);
 	let outpatient = $state<Schemas['OutpatientReport'] | null>(null);
+	let beds = $state<Schemas['BedCount'][]>([]);
 
 	const views: { key: View; label: string }[] = [
 		{ key: 'inpatient', label: 'Indikator rawat inap' },
+		{ key: 'beds', label: 'Tempat tidur' },
 		{ key: 'morbidity_inpatient', label: 'Morbiditas rawat inap' },
 		{ key: 'morbidity_outpatient', label: 'Morbiditas rawat jalan' },
 		{ key: 'outpatient', label: 'Kunjungan rawat jalan' }
@@ -38,6 +40,12 @@
 				params: { path, query: { from, to } }
 			});
 			if (data) inpatient = data;
+			else failure = errorText(error);
+		} else if (view === 'beds') {
+			const { data, error } = await api.GET('/api/v1/facilities/{facility_id}/reports/beds', {
+				params: { path }
+			});
+			if (data) beds = data.items;
 			else failure = errorText(error);
 		} else if (view === 'outpatient') {
 			const { data, error } = await api.GET('/api/v1/facilities/{facility_id}/reports/outpatient', {
@@ -86,6 +94,12 @@
 		{ key: 'ndr', label: 'NDR (‰)' }
 	];
 
+	const bedColumns = [
+		{ key: 'beds', label: 'Tempat tidur' },
+		{ key: 'occupied', label: 'Terisi' },
+		{ key: 'out_of_use', label: 'Tidak dipakai' }
+	] as const;
+
 	function download(name: string, rows: Parameters<typeof toCsv>[0]) {
 		downloadCsv(`${name}-${from}-${to}.csv`, toCsv(rows));
 	}
@@ -96,6 +110,15 @@
 			download('rl3-1', [
 				['Ruang', ...censusColumns.map((c) => c.label)],
 				...rows.map((w) => [w.unit_name, ...censusColumns.map((c) => w[c.key] as number | null)])
+			]);
+		} else if (view === 'beds') {
+			download('rl1-3', [
+				['Ruang', 'Kelas', ...bedColumns.map((c) => c.label)],
+				...beds.map((b) => [
+					b.unit_name,
+					t(`care_class.${b.care_class}`),
+					...bedColumns.map((c) => b[c.key])
+				])
 			]);
 		} else if (view === 'outpatient' && outpatient) {
 			download('rl5', [
@@ -198,6 +221,30 @@
 				</Table.Body>
 			</Table.Root>
 		</div>
+	</Card>
+{:else if view === 'beds'}
+	<Card
+		title="Tempat tidur per ruang dan kelas"
+		description="Keadaan sekarang, tidak mengikuti tanggal di atas."
+	>
+		<DataTable
+			columns={['Ruang', 'Kelas', ...bedColumns.map((c) => c.label)]}
+			rows={beds}
+			empty="Belum ada tempat tidur yang didaftarkan."
+		>
+			{#snippet row(b)}
+				<Table.Cell class="px-3 py-2">{b.unit_name}</Table.Cell>
+				<Table.Cell class="px-3 py-2">{t(`care_class.${b.care_class}`)}</Table.Cell>
+				{#each bedColumns as c (c.key)}
+					<Table.Cell class="px-3 py-2 tabular-nums">{num(b[c.key])}</Table.Cell>
+				{/each}
+			{/snippet}
+		</DataTable>
+		<p class="mt-3 text-sm font-semibold">
+			Jumlah {num(beds.reduce((n, b) => n + b.beds, 0))} tempat tidur, {num(
+				beds.reduce((n, b) => n + b.occupied, 0)
+			)} terisi.
+		</p>
 	</Card>
 {:else if view === 'outpatient' && outpatient}
 	<Card title="Kunjungan rawat jalan dan IGD">

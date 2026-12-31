@@ -655,6 +655,8 @@ const WHOLE: [Measure; 3] = minutes!("whole", "v.registered_at", "v.finished_at"
 const LAB: [Measure; 3] = minutes!("result", "o.ordered_at", "o.validated_at");
 const LAB_WORK: [Measure; 3] = minutes!("work", "o.collected_at", "o.validated_at");
 const RAD: [Measure; 3] = minutes!("result", "o.ordered_at", "rep.reported_at");
+const STUDY_WAIT: [Measure; 3] = minutes!("result", "s.ordered_at", "rep.released_at");
+const STUDY_WORK: [Measure; 3] = minutes!("work", "s.received_at", "rep.released_at");
 const RAD_WAIT: [Measure; 3] = minutes!("wait", "o.ordered_at", "o.performed_at");
 /// What the drug list says of a drug, read as `dr`.
 const DRUG_ITEM: &[Dimension] = &[
@@ -1169,6 +1171,199 @@ pub const DATASETS: &[Dataset] = &[
         clinical: true,
     },
     Dataset {
+        code: "births",
+        from: of_visit!(
+            "patient.birth b JOIN visit.visit v ON v.id = b.visit_id
+             LEFT JOIN core.employee att ON att.id = b.attendant_id"
+        ),
+        facility: "b.facility_id",
+        day: "(b.born_at AT TIME ZONE f.time_zone)::date",
+        at: Some("b.born_at"),
+        only: "b.voided_at IS NULL",
+        dimensions: &[
+            &[
+                coded(
+                    "birth_outcome",
+                    "b.outcome",
+                    "birth.outcome",
+                    &["live", "stillborn"],
+                ),
+                coded(
+                    "delivery",
+                    "b.delivery",
+                    "birth.delivery",
+                    &[
+                        "spontaneous",
+                        "assisted_breech",
+                        "vacuum",
+                        "forceps",
+                        "caesarean",
+                    ],
+                ),
+                coded(
+                    "child_sex",
+                    "b.sex",
+                    "sex",
+                    &["male", "female", "unknown"],
+                ),
+                coded(
+                    "birth_weight",
+                    "CASE WHEN b.weight_g < 1500 THEN 'very_low' WHEN b.weight_g < 2500 THEN 'low'
+                          WHEN b.weight_g < 4000 THEN 'normal' WHEN b.weight_g >= 4000 THEN 'high' END",
+                    "birth.weight",
+                    &["very_low", "low", "normal", "high"],
+                ),
+                coded(
+                    "gestation",
+                    "CASE WHEN b.gestation_weeks < 37 THEN 'preterm'
+                          WHEN b.gestation_weeks < 42 THEN 'term'
+                          WHEN b.gestation_weeks >= 42 THEN 'postterm' END",
+                    "birth.gestation",
+                    &["preterm", "term", "postterm"],
+                ),
+                text("attendant", "att.full_name"),
+                text("complication", "b.complication"),
+            ],
+            VISIT,
+            PATIENT,
+        ],
+        measures: &[
+            measure("births", "count(*)", Unit::Count),
+            measure("weight_average", "avg(b.weight_g)", Unit::Quantity),
+        ],
+        audience: Audience::Statistics,
+        clinical: true,
+    },
+    Dataset {
+        code: "deaths",
+        from: "patient.death d JOIN patient.patient p ON p.id = d.patient_id
+               JOIN core.facility f ON f.id = d.facility_id
+               LEFT JOIN visit.visit v ON v.id = d.visit_id
+               LEFT JOIN core.unit u ON u.id = v.unit_id",
+        facility: "d.facility_id",
+        day: "(d.died_at AT TIME ZONE f.time_zone)::date",
+        at: Some("d.died_at"),
+        only: "true",
+        dimensions: &[&[
+            coded(
+                "death_place",
+                "d.place",
+                "death.place",
+                &["here", "before_arrival", "home", "other_facility", "other"],
+            ),
+            text(
+                "underlying_cause",
+                "nullif(concat_ws(' ', d.underlying_code, d.underlying_cause), '')",
+            ),
+            text("immediate_cause", "d.immediate_cause"),
+            text("unit", "u.name"),
+            coded("sex", "p.sex", "sex", &["male", "female", "unknown"]),
+            coded(
+                "age_group",
+                "CASE WHEN d.died_at::date - p.birth_date < 7 THEN 'd0_6'
+                      WHEN d.died_at::date - p.birth_date < 29 THEN 'd7_28'
+                      WHEN age(d.died_at::date, p.birth_date) < interval '1 year' THEN 'd29_1y'
+                      WHEN age(d.died_at::date, p.birth_date) < interval '5 years' THEN 'y1_4'
+                      WHEN age(d.died_at::date, p.birth_date) < interval '15 years' THEN 'y5_14'
+                      WHEN age(d.died_at::date, p.birth_date) < interval '25 years' THEN 'y15_24'
+                      WHEN age(d.died_at::date, p.birth_date) < interval '45 years' THEN 'y25_44'
+                      WHEN age(d.died_at::date, p.birth_date) < interval '65 years' THEN 'y45_64'
+                      ELSE 'y65' END",
+                "report.age",
+                AGE_GROUPS,
+            ),
+            text("regency", "nullif(initcap(trim(p.regency)), '')"),
+        ]],
+        measures: &[measure("deaths", "count(*)", Unit::Count)],
+        audience: Audience::Statistics,
+        clinical: true,
+    },
+    Dataset {
+        code: "immunizations",
+        from: "emr.immunization i JOIN patient.patient p ON p.id = i.patient_id
+               JOIN core.facility f ON f.id = i.facility_id",
+        facility: "i.facility_id",
+        day: "i.given_on",
+        at: None,
+        only: "i.removed_at IS NULL",
+        dimensions: &[&[
+            text("vaccine", "i.vaccine"),
+            text("dose_number", "i.dose_number::text"),
+            coded(
+                "given_elsewhere",
+                "CASE WHEN i.elsewhere THEN 'yes' ELSE 'no' END",
+                "report.yes_no",
+                YES_NO,
+            ),
+            text("batch", "i.batch_no"),
+            coded(
+                "had_reaction",
+                "CASE WHEN i.reaction IS NULL THEN 'no' ELSE 'yes' END",
+                "report.yes_no",
+                YES_NO,
+            ),
+            coded("sex", "p.sex", "sex", &["male", "female", "unknown"]),
+            text("village", "nullif(initcap(trim(p.village)), '')"),
+        ]],
+        measures: &[
+            measure("immunizations", "count(*)", Unit::Count),
+            measure("patients", "count(DISTINCT i.patient_id)", Unit::Count),
+        ],
+        audience: Audience::Statistics,
+        clinical: true,
+    },
+    Dataset {
+        code: "lab_studies",
+        from: of_visit!(
+            "lab.study s JOIN visit.visit v ON v.id = s.visit_id
+             LEFT JOIN LATERAL (SELECT min(r.released_at) AS released_at
+                 FROM lab.study_report r WHERE r.study_id = s.id) rep ON true"
+        ),
+        facility: "s.facility_id",
+        day: "(s.ordered_at AT TIME ZONE f.time_zone)::date",
+        at: Some("s.ordered_at"),
+        only: "true",
+        dimensions: &[
+            &[
+                coded(
+                    "study_kind",
+                    "s.kind",
+                    "lab.study.kind",
+                    &["pathology", "microbiology"],
+                ),
+                text("exam", "s.exam_name"),
+                text("specimen", "s.specimen"),
+                coded(
+                    "priority",
+                    "s.priority",
+                    "lab.priority",
+                    &["routine", "urgent"],
+                ),
+                coded(
+                    "order_status",
+                    "s.status",
+                    "lab.study.status",
+                    &["ordered", "received", "reported", "cancelled"],
+                ),
+            ],
+            VISIT,
+            DISEASE,
+            PATIENT,
+        ],
+        measures: &[
+            measure("exams", "count(*)", Unit::Count),
+            PATIENTS,
+            STUDY_WAIT[0],
+            STUDY_WAIT[1],
+            STUDY_WAIT[2],
+            STUDY_WORK[0],
+            STUDY_WORK[1],
+            STUDY_WORK[2],
+        ],
+        audience: Audience::Statistics,
+        clinical: true,
+    },
+    Dataset {
         code: "radiology",
         from: of_visit!(
             "radiology.\"order\" o JOIN visit.visit v ON v.id = o.visit_id
@@ -1199,6 +1394,12 @@ pub const DATASETS: &[Dataset] = &[
                     "radiology.status",
                     &["ordered", "performed", "reported", "cancelled"],
                 ),
+                coded(
+                    "dose_unit",
+                    "o.dose_unit",
+                    "radiology.dose_unit",
+                    &["mgy", "mgy_cm", "gy_cm2", "mgy_cm2", "msv"],
+                ),
             ],
             VISIT,
             PATIENT,
@@ -1212,6 +1413,9 @@ pub const DATASETS: &[Dataset] = &[
             RAD[0],
             RAD[1],
             RAD[2],
+            measure("exposures", "sum(o.exposures)", Unit::Quantity),
+            measure("dose_average", "avg(o.dose)", Unit::Quantity),
+            measure("dose_most", "max(o.dose)", Unit::Quantity),
         ],
         audience: Audience::Statistics,
         clinical: true,
