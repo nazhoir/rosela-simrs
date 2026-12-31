@@ -77,19 +77,21 @@
 					Ganti DPJP
 				</Button>
 			{/if}
-			<a
-				class="inline-flex h-8 items-center rounded-md border px-3 text-sm font-medium hover:bg-muted"
+			<Button
+				size="sm"
+				variant="outline"
 				href="{resolve('/(app)/nutrition')}?visit={current.visit.id}"
 			>
 				Diet dan gizi
-			</a>
+			</Button>
 			{#if can.surgery}
-				<a
-					class="inline-flex h-8 items-center rounded-md border px-3 text-sm font-medium hover:bg-muted"
+				<Button
+					size="sm"
+					variant="outline"
 					href="{resolve('/(app)/surgery')}?visit={current.visit.id}"
 				>
 					Jadwalkan operasi
-				</a>
+				</Button>
 			{/if}
 			{#if can.discharge}
 				<Button size="sm" onclick={() => onaction('discharge')}>Pulangkan</Button>

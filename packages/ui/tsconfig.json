@@ -1,5 +1,8 @@
 {
 	"extends": "@rosela/config/tsconfig.base.json",
-	"compilerOptions": { "verbatimModuleSyntax": true },
+	"compilerOptions": {
+		"verbatimModuleSyntax": true,
+		"paths": { "@rosela/ui/*": ["./src/*"] }
+	},
 	"include": ["src"]
 }

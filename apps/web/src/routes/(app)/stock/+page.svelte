@@ -5,7 +5,18 @@
 <script lang="ts">
 	import type { Schemas } from '@rosela/api-client';
 	import { errorText, t } from '@rosela/i18n';
-	import { Badge, Button, Card, DataTable, Field, Input, Select } from '@rosela/ui';
+	import {
+		Badge,
+		Button,
+		Card,
+		Checkbox,
+		DataTable,
+		Field,
+		Input,
+		Select,
+		Table,
+		Tabs
+	} from '@rosela/ui';
 	import { api } from '#lib/api.js';
 	import FormError from '#lib/components/form-error.svelte';
 	import { formatDate } from '#lib/format.js';
@@ -106,22 +117,13 @@
 			jalan, batch yang kedaluwarsa paling awal lebih dulu.
 		</p>
 	</div>
-	<div class="flex flex-wrap gap-1.5" role="tablist" aria-label="Bagian gudang farmasi">
-		{#each tabs as [key, label] (key)}
-			<Button
-				size="sm"
-				role="tab"
-				aria-selected={tab === key}
-				variant={tab === key ? 'default' : 'outline'}
-				onclick={() => {
-					tab = key;
-					notice = null;
-				}}
-			>
-				{label}
-			</Button>
-		{/each}
-	</div>
+	<Tabs.Root bind:value={() => tab, (v) => (tab = v as Tab)} onValueChange={() => (notice = null)}>
+		<Tabs.List aria-label="Bagian gudang farmasi" class="h-auto flex-wrap">
+			{#each tabs as [key, label] (key)}
+				<Tabs.Trigger value={key} class="px-3">{label}</Tabs.Trigger>
+			{/each}
+		</Tabs.List>
+	</Tabs.Root>
 </div>
 
 {#if canManage && activeStores.length > 0}
@@ -141,9 +143,13 @@
 {#if stores.length === 0 && canManage && tab !== 'setup'}
 	<p class="rounded-md border border-dashed px-4 py-3 text-sm text-muted-foreground">
 		Belum ada gudang. Buat gudang dan depo di bagian
-		<button class="font-semibold text-primary underline" onclick={() => (tab = 'setup')}>
+		<Button
+			variant="link"
+			class="h-auto p-0 font-semibold text-primary underline"
+			onclick={() => (tab = 'setup')}
+		>
 			Gudang dan pemasok
-		</button>. Selama belum ada depo rawat jalan, penyerahan resep tidak mengurangi stok.
+		</Button>. Selama belum ada depo rawat jalan, penyerahan resep tidak mengurangi stok.
 	</p>
 {/if}
 
@@ -160,7 +166,7 @@
 				<Input id="q" bind:value={q} placeholder="Nama, generik atau kode" />
 			</Field>
 			<label class="flex min-h-11 items-center gap-2 text-sm">
-				<input type="checkbox" bind:checked={lowOnly} /> Hanya stok menipis
+				<Checkbox bind:checked={lowOnly} /> Hanya stok menipis
 			</label>
 		</div>
 		<DataTable
@@ -169,28 +175,30 @@
 			empty="Belum ada obat aktif."
 		>
 			{#snippet row(l)}
-				<td class="px-3 py-2 font-mono text-xs">{l.code}</td>
-				<td class="px-3 py-2 font-medium">{l.name} {l.strength ?? ''}</td>
-				<td class="px-3 py-2 tabular-nums">{Number(l.quantity)} {l.unit}</td>
-				<td class="px-3 py-2 text-muted-foreground tabular-nums">{Number(l.min_stock)}</td>
-				<td class="px-3 py-2">
+				<Table.Cell class="px-3 py-2 font-mono text-xs">{l.code}</Table.Cell>
+				<Table.Cell class="px-3 py-2 font-medium">{l.name} {l.strength ?? ''}</Table.Cell>
+				<Table.Cell class="px-3 py-2 tabular-nums">{Number(l.quantity)} {l.unit}</Table.Cell>
+				<Table.Cell class="px-3 py-2 text-muted-foreground tabular-nums">
+					{Number(l.min_stock)}
+				</Table.Cell>
+				<Table.Cell class="px-3 py-2">
 					{#if l.nearest_expiry}
 						<Badge tone={expiryTone(l.nearest_expiry)}>{formatDate(l.nearest_expiry)}</Badge>
 					{:else}-{/if}
-				</td>
-				<td class="px-3 py-2">
+				</Table.Cell>
+				<Table.Cell class="px-3 py-2">
 					<span class="flex flex-wrap gap-1">
 						<Badge tone={l.low ? 'danger' : 'success'}>{l.low ? 'Menipis' : 'Cukup'}</Badge>
 						{#if Number(l.expired) > 0}
 							<Badge tone="danger">Kedaluwarsa {Number(l.expired)}</Badge>
 						{/if}
 					</span>
-				</td>
-				<td class="px-3 py-2 text-right">
+				</Table.Cell>
+				<Table.Cell class="px-3 py-2 text-right">
 					<Button size="sm" variant="ghost" onclick={() => details?.show(l, storeFilter)}>
 						Rincian
 					</Button>
-				</td>
+				</Table.Cell>
 			{/snippet}
 		</DataTable>
 	</Card>

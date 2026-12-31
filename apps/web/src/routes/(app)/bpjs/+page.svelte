@@ -5,7 +5,18 @@
 <script lang="ts">
 	import type { Schemas } from '@rosela/api-client';
 	import { errorText, formatDateTime, t } from '@rosela/i18n';
-	import { Badge, Button, Card, DataTable, Dialog, Field, Input, Select } from '@rosela/ui';
+	import {
+		Badge,
+		Button,
+		Card,
+		Checkbox,
+		DataTable,
+		Dialog,
+		Field,
+		Input,
+		Select,
+		Table
+	} from '@rosela/ui';
 	import { onMount } from 'svelte';
 	import { api } from '#lib/api.js';
 	import AplicaresCard from '#lib/components/aplicares-card.svelte';
@@ -241,13 +252,13 @@
 {#snippet codeTable(kind: 'unit' | 'doctor', rows: Schemas['BpjsMapping'][], empty: string)}
 	<DataTable columns={['Nama', 'Kode BPJS', '']} {rows} {empty}>
 		{#snippet row(x)}
-			<td class="px-3 py-2">{x.name}</td>
-			<td class="px-3 py-2 {x.code ? 'font-mono' : 'text-muted-foreground'}">
+			<Table.Cell class="px-3 py-2">{x.name}</Table.Cell>
+			<Table.Cell class="px-3 py-2 {x.code ? 'font-mono' : 'text-muted-foreground'}">
 				{x.code ?? 'Belum diisi'}
-			</td>
-			<td class="px-3 py-2 text-right">
+			</Table.Cell>
+			<Table.Cell class="px-3 py-2 text-right">
 				<Button size="sm" variant="ghost" onclick={() => openMapping(kind, x)}>Ubah</Button>
-			</td>
+			</Table.Cell>
 		{/snippet}
 	</DataTable>
 {/snippet}
@@ -272,7 +283,7 @@
 >
 	<form class="grid gap-3" onsubmit={save}>
 		<label class="flex items-center gap-2 text-sm">
-			<input type="checkbox" bind:checked={form.enabled} />
+			<Checkbox bind:checked={form.enabled} />
 			Aktifkan BPJS VClaim
 		</label>
 		<div class="grid gap-3 sm:grid-cols-2">
@@ -319,7 +330,7 @@
 >
 	<form class="grid gap-3" onsubmit={saveAntrean}>
 		<label class="flex items-center gap-2 text-sm">
-			<input type="checkbox" bind:checked={antreanForm.enabled} />
+			<Checkbox bind:checked={antreanForm.enabled} />
 			Aktifkan antrean online
 		</label>
 		<div class="grid gap-3 sm:grid-cols-2">

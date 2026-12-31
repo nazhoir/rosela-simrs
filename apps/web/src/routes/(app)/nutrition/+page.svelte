@@ -6,7 +6,7 @@
 <script lang="ts">
 	import type { Schemas } from '@rosela/api-client';
 	import { errorText, t } from '@rosela/i18n';
-	import { Button, Card, Field, Input } from '@rosela/ui';
+	import { Button, Card, Empty, Field, Input } from '@rosela/ui';
 	import { onMount } from 'svelte';
 	import { page } from '$app/state';
 	import { api } from '#lib/api.js';
@@ -177,9 +177,11 @@
 					oncare={() => startForm('care')}
 				/>
 			{:else}
-				<p class="rounded-xl border bg-card p-6 text-muted-foreground">
-					Pilih nama pasien untuk mengatur diet, skrining gizi dan asuhan gizi.
-				</p>
+				<Empty.Root class="border bg-card">
+					<Empty.Description>
+						Pilih nama pasien untuk mengatur diet, skrining gizi dan asuhan gizi.
+					</Empty.Description>
+				</Empty.Root>
 			{/if}
 		</section>
 	</div>

@@ -3,7 +3,7 @@
 <script lang="ts">
 	import type { Schemas } from '@rosela/api-client';
 	import { errorText, t } from '@rosela/i18n';
-	import { Badge, Button, Card, DataTable, Dialog, Field, Input, Select } from '@rosela/ui';
+	import { Badge, Button, Card, DataTable, Dialog, Field, Input, Select, Table } from '@rosela/ui';
 	import { onMount } from 'svelte';
 	import { resolve } from '$app/paths';
 	import { api } from '#lib/api.js';
@@ -92,10 +92,10 @@
 
 <div class="grid grid-cols-2 gap-3 sm:grid-cols-4">
 	{#each [['Semua', counts.all], ['Dalam antrean', counts.open], ['Selesai', counts.finished], ['Batal', counts.cancelled]] as [label, n] (label)}
-		<div class="rounded-xl border bg-card p-4">
+		<Card>
 			<p class="text-sm text-muted-foreground">{label}</p>
 			<p class="font-heading text-2xl font-extrabold tabular-nums">{n}</p>
-		</div>
+		</Card>
 	{/each}
 </div>
 
@@ -125,8 +125,8 @@
 		empty="Belum ada kunjungan."
 	>
 		{#snippet row(v)}
-			<td class="px-3 py-2 font-mono font-semibold">{v.queue_code}</td>
-			<td class="px-3 py-2">
+			<Table.Cell class="px-3 py-2 font-mono font-semibold">{v.queue_code}</Table.Cell>
+			<Table.Cell class="px-3 py-2">
 				<a
 					class="font-semibold hover:underline"
 					href={resolve('/(app)/patients/[id]', { id: v.patient_id })}
@@ -136,21 +136,21 @@
 				<span class="block text-xs text-muted-foreground">
 					{v.mrn} · {sexShort(v.sex)} · {v.age_years} th
 				</span>
-			</td>
-			<td class="px-3 py-2">{v.unit_name}</td>
-			<td class="px-3 py-2">{v.practitioner_name ?? '-'}</td>
-			<td class="px-3 py-2 tabular-nums">
+			</Table.Cell>
+			<Table.Cell class="px-3 py-2">{v.unit_name}</Table.Cell>
+			<Table.Cell class="px-3 py-2">{v.practitioner_name ?? '-'}</Table.Cell>
+			<Table.Cell class="px-3 py-2 tabular-nums">
 				{formatTime(v.registered_at)}
 				<span class="block text-xs text-muted-foreground">{t(`visit.source.${v.source}`)}</span>
-			</td>
-			<td class="px-3 py-2">
+			</Table.Cell>
+			<Table.Cell class="px-3 py-2">
 				<Badge tone={tone(v.status)}>{t(`visit.status.${v.status}`)}</Badge>
-			</td>
-			<td class="px-3 py-2 text-right">
+			</Table.Cell>
+			<Table.Cell class="px-3 py-2 text-right">
 				{#if session.can('visit.visit.manage') && ['waiting', 'ready', 'called', 'skipped'].includes(v.status)}
 					<Button size="sm" variant="ghost" onclick={() => start(v)}>Batalkan</Button>
 				{/if}
-			</td>
+			</Table.Cell>
 		{/snippet}
 	</DataTable>
 </Card>

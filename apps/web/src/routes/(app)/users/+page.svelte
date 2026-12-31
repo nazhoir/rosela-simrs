@@ -13,8 +13,11 @@
 		DataTable,
 		Dialog,
 		Field,
+		FieldLegend,
+		FieldSet,
 		Input,
-		Select
+		Select,
+		Table
 	} from '@rosela/ui';
 	import { onMount } from 'svelte';
 	import { api } from '#lib/api.js';
@@ -255,21 +258,21 @@
 					{/each}
 				</Select>
 			</Field>
-			<fieldset class="grid gap-2">
-				<legend class="mb-1.5 text-sm font-medium">{t('users.roles')}</legend>
+			<FieldSet class="grid gap-2">
+				<FieldLegend class="mb-1.5 text-sm font-medium">{t('users.roles')}</FieldLegend>
 				{#each roles as role (role.id)}
 					<label class="flex items-center gap-2 text-sm">
 						<Checkbox
 							checked={form.role_ids.includes(role.id)}
-							onchange={(e) => {
-								form.role_ids = toggle(form.role_ids, role.id, e.currentTarget.checked);
+							onCheckedChange={(checked) => {
+								form.role_ids = toggle(form.role_ids, role.id, checked);
 							}}
 						/>
 						{role.name}
 					</label>
 				{/each}
 				{#if errors.role_ids}<p class="text-sm text-destructive">{errors.role_ids}</p>{/if}
-			</fieldset>
+			</FieldSet>
 		</div>
 		<FormActions loading={busy} oncancel={() => (adding = false)} />
 	</form>
@@ -305,23 +308,22 @@
 						{/each}
 					</Select>
 				</Field>
-				<fieldset class="grid gap-2">
-					<legend class="mb-1.5 text-sm font-medium">{t('users.roles')}</legend>
+				<FieldSet class="grid gap-2">
+					<FieldLegend class="mb-1.5 text-sm font-medium">{t('users.roles')}</FieldLegend>
 					{#each roles as role (role.id)}
 						<label class="flex items-center gap-2 text-sm">
 							<Checkbox
 								checked={editing.role_ids.includes(role.id)}
 								disabled={editing.user.id === session.me?.user_id}
-								onchange={(e) => {
-									if (editing)
-										editing.role_ids = toggle(editing.role_ids, role.id, e.currentTarget.checked);
+								onCheckedChange={(checked) => {
+									if (editing) editing.role_ids = toggle(editing.role_ids, role.id, checked);
 								}}
 							/>
 							{role.name}
 						</label>
 					{/each}
 					<p class="text-sm text-muted-foreground">{t('users.remove_help')}</p>
-				</fieldset>
+				</FieldSet>
 				<FormActions loading={busy} oncancel={() => (editing = null)} />
 			</form>
 			{#if editing.user.id !== session.me?.user_id}
@@ -384,7 +386,7 @@
 		empty={t('users.empty')}
 	>
 		{#snippet row(u)}
-			<td class="px-3 py-2">
+			<Table.Cell class="px-3 py-2">
 				<div class="font-medium">
 					{u.display_name}
 					{#if u.id === session.me?.user_id}<span class="text-muted-foreground">
@@ -395,9 +397,9 @@
 					@{u.username}{#if u.employee_id && employeeName(u.employee_id)}
 						· {employeeName(u.employee_id)}{/if}
 				</div>
-			</td>
-			<td class="px-3 py-2">{u.role_ids.map(roleName).join(', ')}</td>
-			<td class="px-3 py-2">
+			</Table.Cell>
+			<Table.Cell class="px-3 py-2">{u.role_ids.map(roleName).join(', ')}</Table.Cell>
+			<Table.Cell class="px-3 py-2">
 				<div class="flex flex-wrap gap-1">
 					<Badge tone={u.is_active ? 'success' : 'neutral'}>
 						{u.is_active ? t('users.active') : t('users.inactive')}
@@ -405,13 +407,13 @@
 					{#if u.must_change_password}<Badge tone="primary">{t('users.must_change')}</Badge>{/if}
 					{#if !u.mfa_enabled}<Badge>{t('users.mfa_off')}</Badge>{/if}
 				</div>
-			</td>
-			<td class="px-3 py-2 text-muted-foreground">{lastLogin(u.last_login_at)}</td>
-			<td class="px-3 py-2 text-right">
+			</Table.Cell>
+			<Table.Cell class="px-3 py-2 text-muted-foreground">{lastLogin(u.last_login_at)}</Table.Cell>
+			<Table.Cell class="px-3 py-2 text-right">
 				{#if canManage}
 					<Button variant="ghost" size="sm" onclick={() => edit(u)}>{t('users.edit')}</Button>
 				{/if}
-			</td>
+			</Table.Cell>
 		{/snippet}
 	</DataTable>
 </Card>

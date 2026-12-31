@@ -4,7 +4,7 @@
 <script lang="ts">
 	import type { Schemas } from '@rosela/api-client';
 	import { errorText, formatDateTime, t } from '@rosela/i18n';
-	import { Badge, Button, Dialog, Field, Input, Select } from '@rosela/ui';
+	import { Badge, Button, Card, Dialog, Field, Input, Select, Table } from '@rosela/ui';
 	import { untrack } from 'svelte';
 	import { api } from '#lib/api.js';
 	import CodeSearch from '#lib/components/code-search.svelte';
@@ -176,7 +176,7 @@
 </script>
 
 <FormError message={open ? null : failure} />
-<section class="grid gap-3 rounded-xl border bg-card p-5">
+<Card contentClass="grid gap-3">
 	<div class="flex flex-wrap items-center justify-between gap-2">
 		<h2 class="text-lg font-bold">
 			{rec.inpatient ? 'Resep elektronik rawat inap' : 'Resep elektronik ke Farmasi rawat jalan'}
@@ -186,46 +186,46 @@
 		{/if}
 	</div>
 	<div class="overflow-x-auto">
-		<table class="w-full text-left text-sm">
-			<thead class="border-b text-muted-foreground">
-				<tr>
-					<th class="px-2 py-2 font-medium">Obat</th>
-					<th class="px-2 py-2 font-medium">Dosis</th>
-					<th class="px-2 py-2 font-medium">Aturan pakai</th>
-					<th class="px-2 py-2 font-medium">Rute</th>
-					<th class="px-2 py-2 font-medium">Jumlah</th>
-					<th class="px-2 py-2"></th>
-				</tr>
-			</thead>
-			<tbody class="divide-y">
+		<Table.Root class="w-full text-left text-sm">
+			<Table.Header class="border-b text-muted-foreground">
+				<Table.Row>
+					<Table.Head class="px-2 py-2 font-medium">Obat</Table.Head>
+					<Table.Head class="px-2 py-2 font-medium">Dosis</Table.Head>
+					<Table.Head class="px-2 py-2 font-medium">Aturan pakai</Table.Head>
+					<Table.Head class="px-2 py-2 font-medium">Rute</Table.Head>
+					<Table.Head class="px-2 py-2 font-medium">Jumlah</Table.Head>
+					<Table.Head class="px-2 py-2"></Table.Head>
+				</Table.Row>
+			</Table.Header>
+			<Table.Body class="divide-y">
 				{#each items as i, n (n)}
-					<tr>
-						<td class="px-2 py-2 font-medium">{i.drug_name}</td>
-						<td class="px-2 py-2">{i.dose}</td>
-						<td class="px-2 py-2">
+					<Table.Row>
+						<Table.Cell class="px-2 py-2 font-medium">{i.drug_name}</Table.Cell>
+						<Table.Cell class="px-2 py-2">{i.dose}</Table.Cell>
+						<Table.Cell class="px-2 py-2">
 							{i.frequency}
 							{#if i.instructions}
 								<span class="block text-xs text-muted-foreground">{i.instructions}</span>
 							{/if}
-						</td>
-						<td class="px-2 py-2">{t(`route.${i.route}`)}</td>
-						<td class="px-2 py-2 tabular-nums">{Number(i.quantity)}</td>
-						<td class="px-2 py-2 text-right whitespace-nowrap">
+						</Table.Cell>
+						<Table.Cell class="px-2 py-2">{t(`route.${i.route}`)}</Table.Cell>
+						<Table.Cell class="px-2 py-2 tabular-nums">{Number(i.quantity)}</Table.Cell>
+						<Table.Cell class="px-2 py-2 text-right whitespace-nowrap">
 							{#if editable}
 								<Button size="sm" variant="ghost" onclick={() => openDrug(n)}>Ubah</Button>
 								<Button size="sm" variant="ghost" onclick={() => removeDrug(n)}>Hapus</Button>
 							{/if}
-						</td>
-					</tr>
+						</Table.Cell>
+					</Table.Row>
 				{:else}
-					<tr>
-						<td colspan="6" class="px-2 py-4 text-center text-muted-foreground">
+					<Table.Row>
+						<Table.Cell colspan={6} class="px-2 py-4 text-center text-muted-foreground">
 							Belum ada obat.
-						</td>
-					</tr>
+						</Table.Cell>
+					</Table.Row>
 				{/each}
-			</tbody>
-		</table>
+			</Table.Body>
+		</Table.Root>
 	</div>
 	{#if editable}
 		<div class="grid gap-3 sm:grid-cols-2 sm:items-end">
@@ -267,7 +267,7 @@
 			</ul>
 		</div>
 	{/if}
-</section>
+</Card>
 
 <Dialog
 	{open}

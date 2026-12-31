@@ -3,6 +3,7 @@
      against the reference, validation and the printed report; and the list
      of tests the laboratory offers. -->
 <script lang="ts">
+	import { Empty } from '@rosela/ui';
 	import type { Schemas } from '@rosela/api-client';
 	import { errorText, t } from '@rosela/i18n';
 	import { api } from '#lib/api.js';
@@ -154,9 +155,11 @@
 					oncancel={cancel}
 				/>
 			{:else}
-				<p class="rounded-xl border bg-card p-6 text-muted-foreground">
-					Pilih permintaan di daftar untuk mengambil sampel, mengisi hasil atau memvalidasi.
-				</p>
+				<Empty.Root class="border bg-card">
+					<Empty.Description>
+						Pilih permintaan di daftar untuk mengambil sampel, mengisi hasil atau memvalidasi.
+					</Empty.Description>
+				</Empty.Root>
 			{/if}
 		</section>
 	</div>

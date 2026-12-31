@@ -49,8 +49,9 @@
 			{#each r.beds as b (b.bed_id)}
 				<li>
 					{#if b.occupant}
-						<button
-							class="grid w-full gap-0.5 rounded-lg border border-primary/40 bg-primary/5 p-2 text-left text-sm hover:bg-primary/10 {selected ===
+						<Button
+							variant="outline"
+							class="h-auto justify-stretch text-left font-normal whitespace-normal grid w-full gap-0.5 rounded-lg border border-primary/40 bg-primary/5 p-2 text-left text-sm hover:bg-primary/10 {selected ===
 							b.occupant.visit_id
 								? 'ring-2 ring-primary'
 								: ''}"
@@ -66,7 +67,7 @@
 							<span class="truncate text-xs text-muted-foreground">
 								{b.occupant.mrn} · {sexShort(b.occupant.sex)} · {b.occupant.attending_name}
 							</span>
-						</button>
+						</Button>
 					{:else}
 						<div class="grid gap-1 rounded-lg border p-2 text-sm">
 							<span class="flex items-center justify-between">

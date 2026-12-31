@@ -4,7 +4,7 @@
 <script lang="ts">
 	import type { Schemas } from '@rosela/api-client';
 	import { errorText, t } from '@rosela/i18n';
-	import { Badge, Button, Dialog, Field, Input, Select } from '@rosela/ui';
+	import { Badge, Button, Card, Dialog, Field, Input, Select } from '@rosela/ui';
 	import { api } from '#lib/api.js';
 	import CodeSearch from '#lib/components/code-search.svelte';
 	import FormActions from '#lib/components/form-actions.svelte';
@@ -115,7 +115,7 @@
 </script>
 
 <FormError message={dialog ? null : failure} />
-<section class="grid gap-3 rounded-xl border bg-card p-5">
+<Card contentClass="grid gap-3">
 	<h2 class="text-lg font-bold">Diagnosis ICD-10</h2>
 	<ul class="grid gap-2">
 		{#each rec.diagnoses as d (d.id)}
@@ -157,9 +157,9 @@
 			<Button size="sm" variant="outline" onclick={openDiagnosis}>Tambah diagnosis</Button>
 		</div>
 	{/if}
-</section>
+</Card>
 
-<section class="grid gap-3 rounded-xl border bg-card p-5">
+<Card contentClass="grid gap-3">
 	<h2 class="text-lg font-bold">Tindakan ICD-9-CM</h2>
 	<ul class="grid gap-2">
 		{#each rec.procedures as p (p.id)}
@@ -196,7 +196,7 @@
 				{c.display}{/snippet}
 		</CodeSearch>
 	{/if}
-</section>
+</Card>
 
 <Dialog open={dialog === 'diagnosis'} title="Tambah diagnosis" error={failure} onclose={close}>
 	<form class="grid gap-4" onsubmit={addDiagnosis}>

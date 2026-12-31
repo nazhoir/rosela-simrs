@@ -4,7 +4,7 @@
 <script lang="ts">
 	import type { Schemas } from '@rosela/api-client';
 	import { errorText, t } from '@rosela/i18n';
-	import { Badge, Button, Card, Dialog, Field, Input, Select, Textarea } from '@rosela/ui';
+	import { Badge, Button, Card, Dialog, Field, Input, Select, Table, Textarea } from '@rosela/ui';
 	import { api } from '#lib/api.js';
 	import FormActions from '#lib/components/form-actions.svelte';
 	import FormError from '#lib/components/form-error.svelte';
@@ -142,32 +142,38 @@
 		</Card>
 
 		<Card title="Presensi 30 hari terakhir">
-			<table class="w-full text-sm">
-				<thead class="text-left text-xs text-muted-foreground">
-					<tr>
-						<th class="py-1">Tanggal</th>
-						<th class="py-1">Shift</th>
-						<th class="py-1">Masuk</th>
-						<th class="py-1">Pulang</th>
-						<th class="py-1 text-right">Terlambat</th>
-					</tr>
-				</thead>
-				<tbody>
+			<Table.Root class="w-full text-sm">
+				<Table.Header class="text-left text-xs text-muted-foreground">
+					<Table.Row>
+						<Table.Head class="py-1">Tanggal</Table.Head>
+						<Table.Head class="py-1">Shift</Table.Head>
+						<Table.Head class="py-1">Masuk</Table.Head>
+						<Table.Head class="py-1">Pulang</Table.Head>
+						<Table.Head class="py-1 text-right">Terlambat</Table.Head>
+					</Table.Row>
+				</Table.Header>
+				<Table.Body>
 					{#each data.recent as a (a.id)}
-						<tr class="border-t">
-							<td class="py-1">{formatDate(a.day)}</td>
-							<td class="py-1">{a.shift_code ?? '-'}</td>
-							<td class="py-1">{formatTime(a.clock_in_at)}</td>
-							<td class="py-1">{a.clock_out_at ? formatTime(a.clock_out_at) : '-'}</td>
-							<td class="py-1 text-right tabular-nums">
+						<Table.Row class="border-t">
+							<Table.Cell class="py-1">{formatDate(a.day)}</Table.Cell>
+							<Table.Cell class="py-1">{a.shift_code ?? '-'}</Table.Cell>
+							<Table.Cell class="py-1">{formatTime(a.clock_in_at)}</Table.Cell>
+							<Table.Cell class="py-1">
+								{a.clock_out_at ? formatTime(a.clock_out_at) : '-'}
+							</Table.Cell>
+							<Table.Cell class="py-1 text-right tabular-nums">
 								{a.late_minutes ? `${a.late_minutes} menit` : ''}
-							</td>
-						</tr>
+							</Table.Cell>
+						</Table.Row>
 					{:else}
-						<tr><td class="py-2 text-muted-foreground" colspan="5">Belum ada presensi.</td></tr>
+						<Table.Row>
+							<Table.Cell class="py-2 text-muted-foreground" colspan={5}>
+								Belum ada presensi.
+							</Table.Cell>
+						</Table.Row>
 					{/each}
-				</tbody>
-			</table>
+				</Table.Body>
+			</Table.Root>
 		</Card>
 
 		<Card title="Cuti dan izin">

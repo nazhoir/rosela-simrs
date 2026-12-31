@@ -5,7 +5,7 @@
 	import type { Schemas } from '@rosela/api-client';
 	import { scheduleForm } from '@rosela/forms';
 	import { errorText, t } from '@rosela/i18n';
-	import { Badge, Button, Card, DataTable, Dialog, Field, Input, Select } from '@rosela/ui';
+	import { Badge, Button, Card, DataTable, Dialog, Field, Input, Select, Table } from '@rosela/ui';
 	import { onMount } from 'svelte';
 	import { api } from '#lib/api.js';
 	import ActiveBadge from '#lib/components/active-badge.svelte';
@@ -141,24 +141,24 @@
 <Card>
 	<DataTable columns={['Hari', 'Poli', 'Tenaga medis', 'Jam', 'Kuota', 'Status', '']} rows={items}>
 		{#snippet row(s)}
-			<td class="px-3 py-2">{t(`weekday.${s.weekday}`)}</td>
-			<td class="px-3 py-2">{s.unit_name}</td>
-			<td class="px-3 py-2">
+			<Table.Cell class="px-3 py-2">{t(`weekday.${s.weekday}`)}</Table.Cell>
+			<Table.Cell class="px-3 py-2">{s.unit_name}</Table.Cell>
+			<Table.Cell class="px-3 py-2">
 				{s.employee_name}
 				{#if !s.employee_active}<Badge tone="danger">Pegawai nonaktif</Badge>{/if}
-			</td>
-			<td class="px-3 py-2 tabular-nums">{s.starts_at}–{s.ends_at}</td>
-			<td class="px-3 py-2 tabular-nums">{s.quota ?? 'Tanpa batas'}</td>
-			<td class="px-3 py-2">
+			</Table.Cell>
+			<Table.Cell class="px-3 py-2 tabular-nums">{s.starts_at}–{s.ends_at}</Table.Cell>
+			<Table.Cell class="px-3 py-2 tabular-nums">{s.quota ?? 'Tanpa batas'}</Table.Cell>
+			<Table.Cell class="px-3 py-2">
 				<ActiveBadge active={s.is_active} />
-			</td>
-			<td class="px-3 py-2 text-right">
+			</Table.Cell>
+			<Table.Cell class="px-3 py-2 text-right">
 				{#if session.can('core.schedule.manage')}
 					<Button size="sm" variant="ghost" onclick={() => toggle(s)}>
 						{s.is_active ? 'Nonaktifkan' : 'Aktifkan'}
 					</Button>
 				{/if}
-			</td>
+			</Table.Cell>
 		{/snippet}
 	</DataTable>
 </Card>

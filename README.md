@@ -42,7 +42,7 @@ crates/
   local-kv/       small Redis-compatible store inside the desktop app (single-PC mode)
 packages/
   api-client/  TypeScript client generated from OpenAPI (Apache-2.0)
-  ui/          shadcn-svelte style components
+  ui/          shadcn-svelte components and the forms built from them (docs/ui.md)
   forms/       Zod validation schemas shared by every client
   i18n/        Indonesian text per message code
   tokens/      colours, spacing, typography

@@ -3,7 +3,7 @@
 <script lang="ts">
 	import type { Schemas } from '@rosela/api-client';
 	import { formatDateTime, formatRupiah, t } from '@rosela/i18n';
-	import { Button, Card, DataTable, Dialog } from '@rosela/ui';
+	import { Button, Card, DataTable, Dialog, Table } from '@rosela/ui';
 	import { api } from '#lib/api.js';
 	import { formatDate } from '#lib/format.js';
 	import { session } from '#lib/session.svelte.js';
@@ -38,16 +38,18 @@
 		empty="Belum ada penerimaan, mutasi atau stok opname."
 	>
 		{#snippet row(d)}
-			<td class="px-3 py-2 text-xs">{formatDateTime(d.created_at)}</td>
-			<td class="px-3 py-2 font-mono text-xs">{d.number}</td>
-			<td class="px-3 py-2">{t(`stock_document.${d.kind}`)}</td>
-			<td class="px-3 py-2">{d.store_name}</td>
-			<td class="px-3 py-2">{d.other_name ?? '-'}{d.reference ? ` · ${d.reference}` : ''}</td>
-			<td class="px-3 py-2 tabular-nums">{d.item_count}</td>
-			<td class="px-3 py-2">{d.user_name}</td>
-			<td class="px-3 py-2 text-right">
+			<Table.Cell class="px-3 py-2 text-xs">{formatDateTime(d.created_at)}</Table.Cell>
+			<Table.Cell class="px-3 py-2 font-mono text-xs">{d.number}</Table.Cell>
+			<Table.Cell class="px-3 py-2">{t(`stock_document.${d.kind}`)}</Table.Cell>
+			<Table.Cell class="px-3 py-2">{d.store_name}</Table.Cell>
+			<Table.Cell class="px-3 py-2">
+				{d.other_name ?? '-'}{d.reference ? ` · ${d.reference}` : ''}
+			</Table.Cell>
+			<Table.Cell class="px-3 py-2 tabular-nums">{d.item_count}</Table.Cell>
+			<Table.Cell class="px-3 py-2">{d.user_name}</Table.Cell>
+			<Table.Cell class="px-3 py-2 text-right">
 				<Button size="sm" variant="ghost" onclick={() => showDocument(d.id)}>Lihat</Button>
-			</td>
+			</Table.Cell>
 		{/snippet}
 	</DataTable>
 </Card>
@@ -65,13 +67,17 @@
 			rows={shown.lines}
 		>
 			{#snippet row(l)}
-				<td class="px-3 py-2">{l.drug_name}</td>
-				<td class="px-3 py-2 font-mono text-xs">{l.batch_no}</td>
-				<td class="px-3 py-2">{formatDate(l.expiry_date)}</td>
-				<td class="px-3 py-2 tabular-nums">{Number(l.quantity)} {l.unit}</td>
-				<td class="px-3 py-2 tabular-nums">{l.system_qty ? Number(l.system_qty) : '-'}</td>
-				<td class="px-3 py-2 tabular-nums">{l.unit_cost ? formatRupiah(l.unit_cost) : '-'}</td>
-				<td class="px-3 py-2">{l.reason ?? '-'}</td>
+				<Table.Cell class="px-3 py-2">{l.drug_name}</Table.Cell>
+				<Table.Cell class="px-3 py-2 font-mono text-xs">{l.batch_no}</Table.Cell>
+				<Table.Cell class="px-3 py-2">{formatDate(l.expiry_date)}</Table.Cell>
+				<Table.Cell class="px-3 py-2 tabular-nums">{Number(l.quantity)} {l.unit}</Table.Cell>
+				<Table.Cell class="px-3 py-2 tabular-nums">
+					{l.system_qty ? Number(l.system_qty) : '-'}
+				</Table.Cell>
+				<Table.Cell class="px-3 py-2 tabular-nums">
+					{l.unit_cost ? formatRupiah(l.unit_cost) : '-'}
+				</Table.Cell>
+				<Table.Cell class="px-3 py-2">{l.reason ?? '-'}</Table.Cell>
 			{/snippet}
 		</DataTable>
 	{/if}

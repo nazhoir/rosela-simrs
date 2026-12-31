@@ -1,28 +1,31 @@
 <!-- SPDX-License-Identifier: AGPL-3.0-or-later -->
+<!-- The shadcn-svelte badge in the tones of the app. -->
 <script lang="ts">
 	import type { HTMLAttributes } from 'svelte/elements';
-	import { tv, type VariantProps } from 'tailwind-variants';
 	import { cn } from '../utils';
+	import { Badge, type BadgeVariant } from './ui/badge/index.js';
 
-	const badge = tv({
-		base: 'inline-flex items-center rounded-full px-2 py-0.5 text-xs font-medium',
-		variants: {
-			tone: {
-				neutral: 'bg-muted text-muted-foreground',
-				primary: 'bg-secondary text-secondary-foreground',
-				success: 'bg-accent text-accent-foreground',
-				danger: 'bg-destructive/10 text-destructive'
-			}
-		},
-		defaultVariants: { tone: 'neutral' }
-	});
-
+	type Tone = 'neutral' | 'primary' | 'success' | 'danger';
 	let {
 		class: className,
 		tone = 'neutral',
 		children,
 		...rest
-	}: HTMLAttributes<HTMLSpanElement> & { tone?: VariantProps<typeof badge>['tone'] } = $props();
+	}: HTMLAttributes<HTMLSpanElement> & { tone?: Tone } = $props();
+	const variants: Record<Tone, BadgeVariant> = {
+		neutral: 'outline',
+		primary: 'secondary',
+		success: 'outline',
+		danger: 'destructive'
+	};
+	const tones: Record<Tone, string> = {
+		neutral: 'border-transparent bg-muted text-muted-foreground',
+		primary: '',
+		success: 'border-transparent bg-success-soft text-success-soft-foreground',
+		danger: ''
+	};
 </script>
 
-<span class={cn(badge({ tone }), className)} {...rest}>{@render children?.()}</span>
+<Badge variant={variants[tone]} class={cn(tones[tone], className)} {...rest}>
+	{@render children?.()}
+</Badge>

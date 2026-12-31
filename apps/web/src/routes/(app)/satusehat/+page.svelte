@@ -13,7 +13,8 @@
 		Dialog,
 		Field,
 		Input,
-		Select
+		Select,
+		Table
 	} from '@rosela/ui';
 	import { onMount } from 'svelte';
 	import { api } from '#lib/api.js';
@@ -225,11 +226,13 @@
 			empty="Belum ada poli rawat jalan atau IGD."
 		>
 			{#snippet row(l)}
-				<td class="px-3 py-2 font-medium">{l.unit_name}</td>
-				<td class="px-3 py-2 {l.location_id ? 'font-mono text-xs' : 'text-muted-foreground'}">
+				<Table.Cell class="px-3 py-2 font-medium">{l.unit_name}</Table.Cell>
+				<Table.Cell
+					class="px-3 py-2 {l.location_id ? 'font-mono text-xs' : 'text-muted-foreground'}"
+				>
 					{l.location_id ?? 'Belum diisi'}
-				</td>
-				<td class="px-3 py-2 text-right">
+				</Table.Cell>
+				<Table.Cell class="px-3 py-2 text-right">
 					{#if canManage}
 						<Button
 							size="sm"
@@ -243,7 +246,7 @@
 							Ubah
 						</Button>
 					{/if}
-				</td>
+				</Table.Cell>
 			{/snippet}
 		</DataTable>
 	</Card>
@@ -254,36 +257,36 @@
 		{counts.sent} terkirim · {counts.queued} menunggu · {counts.failed} gagal
 	</p>
 	<div class="overflow-x-auto">
-		<table class="w-full text-left text-sm">
-			<thead class="border-b text-muted-foreground">
-				<tr>
-					<th class="px-2 py-2 font-medium">Antrean</th>
-					<th class="px-2 py-2 font-medium">Pasien</th>
-					<th class="px-2 py-2 font-medium">Status</th>
-					<th class="px-2 py-2 font-medium">Keterangan</th>
-					<th class="px-2 py-2"></th>
-				</tr>
-			</thead>
-			<tbody class="divide-y">
+		<Table.Root class="w-full text-left text-sm">
+			<Table.Header class="border-b text-muted-foreground">
+				<Table.Row>
+					<Table.Head class="px-2 py-2 font-medium">Antrean</Table.Head>
+					<Table.Head class="px-2 py-2 font-medium">Pasien</Table.Head>
+					<Table.Head class="px-2 py-2 font-medium">Status</Table.Head>
+					<Table.Head class="px-2 py-2 font-medium">Keterangan</Table.Head>
+					<Table.Head class="px-2 py-2"></Table.Head>
+				</Table.Row>
+			</Table.Header>
+			<Table.Body class="divide-y">
 				{#each items as i (i.visit_id)}
-					<tr class="align-top">
-						<td class="px-2 py-2 font-mono">{i.queue_code}</td>
-						<td class="px-2 py-2">
+					<Table.Row class="align-top">
+						<Table.Cell class="px-2 py-2 font-mono">{i.queue_code}</Table.Cell>
+						<Table.Cell class="px-2 py-2">
 							<span class="font-medium">{i.patient_name}</span>
 							<span class="block text-xs text-muted-foreground">{i.mrn} · {i.unit_name}</span>
-						</td>
-						<td class="px-2 py-2">
+						</Table.Cell>
+						<Table.Cell class="px-2 py-2">
 							<Badge tone={tone(i.status)}>{t(`submission.status.${i.status}`)}</Badge>
 							<span class="block text-xs text-muted-foreground">
 								{i.sent_at ? formatTime(i.sent_at) : `${i.attempts} kali dicoba`}
 							</span>
-						</td>
-						<td class="max-w-md px-2 py-2">
+						</Table.Cell>
+						<Table.Cell class="max-w-md px-2 py-2">
 							{#if i.problem}<p>{t(`submission.problem.${i.problem}`)}</p>{/if}
 							{#if i.detail}<p class="text-xs break-words text-muted-foreground">{i.detail}</p>{/if}
 							{#if i.encounter_id}<p class="font-mono text-xs">Encounter {i.encounter_id}</p>{/if}
-						</td>
-						<td class="px-2 py-2 text-right">
+						</Table.Cell>
+						<Table.Cell class="px-2 py-2 text-right">
 							{#if canManage && (i.status === 'failed' || i.status === 'skipped')}
 								<Button
 									size="sm"
@@ -294,17 +297,17 @@
 									Kirim ulang
 								</Button>
 							{/if}
-						</td>
-					</tr>
+						</Table.Cell>
+					</Table.Row>
 				{:else}
-					<tr>
-						<td colspan="5" class="px-2 py-4 text-center text-muted-foreground">
+					<Table.Row>
+						<Table.Cell colspan={5} class="px-2 py-4 text-center text-muted-foreground">
 							Belum ada kunjungan yang dikirim hari ini.
-						</td>
-					</tr>
+						</Table.Cell>
+					</Table.Row>
 				{/each}
-			</tbody>
-		</table>
+			</Table.Body>
+		</Table.Root>
 	</div>
 </Card>
 

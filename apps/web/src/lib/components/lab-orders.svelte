@@ -4,7 +4,8 @@
 <script lang="ts">
 	import type { Schemas } from '@rosela/api-client';
 	import { errorText, formatDateTime, t } from '@rosela/i18n';
-	import { Badge, Button, Card } from '@rosela/ui';
+	import { Badge, Button, Card, Checkbox, FieldLegend, FieldSet, Table } from '@rosela/ui';
+	import { toggle } from '#lib/forms.js';
 	import { api } from '#lib/api.js';
 	import FormError from '#lib/components/form-error.svelte';
 	import OrderDialog from '#lib/components/order-dialog.svelte';
@@ -87,12 +88,12 @@
 						Ada nilai kritis. Segera tindak lanjuti.
 					</p>
 				{/if}
-				<table class="w-full text-left text-xs">
-					<tbody>
+				<Table.Root class="w-full text-left text-xs">
+					<Table.Body>
 						{#each o.items as i (i.id)}
-							<tr class="align-top">
-								<td class="py-0.5 pe-2">{i.test_name}</td>
-								<td class="py-0.5 pe-2 tabular-nums">
+							<Table.Row class="align-top">
+								<Table.Cell class="py-0.5 pe-2">{i.test_name}</Table.Cell>
+								<Table.Cell class="py-0.5 pe-2 tabular-nums">
 									{#if i.result}
 										<Badge tone={flagTone(i.result.flag)}>
 											{i.result.value_numeric ?? i.result.value_text}
@@ -101,12 +102,12 @@
 										</Badge>
 										{#if i.result.note}<span class="block">{i.result.note}</span>{/if}
 									{:else}-{/if}
-								</td>
-								<td class="py-0.5 text-muted-foreground">{i.reference ?? ''}</td>
-							</tr>
+								</Table.Cell>
+								<Table.Cell class="py-0.5 text-muted-foreground">{i.reference ?? ''}</Table.Cell>
+							</Table.Row>
 						{/each}
-					</tbody>
-				</table>
+					</Table.Body>
+				</Table.Root>
 				{#if o.conclusion}<p class="text-xs">Kesimpulan: {o.conclusion}</p>{/if}
 				{#if o.validated_at}
 					<p class="text-xs text-muted-foreground">
@@ -132,14 +133,17 @@
 	onclose={() => (failure = null)}
 >
 	{#each sections as section (section)}
-		<fieldset class="grid gap-1 sm:grid-cols-2">
-			<legend class="mb-1 text-xs font-semibold text-muted-foreground">{section}</legend>
+		<FieldSet class="grid gap-1 sm:grid-cols-2">
+			<FieldLegend class="mb-1 text-xs font-semibold text-muted-foreground">{section}</FieldLegend>
 			{#each tests.filter((x) => x.section === section) as test (test.id)}
 				<label class="flex items-center gap-2 text-sm">
-					<input type="checkbox" value={test.id} bind:group={draft.chosen} />
+					<Checkbox
+						checked={draft.chosen.includes(test.id)}
+						onCheckedChange={(c) => (draft.chosen = toggle(draft.chosen, test.id, c))}
+					/>
 					{test.name}
 				</label>
 			{/each}
-		</fieldset>
+		</FieldSet>
 	{/each}
 </OrderDialog>

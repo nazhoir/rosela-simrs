@@ -6,7 +6,7 @@
 	import type { Schemas } from '@rosela/api-client';
 	import { patientForm } from '@rosela/forms';
 	import { errorText, t } from '@rosela/i18n';
-	import { Badge, Button, Dialog, Field, Input } from '@rosela/ui';
+	import { Badge, Button, Card, Dialog, Field, Input, RadioGroup } from '@rosela/ui';
 	import { onMount } from 'svelte';
 	import { resolve } from '$app/paths';
 	import { api } from '#lib/api.js';
@@ -214,7 +214,7 @@
 
 {#if ticket}
 	<FormError message={failure} />
-	<section class="grid max-w-xl gap-5 rounded-xl border bg-card p-6 print:border-0">
+	<Card class="max-w-xl print:ring-0" contentClass="grid gap-5">
 		<div class="grid gap-1">
 			<p class="text-sm text-muted-foreground">Nomor antrean {ticket.unit_name}</p>
 			<p class="font-heading text-6xl font-extrabold tabular-nums text-primary">
@@ -243,7 +243,7 @@
 		<p class="text-sm text-muted-foreground print:hidden">
 			Antrean langsung tampil di daftar kunjungan poli.
 		</p>
-	</section>
+	</Card>
 	{#if ticket.payer === 'bpjs'}
 		<div class="max-w-xl">
 			<BpjsVisit visitId={ticket.id} />
@@ -252,7 +252,7 @@
 {:else}
 	<div class="flex flex-wrap items-start gap-4">
 		<div class="grid min-w-0 flex-[999_1_560px] gap-4">
-			<section class="grid gap-4 rounded-xl border bg-card p-5">
+			<Card contentClass="grid gap-4">
 				<h2 class="text-lg font-bold">Pasien</h2>
 				{#if patient?.isNew}
 					<p class="rounded-lg border border-primary bg-secondary/50 px-4 py-3" role="status">
@@ -278,12 +278,13 @@
 						<ul class="grid gap-2" aria-label="Hasil pencarian">
 							{#each results as r (r.id)}
 								<li>
-									<button
+									<Button
+										variant="outline"
 										type="button"
 										onclick={() =>
 											(patient = { id: r.id, mrn: r.mrn, full_name: r.full_name, isNew: false })}
 										aria-pressed={patient?.id === r.id}
-										class="flex w-full flex-wrap items-center justify-between gap-2 rounded-lg border px-4 py-3 text-left hover:bg-muted {patient?.id ===
+										class="h-auto justify-stretch text-left font-normal whitespace-normal flex w-full flex-wrap items-center justify-between gap-2 rounded-lg border px-4 py-3 text-left hover:bg-muted {patient?.id ===
 										r.id
 											? 'border-primary bg-secondary/50'
 											: ''}"
@@ -296,15 +297,15 @@
 											</span>
 										</span>
 										<span class="text-sm text-muted-foreground">{r.address ?? ''}</span>
-									</button>
+									</Button>
 								</li>
 							{/each}
 						</ul>
 					{/if}
 				{/if}
-			</section>
+			</Card>
 
-			<section class="grid gap-4 rounded-xl border bg-card p-5">
+			<Card contentClass="grid gap-4">
 				<h2 class="text-lg font-bold">Penjamin</h2>
 				<div class="flex flex-wrap items-center gap-2" role="radiogroup" aria-label="Penjamin">
 					{#each bpjsReady ? ['self_pay', 'bpjs'] : ['self_pay'] as m (m)}
@@ -323,9 +324,9 @@
 						SEP dibuat sesudah nomor antrean keluar, dari rujukan atau surat kontrol pasien.
 					</p>
 				{/if}
-			</section>
+			</Card>
 
-			<section class="grid gap-4 rounded-xl border bg-card p-5">
+			<Card contentClass="grid gap-4">
 				<h2 class="text-lg font-bold">Tujuan kunjungan</h2>
 				{#if units.length === 0}
 					<p class="text-sm text-muted-foreground">
@@ -335,7 +336,8 @@
 				{:else}
 					<div class="flex flex-wrap gap-2" role="radiogroup" aria-label="Poli">
 						{#each units as u (u.id)}
-							<button
+							<Button
+								variant={unitId === u.id ? 'secondary' : 'outline'}
 								type="button"
 								role="radio"
 								aria-checked={unitId === u.id}
@@ -345,7 +347,7 @@
 									: 'border-input bg-card hover:bg-muted'}"
 							>
 								{u.name}
-							</button>
+							</Button>
 						{/each}
 					</div>
 					{#if unitId}
@@ -355,47 +357,43 @@
 								dokter.
 							</p>
 						{:else}
-							<ul class="grid gap-2" aria-label="Jadwal dokter hari ini">
+							<RadioGroup.Root
+								class="grid gap-2"
+								name="schedule"
+								aria-label="Jadwal dokter hari ini"
+								bind:value={scheduleId}
+							>
 								{#each unitSchedules as s (s.id)}
-									<li>
-										<label
-											class="flex cursor-pointer flex-wrap items-center justify-between gap-2 rounded-lg border px-4 py-3 {scheduleId ===
-											s.id
-												? 'border-primary bg-secondary/50'
-												: ''} {full(s) ? 'opacity-60' : ''}"
-										>
-											<span class="flex items-center gap-3">
-												<input
-													type="radio"
-													name="schedule"
-													value={s.id}
-													bind:group={scheduleId}
-													disabled={full(s)}
-													class="size-4.5 accent-primary"
-												/>
-												<span class="grid">
-													<span class="font-semibold">{s.employee_name}</span>
-													<span class="text-sm text-muted-foreground">
-														Hari ini, {s.starts_at}–{s.ends_at}
-													</span>
+									<label
+										class="flex cursor-pointer flex-wrap items-center justify-between gap-2 rounded-lg border px-4 py-3 {scheduleId ===
+										s.id
+											? 'border-primary bg-secondary/50'
+											: ''} {full(s) ? 'opacity-60' : ''}"
+									>
+										<span class="flex items-center gap-3">
+											<RadioGroup.Item value={s.id} disabled={full(s)} />
+											<span class="grid">
+												<span class="font-semibold">{s.employee_name}</span>
+												<span class="text-sm text-muted-foreground">
+													Hari ini, {s.starts_at}–{s.ends_at}
 												</span>
 											</span>
-											{#if s.quota != null}
-												<Badge tone={full(s) ? 'danger' : 'success'}>
-													{full(s) ? 'Kuota penuh' : `Sisa ${s.quota - s.booked} kuota`}
-												</Badge>
-											{/if}
-										</label>
-									</li>
+										</span>
+										{#if s.quota != null}
+											<Badge tone={full(s) ? 'danger' : 'success'}>
+												{full(s) ? 'Kuota penuh' : `Sisa ${s.quota - s.booked} kuota`}
+											</Badge>
+										{/if}
+									</label>
 								{/each}
-							</ul>
+							</RadioGroup.Root>
 						{/if}
 					{/if}
 				{/if}
-			</section>
+			</Card>
 		</div>
 
-		<aside class="sticky top-4 grid min-w-64 flex-[1_1_280px] gap-4 rounded-xl border bg-card p-5">
+		<Card class="sticky top-20 min-w-64 flex-[1_1_280px] self-start" contentClass="grid gap-4">
 			<h2 class="text-lg font-bold">Ringkasan</h2>
 			<dl class="grid gap-3 text-sm">
 				<div class="grid gap-0.5">
@@ -435,7 +433,7 @@
 					Buka data pasien
 				</a>
 			{/if}
-		</aside>
+		</Card>
 	</div>
 {/if}
 

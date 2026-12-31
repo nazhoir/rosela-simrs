@@ -3,7 +3,7 @@
 <script lang="ts">
 	import type { Schemas } from '@rosela/api-client';
 	import { formatDateTime, t } from '@rosela/i18n';
-	import { Badge, Card, DataTable, Dialog, Field, Select } from '@rosela/ui';
+	import { Badge, Card, DataTable, Dialog, Field, Select, Table } from '@rosela/ui';
 	import { api } from '#lib/api.js';
 	import { formatDate } from '#lib/format.js';
 	import { session } from '#lib/session.svelte.js';
@@ -48,14 +48,14 @@
 		<Card title="Batch" description="Stok per gudang, urut kedaluwarsa.">
 			<DataTable columns={['Gudang', 'Batch', 'Kedaluwarsa', 'Jumlah']} rows={lots}>
 				{#snippet row(l)}
-					<td class="px-3 py-2">{storeName(l.store_id)}</td>
-					<td class="px-3 py-2 font-mono text-xs">{l.batch_no}</td>
-					<td class="px-3 py-2">
+					<Table.Cell class="px-3 py-2">{storeName(l.store_id)}</Table.Cell>
+					<Table.Cell class="px-3 py-2 font-mono text-xs">{l.batch_no}</Table.Cell>
+					<Table.Cell class="px-3 py-2">
 						<Badge tone={l.expired ? 'danger' : expiryTone(l.expiry_date)}>
 							{formatDate(l.expiry_date)}
 						</Badge>
-					</td>
-					<td class="px-3 py-2 tabular-nums">{Number(l.quantity)}</td>
+					</Table.Cell>
+					<Table.Cell class="px-3 py-2 tabular-nums">{Number(l.quantity)}</Table.Cell>
 				{/snippet}
 			</DataTable>
 		</Card>
@@ -72,18 +72,18 @@
 					empty="Belum ada mutasi di gudang ini."
 				>
 					{#snippet row(m)}
-						<td class="px-3 py-2 text-xs">{formatDateTime(m.created_at)}</td>
-						<td class="px-3 py-2">{t(`movement.kind.${m.kind}`)}</td>
-						<td class="px-3 py-2 font-mono text-xs">{m.reference_no}</td>
-						<td class="px-3 py-2 font-mono text-xs">{m.batch_no}</td>
-						<td
+						<Table.Cell class="px-3 py-2 text-xs">{formatDateTime(m.created_at)}</Table.Cell>
+						<Table.Cell class="px-3 py-2">{t(`movement.kind.${m.kind}`)}</Table.Cell>
+						<Table.Cell class="px-3 py-2 font-mono text-xs">{m.reference_no}</Table.Cell>
+						<Table.Cell class="px-3 py-2 font-mono text-xs">{m.batch_no}</Table.Cell>
+						<Table.Cell
 							class="px-3 py-2 tabular-nums {Number(m.quantity) < 0
 								? 'text-destructive'
 								: 'text-foreground'}"
 						>
 							{Number(m.quantity) > 0 ? '+' : ''}{Number(m.quantity)}
-						</td>
-						<td class="px-3 py-2 tabular-nums">{Number(m.balance_after)}</td>
+						</Table.Cell>
+						<Table.Cell class="px-3 py-2 tabular-nums">{Number(m.balance_after)}</Table.Cell>
 					{/snippet}
 				</DataTable>
 			</div>

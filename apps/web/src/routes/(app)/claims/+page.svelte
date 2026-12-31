@@ -5,7 +5,7 @@
 <script lang="ts">
 	import type { Schemas } from '@rosela/api-client';
 	import { errorText, formatDateTime, formatRupiah, t } from '@rosela/i18n';
-	import { Badge, Button, Card, Dialog, Field, Input, Select } from '@rosela/ui';
+	import { Badge, Button, Card, Checkbox, Dialog, Field, Input, Select, Table } from '@rosela/ui';
 	import { api } from '#lib/api.js';
 	import FormActions from '#lib/components/form-actions.svelte';
 	import Facts from '#lib/components/facts.svelte';
@@ -249,9 +249,10 @@
 					<ul class="grid gap-1 text-sm">
 						{#each overview.claims as c (c.id)}
 							<li>
-								<button
+								<Button
+									variant="ghost"
 									type="button"
-									class="w-full rounded-md px-2 py-1.5 text-left hover:bg-muted {current?.id ===
+									class="h-auto justify-stretch text-left font-normal whitespace-normal w-full rounded-md px-2 py-1.5 text-left hover:bg-muted {current?.id ===
 									c.id
 										? 'bg-secondary'
 										: ''}"
@@ -266,7 +267,7 @@
 										{formatDate(c.discharged_on)}
 										{c.cbg_code ? `· ${c.cbg_code}` : ''}
 									</span>
-								</button>
+								</Button>
 							</li>
 						{:else}
 							<li class="text-muted-foreground">Belum ada klaim pada periode ini.</li>
@@ -298,26 +299,30 @@
 							<dt class="text-muted-foreground">Prosedur (ICD-9-CM)</dt>
 							<dd class="font-mono">{current.procedures.join(', ') || '-'}</dd>
 						</dl>
-						<table class="w-full">
-							<thead class="text-left text-xs text-muted-foreground">
-								<tr>
-									<th class="py-1">Tarif rumah sakit</th>
-									<th class="py-1 text-right">Jumlah</th>
-								</tr>
-							</thead>
-							<tbody>
+						<Table.Root class="w-full">
+							<Table.Header class="text-left text-xs text-muted-foreground">
+								<Table.Row>
+									<Table.Head class="py-1">Tarif rumah sakit</Table.Head>
+									<Table.Head class="py-1 text-right">Jumlah</Table.Head>
+								</Table.Row>
+							</Table.Header>
+							<Table.Body>
 								{#each current.tariffs as tariff (tariff.category)}
-									<tr class="border-t">
-										<td class="py-1">{t(`claim.tariff.${tariff.category}`)}</td>
-										<td class="py-1 text-right tabular-nums">{formatRupiah(tariff.amount)}</td>
-									</tr>
+									<Table.Row class="border-t">
+										<Table.Cell class="py-1">{t(`claim.tariff.${tariff.category}`)}</Table.Cell>
+										<Table.Cell class="py-1 text-right tabular-nums">
+											{formatRupiah(tariff.amount)}
+										</Table.Cell>
+									</Table.Row>
 								{/each}
-								<tr class="border-t font-semibold">
-									<td class="py-1">Total</td>
-									<td class="py-1 text-right tabular-nums">{formatRupiah(current.total)}</td>
-								</tr>
-							</tbody>
-						</table>
+								<Table.Row class="border-t font-semibold">
+									<Table.Cell class="py-1">Total</Table.Cell>
+									<Table.Cell class="py-1 text-right tabular-nums">
+										{formatRupiah(current.total)}
+									</Table.Cell>
+								</Table.Row>
+							</Table.Body>
+						</Table.Root>
 						{#if current.cbg_code}
 							<div class="rounded-md bg-muted p-3">
 								<p>
@@ -403,7 +408,7 @@
 >
 	<form class="grid gap-3" onsubmit={saveSettings}>
 		<label class="flex items-center gap-2 text-sm">
-			<input type="checkbox" bind:checked={form.enabled} /> Aktifkan E-Klaim
+			<Checkbox bind:checked={form.enabled} /> Aktifkan E-Klaim
 		</label>
 		<Field label="Alamat web service E-Klaim" id="eklaim-url">
 			<Input

@@ -3,7 +3,7 @@
 	import type { Schemas } from '@rosela/api-client';
 	import { tariffForm } from '@rosela/forms';
 	import { errorText, formatRupiah, t } from '@rosela/i18n';
-	import { Button, Card, DataTable, Dialog, Field, Input, Select } from '@rosela/ui';
+	import { Button, Card, DataTable, Dialog, Field, Input, Select, Table } from '@rosela/ui';
 	import { onMount } from 'svelte';
 	import { api } from '#lib/api.js';
 	import FormActions from '#lib/components/form-actions.svelte';
@@ -130,9 +130,9 @@
 <Card>
 	<DataTable columns={['Kode', 'Layanan', 'Nominal']} rows={items}>
 		{#snippet row(x)}
-			<td class="px-3 py-2 font-mono text-xs">{x.code}</td>
-			<td class="px-3 py-2">{x.name}</td>
-			<td class="px-3 py-2 tabular-nums">{formatRupiah(x.amount)}</td>
+			<Table.Cell class="px-3 py-2 font-mono text-xs">{x.code}</Table.Cell>
+			<Table.Cell class="px-3 py-2">{x.name}</Table.Cell>
+			<Table.Cell class="px-3 py-2 tabular-nums">{formatRupiah(x.amount)}</Table.Cell>
 		{/snippet}
 	</DataTable>
 </Card>
@@ -144,10 +144,10 @@
 	>
 		<DataTable columns={['Unit', 'Pendaftaran', 'Jasa medis', '']} rows={unitTariffs}>
 			{#snippet row(u)}
-				<td class="px-3 py-2 font-medium">{u.unit_name}</td>
-				<td class="px-3 py-2">{tariffText(u.registration_tariff_id)}</td>
-				<td class="px-3 py-2">{tariffText(u.consultation_tariff_id)}</td>
-				<td class="px-3 py-2 text-right">
+				<Table.Cell class="px-3 py-2 font-medium">{u.unit_name}</Table.Cell>
+				<Table.Cell class="px-3 py-2">{tariffText(u.registration_tariff_id)}</Table.Cell>
+				<Table.Cell class="px-3 py-2">{tariffText(u.consultation_tariff_id)}</Table.Cell>
+				<Table.Cell class="px-3 py-2 text-right">
 					{#if canAssign}
 						<Button
 							size="sm"
@@ -160,7 +160,7 @@
 							Ubah
 						</Button>
 					{/if}
-				</td>
+				</Table.Cell>
 			{/snippet}
 		</DataTable>
 	</Card>

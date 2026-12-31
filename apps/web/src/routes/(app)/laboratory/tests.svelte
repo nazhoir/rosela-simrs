@@ -3,7 +3,7 @@
 <script lang="ts">
 	import type { Schemas } from '@rosela/api-client';
 	import { errorText, t } from '@rosela/i18n';
-	import { Button, Card, DataTable, Dialog, Field, Input, Select } from '@rosela/ui';
+	import { Button, Card, DataTable, Dialog, Field, Input, Select, Table } from '@rosela/ui';
 	import { api } from '#lib/api.js';
 	import ActiveBadge from '#lib/components/active-badge.svelte';
 	import FormActions from '#lib/components/form-actions.svelte';
@@ -132,22 +132,22 @@
 		rows={tests}
 	>
 		{#snippet row(x)}
-			<td class="px-3 py-2 font-mono text-xs">{x.code}</td>
-			<td class="px-3 py-2">{x.name}{x.unit ? ` (${x.unit})` : ''}</td>
-			<td class="px-3 py-2">{x.section}</td>
-			<td class="px-3 py-2">{t(`lab.specimen.${x.specimen}`)}</td>
-			<td class="px-3 py-2 text-muted-foreground">
+			<Table.Cell class="px-3 py-2 font-mono text-xs">{x.code}</Table.Cell>
+			<Table.Cell class="px-3 py-2">{x.name}{x.unit ? ` (${x.unit})` : ''}</Table.Cell>
+			<Table.Cell class="px-3 py-2">{x.section}</Table.Cell>
+			<Table.Cell class="px-3 py-2">{t(`lab.specimen.${x.specimen}`)}</Table.Cell>
+			<Table.Cell class="px-3 py-2 text-muted-foreground">
 				{x.reference_low ?? ''}{x.reference_low || x.reference_high
 					? ' - '
 					: ''}{x.reference_high ?? ''}
 				{x.reference_text ?? ''}
-			</td>
-			<td class="px-3 py-2">
+			</Table.Cell>
+			<Table.Cell class="px-3 py-2">
 				<ActiveBadge active={x.is_active} />
-			</td>
-			<td class="px-3 py-2 text-right">
+			</Table.Cell>
+			<Table.Cell class="px-3 py-2 text-right">
 				<Button size="sm" variant="ghost" onclick={() => editTest(x)}>Ubah</Button>
-			</td>
+			</Table.Cell>
 		{/snippet}
 	</DataTable>
 </Card>

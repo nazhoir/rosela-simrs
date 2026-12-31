@@ -3,7 +3,18 @@
 	import type { Schemas } from '@rosela/api-client';
 	import { employeeForm, practitionerKind } from '@rosela/forms';
 	import { errorText, t } from '@rosela/i18n';
-	import { Badge, Button, Card, DataTable, Dialog, Field, Input, Select } from '@rosela/ui';
+	import {
+		Badge,
+		Button,
+		Card,
+		Checkbox,
+		DataTable,
+		Dialog,
+		Field,
+		Input,
+		Select,
+		Table
+	} from '@rosela/ui';
 	import { onMount } from 'svelte';
 	import { api } from '#lib/api.js';
 	import FormActions from '#lib/components/form-actions.svelte';
@@ -184,7 +195,7 @@
 				<Input id="edit_ihs" bind:value={edit.ihs_number} />
 			</Field>
 			<label class="flex items-center gap-2 self-end pb-3 text-sm">
-				<input type="checkbox" bind:checked={edit.is_active} class="size-4.5 accent-primary" /> Aktif
+				<Checkbox bind:checked={edit.is_active} /> Aktif
 			</label>
 		</div>
 		<FormActions loading={busy} oncancel={() => (editing = null)} />
@@ -213,20 +224,20 @@
 	{/snippet}
 	<DataTable columns={['NIP', 'Nama', 'Profesi', 'Tenaga medis', '']} rows={items}>
 		{#snippet row(e)}
-			<td class="px-3 py-2 font-mono text-xs">{e.employee_number}</td>
-			<td class="px-3 py-2">
+			<Table.Cell class="px-3 py-2 font-mono text-xs">{e.employee_number}</Table.Cell>
+			<Table.Cell class="px-3 py-2">
 				{e.full_name}{#if !e.is_active}
 					<Badge>Nonaktif</Badge>{/if}
-			</td>
-			<td class="px-3 py-2">{e.profession}</td>
-			<td class="px-3 py-2">
+			</Table.Cell>
+			<Table.Cell class="px-3 py-2">{e.profession}</Table.Cell>
+			<Table.Cell class="px-3 py-2">
 				{e.practitioner_kind ? t(`practitioner.${e.practitioner_kind}`) : '-'}
-			</td>
-			<td class="px-3 py-2 text-right">
+			</Table.Cell>
+			<Table.Cell class="px-3 py-2 text-right">
 				{#if session.can('core.employee.manage')}
 					<Button size="sm" variant="ghost" onclick={() => startEdit(e)}>Ubah</Button>
 				{/if}
-			</td>
+			</Table.Cell>
 		{/snippet}
 	</DataTable>
 </Card>

@@ -2,7 +2,7 @@
 <!-- A search box with a short result list, for ICD codes and drugs. -->
 <script lang="ts" generics="T">
 	import type { Snippet } from 'svelte';
-	import { Input } from '@rosela/ui';
+	import { Button, Input } from '@rosela/ui';
 
 	let {
 		id,
@@ -69,15 +69,16 @@
 		>
 			{#each results as r (key(r))}
 				<li>
-					<button
+					<Button
+						variant="ghost"
 						type="button"
 						role="option"
 						aria-selected="false"
-						class="w-full px-3 py-2 text-left text-sm hover:bg-muted"
+						class="ROW rounded-none w-full px-3 py-2 text-left text-sm hover:bg-muted"
 						onclick={() => choose(r)}
 					>
 						{@render item(r)}
-					</button>
+					</Button>
 				</li>
 			{/each}
 		</ul>

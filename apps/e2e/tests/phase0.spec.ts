@@ -46,6 +46,24 @@ test('the admin signs in and sees the grouped side menu', async ({ page }) => {
 	await expect(nav.getByRole('link', { name: 'Peran', exact: true })).toBeVisible();
 });
 
+test('the header stays at the top and the side menu scrolls on its own', async ({ page }) => {
+	await signIn(page, ADMIN.username, ADMIN.password);
+	await expect(page.getByRole('heading', { name: 'Selamat datang, Admin Uji' })).toBeVisible();
+	const header = page.locator('header', { has: page.getByRole('button', { name: 'Keluar' }) });
+	await expect(header).toHaveCSS('position', 'sticky');
+	await expect(header).toHaveCSS('top', '0px');
+
+	const menu = page.locator('[data-slot="sidebar-content"]');
+	await expect(menu).toHaveCSS('overflow-y', 'auto');
+	const brand = page.locator('[data-slot="sidebar-header"]');
+	const last = menu.getByRole('link', { name: 'Keamanan akun' });
+	await menu.evaluate((el) => (el.scrollTop = el.scrollHeight));
+	await expect(last).toBeInViewport();
+	await expect(brand).toBeInViewport();
+	await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
+	await expect(header).toBeInViewport();
+});
+
 test('a wrong password is refused with an Indonesian message', async ({ page }) => {
 	await signIn(page, ADMIN.username, 'salah-salah-salah-1');
 	await expect(page.getByText('Nama pengguna atau kata sandi salah.')).toBeVisible();

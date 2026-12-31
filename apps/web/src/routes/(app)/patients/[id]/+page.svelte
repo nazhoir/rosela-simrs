@@ -5,7 +5,7 @@
 	import type { Schemas } from '@rosela/api-client';
 	import { patientForm } from '@rosela/forms';
 	import { errorText, formatDateTime, t } from '@rosela/i18n';
-	import { Badge, Button, Card, DataTable, Dialog } from '@rosela/ui';
+	import { Badge, Button, Card, DataTable, Dialog, Table } from '@rosela/ui';
 	import { page } from '$app/state';
 	import { api } from '#lib/api.js';
 	import FormActions from '#lib/components/form-actions.svelte';
@@ -153,11 +153,11 @@
 	<Card title="Riwayat kunjungan">
 		<DataTable columns={['Tanggal', 'Poli', 'Dokter', 'Antrean', 'Status']} rows={visits}>
 			{#snippet row(v)}
-				<td class="px-3 py-2">{formatDate(v.visit_date)}</td>
-				<td class="px-3 py-2">{v.unit_name}</td>
-				<td class="px-3 py-2">{v.practitioner_name ?? '-'}</td>
-				<td class="px-3 py-2 font-mono">{v.queue_code}</td>
-				<td class="px-3 py-2"><Badge>{t(`visit.status.${v.status}`)}</Badge></td>
+				<Table.Cell class="px-3 py-2">{formatDate(v.visit_date)}</Table.Cell>
+				<Table.Cell class="px-3 py-2">{v.unit_name}</Table.Cell>
+				<Table.Cell class="px-3 py-2">{v.practitioner_name ?? '-'}</Table.Cell>
+				<Table.Cell class="px-3 py-2 font-mono">{v.queue_code}</Table.Cell>
+				<Table.Cell class="px-3 py-2"><Badge>{t(`visit.status.${v.status}`)}</Badge></Table.Cell>
 			{/snippet}
 		</DataTable>
 	</Card>

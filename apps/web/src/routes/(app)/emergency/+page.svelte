@@ -130,8 +130,9 @@
 		<ul class="grid gap-1">
 			{#each board as v (v.visit.id)}
 				<li>
-					<button
-						class="grid w-full gap-0.5 rounded-md px-3 py-2 text-left text-sm hover:bg-muted {current
+					<Button
+						variant="ghost"
+						class="h-auto justify-stretch text-left font-normal whitespace-normal grid w-full gap-0.5 rounded-md px-3 py-2 text-left text-sm hover:bg-muted {current
 							?.visit.id === v.visit.id
 							? 'bg-secondary'
 							: ''}"
@@ -156,7 +157,7 @@
 						{:else if v.overdue}
 							<span class="text-xs font-semibold text-destructive">Melewati target waktu</span>
 						{/if}
-					</button>
+					</Button>
 				</li>
 			{:else}
 				<li class="px-3 py-6 text-center text-sm text-muted-foreground">

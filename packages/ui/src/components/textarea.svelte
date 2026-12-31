@@ -1,21 +1,15 @@
 <!-- SPDX-License-Identifier: AGPL-3.0-or-later -->
+<!-- The shadcn-svelte textarea; `invalid` as on the input. -->
 <script lang="ts">
-	import type { HTMLTextareaAttributes } from 'svelte/elements';
-	import { cn } from '../utils';
+	import type { ComponentProps } from 'svelte';
+	import { Textarea } from './ui/textarea/index.js';
 
 	let {
-		class: className,
+		ref = $bindable(null),
 		value = $bindable(),
 		invalid = false,
 		...rest
-	}: HTMLTextareaAttributes & { invalid?: boolean } = $props();
+	}: ComponentProps<typeof Textarea> & { invalid?: boolean } = $props();
 </script>
 
-<textarea
-	class={cn(
-		'flex min-h-24 w-full rounded-md border border-input bg-card px-3 py-2 text-sm placeholder:text-muted-foreground disabled:opacity-50 aria-[invalid=true]:border-destructive',
-		className
-	)}
-	aria-invalid={invalid}
-	bind:value
-	{...rest}></textarea>
+<Textarea bind:ref bind:value aria-invalid={invalid || undefined} {...rest} />

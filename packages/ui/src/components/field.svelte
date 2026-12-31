@@ -1,8 +1,9 @@
 <!-- SPDX-License-Identifier: AGPL-3.0-or-later -->
-<!-- A label, a control and an optional hint or error message. -->
+<!-- A shadcn-svelte field: a label, a control and an optional hint or error
+     message. -->
 <script lang="ts">
 	import type { Snippet } from 'svelte';
-	import Label from './label.svelte';
+	import * as Field from './ui/field/index.js';
 
 	let {
 		label,
@@ -13,12 +14,12 @@
 	}: { label: string; id: string; hint?: string; error?: string; children: Snippet } = $props();
 </script>
 
-<div class="grid content-start gap-1.5">
-	<Label for={id}>{label}</Label>
+<Field.Field class="content-start gap-1.5" data-invalid={error ? true : undefined}>
+	<Field.Label for={id}>{label}</Field.Label>
 	{@render children()}
 	{#if error}
-		<p class="text-sm text-destructive" id="{id}-error">{error}</p>
+		<Field.Error id="{id}-error">{error}</Field.Error>
 	{:else if hint}
-		<p class="text-sm text-muted-foreground">{hint}</p>
+		<Field.Description>{hint}</Field.Description>
 	{/if}
-</div>
+</Field.Field>
