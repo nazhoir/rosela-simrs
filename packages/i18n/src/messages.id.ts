@@ -1128,6 +1128,7 @@ export const messages = {
 	'bpjs.service.icare': 'i-Care (riwayat pelayanan peserta)',
 	'bpjs.service.pcare': 'PCare',
 	'bpjs.service.pharmacy': 'Apotek Online',
+	'bpjs.service.medical_record': 'Rekam medis elektronik (Smart Klaim)',
 	'bpjs.choice_invalid': 'Pilih salah satu yang tersedia.',
 	'bpjs.keyword_short': 'Tulis paling sedikit 3 huruf.',
 	'bpjs.letter_not_found': 'Surat BPJS tidak ditemukan atau sudah dihapus.',
@@ -1914,6 +1915,16 @@ export const messages = {
 	'bpjs.visit_not_bpjs': 'Kunjungan ini bukan kunjungan BPJS.',
 	'bpjs.sep_exists': 'Kunjungan ini sudah punya SEP.',
 	'bpjs.sep_not_found': 'Kunjungan ini belum punya SEP.',
+	'bpjs.record_visit_open':
+		'Kunjungan ini belum selesai. Rekam medisnya dikirim setelah pasien pulang.',
+	'bpjs.record_incomplete':
+		'Rekam medis belum bisa dikirim: catatan dokter yang ditandatangani dan diagnosisnya harus ada.',
+	'bpjs.snomed_invalid': 'Kode SNOMED CT terdiri dari 6 sampai 18 angka.',
+	'bpjs.record_missing.note': 'Belum ada catatan dokter yang ditandatangani.',
+	'bpjs.record_missing.diagnosis': 'Belum ada diagnosis.',
+	'bpjs.record_missing.snomed': 'Ada diagnosis atau tindakan tanpa istilah SNOMED CT.',
+	'bpjs.record_missing.doctor_nik': 'NIK dokternya belum diisi.',
+	'bpjs.record_missing.patient_nik': 'NIK pasien belum diisi.',
 	'bpjs.basis_invalid':
 		'Dasar SEP tidak cocok: kunjungan IGD memakai dasar gawat darurat, kunjungan poli memakai rujukan atau surat kontrol.',
 	'bpjs.poli_unmapped': 'Kode poli BPJS unit ini belum diisi.',

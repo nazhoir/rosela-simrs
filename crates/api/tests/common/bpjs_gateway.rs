@@ -58,6 +58,7 @@ async fn answer_call(
         .trim_start_matches("/icare/")
         .trim_start_matches("/pcare/")
         .trim_start_matches("/apotek/")
+        .trim_start_matches("/record/")
         .to_owned();
     let body: Value = serde_json::from_slice(&body).unwrap_or(Value::Null);
     m.calls
@@ -108,6 +109,17 @@ async fn answer_call(
             "200",
             Some(json!({ "sep": { "noSep": format!("0301R0011226V{:06}", next()) } })),
         ),
+        // The first record is refused, those after it are taken.
+        ("POST", ["eclaim", "rekammedis", "insert"]) => {
+            let earlier = m
+                .calls
+                .lock()
+                .unwrap()
+                .iter()
+                .filter(|c| c.1 == path)
+                .count();
+            answer(&headers, if earlier > 1 { "200" } else { "400" }, None)
+        }
         ("DELETE", ["SEP", "2.0", "delete"]) => answer(&headers, "200", None),
         ("POST", ["antrean", _]) => {
             Json(json!({ "metadata": { "code": 200, "message": "Ok" } })).into_response()

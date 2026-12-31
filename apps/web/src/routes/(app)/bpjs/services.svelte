@@ -24,7 +24,13 @@
 
 	const facility_id = session.facilityId!;
 	/** Gateways that something here uses already. */
-	const used: Schemas['BpjsService'][] = ['icare', 'pcare', 'primary_queue', 'pharmacy'];
+	const used: Schemas['BpjsService'][] = [
+		'icare',
+		'pcare',
+		'primary_queue',
+		'pharmacy',
+		'medical_record'
+	];
 	let services = $state<Schemas['BpjsServiceSettings'][]>([]);
 	let editing = $state<Schemas['BpjsServiceSettings'] | null>(null);
 	let failure = $state<string | null>(null);

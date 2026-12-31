@@ -1625,6 +1625,57 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/facilities/{facility_id}/bpjs/records": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Visits with a guarantee letter and what became of their record */
+        get: operations["listBpjsRecords"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/facilities/{facility_id}/bpjs/records/{sep_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** What would be sent for a visit */
+        get: operations["previewBpjsRecord"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/facilities/{facility_id}/bpjs/records/{sep_id}/send": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Sends the record of a finished visit */
+        post: operations["sendBpjsRecord"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/facilities/{facility_id}/bpjs/referrals": {
         parameters: {
             query?: never;
@@ -1686,6 +1737,24 @@ export interface paths {
         get: operations["getBpjsSettings"];
         /** Saves the facility's VClaim credentials; the secret and user key are kept when left empty */
         put: operations["saveBpjsSettings"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/facilities/{facility_id}/bpjs/snomed-terms": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Codes in use here and their SNOMED CT terms */
+        get: operations["listSnomedTerms"];
+        /** Gives a code its term, or takes it away */
+        put: operations["setSnomedTerm"];
         post?: never;
         delete?: never;
         options?: never;
@@ -11134,6 +11203,50 @@ export interface components {
             /** @description Polyclinics and emergency units with their BPJS polyclinic code. */
             units: components["schemas"]["BpjsMapping"][];
         };
+        /** @description A visit with a guarantee letter and what became of its record at BPJS. */
+        BpjsRecord: {
+            /** @description The visit is over, so its record is complete. */
+            finished: boolean;
+            /** @description Why BPJS refused it. */
+            message?: string | null;
+            mrn: string;
+            patient_name: string;
+            /** Format: date-time */
+            sent_at?: string | null;
+            sent_by_name?: string | null;
+            /** Format: date */
+            sep_date: string;
+            /** Format: uuid */
+            sep_id: string;
+            sep_number: string;
+            service: components["schemas"]["SepService"];
+            state?: null | components["schemas"]["SentState"];
+            /** Format: uuid */
+            visit_id: string;
+        };
+        /** @description How many of a kind of resource the record holds. */
+        BpjsRecordPart: {
+            /** Format: int32 */
+            count: number;
+            resource: string;
+        };
+        /** @description What would be sent for a visit. */
+        BpjsRecordPreview: {
+            /** @description The FHIR document itself. */
+            document: Record<string, never>;
+            /**
+             * @description Message codes of what the record still lacks. It can't be sent
+             *     before there is a note and a diagnosis.
+             */
+            missing: string[];
+            parts: components["schemas"]["BpjsRecordPart"][];
+            record: components["schemas"]["BpjsRecord"];
+            sections: components["schemas"]["BpjsRecordSection"][];
+        };
+        BpjsRecordSection: {
+            text: string;
+            title: string;
+        };
         BpjsReferralInput: {
             /** @description ICD-10. */
             diagnosis_code: string;
@@ -11150,7 +11263,7 @@ export interface components {
          * @description Gateways beside VClaim, the online queue and Aplicares.
          * @enum {string}
          */
-        BpjsService: "icare" | "pcare" | "primary_queue" | "pharmacy";
+        BpjsService: "icare" | "pcare" | "primary_queue" | "pharmacy" | "medical_record";
         /** @description Secrets are kept when left empty. */
         BpjsServiceInput: {
             base_url: string;
@@ -15780,6 +15893,29 @@ export interface components {
             }[];
         };
         /** @description Wrapper for list responses, leaving room for a cursor later. */
+        List_BpjsRecord: {
+            items: {
+                /** @description The visit is over, so its record is complete. */
+                finished: boolean;
+                /** @description Why BPJS refused it. */
+                message?: string | null;
+                mrn: string;
+                patient_name: string;
+                /** Format: date-time */
+                sent_at?: string | null;
+                sent_by_name?: string | null;
+                /** Format: date */
+                sep_date: string;
+                /** Format: uuid */
+                sep_id: string;
+                sep_number: string;
+                service: components["schemas"]["SepService"];
+                state?: null | components["schemas"]["SentState"];
+                /** Format: uuid */
+                visit_id: string;
+            }[];
+        };
+        /** @description Wrapper for list responses, leaving room for a cursor later. */
         List_BpjsServiceSettings: {
             items: {
                 base_url: string;
@@ -18279,6 +18415,20 @@ export interface components {
                 status: string;
                 temperature: string;
                 treatment: string;
+            }[];
+        };
+        /** @description Wrapper for list responses, leaving room for a cursor later. */
+        List_SnomedTerm: {
+            items: {
+                code: string;
+                display: string;
+                snomed_code?: string | null;
+                snomed_name?: string | null;
+                /**
+                 * Format: int64
+                 * @description How often it was recorded in the last year.
+                 */
+                used: number;
             }[];
         };
         /** @description Wrapper for list responses, leaving room for a cursor later. */
@@ -22171,6 +22321,30 @@ export interface components {
         SisruteSentList: {
             enabled: boolean;
             items: components["schemas"]["SisruteSent"][];
+        };
+        /**
+         * @description What a SNOMED CT term is given to.
+         * @enum {string}
+         */
+        SnomedKind: "diagnosis" | "procedure";
+        /** @description A code in use here and its SNOMED CT term. */
+        SnomedTerm: {
+            code: string;
+            display: string;
+            snomed_code?: string | null;
+            snomed_name?: string | null;
+            /**
+             * Format: int64
+             * @description How often it was recorded in the last year.
+             */
+            used: number;
+        };
+        SnomedTermInput: {
+            code: string;
+            kind: components["schemas"]["SnomedKind"];
+            /** @description Left out to take the term away. */
+            snomed_code?: string | null;
+            snomed_name?: string | null;
         };
         SpecialReferralInput: {
             /** @description ICD-10 codes, the primary diagnosis first. */
@@ -27605,6 +27779,132 @@ export interface operations {
             };
         };
     };
+    listBpjsRecords: {
+        parameters: {
+            query?: {
+                /** @description First day (`YYYY-MM-DD`); the first of this month by default. */
+                from?: string;
+                /** @description Last day (`YYYY-MM-DD`); today by default. */
+                to?: string;
+            };
+            header?: never;
+            path: {
+                facility_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["List_BpjsRecord"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    previewBpjsRecord: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                facility_id: string;
+                sep_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BpjsRecordPreview"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    sendBpjsRecord: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                facility_id: string;
+                sep_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BpjsRecord"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
     listBpjsReferrals: {
         parameters: {
             query: {
@@ -27781,6 +28081,87 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["BpjsSettings"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    listSnomedTerms: {
+        parameters: {
+            query: {
+                kind: "diagnosis" | "procedure";
+                /** @description Only codes without a term. */
+                without_term?: boolean;
+            };
+            header?: never;
+            path: {
+                facility_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["List_SnomedTerm"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    setSnomedTerm: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                facility_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SnomedTermInput"];
+            };
+        };
+        responses: {
+            /** @description Done */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
                 };
             };
             422: {

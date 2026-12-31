@@ -235,3 +235,23 @@ The charges of a visit go to the tariff groups of E-Klaim by their kind: a proce
 room is a room. A tariff that belongs elsewhere, such as nursing care, blood or rehabilitation, gets its
 group on the page **Tarif**. The report "Reklasifikasi tagihan per kunjungan" shows the charges of BPJS
 visits in the same groups.
+
+## The medical record of a claim
+
+_Klaim_, _Rekam medis ke BPJS_ lists the visits with an SEP. _Lihat_ puts the record of a visit
+together from what is signed and final: the notes, the diagnoses and procedures, the prescriptions,
+the validated laboratory results, the radiology reports, the allergies and, for a stay, the discharge
+summary. _Kirim_ sends it to the e-RM service of BPJS (Smart Klaim) as a FHIR document, compressed and
+encrypted. It can be sent again after a correction. The document is not stored here; the answer of
+BPJS is, and every look and every send is in the audit trail.
+
+- The connection is _Rekam medis elektronik (Smart Klaim)_ under _BPJS_, _Layanan lain_, with a user key of
+  its own. It shares the consumer id of VClaim unless it is given another.
+- The visit has to be over, with a signed note and a diagnosis. Other gaps, such as a doctor without a
+  NIK, are shown but don't stop it.
+- _Istilah SNOMED CT_ gives the diagnoses and procedures in use here their SNOMED CT term, which goes
+  along with the ICD code. SNOMED CT is not part of Rosela: look terms up in its browser, under the
+  licence the country has.
+
+It was built against a mock server only. BPJS departs from FHIR in places (see
+`crates/app/src/bpjs_record.rs`); send one visit to its development service first and read its answer.

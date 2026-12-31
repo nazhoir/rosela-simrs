@@ -6,6 +6,7 @@ pub mod bank_transfer;
 pub mod billing;
 pub mod blood;
 pub mod bpjs;
+pub mod bpjs_record;
 pub mod cashbook;
 pub mod cashier;
 pub mod checkup;

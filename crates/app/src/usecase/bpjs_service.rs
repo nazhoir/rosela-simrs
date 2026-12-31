@@ -182,6 +182,7 @@ pub(crate) async fn connect(
         BpjsService::Pcare => Service::Pcare,
         BpjsService::PrimaryQueue => Service::Antrean,
         BpjsService::Pharmacy => Service::Pharmacy,
+        BpjsService::MedicalRecord => Service::MedicalRecord,
     };
     let mut c = Client::new(kind, &config)
         .map_err(|_| AppError::Conflict("bpjs.service_not_configured"))?;

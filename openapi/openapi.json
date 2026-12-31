@@ -6228,6 +6228,210 @@
         }
       }
     },
+    "/api/v1/facilities/{facility_id}/bpjs/records": {
+      "get": {
+        "tags": [
+          "bpjs"
+        ],
+        "summary": "Visits with a guarantee letter and what became of their record",
+        "operationId": "listBpjsRecords",
+        "parameters": [
+          {
+            "name": "facility_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "from",
+            "in": "query",
+            "description": "First day (`YYYY-MM-DD`); the first of this month by default.",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          },
+          {
+            "name": "to",
+            "in": "query",
+            "description": "Last day (`YYYY-MM-DD`); today by default.",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/List_BpjsRecord"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/facilities/{facility_id}/bpjs/records/{sep_id}": {
+      "get": {
+        "tags": [
+          "bpjs"
+        ],
+        "summary": "What would be sent for a visit",
+        "operationId": "previewBpjsRecord",
+        "parameters": [
+          {
+            "name": "facility_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "sep_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BpjsRecordPreview"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/facilities/{facility_id}/bpjs/records/{sep_id}/send": {
+      "post": {
+        "tags": [
+          "bpjs"
+        ],
+        "summary": "Sends the record of a finished visit",
+        "operationId": "sendBpjsRecord",
+        "parameters": [
+          {
+            "name": "facility_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "sep_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BpjsRecord"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/facilities/{facility_id}/bpjs/referrals": {
       "get": {
         "tags": [
@@ -6494,6 +6698,133 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/BpjsSettings"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/facilities/{facility_id}/bpjs/snomed-terms": {
+      "get": {
+        "tags": [
+          "bpjs"
+        ],
+        "summary": "Codes in use here and their SNOMED CT terms",
+        "operationId": "listSnomedTerms",
+        "parameters": [
+          {
+            "name": "facility_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "kind",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "description": "What a SNOMED CT term is given to.",
+              "enum": [
+                "diagnosis",
+                "procedure"
+              ]
+            }
+          },
+          {
+            "name": "without_term",
+            "in": "query",
+            "description": "Only codes without a term.",
+            "required": false,
+            "schema": {
+              "type": "boolean"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/List_SnomedTerm"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "bpjs"
+        ],
+        "summary": "Gives a code its term, or takes it away",
+        "operationId": "setSnomedTerm",
+        "parameters": [
+          {
+            "name": "facility_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SnomedTermInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "Done"
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
                 }
               }
             }
@@ -49194,6 +49525,153 @@
           }
         }
       },
+      "BpjsRecord": {
+        "type": "object",
+        "description": "A visit with a guarantee letter and what became of its record at BPJS.",
+        "required": [
+          "sep_id",
+          "sep_number",
+          "sep_date",
+          "service",
+          "visit_id",
+          "patient_name",
+          "mrn",
+          "finished"
+        ],
+        "properties": {
+          "finished": {
+            "type": "boolean",
+            "description": "The visit is over, so its record is complete."
+          },
+          "message": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Why BPJS refused it."
+          },
+          "mrn": {
+            "type": "string"
+          },
+          "patient_name": {
+            "type": "string"
+          },
+          "sent_at": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
+          "sent_by_name": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "sep_date": {
+            "type": "string",
+            "format": "date"
+          },
+          "sep_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "sep_number": {
+            "type": "string"
+          },
+          "service": {
+            "$ref": "#/components/schemas/SepService"
+          },
+          "state": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/SentState",
+                "description": "None while it was never sent."
+              }
+            ]
+          },
+          "visit_id": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      },
+      "BpjsRecordPart": {
+        "type": "object",
+        "description": "How many of a kind of resource the record holds.",
+        "required": [
+          "resource",
+          "count"
+        ],
+        "properties": {
+          "count": {
+            "type": "integer",
+            "format": "int32",
+            "minimum": 0
+          },
+          "resource": {
+            "type": "string"
+          }
+        }
+      },
+      "BpjsRecordPreview": {
+        "type": "object",
+        "description": "What would be sent for a visit.",
+        "required": [
+          "record",
+          "sections",
+          "parts",
+          "missing",
+          "document"
+        ],
+        "properties": {
+          "document": {
+            "type": "object",
+            "description": "The FHIR document itself."
+          },
+          "missing": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Message codes of what the record still lacks. It can't be sent\nbefore there is a note and a diagnosis."
+          },
+          "parts": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/BpjsRecordPart"
+            }
+          },
+          "record": {
+            "$ref": "#/components/schemas/BpjsRecord"
+          },
+          "sections": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/BpjsRecordSection"
+            }
+          }
+        }
+      },
+      "BpjsRecordSection": {
+        "type": "object",
+        "required": [
+          "title",
+          "text"
+        ],
+        "properties": {
+          "text": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          }
+        }
+      },
       "BpjsReferralInput": {
         "type": "object",
         "required": [
@@ -49243,7 +49721,8 @@
           "icare",
           "pcare",
           "primary_queue",
-          "pharmacy"
+          "pharmacy",
+          "medical_record"
         ]
       },
       "BpjsServiceInput": {
@@ -64793,6 +65272,93 @@
           }
         }
       },
+      "List_BpjsRecord": {
+        "type": "object",
+        "description": "Wrapper for list responses, leaving room for a cursor later.",
+        "required": [
+          "items"
+        ],
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "description": "A visit with a guarantee letter and what became of its record at BPJS.",
+              "required": [
+                "sep_id",
+                "sep_number",
+                "sep_date",
+                "service",
+                "visit_id",
+                "patient_name",
+                "mrn",
+                "finished"
+              ],
+              "properties": {
+                "finished": {
+                  "type": "boolean",
+                  "description": "The visit is over, so its record is complete."
+                },
+                "message": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "description": "Why BPJS refused it."
+                },
+                "mrn": {
+                  "type": "string"
+                },
+                "patient_name": {
+                  "type": "string"
+                },
+                "sent_at": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "format": "date-time"
+                },
+                "sent_by_name": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "sep_date": {
+                  "type": "string",
+                  "format": "date"
+                },
+                "sep_id": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "sep_number": {
+                  "type": "string"
+                },
+                "service": {
+                  "$ref": "#/components/schemas/SepService"
+                },
+                "state": {
+                  "oneOf": [
+                    {
+                      "type": "null"
+                    },
+                    {
+                      "$ref": "#/components/schemas/SentState",
+                      "description": "None while it was never sent."
+                    }
+                  ]
+                },
+                "visit_id": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            }
+          }
+        }
+      },
       "List_BpjsServiceSettings": {
         "type": "object",
         "description": "Wrapper for list responses, leaving room for a cursor later.",
@@ -73473,6 +74039,52 @@
                 },
                 "treatment": {
                   "type": "string"
+                }
+              }
+            }
+          }
+        }
+      },
+      "List_SnomedTerm": {
+        "type": "object",
+        "description": "Wrapper for list responses, leaving room for a cursor later.",
+        "required": [
+          "items"
+        ],
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "description": "A code in use here and its SNOMED CT term.",
+              "required": [
+                "code",
+                "display",
+                "used"
+              ],
+              "properties": {
+                "code": {
+                  "type": "string"
+                },
+                "display": {
+                  "type": "string"
+                },
+                "snomed_code": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "snomed_name": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "used": {
+                  "type": "integer",
+                  "format": "int64",
+                  "description": "How often it was recorded in the last year."
                 }
               }
             }
@@ -86367,6 +86979,76 @@
             "items": {
               "$ref": "#/components/schemas/SisruteSent"
             }
+          }
+        }
+      },
+      "SnomedKind": {
+        "type": "string",
+        "description": "What a SNOMED CT term is given to.",
+        "enum": [
+          "diagnosis",
+          "procedure"
+        ]
+      },
+      "SnomedTerm": {
+        "type": "object",
+        "description": "A code in use here and its SNOMED CT term.",
+        "required": [
+          "code",
+          "display",
+          "used"
+        ],
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "display": {
+            "type": "string"
+          },
+          "snomed_code": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "snomed_name": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "used": {
+            "type": "integer",
+            "format": "int64",
+            "description": "How often it was recorded in the last year."
+          }
+        }
+      },
+      "SnomedTermInput": {
+        "type": "object",
+        "required": [
+          "kind",
+          "code"
+        ],
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "kind": {
+            "$ref": "#/components/schemas/SnomedKind"
+          },
+          "snomed_code": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Left out to take the term away."
+          },
+          "snomed_name": {
+            "type": [
+              "string",
+              "null"
+            ]
           }
         }
       },

@@ -19,7 +19,7 @@ const PAGE: i64 = 100;
 fn check(service: BpjsService) -> AppResult<()> {
     match service {
         BpjsService::Pcare | BpjsService::Pharmacy => Ok(()),
-        BpjsService::Icare | BpjsService::PrimaryQueue => {
+        BpjsService::Icare | BpjsService::PrimaryQueue | BpjsService::MedicalRecord => {
             Err(AppError::invalid("service", "bpjs.choice_invalid"))
         }
     }
