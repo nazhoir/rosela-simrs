@@ -1,0 +1,28 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT DISTINCT x.field AS \"field!\", x.value AS \"value!\"\n           FROM patient.detail d\n           CROSS JOIN LATERAL (VALUES\n               ('ethnicity', d.ethnicity), ('language', d.language), ('employer', d.employer),\n               ('force_grade', d.force_grade), ('force_rank', d.force_rank),\n               ('force_unit', d.force_unit), ('force_position', d.force_position)\n           ) AS x (field, value)\n           WHERE d.facility_id = $1 AND x.value IS NOT NULL\n           ORDER BY 1, 2 LIMIT 2000",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "field!",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 1,
+        "name": "value!",
+        "type_info": "Text"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      null,
+      null
+    ]
+  },
+  "hash": "c78c464d8eb79150f0c2fcc17595563a5aade9c0f7af7816cdbe964662ce49bc"
+}

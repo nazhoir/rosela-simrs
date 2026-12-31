@@ -224,6 +224,43 @@ const AGE_GROUPS: &[&str] = &[
     "d0_6", "d7_28", "d29_1y", "y1_4", "y5_14", "y15_24", "y25_44", "y45_64", "y65",
 ];
 
+/// The disease a visit was for; only in datasets about care, never in those
+/// about money.
+const DISEASE: &[Dimension] = &[text(
+    "primary_diagnosis",
+    "(SELECT d.code || ' ' || d.display FROM emr.diagnosis d
+      WHERE d.visit_id = v.id AND d.kind = 'primary' AND d.removed_at IS NULL LIMIT 1)",
+)];
+
+/// Left out of datasets about money, like the disease.
+const DISABILITY: &[Dimension] = &[coded(
+    "disability",
+    "(SELECT CASE cardinality(d.disabilities) WHEN 0 THEN NULL
+              WHEN 1 THEN d.disabilities[1] ELSE 'several' END
+          FROM patient.detail d WHERE d.patient_id = p.id)",
+    "disability",
+    &[
+        "physical",
+        "vision",
+        "hearing",
+        "speech",
+        "intellectual",
+        "mental",
+        "several",
+    ],
+)];
+
+/// What a note says; whoever may not open records does not see it.
+const fn words(code: &'static str, sql: &'static str) -> Dimension {
+    Dimension {
+        code,
+        sql,
+        labels: None,
+        values: &[],
+        personal: true,
+    }
+}
+
 const PATIENT: &[Dimension] = &[
     coded("sex", "p.sex", "sex", &["male", "female", "unknown"]),
     coded(
@@ -285,6 +322,46 @@ const PATIENT: &[Dimension] = &[
         "CASE WHEN p.nik IS NULL THEN 'no' ELSE 'yes' END",
         "report.yes_no",
         YES_NO,
+    ),
+    text(
+        "ethnicity",
+        "(SELECT nullif(initcap(trim(d.ethnicity)), '') FROM patient.detail d WHERE d.patient_id = p.id)",
+    ),
+    text(
+        "language",
+        "(SELECT nullif(initcap(trim(d.language)), '') FROM patient.detail d WHERE d.patient_id = p.id)",
+    ),
+    text(
+        "employer",
+        "(SELECT nullif(initcap(trim(d.employer)), '') FROM patient.detail d WHERE d.patient_id = p.id)",
+    ),
+    coded(
+        "force",
+        "(SELECT d.force FROM patient.detail d WHERE d.patient_id = p.id)",
+        "force",
+        &["army", "navy", "air_force", "police"],
+    ),
+    coded(
+        "force_status",
+        "(SELECT d.force_status FROM patient.detail d WHERE d.patient_id = p.id)",
+        "force.status",
+        &["active", "retired", "civil_servant", "family"],
+    ),
+    text(
+        "force_grade",
+        "(SELECT nullif(initcap(trim(d.force_grade)), '') FROM patient.detail d WHERE d.patient_id = p.id)",
+    ),
+    text(
+        "force_rank",
+        "(SELECT nullif(initcap(trim(d.force_rank)), '') FROM patient.detail d WHERE d.patient_id = p.id)",
+    ),
+    text(
+        "force_unit",
+        "(SELECT nullif(initcap(trim(d.force_unit)), '') FROM patient.detail d WHERE d.patient_id = p.id)",
+    ),
+    text(
+        "force_position",
+        "(SELECT nullif(initcap(trim(d.force_position)), '') FROM patient.detail d WHERE d.patient_id = p.id)",
     ),
     Dimension {
         code: "patient",
@@ -617,7 +694,7 @@ pub const DATASETS: &[Dataset] = &[
         day: "v.visit_date",
         at: Some("v.registered_at"),
         only: "true",
-        dimensions: &[VISIT, VISIT_ONLY, ARRIVAL, PATIENT],
+        dimensions: &[VISIT, VISIT_ONLY, ARRIVAL, DISABILITY, PATIENT],
         measures: &[
             measure("visits", "count(*)", Unit::Count),
             PATIENTS,
@@ -641,7 +718,7 @@ pub const DATASETS: &[Dataset] = &[
         day: "(ad.admitted_at AT TIME ZONE f.time_zone)::date",
         at: Some("ad.admitted_at"),
         only: "v.status <> 'cancelled'",
-        dimensions: &[STAY, PATIENT],
+        dimensions: &[STAY, DISABILITY, PATIENT],
         measures: &[
             measure("admissions", "count(*)", Unit::Count),
             PATIENTS,
@@ -673,6 +750,104 @@ pub const DATASETS: &[Dataset] = &[
                  / nullif(count(*), 0)",
                 Unit::Percent,
             ),
+        ],
+        audience: Audience::Statistics,
+        clinical: true,
+    },
+    Dataset {
+        code: "notes",
+        from: of_visit!("emr.progress_note n JOIN visit.visit v ON v.id = n.visit_id"),
+        facility: "n.facility_id",
+        day: "(n.signed_at AT TIME ZONE f.time_zone)::date",
+        at: Some("n.signed_at"),
+        only: "n.status = 'signed' AND n.replaced_by IS NULL",
+        dimensions: &[
+            &[
+                text("recorded_by", "n.author_name"),
+                words("subjective", "n.subjective"),
+                words("objective", "n.objective"),
+                words("assessment", "n.assessment"),
+                words("plan", "n.plan"),
+            ],
+            VISIT,
+            DISEASE,
+            DISABILITY,
+            PATIENT,
+        ],
+        measures: &[measure("notes", "count(*)", Unit::Count), PATIENTS],
+        audience: Audience::Statistics,
+        clinical: true,
+    },
+    Dataset {
+        code: "vitals",
+        from: of_visit!("emr.vital_sign x JOIN visit.visit v ON v.id = x.visit_id"),
+        facility: "x.facility_id",
+        day: "(x.recorded_at AT TIME ZONE f.time_zone)::date",
+        at: Some("x.recorded_at"),
+        only: "x.replaced_by IS NULL",
+        dimensions: &[VISIT, DISEASE, DISABILITY, PATIENT],
+        measures: &[
+            measure("checks", "count(*)", Unit::Count),
+            PATIENTS,
+            measure("systolic", "avg(x.systolic)", Unit::Quantity),
+            measure("diastolic", "avg(x.diastolic)", Unit::Quantity),
+            measure("pulse", "avg(x.pulse)", Unit::Quantity),
+            measure("respiratory_rate", "avg(x.respiratory_rate)", Unit::Quantity),
+            measure("temperature", "avg(x.temperature)", Unit::Quantity),
+            measure("oxygen_saturation", "avg(x.oxygen_saturation)", Unit::Quantity),
+            measure("weight", "avg(x.weight)", Unit::Quantity),
+            measure("height", "avg(x.height)", Unit::Quantity),
+        ],
+        audience: Audience::Statistics,
+        clinical: true,
+    },
+    Dataset {
+        code: "form_answers",
+        // One line per option chosen. The questions and options come from the
+        // definition the form was filled with.
+        from: of_visit!(
+            "(SELECT r.id, r.facility_id, r.visit_id, r.signed_at, r.author_name, r.outcome,
+                     r.level, d.definition ->> 'title' AS form, i ->> 'label' AS question,
+                     coalesce(o ->> 'label', CASE a WHEN 'true' THEN 'Ya' ELSE 'Tidak' END)
+                         AS answer
+              FROM emr.form_record r
+              JOIN emr.form_definition d ON d.digest = r.definition
+              CROSS JOIN LATERAL jsonb_array_elements(d.definition -> 'sections') s
+              CROSS JOIN LATERAL jsonb_array_elements(s -> 'items') i
+              CROSS JOIN LATERAL (SELECT r.answers -> (i ->> 'id')) x (a)
+              LEFT JOIN LATERAL jsonb_array_elements(i -> 'options') o
+                  ON i ? 'options' AND (a = o -> 'value' OR a @> jsonb_build_array(o -> 'value'))
+              WHERE r.status = 'signed' AND r.replaced_by IS NULL
+                AND (o IS NOT NULL OR jsonb_typeof(a) = 'boolean')) fa
+             JOIN visit.visit v ON v.id = fa.visit_id"
+        ),
+        facility: "fa.facility_id",
+        day: "(fa.signed_at AT TIME ZONE f.time_zone)::date",
+        at: Some("fa.signed_at"),
+        only: "true",
+        dimensions: &[
+            &[
+                text("clinical_form", "fa.form"),
+                text("question", "fa.question"),
+                text("answer", "fa.answer"),
+                text("outcome", "fa.outcome"),
+                coded(
+                    "level",
+                    "fa.level",
+                    "form.level",
+                    &["normal", "low", "moderate", "high", "critical"],
+                ),
+                text("recorded_by", "fa.author_name"),
+            ],
+            VISIT,
+            DISEASE,
+            DISABILITY,
+            PATIENT,
+        ],
+        measures: &[
+            measure("answers", "count(*)", Unit::Count),
+            measure("forms", "count(DISTINCT fa.id)", Unit::Count),
+            PATIENTS,
         ],
         audience: Audience::Statistics,
         clinical: true,
@@ -717,6 +892,7 @@ pub const DATASETS: &[Dataset] = &[
                 ),
             ],
             VISIT,
+            DISABILITY,
             PATIENT,
         ],
         measures: &[measure("cases", "count(*)", Unit::Count), PATIENTS],
@@ -975,6 +1151,7 @@ pub const DATASETS: &[Dataset] = &[
                 text("requested_by", "req.full_name"),
             ],
             VISIT,
+            DISEASE,
             PATIENT,
         ],
         measures: &[
@@ -1020,6 +1197,7 @@ pub const DATASETS: &[Dataset] = &[
                 ),
             ],
             VISIT,
+            DISEASE,
             PATIENT,
         ],
         measures: &[

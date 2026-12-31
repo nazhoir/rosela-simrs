@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 //! Reports that the user puts together from the records: any dataset by up
-//! to five properties and one across, with filters.
+//! to eight properties and one across, with filters.
 
 use super::audit_for;
 use crate::dto::{
@@ -18,7 +18,7 @@ use uuid::Uuid;
 
 /// Five years and a leap day, for reports per year.
 const MAX_DAYS: i64 = 5 * 365 + 2;
-const MAX_ROW_DIMENSIONS: usize = 5;
+const MAX_ROW_DIMENSIONS: usize = 8;
 const MAX_MEASURES: usize = 8;
 /// More groups than anyone reads.
 const MAX_CELLS: i64 = 50_000;

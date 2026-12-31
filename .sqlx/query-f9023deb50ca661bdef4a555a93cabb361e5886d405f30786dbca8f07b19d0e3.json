@@ -1,0 +1,83 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT ethnicity, language, disabilities, employer, force, force_status, force_grade,\n                force_rank, force_unit, force_position, note\n         FROM patient.detail WHERE facility_id = $1 AND patient_id = $2",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "ethnicity",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 1,
+        "name": "language",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 2,
+        "name": "disabilities",
+        "type_info": "TextArray"
+      },
+      {
+        "ordinal": 3,
+        "name": "employer",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 4,
+        "name": "force",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 5,
+        "name": "force_status",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 6,
+        "name": "force_grade",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 7,
+        "name": "force_rank",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 8,
+        "name": "force_unit",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 9,
+        "name": "force_position",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 10,
+        "name": "note",
+        "type_info": "Text"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      true,
+      true,
+      false,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true
+    ]
+  },
+  "hash": "f9023deb50ca661bdef4a555a93cabb361e5886d405f30786dbca8f07b19d0e3"
+}

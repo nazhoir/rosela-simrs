@@ -11,6 +11,7 @@
 	import { api } from '#lib/api.js';
 	import FormActions from '#lib/components/form-actions.svelte';
 	import FormError from '#lib/components/form-error.svelte';
+	import PatientDetails from '#lib/components/patient-details.svelte';
 	import PatientForm, { fromPatient } from '#lib/components/patient-form.svelte';
 	import PortalAccess from '#lib/components/portal-access.svelte';
 	import { levelTone } from '#lib/clinical-forms.js';
@@ -154,6 +155,8 @@
 			)}.
 		</p>
 	</Card>
+
+	<PatientDetails patientId={patient_id} />
 
 	{#if session.can('portal.access.manage')}
 		<PortalAccess patientId={patient_id} />

@@ -56,7 +56,7 @@ published cut-off.
 | `consent` | General, inpatient and procedure consent, refusal of advice, discharge against advice, privacy, second opinion, no resuscitation and others, 18 in all |
 | `letter` | Sick leave, health, pregnancy, drug and TB test, fit to fly, referral, birth, death and others, 17 in all |
 | `incident`, `audit`, `surveillance`, `sanitation` | Records about the facility, 29 in all: see [quality and safety](quality.md) |
-| `care` | Education, case management, discharge planning, hand-over, delivery note |
+| `care` | Education, case management, discharge planning, hand-over, delivery note, pharmacy counselling, register of tuberculosis cases |
 
 The entry and discharge criteria are a starting point: each hospital sets its own. The scores of
 Morse, Humpty Dumpty, Edmonson, Braden and MoCA-INA are recorded without the wording of the

@@ -1,7 +1,9 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 //! Shapes for patients, practice schedules and outpatient visits.
 
-use rosela_domain::patient::{Education, MaritalStatus, NikAbsentReason, Religion, Sex};
+use rosela_domain::patient::{
+    Disability, Education, Force, ForceStatus, MaritalStatus, NikAbsentReason, Religion, Sex,
+};
 use rosela_domain::visit::{Payer, VisitSource, VisitStatus};
 use serde::{Deserialize, Serialize};
 use time::{Date, OffsetDateTime, Time};
@@ -171,6 +173,48 @@ pub struct PatientInput {
     pub emergency_name: Option<String>,
     #[serde(default)]
     pub emergency_phone: Option<String>,
+}
+
+/// What a facility may record about a patient beyond the identity.
+#[derive(Debug, Default, Clone, Serialize, Deserialize, ToSchema)]
+pub struct PatientDetails {
+    #[serde(default)]
+    pub ethnicity: Option<String>,
+    #[serde(default)]
+    pub language: Option<String>,
+    #[serde(default)]
+    pub disabilities: Vec<Disability>,
+    /// The company or institution the patient belongs to.
+    #[serde(default)]
+    pub employer: Option<String>,
+    #[serde(default)]
+    pub force: Option<Force>,
+    /// Needed with a force, and only then.
+    #[serde(default)]
+    pub force_status: Option<ForceStatus>,
+    #[serde(default)]
+    pub force_grade: Option<String>,
+    #[serde(default)]
+    pub force_rank: Option<String>,
+    #[serde(default)]
+    pub force_unit: Option<String>,
+    #[serde(default)]
+    pub force_position: Option<String>,
+    /// Shown to whoever registers or treats the patient.
+    #[serde(default)]
+    pub note: Option<String>,
+}
+
+/// What was typed before, to pick from and so spell the same.
+#[derive(Debug, Default, Serialize, ToSchema)]
+pub struct PatientDetailValues {
+    pub ethnicity: Vec<String>,
+    pub language: Vec<String>,
+    pub employer: Vec<String>,
+    pub force_grade: Vec<String>,
+    pub force_rank: Vec<String>,
+    pub force_unit: Vec<String>,
+    pub force_position: Vec<String>,
 }
 
 #[derive(Debug, Serialize, ToSchema)]

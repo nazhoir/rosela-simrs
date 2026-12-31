@@ -50,6 +50,38 @@ code_enum! {
 }
 
 code_enum! {
+    pub enum Disability {
+        Physical => "physical",
+        Vision => "vision",
+        Hearing => "hearing",
+        Speech => "speech",
+        Intellectual => "intellectual",
+        Mental => "mental",
+    }
+}
+
+code_enum! {
+    /// The armed forces and the police, whose members some facilities serve
+    /// and report apart.
+    pub enum Force {
+        Army => "army",
+        Navy => "navy",
+        AirForce => "air_force",
+        Police => "police",
+    }
+}
+
+code_enum! {
+    /// What ties a patient to a force.
+    pub enum ForceStatus {
+        Active => "active",
+        Retired => "retired",
+        CivilServant => "civil_servant",
+        Family => "family",
+    }
+}
+
+code_enum! {
     /// Why a patient has no NIK on record.
     pub enum NikAbsentReason {
         Newborn => "newborn",

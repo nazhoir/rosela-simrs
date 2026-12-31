@@ -248,3 +248,98 @@ pub async fn search(
     .fetch_all(c)
     .await
 }
+
+#[derive(Debug, Clone, Default)]
+pub struct DetailRow {
+    pub ethnicity: Option<String>,
+    pub language: Option<String>,
+    pub disabilities: Vec<String>,
+    pub employer: Option<String>,
+    pub force: Option<String>,
+    pub force_status: Option<String>,
+    pub force_grade: Option<String>,
+    pub force_rank: Option<String>,
+    pub force_unit: Option<String>,
+    pub force_position: Option<String>,
+    pub note: Option<String>,
+}
+
+/// What is recorded beyond the identity; empty when nothing is.
+pub async fn detail(
+    c: &mut PgConnection,
+    facility_id: Uuid,
+    patient_id: Uuid,
+) -> sqlx::Result<DetailRow> {
+    Ok(sqlx::query_as!(
+        DetailRow,
+        "SELECT ethnicity, language, disabilities, employer, force, force_status, force_grade,
+                force_rank, force_unit, force_position, note
+         FROM patient.detail WHERE facility_id = $1 AND patient_id = $2",
+        facility_id,
+        patient_id
+    )
+    .fetch_optional(c)
+    .await?
+    .unwrap_or_default())
+}
+
+pub async fn save_detail(
+    c: &mut PgConnection,
+    facility_id: Uuid,
+    patient_id: Uuid,
+    d: &DetailRow,
+    by: Uuid,
+) -> sqlx::Result<()> {
+    sqlx::query!(
+        "INSERT INTO patient.detail (patient_id, facility_id, ethnicity, language, disabilities,
+                employer, force, force_status, force_grade, force_rank, force_unit,
+                force_position, note, updated_by)
+         VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14)
+         ON CONFLICT (patient_id) DO UPDATE SET
+             ethnicity = $3, language = $4, disabilities = $5, employer = $6, force = $7,
+             force_status = $8, force_grade = $9, force_rank = $10, force_unit = $11,
+             force_position = $12, note = $13, updated_by = $14, updated_at = now()",
+        patient_id,
+        facility_id,
+        d.ethnicity,
+        d.language,
+        &d.disabilities,
+        d.employer,
+        d.force,
+        d.force_status,
+        d.force_grade,
+        d.force_rank,
+        d.force_unit,
+        d.force_position,
+        d.note,
+        by
+    )
+    .execute(c)
+    .await?;
+    Ok(())
+}
+
+/// Every value typed so far in a field that takes any text, as pairs of the
+/// field and the value.
+pub async fn detail_values(
+    c: &mut PgConnection,
+    facility_id: Uuid,
+) -> sqlx::Result<Vec<(String, String)>> {
+    Ok(sqlx::query!(
+        r#"SELECT DISTINCT x.field AS "field!", x.value AS "value!"
+           FROM patient.detail d
+           CROSS JOIN LATERAL (VALUES
+               ('ethnicity', d.ethnicity), ('language', d.language), ('employer', d.employer),
+               ('force_grade', d.force_grade), ('force_rank', d.force_rank),
+               ('force_unit', d.force_unit), ('force_position', d.force_position)
+           ) AS x (field, value)
+           WHERE d.facility_id = $1 AND x.value IS NOT NULL
+           ORDER BY 1, 2 LIMIT 2000"#,
+        facility_id
+    )
+    .fetch_all(c)
+    .await?
+    .into_iter()
+    .map(|r| (r.field, r.value))
+    .collect())
+}

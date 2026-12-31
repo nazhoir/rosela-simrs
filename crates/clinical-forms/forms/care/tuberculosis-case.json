@@ -1,0 +1,348 @@
+{
+	"code": "tuberculosis_case",
+	"title": "Register kasus tuberkulosis",
+	"category": "care",
+	"group": "Tuberkulosis",
+	"series": true,
+	"description": "Diisi saat diagnosis ditegakkan dan setiap ada perkembangan, sampai pengobatan selesai. Rekapnya ada di Susun laporan.",
+	"sources": [
+		{
+			"citation": "Permenkes No. 67 Tahun 2016 tentang Penanggulangan Tuberkulosis"
+		}
+	],
+	"sections": [
+		{
+			"title": "Kasus",
+			"items": [
+				{
+					"id": "period",
+					"label": "Periode laporan",
+					"kind": "choice",
+					"options": [
+						{
+							"value": "q1",
+							"label": "Triwulan I"
+						},
+						{
+							"value": "q2",
+							"label": "Triwulan II"
+						},
+						{
+							"value": "q3",
+							"label": "Triwulan III"
+						},
+						{
+							"value": "q4",
+							"label": "Triwulan IV"
+						}
+					]
+				},
+				{
+					"id": "register_no",
+					"label": "Nomor register TB",
+					"kind": "text",
+					"optional": true
+				},
+				{
+					"id": "referred_by",
+					"label": "Dirujuk oleh",
+					"kind": "choice",
+					"options": [
+						{
+							"value": "self",
+							"label": "Datang sendiri"
+						},
+						{
+							"value": "community",
+							"label": "Anggota masyarakat"
+						},
+						{
+							"value": "facility",
+							"label": "Fasyankes lain"
+						},
+						{
+							"value": "other",
+							"label": "Lainnya"
+						}
+					]
+				},
+				{
+					"id": "diagnosis",
+					"label": "Tipe diagnosis",
+					"kind": "choice",
+					"options": [
+						{
+							"value": "bacteriological",
+							"label": "Terkonfirmasi bakteriologis"
+						},
+						{
+							"value": "clinical",
+							"label": "Terdiagnosis klinis"
+						}
+					]
+				},
+				{
+					"id": "site",
+					"label": "Lokasi anatomi",
+					"kind": "choice",
+					"options": [
+						{
+							"value": "pulmonary",
+							"label": "Paru"
+						},
+						{
+							"value": "extrapulmonary",
+							"label": "Ekstraparu"
+						}
+					]
+				},
+				{
+					"id": "site_note",
+					"label": "Lokasi ekstraparu",
+					"kind": "text",
+					"optional": true
+				},
+				{
+					"id": "history",
+					"label": "Riwayat pengobatan sebelumnya",
+					"kind": "choice",
+					"options": [
+						{
+							"value": "new",
+							"label": "Baru"
+						},
+						{
+							"value": "relapse",
+							"label": "Kambuh"
+						},
+						{
+							"value": "after_failure",
+							"label": "Diobati setelah gagal"
+						},
+						{
+							"value": "after_loss",
+							"label": "Diobati setelah putus berobat"
+						},
+						{
+							"value": "other",
+							"label": "Lain-lain"
+						},
+						{
+							"value": "unknown",
+							"label": "Tidak diketahui"
+						}
+					]
+				}
+			]
+		},
+		{
+			"title": "HIV",
+			"items": [
+				{
+					"id": "hiv_status",
+					"label": "Status HIV sebelumnya",
+					"kind": "choice",
+					"options": [
+						{
+							"value": "positive",
+							"label": "Positif"
+						},
+						{
+							"value": "negative",
+							"label": "Negatif"
+						},
+						{
+							"value": "unknown",
+							"label": "Tidak diketahui"
+						}
+					]
+				},
+				{
+					"id": "hiv_test",
+					"label": "Hasil tes HIV",
+					"kind": "choice",
+					"options": [
+						{
+							"value": "reactive",
+							"label": "Reaktif"
+						},
+						{
+							"value": "non_reactive",
+							"label": "Nonreaktif"
+						},
+						{
+							"value": "indeterminate",
+							"label": "Indeterminate"
+						},
+						{
+							"value": "not_done",
+							"label": "Belum atau tidak dites"
+						}
+					]
+				}
+			]
+		},
+		{
+			"title": "Skoring anak",
+			"items": [
+				{
+					"id": "child_score",
+					"label": "Jumlah skor TB anak",
+					"kind": "number",
+					"unit": "poin",
+					"min": 0,
+					"max": 13,
+					"optional": true
+				},
+				{
+					"id": "child_confirmation",
+					"label": "Dasar pengobatan pada skor 5 atau kurang",
+					"kind": "choice",
+					"options": [
+						{
+							"value": "exposure",
+							"label": "Uji tuberkulin positif atau ada kontak TB"
+						},
+						{
+							"value": "none",
+							"label": "Uji tuberkulin negatif dan tidak ada kontak TB"
+						},
+						{
+							"value": "not_applicable",
+							"label": "Tidak berlaku"
+						}
+					]
+				},
+				{
+					"id": "child_confirmation_6",
+					"label": "Dasar pengobatan pada skor 6 atau lebih",
+					"kind": "choice",
+					"options": [
+						{
+							"value": "exposure",
+							"label": "Uji tuberkulin positif atau ada kontak TB"
+						},
+						{
+							"value": "none",
+							"label": "Uji tuberkulin negatif dan tidak ada kontak TB"
+						},
+						{
+							"value": "not_applicable",
+							"label": "Tidak berlaku"
+						}
+					]
+				}
+			]
+		},
+		{
+			"title": "Pengobatan",
+			"items": [
+				{
+					"id": "started_on",
+					"label": "Mulai pengobatan",
+					"kind": "date",
+					"optional": true
+				},
+				{
+					"id": "regimen",
+					"label": "Paduan OAT",
+					"kind": "text",
+					"optional": true
+				},
+				{
+					"id": "drug_source",
+					"label": "Sumber obat",
+					"kind": "choice",
+					"options": [
+						{
+							"value": "programme",
+							"label": "Program TB"
+						},
+						{
+							"value": "own",
+							"label": "Bayar sendiri"
+						},
+						{
+							"value": "insurance",
+							"label": "Asuransi"
+						},
+						{
+							"value": "other",
+							"label": "Lainnya"
+						}
+					]
+				},
+				{
+					"id": "sputum_end",
+					"label": "Hasil dahak akhir pengobatan",
+					"kind": "choice",
+					"options": [
+						{
+							"value": "positive",
+							"label": "Positif"
+						},
+						{
+							"value": "negative",
+							"label": "Negatif"
+						},
+						{
+							"value": "not_done",
+							"label": "Belum atau tidak diperiksa"
+						}
+					]
+				},
+				{
+					"id": "outcome",
+					"label": "Hasil akhir pengobatan",
+					"kind": "choice",
+					"options": [
+						{
+							"value": "ongoing",
+							"label": "Masih berobat"
+						},
+						{
+							"value": "cured",
+							"label": "Sembuh"
+						},
+						{
+							"value": "completed",
+							"label": "Pengobatan lengkap"
+						},
+						{
+							"value": "failed",
+							"label": "Gagal"
+						},
+						{
+							"value": "died",
+							"label": "Meninggal"
+						},
+						{
+							"value": "lost",
+							"label": "Putus berobat"
+						},
+						{
+							"value": "not_evaluated",
+							"label": "Tidak dievaluasi"
+						},
+						{
+							"value": "moved",
+							"label": "Pindah"
+						}
+					]
+				},
+				{
+					"id": "ended_on",
+					"label": "Tanggal selesai",
+					"kind": "date",
+					"optional": true
+				},
+				{
+					"id": "note",
+					"label": "Catatan",
+					"kind": "long_text",
+					"optional": true
+				}
+			]
+		}
+	]
+}

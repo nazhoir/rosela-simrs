@@ -3361,6 +3361,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/facilities/{facility_id}/patient-detail-values": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Values typed before, to pick from */
+        get: operations["listPatientDetailValues"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/facilities/{facility_id}/patients": {
         parameters: {
             query?: never;
@@ -3442,6 +3459,24 @@ export interface paths {
         put?: never;
         /** Takes a deposit or gives it back */
         post: operations["recordDeposit"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/facilities/{facility_id}/patients/{patient_id}/details": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** What is recorded about a patient beyond the identity */
+        get: operations["getPatientDetails"];
+        /** Records ethnic group, language, disabilities, employer, force and a note */
+        put: operations["savePatientDetails"];
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -8458,6 +8493,8 @@ export interface components {
              */
             starts_on: string;
         };
+        /** @enum {string} */
+        Disability: "physical" | "vision" | "hearing" | "speech" | "intellectual" | "mental";
         Discharge: {
             condition: components["schemas"]["DischargeCondition"];
             /** Format: date-time */
@@ -9187,6 +9224,17 @@ export interface components {
             close?: boolean;
             note: string;
         };
+        /**
+         * @description The armed forces and the police, whose members some facilities serve
+         *     and report apart.
+         * @enum {string}
+         */
+        Force: "army" | "navy" | "air_force" | "police";
+        /**
+         * @description What ties a patient to a force.
+         * @enum {string}
+         */
+        ForceStatus: "active" | "retired" | "civil_servant" | "family";
         FormAnswerError: {
             code: string;
             item: string;
@@ -13049,6 +13097,32 @@ export interface components {
             patient_id: string;
             patient_name: string;
         };
+        /** @description What a facility may record about a patient beyond the identity. */
+        PatientDetails: {
+            disabilities?: components["schemas"]["Disability"][];
+            /** @description The company or institution the patient belongs to. */
+            employer?: string | null;
+            ethnicity?: string | null;
+            force?: null | components["schemas"]["Force"];
+            force_grade?: string | null;
+            force_position?: string | null;
+            force_rank?: string | null;
+            force_status?: null | components["schemas"]["ForceStatus"];
+            force_unit?: string | null;
+            language?: string | null;
+            /** @description Shown to whoever registers or treats the patient. */
+            note?: string | null;
+        };
+        /** @description What was typed before, to pick from and so spell the same. */
+        PatientDetailValues: {
+            employer: string[];
+            ethnicity: string[];
+            force_grade: string[];
+            force_position: string[];
+            force_rank: string[];
+            force_unit: string[];
+            language: string[];
+        };
         /**
          * @description What registration staff fill in. Identity follows Permenkes 24/2022
          *     article 14: a NIK, or the reason there is none.
@@ -13500,7 +13574,7 @@ export interface components {
             from: string;
             /** @description Up to eight, or exactly one together with `column`. */
             measures: string[];
-            /** @description Up to five dimensions; a row for each combination. */
+            /** @description Up to eight dimensions; a row for each combination. */
             rows?: string[];
             /** Format: date */
             to: string;
@@ -25177,6 +25251,35 @@ export interface operations {
             };
         };
     };
+    listPatientDetailValues: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                facility_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PatientDetailValues"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
     searchPatients: {
         parameters: {
             query: {
@@ -25524,6 +25627,86 @@ export interface operations {
                 };
             };
             409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    getPatientDetails: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                facility_id: string;
+                patient_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PatientDetails"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    savePatientDetails: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                facility_id: string;
+                patient_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PatientDetails"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PatientDetails"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            404: {
                 headers: {
                     [name: string]: unknown;
                 };
