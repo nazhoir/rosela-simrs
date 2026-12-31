@@ -91,6 +91,14 @@ jobs:
       - uses: Swatinem/rust-cache@v2
       - run: cargo fmt --all --check
       - run: cargo clippy --workspace --all-targets --locked -- -D warnings
+      # The migrations create cluster-wide roles (rosela_emr, rosela_lab, ...).
+      # #[sqlx::test] migrates a fresh database per test, in parallel, and on
+      # a server without those roles the parallel migrations race on them
+      # ("role ... does not exist"). Migrating once first creates them.
+      - name: Create the cluster roles once
+        run: cargo run -q --locked -p rosela-api -- migrate
+        env:
+          ROSELA__DATABASE__URL: postgres://rosela:rosela@localhost:5432/rosela
       - run: cargo test --workspace --locked
       - name: OpenAPI document matches the code
         run: |
@@ -165,6 +173,12 @@ jobs:
         run: bunx playwright install --with-deps chromium
       - working-directory: apps/e2e
         run: bun run e2e
+      # The page as it was when a test failed, readable in the log.
+      - if: failure()
+        working-directory: apps/e2e
+        run: |
+          find test-results -name error-context.md -print0 2>/dev/null |
+            while IFS= read -r -d '' f; do echo "::group::$f"; cat "$f"; echo "::endgroup::"; done
       - uses: actions/upload-artifact@v7
         if: failure()
         with:
