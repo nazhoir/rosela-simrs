@@ -6,6 +6,7 @@
 	import { Badge, Button, Card } from '@rosela/ui';
 	import { resolve } from '$app/paths';
 	import BpjsVisit from '#lib/components/bpjs-visit.svelte';
+	import InhealthVisit from '#lib/components/inhealth-visit.svelte';
 	import { sexShort } from '#lib/format.js';
 	import { session } from '#lib/session.svelte.js';
 	import { levelTone } from './triage.js';
@@ -85,6 +86,8 @@
 
 {#if current.visit.payer === 'bpjs'}
 	<BpjsVisit visitId={current.visit.id} emergency />
+{:else if current.visit}
+	<InhealthVisit visitId={current.visit.id} />
 {/if}
 
 {#if current.disposition}

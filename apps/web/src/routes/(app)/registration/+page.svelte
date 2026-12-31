@@ -11,6 +11,7 @@
 	import { resolve } from '$app/paths';
 	import { api } from '#lib/api.js';
 	import BpjsVisit from '#lib/components/bpjs-visit.svelte';
+	import InhealthVisit from '#lib/components/inhealth-visit.svelte';
 	import FormActions from '#lib/components/form-actions.svelte';
 	import FormError from '#lib/components/form-error.svelte';
 	import PatientForm, { emptyPatient } from '#lib/components/patient-form.svelte';
@@ -273,6 +274,10 @@
 	{#if ticket.payer === 'bpjs'}
 		<div class="max-w-xl">
 			<BpjsVisit visitId={ticket.id} />
+		</div>
+	{:else if ticket}
+		<div class="max-w-xl">
+			<InhealthVisit visitId={ticket.id} />
 		</div>
 	{/if}
 {:else}

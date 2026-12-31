@@ -21,6 +21,7 @@ pub mod finance;
 pub mod forms;
 pub mod hr;
 pub mod iam;
+pub mod inhealth;
 pub mod inpatient;
 pub mod jkn;
 pub mod kemkes;

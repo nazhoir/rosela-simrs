@@ -1,0 +1,17 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE integration.inhealth_letter\n         SET deleted_at = now(), deleted_by = $4, delete_reason = $3\n         WHERE facility_id = $1 AND id = $2 AND deleted_at IS NULL",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid",
+        "Text",
+        "Uuid"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "976dcc5996b0fab7afc6e8da0d53f589b65c0a06c8633c64d2ffeaa7d40a5729"
+}

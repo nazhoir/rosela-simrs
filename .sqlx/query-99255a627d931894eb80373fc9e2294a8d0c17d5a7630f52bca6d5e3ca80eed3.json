@@ -1,0 +1,34 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO integration.inhealth_letter (id, facility_id, visit_id, number, care,\n                card_number, member_name, served_on, polyclinic_code, referral_number,\n                referral_provider, referred_on, diagnosis_code, second_diagnosis, class_code,\n                room_service_code, accident, note, plan, company, created_by)\n         VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18,\n                 $19, $20, $21)",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid",
+        "Uuid",
+        "Text",
+        "Text",
+        "Text",
+        "Text",
+        "Date",
+        "Text",
+        "Text",
+        "Text",
+        "Date",
+        "Text",
+        "Text",
+        "Text",
+        "Text",
+        "Text",
+        "Text",
+        "Text",
+        "Text",
+        "Uuid"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "99255a627d931894eb80373fc9e2294a8d0c17d5a7630f52bca6d5e3ca80eed3"
+}

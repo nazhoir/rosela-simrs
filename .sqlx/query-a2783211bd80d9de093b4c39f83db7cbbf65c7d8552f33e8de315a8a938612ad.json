@@ -1,0 +1,20 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO integration.inhealth_code\n                        (facility_id, kind, local_id, code, name, price, updated_by)\n                 VALUES ($1, $2, $3, $4, $5, $6, $7)\n                 ON CONFLICT (facility_id, kind, local_id) DO UPDATE SET code = $4, name = $5,\n                        price = $6, updated_by = $7, updated_at = now()",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Text",
+        "Uuid",
+        "Text",
+        "Text",
+        "Numeric",
+        "Uuid"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "a2783211bd80d9de093b4c39f83db7cbbf65c7d8552f33e8de315a8a938612ad"
+}

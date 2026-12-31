@@ -1,0 +1,16 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "DELETE FROM integration.inhealth_code\n                 WHERE facility_id = $1 AND kind = $2 AND local_id = $3",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Text",
+        "Uuid"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "19d920c4abd8d347b9ec50448de1af216c30ef5d057df2baf76e8c9ef683721a"
+}

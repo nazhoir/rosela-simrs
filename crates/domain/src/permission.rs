@@ -110,6 +110,8 @@ pub mod codes {
     pub const BPJS_MANAGE: &str = "integration.bpjs.manage";
     /// Sisrute and SIRS Online.
     pub const KEMKES_MANAGE: &str = "integration.kemkes.manage";
+    pub const INHEALTH_MANAGE: &str = "integration.inhealth.manage";
+    pub const INHEALTH_LETTER_MANAGE: &str = "inhealth.letter.manage";
     pub const PCARE_MANAGE: &str = "bpjs.pcare.manage";
     pub const BPJS_PARTICIPANT_READ: &str = "bpjs.participant.read";
     pub const BPJS_SEP_MANAGE: &str = "bpjs.sep.manage";
@@ -264,6 +266,8 @@ pub mod codes {
         ER_DISPOSITION,
         BPJS_MANAGE,
         KEMKES_MANAGE,
+        INHEALTH_MANAGE,
+        INHEALTH_LETTER_MANAGE,
         PCARE_MANAGE,
         BPJS_PARTICIPANT_READ,
         BPJS_SEP_MANAGE,

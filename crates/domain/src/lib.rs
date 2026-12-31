@@ -21,6 +21,7 @@ pub mod fee;
 pub mod finance;
 pub mod hr;
 pub mod ids;
+pub mod inhealth;
 pub mod inpatient;
 pub mod integration;
 pub mod jkn;

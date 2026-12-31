@@ -1,0 +1,24 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT (CASE $2\n             WHEN 'doctor' THEN EXISTS (SELECT 1 FROM core.employee\n                                        WHERE facility_id = $1 AND id = $3)\n             WHEN 'polyclinic' THEN EXISTS (SELECT 1 FROM core.unit\n                                            WHERE facility_id = $1 AND id = $3)\n             ELSE EXISTS (SELECT 1 FROM core.tariff WHERE facility_id = $1 AND id = $3)\n         END) AS \"known!\"",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "known!",
+        "type_info": "Bool"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Text",
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      null
+    ]
+  },
+  "hash": "53cc12d8d3aa0a24d12fb47d8e88a9bfa63f9fca501b1f63aca087474e55a526"
+}
