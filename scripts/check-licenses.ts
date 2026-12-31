@@ -88,8 +88,12 @@ const dirLicense: [string, string][] = [
 	),
 	...[...js.values()].map((p) => [p.dir, p.license ?? ''] as [string, string])
 ].sort((a, b) => b[0].length - a[0].length);
+// shadcn-svelte components, copied by its CLI, keep their MIT licence (see NOTICE).
+const vendored = /^packages\/ui\/src\/(components\/ui|hooks)\//;
 const licenseFor = (file: string) =>
-	dirLicense.find(([d]) => d && file.startsWith(`${d}/`))?.[1] ?? 'AGPL-3.0-or-later';
+	vendored.test(file)
+		? 'MIT'
+		: (dirLicense.find(([d]) => d && file.startsWith(`${d}/`))?.[1] ?? 'AGPL-3.0-or-later');
 // resources/postgres: PostgreSQL's own files, fetched for the desktop build.
 const ignored =
 	/(^|\/)(node_modules|target|build|build-static|dist|\.svelte-kit|\.expo|gen|resources\/postgres)\//;

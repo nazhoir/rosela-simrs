@@ -16,9 +16,12 @@ lines.push('\tcolor-scheme: dark;', '}', '', '@theme inline {');
 for (const k of Object.keys(colors.light))
 	lines.push(`\t--color${cssVarName(k).slice(1)}: var(${cssVarName(k)});`);
 lines.push(
-	`\t--radius-sm: ${radius.sm}px;`,
-	`\t--radius-md: ${radius.md}px;`,
-	`\t--radius-lg: ${radius.lg}px;`,
+	// The scale of shadcn-svelte, from --radius (the tokens' md).
+	'\t--radius-sm: calc(var(--radius) - 4px);',
+	'\t--radius-md: calc(var(--radius) - 2px);',
+	'\t--radius-lg: var(--radius);',
+	'\t--radius-xl: calc(var(--radius) + 4px);',
+	'\t--radius-2xl: calc(var(--radius) + 8px);',
 	`\t--font-sans: ${typography.fontSans};`,
 	`\t--font-heading: ${typography.fontHeading};`,
 	`\t--font-mono: ${typography.fontMono};`,
