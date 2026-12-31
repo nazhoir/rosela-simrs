@@ -7,6 +7,7 @@
 	import { api } from '#lib/api.js';
 	import ActiveBadge from '#lib/components/active-badge.svelte';
 	import FormActions from '#lib/components/form-actions.svelte';
+	import PatientRanges, { fromRange, toRange, type TypedRange } from './patient-ranges.svelte';
 	import { given } from '#lib/forms.js';
 	import { session } from '#lib/session.svelte.js';
 
@@ -39,6 +40,7 @@
 		position: 0
 	};
 	let test = $state({ ...emptyTest });
+	let ranges = $state<TypedRange[]>([]);
 	let testEdit = $state<string | null>(null);
 	async function loadTests() {
 		const { data } = await api.GET('/api/v1/facilities/{facility_id}/lab/tests', {
@@ -67,6 +69,7 @@
 		failure = null;
 		testEdit = null;
 		test = { ...emptyTest };
+		ranges = [];
 		open = true;
 	}
 	async function saveTest(e: SubmitEvent) {
@@ -81,6 +84,7 @@
 			reference_text: given(test.reference_text),
 			critical_low: given(test.critical_low),
 			critical_high: given(test.critical_high),
+			ranges: ranges.map((r) => toRange(r, test.value_type)),
 			loinc_code: given(test.loinc_code),
 			tariff_id: given(test.tariff_id),
 			position: Number(test.position) || 0,
@@ -106,6 +110,7 @@
 		failure = null;
 		open = true;
 		testEdit = x.id;
+		ranges = x.ranges.map(fromRange);
 		test = {
 			code: x.code,
 			name: x.name,
@@ -141,6 +146,11 @@
 					? ' - '
 					: ''}{x.reference_high ?? ''}
 				{x.reference_text ?? ''}
+				{#if x.ranges.length > 0}
+					<span class="block text-xs">
+						{x.ranges.length} rujukan menurut umur atau jenis kelamin
+					</span>
+				{/if}
 			</Table.Cell>
 			<Table.Cell class="px-3 py-2">
 				<ActiveBadge active={x.is_active} />
@@ -212,6 +222,7 @@
 				</Select>
 			</Field>
 		</div>
+		<PatientRanges bind:ranges numeric={test.value_type === 'numeric'} />
 		<FormActions
 			label={testEdit ? t('action.save') : t('action.add')}
 			loading={busy}

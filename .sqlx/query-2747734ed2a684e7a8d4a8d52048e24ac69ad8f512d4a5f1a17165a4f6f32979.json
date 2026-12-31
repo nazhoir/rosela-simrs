@@ -1,6 +1,6 @@
 {
   "db_name": "PostgreSQL",
-  "query": "SELECT id, order_id, test_id, test_name, section, specimen, value_type, unit,\n                reference_low, reference_high, reference_text, critical_low, critical_high,\n                loinc_code, tariff_id, position\n         FROM lab.order_item WHERE facility_id = $1 AND order_id = $2\n         ORDER BY position",
+  "query": "SELECT id, order_id, test_id, test_name, section, specimen, value_type, unit,\n                reference_low, reference_high, reference_text, critical_low, critical_high,\n                loinc_code, tariff_id, position, order_panel_id\n         FROM lab.order_item WHERE facility_id = $1 AND order_id = $2\n         ORDER BY position",
   "describe": {
     "columns": [
       {
@@ -82,6 +82,11 @@
         "ordinal": 15,
         "name": "position",
         "type_info": "Int2"
+      },
+      {
+        "ordinal": 16,
+        "name": "order_panel_id",
+        "type_info": "Uuid"
       }
     ],
     "parameters": {
@@ -106,8 +111,9 @@
       true,
       true,
       true,
-      false
+      false,
+      true
     ]
   },
-  "hash": "a1dbe6ac2622bb5e3e0af56a549ea4cb7bf743f0b00dcdffe6e9887aad733a00"
+  "hash": "2747734ed2a684e7a8d4a8d52048e24ac69ad8f512d4a5f1a17165a4f6f32979"
 }

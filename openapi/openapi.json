@@ -8848,6 +8848,186 @@
         }
       }
     },
+    "/api/v1/facilities/{facility_id}/lab/panels": {
+      "get": {
+        "tags": [
+          "laboratory"
+        ],
+        "summary": "Tests that are ordered as one",
+        "operationId": "listLabPanels",
+        "parameters": [
+          {
+            "name": "facility_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "all",
+            "in": "query",
+            "description": "Include tests that are no longer offered.",
+            "required": false,
+            "schema": {
+              "type": "boolean"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/List_LabPanel"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "laboratory"
+        ],
+        "operationId": "createLabPanel",
+        "parameters": [
+          {
+            "name": "facility_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LabPanelInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LabPanel"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/facilities/{facility_id}/lab/panels/{panel_id}": {
+      "put": {
+        "tags": [
+          "laboratory"
+        ],
+        "operationId": "updateLabPanel",
+        "parameters": [
+          {
+            "name": "facility_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "panel_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LabPanelInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LabPanel"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/facilities/{facility_id}/lab/tests": {
       "get": {
         "tags": [
@@ -13952,6 +14132,108 @@
             "description": ""
           },
           "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/facilities/{facility_id}/service-leads": {
+      "get": {
+        "tags": [
+          "facilities"
+        ],
+        "summary": "The doctors responsible for the supporting services",
+        "operationId": "listServiceLeads",
+        "parameters": [
+          {
+            "name": "facility_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/List_ServiceLead"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/facilities/{facility_id}/service-leads/{service}": {
+      "put": {
+        "tags": [
+          "facilities"
+        ],
+        "summary": "Sets the doctor responsible for a service; answers all of them",
+        "operationId": "setServiceLead",
+        "parameters": [
+          {
+            "name": "facility_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "service",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/SupportService"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ServiceLeadInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/List_ServiceLead"
+                }
+              }
+            }
+          },
+          "422": {
             "description": "",
             "content": {
               "application/json": {
@@ -19970,6 +20252,15 @@
           "y25_44",
           "y45_64",
           "y65"
+        ]
+      },
+      "AgeUnit": {
+        "type": "string",
+        "description": "What the ages of a range are counted in.",
+        "enum": [
+          "day",
+          "month",
+          "year"
         ]
       },
       "Allergy": {
@@ -26655,6 +26946,19 @@
               "$ref": "#/components/schemas/LabOrderItem"
             }
           },
+          "responsible_name": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "The doctor responsible for the laboratory when it was released."
+          },
+          "suggestion": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
           "validated_at": {
             "type": [
               "string",
@@ -26748,7 +27052,6 @@
         "type": "object",
         "description": "Tests ordered for a visit, during its examination.",
         "required": [
-          "test_ids",
           "priority"
         ],
         "properties": {
@@ -26758,6 +27061,14 @@
               "null"
             ],
             "description": "Clinical information for the laboratory: suspected diagnosis, drugs."
+          },
+          "panel_ids": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "description": "Panels, whose tests are added. A test ordered twice is done once."
           },
           "priority": {
             "$ref": "#/components/schemas/Priority"
@@ -26786,6 +27097,13 @@
           "id": {
             "type": "string",
             "format": "uuid"
+          },
+          "panel_name": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "The panel it was ordered in."
           },
           "reference": {
             "type": [
@@ -26847,6 +27165,91 @@
           "cancelled"
         ]
       },
+      "LabPanel": {
+        "type": "object",
+        "description": "Tests ordered as one, for example Darah lengkap.",
+        "required": [
+          "id",
+          "code",
+          "name",
+          "test_ids",
+          "position",
+          "is_active"
+        ],
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "is_active": {
+            "type": "boolean"
+          },
+          "name": {
+            "type": "string"
+          },
+          "position": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "tariff_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
+          },
+          "test_ids": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "description": "In the order they are reported."
+          }
+        }
+      },
+      "LabPanelInput": {
+        "type": "object",
+        "required": [
+          "code",
+          "name",
+          "test_ids"
+        ],
+        "properties": {
+          "code": {
+            "type": "string",
+            "description": "Ignored when changing a panel."
+          },
+          "is_active": {
+            "type": "boolean"
+          },
+          "name": {
+            "type": "string"
+          },
+          "position": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "tariff_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid",
+            "description": "Charged once for the panel; without one each test is charged."
+          },
+          "test_ids": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        }
+      },
       "LabResult": {
         "type": "object",
         "required": [
@@ -26902,6 +27305,7 @@
           "section",
           "specimen",
           "value_type",
+          "ranges",
           "position",
           "is_active"
         ],
@@ -26942,6 +27346,13 @@
           "position": {
             "type": "integer",
             "format": "int32"
+          },
+          "ranges": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PatientRange"
+            },
+            "description": "Ranges by sex and age; the first that fits the patient is used, else\nthe range above."
           },
           "reference_high": {
             "type": [
@@ -27029,6 +27440,12 @@
           "position": {
             "type": "integer",
             "format": "int32"
+          },
+          "ranges": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PatientRange"
+            }
           },
           "reference_high": {
             "type": [
@@ -29183,6 +29600,19 @@
                     "$ref": "#/components/schemas/LabOrderItem"
                   }
                 },
+                "responsible_name": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "description": "The doctor responsible for the laboratory when it was released."
+                },
+                "suggestion": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
                 "validated_at": {
                   "type": [
                     "string",
@@ -29287,6 +29717,64 @@
           }
         }
       },
+      "List_LabPanel": {
+        "type": "object",
+        "description": "Wrapper for list responses, leaving room for a cursor later.",
+        "required": [
+          "items"
+        ],
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "description": "Tests ordered as one, for example Darah lengkap.",
+              "required": [
+                "id",
+                "code",
+                "name",
+                "test_ids",
+                "position",
+                "is_active"
+              ],
+              "properties": {
+                "code": {
+                  "type": "string"
+                },
+                "id": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "is_active": {
+                  "type": "boolean"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "position": {
+                  "type": "integer",
+                  "format": "int32"
+                },
+                "tariff_id": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "format": "uuid"
+                },
+                "test_ids": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "description": "In the order they are reported."
+                }
+              }
+            }
+          }
+        }
+      },
       "List_LabTest": {
         "type": "object",
         "description": "Wrapper for list responses, leaving room for a cursor later.",
@@ -29305,6 +29793,7 @@
                 "section",
                 "specimen",
                 "value_type",
+                "ranges",
                 "position",
                 "is_active"
               ],
@@ -29345,6 +29834,13 @@
                 "position": {
                   "type": "integer",
                   "format": "int32"
+                },
+                "ranges": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/PatientRange"
+                  },
+                  "description": "Ranges by sex and age; the first that fits the patient is used, else\nthe range above."
                 },
                 "reference_high": {
                   "type": [
@@ -30929,6 +31425,39 @@
                     "null"
                   ],
                   "format": "date-time"
+                }
+              }
+            }
+          }
+        }
+      },
+      "List_ServiceLead": {
+        "type": "object",
+        "description": "Wrapper for list responses, leaving room for a cursor later.",
+        "required": [
+          "items"
+        ],
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "description": "The doctor responsible for a supporting service, named on its reports.",
+              "required": [
+                "service",
+                "employee_id",
+                "employee_name"
+              ],
+              "properties": {
+                "employee_id": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "employee_name": {
+                  "type": "string"
+                },
+                "service": {
+                  "$ref": "#/components/schemas/SupportService"
                 }
               }
             }
@@ -34010,6 +34539,78 @@
               "string",
               "null"
             ]
+          }
+        }
+      },
+      "PatientRange": {
+        "type": "object",
+        "description": "The reference for some patients: a sex, an age, or both.",
+        "required": [
+          "age_unit"
+        ],
+        "properties": {
+          "age_unit": {
+            "$ref": "#/components/schemas/AgeUnit"
+          },
+          "below_age": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int32",
+            "description": "The first age that is too old for it."
+          },
+          "critical_high": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "critical_low": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "from_age": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int32",
+            "description": "The youngest age it holds for."
+          },
+          "high": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "example": "16"
+          },
+          "low": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "example": "12"
+          },
+          "sex": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/Sex",
+                "description": "Any sex when left out."
+              }
+            ]
+          },
+          "text": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "The reference of a text result, or a remark on the range."
           }
         }
       },
@@ -37322,6 +37923,40 @@
           }
         }
       },
+      "ServiceLead": {
+        "type": "object",
+        "description": "The doctor responsible for a supporting service, named on its reports.",
+        "required": [
+          "service",
+          "employee_id",
+          "employee_name"
+        ],
+        "properties": {
+          "employee_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "employee_name": {
+            "type": "string"
+          },
+          "service": {
+            "$ref": "#/components/schemas/SupportService"
+          }
+        }
+      },
+      "ServiceLeadInput": {
+        "type": "object",
+        "properties": {
+          "employee_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid",
+            "description": "A doctor of the facility; none when left out."
+          }
+        }
+      },
       "ServiceTicket": {
         "type": "object",
         "description": "A queue number of a service unit, as staff see it.",
@@ -38479,6 +39114,18 @@
           }
         }
       },
+      "SupportService": {
+        "type": "string",
+        "description": "Services with a responsible doctor whose name is on their reports.",
+        "enum": [
+          "laboratory",
+          "pathology",
+          "microbiology",
+          "radiology",
+          "dialysis",
+          "blood_bank"
+        ]
+      },
       "SurgeryBooking": {
         "type": "object",
         "required": [
@@ -39426,6 +40073,13 @@
               "null"
             ],
             "description": "The validator's interpretation, printed on the report."
+          },
+          "suggestion": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "What the validator suggests: a repeat, a further test."
           }
         }
       },

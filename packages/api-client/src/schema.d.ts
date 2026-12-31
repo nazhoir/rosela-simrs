@@ -2367,6 +2367,39 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/facilities/{facility_id}/lab/panels": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Tests that are ordered as one */
+        get: operations["listLabPanels"];
+        put?: never;
+        post: operations["createLabPanel"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/facilities/{facility_id}/lab/panels/{panel_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: operations["updateLabPanel"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/facilities/{facility_id}/lab/tests": {
         parameters: {
             query?: never;
@@ -3518,6 +3551,40 @@ export interface paths {
         get?: never;
         /** Turns a practice schedule on or off */
         put: operations["setScheduleActive"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/facilities/{facility_id}/service-leads": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The doctors responsible for the supporting services */
+        get: operations["listServiceLeads"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/facilities/{facility_id}/service-leads/{service}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Sets the doctor responsible for a service; answers all of them */
+        put: operations["setServiceLead"];
         post?: never;
         delete?: never;
         options?: never;
@@ -5127,6 +5194,11 @@ export interface components {
          * @enum {string}
          */
         AgeGroup: "d0_6" | "d7_28" | "d29_1y" | "y1_4" | "y5_14" | "y15_24" | "y25_44" | "y45_64" | "y65";
+        /**
+         * @description What the ages of a range are counted in.
+         * @enum {string}
+         */
+        AgeUnit: "day" | "month" | "year";
         Allergy: {
             /** Format: uuid */
             id: string;
@@ -7186,6 +7258,9 @@ export interface components {
             /** @description A released result is critical: the ordering doctor must be told. */
             has_critical: boolean;
             items: components["schemas"]["LabOrderItem"][];
+            /** @description The doctor responsible for the laboratory when it was released. */
+            responsible_name?: string | null;
+            suggestion?: string | null;
             /** Format: date-time */
             validated_at?: string | null;
             validated_by_name?: string | null;
@@ -7218,12 +7293,16 @@ export interface components {
         LabOrderInput: {
             /** @description Clinical information for the laboratory: suspected diagnosis, drugs. */
             clinical_note?: string | null;
+            /** @description Panels, whose tests are added. A test ordered twice is done once. */
+            panel_ids?: string[];
             priority: components["schemas"]["Priority"];
-            test_ids: string[];
+            test_ids?: string[];
         };
         LabOrderItem: {
             /** Format: uuid */
             id: string;
+            /** @description The panel it was ordered in. */
+            panel_name?: string | null;
             /** @description The reference as printed: "12 - 16" or "Negatif". */
             reference?: string | null;
             /** @description Earlier values this one replaced, newest first. */
@@ -7242,6 +7321,34 @@ export interface components {
          * @enum {string}
          */
         LabOrderStatus: "ordered" | "collected" | "resulted" | "validated" | "cancelled";
+        /** @description Tests ordered as one, for example Darah lengkap. */
+        LabPanel: {
+            code: string;
+            /** Format: uuid */
+            id: string;
+            is_active: boolean;
+            name: string;
+            /** Format: int32 */
+            position: number;
+            /** Format: uuid */
+            tariff_id?: string | null;
+            /** @description In the order they are reported. */
+            test_ids: string[];
+        };
+        LabPanelInput: {
+            /** @description Ignored when changing a panel. */
+            code: string;
+            is_active?: boolean;
+            name: string;
+            /** Format: int32 */
+            position?: number;
+            /**
+             * Format: uuid
+             * @description Charged once for the panel; without one each test is charged.
+             */
+            tariff_id?: string | null;
+            test_ids: string[];
+        };
         LabResult: {
             /** @description Why a released value was changed. */
             correction_reason?: string | null;
@@ -7267,6 +7374,11 @@ export interface components {
             name: string;
             /** Format: int32 */
             position: number;
+            /**
+             * @description Ranges by sex and age; the first that fits the patient is used, else
+             *     the range above.
+             */
+            ranges: components["schemas"]["PatientRange"][];
             /** @example 16 */
             reference_high?: string | null;
             /** @example 12 */
@@ -7290,6 +7402,7 @@ export interface components {
             name: string;
             /** Format: int32 */
             position?: number;
+            ranges?: components["schemas"]["PatientRange"][];
             reference_high?: string | null;
             reference_low?: string | null;
             reference_text?: string | null;
@@ -7901,6 +8014,9 @@ export interface components {
                 /** @description A released result is critical: the ordering doctor must be told. */
                 has_critical: boolean;
                 items: components["schemas"]["LabOrderItem"][];
+                /** @description The doctor responsible for the laboratory when it was released. */
+                responsible_name?: string | null;
+                suggestion?: string | null;
                 /** Format: date-time */
                 validated_at?: string | null;
                 validated_by_name?: string | null;
@@ -7933,6 +8049,22 @@ export interface components {
             }[];
         };
         /** @description Wrapper for list responses, leaving room for a cursor later. */
+        List_LabPanel: {
+            items: {
+                code: string;
+                /** Format: uuid */
+                id: string;
+                is_active: boolean;
+                name: string;
+                /** Format: int32 */
+                position: number;
+                /** Format: uuid */
+                tariff_id?: string | null;
+                /** @description In the order they are reported. */
+                test_ids: string[];
+            }[];
+        };
+        /** @description Wrapper for list responses, leaving room for a cursor later. */
         List_LabTest: {
             items: {
                 code: string;
@@ -7947,6 +8079,11 @@ export interface components {
                 name: string;
                 /** Format: int32 */
                 position: number;
+                /**
+                 * @description Ranges by sex and age; the first that fits the patient is used, else
+                 *     the range above.
+                 */
+                ranges: components["schemas"]["PatientRange"][];
                 /** @example 16 */
                 reference_high?: string | null;
                 /** @example 12 */
@@ -8416,6 +8553,15 @@ export interface components {
                 kind: components["schemas"]["NotificationKind"];
                 /** Format: date-time */
                 read_at?: string | null;
+            }[];
+        };
+        /** @description Wrapper for list responses, leaving room for a cursor later. */
+        List_ServiceLead: {
+            items: {
+                /** Format: uuid */
+                employee_id: string;
+                employee_name: string;
+                service: components["schemas"]["SupportService"];
             }[];
         };
         /** @description Wrapper for list responses, leaving room for a cursor later. */
@@ -9331,6 +9477,29 @@ export interface components {
             religion?: null | components["schemas"]["Religion"];
             sex: components["schemas"]["Sex"];
             village?: string | null;
+        };
+        /** @description The reference for some patients: a sex, an age, or both. */
+        PatientRange: {
+            age_unit: components["schemas"]["AgeUnit"];
+            /**
+             * Format: int32
+             * @description The first age that is too old for it.
+             */
+            below_age?: number | null;
+            critical_high?: string | null;
+            critical_low?: string | null;
+            /**
+             * Format: int32
+             * @description The youngest age it holds for.
+             */
+            from_age?: number | null;
+            /** @example 16 */
+            high?: string | null;
+            /** @example 12 */
+            low?: string | null;
+            sex?: null | components["schemas"]["Sex"];
+            /** @description The reference of a text result, or a remark on the range. */
+            text?: string | null;
         };
         /**
          * @description A search result. The NIK is masked to its last four digits; open the
@@ -10342,6 +10511,20 @@ export interface components {
             meal: components["schemas"]["Meal"];
             status: components["schemas"]["MealStatus"];
         };
+        /** @description The doctor responsible for a supporting service, named on its reports. */
+        ServiceLead: {
+            /** Format: uuid */
+            employee_id: string;
+            employee_name: string;
+            service: components["schemas"]["SupportService"];
+        };
+        ServiceLeadInput: {
+            /**
+             * Format: uuid
+             * @description A doctor of the facility; none when left out.
+             */
+            employee_id?: string | null;
+        };
         /** @description A queue number of a service unit, as staff see it. */
         ServiceTicket: {
             /** Format: int32 */
@@ -10736,6 +10919,11 @@ export interface components {
             name: string;
             phone?: string | null;
         };
+        /**
+         * @description Services with a responsible doctor whose name is on their reports.
+         * @enum {string}
+         */
+        SupportService: "laboratory" | "pathology" | "microbiology" | "radiology" | "dialysis" | "blood_bank";
         SurgeryBooking: {
             /** Format: int32 */
             age_years: number;
@@ -11020,6 +11208,8 @@ export interface components {
         ValidateInput: {
             /** @description The validator's interpretation, printed on the report. */
             conclusion?: string | null;
+            /** @description What the validator suggests: a repeat, a further test. */
+            suggestion?: string | null;
         };
         /** @enum {string} */
         ValueType: "numeric" | "text";
@@ -17105,6 +17295,121 @@ export interface operations {
             };
         };
     };
+    listLabPanels: {
+        parameters: {
+            query?: {
+                /** @description Include tests that are no longer offered. */
+                all?: boolean;
+            };
+            header?: never;
+            path: {
+                facility_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["List_LabPanel"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    createLabPanel: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                facility_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LabPanelInput"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LabPanel"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    updateLabPanel: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                facility_id: string;
+                panel_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LabPanelInput"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LabPanel"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
     listLabTests: {
         parameters: {
             query?: {
@@ -20251,6 +20556,69 @@ export interface operations {
                 content?: never;
             };
             404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    listServiceLeads: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                facility_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["List_ServiceLead"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    setServiceLead: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                facility_id: string;
+                service: components["schemas"]["SupportService"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ServiceLeadInput"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["List_ServiceLead"];
+                };
+            };
+            422: {
                 headers: {
                     [name: string]: unknown;
                 };
