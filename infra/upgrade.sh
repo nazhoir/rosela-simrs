@@ -23,4 +23,6 @@ $compose run --rm --entrypoint roselactl migrate upgrade --dry-run
 $compose stop api worker
 $compose run --rm --entrypoint roselactl migrate upgrade
 $compose up -d
+# The Caddyfile is a mounted file: a new one is only read after a restart.
+$compose restart caddy
 echo "Upgrade finished."
