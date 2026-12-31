@@ -4541,7 +4541,6 @@ dependencies = [
 name = "rosela-desktop"
 version = "0.1.0"
 dependencies = [
- "openssl",
  "rosela-escpos",
  "rosela-standalone",
  "serde",
@@ -4640,6 +4639,7 @@ dependencies = [
  "clap",
  "dunce",
  "flate2",
+ "openssl",
  "rosela-api",
  "rosela-app",
  "rosela-auth",

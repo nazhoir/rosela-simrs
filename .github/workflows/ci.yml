@@ -280,14 +280,6 @@ jobs:
       - run: bun run fetch-postgres
         shell: bash
         working-directory: apps/desktop
-      # The server crates link OpenSSL dynamically outside the desktop app
-      # (webauthn-rs); the Windows runners ship it here.
-      - if: runner.os == 'Windows'
-        shell: bash
-        run: |
-          test -d "/c/Program Files/OpenSSL" || choco install openssl --no-progress -y
-          echo 'OPENSSL_DIR=C:\Program Files\OpenSSL' >> "$GITHUB_ENV"
-          echo 'C:\Program Files\OpenSSL\bin' >> "$GITHUB_PATH"
       - run: cargo test -p rosela-standalone --test standalone --locked
         env:
           SQLX_OFFLINE: 'true'

@@ -25,12 +25,5 @@ tokio = { version = "1", features = ["sync", "signal"] }
 tracing = "0.1"
 tracing-subscriber = { version = "0.3", features = ["env-filter"] }
 
-# Passkeys (webauthn-rs in rosela-auth) need OpenSSL. Windows has none and
-# on macOS the runner's Homebrew copy would be linked dynamically, so the app
-# would not start on a Mac without it. There OpenSSL is built from source and
-# linked statically; Linux packages use the system libssl.
-[target.'cfg(any(windows, target_os = "macos"))'.dependencies]
-openssl = { version = "0.10", features = ["vendored"] }
-
 [lints.rust]
 unsafe_code = "forbid"
