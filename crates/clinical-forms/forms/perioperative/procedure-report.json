@@ -1,0 +1,97 @@
+{
+	"code": "procedure_report",
+	"title": "Laporan tindakan medis",
+	"category": "perioperative",
+	"group": "Tindakan",
+	"author": "doctor",
+	"sources": [
+		{
+			"citation": "Standar Akreditasi Rumah Sakit, KMK No. HK.01.07/MENKES/1128/2022, bab Pengkajian Pasien"
+		},
+		{
+			"citation": "Permenkes No. 24 Tahun 2022 tentang Rekam Medis"
+		}
+	],
+	"sections": [
+		{
+			"title": "Laporan",
+			"items": [
+				{
+					"id": "procedure",
+					"label": "Nama tindakan",
+					"kind": "text"
+				},
+				{
+					"id": "pre_diagnosis",
+					"label": "Diagnosis sebelum tindakan",
+					"kind": "text"
+				},
+				{
+					"id": "post_diagnosis",
+					"label": "Diagnosis sesudah tindakan",
+					"kind": "text"
+				},
+				{
+					"id": "time",
+					"label": "Jam mulai dan selesai",
+					"kind": "text"
+				},
+				{
+					"id": "assistants",
+					"label": "Asisten dan perawat",
+					"kind": "text",
+					"optional": true
+				},
+				{
+					"id": "anaesthesia",
+					"label": "Anestesi",
+					"kind": "text",
+					"optional": true
+				},
+				{
+					"id": "consent",
+					"label": "Persetujuan tindakan ditandatangani",
+					"kind": "yes_no"
+				},
+				{
+					"id": "report",
+					"label": "Jalannya tindakan",
+					"kind": "long_text",
+					"phrases": "operation_report"
+				},
+				{
+					"id": "findings",
+					"label": "Temuan",
+					"kind": "long_text",
+					"optional": true
+				},
+				{
+					"id": "complication",
+					"label": "Komplikasi",
+					"kind": "long_text",
+					"optional": true
+				},
+				{
+					"id": "blood_loss",
+					"label": "Perdarahan",
+					"kind": "number",
+					"unit": "mL",
+					"min": 0,
+					"max": 20000,
+					"optional": true
+				},
+				{
+					"id": "specimen",
+					"label": "Spesimen",
+					"kind": "text",
+					"optional": true
+				},
+				{
+					"id": "instruction",
+					"label": "Instruksi setelah tindakan",
+					"kind": "long_text"
+				}
+			]
+		}
+	]
+}

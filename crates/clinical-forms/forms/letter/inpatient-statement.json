@@ -1,0 +1,58 @@
+{
+	"code": "inpatient_statement",
+	"title": "Surat keterangan rawat inap",
+	"category": "letter",
+	"group": "Surat keterangan",
+	"sources": [
+		{
+			"citation": "Permenkes No. 24 Tahun 2022 tentang Rekam Medis"
+		}
+	],
+	"sections": [
+		{
+			"title": "Perawatan",
+			"items": [
+				{
+					"id": "start",
+					"label": "Dirawat sejak",
+					"kind": "date"
+				},
+				{
+					"id": "end",
+					"label": "Sampai tanggal",
+					"kind": "date",
+					"optional": true
+				},
+				{
+					"id": "purpose",
+					"label": "Keperluan",
+					"kind": "text",
+					"optional": true
+				}
+			]
+		}
+	],
+	"letter": {
+		"number_code": "SKRI",
+		"paragraphs": [
+			{
+				"text": "Yang bertanda tangan di bawah ini menerangkan bahwa:"
+			},
+			{
+				"text": "Nama: {patient.name}\nNo. RM: {patient.mrn}\nTempat, tanggal lahir: {patient.birth_place}, {patient.birth_date}\nJenis kelamin: {patient.sex}\nUmur: {patient.age}\nPekerjaan: {patient.occupation}\nAlamat: {patient.address}"
+			},
+			{
+				"text": "Yang bersangkutan dirawat inap di {facility.name} sejak {start}."
+			},
+			{
+				"text": "Dirawat sampai tanggal {end}."
+			},
+			{
+				"text": "Keperluan: {purpose}."
+			},
+			{
+				"text": "Surat ini dibuat dengan sebenarnya untuk dipergunakan sebagaimana mestinya."
+			}
+		]
+	}
+}

@@ -6,12 +6,14 @@
 	import { patientForm } from '@rosela/forms';
 	import { errorText, formatDateTime, t } from '@rosela/i18n';
 	import { Badge, Button, Card, DataTable, Dialog, Table } from '@rosela/ui';
+	import { resolve } from '$app/paths';
 	import { page } from '$app/state';
 	import { api } from '#lib/api.js';
 	import FormActions from '#lib/components/form-actions.svelte';
 	import FormError from '#lib/components/form-error.svelte';
 	import PatientForm, { fromPatient } from '#lib/components/patient-form.svelte';
 	import PortalAccess from '#lib/components/portal-access.svelte';
+	import { levelTone } from '#lib/clinical-forms.js';
 	import { validate } from '#lib/forms.js';
 	import { formatDate } from '#lib/format.js';
 	import { session } from '#lib/session.svelte.js';
@@ -20,6 +22,7 @@
 	const patient_id = $derived(page.params.id!);
 	let patient = $state<Schemas['Patient'] | null>(null);
 	let visits = $state<Schemas['Visit'][]>([]);
+	let forms = $state<Schemas['FormEntry'][]>([]);
 	let editing = $state(false);
 	let form = $state(fromPatient({}));
 	let errors = $state<Record<string, string>>({});
@@ -41,6 +44,12 @@
 			form = fromPatient(p.data);
 		} else failure = errorText(p.error);
 		visits = v.data?.items ?? [];
+		if (session.can('emr.record.read')) {
+			const f = await api.GET('/api/v1/facilities/{facility_id}/patients/{patient_id}/forms', {
+				params: { path }
+			});
+			forms = f.data?.items ?? [];
+		}
 	}
 	$effect(() => {
 		load(patient_id);
@@ -161,6 +170,34 @@
 			{/snippet}
 		</DataTable>
 	</Card>
+
+	{#if session.can('emr.record.read')}
+		<Card title="Skrining dan formulir">
+			<DataTable
+				columns={['Tanggal', 'Formulir', 'Hasil', 'Petugas']}
+				rows={forms}
+				empty="Belum ada formulir yang ditandatangani."
+			>
+				{#snippet row(f)}
+					<Table.Cell class="px-3 py-2">
+						{f.signed_at ? formatDateTime(f.signed_at) : '-'}
+					</Table.Cell>
+					<Table.Cell class="px-3 py-2">
+						<a
+							class="text-primary underline"
+							href={resolve('/(app)/forms/[formId]', { formId: f.id })}
+						>
+							{f.title}
+						</a>
+					</Table.Cell>
+					<Table.Cell class="px-3 py-2">
+						<Badge tone={levelTone(f.level)}>{f.outcome}</Badge>
+					</Table.Cell>
+					<Table.Cell class="px-3 py-2">{f.author_name}</Table.Cell>
+				{/snippet}
+			</DataTable>
+		</Card>
+	{/if}
 {/if}
 
 <Dialog

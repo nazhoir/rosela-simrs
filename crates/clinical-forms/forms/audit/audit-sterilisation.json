@@ -1,0 +1,171 @@
+{
+	"code": "audit_sterilisation",
+	"title": "Audit sterilisasi alat",
+	"category": "audit",
+	"group": "Audit PPI",
+	"sources": [
+		{
+			"citation": "Permenkes No. 27 Tahun 2017 tentang Pedoman Pencegahan dan Pengendalian Infeksi di Fasilitas Pelayanan Kesehatan"
+		},
+		{
+			"citation": "Departemen Kesehatan RI. Pedoman Instalasi Pusat Sterilisasi (CSSD) di Rumah Sakit. Jakarta, 2009"
+		}
+	],
+	"sections": [
+		{
+			"title": "Kriteria",
+			"items": [
+				{
+					"id": "pre_clean",
+					"label": "Alat dibersihkan sebelum sterilisasi",
+					"kind": "choice",
+					"options": [
+						{
+							"value": "yes",
+							"label": "Ya"
+						},
+						{
+							"value": "no",
+							"label": "Tidak"
+						},
+						{
+							"value": "na",
+							"label": "Tidak berlaku"
+						}
+					]
+				},
+				{
+					"id": "packed",
+					"label": "Dikemas dan diberi label tanggal",
+					"kind": "choice",
+					"options": [
+						{
+							"value": "yes",
+							"label": "Ya"
+						},
+						{
+							"value": "no",
+							"label": "Tidak"
+						},
+						{
+							"value": "na",
+							"label": "Tidak berlaku"
+						}
+					]
+				},
+				{
+					"id": "indicator",
+					"label": "Indikator kimia berubah sesuai",
+					"kind": "choice",
+					"options": [
+						{
+							"value": "yes",
+							"label": "Ya"
+						},
+						{
+							"value": "no",
+							"label": "Tidak"
+						},
+						{
+							"value": "na",
+							"label": "Tidak berlaku"
+						}
+					]
+				},
+				{
+					"id": "biological",
+					"label": "Uji biologi rutin dilakukan",
+					"kind": "choice",
+					"options": [
+						{
+							"value": "yes",
+							"label": "Ya"
+						},
+						{
+							"value": "no",
+							"label": "Tidak"
+						},
+						{
+							"value": "na",
+							"label": "Tidak berlaku"
+						}
+					]
+				},
+				{
+					"id": "storage",
+					"label": "Disimpan di tempat bersih dan kering",
+					"kind": "choice",
+					"options": [
+						{
+							"value": "yes",
+							"label": "Ya"
+						},
+						{
+							"value": "no",
+							"label": "Tidak"
+						},
+						{
+							"value": "na",
+							"label": "Tidak berlaku"
+						}
+					]
+				},
+				{
+					"id": "expiry",
+					"label": "Tidak ada yang kedaluwarsa",
+					"kind": "choice",
+					"options": [
+						{
+							"value": "yes",
+							"label": "Ya"
+						},
+						{
+							"value": "no",
+							"label": "Tidak"
+						},
+						{
+							"value": "na",
+							"label": "Tidak berlaku"
+						}
+					]
+				},
+				{
+					"id": "log",
+					"label": "Log mesin terisi",
+					"kind": "choice",
+					"options": [
+						{
+							"value": "yes",
+							"label": "Ya"
+						},
+						{
+							"value": "no",
+							"label": "Tidak"
+						},
+						{
+							"value": "na",
+							"label": "Tidak berlaku"
+						}
+					]
+				},
+				{
+					"id": "note",
+					"label": "Keterangan",
+					"kind": "long_text",
+					"optional": true
+				}
+			]
+		}
+	],
+	"scope": "facility",
+	"measures": [
+		{
+			"id": "compliance",
+			"label": "Kepatuhan",
+			"count": ["pre_clean", "packed", "indicator", "biological", "storage", "expiry", "log"],
+			"of": ["pre_clean", "packed", "indicator", "biological", "storage", "expiry", "log"],
+			"per": 100,
+			"unit": "%"
+		}
+	]
+}

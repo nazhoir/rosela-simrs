@@ -1,0 +1,146 @@
+{
+	"code": "preoperative_checklist",
+	"title": "Check list pra operasi",
+	"category": "perioperative",
+	"group": "Bedah",
+	"sources": [
+		{
+			"citation": "Standar Akreditasi Rumah Sakit, KMK No. HK.01.07/MENKES/1128/2022, bab Pengkajian Pasien"
+		},
+		{
+			"citation": "Permenkes No. 24 Tahun 2022 tentang Rekam Medis"
+		},
+		{
+			"citation": "Standar Akreditasi Rumah Sakit, KMK No. HK.01.07/MENKES/1128/2022, bab Pelayanan Anestesi dan Bedah"
+		},
+		{
+			"citation": "WHO. Surgical Safety Checklist and implementation manual. Geneva: WHO, 2009",
+			"url": "https://www.who.int/publications/i/item/9789241598590"
+		}
+	],
+	"sections": [
+		{
+			"title": "Persiapan pasien",
+			"items": [
+				{
+					"id": "identity",
+					"label": "Gelang identitas benar",
+					"kind": "yes_no"
+				},
+				{
+					"id": "consent_surgery",
+					"label": "Persetujuan tindakan bedah ditandatangani",
+					"kind": "yes_no"
+				},
+				{
+					"id": "consent_anaesthesia",
+					"label": "Persetujuan anestesi ditandatangani",
+					"kind": "yes_no"
+				},
+				{
+					"id": "site_marked",
+					"label": "Lokasi operasi sudah ditandai atau tidak perlu",
+					"kind": "yes_no"
+				},
+				{
+					"id": "fasting",
+					"label": "Puasa sesuai instruksi",
+					"kind": "yes_no"
+				},
+				{
+					"id": "allergy_checked",
+					"label": "Riwayat alergi sudah ditanyakan",
+					"kind": "yes_no"
+				},
+				{
+					"id": "jewellery",
+					"label": "Perhiasan, gigi tiruan dan lensa kontak dilepas",
+					"kind": "yes_no"
+				},
+				{
+					"id": "washed",
+					"label": "Mandi antiseptik atau daerah operasi disiapkan",
+					"kind": "yes_no"
+				},
+				{
+					"id": "iv_access",
+					"label": "Akses infus terpasang",
+					"kind": "yes_no"
+				},
+				{
+					"id": "results",
+					"label": "Hasil laboratorium dan radiologi tersedia",
+					"kind": "yes_no"
+				},
+				{
+					"id": "blood",
+					"label": "Darah",
+					"kind": "choice",
+					"options": [
+						{
+							"value": "ready",
+							"label": "Tersedia"
+						},
+						{
+							"value": "not_needed",
+							"label": "Tidak perlu"
+						},
+						{
+							"value": "missing",
+							"label": "Belum tersedia"
+						}
+					]
+				},
+				{
+					"id": "drugs",
+					"label": "Obat yang sudah diberikan",
+					"kind": "long_text",
+					"optional": true
+				},
+				{
+					"id": "note",
+					"label": "Keterangan",
+					"kind": "long_text",
+					"optional": true
+				}
+			]
+		}
+	],
+	"conclusions": [
+		{
+			"when": {
+				"any": [
+					{
+						"yes_count": [
+							"identity",
+							"consent_surgery",
+							"consent_anaesthesia",
+							"site_marked",
+							"fasting",
+							"allergy_checked",
+							"jewellery",
+							"washed",
+							"iv_access",
+							"results"
+						],
+						"lt": 10
+					},
+					{
+						"item": "blood",
+						"is": "missing"
+					}
+				]
+			},
+			"label": "Belum lengkap",
+			"level": "high",
+			"advice": "Lengkapi sebelum pasien diantar ke kamar operasi."
+		},
+		{
+			"when": {
+				"otherwise": true
+			},
+			"label": "Siap diantar ke kamar operasi",
+			"level": "normal"
+		}
+	]
+}

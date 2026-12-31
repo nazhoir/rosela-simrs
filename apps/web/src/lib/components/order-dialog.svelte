@@ -16,6 +16,7 @@
 		size,
 		error,
 		busy,
+		ready = false,
 		onsubmit,
 		onclose,
 		children
@@ -28,6 +29,8 @@
 		size?: 'md' | 'lg';
 		error: string | null;
 		busy: boolean;
+		/** Something outside `order.chosen` is ordered. */
+		ready?: boolean;
 		onsubmit: (e: SubmitEvent) => void;
 		onclose: () => void;
 		children: Snippet;
@@ -49,7 +52,7 @@
 		<FormActions
 			label="Kirim permintaan"
 			loading={busy}
-			disabled={order.chosen.length === 0}
+			disabled={order.chosen.length === 0 && !ready}
 			oncancel={() => (open = false)}
 		/>
 	</form>

@@ -1,0 +1,126 @@
+{
+	"code": "hiv_test",
+	"title": "Persetujuan pemeriksaan HIV",
+	"category": "consent",
+	"group": "Persetujuan dan pernyataan",
+	"sources": [
+		{
+			"citation": "Permenkes No. 290/MENKES/PER/III/2008 tentang Persetujuan Tindakan Kedokteran"
+		},
+		{
+			"citation": "Standar Akreditasi Rumah Sakit, KMK No. HK.01.07/MENKES/1128/2022, bab Hak Pasien dan Keterlibatan Keluarga"
+		},
+		{
+			"citation": "Permenkes No. 23 Tahun 2022 tentang Penanggulangan HIV, AIDS dan Infeksi Menular Seksual"
+		}
+	],
+	"sections": [
+		{
+			"title": "Yang menyatakan",
+			"items": [
+				{
+					"id": "signer",
+					"label": "Yang menyatakan",
+					"kind": "choice",
+					"options": [
+						{
+							"value": "self",
+							"label": "pasien sendiri"
+						},
+						{
+							"value": "spouse",
+							"label": "suami atau istri"
+						},
+						{
+							"value": "parent",
+							"label": "orang tua"
+						},
+						{
+							"value": "child",
+							"label": "anak"
+						},
+						{
+							"value": "guardian",
+							"label": "wali"
+						},
+						{
+							"value": "other",
+							"label": "keluarga lain"
+						}
+					]
+				},
+				{
+					"id": "signer_name",
+					"label": "Nama",
+					"kind": "text"
+				},
+				{
+					"id": "signer_address",
+					"label": "Alamat dan nomor telepon",
+					"kind": "text",
+					"optional": true
+				}
+			]
+		},
+		{
+			"title": "Konseling",
+			"items": [
+				{
+					"id": "counselled",
+					"label": "Sudah menerima informasi tentang pemeriksaan HIV",
+					"kind": "yes_no"
+				},
+				{
+					"id": "confidential",
+					"label": "Kerahasiaan hasil sudah dijelaskan",
+					"kind": "yes_no"
+				},
+				{
+					"id": "decision",
+					"label": "Keputusan",
+					"kind": "choice",
+					"options": [
+						{
+							"value": "agree",
+							"label": "bersedia"
+						},
+						{
+							"value": "refuse",
+							"label": "tidak bersedia"
+						}
+					]
+				}
+			]
+		}
+	],
+	"letter": {
+		"paragraphs": [
+			{
+				"text": "Yang menyatakan: {signer_name}, {signer} dari pasien {patient.name}, No. RM {patient.mrn}, lahir {patient.birth_date}."
+			},
+			{
+				"text": "Saya sudah menerima informasi tentang manfaat, cara dan arti hasil pemeriksaan HIV.",
+				"when": {
+					"item": "counselled",
+					"is": true
+				}
+			},
+			{
+				"text": "Kerahasiaan hasil pemeriksaan sudah dijelaskan kepada saya.",
+				"when": {
+					"item": "confidential",
+					"is": true
+				}
+			},
+			{
+				"text": "Saya {decision} menjalani pemeriksaan HIV secara sukarela."
+			}
+		]
+	},
+	"signers": [
+		{
+			"id": "declarant",
+			"label": "Yang menyatakan"
+		}
+	]
+}

@@ -1,0 +1,197 @@
+{
+	"code": "amt",
+	"title": "Skrining fungsi kognitif (AMT)",
+	"category": "screening",
+	"group": "Lansia",
+	"applies": {
+		"min_age_months": 720
+	},
+	"sources": [
+		{
+			"citation": "Hodkinson HM. Evaluation of a mental test score for assessment of mental impairment in the elderly. Age Ageing 1972;1:233-238",
+			"url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6439164"
+		}
+	],
+	"sections": [
+		{
+			"title": "Jawaban benar",
+			"hint": "Beri pasien satu alamat di awal, misalnya \"Jalan Mawar nomor 42\", minta diulang, lalu tanyakan lagi di akhir. Pilih Ya bila jawabannya benar.",
+			"items": [
+				{
+					"id": "age",
+					"label": "Berapa umur Anda?",
+					"kind": "yes_no",
+					"points": [
+						{
+							"when": {
+								"item": "age",
+								"is": true
+							},
+							"score": 1
+						}
+					]
+				},
+				{
+					"id": "time",
+					"label": "Jam berapa sekarang? (benar bila meleset kurang dari satu jam)",
+					"kind": "yes_no",
+					"points": [
+						{
+							"when": {
+								"item": "time",
+								"is": true
+							},
+							"score": 1
+						}
+					]
+				},
+				{
+					"id": "year",
+					"label": "Tahun berapa sekarang?",
+					"kind": "yes_no",
+					"points": [
+						{
+							"when": {
+								"item": "year",
+								"is": true
+							},
+							"score": 1
+						}
+					]
+				},
+				{
+					"id": "place",
+					"label": "Di mana tempat ini?",
+					"kind": "yes_no",
+					"points": [
+						{
+							"when": {
+								"item": "place",
+								"is": true
+							},
+							"score": 1
+						}
+					]
+				},
+				{
+					"id": "persons",
+					"label": "Mengenali dua orang, misalnya dokter dan perawat",
+					"kind": "yes_no",
+					"points": [
+						{
+							"when": {
+								"item": "persons",
+								"is": true
+							},
+							"score": 1
+						}
+					]
+				},
+				{
+					"id": "birth_date",
+					"label": "Kapan Anda lahir? (tanggal dan bulan)",
+					"kind": "yes_no",
+					"points": [
+						{
+							"when": {
+								"item": "birth_date",
+								"is": true
+							},
+							"score": 1
+						}
+					]
+				},
+				{
+					"id": "independence",
+					"label": "Tahun berapa Indonesia merdeka?",
+					"kind": "yes_no",
+					"points": [
+						{
+							"when": {
+								"item": "independence",
+								"is": true
+							},
+							"score": 1
+						}
+					]
+				},
+				{
+					"id": "president",
+					"label": "Siapa nama presiden sekarang?",
+					"kind": "yes_no",
+					"points": [
+						{
+							"when": {
+								"item": "president",
+								"is": true
+							},
+							"score": 1
+						}
+					]
+				},
+				{
+					"id": "countdown",
+					"label": "Menghitung mundur dari 20 sampai 1",
+					"kind": "yes_no",
+					"points": [
+						{
+							"when": {
+								"item": "countdown",
+								"is": true
+							},
+							"score": 1
+						}
+					]
+				},
+				{
+					"id": "address_recall",
+					"label": "Mengulang alamat yang diberikan di awal tes",
+					"kind": "yes_no",
+					"points": [
+						{
+							"when": {
+								"item": "address_recall",
+								"is": true
+							},
+							"score": 1
+						}
+					]
+				},
+				{
+					"id": "note",
+					"label": "Keterangan",
+					"kind": "long_text",
+					"optional": true
+				}
+			]
+		}
+	],
+	"scores": [
+		{
+			"id": "total",
+			"label": "Skor AMT",
+			"bands": [
+				{
+					"min": 0,
+					"max": 3,
+					"label": "Gangguan kognitif berat",
+					"level": "high",
+					"advice": "Rujuk ke dokter geriatri, saraf atau psikiater."
+				},
+				{
+					"min": 4,
+					"max": 7,
+					"label": "Curiga gangguan kognitif",
+					"level": "moderate",
+					"advice": "Lakukan pemeriksaan kognitif lengkap dan cari delirium."
+				},
+				{
+					"min": 8,
+					"max": 10,
+					"label": "Fungsi kognitif normal",
+					"level": "normal"
+				}
+			]
+		}
+	]
+}

@@ -1,0 +1,266 @@
+{
+	"code": "pews",
+	"title": "EWS anak (PEWS Brighton)",
+	"category": "monitoring",
+	"group": "EWS",
+	"series": true,
+	"applies": {
+		"below_age_months": 192
+	},
+	"sources": [
+		{
+			"citation": "Monaghan A. Detecting and managing deterioration in children. Paediatr Nurs 2005;17:32-35",
+			"url": "https://pubmed.ncbi.nlm.nih.gov/15751446/"
+		},
+		{
+			"citation": "Akre M, dkk. Sensitivity of the Pediatric Early Warning Score to identify patient deterioration. Pediatrics 2010;125:e763-e769",
+			"url": "https://pubmed.ncbi.nlm.nih.gov/20308222/"
+		}
+	],
+	"sections": [
+		{
+			"title": "Penilaian",
+			"items": [
+				{
+					"id": "behaviour",
+					"label": "Perilaku",
+					"kind": "choice",
+					"options": [
+						{
+							"value": "0",
+							"label": "Bermain atau sesuai biasanya",
+							"score": 0
+						},
+						{
+							"value": "1",
+							"label": "Tidur",
+							"score": 1
+						},
+						{
+							"value": "2",
+							"label": "Rewel",
+							"score": 2
+						},
+						{
+							"value": "3",
+							"label": "Lesu, bingung atau respons nyeri berkurang",
+							"score": 3
+						}
+					]
+				},
+				{
+					"id": "cardiovascular",
+					"label": "Kardiovaskular",
+					"kind": "choice",
+					"options": [
+						{
+							"value": "0",
+							"label": "Merah muda, isi kapiler 1 sampai 2 detik",
+							"score": 0
+						},
+						{
+							"value": "1",
+							"label": "Pucat atau isi kapiler 3 detik",
+							"score": 1
+						},
+						{
+							"value": "2",
+							"label": "Kelabu, isi kapiler 4 detik, atau nadi 20 x/menit di atas normal",
+							"score": 2
+						},
+						{
+							"value": "3",
+							"label": "Kelabu dan bercak, isi kapiler 5 detik atau lebih, nadi 30 x/menit di atas normal, atau bradikardia",
+							"score": 3
+						}
+					]
+				},
+				{
+					"id": "respiratory",
+					"label": "Pernapasan",
+					"kind": "choice",
+					"options": [
+						{
+							"value": "0",
+							"label": "Normal, tanpa retraksi",
+							"score": 0
+						},
+						{
+							"value": "1",
+							"label": "Lebih dari 10 x/menit di atas normal, otot bantu napas, atau oksigen 30% atau 4 L/menit",
+							"score": 1
+						},
+						{
+							"value": "2",
+							"label": "Lebih dari 20 x/menit di atas normal, retraksi, atau oksigen 40% atau 6 L/menit",
+							"score": 2
+						},
+						{
+							"value": "3",
+							"label": "5 x/menit di bawah normal dengan retraksi atau merintih, atau oksigen 50% atau 8 L/menit",
+							"score": 3
+						}
+					]
+				},
+				{
+					"id": "nebuliser",
+					"label": "Nebulisasi tiap 15 menit",
+					"kind": "yes_no",
+					"points": [
+						{
+							"when": {
+								"item": "nebuliser",
+								"is": true
+							},
+							"score": 2
+						}
+					]
+				},
+				{
+					"id": "vomiting",
+					"label": "Muntah terus setelah operasi",
+					"kind": "yes_no",
+					"points": [
+						{
+							"when": {
+								"item": "vomiting",
+								"is": true
+							},
+							"score": 2
+						}
+					]
+				}
+			]
+		},
+		{
+			"title": "Tanda vital",
+			"items": [
+				{
+					"id": "systolic",
+					"label": "Tekanan darah sistolik",
+					"kind": "number",
+					"unit": "mmHg",
+					"min": 30,
+					"max": 300,
+					"vital": "systolic",
+					"optional": true
+				},
+				{
+					"id": "diastolic",
+					"label": "Tekanan darah diastolik",
+					"kind": "number",
+					"unit": "mmHg",
+					"min": 10,
+					"max": 200,
+					"vital": "diastolic",
+					"optional": true
+				},
+				{
+					"id": "pulse",
+					"label": "Nadi",
+					"kind": "number",
+					"unit": "x/menit",
+					"min": 0,
+					"max": 300,
+					"vital": "pulse",
+					"optional": true
+				},
+				{
+					"id": "respiratory_rate",
+					"label": "Pernapasan",
+					"kind": "number",
+					"unit": "x/menit",
+					"min": 0,
+					"max": 150,
+					"vital": "respiratory_rate",
+					"optional": true
+				},
+				{
+					"id": "temperature",
+					"label": "Suhu",
+					"kind": "number",
+					"unit": "°C",
+					"min": 25,
+					"max": 45,
+					"vital": "temperature",
+					"optional": true,
+					"decimals": 1
+				},
+				{
+					"id": "spo2",
+					"label": "Saturasi oksigen",
+					"kind": "number",
+					"unit": "%",
+					"min": 30,
+					"max": 100,
+					"vital": "spo2",
+					"optional": true
+				},
+				{
+					"id": "note",
+					"label": "Keterangan",
+					"kind": "long_text",
+					"optional": true
+				}
+			]
+		}
+	],
+	"scores": [
+		{
+			"id": "total",
+			"label": "Skor PEWS",
+			"items": ["behaviour", "cardiovascular", "respiratory", "nebuliser", "vomiting"]
+		},
+		{
+			"id": "single",
+			"label": "Skor tertinggi satu komponen",
+			"items": ["behaviour", "cardiovascular", "respiratory"],
+			"highest": true
+		}
+	],
+	"conclusions": [
+		{
+			"when": {
+				"any": [
+					{
+						"score": "total",
+						"gte": 5
+					},
+					{
+						"score": "single",
+						"gte": 3
+					}
+				]
+			},
+			"label": "Risiko tinggi",
+			"level": "critical",
+			"advice": "Panggil dokter atau tim reaksi cepat sekarang."
+		},
+		{
+			"when": {
+				"score": "total",
+				"gte": 4
+			},
+			"label": "Risiko sedang",
+			"level": "high",
+			"advice": "Lapor dokter dan nilai ulang tiap 30 menit sampai 1 jam."
+		},
+		{
+			"when": {
+				"score": "total",
+				"gte": 3
+			},
+			"label": "Perlu perhatian",
+			"level": "moderate",
+			"advice": "Lapor perawat penanggung jawab dan nilai ulang tiap 1 sampai 2 jam."
+		},
+		{
+			"when": {
+				"otherwise": true
+			},
+			"label": "Risiko rendah",
+			"level": "normal",
+			"advice": "Nilai ulang tiap 4 jam."
+		}
+	]
+}

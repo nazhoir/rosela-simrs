@@ -1,0 +1,237 @@
+{
+	"code": "us_obstetric",
+	"title": "Hasil USG kandungan",
+	"category": "examination",
+	"group": "Ultrasonografi",
+	"author": "doctor",
+	"applies": {
+		"sex": "female"
+	},
+	"sources": [
+		{
+			"citation": "Standar Akreditasi Rumah Sakit, KMK No. HK.01.07/MENKES/1128/2022, bab Pengkajian Pasien"
+		},
+		{
+			"citation": "Permenkes No. 24 Tahun 2022 tentang Rekam Medis"
+		}
+	],
+	"sections": [
+		{
+			"title": "Pemeriksaan",
+			"items": [
+				{
+					"id": "indication",
+					"label": "Indikasi atau diagnosis klinis",
+					"kind": "text"
+				},
+				{
+					"id": "device",
+					"label": "Alat",
+					"kind": "text",
+					"optional": true
+				}
+			]
+		},
+		{
+			"title": "Janin",
+			"items": [
+				{
+					"id": "fetuses",
+					"label": "Jumlah janin",
+					"kind": "number",
+					"unit": "janin",
+					"min": 0,
+					"max": 8
+				},
+				{
+					"id": "presentation",
+					"label": "Presentasi",
+					"kind": "choice",
+					"options": [
+						{
+							"value": "cephalic",
+							"label": "Kepala"
+						},
+						{
+							"value": "breech",
+							"label": "Bokong"
+						},
+						{
+							"value": "transverse",
+							"label": "Lintang"
+						},
+						{
+							"value": "variable",
+							"label": "Berubah-ubah"
+						}
+					]
+				},
+				{
+					"id": "fetal_heart",
+					"label": "Denyut jantung janin",
+					"kind": "number",
+					"unit": "x/menit",
+					"min": 0,
+					"max": 250
+				},
+				{
+					"id": "gs",
+					"label": "GS",
+					"kind": "number",
+					"unit": "mm",
+					"min": 0,
+					"max": 200,
+					"optional": true,
+					"decimals": 1
+				},
+				{
+					"id": "crl",
+					"label": "CRL",
+					"kind": "number",
+					"unit": "mm",
+					"min": 0,
+					"max": 200,
+					"optional": true,
+					"decimals": 1
+				},
+				{
+					"id": "bpd",
+					"label": "BPD",
+					"kind": "number",
+					"unit": "mm",
+					"min": 0,
+					"max": 200,
+					"optional": true,
+					"decimals": 1
+				},
+				{
+					"id": "hc",
+					"label": "HC",
+					"kind": "number",
+					"unit": "mm",
+					"min": 0,
+					"max": 400,
+					"optional": true,
+					"decimals": 1
+				},
+				{
+					"id": "ac",
+					"label": "AC",
+					"kind": "number",
+					"unit": "mm",
+					"min": 0,
+					"max": 450,
+					"optional": true,
+					"decimals": 1
+				},
+				{
+					"id": "fl",
+					"label": "FL",
+					"kind": "number",
+					"unit": "mm",
+					"min": 0,
+					"max": 200,
+					"optional": true,
+					"decimals": 1
+				},
+				{
+					"id": "efw",
+					"label": "Taksiran berat janin",
+					"kind": "number",
+					"unit": "gram",
+					"min": 0,
+					"max": 7000,
+					"optional": true
+				},
+				{
+					"id": "gestation",
+					"label": "Umur kehamilan menurut USG",
+					"kind": "number",
+					"unit": "minggu",
+					"min": 0,
+					"max": 45,
+					"optional": true,
+					"decimals": 1
+				},
+				{
+					"id": "due_date",
+					"label": "Taksiran persalinan",
+					"kind": "date",
+					"optional": true
+				}
+			]
+		},
+		{
+			"title": "Plasenta dan ketuban",
+			"items": [
+				{
+					"id": "placenta",
+					"label": "Letak plasenta",
+					"kind": "text"
+				},
+				{
+					"id": "afi",
+					"label": "Indeks cairan ketuban",
+					"kind": "number",
+					"unit": "cm",
+					"min": 0,
+					"max": 60,
+					"optional": true,
+					"decimals": 1
+				},
+				{
+					"id": "fluid",
+					"label": "Cairan ketuban",
+					"kind": "choice",
+					"options": [
+						{
+							"value": "normal",
+							"label": "Cukup"
+						},
+						{
+							"value": "low",
+							"label": "Sedikit"
+						},
+						{
+							"value": "high",
+							"label": "Banyak"
+						}
+					]
+				},
+				{
+					"id": "anomaly",
+					"label": "Kelainan janin",
+					"kind": "long_text",
+					"optional": true
+				}
+			]
+		},
+		{
+			"title": "Kesimpulan",
+			"items": [
+				{
+					"id": "conclusion",
+					"label": "Kesan",
+					"kind": "long_text"
+				},
+				{
+					"id": "recommendation",
+					"label": "Saran",
+					"kind": "long_text",
+					"optional": true
+				}
+			]
+		}
+	],
+	"alerts": [
+		{
+			"when": {
+				"item": "fluid",
+				"any_of": ["low", "high"]
+			},
+			"label": "Cairan ketuban tidak normal",
+			"level": "moderate",
+			"advice": "Nilai kesejahteraan janin."
+		}
+	]
+}

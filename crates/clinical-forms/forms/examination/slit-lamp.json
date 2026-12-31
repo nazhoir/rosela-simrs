@@ -1,0 +1,138 @@
+{
+	"code": "slit_lamp",
+	"title": "Hasil pemeriksaan slit lamp",
+	"category": "examination",
+	"group": "Mata",
+	"author": "doctor",
+	"sources": [
+		{
+			"citation": "Standar Akreditasi Rumah Sakit, KMK No. HK.01.07/MENKES/1128/2022, bab Pengkajian Pasien"
+		},
+		{
+			"citation": "Permenkes No. 24 Tahun 2022 tentang Rekam Medis"
+		}
+	],
+	"sections": [
+		{
+			"title": "Pemeriksaan",
+			"items": [
+				{
+					"id": "indication",
+					"label": "Indikasi atau diagnosis klinis",
+					"kind": "text"
+				},
+				{
+					"id": "device",
+					"label": "Alat",
+					"kind": "text",
+					"optional": true
+				}
+			]
+		},
+		{
+			"title": "Temuan",
+			"items": [
+				{
+					"id": "lids_right",
+					"label": "Kelopak dan silia kanan",
+					"kind": "text",
+					"optional": true
+				},
+				{
+					"id": "lids_left",
+					"label": "Kelopak dan silia kiri",
+					"kind": "text",
+					"optional": true
+				},
+				{
+					"id": "conjunctiva_right",
+					"label": "Konjungtiva kanan",
+					"kind": "text",
+					"optional": true
+				},
+				{
+					"id": "conjunctiva_left",
+					"label": "Konjungtiva kiri",
+					"kind": "text",
+					"optional": true
+				},
+				{
+					"id": "cornea_right",
+					"label": "Kornea kanan",
+					"kind": "text",
+					"optional": true
+				},
+				{
+					"id": "cornea_left",
+					"label": "Kornea kiri",
+					"kind": "text",
+					"optional": true
+				},
+				{
+					"id": "chamber_right",
+					"label": "Bilik mata depan kanan",
+					"kind": "text",
+					"optional": true
+				},
+				{
+					"id": "chamber_left",
+					"label": "Bilik mata depan kiri",
+					"kind": "text",
+					"optional": true
+				},
+				{
+					"id": "iris_right",
+					"label": "Iris dan pupil kanan",
+					"kind": "text",
+					"optional": true
+				},
+				{
+					"id": "iris_left",
+					"label": "Iris dan pupil kiri",
+					"kind": "text",
+					"optional": true
+				},
+				{
+					"id": "lens_right",
+					"label": "Lensa kanan",
+					"kind": "text",
+					"optional": true
+				},
+				{
+					"id": "lens_left",
+					"label": "Lensa kiri",
+					"kind": "text",
+					"optional": true
+				},
+				{
+					"id": "vitreous_right",
+					"label": "Vitreus anterior kanan",
+					"kind": "text",
+					"optional": true
+				},
+				{
+					"id": "vitreous_left",
+					"label": "Vitreus anterior kiri",
+					"kind": "text",
+					"optional": true
+				}
+			]
+		},
+		{
+			"title": "Kesimpulan",
+			"items": [
+				{
+					"id": "conclusion",
+					"label": "Kesan",
+					"kind": "long_text"
+				},
+				{
+					"id": "recommendation",
+					"label": "Saran",
+					"kind": "long_text",
+					"optional": true
+				}
+			]
+		}
+	]
+}

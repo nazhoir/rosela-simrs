@@ -1,0 +1,188 @@
+{
+	"code": "bundle_iadp",
+	"title": "Audit bundle IADP (kateter vena sentral)",
+	"category": "audit",
+	"group": "Audit bundle",
+	"sources": [
+		{
+			"citation": "Permenkes No. 27 Tahun 2017 tentang Pedoman Pencegahan dan Pengendalian Infeksi di Fasilitas Pelayanan Kesehatan"
+		},
+		{
+			"citation": "O'Grady NP, dkk. Guidelines for the Prevention of Intravascular Catheter-related Infections. CDC/HICPAC, 2011",
+			"url": "https://www.cdc.gov/infection-control/hcp/intravascular-catheter-related-infection/index.html"
+		}
+	],
+	"sections": [
+		{
+			"title": "Kriteria",
+			"items": [
+				{
+					"id": "hand_hygiene",
+					"label": "Kebersihan tangan",
+					"kind": "choice",
+					"options": [
+						{
+							"value": "yes",
+							"label": "Ya"
+						},
+						{
+							"value": "no",
+							"label": "Tidak"
+						},
+						{
+							"value": "na",
+							"label": "Tidak berlaku"
+						}
+					]
+				},
+				{
+					"id": "barrier",
+					"label": "Kewaspadaan pembatas maksimal saat pemasangan",
+					"kind": "choice",
+					"options": [
+						{
+							"value": "yes",
+							"label": "Ya"
+						},
+						{
+							"value": "no",
+							"label": "Tidak"
+						},
+						{
+							"value": "na",
+							"label": "Tidak berlaku"
+						}
+					]
+				},
+				{
+					"id": "chlorhexidine",
+					"label": "Antiseptik kulit klorheksidin di atas 0,5% dalam alkohol",
+					"kind": "choice",
+					"options": [
+						{
+							"value": "yes",
+							"label": "Ya"
+						},
+						{
+							"value": "no",
+							"label": "Tidak"
+						},
+						{
+							"value": "na",
+							"label": "Tidak berlaku"
+						}
+					]
+				},
+				{
+					"id": "site",
+					"label": "Lokasi optimal, menghindari femoral",
+					"kind": "choice",
+					"options": [
+						{
+							"value": "yes",
+							"label": "Ya"
+						},
+						{
+							"value": "no",
+							"label": "Tidak"
+						},
+						{
+							"value": "na",
+							"label": "Tidak berlaku"
+						}
+					]
+				},
+				{
+					"id": "daily_review",
+					"label": "Kebutuhan kateter ditinjau tiap hari",
+					"kind": "choice",
+					"options": [
+						{
+							"value": "yes",
+							"label": "Ya"
+						},
+						{
+							"value": "no",
+							"label": "Tidak"
+						},
+						{
+							"value": "na",
+							"label": "Tidak berlaku"
+						}
+					]
+				},
+				{
+					"id": "hub_care",
+					"label": "Hub didisinfeksi sebelum dipakai",
+					"kind": "choice",
+					"options": [
+						{
+							"value": "yes",
+							"label": "Ya"
+						},
+						{
+							"value": "no",
+							"label": "Tidak"
+						},
+						{
+							"value": "na",
+							"label": "Tidak berlaku"
+						}
+					]
+				},
+				{
+					"id": "dressing",
+					"label": "Balutan bersih, kering dan tidak lewat waktu",
+					"kind": "choice",
+					"options": [
+						{
+							"value": "yes",
+							"label": "Ya"
+						},
+						{
+							"value": "no",
+							"label": "Tidak"
+						},
+						{
+							"value": "na",
+							"label": "Tidak berlaku"
+						}
+					]
+				},
+				{
+					"id": "note",
+					"label": "Keterangan",
+					"kind": "long_text",
+					"optional": true
+				}
+			]
+		}
+	],
+	"scope": "facility",
+	"measures": [
+		{
+			"id": "compliance",
+			"label": "Kepatuhan",
+			"count": [
+				"hand_hygiene",
+				"barrier",
+				"chlorhexidine",
+				"site",
+				"daily_review",
+				"hub_care",
+				"dressing"
+			],
+			"of": [
+				"hand_hygiene",
+				"barrier",
+				"chlorhexidine",
+				"site",
+				"daily_review",
+				"hub_care",
+				"dressing"
+			],
+			"per": 100,
+			"unit": "%"
+		}
+	]
+}

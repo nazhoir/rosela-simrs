@@ -1,0 +1,146 @@
+{
+	"code": "curb65",
+	"title": "Keparahan pneumonia (CURB-65)",
+	"category": "screening",
+	"group": "Paru",
+	"applies": {
+		"min_age_months": 216
+	},
+	"sources": [
+		{
+			"citation": "Lim WS, dkk. Defining community acquired pneumonia severity on presentation to hospital. Thorax 2003;58:377-382",
+			"url": "https://pubmed.ncbi.nlm.nih.gov/12728155/"
+		}
+	],
+	"sections": [
+		{
+			"title": "Kriteria",
+			"items": [
+				{
+					"id": "confusion",
+					"label": "Bingung yang baru terjadi",
+					"kind": "yes_no",
+					"points": [
+						{
+							"when": {
+								"item": "confusion",
+								"is": true
+							},
+							"score": 1
+						}
+					]
+				},
+				{
+					"id": "urea",
+					"label": "Urea lebih dari 7 mmol/L",
+					"kind": "yes_no",
+					"points": [
+						{
+							"when": {
+								"item": "urea",
+								"is": true
+							},
+							"score": 1
+						}
+					],
+					"hint": "Setara ureum lebih dari 42 mg/dL atau BUN lebih dari 19 mg/dL."
+				},
+				{
+					"id": "respiratory_rate",
+					"label": "Frekuensi napas",
+					"kind": "number",
+					"unit": "x/menit",
+					"min": 0,
+					"max": 100,
+					"points": [
+						{
+							"when": {
+								"item": "respiratory_rate",
+								"gte": 30
+							},
+							"score": 1
+						}
+					],
+					"vital": "respiratory_rate"
+				},
+				{
+					"id": "systolic",
+					"label": "Tekanan darah sistolik",
+					"kind": "number",
+					"unit": "mmHg",
+					"min": 30,
+					"max": 300,
+					"vital": "systolic"
+				},
+				{
+					"id": "diastolic",
+					"label": "Tekanan darah diastolik",
+					"kind": "number",
+					"unit": "mmHg",
+					"min": 10,
+					"max": 200,
+					"vital": "diastolic"
+				},
+				{
+					"id": "note",
+					"label": "Keterangan",
+					"kind": "long_text",
+					"optional": true
+				}
+			]
+		}
+	],
+	"scores": [
+		{
+			"id": "total",
+			"label": "Skor CURB-65",
+			"extra": [
+				{
+					"when": {
+						"any": [
+							{
+								"item": "systolic",
+								"lt": 90
+							},
+							{
+								"item": "diastolic",
+								"lt": 61
+							}
+						]
+					},
+					"score": 1
+				},
+				{
+					"when": {
+						"age_months": true,
+						"gte": 780
+					},
+					"score": 1
+				}
+			],
+			"bands": [
+				{
+					"min": 0,
+					"max": 1,
+					"label": "Risiko rendah",
+					"level": "low",
+					"advice": "Pertimbangkan rawat jalan."
+				},
+				{
+					"min": 2,
+					"max": 2,
+					"label": "Risiko sedang",
+					"level": "moderate",
+					"advice": "Pertimbangkan rawat inap singkat atau rawat jalan dengan pengawasan."
+				},
+				{
+					"min": 3,
+					"max": 5,
+					"label": "Risiko tinggi",
+					"level": "high",
+					"advice": "Rawat inap sebagai pneumonia berat. Skor 4 atau 5: nilai kebutuhan ICU."
+				}
+			]
+		}
+	]
+}

@@ -1,0 +1,102 @@
+{
+	"code": "endoscopy_ear",
+	"title": "Hasil endoskopi telinga",
+	"category": "examination",
+	"group": "Endoskopi THT",
+	"author": "doctor",
+	"sources": [
+		{
+			"citation": "Standar Akreditasi Rumah Sakit, KMK No. HK.01.07/MENKES/1128/2022, bab Pengkajian Pasien"
+		},
+		{
+			"citation": "Permenkes No. 24 Tahun 2022 tentang Rekam Medis"
+		}
+	],
+	"sections": [
+		{
+			"title": "Pemeriksaan",
+			"items": [
+				{
+					"id": "indication",
+					"label": "Indikasi atau diagnosis klinis",
+					"kind": "text"
+				},
+				{
+					"id": "device",
+					"label": "Alat",
+					"kind": "text",
+					"optional": true
+				}
+			]
+		},
+		{
+			"title": "Temuan",
+			"items": [
+				{
+					"id": "canal_right",
+					"label": "Liang telinga kanan",
+					"kind": "text",
+					"optional": true
+				},
+				{
+					"id": "canal_left",
+					"label": "Liang telinga kiri",
+					"kind": "text",
+					"optional": true
+				},
+				{
+					"id": "drum_right",
+					"label": "Membran timpani kanan",
+					"kind": "text",
+					"optional": true
+				},
+				{
+					"id": "drum_left",
+					"label": "Membran timpani kiri",
+					"kind": "text",
+					"optional": true
+				},
+				{
+					"id": "middle_ear_right",
+					"label": "Telinga tengah kanan",
+					"kind": "text",
+					"optional": true
+				},
+				{
+					"id": "middle_ear_left",
+					"label": "Telinga tengah kiri",
+					"kind": "text",
+					"optional": true
+				},
+				{
+					"id": "mastoid_right",
+					"label": "Kavum mastoid kanan",
+					"kind": "text",
+					"optional": true
+				},
+				{
+					"id": "mastoid_left",
+					"label": "Kavum mastoid kiri",
+					"kind": "text",
+					"optional": true
+				}
+			]
+		},
+		{
+			"title": "Kesimpulan",
+			"items": [
+				{
+					"id": "conclusion",
+					"label": "Kesan",
+					"kind": "long_text"
+				},
+				{
+					"id": "recommendation",
+					"label": "Saran",
+					"kind": "long_text",
+					"optional": true
+				}
+			]
+		}
+	]
+}

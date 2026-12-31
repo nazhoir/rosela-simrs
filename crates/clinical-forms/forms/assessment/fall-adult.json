@@ -1,0 +1,168 @@
+{
+	"code": "fall_adult",
+	"title": "Risiko jatuh dewasa (Morse)",
+	"category": "assessment",
+	"group": "Risiko jatuh",
+	"description": "Morse Fall Scale milik Janice M. Morse. Fasilitas perlu izin pemiliknya untuk memakai lembarnya; di sini hanya skornya yang dicatat.",
+	"licensed": true,
+	"applies": {
+		"min_age_months": 216
+	},
+	"sources": [
+		{
+			"citation": "Morse JM, Morse RM, Tylko SJ. Development of a scale to identify the fall-prone patient. Can J Aging 1989;8:366-377"
+		}
+	],
+	"sections": [
+		{
+			"title": "Skor",
+			"hint": "Isi skor dari lembar Morse Fall Scale milik fasilitas.",
+			"items": [
+				{
+					"id": "history",
+					"label": "Riwayat jatuh",
+					"kind": "choice",
+					"options": [
+						{
+							"value": "0",
+							"label": "0",
+							"score": 0
+						},
+						{
+							"value": "25",
+							"label": "25",
+							"score": 25
+						}
+					]
+				},
+				{
+					"id": "secondary",
+					"label": "Diagnosis sekunder",
+					"kind": "choice",
+					"options": [
+						{
+							"value": "0",
+							"label": "0",
+							"score": 0
+						},
+						{
+							"value": "15",
+							"label": "15",
+							"score": 15
+						}
+					]
+				},
+				{
+					"id": "aid",
+					"label": "Alat bantu jalan",
+					"kind": "choice",
+					"options": [
+						{
+							"value": "0",
+							"label": "0",
+							"score": 0
+						},
+						{
+							"value": "15",
+							"label": "15",
+							"score": 15
+						},
+						{
+							"value": "30",
+							"label": "30",
+							"score": 30
+						}
+					]
+				},
+				{
+					"id": "iv",
+					"label": "Terpasang infus",
+					"kind": "choice",
+					"options": [
+						{
+							"value": "0",
+							"label": "0",
+							"score": 0
+						},
+						{
+							"value": "20",
+							"label": "20",
+							"score": 20
+						}
+					]
+				},
+				{
+					"id": "gait",
+					"label": "Gaya berjalan",
+					"kind": "choice",
+					"options": [
+						{
+							"value": "0",
+							"label": "0",
+							"score": 0
+						},
+						{
+							"value": "10",
+							"label": "10",
+							"score": 10
+						},
+						{
+							"value": "20",
+							"label": "20",
+							"score": 20
+						}
+					]
+				},
+				{
+					"id": "mental",
+					"label": "Status mental",
+					"kind": "choice",
+					"options": [
+						{
+							"value": "0",
+							"label": "0",
+							"score": 0
+						},
+						{
+							"value": "15",
+							"label": "15",
+							"score": 15
+						}
+					]
+				},
+				{
+					"id": "note",
+					"label": "Keterangan",
+					"kind": "long_text",
+					"optional": true
+				}
+			]
+		}
+	],
+	"scores": [
+		{
+			"id": "total",
+			"label": "Skor Morse",
+			"bands": [
+				{
+					"max": 24,
+					"label": "Risiko jatuh rendah",
+					"level": "normal"
+				},
+				{
+					"min": 25,
+					"max": 44,
+					"label": "Risiko jatuh sedang",
+					"level": "moderate",
+					"advice": "Terapkan pencegahan jatuh standar."
+				},
+				{
+					"min": 45,
+					"label": "Risiko jatuh tinggi",
+					"level": "high",
+					"advice": "Pasang penanda risiko jatuh, dampingi pasien dan terapkan pencegahan jatuh risiko tinggi."
+				}
+			]
+		}
+	]
+}

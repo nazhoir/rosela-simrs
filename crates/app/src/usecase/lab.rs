@@ -9,27 +9,33 @@
 
 use super::{audit_for, lookup, validate};
 use crate::dto::{
-    CancelOrderInput, LabOrder, LabOrderEntry, LabOrderInput, LabOrderItem, LabQuery, LabResult,
-    LabTest, LabTestInput, ResultInput, ResultsInput, ValidateInput,
+    CancelOrderInput, LabOrder, LabOrderEntry, LabOrderInput, LabOrderItem, LabPanel,
+    LabPanelInput, LabQuery, LabResult, LabTest, LabTestInput, ResultInput, ResultsInput,
+    ValidateInput,
 };
 use crate::state::Tx;
 use crate::usecase::clinical::visit_for_change;
 use crate::usecase::visits::age_on;
 use crate::{App, AppError, AppResult, RequestMeta};
+use anyhow::Context;
 use rosela_auth::authz::Principal;
 use rosela_db::repo::core;
-use rosela_db::repo::lab::{self as repo, ItemRow, OrderRow, ResultRow, TestRow};
-use rosela_domain::facility::validate_code;
+use rosela_db::repo::lab::{self as repo, ItemRow, OrderRow, PanelRow, ResultRow, TestRow};
+use rosela_domain::facility::{SupportService, validate_code};
 use rosela_domain::ids::FacilityId;
 use rosela_domain::lab::{
-    LabOrderStatus, Priority, Range, ResultFlag, Specimen, ValueType, order_number,
+    LabOrderStatus, PatientRange, Priority, Range, ResultFlag, Specimen, ValueType, order_number,
 };
 use rosela_domain::patient::Sex;
 use rosela_domain::permission::codes;
 use rust_decimal::Decimal;
 use std::collections::HashSet;
 use std::str::FromStr;
+use time::Date;
 use uuid::Uuid;
+
+/// Most tests of one order or panel.
+const MAX_TESTS: usize = 60;
 
 fn test_dto(t: TestRow) -> LabTest {
     LabTest {
@@ -45,11 +51,48 @@ fn test_dto(t: TestRow) -> LabTest {
         reference_text: t.reference_text,
         critical_low: t.critical_low,
         critical_high: t.critical_high,
+        ranges: serde_json::from_value(t.ranges).unwrap_or_default(),
         loinc_code: t.loinc_code,
         tariff_id: t.tariff_id,
         position: t.position,
         is_active: t.is_active,
     }
+}
+
+fn checked_range(r: &PatientRange) -> AppResult<PatientRange> {
+    if !r.range().is_consistent() {
+        return Err(AppError::invalid("ranges", "lab.range_invalid"));
+    }
+    let ages = 0..=60_000;
+    let ordered = match (r.from_age, r.below_age) {
+        (Some(from), Some(below)) => from < below,
+        _ => true,
+    };
+    if !ordered
+        || [r.from_age, r.below_age]
+            .iter()
+            .flatten()
+            .any(|a| !ages.contains(a))
+    {
+        return Err(AppError::invalid("ranges", "lab.range_age_invalid"));
+    }
+    Ok(PatientRange {
+        text: validate::optional("ranges", r.text.as_deref(), 200)?,
+        ..r.clone()
+    })
+}
+
+/// The test with the reference that fits the patient on that day.
+fn for_patient(mut t: TestRow, sex: Sex, birth: Date, day: Date) -> TestRow {
+    let ranges: Vec<PatientRange> = serde_json::from_value(t.ranges.clone()).unwrap_or_default();
+    if let Some(r) = ranges.into_iter().find(|r| r.fits(sex, birth, day)) {
+        t.reference_low = r.low;
+        t.reference_high = r.high;
+        t.critical_low = r.critical_low;
+        t.critical_high = r.critical_high;
+        t.reference_text = r.text;
+    }
+    t
 }
 
 fn fill_test(row: &mut TestRow, input: &LabTestInput) -> AppResult<()> {
@@ -71,7 +114,8 @@ fn fill_test(row: &mut TestRow, input: &LabTestInput) -> AppResult<()> {
         input.critical_high,
     ];
     if input.value_type == ValueType::Text {
-        if numbers.iter().any(Option::is_some) {
+        let by_patient = input.ranges.iter().any(|r| r.range() != Range::default());
+        if numbers.iter().any(Option::is_some) || by_patient {
             return Err(AppError::invalid("reference_low", "lab.range_for_text"));
         }
     } else {
@@ -85,6 +129,14 @@ fn fill_test(row: &mut TestRow, input: &LabTestInput) -> AppResult<()> {
             return Err(AppError::invalid("reference_low", "lab.range_invalid"));
         }
     }
+    if input.ranges.len() > 30 {
+        return Err(AppError::invalid("ranges", "lab.too_many_ranges"));
+    }
+    let mut ranges = Vec::new();
+    for r in &input.ranges {
+        ranges.push(checked_range(r)?);
+    }
+    row.ranges = serde_json::to_value(ranges).context("reference ranges")?;
     row.reference_low = input.reference_low;
     row.reference_high = input.reference_high;
     row.critical_low = input.critical_low;
@@ -133,6 +185,7 @@ pub async fn create_test(
         reference_text: None,
         critical_low: None,
         critical_high: None,
+        ranges: serde_json::Value::Array(Vec::new()),
         loinc_code: None,
         tariff_id: None,
         position: 0,
@@ -169,6 +222,103 @@ pub async fn update_test(
     rosela_db::repo::audit::append(&mut tx, &r).await?;
     tx.commit().await?;
     Ok(test_dto(row))
+}
+
+// ----- panels ---------------------------------------------------------------------
+
+fn panel_dto(p: PanelRow) -> LabPanel {
+    LabPanel {
+        id: p.id,
+        code: p.code,
+        name: p.name,
+        tariff_id: p.tariff_id,
+        test_ids: p.test_ids,
+        position: p.position,
+        is_active: p.is_active,
+    }
+}
+
+pub async fn list_panels(
+    app: &App,
+    p: &Principal,
+    facility: Uuid,
+    all: bool,
+) -> AppResult<Vec<LabPanel>> {
+    if !p.can(FacilityId(facility), codes::LAB_ORDER_CREATE) {
+        p.require(FacilityId(facility), codes::LAB_ORDER_READ)?;
+    }
+    let mut tx = app.facility_tx(facility).await?;
+    Ok(repo::list_panels(&mut tx, facility, !all)
+        .await?
+        .into_iter()
+        .map(panel_dto)
+        .collect())
+}
+
+/// Adds a panel, or changes the one with this id.
+pub async fn save_panel(
+    app: &App,
+    meta: &RequestMeta,
+    p: &Principal,
+    facility: Uuid,
+    id: Option<Uuid>,
+    input: &LabPanelInput,
+) -> AppResult<LabPanel> {
+    p.require(FacilityId(facility), codes::LAB_TEST_MANAGE)?;
+    let name = validate::required("name", &input.name, 200)?;
+    let unique: HashSet<_> = input.test_ids.iter().collect();
+    if unique.is_empty() || unique.len() > MAX_TESTS {
+        return Err(AppError::invalid("test_ids", "lab.tests_required"));
+    }
+    if unique.len() != input.test_ids.len() {
+        return Err(AppError::invalid("test_ids", "lab.duplicate_test"));
+    }
+    let mut tx = app.facility_tx(facility).await?;
+    let code = match id {
+        Some(id) => {
+            repo::list_panels(&mut tx, facility, false)
+                .await?
+                .into_iter()
+                .find(|x| x.id == id)
+                .ok_or(AppError::NotFound("lab.panel_not_found"))?
+                .code
+        }
+        None => {
+            let code = validate::required("code", &input.code, 32)?.to_uppercase();
+            validate_code("code", &code)?;
+            code
+        }
+    };
+    let known: HashSet<Uuid> = repo::list_tests(&mut tx, facility, false)
+        .await?
+        .into_iter()
+        .map(|t| t.id)
+        .collect();
+    if !input.test_ids.iter().all(|t| known.contains(t)) {
+        return Err(AppError::NotFound("lab.test_not_found"));
+    }
+    lookup::check_tariff(&mut tx, facility, input.tariff_id).await?;
+    let row = PanelRow {
+        id: id.unwrap_or_else(Uuid::now_v7),
+        facility_id: facility,
+        code,
+        name,
+        tariff_id: input.tariff_id,
+        test_ids: input.test_ids.clone(),
+        position: input.position,
+        is_active: input.is_active,
+    };
+    let action = if id.is_some() {
+        repo::update_panel(&mut tx, &row).await?;
+        "lab.panel.update"
+    } else {
+        repo::insert_panel(&mut tx, &row).await?;
+        "lab.panel.create"
+    };
+    let r = audit_for(meta, p, facility, action, "lab_panel", row.id);
+    rosela_db::repo::audit::append(&mut tx, &r).await?;
+    tx.commit().await?;
+    Ok(panel_dto(row))
 }
 
 // ----- orders ---------------------------------------------------------------------
@@ -231,6 +381,7 @@ async fn load(tx: &mut Tx, facility: Uuid, id: Uuid) -> AppResult<LabOrder> {
 async fn build(tx: &mut Tx, facility: Uuid, o: OrderRow) -> AppResult<LabOrder> {
     let items = repo::items_of(tx, facility, o.id).await?;
     let results = repo::results_of(tx, facility, o.id).await?;
+    let panels = repo::panels_of(tx, facility, o.id).await?;
     let mut has_critical = false;
     let items = items
         .into_iter()
@@ -246,6 +397,10 @@ async fn build(tx: &mut Tx, facility: Uuid, o: OrderRow) -> AppResult<LabOrder> 
                 reference: reference_of(&i),
                 test_name: i.test_name,
                 section: i.section,
+                panel_name: i
+                    .order_panel_id
+                    .and_then(|id| panels.iter().find(|p| p.0 == id))
+                    .map(|p| p.1.clone()),
                 specimen: Specimen::parse(&i.specimen).unwrap_or(Specimen::Other),
                 value_type: ValueType::parse(&i.value_type).unwrap_or(ValueType::Text),
                 unit: i.unit,
@@ -262,6 +417,8 @@ async fn build(tx: &mut Tx, facility: Uuid, o: OrderRow) -> AppResult<LabOrder> 
         validated_at: o.validated_at,
         validated_by_name: o.validated_by_name,
         conclusion: o.conclusion,
+        suggestion: o.suggestion,
+        responsible_name: o.responsible_name,
         cancelled_reason: o.cancelled_reason,
         has_critical,
         items,
@@ -278,6 +435,59 @@ fn order_audit(
     audit_for(meta, p, facility, action, "lab_order", id)
 }
 
+/// The panels of an order, and its tests with the place of their panel.
+struct Chosen {
+    panels: Vec<PanelRow>,
+    tests: Vec<(Option<usize>, TestRow)>,
+}
+
+/// Reads the panels and tests asked for. A test that is in two panels, or
+/// in a panel and on its own, is done once; a test of a panel with a tariff
+/// is not charged again.
+async fn chosen_tests(tx: &mut Tx, facility: Uuid, input: &LabOrderInput) -> AppResult<Chosen> {
+    let offered = repo::list_tests(tx, facility, true).await?;
+    let mut all_panels = repo::list_panels(tx, facility, true).await?;
+    let mut panels = Vec::new();
+    for id in &input.panel_ids {
+        let at = all_panels
+            .iter()
+            .position(|p| p.id == *id)
+            .ok_or(AppError::NotFound("lab.panel_not_found"))?;
+        panels.push(all_panels.swap_remove(at));
+    }
+    let mut seen = HashSet::new();
+    let mut tests = Vec::new();
+    for (n, panel) in panels.iter().enumerate() {
+        // A test that is no longer offered drops out of its panels.
+        for t in panel
+            .test_ids
+            .iter()
+            .filter_map(|id| offered.iter().find(|t| t.id == *id))
+        {
+            if seen.insert(t.id) {
+                let mut t = t.clone();
+                if panel.tariff_id.is_some() {
+                    t.tariff_id = None;
+                }
+                tests.push((Some(n), t));
+            }
+        }
+    }
+    for id in &input.test_ids {
+        let t = offered
+            .iter()
+            .find(|t| t.id == *id)
+            .ok_or(AppError::NotFound("lab.test_not_found"))?;
+        if seen.insert(t.id) {
+            tests.push((None, t.clone()));
+        }
+    }
+    if tests.is_empty() {
+        return Err(AppError::invalid("test_ids", "lab.tests_required"));
+    }
+    Ok(Chosen { panels, tests })
+}
+
 /// Orders tests for a visit during its examination.
 pub async fn order(
     app: &App,
@@ -288,24 +498,19 @@ pub async fn order(
     input: &LabOrderInput,
 ) -> AppResult<LabOrder> {
     p.require(FacilityId(facility), codes::LAB_ORDER_CREATE)?;
-    if input.test_ids.is_empty() || input.test_ids.len() > 60 {
+    let count = input.test_ids.len() + input.panel_ids.len();
+    if count == 0 || count > MAX_TESTS {
         return Err(AppError::invalid("test_ids", "lab.tests_required"));
     }
-    let unique: HashSet<_> = input.test_ids.iter().collect();
-    if unique.len() != input.test_ids.len() {
+    let unique: HashSet<_> = input.test_ids.iter().chain(&input.panel_ids).collect();
+    if unique.len() != count {
         return Err(AppError::invalid("test_ids", "lab.duplicate_test"));
     }
     let note = validate::optional("clinical_note", input.clinical_note.as_deref(), 1000)?;
     let mut tx = app.facility_tx(facility).await?;
     let v = visit_for_change(&mut tx, facility, visit_id).await?;
-    let mut tests = Vec::new();
-    for id in &input.test_ids {
-        let t = repo::get_test(&mut tx, facility, *id)
-            .await?
-            .filter(|t| t.is_active)
-            .ok_or(AppError::NotFound("lab.test_not_found"))?;
-        tests.push(t);
-    }
+    let sex = Sex::parse(&v.sex).unwrap_or(Sex::Unknown);
+    let chosen = chosen_tests(&mut tx, facility, input).await?;
     let today = core::facility_today(&mut tx, facility).await?.0;
     let n = repo::next_number(&mut tx, facility, today.year()).await?;
     let number = order_number("LAB", today.year(), n);
@@ -322,18 +527,21 @@ pub async fn order(
         note.as_deref(),
     )
     .await?;
-    for (n, t) in tests.iter().enumerate() {
-        repo::insert_item(
-            &mut tx,
-            facility,
-            id,
-            t,
-            i16::try_from(n + 1).unwrap_or(i16::MAX),
-        )
-        .await?;
+    let place = |n: usize| i16::try_from(n + 1).unwrap_or(i16::MAX);
+    let mut in_order = Vec::new();
+    for (n, panel) in chosen.panels.iter().enumerate() {
+        let panel_id = Uuid::now_v7();
+        repo::insert_order_panel(&mut tx, panel_id, id, panel, place(n)).await?;
+        in_order.push(panel_id);
+    }
+    let tests = chosen.tests.len();
+    for (n, (panel, t)) in chosen.tests.into_iter().enumerate() {
+        let t = for_patient(t, sex, v.birth_date, today);
+        let panel_id = panel.map(|n| in_order[n]);
+        repo::insert_item(&mut tx, facility, id, &t, panel_id, place(n)).await?;
     }
     let mut r = order_audit(meta, p, facility, "lab.order.create", id);
-    r.details = serde_json::json!({ "number": number, "tests": tests.len(), "visit_id": v.id });
+    r.details = serde_json::json!({ "number": number, "tests": tests, "visit_id": v.id });
     rosela_db::repo::audit::append(&mut tx, &r).await?;
     let out = load(&mut tx, facility, id).await?;
     tx.commit().await?;
@@ -567,6 +775,7 @@ pub async fn validate(
 ) -> AppResult<LabOrder> {
     p.require(FacilityId(facility), codes::LAB_RESULT_VALIDATE)?;
     let conclusion = validate::optional("conclusion", input.conclusion.as_deref(), 2000)?;
+    let suggestion = validate::optional("suggestion", input.suggestion.as_deref(), 2000)?;
     let mut tx = app.facility_tx(facility).await?;
     match locked(&mut tx, facility, id).await? {
         LabOrderStatus::Resulted => {}
@@ -575,7 +784,21 @@ pub async fn validate(
         }
         _ => return Err(AppError::Conflict("lab.status_changed")),
     }
-    repo::set_validated(&mut tx, facility, id, p.user_id.0, conclusion.as_deref()).await?;
+    let responsible = core::service_leads(&mut tx, facility)
+        .await?
+        .into_iter()
+        .find(|l| l.service == SupportService::Laboratory.as_str())
+        .map(|l| l.employee_name);
+    repo::set_validated(
+        &mut tx,
+        facility,
+        id,
+        p.user_id.0,
+        conclusion.as_deref(),
+        suggestion.as_deref(),
+        responsible.as_deref(),
+    )
+    .await?;
     let r = order_audit(meta, p, facility, "lab.order.validate", id);
     rosela_db::repo::audit::append(&mut tx, &r).await?;
     let out = load(&mut tx, facility, id).await?;

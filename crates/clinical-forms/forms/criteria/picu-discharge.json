@@ -1,0 +1,82 @@
+{
+	"code": "picu_discharge",
+	"title": "Kriteria keluar PICU",
+	"category": "criteria",
+	"group": "PICU",
+	"description": "Rumah sakit menetapkan kriterianya sendiri. Cocokkan daftar ini dengan kebijakan yang berlaku.",
+	"applies": {
+		"below_age_months": 216
+	},
+	"sources": [
+		{
+			"citation": "Frankel LR, dkk. ICU admission, discharge, and triage practice statement and levels of care guidance (pediatrics). Pediatr Crit Care Med 2019;20:847-887",
+			"url": "https://pubmed.ncbi.nlm.nih.gov/31483379/"
+		}
+	],
+	"sections": [
+		{
+			"title": "Semua harus terpenuhi",
+			"items": [
+				{
+					"id": "breathing",
+					"label": "Napas spontan stabil",
+					"kind": "yes_no"
+				},
+				{
+					"id": "circulation",
+					"label": "Hemodinamik stabil tanpa obat vasoaktif",
+					"kind": "yes_no"
+				},
+				{
+					"id": "neuro",
+					"label": "Kesadaran stabil",
+					"kind": "yes_no"
+				},
+				{
+					"id": "no_monitoring",
+					"label": "Tidak perlu pemantauan invasif",
+					"kind": "yes_no"
+				},
+				{
+					"id": "ward_ready",
+					"label": "Kebutuhan perawatan bisa dipenuhi ruang tujuan",
+					"kind": "yes_no"
+				}
+			]
+		},
+		{
+			"title": "Rencana",
+			"items": [
+				{
+					"id": "destination",
+					"label": "Ruang tujuan",
+					"kind": "text"
+				},
+				{
+					"id": "note",
+					"label": "Keterangan",
+					"kind": "long_text",
+					"optional": true
+				}
+			]
+		}
+	],
+	"conclusions": [
+		{
+			"when": {
+				"yes_count": ["breathing", "circulation", "neuro", "no_monitoring", "ward_ready"],
+				"gte": 5
+			},
+			"label": "Memenuhi kriteria keluar PICU",
+			"level": "normal"
+		},
+		{
+			"when": {
+				"otherwise": true
+			},
+			"label": "Belum memenuhi kriteria keluar PICU",
+			"level": "moderate",
+			"advice": "Lanjutkan perawatan, kecuali keputusan dokter penanggung jawab."
+		}
+	]
+}

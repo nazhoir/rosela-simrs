@@ -1,0 +1,366 @@
+{
+	"code": "medical_psychiatry_outpatient",
+	"title": "Pengkajian awal medis rawat jalan psikiatri",
+	"category": "assessment",
+	"group": "Pengkajian medis",
+	"author": "doctor",
+	"sources": [
+		{
+			"citation": "Standar Akreditasi Rumah Sakit, KMK No. HK.01.07/MENKES/1128/2022, bab Pengkajian Pasien"
+		},
+		{
+			"citation": "Permenkes No. 24 Tahun 2022 tentang Rekam Medis"
+		}
+	],
+	"sections": [
+		{
+			"title": "Anamnesis",
+			"items": [
+				{
+					"id": "informant",
+					"label": "Sumber anamnesis",
+					"kind": "choice",
+					"options": [
+						{
+							"value": "patient",
+							"label": "Pasien"
+						},
+						{
+							"value": "family",
+							"label": "Keluarga"
+						},
+						{
+							"value": "other",
+							"label": "Orang lain"
+						}
+					]
+				},
+				{
+					"id": "informant_name",
+					"label": "Nama dan hubungan dengan pasien",
+					"kind": "text",
+					"show_if": {
+						"item": "informant",
+						"any_of": ["family", "other"]
+					}
+				},
+				{
+					"id": "chief_complaint",
+					"label": "Keluhan utama",
+					"kind": "long_text"
+				},
+				{
+					"id": "present_illness",
+					"label": "Riwayat penyakit sekarang",
+					"kind": "long_text"
+				},
+				{
+					"id": "past_illness",
+					"label": "Riwayat penyakit dahulu dan operasi",
+					"kind": "long_text",
+					"optional": true
+				},
+				{
+					"id": "family_illness",
+					"label": "Riwayat penyakit keluarga",
+					"kind": "long_text",
+					"optional": true
+				},
+				{
+					"id": "medication",
+					"label": "Obat yang sedang dipakai",
+					"kind": "long_text",
+					"optional": true
+				},
+				{
+					"id": "allergy",
+					"label": "Riwayat alergi",
+					"kind": "text",
+					"optional": true
+				}
+			]
+		},
+		{
+			"title": "Tanda vital dan keadaan umum",
+			"items": [
+				{
+					"id": "general_state",
+					"label": "Keadaan umum",
+					"kind": "choice",
+					"options": [
+						{
+							"value": "good",
+							"label": "Baik"
+						},
+						{
+							"value": "moderate",
+							"label": "Tampak sakit sedang"
+						},
+						{
+							"value": "poor",
+							"label": "Tampak sakit berat"
+						}
+					]
+				},
+				{
+					"id": "consciousness",
+					"label": "Kesadaran",
+					"kind": "choice",
+					"options": [
+						{
+							"value": "alert",
+							"label": "Sadar penuh"
+						},
+						{
+							"value": "apathetic",
+							"label": "Apatis"
+						},
+						{
+							"value": "somnolent",
+							"label": "Somnolen"
+						},
+						{
+							"value": "stupor",
+							"label": "Sopor"
+						},
+						{
+							"value": "coma",
+							"label": "Koma"
+						}
+					]
+				},
+				{
+					"id": "systolic",
+					"label": "Tekanan darah sistolik",
+					"kind": "number",
+					"unit": "mmHg",
+					"min": 30,
+					"max": 300,
+					"vital": "systolic",
+					"optional": true
+				},
+				{
+					"id": "diastolic",
+					"label": "Tekanan darah diastolik",
+					"kind": "number",
+					"unit": "mmHg",
+					"min": 10,
+					"max": 200,
+					"vital": "diastolic",
+					"optional": true
+				},
+				{
+					"id": "pulse",
+					"label": "Nadi",
+					"kind": "number",
+					"unit": "x/menit",
+					"min": 10,
+					"max": 300,
+					"vital": "pulse",
+					"optional": true
+				},
+				{
+					"id": "respiratory_rate",
+					"label": "Pernapasan",
+					"kind": "number",
+					"unit": "x/menit",
+					"min": 2,
+					"max": 150,
+					"vital": "respiratory_rate",
+					"optional": true
+				},
+				{
+					"id": "temperature",
+					"label": "Suhu",
+					"kind": "number",
+					"unit": "°C",
+					"min": 25,
+					"max": 45,
+					"vital": "temperature",
+					"optional": true,
+					"decimals": 1
+				},
+				{
+					"id": "spo2",
+					"label": "Saturasi oksigen",
+					"kind": "number",
+					"unit": "%",
+					"min": 30,
+					"max": 100,
+					"vital": "spo2",
+					"optional": true
+				},
+				{
+					"id": "weight",
+					"label": "Berat badan",
+					"kind": "number",
+					"unit": "kg",
+					"min": 1,
+					"max": 350,
+					"vital": "weight",
+					"optional": true,
+					"decimals": 1
+				},
+				{
+					"id": "height",
+					"label": "Tinggi badan",
+					"kind": "number",
+					"unit": "cm",
+					"min": 30,
+					"max": 250,
+					"vital": "height",
+					"optional": true,
+					"decimals": 1
+				},
+				{
+					"id": "bmi",
+					"label": "IMT",
+					"kind": "calculated",
+					"formula": "bmi",
+					"from": ["weight", "height"],
+					"unit": "kg/m²",
+					"decimals": 1
+				}
+			]
+		},
+		{
+			"title": "Pemeriksaan status mental",
+			"items": [
+				{
+					"id": "appearance",
+					"label": "Penampilan dan perilaku",
+					"kind": "long_text"
+				},
+				{
+					"id": "speech",
+					"label": "Pembicaraan",
+					"kind": "long_text",
+					"optional": true
+				},
+				{
+					"id": "mood",
+					"label": "Mood dan afek",
+					"kind": "long_text"
+				},
+				{
+					"id": "thought",
+					"label": "Proses dan isi pikir",
+					"kind": "long_text"
+				},
+				{
+					"id": "perception",
+					"label": "Gangguan persepsi",
+					"kind": "long_text",
+					"optional": true
+				},
+				{
+					"id": "cognition",
+					"label": "Fungsi kognitif dan orientasi",
+					"kind": "long_text",
+					"optional": true
+				},
+				{
+					"id": "insight",
+					"label": "Tilikan",
+					"kind": "choice",
+					"options": [
+						{
+							"value": "1",
+							"label": "1, menyangkal sakit"
+						},
+						{
+							"value": "2",
+							"label": "2, sedikit menyadari"
+						},
+						{
+							"value": "3",
+							"label": "3, menyalahkan faktor luar"
+						},
+						{
+							"value": "4",
+							"label": "4, sadar sakit, penyebab tidak diketahui"
+						},
+						{
+							"value": "5",
+							"label": "5, tilikan intelektual"
+						},
+						{
+							"value": "6",
+							"label": "6, tilikan emosional"
+						}
+					]
+				},
+				{
+					"id": "self_harm_risk",
+					"label": "Ada risiko menyakiti diri",
+					"kind": "yes_no"
+				},
+				{
+					"id": "violence_risk",
+					"label": "Ada risiko menyakiti orang lain",
+					"kind": "yes_no"
+				},
+				{
+					"id": "triggers",
+					"label": "Faktor pencetus dan stresor",
+					"kind": "long_text",
+					"optional": true
+				}
+			]
+		},
+		{
+			"title": "Kesimpulan dan rencana",
+			"items": [
+				{
+					"id": "supporting",
+					"label": "Hasil pemeriksaan penunjang",
+					"kind": "long_text",
+					"optional": true
+				},
+				{
+					"id": "working_diagnosis",
+					"label": "Diagnosis kerja",
+					"kind": "long_text"
+				},
+				{
+					"id": "differential",
+					"label": "Diagnosis banding",
+					"kind": "long_text",
+					"optional": true
+				},
+				{
+					"id": "plan",
+					"label": "Rencana tata laksana",
+					"kind": "long_text"
+				},
+				{
+					"id": "education",
+					"label": "Edukasi untuk pasien dan keluarga",
+					"kind": "long_text",
+					"phrases": "education",
+					"optional": true
+				}
+			]
+		}
+	],
+	"alerts": [
+		{
+			"when": {
+				"item": "self_harm_risk",
+				"is": true
+			},
+			"label": "Risiko menyakiti diri",
+			"level": "critical",
+			"advice": "Jangan tinggalkan pasien sendirian. Lengkapi pengkajian risiko bunuh diri."
+		},
+		{
+			"when": {
+				"item": "violence_risk",
+				"is": true
+			},
+			"label": "Risiko menyakiti orang lain",
+			"level": "high",
+			"advice": "Lengkapi pengkajian risiko perilaku kekerasan."
+		}
+	]
+}

@@ -1,0 +1,28 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE lab.study_report\n         SET findings = $3, conclusion = $4, suggestion = $5, correction_reason = $6,\n             written_by = $7, written_at = now()\n         WHERE facility_id = $1 AND study_id = $2 AND released_at IS NULL\n         RETURNING id",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid",
+        "Jsonb",
+        "Text",
+        "Text",
+        "Text",
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false
+    ]
+  },
+  "hash": "2650cddf2ca2b812e7a8c99ef010fc73e66904a47347addabbf096834ab60049"
+}

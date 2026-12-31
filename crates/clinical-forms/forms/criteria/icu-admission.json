@@ -1,0 +1,88 @@
+{
+	"code": "icu_admission",
+	"title": "Kriteria masuk ICU",
+	"category": "criteria",
+	"group": "ICU",
+	"description": "Rumah sakit menetapkan kriterianya sendiri. Cocokkan daftar ini dengan kebijakan yang berlaku.",
+	"sources": [
+		{
+			"citation": "KMK No. 1778/MENKES/SK/XII/2010 tentang Pedoman Penyelenggaraan Pelayanan ICU di Rumah Sakit"
+		},
+		{
+			"citation": "Nates JL, dkk. ICU Admission, Discharge, and Triage Guidelines. Crit Care Med 2016;44:1553-1602",
+			"url": "https://pubmed.ncbi.nlm.nih.gov/27428118/"
+		}
+	],
+	"sections": [
+		{
+			"title": "Kriteria",
+			"items": [
+				{
+					"id": "ventilation",
+					"label": "Perlu ventilator atau gagal napas",
+					"kind": "yes_no"
+				},
+				{
+					"id": "shock",
+					"label": "Syok atau perlu obat vasoaktif terus-menerus",
+					"kind": "yes_no"
+				},
+				{
+					"id": "neuro",
+					"label": "Kesadaran turun, GCS 8 atau kurang, atau status epileptikus",
+					"kind": "yes_no"
+				},
+				{
+					"id": "renal",
+					"label": "Perlu terapi pengganti ginjal terus-menerus",
+					"kind": "yes_no"
+				},
+				{
+					"id": "post_op",
+					"label": "Setelah operasi besar dengan risiko gagal organ",
+					"kind": "yes_no"
+				},
+				{
+					"id": "arrest",
+					"label": "Setelah henti jantung",
+					"kind": "yes_no"
+				},
+				{
+					"id": "monitoring",
+					"label": "Perlu pemantauan invasif terus-menerus",
+					"kind": "yes_no"
+				},
+				{
+					"id": "other",
+					"label": "Alasan lain",
+					"kind": "text",
+					"optional": true
+				},
+				{
+					"id": "note",
+					"label": "Keterangan",
+					"kind": "long_text",
+					"optional": true
+				}
+			]
+		}
+	],
+	"conclusions": [
+		{
+			"when": {
+				"yes_count": ["ventilation", "shock", "neuro", "renal", "post_op", "arrest", "monitoring"],
+				"gte": 1
+			},
+			"label": "Memenuhi kriteria masuk ICU",
+			"level": "high",
+			"advice": "Hubungi dokter penanggung jawab ICU."
+		},
+		{
+			"when": {
+				"otherwise": true
+			},
+			"label": "Tidak memenuhi kriteria pada daftar",
+			"level": "normal"
+		}
+	]
+}

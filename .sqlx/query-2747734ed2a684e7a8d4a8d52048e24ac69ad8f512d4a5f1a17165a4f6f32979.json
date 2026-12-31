@@ -1,0 +1,119 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT id, order_id, test_id, test_name, section, specimen, value_type, unit,\n                reference_low, reference_high, reference_text, critical_low, critical_high,\n                loinc_code, tariff_id, position, order_panel_id\n         FROM lab.order_item WHERE facility_id = $1 AND order_id = $2\n         ORDER BY position",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 1,
+        "name": "order_id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 2,
+        "name": "test_id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 3,
+        "name": "test_name",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 4,
+        "name": "section",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 5,
+        "name": "specimen",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 6,
+        "name": "value_type",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 7,
+        "name": "unit",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 8,
+        "name": "reference_low",
+        "type_info": "Numeric"
+      },
+      {
+        "ordinal": 9,
+        "name": "reference_high",
+        "type_info": "Numeric"
+      },
+      {
+        "ordinal": 10,
+        "name": "reference_text",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 11,
+        "name": "critical_low",
+        "type_info": "Numeric"
+      },
+      {
+        "ordinal": 12,
+        "name": "critical_high",
+        "type_info": "Numeric"
+      },
+      {
+        "ordinal": 13,
+        "name": "loinc_code",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 14,
+        "name": "tariff_id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 15,
+        "name": "position",
+        "type_info": "Int2"
+      },
+      {
+        "ordinal": 16,
+        "name": "order_panel_id",
+        "type_info": "Uuid"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      false,
+      true
+    ]
+  },
+  "hash": "2747734ed2a684e7a8d4a8d52048e24ac69ad8f512d4a5f1a17165a4f6f32979"
+}

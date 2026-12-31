@@ -1,0 +1,87 @@
+{
+	"code": "us_testis",
+	"title": "Hasil USG testis",
+	"category": "examination",
+	"group": "Ultrasonografi",
+	"author": "doctor",
+	"applies": {
+		"sex": "male"
+	},
+	"sources": [
+		{
+			"citation": "Standar Akreditasi Rumah Sakit, KMK No. HK.01.07/MENKES/1128/2022, bab Pengkajian Pasien"
+		},
+		{
+			"citation": "Permenkes No. 24 Tahun 2022 tentang Rekam Medis"
+		}
+	],
+	"sections": [
+		{
+			"title": "Pemeriksaan",
+			"items": [
+				{
+					"id": "indication",
+					"label": "Indikasi atau diagnosis klinis",
+					"kind": "text"
+				},
+				{
+					"id": "device",
+					"label": "Alat",
+					"kind": "text",
+					"optional": true
+				}
+			]
+		},
+		{
+			"title": "Temuan",
+			"items": [
+				{
+					"id": "right_testis",
+					"label": "Testis kanan",
+					"kind": "long_text",
+					"optional": true
+				},
+				{
+					"id": "left_testis",
+					"label": "Testis kiri",
+					"kind": "long_text",
+					"optional": true
+				},
+				{
+					"id": "epididymis",
+					"label": "Epididimis",
+					"kind": "long_text",
+					"optional": true
+				},
+				{
+					"id": "scrotum",
+					"label": "Skrotum dan vena",
+					"kind": "long_text",
+					"optional": true
+				},
+				{
+					"id": "doppler",
+					"label": "Aliran darah",
+					"kind": "long_text",
+					"optional": true
+				}
+			]
+		},
+		{
+			"title": "Kesimpulan",
+			"items": [
+				{
+					"id": "conclusion",
+					"label": "Kesan",
+					"kind": "long_text"
+				},
+				{
+					"id": "recommendation",
+					"label": "Saran",
+					"kind": "long_text",
+					"optional": true
+				}
+			]
+		}
+	]
+}

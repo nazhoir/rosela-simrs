@@ -1,0 +1,83 @@
+{
+	"code": "picu_admission",
+	"title": "Kriteria masuk PICU",
+	"category": "criteria",
+	"group": "PICU",
+	"description": "Rumah sakit menetapkan kriterianya sendiri. Cocokkan daftar ini dengan kebijakan yang berlaku.",
+	"applies": {
+		"below_age_months": 216
+	},
+	"sources": [
+		{
+			"citation": "Frankel LR, dkk. ICU admission, discharge, and triage practice statement and levels of care guidance (pediatrics). Pediatr Crit Care Med 2019;20:847-887",
+			"url": "https://pubmed.ncbi.nlm.nih.gov/31483379/"
+		}
+	],
+	"sections": [
+		{
+			"title": "Kriteria",
+			"items": [
+				{
+					"id": "ventilation",
+					"label": "Gagal napas atau perlu ventilasi",
+					"kind": "yes_no"
+				},
+				{
+					"id": "shock",
+					"label": "Syok atau perlu obat vasoaktif",
+					"kind": "yes_no"
+				},
+				{
+					"id": "neuro",
+					"label": "Kesadaran turun, status epileptikus atau tekanan intrakranial naik",
+					"kind": "yes_no"
+				},
+				{
+					"id": "metabolic",
+					"label": "Gangguan metabolik berat, misalnya ketoasidosis",
+					"kind": "yes_no"
+				},
+				{
+					"id": "post_op",
+					"label": "Setelah operasi besar atau trauma berat",
+					"kind": "yes_no"
+				},
+				{
+					"id": "arrest",
+					"label": "Setelah henti jantung",
+					"kind": "yes_no"
+				},
+				{
+					"id": "other",
+					"label": "Alasan lain",
+					"kind": "text",
+					"optional": true
+				},
+				{
+					"id": "note",
+					"label": "Keterangan",
+					"kind": "long_text",
+					"optional": true
+				}
+			]
+		}
+	],
+	"conclusions": [
+		{
+			"when": {
+				"yes_count": ["ventilation", "shock", "neuro", "metabolic", "post_op", "arrest"],
+				"gte": 1
+			},
+			"label": "Memenuhi kriteria masuk PICU",
+			"level": "high",
+			"advice": "Hubungi dokter penanggung jawab PICU."
+		},
+		{
+			"when": {
+				"otherwise": true
+			},
+			"label": "Tidak memenuhi kriteria pada daftar",
+			"level": "normal"
+		}
+	]
+}

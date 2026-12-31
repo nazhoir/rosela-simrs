@@ -1,0 +1,34 @@
+{
+	"code": "water_utility",
+	"title": "Pemakaian air PDAM",
+	"category": "sanitation",
+	"group": "Kesehatan lingkungan",
+	"sources": [
+		{
+			"citation": "Permenkes No. 2 Tahun 2023 tentang Peraturan Pelaksanaan Peraturan Pemerintah No. 66 Tahun 2014 tentang Kesehatan Lingkungan"
+		}
+	],
+	"sections": [
+		{
+			"title": "Pemakaian",
+			"items": [
+				{
+					"id": "usage",
+					"label": "Jumlah pemakaian",
+					"kind": "number",
+					"unit": "m³",
+					"min": 0,
+					"max": 1000000,
+					"decimals": 2
+				},
+				{
+					"id": "note",
+					"label": "Keterangan",
+					"kind": "long_text",
+					"optional": true
+				}
+			]
+		}
+	],
+	"scope": "facility"
+}

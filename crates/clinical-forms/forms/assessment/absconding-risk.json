@@ -1,0 +1,92 @@
+{
+	"code": "absconding_risk",
+	"title": "Pengkajian tambahan risiko melarikan diri",
+	"category": "assessment",
+	"group": "Jiwa dan perilaku",
+	"description": "Bukan skala yang tervalidasi. Pakai bersama penilaian klinis.",
+	"sources": [
+		{
+			"citation": "Standar Akreditasi Rumah Sakit, KMK No. HK.01.07/MENKES/1128/2022, bab Pengkajian Pasien"
+		},
+		{
+			"citation": "Permenkes No. 24 Tahun 2022 tentang Rekam Medis"
+		}
+	],
+	"sections": [
+		{
+			"title": "Faktor risiko",
+			"items": [
+				{
+					"id": "history",
+					"label": "Pernah meninggalkan rumah sakit tanpa izin",
+					"kind": "yes_no"
+				},
+				{
+					"id": "wants_leave",
+					"label": "Menyatakan ingin pergi atau menolak dirawat",
+					"kind": "yes_no"
+				},
+				{
+					"id": "wandering",
+					"label": "Mondar-mandir dekat pintu keluar",
+					"kind": "yes_no"
+				},
+				{
+					"id": "confused",
+					"label": "Bingung atau disorientasi",
+					"kind": "yes_no"
+				},
+				{
+					"id": "involuntary",
+					"label": "Dirawat tanpa persetujuan sendiri",
+					"kind": "yes_no"
+				},
+				{
+					"id": "actions",
+					"label": "Tindakan pencegahan",
+					"kind": "long_text",
+					"optional": true
+				}
+			]
+		}
+	],
+	"conclusions": [
+		{
+			"when": {
+				"any": [
+					{
+						"item": "history",
+						"is": true
+					},
+					{
+						"item": "wandering",
+						"is": true
+					},
+					{
+						"yes_count": ["wants_leave", "confused", "involuntary"],
+						"gte": 2
+					}
+				]
+			},
+			"label": "Berisiko melarikan diri",
+			"level": "high",
+			"advice": "Tempatkan dekat pos perawat, beri tahu keamanan dan keluarga."
+		},
+		{
+			"when": {
+				"yes_count": ["wants_leave", "confused", "involuntary"],
+				"gte": 1
+			},
+			"label": "Perlu diawasi",
+			"level": "moderate",
+			"advice": "Nilai ulang tiap pergantian dinas."
+		},
+		{
+			"when": {
+				"otherwise": true
+			},
+			"label": "Risiko kecil",
+			"level": "normal"
+		}
+	]
+}

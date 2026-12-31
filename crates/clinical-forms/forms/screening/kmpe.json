@@ -1,0 +1,69 @@
+{
+	"code": "kmpe",
+	"title": "Skrining masalah perilaku emosional anak (KMPE)",
+	"category": "screening",
+	"group": "Anak",
+	"applies": {
+		"min_age_months": 36,
+		"below_age_months": 73
+	},
+	"sources": [
+		{
+			"citation": "Kementerian Kesehatan RI. Pedoman Pelaksanaan Stimulasi, Deteksi dan Intervensi Dini Tumbuh Kembang Anak"
+		},
+		{
+			"citation": "Batas dan tindak lanjut KMPE",
+			"url": "https://journal.ummat.ac.id/index.php/jmm/article/download/25725/pdf"
+		}
+	],
+	"sections": [
+		{
+			"title": "Hasil",
+			"hint": "Tanyakan 14 pertanyaan di lembar KMPE Kementerian Kesehatan kepada orang tua.",
+			"items": [
+				{
+					"id": "yes_answers",
+					"label": "Jumlah jawaban Ya dari 14 pertanyaan",
+					"kind": "number",
+					"unit": "jawaban",
+					"min": 0,
+					"max": 14
+				},
+				{
+					"id": "note",
+					"label": "Keterangan",
+					"kind": "long_text",
+					"optional": true
+				}
+			]
+		}
+	],
+	"conclusions": [
+		{
+			"when": {
+				"item": "yes_answers",
+				"gte": 2
+			},
+			"label": "Kemungkinan masalah perilaku emosional",
+			"level": "high",
+			"advice": "Rujuk ke rumah sakit dengan layanan jiwa atau tumbuh kembang anak."
+		},
+		{
+			"when": {
+				"item": "yes_answers",
+				"gte": 1
+			},
+			"label": "Berisiko",
+			"level": "moderate",
+			"advice": "Beri konseling kepada orang tua dan periksa ulang 3 bulan lagi."
+		},
+		{
+			"when": {
+				"otherwise": true
+			},
+			"label": "Normal",
+			"level": "normal",
+			"advice": "Puji orang tua dan ulangi sesuai jadwal."
+		}
+	]
+}

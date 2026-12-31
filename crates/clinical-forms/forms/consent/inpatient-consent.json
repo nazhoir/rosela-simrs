@@ -1,0 +1,155 @@
+{
+	"code": "inpatient_consent",
+	"title": "Persetujuan rawat inap",
+	"category": "consent",
+	"group": "Persetujuan dan pernyataan",
+	"sources": [
+		{
+			"citation": "Permenkes No. 290/MENKES/PER/III/2008 tentang Persetujuan Tindakan Kedokteran"
+		},
+		{
+			"citation": "Standar Akreditasi Rumah Sakit, KMK No. HK.01.07/MENKES/1128/2022, bab Hak Pasien dan Keterlibatan Keluarga"
+		}
+	],
+	"sections": [
+		{
+			"title": "Yang menyatakan",
+			"items": [
+				{
+					"id": "signer",
+					"label": "Yang menyatakan",
+					"kind": "choice",
+					"options": [
+						{
+							"value": "self",
+							"label": "pasien sendiri"
+						},
+						{
+							"value": "spouse",
+							"label": "suami atau istri"
+						},
+						{
+							"value": "parent",
+							"label": "orang tua"
+						},
+						{
+							"value": "child",
+							"label": "anak"
+						},
+						{
+							"value": "guardian",
+							"label": "wali"
+						},
+						{
+							"value": "other",
+							"label": "keluarga lain"
+						}
+					]
+				},
+				{
+					"id": "signer_name",
+					"label": "Nama",
+					"kind": "text"
+				},
+				{
+					"id": "signer_address",
+					"label": "Alamat dan nomor telepon",
+					"kind": "text",
+					"optional": true
+				}
+			]
+		},
+		{
+			"title": "Rawat inap",
+			"items": [
+				{
+					"id": "ward",
+					"label": "Ruang dan kelas",
+					"kind": "text"
+				},
+				{
+					"id": "doctor",
+					"label": "Dokter penanggung jawab",
+					"kind": "text"
+				},
+				{
+					"id": "payer",
+					"label": "Cara bayar",
+					"kind": "choice",
+					"options": [
+						{
+							"value": "general",
+							"label": "umum"
+						},
+						{
+							"value": "bpjs",
+							"label": "BPJS Kesehatan"
+						},
+						{
+							"value": "insurance",
+							"label": "asuransi lain"
+						},
+						{
+							"value": "company",
+							"label": "perusahaan"
+						}
+					]
+				},
+				{
+					"id": "rules",
+					"label": "Tata tertib dan jam berkunjung sudah dijelaskan",
+					"kind": "yes_no"
+				},
+				{
+					"id": "upgrade",
+					"label": "Naik kelas atas permintaan sendiri",
+					"kind": "yes_no"
+				},
+				{
+					"id": "valuables",
+					"label": "Barang berharga yang dititipkan",
+					"kind": "text",
+					"optional": true
+				}
+			]
+		}
+	],
+	"letter": {
+		"paragraphs": [
+			{
+				"text": "Yang menyatakan: {signer_name}, {signer} dari pasien {patient.name}, No. RM {patient.mrn}, lahir {patient.birth_date}."
+			},
+			{
+				"text": "Saya menyetujui rawat inap di {ward} dengan dokter penanggung jawab {doctor}. Cara bayar: {payer}."
+			},
+			{
+				"text": "Saya sudah menerima penjelasan tentang tata tertib dan jam berkunjung.",
+				"when": {
+					"item": "rules",
+					"is": true
+				}
+			},
+			{
+				"text": "Saya meminta naik kelas atas kehendak sendiri dan bersedia membayar selisih biayanya.",
+				"when": {
+					"item": "upgrade",
+					"is": true
+				}
+			},
+			{
+				"text": "Barang yang dititipkan: {valuables}."
+			}
+		]
+	},
+	"signers": [
+		{
+			"id": "declarant",
+			"label": "Yang menyatakan"
+		},
+		{
+			"id": "witness",
+			"label": "Saksi",
+			"optional": true
+		}
+	]
+}

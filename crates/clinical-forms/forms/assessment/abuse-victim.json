@@ -1,0 +1,166 @@
+{
+	"code": "abuse_victim",
+	"title": "Pengkajian korban kekerasan",
+	"category": "assessment",
+	"group": "Kebutuhan khusus",
+	"sources": [
+		{
+			"citation": "Standar Akreditasi Rumah Sakit, KMK No. HK.01.07/MENKES/1128/2022, bab Pengkajian Pasien"
+		},
+		{
+			"citation": "Permenkes No. 24 Tahun 2022 tentang Rekam Medis"
+		},
+		{
+			"citation": "WHO. Health care for women subjected to intimate partner violence or sexual violence: a clinical handbook. 2014",
+			"url": "https://www.who.int/publications/i/item/WHO-RHR-14.26"
+		}
+	],
+	"sections": [
+		{
+			"title": "Kejadian",
+			"items": [
+				{
+					"id": "kind",
+					"label": "Jenis kekerasan",
+					"kind": "multi",
+					"options": [
+						{
+							"value": "physical",
+							"label": "Fisik"
+						},
+						{
+							"value": "sexual",
+							"label": "Seksual"
+						},
+						{
+							"value": "emotional",
+							"label": "Psikis"
+						},
+						{
+							"value": "neglect",
+							"label": "Penelantaran"
+						},
+						{
+							"value": "economic",
+							"label": "Ekonomi"
+						}
+					]
+				},
+				{
+					"id": "account",
+					"label": "Cerita pasien dengan kata-katanya sendiri",
+					"kind": "long_text"
+				},
+				{
+					"id": "perpetrator",
+					"label": "Hubungan pelaku",
+					"kind": "choice",
+					"options": [
+						{
+							"value": "partner",
+							"label": "Pasangan"
+						},
+						{
+							"value": "parent",
+							"label": "Orang tua"
+						},
+						{
+							"value": "relative",
+							"label": "Keluarga lain"
+						},
+						{
+							"value": "acquaintance",
+							"label": "Kenalan"
+						},
+						{
+							"value": "stranger",
+							"label": "Orang asing"
+						},
+						{
+							"value": "unknown",
+							"label": "Tidak disebut"
+						}
+					]
+				}
+			]
+		},
+		{
+			"title": "Keamanan dan kebutuhan",
+			"items": [
+				{
+					"id": "unsafe_home",
+					"label": "Pasien merasa tidak aman untuk pulang",
+					"kind": "yes_no"
+				},
+				{
+					"id": "minor_or_vulnerable",
+					"label": "Korban anak, lansia atau penyandang disabilitas",
+					"kind": "yes_no"
+				},
+				{
+					"id": "injuries",
+					"label": "Temuan fisik",
+					"kind": "long_text",
+					"optional": true
+				},
+				{
+					"id": "needs",
+					"label": "Kebutuhan pasien",
+					"kind": "long_text",
+					"optional": true
+				},
+				{
+					"id": "referrals",
+					"label": "Dirujuk ke",
+					"kind": "multi",
+					"options": [
+						{
+							"value": "none",
+							"label": "Belum"
+						},
+						{
+							"value": "psych",
+							"label": "Psikolog atau dokter jiwa"
+						},
+						{
+							"value": "forensic",
+							"label": "Forensik"
+						},
+						{
+							"value": "uptd",
+							"label": "UPTD PPA"
+						},
+						{
+							"value": "police",
+							"label": "Polisi"
+						},
+						{
+							"value": "social",
+							"label": "Dinas sosial"
+						}
+					]
+				}
+			]
+		}
+	],
+	"alerts": [
+		{
+			"when": {
+				"item": "unsafe_home",
+				"is": true
+			},
+			"label": "Pasien tidak aman untuk pulang",
+			"level": "critical",
+			"advice": "Jangan pulangkan sebelum ada tempat aman."
+		},
+		{
+			"when": {
+				"item": "minor_or_vulnerable",
+				"is": true
+			},
+			"label": "Korban termasuk kelompok rentan",
+			"level": "high",
+			"advice": "Libatkan tim perlindungan dan ikuti aturan pelaporan."
+		}
+	]
+}

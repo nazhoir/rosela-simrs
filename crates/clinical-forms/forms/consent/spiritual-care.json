@@ -1,0 +1,143 @@
+{
+	"code": "spiritual_care",
+	"title": "Permintaan bimbingan rohani",
+	"category": "consent",
+	"group": "Persetujuan dan pernyataan",
+	"sources": [
+		{
+			"citation": "Permenkes No. 290/MENKES/PER/III/2008 tentang Persetujuan Tindakan Kedokteran"
+		},
+		{
+			"citation": "Standar Akreditasi Rumah Sakit, KMK No. HK.01.07/MENKES/1128/2022, bab Hak Pasien dan Keterlibatan Keluarga"
+		}
+	],
+	"sections": [
+		{
+			"title": "Yang menyatakan",
+			"items": [
+				{
+					"id": "signer",
+					"label": "Yang menyatakan",
+					"kind": "choice",
+					"options": [
+						{
+							"value": "self",
+							"label": "pasien sendiri"
+						},
+						{
+							"value": "spouse",
+							"label": "suami atau istri"
+						},
+						{
+							"value": "parent",
+							"label": "orang tua"
+						},
+						{
+							"value": "child",
+							"label": "anak"
+						},
+						{
+							"value": "guardian",
+							"label": "wali"
+						},
+						{
+							"value": "other",
+							"label": "keluarga lain"
+						}
+					]
+				},
+				{
+					"id": "signer_name",
+					"label": "Nama",
+					"kind": "text"
+				},
+				{
+					"id": "signer_address",
+					"label": "Alamat dan nomor telepon",
+					"kind": "text",
+					"optional": true
+				}
+			]
+		},
+		{
+			"title": "Permintaan",
+			"items": [
+				{
+					"id": "faith",
+					"label": "Agama atau kepercayaan",
+					"kind": "choice",
+					"options": [
+						{
+							"value": "islam",
+							"label": "Islam"
+						},
+						{
+							"value": "protestant",
+							"label": "Kristen"
+						},
+						{
+							"value": "catholic",
+							"label": "Katolik"
+						},
+						{
+							"value": "hindu",
+							"label": "Hindu"
+						},
+						{
+							"value": "buddhist",
+							"label": "Buddha"
+						},
+						{
+							"value": "confucian",
+							"label": "Konghucu"
+						},
+						{
+							"value": "other",
+							"label": "lainnya"
+						}
+					]
+				},
+				{
+					"id": "source",
+					"label": "Pembimbing",
+					"kind": "choice",
+					"options": [
+						{
+							"value": "facility",
+							"label": "dari fasilitas"
+						},
+						{
+							"value": "own",
+							"label": "dari keluarga"
+						}
+					]
+				},
+				{
+					"id": "note",
+					"label": "Permintaan khusus",
+					"kind": "text",
+					"optional": true
+				}
+			]
+		}
+	],
+	"letter": {
+		"paragraphs": [
+			{
+				"text": "Yang menyatakan: {signer_name}, {signer} dari pasien {patient.name}, No. RM {patient.mrn}, lahir {patient.birth_date}."
+			},
+			{
+				"text": "Saya meminta bimbingan rohani {faith} dengan pembimbing {source}."
+			},
+			{
+				"text": "Permintaan khusus: {note}."
+			}
+		]
+	},
+	"signers": [
+		{
+			"id": "declarant",
+			"label": "Yang menyatakan"
+		}
+	]
+}

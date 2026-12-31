@@ -1,0 +1,140 @@
+{
+	"code": "postoperative_assessment",
+	"title": "Catatan pengkajian pasca operasi",
+	"category": "perioperative",
+	"group": "Bedah",
+	"sources": [
+		{
+			"citation": "Standar Akreditasi Rumah Sakit, KMK No. HK.01.07/MENKES/1128/2022, bab Pengkajian Pasien"
+		},
+		{
+			"citation": "Permenkes No. 24 Tahun 2022 tentang Rekam Medis"
+		},
+		{
+			"citation": "Standar Akreditasi Rumah Sakit, KMK No. HK.01.07/MENKES/1128/2022, bab Pelayanan Anestesi dan Bedah"
+		}
+	],
+	"sections": [
+		{
+			"title": "Keadaan pasca operasi",
+			"items": [
+				{
+					"id": "systolic",
+					"label": "Tekanan darah sistolik",
+					"kind": "number",
+					"unit": "mmHg",
+					"min": 30,
+					"max": 300,
+					"vital": "systolic"
+				},
+				{
+					"id": "diastolic",
+					"label": "Tekanan darah diastolik",
+					"kind": "number",
+					"unit": "mmHg",
+					"min": 10,
+					"max": 200,
+					"vital": "diastolic"
+				},
+				{
+					"id": "pulse",
+					"label": "Nadi",
+					"kind": "number",
+					"unit": "x/menit",
+					"min": 0,
+					"max": 300,
+					"vital": "pulse"
+				},
+				{
+					"id": "respiratory_rate",
+					"label": "Pernapasan",
+					"kind": "number",
+					"unit": "x/menit",
+					"min": 0,
+					"max": 150,
+					"vital": "respiratory_rate"
+				},
+				{
+					"id": "temperature",
+					"label": "Suhu",
+					"kind": "number",
+					"unit": "°C",
+					"min": 25,
+					"max": 45,
+					"vital": "temperature",
+					"optional": true,
+					"decimals": 1
+				},
+				{
+					"id": "spo2",
+					"label": "Saturasi oksigen",
+					"kind": "number",
+					"unit": "%",
+					"min": 30,
+					"max": 100,
+					"vital": "spo2"
+				},
+				{
+					"id": "pain_score",
+					"label": "Skala nyeri",
+					"kind": "number",
+					"unit": "dari 10",
+					"min": 0,
+					"max": 10
+				},
+				{
+					"id": "nausea",
+					"label": "Mual dan muntah",
+					"kind": "choice",
+					"options": [
+						{
+							"value": "none",
+							"label": "Tidak ada"
+						},
+						{
+							"value": "mild",
+							"label": "Ringan"
+						},
+						{
+							"value": "severe",
+							"label": "Berat"
+						}
+					]
+				},
+				{
+					"id": "wound",
+					"label": "Luka dan balutan",
+					"kind": "long_text"
+				},
+				{
+					"id": "drain",
+					"label": "Drain",
+					"kind": "text",
+					"optional": true
+				},
+				{
+					"id": "complication",
+					"label": "Komplikasi",
+					"kind": "long_text",
+					"optional": true
+				},
+				{
+					"id": "plan",
+					"label": "Rencana pasca operasi",
+					"kind": "long_text"
+				}
+			]
+		}
+	],
+	"alerts": [
+		{
+			"when": {
+				"item": "pain_score",
+				"gte": 7
+			},
+			"label": "Nyeri berat",
+			"level": "high",
+			"advice": "Laporkan ke dokter."
+		}
+	]
+}

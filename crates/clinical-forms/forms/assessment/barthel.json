@@ -1,0 +1,282 @@
+{
+	"code": "barthel",
+	"title": "Aktivitas sehari-hari (Barthel)",
+	"category": "assessment",
+	"group": "Fungsi",
+	"sources": [
+		{
+			"citation": "Collin C, dkk. The Barthel ADL Index: a reliability study. Int Disabil Stud 1988;10:61-63",
+			"url": "https://pubmed.ncbi.nlm.nih.gov/3403500/"
+		},
+		{
+			"citation": "Permenkes No. 79 Tahun 2014 tentang Penyelenggaraan Pelayanan Geriatri di Rumah Sakit"
+		}
+	],
+	"sections": [
+		{
+			"title": "Aktivitas",
+			"items": [
+				{
+					"id": "bowels",
+					"label": "Mengendalikan buang air besar",
+					"kind": "choice",
+					"options": [
+						{
+							"value": "0",
+							"label": "Tidak terkendali atau perlu pencahar",
+							"score": 0
+						},
+						{
+							"value": "1",
+							"label": "Kadang tidak terkendali",
+							"score": 1
+						},
+						{
+							"value": "2",
+							"label": "Terkendali",
+							"score": 2
+						}
+					]
+				},
+				{
+					"id": "bladder",
+					"label": "Mengendalikan buang air kecil",
+					"kind": "choice",
+					"options": [
+						{
+							"value": "0",
+							"label": "Tidak terkendali atau kateter",
+							"score": 0
+						},
+						{
+							"value": "1",
+							"label": "Kadang tidak terkendali",
+							"score": 1
+						},
+						{
+							"value": "2",
+							"label": "Terkendali",
+							"score": 2
+						}
+					]
+				},
+				{
+					"id": "grooming",
+					"label": "Membersihkan diri",
+					"kind": "choice",
+					"options": [
+						{
+							"value": "0",
+							"label": "Perlu bantuan",
+							"score": 0
+						},
+						{
+							"value": "1",
+							"label": "Mandiri",
+							"score": 1
+						}
+					]
+				},
+				{
+					"id": "toilet",
+					"label": "Memakai toilet",
+					"kind": "choice",
+					"options": [
+						{
+							"value": "0",
+							"label": "Tergantung",
+							"score": 0
+						},
+						{
+							"value": "1",
+							"label": "Perlu sedikit bantuan",
+							"score": 1
+						},
+						{
+							"value": "2",
+							"label": "Mandiri",
+							"score": 2
+						}
+					]
+				},
+				{
+					"id": "feeding",
+					"label": "Makan",
+					"kind": "choice",
+					"options": [
+						{
+							"value": "0",
+							"label": "Tidak mampu",
+							"score": 0
+						},
+						{
+							"value": "1",
+							"label": "Perlu bantuan memotong",
+							"score": 1
+						},
+						{
+							"value": "2",
+							"label": "Mandiri",
+							"score": 2
+						}
+					]
+				},
+				{
+					"id": "transfer",
+					"label": "Pindah dari tempat tidur ke kursi",
+					"kind": "choice",
+					"options": [
+						{
+							"value": "0",
+							"label": "Tidak mampu",
+							"score": 0
+						},
+						{
+							"value": "1",
+							"label": "Bantuan banyak, 2 orang",
+							"score": 1
+						},
+						{
+							"value": "2",
+							"label": "Bantuan sedikit, 1 orang",
+							"score": 2
+						},
+						{
+							"value": "3",
+							"label": "Mandiri",
+							"score": 3
+						}
+					]
+				},
+				{
+					"id": "mobility",
+					"label": "Berjalan di tempat rata",
+					"kind": "choice",
+					"options": [
+						{
+							"value": "0",
+							"label": "Tidak mampu",
+							"score": 0
+						},
+						{
+							"value": "1",
+							"label": "Mandiri dengan kursi roda",
+							"score": 1
+						},
+						{
+							"value": "2",
+							"label": "Dibantu 1 orang",
+							"score": 2
+						},
+						{
+							"value": "3",
+							"label": "Mandiri",
+							"score": 3
+						}
+					]
+				},
+				{
+					"id": "dressing",
+					"label": "Berpakaian",
+					"kind": "choice",
+					"options": [
+						{
+							"value": "0",
+							"label": "Tergantung",
+							"score": 0
+						},
+						{
+							"value": "1",
+							"label": "Sebagian dibantu",
+							"score": 1
+						},
+						{
+							"value": "2",
+							"label": "Mandiri",
+							"score": 2
+						}
+					]
+				},
+				{
+					"id": "stairs",
+					"label": "Naik turun tangga",
+					"kind": "choice",
+					"options": [
+						{
+							"value": "0",
+							"label": "Tidak mampu",
+							"score": 0
+						},
+						{
+							"value": "1",
+							"label": "Perlu bantuan",
+							"score": 1
+						},
+						{
+							"value": "2",
+							"label": "Mandiri",
+							"score": 2
+						}
+					]
+				},
+				{
+					"id": "bathing",
+					"label": "Mandi",
+					"kind": "choice",
+					"options": [
+						{
+							"value": "0",
+							"label": "Tergantung",
+							"score": 0
+						},
+						{
+							"value": "1",
+							"label": "Mandiri",
+							"score": 1
+						}
+					]
+				}
+			]
+		}
+	],
+	"scores": [
+		{
+			"id": "total",
+			"label": "Skor Barthel",
+			"bands": [
+				{
+					"min": 0,
+					"max": 4,
+					"label": "Ketergantungan total",
+					"level": "critical",
+					"advice": "Bantu semua aktivitas."
+				},
+				{
+					"min": 5,
+					"max": 8,
+					"label": "Ketergantungan berat",
+					"level": "high",
+					"advice": "Bantu sebagian besar aktivitas."
+				},
+				{
+					"min": 9,
+					"max": 11,
+					"label": "Ketergantungan sedang",
+					"level": "moderate"
+				},
+				{
+					"min": 12,
+					"max": 19,
+					"label": "Ketergantungan ringan",
+					"level": "low"
+				},
+				{
+					"min": 20,
+					"max": 20,
+					"label": "Mandiri",
+					"level": "normal"
+				}
+			]
+		}
+	]
+}
