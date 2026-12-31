@@ -1,0 +1,178 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT s.id, s.kind, s.number, s.visit_id, s.patient_id, p.mrn,\n                p.full_name AS patient_name, p.sex, p.birth_date, v.visit_date,\n                u.name AS unit_name, s.exam_name, s.ordered_by,\n                a.display_name AS ordered_by_name, s.ordered_at, s.priority, s.clinical_note,\n                s.specimen, s.site, s.method, s.preparation, s.status, s.received_at,\n                r.display_name AS \"received_by_name?\", s.received_note, s.cancelled_reason\n         FROM lab.study s\n         JOIN visit.visit v ON v.id = s.visit_id\n         JOIN patient.patient p ON p.id = s.patient_id\n         JOIN core.unit u ON u.id = v.unit_id\n         JOIN iam.user_account a ON a.id = s.ordered_by\n         LEFT JOIN iam.user_account r ON r.id = s.received_by\n         WHERE s.facility_id = $1\n           AND ($2::text IS NULL OR s.kind = $2)\n           AND ($3::uuid IS NULL OR s.visit_id = $3)\n           AND ($4::uuid IS NULL OR s.id = $4)\n           AND (NOT $5 OR s.status IN ('ordered', 'received'))\n           AND ($6::date IS NULL OR s.ordered_at >= core.day_start($1, $6))\n           AND ($7::date IS NULL OR s.ordered_at < core.day_start($1, $7::date + 1))\n         ORDER BY s.ordered_at DESC, s.id DESC LIMIT 500",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 1,
+        "name": "kind",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 2,
+        "name": "number",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 3,
+        "name": "visit_id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 4,
+        "name": "patient_id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 5,
+        "name": "mrn",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 6,
+        "name": "patient_name",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 7,
+        "name": "sex",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 8,
+        "name": "birth_date",
+        "type_info": "Date"
+      },
+      {
+        "ordinal": 9,
+        "name": "visit_date",
+        "type_info": "Date"
+      },
+      {
+        "ordinal": 10,
+        "name": "unit_name",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 11,
+        "name": "exam_name",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 12,
+        "name": "ordered_by",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 13,
+        "name": "ordered_by_name",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 14,
+        "name": "ordered_at",
+        "type_info": "Timestamptz"
+      },
+      {
+        "ordinal": 15,
+        "name": "priority",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 16,
+        "name": "clinical_note",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 17,
+        "name": "specimen",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 18,
+        "name": "site",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 19,
+        "name": "method",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 20,
+        "name": "preparation",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 21,
+        "name": "status",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 22,
+        "name": "received_at",
+        "type_info": "Timestamptz"
+      },
+      {
+        "ordinal": 23,
+        "name": "received_by_name?",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 24,
+        "name": "received_note",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 25,
+        "name": "cancelled_reason",
+        "type_info": "Text"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Text",
+        "Uuid",
+        "Uuid",
+        "Bool",
+        "Date",
+        "Date"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      true,
+      false,
+      true,
+      true,
+      true,
+      false,
+      true,
+      false,
+      true,
+      true
+    ]
+  },
+  "hash": "9a995c0a8b150e00408cbe931bb61b92011a7f00641fc77f50e3607c364ff2ce"
+}

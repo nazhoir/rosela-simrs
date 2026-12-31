@@ -4,6 +4,7 @@
 - [Phase 1: outpatient MVP, progress](phase-1.md)
 - [Phase 2: JKN and supporting services, progress](phase-2.md)
 - [Phase 3: inpatient care and hospital management, progress](phase-3.md)
+- [Pathology and microbiology: specimens, reports and the antibiogram](lab-studies.md)
 - [SATUSEHAT: connecting a facility and what is sent](satusehat.md)
 - [BPJS VClaim: connecting a facility, SEP and control letters](bpjs.md)
 - [Bank payments: virtual accounts, QRIS and reconciliation over SNAP BI](payments.md)

@@ -8454,6 +8454,119 @@
         }
       }
     },
+    "/api/v1/facilities/{facility_id}/lab/antibiogram": {
+      "get": {
+        "tags": [
+          "laboratory"
+        ],
+        "summary": "Susceptibility per organism over a period",
+        "operationId": "getAntibiogram",
+        "parameters": [
+          {
+            "name": "facility_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "from",
+            "in": "query",
+            "description": "First day (`YYYY-MM-DD`); the first of this month by default.",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          },
+          {
+            "name": "to",
+            "in": "query",
+            "description": "Last day; today by default. At most 366 days after `from`.",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          },
+          {
+            "name": "specimen",
+            "in": "query",
+            "description": "Only this specimen, as written on the orders.",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Antibiogram"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/facilities/{facility_id}/lab/microbiology-terms": {
+      "get": {
+        "tags": [
+          "laboratory"
+        ],
+        "summary": "Organisms and antibiotics reported before",
+        "operationId": "getMicrobiologyTerms",
+        "parameters": [
+          {
+            "name": "facility_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MicrobiologyTerms"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/facilities/{facility_id}/lab/orders": {
       "get": {
         "tags": [
@@ -9001,6 +9114,551 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/LabPanel"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/facilities/{facility_id}/lab/studies": {
+      "get": {
+        "tags": [
+          "laboratory"
+        ],
+        "summary": "Open studies, or those ordered in a period",
+        "operationId": "listStudies",
+        "parameters": [
+          {
+            "name": "facility_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "kind",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "$ref": "#/components/schemas/StudyKind"
+            }
+          },
+          {
+            "name": "from",
+            "in": "query",
+            "description": "Without dates, every study not yet reported, however old. With\ndates, the studies ordered in the period, in any state.",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          },
+          {
+            "name": "to",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/List_Study"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/facilities/{facility_id}/lab/studies/{study_id}": {
+      "get": {
+        "tags": [
+          "laboratory"
+        ],
+        "summary": "One study with its reports",
+        "operationId": "getStudy",
+        "parameters": [
+          {
+            "name": "facility_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "study_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Study"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/facilities/{facility_id}/lab/studies/{study_id}/cancel": {
+      "post": {
+        "tags": [
+          "laboratory"
+        ],
+        "summary": "Cancels a study that has no released report",
+        "operationId": "cancelStudy",
+        "parameters": [
+          {
+            "name": "facility_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "study_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CancelOrderInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Study"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/facilities/{facility_id}/lab/studies/{study_id}/receive": {
+      "post": {
+        "tags": [
+          "laboratory"
+        ],
+        "summary": "The specimen reached the laboratory",
+        "operationId": "receiveSpecimen",
+        "parameters": [
+          {
+            "name": "facility_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "study_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReceiveInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Study"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/facilities/{facility_id}/lab/studies/{study_id}/report": {
+      "put": {
+        "tags": [
+          "laboratory"
+        ],
+        "summary": "Saves the report as a draft, or releases it",
+        "operationId": "reportStudy",
+        "parameters": [
+          {
+            "name": "facility_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "study_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/StudyReportInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Study"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/facilities/{facility_id}/lab/study-exams": {
+      "get": {
+        "tags": [
+          "laboratory"
+        ],
+        "summary": "The examinations of pathology and microbiology",
+        "operationId": "listStudyExams",
+        "parameters": [
+          {
+            "name": "facility_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "all",
+            "in": "query",
+            "description": "Include examinations that are no longer offered.",
+            "required": false,
+            "schema": {
+              "type": "boolean"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/List_StudyExam"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "laboratory"
+        ],
+        "summary": "Adds an examination",
+        "operationId": "createStudyExam",
+        "parameters": [
+          {
+            "name": "facility_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/StudyExamInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StudyExam"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/facilities/{facility_id}/lab/study-exams/{exam_id}": {
+      "put": {
+        "tags": [
+          "laboratory"
+        ],
+        "summary": "Changes an examination",
+        "operationId": "updateStudyExam",
+        "parameters": [
+          {
+            "name": "facility_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "exam_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/StudyExamInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StudyExam"
                 }
               }
             }
@@ -17349,6 +18007,136 @@
         }
       }
     },
+    "/api/v1/facilities/{facility_id}/visits/{visit_id}/lab-studies": {
+      "get": {
+        "tags": [
+          "laboratory"
+        ],
+        "summary": "The pathology and microbiology studies of a visit",
+        "operationId": "listVisitStudies",
+        "parameters": [
+          {
+            "name": "facility_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "visit_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/List_Study"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "laboratory"
+        ],
+        "summary": "Orders the examination of a specimen",
+        "operationId": "orderStudy",
+        "parameters": [
+          {
+            "name": "facility_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "visit_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/StudyInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Study"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/facilities/{facility_id}/visits/{visit_id}/note": {
       "put": {
         "tags": [
@@ -20384,6 +21172,112 @@
           "yes",
           "not_applicable"
         ]
+      },
+      "Antibiogram": {
+        "type": "object",
+        "description": "Susceptibility per organism: the first isolate of each patient.",
+        "required": [
+          "from",
+          "to",
+          "minimum_isolates",
+          "organisms"
+        ],
+        "properties": {
+          "from": {
+            "type": "string",
+            "format": "date"
+          },
+          "minimum_isolates": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Fewer isolates than this give no reliable percentage (CLSI M39)."
+          },
+          "organisms": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AntibiogramOrganism"
+            }
+          },
+          "to": {
+            "type": "string",
+            "format": "date"
+          }
+        }
+      },
+      "AntibiogramEntry": {
+        "type": "object",
+        "required": [
+          "antibiotic",
+          "tested",
+          "susceptible"
+        ],
+        "properties": {
+          "antibiotic": {
+            "type": "string"
+          },
+          "susceptible": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "tested": {
+            "type": "integer",
+            "format": "int64"
+          }
+        }
+      },
+      "AntibiogramOrganism": {
+        "type": "object",
+        "required": [
+          "organism",
+          "isolates",
+          "antibiotics"
+        ],
+        "properties": {
+          "antibiotics": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AntibiogramEntry"
+            }
+          },
+          "isolates": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "organism": {
+            "type": "string"
+          }
+        }
+      },
+      "AntibioticResult": {
+        "type": "object",
+        "description": "One antibiotic against one organism.",
+        "required": [
+          "antibiotic",
+          "result"
+        ],
+        "properties": {
+          "antibiotic": {
+            "type": "string"
+          },
+          "mic": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Minimum inhibitory concentration as reported (\"<=0.25\")."
+          },
+          "result": {
+            "$ref": "#/components/schemas/Susceptibility"
+          },
+          "zone_mm": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int32",
+            "description": "Zone of inhibition in millimetres."
+          }
+        }
       },
       "AntreanSettings": {
         "type": "object",
@@ -26185,6 +27079,15 @@
           }
         }
       },
+      "Growth": {
+        "type": "string",
+        "enum": [
+          "pending",
+          "no_growth",
+          "growth",
+          "contaminated"
+        ]
+      },
       "Health": {
         "type": "object",
         "required": [
@@ -26490,6 +27393,37 @@
           "paid",
           "void"
         ]
+      },
+      "Isolate": {
+        "type": "object",
+        "required": [
+          "organism"
+        ],
+        "properties": {
+          "antibiotics": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AntibioticResult"
+            }
+          },
+          "organism": {
+            "type": "string"
+          },
+          "quantity": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Colony count or how much grew (\"> 10^5 CFU/mL\")."
+          },
+          "resistance": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Resistance found: ESBL, MRSA, a carbapenemase."
+          }
+        }
       },
       "Journal": {
         "type": "object",
@@ -32018,6 +32952,221 @@
           }
         }
       },
+      "List_Study": {
+        "type": "object",
+        "description": "Wrapper for list responses, leaving room for a cursor later.",
+        "required": [
+          "items"
+        ],
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "id",
+                "kind",
+                "number",
+                "visit_id",
+                "patient_id",
+                "mrn",
+                "patient_name",
+                "sex",
+                "age_years",
+                "unit_name",
+                "exam_name",
+                "ordered_by_name",
+                "ordered_at",
+                "priority",
+                "specimen",
+                "status",
+                "earlier_reports"
+              ],
+              "properties": {
+                "age_years": {
+                  "type": "integer",
+                  "format": "int32"
+                },
+                "cancelled_reason": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "clinical_note": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "draft": {
+                  "oneOf": [
+                    {
+                      "type": "null"
+                    },
+                    {
+                      "$ref": "#/components/schemas/StudyReport",
+                      "description": "The report being written; only laboratory staff see it."
+                    }
+                  ]
+                },
+                "earlier_reports": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/StudyReport"
+                  },
+                  "description": "Released reports it replaced, newest first."
+                },
+                "exam_name": {
+                  "type": "string"
+                },
+                "id": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "kind": {
+                  "$ref": "#/components/schemas/StudyKind"
+                },
+                "method": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "mrn": {
+                  "type": "string"
+                },
+                "number": {
+                  "type": "string"
+                },
+                "ordered_at": {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                "ordered_by_name": {
+                  "type": "string"
+                },
+                "patient_id": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "patient_name": {
+                  "type": "string"
+                },
+                "preparation": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "priority": {
+                  "$ref": "#/components/schemas/Priority"
+                },
+                "received_at": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "format": "date-time"
+                },
+                "received_by_name": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "received_note": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "report": {
+                  "oneOf": [
+                    {
+                      "type": "null"
+                    },
+                    {
+                      "$ref": "#/components/schemas/StudyReport",
+                      "description": "The released report in force."
+                    }
+                  ]
+                },
+                "sex": {
+                  "$ref": "#/components/schemas/Sex"
+                },
+                "site": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "specimen": {
+                  "type": "string"
+                },
+                "status": {
+                  "$ref": "#/components/schemas/StudyStatus"
+                },
+                "unit_name": {
+                  "type": "string"
+                },
+                "visit_id": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            }
+          }
+        }
+      },
+      "List_StudyExam": {
+        "type": "object",
+        "description": "Wrapper for list responses, leaving room for a cursor later.",
+        "required": [
+          "items"
+        ],
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "description": "An examination of the pathology or microbiology laboratory.",
+              "required": [
+                "id",
+                "kind",
+                "code",
+                "name",
+                "is_active"
+              ],
+              "properties": {
+                "code": {
+                  "type": "string"
+                },
+                "id": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "is_active": {
+                  "type": "boolean"
+                },
+                "kind": {
+                  "$ref": "#/components/schemas/StudyKind"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "tariff_id": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "format": "uuid"
+                }
+              }
+            }
+          }
+        }
+      },
       "List_Submission": {
         "type": "object",
         "description": "Wrapper for list responses, leaving room for a cursor later.",
@@ -33156,6 +34305,28 @@
           "code": {
             "type": "string",
             "description": "Six-digit TOTP code or a recovery code (`xxxx-xxxx-xxxx`)."
+          }
+        }
+      },
+      "MicrobiologyTerms": {
+        "type": "object",
+        "description": "Names used in earlier reports, to offer while typing.",
+        "required": [
+          "organisms",
+          "antibiotics"
+        ],
+        "properties": {
+          "antibiotics": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "organisms": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
           }
         }
       },
@@ -36700,6 +37871,18 @@
           }
         }
       },
+      "ReceiveInput": {
+        "type": "object",
+        "properties": {
+          "note": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "State of the specimen: too little, no fixative, leaking."
+          }
+        }
+      },
       "Received": {
         "type": "object",
         "required": [
@@ -38950,6 +40133,444 @@
           "dispensary"
         ]
       },
+      "Study": {
+        "type": "object",
+        "required": [
+          "id",
+          "kind",
+          "number",
+          "visit_id",
+          "patient_id",
+          "mrn",
+          "patient_name",
+          "sex",
+          "age_years",
+          "unit_name",
+          "exam_name",
+          "ordered_by_name",
+          "ordered_at",
+          "priority",
+          "specimen",
+          "status",
+          "earlier_reports"
+        ],
+        "properties": {
+          "age_years": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "cancelled_reason": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "clinical_note": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "draft": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/StudyReport",
+                "description": "The report being written; only laboratory staff see it."
+              }
+            ]
+          },
+          "earlier_reports": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/StudyReport"
+            },
+            "description": "Released reports it replaced, newest first."
+          },
+          "exam_name": {
+            "type": "string"
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "kind": {
+            "$ref": "#/components/schemas/StudyKind"
+          },
+          "method": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "mrn": {
+            "type": "string"
+          },
+          "number": {
+            "type": "string"
+          },
+          "ordered_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "ordered_by_name": {
+            "type": "string"
+          },
+          "patient_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "patient_name": {
+            "type": "string"
+          },
+          "preparation": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "priority": {
+            "$ref": "#/components/schemas/Priority"
+          },
+          "received_at": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
+          "received_by_name": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "received_note": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "report": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/StudyReport",
+                "description": "The released report in force."
+              }
+            ]
+          },
+          "sex": {
+            "$ref": "#/components/schemas/Sex"
+          },
+          "site": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "specimen": {
+            "type": "string"
+          },
+          "status": {
+            "$ref": "#/components/schemas/StudyStatus"
+          },
+          "unit_name": {
+            "type": "string"
+          },
+          "visit_id": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      },
+      "StudyExam": {
+        "type": "object",
+        "description": "An examination of the pathology or microbiology laboratory.",
+        "required": [
+          "id",
+          "kind",
+          "code",
+          "name",
+          "is_active"
+        ],
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "is_active": {
+            "type": "boolean"
+          },
+          "kind": {
+            "$ref": "#/components/schemas/StudyKind"
+          },
+          "name": {
+            "type": "string"
+          },
+          "tariff_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
+          }
+        }
+      },
+      "StudyExamInput": {
+        "type": "object",
+        "required": [
+          "kind",
+          "code",
+          "name"
+        ],
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "is_active": {
+            "type": "boolean"
+          },
+          "kind": {
+            "$ref": "#/components/schemas/StudyKind",
+            "description": "Kind and code are ignored when changing an examination."
+          },
+          "name": {
+            "type": "string"
+          },
+          "tariff_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
+          }
+        }
+      },
+      "StudyFindings": {
+        "oneOf": [
+          {
+            "type": "object",
+            "required": [
+              "macroscopic",
+              "microscopic",
+              "kind"
+            ],
+            "properties": {
+              "kind": {
+                "type": "string",
+                "enum": [
+                  "pathology"
+                ]
+              },
+              "macroscopic": {
+                "type": "string"
+              },
+              "microscopic": {
+                "type": "string"
+              },
+              "stains": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "description": "Immunohistochemistry and special stains."
+              }
+            }
+          },
+          {
+            "type": "object",
+            "required": [
+              "growth",
+              "kind"
+            ],
+            "properties": {
+              "growth": {
+                "$ref": "#/components/schemas/Growth"
+              },
+              "isolates": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/Isolate"
+                }
+              },
+              "kind": {
+                "type": "string",
+                "enum": [
+                  "microbiology"
+                ]
+              },
+              "microscopy": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "description": "Gram, Ziehl-Neelsen, KOH and other direct stains."
+              }
+            }
+          }
+        ],
+        "description": "What a report says, by kind of study."
+      },
+      "StudyInput": {
+        "type": "object",
+        "description": "One specimen to examine.",
+        "required": [
+          "exam_id",
+          "priority",
+          "specimen"
+        ],
+        "properties": {
+          "clinical_note": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Clinical information: diagnosis, course, earlier findings."
+          },
+          "exam_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "method": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "How it was taken: eksisi, FNAB, aspirasi."
+          },
+          "preparation": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Pathology: the fixative. Microbiology: antibiotics given before."
+          },
+          "priority": {
+            "$ref": "#/components/schemas/Priority"
+          },
+          "site": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Where it was taken."
+          },
+          "specimen": {
+            "type": "string",
+            "description": "Jaringan payudara, darah, pus."
+          }
+        }
+      },
+      "StudyKind": {
+        "type": "string",
+        "enum": [
+          "pathology",
+          "microbiology"
+        ]
+      },
+      "StudyReport": {
+        "type": "object",
+        "required": [
+          "findings",
+          "written_by_name",
+          "written_at"
+        ],
+        "properties": {
+          "conclusion": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Diagnosis or summary."
+          },
+          "correction_reason": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "findings": {
+            "$ref": "#/components/schemas/StudyFindings"
+          },
+          "released_at": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
+          "released_by_name": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "suggestion": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "written_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "written_by_name": {
+            "type": "string"
+          }
+        }
+      },
+      "StudyReportInput": {
+        "type": "object",
+        "required": [
+          "findings"
+        ],
+        "properties": {
+          "conclusion": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "correction_reason": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Required when a released report is replaced."
+          },
+          "findings": {
+            "$ref": "#/components/schemas/StudyFindings"
+          },
+          "release": {
+            "type": "boolean",
+            "description": "Releases the report at once; otherwise it is kept as a draft."
+          },
+          "suggestion": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        }
+      },
+      "StudyStatus": {
+        "type": "string",
+        "enum": [
+          "ordered",
+          "received",
+          "reported",
+          "cancelled"
+        ]
+      },
       "Submission": {
         "type": "object",
         "required": [
@@ -39308,6 +40929,14 @@
             "format": "uuid"
           }
         }
+      },
+      "Susceptibility": {
+        "type": "string",
+        "enum": [
+          "susceptible",
+          "intermediate",
+          "resistant"
+        ]
       },
       "Tariff": {
         "type": "object",

@@ -13,6 +13,7 @@
 	import BpjsVisit from '#lib/components/bpjs-visit.svelte';
 	import FormError from '#lib/components/form-error.svelte';
 	import LabOrders from '#lib/components/lab-orders.svelte';
+	import LabStudies from '#lib/components/lab-studies.svelte';
 	import RadiologyOrders from '#lib/components/radiology-orders.svelte';
 	import TemplatePicker from '#lib/components/template-picker.svelte';
 	import VisitForms from '#lib/components/visit-forms.svelte';
@@ -286,6 +287,7 @@
 
 			{#if session.can('lab.order.read')}
 				<LabOrders visitId={visit_id} {open} />
+				<LabStudies visitId={visit_id} {open} />
 			{/if}
 			{#if session.can('radiology.order.read')}
 				<RadiologyOrders visitId={visit_id} {open} />

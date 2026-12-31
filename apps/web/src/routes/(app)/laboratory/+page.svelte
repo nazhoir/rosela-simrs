@@ -16,7 +16,10 @@
 	import { countByStatus, worklist } from '#lib/orders.js';
 	import { session } from '#lib/session.svelte.js';
 	import OrderDetails from './order-details.svelte';
+	import Antibiogram from './antibiogram.svelte';
 	import ResultsDialog from './results-dialog.svelte';
+	import Studies from './studies.svelte';
+	import StudyExams from './study-exams.svelte';
 	import Panels from './panels.svelte';
 	import Tests from './tests.svelte';
 
@@ -32,10 +35,14 @@
 	];
 	const views = [
 		['orders', 'Permintaan'],
+		['pathology', 'Patologi anatomi'],
+		['microbiology', 'Mikrobiologi'],
+		['antibiogram', 'Antibiogram'],
 		['tests', 'Daftar pemeriksaan'],
-		['panels', 'Paket']
+		['panels', 'Paket'],
+		['study-exams', 'Daftar PA dan mikrobiologi']
 	] as const;
-	let view = $state<'orders' | 'tests' | 'panels'>('orders');
+	let view = $state<(typeof views)[number][0]>('orders');
 	let filter = $state<Status | 'all'>('all');
 	let orders = $state<Schemas['LabOrderEntry'][]>([]);
 	let current = $state<Schemas['LabOrder'] | null>(null);
@@ -124,7 +131,7 @@
 			Permintaan dari poli hari ini. Cito tampil paling atas.
 		</p>
 	</div>
-	<ViewSwitch views={canManage ? views : views.slice(0, 1)} bind:value={view} />
+	<ViewSwitch views={canManage ? views : views.slice(0, 4)} bind:value={view} />
 </div>
 
 <FormError message={failure} />
@@ -168,10 +175,16 @@
 			{/if}
 		</section>
 	</div>
+{:else if view === 'pathology' || view === 'microbiology'}
+	{#key view}<Studies kind={view} />{/key}
+{:else if view === 'antibiogram'}
+	<Antibiogram />
 {:else if view === 'tests'}
 	<Tests />
-{:else}
+{:else if view === 'panels'}
 	<Panels />
+{:else}
+	<StudyExams />
 {/if}
 
 <ResultsDialog
