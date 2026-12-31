@@ -1,0 +1,71 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT i.source_id AS \"source_id!\", t.name AS description, 1::numeric AS \"quantity!\",\n                  t.amount AS unit_price, t.id AS \"tariff_id?\",\n                  (SELECT l.employee_id FROM core.service_lead l\n                   WHERE l.facility_id = o.facility_id AND l.service = 'laboratory') AS doctor_id,\n                  iam.employee_of(o.facility_id, o.validated_by) AS nurse_id,\n                  NULL::uuid AS anaesthetist_id,\n                  iam.employee_of(o.facility_id, o.ordered_by) AS referrer_id\n           FROM lab.order o\n           JOIN (SELECT order_id, id AS source_id, tariff_id, position, 0 AS part\n                 FROM lab.order_panel\n                 UNION ALL\n                 SELECT order_id, id, tariff_id, position, 1 FROM lab.order_item) i\n             ON i.order_id = o.id\n           JOIN core.tariff t ON t.id = i.tariff_id\n           WHERE o.facility_id = $1 AND o.visit_id = $2 AND o.status <> 'cancelled'\n           ORDER BY o.ordered_at, i.part, i.position",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "source_id!",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 1,
+        "name": "description",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 2,
+        "name": "quantity!",
+        "type_info": "Numeric"
+      },
+      {
+        "ordinal": 3,
+        "name": "unit_price",
+        "type_info": "Numeric"
+      },
+      {
+        "ordinal": 4,
+        "name": "tariff_id?",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 5,
+        "name": "doctor_id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 6,
+        "name": "nurse_id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 7,
+        "name": "anaesthetist_id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 8,
+        "name": "referrer_id",
+        "type_info": "Uuid"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      null,
+      false,
+      null,
+      false,
+      false,
+      null,
+      null,
+      null,
+      null
+    ]
+  },
+  "hash": "59d68cbb016930f5010ce4fc041d9401b1ee7c1b069e077286073822f99fa887"
+}

@@ -105,6 +105,8 @@ fn procedure_dto(p: ProcedureRow) -> Procedure {
         display: p.display,
         code_version: p.code_version,
         tariff_id: p.tariff_id,
+        doctor_id: p.doctor_id,
+        nurse_id: p.nurse_id,
         quantity: p.quantity,
         note: p.note,
         recorded_at: p.recorded_at,
@@ -607,6 +609,34 @@ pub async fn remove_diagnosis(
     Ok(())
 }
 
+/// Who did a procedure: those named, or else whoever records it in the role
+/// they have.
+async fn performers(
+    tx: &mut Tx,
+    facility: Uuid,
+    user: Uuid,
+    input: &ProcedureInput,
+) -> AppResult<(Option<Uuid>, Option<Uuid>)> {
+    if let Some(d) = input.doctor_id {
+        lookup::check_doctor(tx, facility, d, "doctor_id", "emergency.doctor_invalid").await?;
+    }
+    if let Some(n) = input.nurse_id {
+        rosela_db::repo::core::get_employee(tx, facility, n)
+            .await?
+            .filter(|e| e.is_active)
+            .ok_or(AppError::invalid("nurse_id", "core.employee_not_found"))?;
+    }
+    let (mut doctor, mut nurse) = (input.doctor_id, input.nurse_id);
+    if let Some((id, _, kind)) = emr::employee_of_user(tx, facility, user).await? {
+        match kind.as_deref() {
+            Some("doctor" | "specialist" | "dentist") => doctor = doctor.or(Some(id)),
+            Some(_) => nurse = nurse.or(Some(id)),
+            None => {}
+        }
+    }
+    Ok((doctor, nurse))
+}
+
 pub async fn add_procedure(
     app: &App,
     meta: &RequestMeta,
@@ -615,7 +645,7 @@ pub async fn add_procedure(
     visit_id: Uuid,
     input: &ProcedureInput,
 ) -> AppResult<Procedure> {
-    p.require(FacilityId(facility), codes::DIAGNOSIS_WRITE)?;
+    p.require(FacilityId(facility), codes::PROCEDURE_WRITE)?;
     if !(1..=100).contains(&input.quantity) {
         return Err(AppError::invalid("quantity", "emr.quantity_invalid"));
     }
@@ -626,6 +656,7 @@ pub async fn add_procedure(
         .await?
         .ok_or(AppError::invalid("code", "emr.code_unknown"))?;
     lookup::check_tariff(&mut tx, facility, input.tariff_id).await?;
+    let (doctor_id, nurse_id) = performers(&mut tx, facility, p.user_id.0, input).await?;
     let row = ProcedureRow {
         id: Uuid::now_v7(),
         facility_id: facility,
@@ -635,6 +666,8 @@ pub async fn add_procedure(
         code,
         display: found.display,
         tariff_id: input.tariff_id,
+        doctor_id,
+        nurse_id,
         quantity: input.quantity,
         note: validate::optional("note", input.note.as_deref(), 500)?,
         recorded_at: OffsetDateTime::now_utc(),
@@ -659,7 +692,7 @@ pub async fn remove_procedure(
     id: Uuid,
     reason: &str,
 ) -> AppResult<()> {
-    p.require(FacilityId(facility), codes::DIAGNOSIS_WRITE)?;
+    p.require(FacilityId(facility), codes::PROCEDURE_WRITE)?;
     let reason = validate::required("reason", reason, 500)?;
     let mut tx = app.facility_tx(facility).await?;
     visit_for_change(&mut tx, facility, visit_id).await?;

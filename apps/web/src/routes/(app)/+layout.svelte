@@ -183,6 +183,12 @@
 					perm: ['finance.payable.read', 'finance.payable.manage', 'finance.payable.validate']
 				},
 				{
+					href: '/(app)/fees',
+					label: t('nav.fees'),
+					icon: 'fee',
+					perm: ['finance.fee.read', 'finance.fee.manage']
+				},
+				{
 					href: '/(app)/cashbook',
 					label: t('nav.cashbook'),
 					icon: 'cashbook',

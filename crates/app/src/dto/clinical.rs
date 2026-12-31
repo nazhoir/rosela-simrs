@@ -128,6 +128,8 @@ pub struct Procedure {
     pub display: String,
     pub code_version: String,
     pub tariff_id: Option<Uuid>,
+    pub doctor_id: Option<Uuid>,
+    pub nurse_id: Option<Uuid>,
     pub quantity: i32,
     pub note: Option<String>,
     #[serde(with = "time::serde::rfc3339")]
@@ -146,6 +148,14 @@ pub struct ProcedureInput {
     /// The tariff the cashier charges for it.
     #[serde(default)]
     pub tariff_id: Option<Uuid>,
+    /// The doctor who did it; whoever records it, when a doctor, or the
+    /// doctor of the visit when left out.
+    #[serde(default)]
+    pub doctor_id: Option<Uuid>,
+    /// The nurse or other staff who did it or assisted; whoever records it,
+    /// when not a doctor, when left out.
+    #[serde(default)]
+    pub nurse_id: Option<Uuid>,
     #[serde(default)]
     pub note: Option<String>,
 }

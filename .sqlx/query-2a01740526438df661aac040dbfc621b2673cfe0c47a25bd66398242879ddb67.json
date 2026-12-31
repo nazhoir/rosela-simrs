@@ -1,0 +1,27 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO finance.fee_payment (id, facility_id, number, employee_id, period_from,\n                period_to, paid_on, gross, tax, method, account_id, reference, note, paid_by)\n         VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14)",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid",
+        "Text",
+        "Uuid",
+        "Date",
+        "Date",
+        "Date",
+        "Numeric",
+        "Numeric",
+        "Text",
+        "Uuid",
+        "Text",
+        "Text",
+        "Uuid"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "2a01740526438df661aac040dbfc621b2673cfe0c47a25bd66398242879ddb67"
+}

@@ -17,12 +17,17 @@ export async function activeUnits(facility_id: string, kind: Schemas['Unit']['ki
 	return { units: (data?.items ?? []).filter((u) => u.kind === kind && u.is_active), error };
 }
 
-/** The employees who can be a patient's doctor. */
-export async function activeDoctors(facility_id: string): Promise<Schemas['Employee'][]> {
+/** The employees who work here now. */
+export async function activeEmployees(facility_id: string): Promise<Schemas['Employee'][]> {
 	const { data } = await api.GET('/api/v1/facilities/{facility_id}/employees', {
 		params: { path: { facility_id }, query: {} }
 	});
-	return (data?.items ?? []).filter(
-		(e) => e.is_active && DOCTOR_KINDS.includes(e.practitioner_kind)
-	);
+	return (data?.items ?? []).filter((e) => e.is_active);
+}
+
+export const isDoctor = (e: Schemas['Employee']) => DOCTOR_KINDS.includes(e.practitioner_kind);
+
+/** The employees who can be a patient's doctor. */
+export async function activeDoctors(facility_id: string): Promise<Schemas['Employee'][]> {
+	return (await activeEmployees(facility_id)).filter(isDoctor);
 }

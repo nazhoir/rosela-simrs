@@ -9,7 +9,8 @@ use rosela_app::App;
 use rosela_app::dto::{
     Employee, EmployeeUpdate, Facility, FacilityIdentity, FacilityTimeZoneInput, List, NewEmployee,
     NewFacility, NewSchedule, NewTariff, NewUnit, Schedule, ScheduleActive, ScheduleQuery,
-    ServiceLead, ServiceLeadInput, SupportService, Tariff, Unit, UnitCallVoice,
+    ServiceLead, ServiceLeadInput, SupportService, Tariff, TariffDetail, TariffInput, Unit,
+    UnitCallVoice,
 };
 use rosela_app::usecase::facilities as uc;
 use serde::Deserialize;
@@ -56,6 +57,10 @@ pub fn routes() -> Router<App> {
         .route(
             "/facilities/{facility_id}/tariffs",
             get(list_tariffs).post(create_tariff),
+        )
+        .route(
+            "/facilities/{facility_id}/tariffs/{tariff_id}",
+            get(get_tariff).put(update_tariff),
         )
 }
 
@@ -213,6 +218,37 @@ pub async fn list_tariffs(
     Ok(Json(List {
         items: uc::list_tariffs(&app, &a.principal, facility_id).await?,
     }))
+}
+
+/// A tariff, how it is shared and its prices per payer and care class
+#[utoipa::path(get, path = "/api/v1/facilities/{facility_id}/tariffs/{tariff_id}", operation_id = "getTariff", tag = "facilities",
+    params(("facility_id" = Uuid, Path), ("tariff_id" = Uuid, Path)),
+    responses((status = 200, body = TariffDetail), (status = 403, body = ErrorBody), (status = 404, body = ErrorBody)))]
+pub async fn get_tariff(
+    State(app): State<App>,
+    a: Auth,
+    Path((facility_id, tariff_id)): Path<(Uuid, Uuid)>,
+) -> ApiResult<Json<TariffDetail>> {
+    Ok(Json(
+        uc::get_tariff(&app, &a.principal, facility_id, tariff_id).await?,
+    ))
+}
+
+/// Change a tariff, its shares and its prices
+#[utoipa::path(put, path = "/api/v1/facilities/{facility_id}/tariffs/{tariff_id}", operation_id = "updateTariff", tag = "facilities",
+    params(("facility_id" = Uuid, Path), ("tariff_id" = Uuid, Path)), request_body = TariffInput,
+    responses((status = 200, body = TariffDetail), (status = 403, body = ErrorBody), (status = 404, body = ErrorBody),
+              (status = 422, body = ErrorBody)))]
+pub async fn update_tariff(
+    State(app): State<App>,
+    Meta(meta): Meta,
+    a: Auth,
+    Path((facility_id, tariff_id)): Path<(Uuid, Uuid)>,
+    Json(req): Json<TariffInput>,
+) -> ApiResult<Json<TariffDetail>> {
+    Ok(Json(
+        uc::update_tariff(&app, &meta, &a.principal, facility_id, tariff_id, &req).await?,
+    ))
 }
 
 #[utoipa::path(post, path = "/api/v1/facilities/{facility_id}/tariffs", operation_id = "createTariff", tag = "facilities",

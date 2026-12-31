@@ -38,6 +38,7 @@ pub mod codes {
     pub const QUALITY_MANAGE: &str = "quality.record.manage";
     pub const PHRASE_MANAGE: &str = "emr.phrase.manage";
     pub const DIAGNOSIS_WRITE: &str = "emr.diagnosis.write";
+    pub const PROCEDURE_WRITE: &str = "emr.procedure.write";
     pub const PRESCRIPTION_WRITE: &str = "emr.prescription.write";
     pub const ALLERGY_WRITE: &str = "emr.allergy.write";
     pub const DRUG_READ: &str = "pharmacy.drug.read";
@@ -62,6 +63,8 @@ pub mod codes {
     pub const PAYABLE_READ: &str = "finance.payable.read";
     pub const PAYABLE_MANAGE: &str = "finance.payable.manage";
     pub const PAYABLE_VALIDATE: &str = "finance.payable.validate";
+    pub const FEE_READ: &str = "finance.fee.read";
+    pub const FEE_MANAGE: &str = "finance.fee.manage";
     pub const CASH_MANAGE: &str = "finance.cash.manage";
     pub const COST_REQUEST: &str = "finance.cost_request.create";
     pub const COST_APPROVE: &str = "finance.cost_request.approve";
@@ -154,6 +157,7 @@ pub mod codes {
         QUALITY_MANAGE,
         PHRASE_MANAGE,
         DIAGNOSIS_WRITE,
+        PROCEDURE_WRITE,
         PRESCRIPTION_WRITE,
         ALLERGY_WRITE,
         DRUG_READ,
@@ -178,6 +182,8 @@ pub mod codes {
         PAYABLE_READ,
         PAYABLE_MANAGE,
         PAYABLE_VALIDATE,
+        FEE_READ,
+        FEE_MANAGE,
         CASH_MANAGE,
         COST_REQUEST,
         COST_APPROVE,

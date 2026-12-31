@@ -1,0 +1,29 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT a.attending_id, o.practitioner_id AS \"sender_id?\"\n           FROM inpatient.admission a\n           LEFT JOIN visit.visit o ON o.id = a.origin_visit_id\n           WHERE a.facility_id = $1 AND a.visit_id = $2",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "attending_id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 1,
+        "name": "sender_id?",
+        "type_info": "Uuid"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false,
+      true
+    ]
+  },
+  "hash": "e1d7e6c31b0d46c317231f442ceb104c65ee9e910af70dff73af56ef11321ef3"
+}

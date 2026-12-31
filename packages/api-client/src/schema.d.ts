@@ -1818,6 +1818,109 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/facilities/{facility_id}/fee-payments": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Fees paid out in a period */
+        get: operations["listFeePayments"];
+        put?: never;
+        /** Pay a person's fees of a period */
+        post: operations["payFees"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/facilities/{facility_id}/fee-payments/{payment_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** A payment and the shares it covers */
+        get: operations["getFeePayment"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/facilities/{facility_id}/fee-payments/{payment_id}/void": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Cancel a payment; its shares are unpaid again */
+        post: operations["voidFeePayment"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/facilities/{facility_id}/fees": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Shares of paid invoices that belong to a person */
+        get: operations["listFees"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/facilities/{facility_id}/fees/{fee_id}/employee": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Name who earned a share */
+        put: operations["assignFee"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/facilities/{facility_id}/fees/earned": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** What each person earned in a period */
+        get: operations["feesEarned"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/facilities/{facility_id}/fhir/clients": {
         parameters: {
             query?: never;
@@ -4892,6 +4995,24 @@ export interface paths {
         get: operations["listTariffs"];
         put?: never;
         post: operations["createTariff"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/facilities/{facility_id}/tariffs/{tariff_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** A tariff, how it is shared and its prices per payer and care class */
+        get: operations["getTariff"];
+        /** Change a tariff, its shares and its prices */
+        put: operations["updateTariff"];
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -8215,6 +8336,139 @@ export interface components {
             role_ids: string[];
             username: string;
         };
+        /** @description A share of a paid invoice line that belongs to a person. */
+        Fee: {
+            /**
+             * @description Below zero for one taken back after its invoice was voided.
+             * @example 150000.00
+             */
+            amount: string;
+            description: string;
+            /**
+             * Format: uuid
+             * @description None until someone is named.
+             */
+            employee_id?: string | null;
+            employee_name?: string | null;
+            /**
+             * Format: date
+             * @description The day the invoice was paid.
+             */
+            fee_date: string;
+            /** Format: uuid */
+            id: string;
+            invoice_number: string;
+            /** @example 150000.00 */
+            line_amount: string;
+            mrn: string;
+            part: components["schemas"]["FeePart"];
+            patient_name: string;
+            payer: components["schemas"]["Payer"];
+            payment_number?: string | null;
+            /** @example 150000.00 */
+            quantity: string;
+            unit_name: string;
+        };
+        FeeAssignInput: {
+            /** Format: uuid */
+            employee_id: string;
+        };
+        /** @description What one person earned in a period. */
+        FeeEarned: {
+            /** @example 150000.00 */
+            anaesthetist: string;
+            /** @example 150000.00 */
+            doctor: string;
+            /**
+             * Format: uuid
+             * @description None for the shares that name nobody.
+             */
+            employee_id?: string | null;
+            employee_name?: string | null;
+            /** @example 150000.00 */
+            nurse: string;
+            /** @example 150000.00 */
+            referral: string;
+            /** @example 150000.00 */
+            total: string;
+            /** @example 150000.00 */
+            unpaid: string;
+        };
+        /**
+         * @description Who or what a share of a tariff is for.
+         * @enum {string}
+         */
+        FeePart: "facility" | "doctor" | "nurse" | "anaesthetist" | "referral" | "consumables" | "management" | "partner";
+        FeePayment: {
+            account_name?: string | null;
+            /** Format: date-time */
+            created_at: string;
+            /** Format: uuid */
+            employee_id: string;
+            employee_name: string;
+            /** @example 150000.00 */
+            gross: string;
+            /** Format: uuid */
+            id: string;
+            method: components["schemas"]["PayMethod"];
+            /** @example 150000.00 */
+            net: string;
+            note?: string | null;
+            number: string;
+            paid_by_name: string;
+            /** Format: date */
+            paid_on: string;
+            /** Format: date */
+            period_from: string;
+            /** Format: date */
+            period_to: string;
+            reference?: string | null;
+            /** @example 150000.00 */
+            tax: string;
+            void_reason?: string | null;
+            /** Format: date-time */
+            voided_at?: string | null;
+        };
+        FeePaymentDetail: {
+            fees: components["schemas"]["Fee"][];
+            payment: components["schemas"]["FeePayment"];
+        };
+        /** @description Pays what a person earned in a period and has not been paid yet. */
+        FeePaymentInput: {
+            /**
+             * Format: uuid
+             * @description The cash account it goes through; that of the method when left out.
+             */
+            account_id?: string | null;
+            /** Format: uuid */
+            employee_id: string;
+            /**
+             * @description The unpaid total that was shown; nothing is paid when it changed.
+             * @example 150000.00
+             */
+            expected_gross: string;
+            method: components["schemas"]["PayMethod"];
+            note?: string | null;
+            /**
+             * Format: date
+             * @description Today when left out.
+             */
+            paid_on?: string | null;
+            /** Format: date */
+            period_from: string;
+            /** Format: date */
+            period_to: string;
+            /** @description Required for a transfer. */
+            reference?: string | null;
+            /**
+             * @description Income tax the facility keeps back.
+             * @example 150000.00
+             */
+            tax?: string | null;
+        };
+        FeePaymentVoid: {
+            reason: string;
+        };
         FhirClient: {
             client_id: string;
             /** Format: date-time */
@@ -8964,7 +9218,7 @@ export interface components {
             memo?: string | null;
         };
         /** @enum {string} */
-        JournalSource: "manual" | "invoice" | "invoice_void" | "reversal" | "deposit" | "receivable" | "receivable_payment" | "payable" | "payable_change" | "payable_payment" | "cash_entry" | "cash_entry_void";
+        JournalSource: "manual" | "invoice" | "invoice_void" | "reversal" | "deposit" | "receivable" | "receivable_payment" | "payable" | "payable_change" | "payable_payment" | "cash_entry" | "cash_entry_void" | "fee" | "fee_void" | "fee_payment" | "fee_payment_void";
         /**
          * @description A returning patient identifies with their record number or NIK and
          *     their birth date; both must match.
@@ -9970,6 +10224,97 @@ export interface components {
                 /** @description Roles held in this facility. */
                 role_ids: string[];
                 username: string;
+            }[];
+        };
+        /** @description Wrapper for list responses, leaving room for a cursor later. */
+        List_Fee: {
+            items: {
+                /**
+                 * @description Below zero for one taken back after its invoice was voided.
+                 * @example 150000.00
+                 */
+                amount: string;
+                description: string;
+                /**
+                 * Format: uuid
+                 * @description None until someone is named.
+                 */
+                employee_id?: string | null;
+                employee_name?: string | null;
+                /**
+                 * Format: date
+                 * @description The day the invoice was paid.
+                 */
+                fee_date: string;
+                /** Format: uuid */
+                id: string;
+                invoice_number: string;
+                /** @example 150000.00 */
+                line_amount: string;
+                mrn: string;
+                part: components["schemas"]["FeePart"];
+                patient_name: string;
+                payer: components["schemas"]["Payer"];
+                payment_number?: string | null;
+                /** @example 150000.00 */
+                quantity: string;
+                unit_name: string;
+            }[];
+        };
+        /** @description Wrapper for list responses, leaving room for a cursor later. */
+        List_FeeEarned: {
+            items: {
+                /** @example 150000.00 */
+                anaesthetist: string;
+                /** @example 150000.00 */
+                doctor: string;
+                /**
+                 * Format: uuid
+                 * @description None for the shares that name nobody.
+                 */
+                employee_id?: string | null;
+                employee_name?: string | null;
+                /** @example 150000.00 */
+                nurse: string;
+                /** @example 150000.00 */
+                referral: string;
+                /** @example 150000.00 */
+                total: string;
+                /** @example 150000.00 */
+                unpaid: string;
+            }[];
+        };
+        /** @description Wrapper for list responses, leaving room for a cursor later. */
+        List_FeePayment: {
+            items: {
+                account_name?: string | null;
+                /** Format: date-time */
+                created_at: string;
+                /** Format: uuid */
+                employee_id: string;
+                employee_name: string;
+                /** @example 150000.00 */
+                gross: string;
+                /** Format: uuid */
+                id: string;
+                method: components["schemas"]["PayMethod"];
+                /** @example 150000.00 */
+                net: string;
+                note?: string | null;
+                number: string;
+                paid_by_name: string;
+                /** Format: date */
+                paid_on: string;
+                /** Format: date */
+                period_from: string;
+                /** Format: date */
+                period_to: string;
+                reference?: string | null;
+                /** @example 150000.00 */
+                tax: string;
+                void_reason?: string | null;
+                /** Format: date-time */
+                voided_at?: string | null;
             }[];
         };
         /** @description Wrapper for list responses, leaving room for a cursor later. */
@@ -12505,8 +12850,12 @@ export interface components {
             code_version: string;
             display: string;
             /** Format: uuid */
+            doctor_id?: string | null;
+            /** Format: uuid */
             id: string;
             note?: string | null;
+            /** Format: uuid */
+            nurse_id?: string | null;
             /** Format: int32 */
             quantity: number;
             /** Format: date-time */
@@ -12520,7 +12869,19 @@ export interface components {
         ProcedureInput: {
             /** @description An ICD-9-CM code of the active version, for example "96.04". */
             code: string;
+            /**
+             * Format: uuid
+             * @description The doctor who did it; whoever records it, when a doctor, or the
+             *     doctor of the visit when left out.
+             */
+            doctor_id?: string | null;
             note?: string | null;
+            /**
+             * Format: uuid
+             * @description The nurse or other staff who did it or assisted; whoever records it,
+             *     when not a doctor, when left out.
+             */
+            nurse_id?: string | null;
             /** Format: int32 */
             quantity?: number;
             /**
@@ -14027,6 +14388,33 @@ export interface components {
          * @enum {string}
          */
         TariffCategory: "non_surgical_procedure" | "surgical_procedure" | "consultation" | "specialist" | "nursing" | "support" | "radiology" | "laboratory" | "blood" | "rehabilitation" | "room" | "intensive_care" | "drug" | "chronic_drug" | "chemotherapy_drug" | "medical_device" | "consumable" | "equipment_rental";
+        TariffDetail: {
+            prices: components["schemas"]["TariffPrice"][];
+            /** @description The facility keeps the rest. */
+            shares: components["schemas"]["TariffShare"][];
+            tariff: components["schemas"]["Tariff"];
+        };
+        TariffInput: {
+            /** @example 150000.00 */
+            amount: string;
+            is_active?: boolean;
+            name: string;
+            prices?: components["schemas"]["TariffPrice"][];
+            shares?: components["schemas"]["TariffShare"][];
+        };
+        /** @description The price of a tariff for a payer, a care class or both. */
+        TariffPrice: {
+            /** @example 150000.00 */
+            amount: string;
+            care_class?: null | components["schemas"]["CareClass"];
+            payer?: null | components["schemas"]["Payer"];
+        };
+        /** @description What a part gets of a tariff's amount. */
+        TariffShare: {
+            /** @example 150000.00 */
+            amount: string;
+            part: components["schemas"]["FeePart"];
+        };
         /**
          * @description Exactly what would be sent for the current settings. `None` means that
          *     message is not sent. Shown to admins through "Lihat contoh data".
@@ -18873,6 +19261,316 @@ export interface operations {
                 };
             };
             422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    listFeePayments: {
+        parameters: {
+            query?: {
+                /** @description First day (`YYYY-MM-DD`); the first of this month by default. */
+                from?: string;
+                /** @description Last day (`YYYY-MM-DD`); today by default. */
+                to?: string;
+            };
+            header?: never;
+            path: {
+                facility_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["List_FeePayment"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    payFees: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                facility_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["FeePaymentInput"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FeePaymentDetail"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    getFeePayment: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                facility_id: string;
+                payment_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FeePaymentDetail"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    voidFeePayment: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                facility_id: string;
+                payment_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["FeePaymentVoid"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FeePayment"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    listFees: {
+        parameters: {
+            query?: {
+                employee_id?: string;
+                /** @description The first of the month when left out. */
+                from?: string;
+                /** @description Only shares that name nobody. */
+                nameless?: boolean;
+                part?: components["schemas"]["FeePart"];
+                /** @description Today when left out. */
+                to?: string;
+                unpaid?: boolean;
+            };
+            header?: never;
+            path: {
+                facility_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["List_Fee"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    assignFee: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                facility_id: string;
+                fee_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["FeeAssignInput"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Fee"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    feesEarned: {
+        parameters: {
+            query?: {
+                /** @description First day (`YYYY-MM-DD`); the first of this month by default. */
+                from?: string;
+                /** @description Last day (`YYYY-MM-DD`); today by default. */
+                to?: string;
+            };
+            header?: never;
+            path: {
+                facility_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["List_FeeEarned"];
+                };
+            };
+            403: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -27770,6 +28468,94 @@ export interface operations {
                 };
             };
             409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    getTariff: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                facility_id: string;
+                tariff_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TariffDetail"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    updateTariff: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                facility_id: string;
+                tariff_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TariffInput"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TariffDetail"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            404: {
                 headers: {
                     [name: string]: unknown;
                 };

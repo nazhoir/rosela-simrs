@@ -65,6 +65,7 @@ pub enum Audience {
     Assets,
     Receivables,
     Payables,
+    Fees,
 }
 
 #[derive(Debug, Clone, Copy)]
@@ -92,6 +93,21 @@ const YES_NO: &[&str] = &["yes", "no"];
 
 /// Kinds of goods the facility buys.
 const DOMAINS: &[&str] = &["pharmacy", "general", "kitchen", "asset"];
+
+/// Kinds of invoice line.
+const LINES: &[&str] = &[
+    "registration",
+    "consultation",
+    "procedure",
+    "drug",
+    "laboratory",
+    "radiology",
+    "room",
+    "doctor_visit",
+    "surgery",
+    "extra",
+    "discount",
+];
 
 /// Ways of paying an invoice.
 const METHODS: &[&str] = &[
@@ -1026,19 +1042,7 @@ pub const DATASETS: &[Dataset] = &[
                     "line",
                     "l.kind",
                     "line.kind",
-                    &[
-                        "registration",
-                        "consultation",
-                        "procedure",
-                        "drug",
-                        "laboratory",
-                        "radiology",
-                        "room",
-                        "doctor_visit",
-                        "surgery",
-                        "extra",
-                        "discount",
-                    ],
+                    LINES,
                 ),
                 text("item", "l.description"),
                 coded(
@@ -1059,6 +1063,59 @@ pub const DATASETS: &[Dataset] = &[
             PATIENTS,
         ],
         audience: Audience::Finance,
+        clinical: false,
+    },
+    Dataset {
+        code: "fees",
+        from: of_visit!(
+            "billing.fee x JOIN billing.invoice_line l ON l.id = x.line_id
+             JOIN billing.invoice inv ON inv.id = x.invoice_id
+             JOIN visit.visit v ON v.id = inv.visit_id
+             JOIN core.tariff ft ON ft.id = l.tariff_id
+             LEFT JOIN core.employee fe ON fe.id = x.employee_id"
+        ),
+        facility: "x.facility_id",
+        day: "x.fee_date",
+        at: None,
+        only: "x.voided_at IS NULL",
+        dimensions: &[
+            &[
+                coded(
+                    "fee_part",
+                    "x.part",
+                    "fee.part",
+                    &[
+                        "facility",
+                        "doctor",
+                        "nurse",
+                        "anaesthetist",
+                        "referral",
+                        "consumables",
+                        "management",
+                        "partner",
+                    ],
+                ),
+                text("earned_by", "fe.full_name"),
+                text("tariff", "ft.name"),
+                coded("line", "l.kind", "line.kind", LINES),
+                coded(
+                    "fee_paid",
+                    "CASE WHEN x.payment_id IS NULL THEN 'unpaid' ELSE 'paid' END",
+                    "fee.status",
+                    &["unpaid", "paid"],
+                ),
+                text("invoice", "inv.number"),
+            ],
+            VISIT,
+            PATIENT,
+        ],
+        measures: &[
+            measure("amount", "sum(x.amount)", Unit::Money),
+            measure("services", "sum(sign(x.amount) * l.quantity)", Unit::Quantity),
+            measure("invoices", "count(DISTINCT inv.id)", Unit::Count),
+            PATIENTS,
+        ],
+        audience: Audience::Fees,
         clinical: false,
     },
     Dataset {

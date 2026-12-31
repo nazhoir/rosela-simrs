@@ -314,6 +314,7 @@ async fn who_may_count_what(pool: PgPool) {
         codes(&accountant.get(&datasets).await.body),
         [
             "income",
+            "fees",
             "payments",
             "cash",
             "receivables",

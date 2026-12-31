@@ -2,7 +2,6 @@
 //! The operating theatre: theatres, bookings, the safety checklist and
 //! operation reports.
 
-use rust_decimal::Decimal;
 use sqlx::PgConnection;
 use time::OffsetDateTime;
 use uuid::Uuid;
@@ -426,27 +425,26 @@ pub async fn insert_report(
 
 // ----- charges -----------------------------------------------------------------------
 
-/// Completed operations of a visit with a fee, as (booking, description,
-/// fee).
+/// Completed operations of a visit with a fee.
 pub async fn charges(
     c: &mut PgConnection,
     facility_id: Uuid,
     visit_id: Uuid,
-) -> sqlx::Result<Vec<(Uuid, String, Decimal)>> {
-    let rows = sqlx::query!(
-        "SELECT b.id, t.name, b.number, t.amount
-         FROM surgery.booking b JOIN core.tariff t ON t.id = b.tariff_id
-         WHERE b.facility_id = $1 AND b.visit_id = $2 AND b.status = 'completed'
-         ORDER BY b.ended_at",
+) -> sqlx::Result<Vec<super::billing::Charge>> {
+    sqlx::query_as!(
+        super::billing::Charge,
+        r#"SELECT b.id AS source_id, t.name || ' · ' || b.number AS "description!",
+                  1::numeric AS "quantity!", t.amount AS unit_price, t.id AS "tariff_id?",
+                  b.surgeon_id AS "doctor_id?", NULL::uuid AS nurse_id, b.anaesthetist_id,
+                  iam.employee_of(b.facility_id, b.created_by) AS referrer_id
+           FROM surgery.booking b JOIN core.tariff t ON t.id = b.tariff_id
+           WHERE b.facility_id = $1 AND b.visit_id = $2 AND b.status = 'completed'
+           ORDER BY b.ended_at"#,
         facility_id,
         visit_id
     )
     .fetch_all(c)
-    .await?;
-    Ok(rows
-        .into_iter()
-        .map(|r| (r.id, format!("{} · {}", r.name, r.number), r.amount))
-        .collect())
+    .await
 }
 
 /// True while an operation of the visit is booked or in progress.

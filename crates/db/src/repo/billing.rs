@@ -61,13 +61,19 @@ pub async fn set_unit_tariff(
     Ok(())
 }
 
-/// A tariff that can be charged now.
-#[derive(Debug, Clone)]
+/// A tariff that can be charged now, and who did the work.
+#[derive(Debug, Clone, Default)]
 pub struct Charge {
     pub source_id: Uuid,
     pub description: String,
     pub quantity: Decimal,
     pub unit_price: Decimal,
+    /// None for drugs and what the cashier added.
+    pub tariff_id: Option<Uuid>,
+    pub doctor_id: Option<Uuid>,
+    pub nurse_id: Option<Uuid>,
+    pub anaesthetist_id: Option<Uuid>,
+    pub referrer_id: Option<Uuid>,
 }
 
 /// The registration and consultation tariffs of a visit's polyclinic.
@@ -99,6 +105,8 @@ pub async fn unit_charges(
             description: name,
             quantity: Decimal::ONE,
             unit_price: amount,
+            tariff_id: Some(id),
+            ..Charge::default()
         }),
         _ => None,
     };
@@ -117,7 +125,9 @@ pub async fn procedure_charges(
     sqlx::query_as!(
         Charge,
         r#"SELECT p.id AS source_id, t.name AS description,
-                  p.quantity::numeric AS "quantity!", t.amount AS unit_price
+                  p.quantity::numeric AS "quantity!", t.amount AS unit_price,
+                  t.id AS "tariff_id?", p.doctor_id, p.nurse_id,
+                  NULL::uuid AS anaesthetist_id, NULL::uuid AS referrer_id
            FROM emr.procedure p
            JOIN core.tariff t ON t.id = p.tariff_id
            WHERE p.facility_id = $1 AND p.visit_id = $2 AND p.removed_at IS NULL
@@ -138,7 +148,9 @@ pub async fn drug_charges(
     sqlx::query_as!(
         Charge,
         r#"SELECT di.id AS source_id, di.drug_name || ' (' || di.unit || ')' AS "description!",
-                  di.quantity, di.unit_price
+                  di.quantity, di.unit_price, NULL::uuid AS tariff_id, NULL::uuid AS doctor_id,
+                  NULL::uuid AS nurse_id, NULL::uuid AS anaesthetist_id,
+                  NULL::uuid AS referrer_id
            FROM pharmacy.dispense d
            JOIN pharmacy.dispense_item di ON di.dispense_id = d.id
            JOIN emr.prescription_item pi ON pi.id = di.prescription_item_id
@@ -153,6 +165,7 @@ pub async fn drug_charges(
 
 /// Laboratory panels and tests with a tariff from the visit's orders that
 /// were not cancelled. A test of a panel with a tariff has none of its own.
+/// The responsible doctor leads the work, whoever validated it did it.
 pub async fn lab_charges(
     c: &mut PgConnection,
     facility_id: Uuid,
@@ -161,7 +174,12 @@ pub async fn lab_charges(
     sqlx::query_as!(
         Charge,
         r#"SELECT i.source_id AS "source_id!", t.name AS description, 1::numeric AS "quantity!",
-                  t.amount AS unit_price
+                  t.amount AS unit_price, t.id AS "tariff_id?",
+                  (SELECT l.employee_id FROM core.service_lead l
+                   WHERE l.facility_id = o.facility_id AND l.service = 'laboratory') AS doctor_id,
+                  iam.employee_of(o.facility_id, o.validated_by) AS nurse_id,
+                  NULL::uuid AS anaesthetist_id,
+                  iam.employee_of(o.facility_id, o.ordered_by) AS referrer_id
            FROM lab.order o
            JOIN (SELECT order_id, id AS source_id, tariff_id, position, 0 AS part
                  FROM lab.order_panel
@@ -179,7 +197,8 @@ pub async fn lab_charges(
 }
 
 /// Radiology examinations with a tariff from the visit's orders that were
-/// not cancelled.
+/// not cancelled. The doctor is whoever read it, the responsible doctor
+/// until then.
 pub async fn radiology_charges(
     c: &mut PgConnection,
     facility_id: Uuid,
@@ -188,7 +207,17 @@ pub async fn radiology_charges(
     sqlx::query_as!(
         Charge,
         r#"SELECT o.id AS source_id, t.name AS description, 1::numeric AS "quantity!",
-                  t.amount AS unit_price
+                  t.amount AS unit_price, t.id AS "tariff_id?",
+                  coalesce(
+                      (SELECT iam.employee_of(r.facility_id, r.reported_by)
+                       FROM radiology.report r WHERE r.order_id = o.id
+                       ORDER BY r.reported_at DESC LIMIT 1),
+                      (SELECT l.employee_id FROM core.service_lead l
+                       WHERE l.facility_id = o.facility_id AND l.service = 'radiology')
+                  ) AS doctor_id,
+                  iam.employee_of(o.facility_id, o.performed_by) AS nurse_id,
+                  NULL::uuid AS anaesthetist_id,
+                  iam.employee_of(o.facility_id, o.ordered_by) AS referrer_id
            FROM radiology.order o
            JOIN core.tariff t ON t.id = o.tariff_id
            WHERE o.facility_id = $1 AND o.visit_id = $2 AND o.status <> 'cancelled'
@@ -322,6 +351,11 @@ pub struct LineRow {
     pub quantity: Decimal,
     pub unit_price: Decimal,
     pub amount: Decimal,
+    pub tariff_id: Option<Uuid>,
+    pub doctor_id: Option<Uuid>,
+    pub nurse_id: Option<Uuid>,
+    pub anaesthetist_id: Option<Uuid>,
+    pub referrer_id: Option<Uuid>,
 }
 
 /// Replaces the lines of an open invoice and sets its total.
@@ -343,8 +377,9 @@ pub async fn replace_lines(
     for l in lines {
         sqlx::query!(
             "INSERT INTO billing.invoice_line (id, facility_id, invoice_id, position, kind,
-                    source_id, description, quantity, unit_price, amount)
-             VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10)",
+                    source_id, description, quantity, unit_price, amount, tariff_id, doctor_id,
+                    nurse_id, anaesthetist_id, referrer_id)
+             VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15)",
             l.id,
             facility_id,
             invoice_id,
@@ -354,7 +389,12 @@ pub async fn replace_lines(
             l.description,
             l.quantity,
             l.unit_price,
-            l.amount
+            l.amount,
+            l.tariff_id,
+            l.doctor_id,
+            l.nurse_id,
+            l.anaesthetist_id,
+            l.referrer_id
         )
         .execute(&mut *c)
         .await?;
@@ -378,7 +418,8 @@ pub async fn lines_of(
 ) -> sqlx::Result<Vec<LineRow>> {
     sqlx::query_as!(
         LineRow,
-        "SELECT id, position, kind, source_id, description, quantity, unit_price, amount
+        "SELECT id, position, kind, source_id, description, quantity, unit_price, amount,
+                tariff_id, doctor_id, nurse_id, anaesthetist_id, referrer_id
          FROM billing.invoice_line
          WHERE facility_id = $1 AND invoice_id = $2 AND removed_at IS NULL
          ORDER BY position",

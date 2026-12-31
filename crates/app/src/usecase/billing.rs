@@ -170,16 +170,20 @@ pub(crate) async fn charges(
     facility: Uuid,
     v: &visits::VisitView,
 ) -> AppResult<(Vec<LineRow>, Decimal)> {
+    use rosela_db::repo::inpatient as ward;
     let (registration, consultation) = repo::unit_charges(tx, facility, v.unit_id).await?;
     let mut all: Vec<(LineKind, Charge)> = Vec::new();
     if let Some(c) = registration {
         all.push((LineKind::Registration, c));
     }
-    let inpatient = rosela_db::repo::inpatient::admission_state(tx, facility, v.id)
-        .await?
-        .is_some();
-    if inpatient {
-        all.extend(inpatient_charges(tx, facility, v.id, consultation).await?);
+    let doctors = ward::doctors_of(tx, facility, v.id).await?;
+    let stays = if doctors.is_some() {
+        ward::stays_of(tx, facility, v.id).await?
+    } else {
+        Vec::new()
+    };
+    if let Some(doctors) = doctors {
+        all.extend(inpatient_charges(tx, facility, v.id, &stays, doctors, consultation).await?);
     } else if let Some(c) = consultation
         && v.exam_started_at.is_some()
     {
@@ -194,35 +198,31 @@ pub(crate) async fn charges(
     for c in repo::lab_charges(tx, facility, v.id).await? {
         all.push((LineKind::Laboratory, c));
     }
-    for (source_id, description, unit_price) in
-        rosela_db::repo::lab_study::charges(tx, facility, v.id).await?
-    {
-        all.push((
-            LineKind::Laboratory,
-            Charge {
-                source_id,
-                description,
-                quantity: Decimal::ONE,
-                unit_price,
-            },
-        ));
+    for c in rosela_db::repo::lab_study::charges(tx, facility, v.id).await? {
+        all.push((LineKind::Laboratory, c));
     }
     for c in repo::radiology_charges(tx, facility, v.id).await? {
         all.push((LineKind::Radiology, c));
     }
-    for (source_id, description, fee) in
-        rosela_db::repo::surgery::charges(tx, facility, v.id).await?
-    {
-        all.push((
-            LineKind::Surgery,
-            Charge {
-                source_id,
-                description,
-                quantity: Decimal::ONE,
-                unit_price: fee,
-            },
-        ));
+    for c in rosela_db::repo::surgery::charges(tx, facility, v.id).await? {
+        all.push((LineKind::Surgery, c));
     }
+    // The doctor of the visit did what names nobody else.
+    let mut own_doctor = doctors
+        .map(|(attending, _)| attending)
+        .or(v.practitioner_id);
+    if own_doctor.is_none() {
+        own_doctor = ward::doctor_visit_days(tx, facility, v.id)
+            .await?
+            .into_iter()
+            .find_map(|(_, _, employee)| employee);
+    }
+    for (kind, c) in &mut all {
+        if matches!(kind, LineKind::Consultation | LineKind::Procedure) {
+            c.doctor_id = c.doctor_id.or(own_doctor);
+        }
+    }
+    apply_prices(tx, facility, &v.payer, &stays, &mut all).await?;
     // Discounts come last and never take the total below zero.
     let mut left: Decimal = all
         .iter()
@@ -247,6 +247,7 @@ pub(crate) async fn charges(
                 description: a.description,
                 quantity: Decimal::ONE,
                 unit_price: amount,
+                ..Charge::default()
             },
         ));
     }
@@ -266,10 +267,50 @@ pub(crate) async fn charges(
                 quantity: c.quantity,
                 unit_price: c.unit_price,
                 amount,
+                tariff_id: c.tariff_id,
+                doctor_id: c.doctor_id,
+                nurse_id: c.nurse_id,
+                anaesthetist_id: c.anaesthetist_id,
+                referrer_id: c.referrer_id,
             }
         })
         .collect();
     Ok((lines, total))
+}
+
+/// Uses the price of a tariff for the visit's payer and care class where the
+/// facility set one: the most precise counts, a payer's before a class's.
+/// The class is that of the bed, for a bed, and of the last bed otherwise.
+async fn apply_prices(
+    tx: &mut Tx,
+    facility: Uuid,
+    payer: &str,
+    stays: &[rosela_db::repo::inpatient::StayRow],
+    all: &mut [(LineKind, Charge)],
+) -> AppResult<()> {
+    let ids: Vec<Uuid> = all.iter().filter_map(|(_, c)| c.tariff_id).collect();
+    if ids.is_empty() {
+        return Ok(());
+    }
+    let prices = core::tariff_prices(tx, facility, Some(&ids)).await?;
+    for (kind, c) in all {
+        let class = stays
+            .iter()
+            .rfind(|s| *kind != LineKind::Room || s.id == c.source_id)
+            .map(|s| s.care_class.as_str());
+        let best = prices
+            .iter()
+            .filter(|p| {
+                Some(p.tariff_id) == c.tariff_id
+                    && p.payer.as_deref().is_none_or(|x| x == payer)
+                    && (p.care_class.is_none() || p.care_class.as_deref() == class)
+            })
+            .max_by_key(|p| (p.payer.is_some(), p.care_class.is_some()));
+        if let Some(p) = best {
+            c.unit_price = p.amount;
+        }
+    }
+    Ok(())
 }
 
 /// What an inpatient stay adds: each bed at the daily tariff of its care
@@ -279,12 +320,13 @@ async fn inpatient_charges(
     tx: &mut Tx,
     facility: Uuid,
     visit_id: Uuid,
+    stays: &[rosela_db::repo::inpatient::StayRow],
+    (attending, sender): (Uuid, Option<Uuid>),
     consultation: Option<Charge>,
 ) -> AppResult<Vec<(LineKind, Charge)>> {
     use rosela_db::repo::inpatient as ward;
     use rosela_domain::inpatient::charged_days;
     let mut out = Vec::new();
-    let stays = ward::stays_of(tx, facility, visit_id).await?;
     let tariffs = ward::list_class_tariffs(tx, facility).await?;
     let days = charged_days(
         &stays
@@ -304,27 +346,32 @@ async fn inpatient_charges(
                     description: format!("{} · {} {}", t.tariff_name, s.room_name, s.bed_code),
                     quantity: Decimal::from(d),
                     unit_price: t.amount,
+                    tariff_id: Some(t.tariff_id),
+                    doctor_id: Some(attending),
+                    referrer_id: sender,
+                    ..Charge::default()
                 },
             ));
         }
     }
     if let Some(c) = consultation {
         let visits = ward::doctor_visit_days(tx, facility, visit_id).await?;
-        let mut doctors: Vec<(String, i64)> = Vec::new();
-        for (_, name) in visits {
-            match doctors.iter_mut().find(|(n, _)| *n == name) {
-                Some((_, count)) => *count += 1,
-                None => doctors.push((name, 1)),
+        let mut doctors: Vec<(String, Option<Uuid>, i64)> = Vec::new();
+        for (_, name, employee) in visits {
+            match doctors.iter_mut().find(|(n, _, _)| *n == name) {
+                Some((_, _, count)) => *count += 1,
+                None => doctors.push((name, employee, 1)),
             }
         }
-        for (name, count) in doctors {
+        for (name, employee, count) in doctors {
             out.push((
                 LineKind::DoctorVisit,
                 Charge {
                     source_id: c.source_id,
                     description: format!("{} · {name}", c.description),
                     quantity: Decimal::from(count),
-                    unit_price: c.unit_price,
+                    doctor_id: employee,
+                    ..c.clone()
                 },
             ));
         }
@@ -638,6 +685,7 @@ pub async fn pay(
         return Err(AppError::Conflict("billing.invoice_paid"));
     }
     cashier::settle_parts(&mut tx, facility, p.user_id.0, &inv, &payment, input).await?;
+    super::fee::accrue(&mut tx, facility, &inv).await?;
     crate::usecase::finance::queue_invoice(&mut tx, facility, inv.id, "paid").await?;
     let mut r = audit_for(
         meta,
@@ -684,6 +732,7 @@ pub async fn void(
         return Err(AppError::Conflict("billing.invoice_void"));
     }
     cashier::undo_parts(&mut tx, facility, p.user_id.0, &inv).await?;
+    super::fee::take_back(&mut tx, facility, p.user_id.0, &inv).await?;
     crate::usecase::finance::queue_invoice(&mut tx, facility, id, "void").await?;
     let mut r = audit_for(meta, p, facility, "billing.invoice.void", "invoice", id);
     r.details = serde_json::json!({ "number": inv.number, "was": inv.status, "total": inv.total.to_string() });

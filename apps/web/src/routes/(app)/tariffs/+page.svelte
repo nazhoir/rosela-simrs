@@ -3,13 +3,14 @@
 	import type { Schemas } from '@rosela/api-client';
 	import { tariffForm } from '@rosela/forms';
 	import { errorText, formatRupiah, t } from '@rosela/i18n';
-	import { Button, Card, DataTable, Dialog, Field, Input, Select, Table } from '@rosela/ui';
+	import { Badge, Button, Card, DataTable, Dialog, Field, Input, Select, Table } from '@rosela/ui';
 	import { onMount } from 'svelte';
 	import { api } from '#lib/api.js';
 	import FormActions from '#lib/components/form-actions.svelte';
 	import FormError from '#lib/components/form-error.svelte';
 	import { validate } from '#lib/forms.js';
 	import { session } from '#lib/session.svelte.js';
+	import TariffDialog from './tariff-dialog.svelte';
 
 	const facility_id = session.facilityId!;
 	let items = $state<Schemas['Tariff'][]>([]);
@@ -21,6 +22,8 @@
 	let unitTariffs = $state<Schemas['UnitTariff'][]>([]);
 	/** The unit whose automatic tariffs are being changed. */
 	let editing = $state<Schemas['UnitTariff'] | null>(null);
+	let dialog = $state<TariffDialog>();
+	const canManage = session.can('core.tariff.manage');
 	const canAssign = session.can('billing.tariff.assign');
 
 	async function load() {
@@ -99,7 +102,7 @@
 
 <div class="flex flex-wrap items-center justify-between gap-3">
 	<h1 class="text-2xl font-extrabold">{t('nav.tariffs')}</h1>
-	{#if session.can('core.tariff.manage')}
+	{#if canManage}
 		<Button onclick={start}>Tambah tarif</Button>
 	{/if}
 </div>
@@ -128,14 +131,26 @@
 <FormError message={adding || editing ? null : failure} />
 
 <Card>
-	<DataTable columns={['Kode', 'Layanan', 'Nominal']} rows={items}>
+	<DataTable columns={['Kode', 'Layanan', 'Nominal', '']} rows={items}>
 		{#snippet row(x)}
 			<Table.Cell class="px-3 py-2 font-mono text-xs">{x.code}</Table.Cell>
-			<Table.Cell class="px-3 py-2">{x.name}</Table.Cell>
+			<Table.Cell class="px-3 py-2">
+				{x.name}
+				{#if !x.is_active}<Badge>Tidak dipakai</Badge>{/if}
+			</Table.Cell>
 			<Table.Cell class="px-3 py-2 tabular-nums">{formatRupiah(x.amount)}</Table.Cell>
+			<Table.Cell class="px-3 py-2 text-right">
+				{#if canManage}
+					<Button size="sm" variant="ghost" onclick={() => dialog?.start(x)}>
+						Ubah dan bagi hasil
+					</Button>
+				{/if}
+			</Table.Cell>
 		{/snippet}
 	</DataTable>
 </Card>
+
+<TariffDialog bind:this={dialog} onsaved={load} />
 
 {#if unitTariffs.length}
 	<Card

@@ -5,8 +5,10 @@ use super::{audit_for, lookup, validate};
 use crate::dto::CallVoice;
 use crate::dto::{
     Employee, EmployeeUpdate, Facility, FacilityIdentity, NewEmployee, NewFacility, NewSchedule,
-    NewTariff, NewUnit, Schedule, ServiceLead, ServiceLeadInput, Tariff, Unit, UnitCallVoice,
+    NewTariff, NewUnit, Schedule, ServiceLead, ServiceLeadInput, Tariff, TariffDetail, TariffInput,
+    TariffPrice, TariffShare, Unit, UnitCallVoice,
 };
+use crate::state::Tx;
 use crate::{App, AppError, AppResult, RequestMeta};
 use rosela_auth::authz::Principal;
 use rosela_db::PgConnection;
@@ -14,9 +16,12 @@ use rosela_db::repo::core::{self, EmployeeRow, FacilityRow, ScheduleRow, TariffR
 use rosela_domain::facility::{
     FacilityKind, FacilityTimeZone, PractitionerKind, SupportService, UnitKind, validate_code,
 };
+use rosela_domain::fee::{FeePart, check_shares};
 use rosela_domain::ids::FacilityId;
+use rosela_domain::inpatient::CareClass;
 use rosela_domain::nik::Nik;
 use rosela_domain::permission::codes;
+use rosela_domain::visit::Payer;
 use uuid::Uuid;
 
 pub(crate) fn facility_dto(f: FacilityRow) -> Facility {
@@ -544,6 +549,122 @@ pub async fn create_tariff(
     rosela_db::repo::audit::append(&mut tx, &r).await?;
     tx.commit().await?;
     Ok(tariff_dto(row))
+}
+
+async fn tariff_detail(tx: &mut Tx, facility: Uuid, id: Uuid) -> AppResult<TariffDetail> {
+    let tariff = core::list_tariffs(tx, facility)
+        .await?
+        .into_iter()
+        .find(|t| t.id == id)
+        .map(tariff_dto)
+        .ok_or(AppError::NotFound("billing.tariff_not_found"))?;
+    let shares = core::tariff_shares(tx, facility, Some(&[id]))
+        .await?
+        .into_iter()
+        .filter_map(|s| {
+            Some(TariffShare {
+                part: FeePart::parse(&s.part)?,
+                amount: s.amount,
+            })
+        })
+        .collect();
+    let prices = core::tariff_prices(tx, facility, Some(&[id]))
+        .await?
+        .into_iter()
+        .map(|p| TariffPrice {
+            payer: p.payer.as_deref().and_then(Payer::parse),
+            care_class: p.care_class.as_deref().and_then(CareClass::parse),
+            amount: p.amount,
+        })
+        .collect();
+    Ok(TariffDetail {
+        tariff,
+        shares,
+        prices,
+    })
+}
+
+pub async fn get_tariff(
+    app: &App,
+    p: &Principal,
+    facility: Uuid,
+    id: Uuid,
+) -> AppResult<TariffDetail> {
+    p.require(FacilityId(facility), codes::TARIFF_READ)?;
+    let mut tx = app.facility_tx(facility).await?;
+    tariff_detail(&mut tx, facility, id).await
+}
+
+/// Changes a tariff, how it is shared and its prices per payer and care
+/// class. Invoices already paid keep what they were paid with.
+pub async fn update_tariff(
+    app: &App,
+    meta: &RequestMeta,
+    p: &Principal,
+    facility: Uuid,
+    id: Uuid,
+    input: &TariffInput,
+) -> AppResult<TariffDetail> {
+    p.require(FacilityId(facility), codes::TARIFF_MANAGE)?;
+    let name = validate::required("name", &input.name, 200)?;
+    for amount in std::iter::once(input.amount).chain(input.prices.iter().map(|x| x.amount)) {
+        if amount.is_sign_negative() || amount.round_dp(2) != amount {
+            return Err(AppError::invalid("amount", "billing.amount_invalid"));
+        }
+    }
+    let shares: Vec<_> = input.shares.iter().map(|s| (s.part, s.amount)).collect();
+    check_shares(input.amount, &shares)?;
+    let mut seen = std::collections::HashSet::new();
+    if input.prices.iter().any(|x| {
+        (x.payer.is_none() && x.care_class.is_none()) || !seen.insert((x.payer, x.care_class))
+    }) {
+        return Err(AppError::invalid("prices", "billing.price_scope_invalid"));
+    }
+    let mut tx = app.facility_tx(facility).await?;
+    let before = tariff_detail(&mut tx, facility, id).await?;
+    let row = TariffRow {
+        id,
+        facility_id: facility,
+        code: before.tariff.code,
+        name,
+        amount: input.amount.round_dp(2),
+        is_active: input.is_active,
+    };
+    core::update_tariff(&mut tx, &row).await?;
+    let shares: Vec<_> = input
+        .shares
+        .iter()
+        .map(|s| core::TariffShareRow {
+            tariff_id: id,
+            part: s.part.as_str().into(),
+            amount: s.amount,
+        })
+        .collect();
+    let prices: Vec<_> = input
+        .prices
+        .iter()
+        .map(|x| core::TariffPriceRow {
+            tariff_id: id,
+            payer: x.payer.map(|v| v.as_str().into()),
+            care_class: x.care_class.map(|v| v.as_str().into()),
+            amount: x.amount,
+        })
+        .collect();
+    core::replace_tariff_details(&mut tx, facility, id, &shares, &prices).await?;
+    let mut r = audit_for(meta, p, facility, "core.tariff.update", "tariff", id);
+    r.details = serde_json::json!({
+        "code": row.code,
+        "was": before.tariff.amount.to_string(),
+        "amount": row.amount.to_string(),
+        "is_active": row.is_active,
+        "shares": input.shares.iter().map(|s| (s.part.as_str(), s.amount.to_string()))
+            .collect::<Vec<_>>(),
+        "prices": input.prices.len(),
+    });
+    rosela_db::repo::audit::append(&mut tx, &r).await?;
+    let out = tariff_detail(&mut tx, facility, id).await?;
+    tx.commit().await?;
+    Ok(out)
 }
 
 // ----- responsible doctors ----------------------------------------------------

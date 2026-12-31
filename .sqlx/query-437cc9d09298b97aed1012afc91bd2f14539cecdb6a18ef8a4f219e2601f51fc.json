@@ -1,0 +1,21 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO billing.fee (id, facility_id, invoice_id, line_id, fee_date, part,\n                employee_id, amount)\n         SELECT f.id, $1, $2, f.line_id, $3, f.part, f.employee_id, f.amount\n         FROM unnest($4::uuid[], $5::uuid[], $6::text[], $7::uuid[], $8::numeric[])\n              AS f (id, line_id, part, employee_id, amount)",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid",
+        "Date",
+        "UuidArray",
+        "UuidArray",
+        "TextArray",
+        "UuidArray",
+        "NumericArray"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "437cc9d09298b97aed1012afc91bd2f14539cecdb6a18ef8a4f219e2601f51fc"
+}

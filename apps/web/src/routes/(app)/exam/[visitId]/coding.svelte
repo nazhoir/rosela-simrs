@@ -3,12 +3,13 @@
      never deleted, only taken out with a reason. -->
 <script lang="ts">
 	import type { Schemas } from '@rosela/api-client';
-	import { errorText, t } from '@rosela/i18n';
+	import { errorText, formatRupiah, t } from '@rosela/i18n';
 	import { Badge, Button, Card, Dialog, Field, Input, Select } from '@rosela/ui';
 	import { api } from '#lib/api.js';
 	import CodeSearch from '#lib/components/code-search.svelte';
 	import FormActions from '#lib/components/form-actions.svelte';
 	import FormError from '#lib/components/form-error.svelte';
+	import { activeEmployees, isDoctor } from '#lib/reference.js';
 	import { session } from '#lib/session.svelte.js';
 
 	let {
@@ -22,13 +23,29 @@
 	let failure = $state<string | null>(null);
 	let busy = $state(false);
 	const editable = $derived(rec.editable && session.can('emr.diagnosis.write'));
-	let dialog = $state<'diagnosis' | 'remove' | null>(null);
+	const canProcedure = $derived(rec.editable && session.can('emr.procedure.write'));
+	let dialog = $state<'diagnosis' | 'procedure' | 'remove' | null>(null);
 	/** The diagnosis picked in the dialog, not saved yet. */
 	let code = $state<Schemas['Icd10Code'] | null>(null);
 	let kind = $state<'primary' | 'secondary'>('primary');
 	let caseStatus = $state<'new' | 'old'>('new');
 	let removing = $state<{ what: 'diagnosis' | 'procedure'; id: string; code: string } | null>(null);
 	let removeReason = $state('');
+
+	/** The procedure picked, before it is saved. */
+	let done = $state({ quantity: 1, tariff_id: '', doctor_id: '', nurse_id: '' });
+	let tariffs = $state<Schemas['Tariff'][]>([]);
+	let people = $state<Schemas['Employee'][]>([]);
+	const nameOf = (id: string | null | undefined) =>
+		people.find((p) => p.id === id)?.full_name ?? null;
+	$effect(() => {
+		if (session.can('core.employee.read'))
+			void activeEmployees(facility_id).then((x) => (people = x));
+		if (session.can('core.tariff.read'))
+			void api
+				.GET('/api/v1/facilities/{facility_id}/tariffs', { params: { path: { facility_id } } })
+				.then(({ data }) => (tariffs = data?.items.filter((x) => x.is_active) ?? []));
+	});
 
 	function close() {
 		dialog = null;
@@ -103,13 +120,36 @@
 		onchange();
 	}
 
-	async function addProcedure(c: Schemas['Icd10Code']) {
+	function openProcedure(c: Schemas['Icd10Code']) {
 		failure = null;
+		code = c;
+		done = { quantity: 1, tariff_id: '', doctor_id: '', nurse_id: '' };
+		dialog = 'procedure';
+	}
+
+	async function addProcedure(e: SubmitEvent) {
+		e.preventDefault();
+		failure = null;
+		busy = true;
 		const { error } = await api.POST(
 			'/api/v1/facilities/{facility_id}/visits/{visit_id}/procedures',
-			{ params: { path: { facility_id, visit_id } }, body: { code: c.code, quantity: 1 } }
+			{
+				params: { path: { facility_id, visit_id } },
+				body: {
+					code: code!.code,
+					quantity: done.quantity,
+					tariff_id: done.tariff_id || null,
+					doctor_id: done.doctor_id || null,
+					nurse_id: done.nurse_id || null
+				}
+			}
 		);
-		if (error) failure = errorText(error);
+		busy = false;
+		if (error) {
+			failure = errorText(error);
+			return;
+		}
+		close();
 		onchange();
 	}
 </script>
@@ -171,10 +211,15 @@
 				<span class={p.removed_at ? 'line-through' : ''}>
 					<span class="font-mono font-semibold">{p.code}</span>
 					{p.display} × {p.quantity}
+					{#if nameOf(p.doctor_id) || nameOf(p.nurse_id)}
+						<span class="block text-xs text-muted-foreground">
+							{[nameOf(p.doctor_id), nameOf(p.nurse_id)].filter(Boolean).join(', ')}
+						</span>
+					{/if}
 				</span>
 				{#if p.removed_at}
 					<span class="text-xs text-muted-foreground">Dikeluarkan: {p.removed_reason}</span>
-				{:else if editable}
+				{:else if canProcedure}
 					<Button size="sm" variant="ghost" onclick={() => startRemove('procedure', p.id, p.code)}>
 						Keluarkan
 					</Button>
@@ -184,12 +229,12 @@
 			<li class="text-sm text-muted-foreground">Belum ada tindakan.</li>
 		{/each}
 	</ul>
-	{#if editable}
+	{#if canProcedure}
 		<CodeSearch
 			id="icd9"
 			label="Cari kode atau nama tindakan"
 			search={searchIcd9}
-			pick={addProcedure}
+			pick={openProcedure}
 			key={(c) => c.code}
 		>
 			{#snippet item(c)}<span class="font-mono font-semibold">{c.code}</span>
@@ -233,6 +278,51 @@
 			</Field>
 		</div>
 		<FormActions label="Tambah diagnosis" loading={busy} disabled={!code} oncancel={close} />
+	</form>
+</Dialog>
+
+<Dialog
+	open={dialog === 'procedure'}
+	title="Tambah tindakan"
+	description={code ? `${code.code} ${code.display}` : ''}
+	error={failure}
+	onclose={close}
+>
+	<form class="grid gap-4" onsubmit={addProcedure}>
+		<div class="grid gap-4 sm:grid-cols-2">
+			<Field label="Jumlah" id="px-quantity">
+				<Input id="px-quantity" type="number" min="1" max="100" bind:value={done.quantity} />
+			</Field>
+			{#if tariffs.length}
+				<Field label="Tarif" id="px-tariff">
+					<Select id="px-tariff" bind:value={done.tariff_id}>
+						<option value="">Tidak ditagih</option>
+						{#each tariffs as x (x.id)}
+							<option value={x.id}>{x.name} · {formatRupiah(x.amount)}</option>
+						{/each}
+					</Select>
+				</Field>
+			{/if}
+			{#if people.length}
+				<Field label="Dokter" id="px-doctor">
+					<Select id="px-doctor" bind:value={done.doctor_id}>
+						<option value="">Dokter kunjungan ini</option>
+						{#each people.filter(isDoctor) as p (p.id)}
+							<option value={p.id}>{p.full_name}</option>
+						{/each}
+					</Select>
+				</Field>
+				<Field label="Perawat atau petugas (opsional)" id="px-nurse">
+					<Select id="px-nurse" bind:value={done.nurse_id}>
+						<option value="">Tidak dicatat</option>
+						{#each people.filter((p) => !isDoctor(p)) as p (p.id)}
+							<option value={p.id}>{p.full_name}</option>
+						{/each}
+					</Select>
+				</Field>
+			{/if}
+		</div>
+		<FormActions label="Tambah tindakan" loading={busy} oncancel={close} />
 	</form>
 </Dialog>
 

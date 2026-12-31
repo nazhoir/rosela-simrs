@@ -1,0 +1,114 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT x.id, x.fee_date, x.part, x.employee_id, e.full_name AS \"employee_name?\",\n                  x.amount, y.number AS \"payment_number?\", i.number AS invoice_number,\n                  l.description, l.quantity, l.amount AS line_amount, u.name AS unit_name, p.mrn,\n                  p.full_name AS patient_name, v.payer\n           FROM billing.fee x\n           JOIN billing.invoice_line l ON l.id = x.line_id\n           JOIN billing.invoice i ON i.id = x.invoice_id\n           JOIN visit.visit v ON v.id = i.visit_id\n           JOIN core.unit u ON u.id = v.unit_id\n           JOIN patient.patient p ON p.id = i.patient_id\n           LEFT JOIN core.employee e ON e.id = x.employee_id\n           LEFT JOIN finance.fee_payment y ON y.id = x.payment_id\n           WHERE x.facility_id = $1 AND x.voided_at IS NULL\n             AND x.part IN ('doctor', 'nurse', 'anaesthetist', 'referral')\n             AND ($2::date IS NULL OR x.fee_date >= $2) AND ($3::date IS NULL OR x.fee_date <= $3)\n             AND ($4::text IS NULL OR x.part = $4)\n             AND ($5::uuid IS NULL OR x.employee_id = $5)\n             AND ($6::uuid IS NULL OR x.payment_id = $6)\n             AND (NOT $7 OR x.employee_id IS NULL) AND (NOT $8 OR x.payment_id IS NULL)\n           ORDER BY x.fee_date, i.number, l.position, x.part, x.id\n           LIMIT $9",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 1,
+        "name": "fee_date",
+        "type_info": "Date"
+      },
+      {
+        "ordinal": 2,
+        "name": "part",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 3,
+        "name": "employee_id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 4,
+        "name": "employee_name?",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 5,
+        "name": "amount",
+        "type_info": "Numeric"
+      },
+      {
+        "ordinal": 6,
+        "name": "payment_number?",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 7,
+        "name": "invoice_number",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 8,
+        "name": "description",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 9,
+        "name": "quantity",
+        "type_info": "Numeric"
+      },
+      {
+        "ordinal": 10,
+        "name": "line_amount",
+        "type_info": "Numeric"
+      },
+      {
+        "ordinal": 11,
+        "name": "unit_name",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 12,
+        "name": "mrn",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 13,
+        "name": "patient_name",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 14,
+        "name": "payer",
+        "type_info": "Text"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Date",
+        "Date",
+        "Text",
+        "Uuid",
+        "Uuid",
+        "Bool",
+        "Bool",
+        "Int8"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      true,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false
+    ]
+  },
+  "hash": "eba181e27dd95040f1ea8ab2c917d4388fc3bf2eb58bccd7adeb4d8f195412a2"
+}

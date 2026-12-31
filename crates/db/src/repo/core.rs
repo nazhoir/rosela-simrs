@@ -492,6 +492,124 @@ pub async fn list_tariffs(c: &mut PgConnection, facility_id: Uuid) -> sqlx::Resu
     .await
 }
 
+pub async fn update_tariff(c: &mut PgConnection, row: &TariffRow) -> sqlx::Result<bool> {
+    let done = sqlx::query!(
+        "UPDATE core.tariff SET name = $3, amount = $4, is_active = $5
+         WHERE facility_id = $1 AND id = $2",
+        row.facility_id,
+        row.id,
+        row.name,
+        row.amount,
+        row.is_active
+    )
+    .execute(c)
+    .await?;
+    Ok(done.rows_affected() == 1)
+}
+
+#[derive(Debug, Clone)]
+pub struct TariffShareRow {
+    pub tariff_id: Uuid,
+    pub part: String,
+    pub amount: Decimal,
+}
+
+/// How tariffs are shared; every tariff when none are named.
+pub async fn tariff_shares(
+    c: &mut PgConnection,
+    facility_id: Uuid,
+    tariffs: Option<&[Uuid]>,
+) -> sqlx::Result<Vec<TariffShareRow>> {
+    sqlx::query_as!(
+        TariffShareRow,
+        "SELECT tariff_id, part, amount FROM core.tariff_share
+         WHERE facility_id = $1 AND ($2::uuid[] IS NULL OR tariff_id = ANY($2))
+         ORDER BY tariff_id, part",
+        facility_id,
+        tariffs
+    )
+    .fetch_all(c)
+    .await
+}
+
+#[derive(Debug, Clone)]
+pub struct TariffPriceRow {
+    pub tariff_id: Uuid,
+    pub payer: Option<String>,
+    pub care_class: Option<String>,
+    pub amount: Decimal,
+}
+
+/// Prices of tariffs that differ per payer or care class; those of every
+/// tariff when none are named.
+pub async fn tariff_prices(
+    c: &mut PgConnection,
+    facility_id: Uuid,
+    tariffs: Option<&[Uuid]>,
+) -> sqlx::Result<Vec<TariffPriceRow>> {
+    sqlx::query_as!(
+        TariffPriceRow,
+        "SELECT tariff_id, payer, care_class, amount FROM core.tariff_price
+         WHERE facility_id = $1 AND ($2::uuid[] IS NULL OR tariff_id = ANY($2))
+         ORDER BY tariff_id, payer NULLS FIRST, care_class NULLS FIRST",
+        facility_id,
+        tariffs
+    )
+    .fetch_all(c)
+    .await
+}
+
+/// Replaces the shares and prices of a tariff.
+pub async fn replace_tariff_details(
+    c: &mut PgConnection,
+    facility_id: Uuid,
+    tariff_id: Uuid,
+    shares: &[TariffShareRow],
+    prices: &[TariffPriceRow],
+) -> sqlx::Result<()> {
+    sqlx::query!(
+        "DELETE FROM core.tariff_share WHERE facility_id = $1 AND tariff_id = $2",
+        facility_id,
+        tariff_id
+    )
+    .execute(&mut *c)
+    .await?;
+    sqlx::query!(
+        "DELETE FROM core.tariff_price WHERE facility_id = $1 AND tariff_id = $2",
+        facility_id,
+        tariff_id
+    )
+    .execute(&mut *c)
+    .await?;
+    for s in shares {
+        sqlx::query!(
+            "INSERT INTO core.tariff_share (tariff_id, facility_id, part, amount)
+             VALUES ($1, $2, $3, $4)",
+            tariff_id,
+            facility_id,
+            s.part,
+            s.amount
+        )
+        .execute(&mut *c)
+        .await?;
+    }
+    for p in prices {
+        sqlx::query!(
+            "INSERT INTO core.tariff_price (id, tariff_id, facility_id, payer, care_class, amount)
+             VALUES ($1, $2, $3, $4, $5, $6)",
+            Uuid::now_v7(),
+            tariff_id,
+            facility_id,
+            p.payer,
+            p.care_class,
+            p.amount
+        )
+        .execute(&mut *c)
+        .await?;
+    }
+    Ok(())
+}
+
 // ----- responsible doctors ------------------------------------------------------
 
 #[derive(Debug, Clone)]

@@ -1,0 +1,31 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT id, amount FROM billing.fee\n         WHERE facility_id = $1 AND employee_id = $2 AND fee_date BETWEEN $3 AND $4\n           AND payment_id IS NULL AND voided_at IS NULL\n         ORDER BY id FOR UPDATE",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 1,
+        "name": "amount",
+        "type_info": "Numeric"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid",
+        "Date",
+        "Date"
+      ]
+    },
+    "nullable": [
+      false,
+      false
+    ]
+  },
+  "hash": "7f9d6318b119911482406fb8ec0c96774fdb75473047efd98eabd24bb327ac67"
+}

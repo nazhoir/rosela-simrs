@@ -2754,6 +2754,386 @@
 		]
 	},
 	{
+		"group": "Jasa medis",
+		"title": "Jasa dokter per hari",
+		"dataset": "fees",
+		"rows": ["earned_by"],
+		"column": "day",
+		"measures": ["amount"],
+		"filters": [
+			{
+				"dimension": "fee_part",
+				"values": ["doctor"]
+			}
+		]
+	},
+	{
+		"group": "Jasa medis",
+		"title": "Jasa dokter per bulan",
+		"dataset": "fees",
+		"rows": ["earned_by"],
+		"column": "month",
+		"measures": ["amount"],
+		"filters": [
+			{
+				"dimension": "fee_part",
+				"values": ["doctor"]
+			}
+		]
+	},
+	{
+		"group": "Jasa medis",
+		"title": "Jasa dokter per layanan",
+		"dataset": "fees",
+		"rows": ["earned_by", "tariff"],
+		"measures": ["services", "amount"],
+		"filters": [
+			{
+				"dimension": "fee_part",
+				"values": ["doctor"]
+			}
+		]
+	},
+	{
+		"group": "Jasa medis",
+		"title": "Jasa dokter per pasien",
+		"dataset": "fees",
+		"rows": ["earned_by", "patient"],
+		"measures": ["services", "amount"],
+		"filters": [
+			{
+				"dimension": "fee_part",
+				"values": ["doctor"]
+			}
+		]
+	},
+	{
+		"group": "Jasa medis",
+		"title": "Rekap jasa dokter menurut penjamin",
+		"dataset": "fees",
+		"rows": ["earned_by"],
+		"column": "payer",
+		"measures": ["amount"],
+		"filters": [
+			{
+				"dimension": "fee_part",
+				"values": ["doctor"]
+			}
+		]
+	},
+	{
+		"group": "Jasa medis",
+		"title": "Jasa dokter rawat jalan per poli dan hari",
+		"dataset": "fees",
+		"rows": ["unit", "earned_by"],
+		"column": "day",
+		"measures": ["amount"],
+		"filters": [
+			{
+				"dimension": "fee_part",
+				"values": ["doctor"]
+			},
+			{
+				"dimension": "care",
+				"values": ["outpatient"]
+			}
+		]
+	},
+	{
+		"group": "Jasa medis",
+		"title": "Jasa dokter pemeriksaan rawat jalan",
+		"dataset": "fees",
+		"rows": ["earned_by", "unit"],
+		"measures": ["services", "amount"],
+		"filters": [
+			{
+				"dimension": "fee_part",
+				"values": ["doctor"]
+			},
+			{
+				"dimension": "line",
+				"values": ["consultation"]
+			}
+		]
+	},
+	{
+		"group": "Jasa medis",
+		"title": "Jasa visite dokter",
+		"dataset": "fees",
+		"rows": ["earned_by", "unit"],
+		"measures": ["services", "amount"],
+		"filters": [
+			{
+				"dimension": "fee_part",
+				"values": ["doctor"]
+			},
+			{
+				"dimension": "line",
+				"values": ["doctor_visit"]
+			}
+		]
+	},
+	{
+		"group": "Jasa medis",
+		"title": "Jasa dokter operator dan anestesi",
+		"dataset": "fees",
+		"rows": ["earned_by", "fee_part"],
+		"measures": ["services", "amount"],
+		"filters": [
+			{
+				"dimension": "fee_part",
+				"values": ["doctor", "anaesthetist"]
+			},
+			{
+				"dimension": "line",
+				"values": ["surgery"]
+			}
+		]
+	},
+	{
+		"group": "Jasa medis",
+		"title": "Jasa dokter pembaca radiologi dan EKG",
+		"dataset": "fees",
+		"rows": ["earned_by", "tariff"],
+		"measures": ["services", "amount"],
+		"filters": [
+			{
+				"dimension": "fee_part",
+				"values": ["doctor"]
+			},
+			{
+				"dimension": "line",
+				"values": ["radiology", "procedure"]
+			}
+		]
+	},
+	{
+		"group": "Jasa medis",
+		"title": "Jasa rujukan radiologi",
+		"dataset": "fees",
+		"rows": ["earned_by", "tariff"],
+		"measures": ["services", "amount"],
+		"filters": [
+			{
+				"dimension": "fee_part",
+				"values": ["referral"]
+			},
+			{
+				"dimension": "line",
+				"values": ["radiology"]
+			}
+		]
+	},
+	{
+		"group": "Jasa medis",
+		"title": "Jasa rujukan rawat inap",
+		"dataset": "fees",
+		"rows": ["earned_by", "tariff"],
+		"measures": ["services", "amount"],
+		"filters": [
+			{
+				"dimension": "fee_part",
+				"values": ["referral"]
+			},
+			{
+				"dimension": "line",
+				"values": ["room", "surgery"]
+			}
+		]
+	},
+	{
+		"group": "Jasa medis",
+		"title": "Jasa perawat dan petugas per hari",
+		"dataset": "fees",
+		"rows": ["earned_by"],
+		"column": "day",
+		"measures": ["amount"],
+		"filters": [
+			{
+				"dimension": "fee_part",
+				"values": ["nurse"]
+			}
+		]
+	},
+	{
+		"group": "Jasa medis",
+		"title": "Jasa perawat dan petugas per bulan",
+		"dataset": "fees",
+		"rows": ["earned_by"],
+		"column": "month",
+		"measures": ["amount"],
+		"filters": [
+			{
+				"dimension": "fee_part",
+				"values": ["nurse"]
+			}
+		]
+	},
+	{
+		"group": "Jasa medis",
+		"title": "Jasa sarana per hari",
+		"dataset": "fees",
+		"rows": ["unit"],
+		"column": "day",
+		"measures": ["amount"],
+		"filters": [
+			{
+				"dimension": "fee_part",
+				"values": ["facility"]
+			}
+		]
+	},
+	{
+		"group": "Jasa medis",
+		"title": "Jasa sarana per bulan",
+		"dataset": "fees",
+		"rows": ["unit"],
+		"column": "month",
+		"measures": ["amount"],
+		"filters": [
+			{
+				"dimension": "fee_part",
+				"values": ["facility"]
+			}
+		]
+	},
+	{
+		"group": "Jasa medis",
+		"title": "Bagi hasil KSO per hari",
+		"dataset": "fees",
+		"rows": ["unit"],
+		"column": "day",
+		"measures": ["amount"],
+		"filters": [
+			{
+				"dimension": "fee_part",
+				"values": ["partner"]
+			}
+		]
+	},
+	{
+		"group": "Jasa medis",
+		"title": "Bagi hasil KSO per bulan",
+		"dataset": "fees",
+		"rows": ["unit"],
+		"column": "month",
+		"measures": ["amount"],
+		"filters": [
+			{
+				"dimension": "fee_part",
+				"values": ["partner"]
+			}
+		]
+	},
+	{
+		"group": "Jasa medis",
+		"title": "Jasa manajemen per hari",
+		"dataset": "fees",
+		"rows": ["unit"],
+		"column": "day",
+		"measures": ["amount"],
+		"filters": [
+			{
+				"dimension": "fee_part",
+				"values": ["management"]
+			}
+		]
+	},
+	{
+		"group": "Jasa medis",
+		"title": "Jasa manajemen per bulan",
+		"dataset": "fees",
+		"rows": ["unit"],
+		"column": "month",
+		"measures": ["amount"],
+		"filters": [
+			{
+				"dimension": "fee_part",
+				"values": ["management"]
+			}
+		]
+	},
+	{
+		"group": "Jasa medis",
+		"title": "BMHP dan paket obat per hari",
+		"dataset": "fees",
+		"rows": ["unit"],
+		"column": "day",
+		"measures": ["amount"],
+		"filters": [
+			{
+				"dimension": "fee_part",
+				"values": ["consumables"]
+			}
+		]
+	},
+	{
+		"group": "Jasa medis",
+		"title": "BMHP dan paket obat per bulan",
+		"dataset": "fees",
+		"rows": ["unit"],
+		"column": "month",
+		"measures": ["amount"],
+		"filters": [
+			{
+				"dimension": "fee_part",
+				"values": ["consumables"]
+			}
+		]
+	},
+	{
+		"group": "Jasa medis",
+		"title": "Tindakan per ruang dan hari",
+		"dataset": "fees",
+		"rows": ["unit", "tariff"],
+		"column": "day",
+		"measures": ["amount"],
+		"filters": [
+			{
+				"dimension": "care",
+				"values": ["inpatient"]
+			},
+			{
+				"dimension": "line",
+				"values": ["procedure"]
+			}
+		]
+	},
+	{
+		"group": "Jasa medis",
+		"title": "Bagi hasil per layanan",
+		"dataset": "fees",
+		"rows": ["tariff"],
+		"column": "fee_part",
+		"measures": ["amount"]
+	},
+	{
+		"group": "Jasa medis",
+		"title": "Bagi hasil per pasien",
+		"dataset": "fees",
+		"rows": ["patient", "tariff"],
+		"column": "fee_part",
+		"measures": ["amount"]
+	},
+	{
+		"group": "Jasa medis",
+		"title": "Jasa medis yang belum dibayar",
+		"dataset": "fees",
+		"rows": ["earned_by"],
+		"column": "month",
+		"measures": ["amount"],
+		"filters": [
+			{
+				"dimension": "fee_part",
+				"values": ["doctor", "nurse", "anaesthetist", "referral"]
+			},
+			{
+				"dimension": "fee_paid",
+				"values": ["unpaid"]
+			}
+		]
+	},
+	{
 		"group": "Utang dan pengeluaran",
 		"title": "Ringkasan utang pemasok obat dan alkes",
 		"dataset": "payables",
