@@ -27,6 +27,8 @@ pub struct App {
     /// None when single sign-on is not configured.
     pub sso: Option<crate::sso::SsoService>,
     pub config: Arc<Config>,
+    /// SATUSEHAT clients by facility.
+    pub(crate) satusehat: crate::usecase::satusehat::Clients,
     /// Token the first-run wizard must present.
     pub setup_token: Arc<String>,
 }
@@ -128,6 +130,7 @@ impl App {
             passkeys,
             sso,
             config: Arc::new(config),
+            satusehat: Default::default(),
             setup_token: Arc::new(setup_token),
         })
     }

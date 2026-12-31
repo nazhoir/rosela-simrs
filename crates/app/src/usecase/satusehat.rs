@@ -26,6 +26,8 @@ use rosela_domain::ids::FacilityId;
 use rosela_domain::integration::{SatusehatEnvironment, SubmissionProblem, SubmissionStatus};
 use rosela_domain::permission::codes;
 use rosela_integrations::satusehat::{self as client, Client, Environment, SatusehatConfig};
+use std::collections::HashMap;
+use std::sync::{Arc, Mutex, PoisonError};
 use uuid::Uuid;
 
 /// Outbox kind of a visit to send.
@@ -202,6 +204,35 @@ fn problem_of(e: &client::Error) -> SubmissionProblem {
         }
         client::Error::Config(_) => SubmissionProblem::NotConfigured,
         client::Error::Status { .. } | client::Error::Decode(_) => SubmissionProblem::Rejected,
+    }
+}
+
+/// One client per facility, kept between messages, so that its access token
+/// and connections are used again.
+#[derive(Clone, Default)]
+pub struct Clients(Arc<Mutex<HashMap<Uuid, Connected>>>);
+
+struct Connected {
+    config: SatusehatConfig,
+    client: Arc<Client>,
+}
+
+impl Clients {
+    /// The facility's client; a new one when the settings changed.
+    fn get(&self, facility: Uuid, config: &SatusehatConfig) -> Result<Arc<Client>, client::Error> {
+        let mut clients = self.0.lock().unwrap_or_else(PoisonError::into_inner);
+        if let Some(c) = clients.get(&facility)
+            && c.config == *config
+        {
+            return Ok(c.client.clone());
+        }
+        let client = Arc::new(Client::new(config)?);
+        let connected = Connected {
+            config: config.clone(),
+            client: client.clone(),
+        };
+        clients.insert(facility, connected);
+        Ok(client)
     }
 }
 
@@ -574,7 +605,7 @@ pub async fn send(app: &App, facility: Uuid, visit_id: Uuid) -> AppResult<Outcom
         record_problem(app, facility, visit_id, "failed", problem, None).await?;
         Ok(Outcome::Done)
     };
-    let c = match Client::new(&loaded.config) {
+    let c = match app.satusehat.get(facility, &loaded.config) {
         Ok(c) => c,
         Err(e) => return fail(e).await,
     };
@@ -888,7 +919,7 @@ pub async fn send_report(
         report_problem(app, facility, order_id, "failed", problem, Some(&detail)).await?;
         Ok::<_, AppError>(after_failure(&e, detail))
     };
-    let c = match Client::new(&config) {
+    let c = match app.satusehat.get(facility, &config) {
         Ok(c) => c,
         Err(e) => return fail(e).await,
     };

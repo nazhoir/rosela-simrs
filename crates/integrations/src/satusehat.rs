@@ -15,7 +15,7 @@ pub enum Environment {
 
 /// Connection settings for one facility. Secrets are held by the caller and
 /// are never logged; `Debug` hides them.
-#[derive(Clone, Serialize, Deserialize)]
+#[derive(Clone, PartialEq, Serialize, Deserialize)]
 pub struct SatusehatConfig {
     pub environment: Environment,
     pub auth_url: String,
@@ -163,23 +163,35 @@ impl Client {
         Ok(token)
     }
 
+    /// Sends a request with the access token. A token that SATUSEHAT ended
+    /// early is replaced once.
+    async fn send(&self, request: reqwest::RequestBuilder) -> Result<serde_json::Value, Error> {
+        let mut replaced = false;
+        loop {
+            let attempt = request
+                .try_clone()
+                .ok_or_else(|| Error::Config("request cannot be repeated".into()))?;
+            let res = attempt
+                .bearer_auth(self.token().await?)
+                .send()
+                .await
+                .map_err(|e| Error::Network(e.without_url().to_string()))?;
+            let status = res.status().as_u16();
+            if status != 401 {
+                return read(res, status).await;
+            }
+            self.token.lock().await.take();
+            if replaced {
+                return Err(Error::Unauthorized);
+            }
+            replaced = true;
+        }
+    }
+
     async fn get(&self, path: &str, query: &[(&str, &str)]) -> Result<serde_json::Value, Error> {
-        let token = self.token().await?;
         let mut url = join(&self.base_url, path)?;
         url.query_pairs_mut().extend_pairs(query);
-        let res = self
-            .http
-            .get(url)
-            .bearer_auth(token)
-            .send()
-            .await
-            .map_err(|e| Error::Network(e.without_url().to_string()))?;
-        let status = res.status().as_u16();
-        if status == 401 {
-            self.token.lock().await.take();
-            return Err(Error::Unauthorized);
-        }
-        read(res, status).await
+        self.send(self.http.get(url)).await
     }
 
     /// The SATUSEHAT id of the first resource of `kind` with this NIK.
@@ -206,24 +218,10 @@ impl Client {
     /// Posts a transaction bundle and returns what was created, in the
     /// order of the bundle's entries.
     pub async fn post_bundle(&self, bundle: &serde_json::Value) -> Result<Vec<Created>, Error> {
-        let token = self.token().await?;
         // A transaction is posted to the base URL itself.
         let url = url::Url::parse(self.base_url.as_str().trim_end_matches('/'))
             .map_err(|e| Error::Config(e.to_string()))?;
-        let res = self
-            .http
-            .post(url)
-            .bearer_auth(token)
-            .json(bundle)
-            .send()
-            .await
-            .map_err(|e| Error::Network(e.without_url().to_string()))?;
-        let status = res.status().as_u16();
-        if status == 401 {
-            self.token.lock().await.take();
-            return Err(Error::Unauthorized);
-        }
-        let body = read(res, status).await?;
+        let body = self.send(self.http.post(url).json(bundle)).await?;
         let entries = body["entry"]
             .as_array()
             .ok_or_else(|| Error::Decode("bundle answer without entry".into()))?;
@@ -391,5 +389,62 @@ mod tests {
             .unwrap();
         assert_eq!(made.len(), 2);
         assert_eq!(made[1].id, "r1");
+    }
+
+    #[tokio::test]
+    async fn a_token_ended_early_is_replaced_once() {
+        use axum::http::{HeaderMap, StatusCode};
+        use axum::routing::{get, post};
+        use axum::{Json, Router};
+        use std::sync::Arc;
+        use std::sync::atomic::{AtomicUsize, Ordering};
+        let issued = Arc::new(AtomicUsize::new(0));
+        // SATUSEHAT accepts tokens from this number on.
+        let valid_from = Arc::new(AtomicUsize::new(1));
+        let (tokens, accepts) = (issued.clone(), valid_from.clone());
+        let app = Router::new()
+            .route(
+                "/oauth2/v1/accesstoken",
+                post(move || async move {
+                    let n = tokens.fetch_add(1, Ordering::SeqCst) + 1;
+                    Json(serde_json::json!({ "access_token": n.to_string(), "expires_in": 3599 }))
+                }),
+            )
+            .route(
+                "/fhir/Patient",
+                get(move |h: HeaderMap| async move {
+                    let token = h["authorization"].to_str().unwrap().replace("Bearer ", "");
+                    if token.parse::<usize>().unwrap() < accepts.load(Ordering::SeqCst) {
+                        return Err(StatusCode::UNAUTHORIZED);
+                    }
+                    Ok(Json(serde_json::json!({ "entry": [] })))
+                }),
+            );
+        let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
+        let addr = listener.local_addr().unwrap();
+        tokio::spawn(async move { axum::serve(listener, app).await.unwrap() });
+        let client = Client::new(&SatusehatConfig {
+            environment: Environment::Development,
+            auth_url: format!("http://{addr}/oauth2/v1"),
+            base_url: format!("http://{addr}/fhir"),
+            organization_id: "org".into(),
+            client_id: "id".into(),
+            client_secret: "secret".into(),
+        })
+        .unwrap();
+        for _ in 0..3 {
+            client.find_patient_by_nik("1").await.unwrap();
+        }
+        assert_eq!(issued.load(Ordering::SeqCst), 1);
+        valid_from.store(2, Ordering::SeqCst);
+        client.find_patient_by_nik("1").await.unwrap();
+        assert_eq!(issued.load(Ordering::SeqCst), 2);
+        // Refused with a new token too: the credentials are the problem.
+        valid_from.store(usize::MAX, Ordering::SeqCst);
+        assert!(matches!(
+            client.find_patient_by_nik("1").await,
+            Err(Error::Unauthorized)
+        ));
+        assert_eq!(issued.load(Ordering::SeqCst), 3);
     }
 }
