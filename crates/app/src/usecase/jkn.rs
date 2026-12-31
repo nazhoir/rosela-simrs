@@ -80,6 +80,19 @@ pub async fn save_settings(
         client::check_url(u).map_err(|_| AppError::invalid("antrean_url", "bpjs.url_invalid"))?;
     }
     let username = validate::optional("ws_username", input.ws_username.as_deref(), 100)?;
+    let new_password = input.ws_password.as_deref().unwrap_or_default();
+    let new_hash = if new_password.trim().is_empty() {
+        None
+    } else if new_password.chars().count() < 12 {
+        return Err(AppError::invalid("ws_password", "jkn.password_short"));
+    } else {
+        let (hasher, pw) = (app.hasher.clone(), new_password.to_owned());
+        let hash = tokio::task::spawn_blocking(move || hasher.hash(&pw))
+            .await
+            .map_err(|e| AppError::Internal(e.into()))?
+            .map_err(|e| AppError::Internal(anyhow::anyhow!(e.to_string())))?;
+        Some(hash)
+    };
     let mut tx = app.facility_tx(facility).await?;
     let old = repo::get_setting(&mut tx, facility)
         .await?
@@ -91,23 +104,7 @@ pub async fn save_settings(
         )),
         None => old.antrean_user_key.clone(),
     };
-    let password = match input
-        .ws_password
-        .as_deref()
-        .filter(|s| !s.trim().is_empty())
-    {
-        Some(pw) => {
-            if pw.chars().count() < 12 {
-                return Err(AppError::invalid("ws_password", "jkn.password_short"));
-            }
-            Some(
-                app.hasher
-                    .hash(pw)
-                    .map_err(|e| AppError::Internal(anyhow::anyhow!(e.to_string())))?,
-            )
-        }
-        None => old.ws_password_hash.clone(),
-    };
+    let password = new_hash.or_else(|| old.ws_password_hash.clone());
     if input.enabled && (url.is_none() || user_key.is_none()) {
         return Err(AppError::invalid("antrean_url", "jkn.settings_incomplete"));
     }
@@ -511,20 +508,66 @@ fn internal<E: std::fmt::Display>(e: E) -> WsReply {
     WsReply::refuse("Terjadi kesalahan. Silakan coba lagi.")
 }
 
+/// Checks the credentials the facility gave BPJS. Hashing is slow on
+/// purpose, so it runs outside the transaction and the async threads, and
+/// also when the username is wrong, so that the answer takes as long.
+async fn ws_password_matches(
+    app: &App,
+    facility: Uuid,
+    username: &str,
+    password: &str,
+) -> AppResult<bool> {
+    let mut tx = app.facility_tx(facility).await?;
+    let stored = repo::get_setting(&mut tx, facility)
+        .await?
+        .filter(|s| s.ws_username.as_deref() == Some(username))
+        .and_then(|s| s.ws_password_hash);
+    drop(tx);
+    let (hasher, pw) = (app.hasher.clone(), password.to_owned());
+    tokio::task::spawn_blocking(move || match stored {
+        Some(h) => hasher.verify(&pw, &h),
+        None => {
+            hasher.burn_time(&pw);
+            false
+        }
+    })
+    .await
+    .map_err(|e| AppError::Internal(e.into()))
+}
+
 /// Issues a token for an hour when the user name and password match.
-pub async fn ws_token(app: &App, facility: Uuid, username: &str, password: &str) -> WsReply {
-    let Ok(mut tx) = app.facility_tx(facility).await else {
-        return WsReply::refuse("Username atau password tidak sesuai");
-    };
-    let setting = repo::get_setting(&mut tx, facility).await.ok().flatten();
-    let ok = setting.as_ref().is_some_and(|s| {
-        s.ws_username.as_deref() == Some(username)
-            && s.ws_password_hash
-                .as_deref()
-                .is_some_and(|h| app.hasher.verify(password, h))
-    });
-    if !ok {
-        return WsReply::refuse("Username atau password tidak sesuai");
+pub async fn ws_token(
+    app: &App,
+    meta: &RequestMeta,
+    facility: Uuid,
+    username: &str,
+    password: &str,
+) -> WsReply {
+    // An address that keeps failing waits, longer each time. The lock is
+    // per address, so guessing from elsewhere does not lock BPJS out.
+    let key = format!(
+        "jkn:{facility}:ip:{}",
+        meta.ip.as_deref().unwrap_or("unknown")
+    );
+    match app.limiter.locked_for(&key).await {
+        Ok(None) => {}
+        Ok(Some(_)) => {
+            return WsReply::refuse("Terlalu banyak percobaan. Silakan coba lagi nanti.");
+        }
+        Err(e) => return internal(e),
+    }
+    match ws_password_matches(app, facility, username, password).await {
+        Ok(true) => {}
+        Ok(false) => {
+            if let Err(e) = app.limiter.record_failure(&key).await {
+                return internal(e);
+            }
+            return WsReply::refuse("Username atau password tidak sesuai");
+        }
+        Err(e) => return internal(e),
+    }
+    if let Err(e) = app.limiter.clear_failures(&key).await {
+        return internal(e);
     }
     let expires = OffsetDateTime::now_utc().unix_timestamp() + TOKEN_SECS;
     let sealed = app.cipher.encrypt(

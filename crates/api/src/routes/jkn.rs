@@ -81,12 +81,14 @@ fn signed_in(app: &App, facility: Uuid, h: &HeaderMap) -> Result<(), Json<Value>
 /// The token Mobile JKN signs its calls with, valid for an hour.
 pub async fn token(
     State(app): State<App>,
+    Meta(meta): Meta,
     Path(facility_id): Path<Uuid>,
     headers: HeaderMap,
 ) -> Json<Value> {
     reply(
         uc::ws_token(
             &app,
+            &meta,
             facility_id,
             header(&headers, "x-username"),
             header(&headers, "x-password"),
