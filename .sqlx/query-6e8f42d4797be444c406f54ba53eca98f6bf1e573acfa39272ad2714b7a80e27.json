@@ -1,0 +1,25 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE quality.project SET name = $3, location = $4, unit_id = $5, contractor = $6,\n                starts_on = $7, ends_on = $8, status = $9, icra_every_days = $10,\n                pcra_every_days = $11, note = $12\n         WHERE facility_id = $1 AND id = $2",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid",
+        "Text",
+        "Text",
+        "Uuid",
+        "Text",
+        "Date",
+        "Date",
+        "Text",
+        "Int2",
+        "Int2",
+        "Text"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "6e8f42d4797be444c406f54ba53eca98f6bf1e573acfa39272ad2714b7a80e27"
+}

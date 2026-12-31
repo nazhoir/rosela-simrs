@@ -236,7 +236,11 @@ fn check_form(d: &Definition) {
     }
     let for_facility = matches!(
         d.category,
-        Category::Incident | Category::Audit | Category::Surveillance | Category::Sanitation
+        Category::Incident
+            | Category::Audit
+            | Category::Surveillance
+            | Category::Sanitation
+            | Category::Construction
     );
     assert_eq!(for_facility, d.scope == Scope::Facility, "{at}: scope");
     let roles: HashSet<_> = d.signers.iter().map(|s| &s.id).collect();

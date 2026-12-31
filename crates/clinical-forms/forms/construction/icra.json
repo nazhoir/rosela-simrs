@@ -1,0 +1,364 @@
+{
+	"code": "icra",
+	"title": "Pengkajian risiko pengendalian infeksi (ICRA)",
+	"category": "construction",
+	"group": "Pembangunan dan renovasi",
+	"sources": [
+		{
+			"citation": "Permenkes No. 27 Tahun 2017 tentang Pedoman Pencegahan dan Pengendalian Infeksi di Fasilitas Pelayanan Kesehatan"
+		},
+		{
+			"citation": "Standar Akreditasi Rumah Sakit, KMK No. HK.01.07/MENKES/1128/2022, bab Manajemen Fasilitas dan Keselamatan"
+		}
+	],
+	"sections": [
+		{
+			"title": "Kelas kewaspadaan",
+			"items": [
+				{
+					"id": "type",
+					"label": "Tipe kegiatan",
+					"kind": "choice",
+					"options": [
+						{
+							"value": "a",
+							"label": "A, pemeriksaan tanpa membongkar"
+						},
+						{
+							"value": "b",
+							"label": "B, skala kecil dan singkat dengan debu sedikit"
+						},
+						{
+							"value": "c",
+							"label": "C, debu sedang sampai banyak, atau membongkar bagian tetap"
+						},
+						{
+							"value": "d",
+							"label": "D, pembongkaran dan pembangunan besar"
+						}
+					]
+				},
+				{
+					"id": "group",
+					"label": "Kelompok risiko area",
+					"kind": "choice",
+					"options": [
+						{
+							"value": "low",
+							"label": "Rendah, area kantor"
+						},
+						{
+							"value": "medium",
+							"label": "Sedang, area tanpa tindakan invasif seperti radiologi dan rehabilitasi"
+						},
+						{
+							"value": "high",
+							"label": "Tinggi, seperti IGD, kamar bersalin, laboratorium, farmasi, ruang anak dan bedah"
+						},
+						{
+							"value": "highest",
+							"label": "Sangat tinggi, seperti ICU, kamar operasi, CSSD, ruang isolasi, onkologi dan luka bakar"
+						}
+					]
+				}
+			]
+		},
+		{
+			"title": "Area sekitar",
+			"items": [
+				{
+					"id": "neighbours",
+					"label": "Area pasien yang berbatasan",
+					"kind": "multi",
+					"options": [
+						{
+							"value": "none",
+							"label": "Tidak ada"
+						},
+						{
+							"value": "above",
+							"label": "Di atas"
+						},
+						{
+							"value": "below",
+							"label": "Di bawah"
+						},
+						{
+							"value": "beside",
+							"label": "Di samping"
+						},
+						{
+							"value": "across",
+							"label": "Di seberang"
+						}
+					]
+				},
+				{
+					"id": "neighbour_risk",
+					"label": "Kelompok risiko area sekitar",
+					"kind": "text",
+					"optional": true
+				},
+				{
+					"id": "immunocompromised",
+					"label": "Ada pasien dengan daya tahan tubuh rendah di dekatnya",
+					"kind": "yes_no"
+				},
+				{
+					"id": "water",
+					"label": "Aliran air terganggu",
+					"kind": "yes_no"
+				},
+				{
+					"id": "ventilation",
+					"label": "Tata udara terganggu",
+					"kind": "yes_no"
+				}
+			]
+		},
+		{
+			"title": "Pengendalian yang dipasang",
+			"items": [
+				{
+					"id": "controls",
+					"label": "Tindakan pengendalian",
+					"kind": "multi",
+					"options": [
+						{
+							"value": "wet",
+							"label": "Membasahi permukaan"
+						},
+						{
+							"value": "sealed_door",
+							"label": "Pintu disegel"
+						},
+						{
+							"value": "sealed_vent",
+							"label": "Ventilasi disegel"
+						},
+						{
+							"value": "mat",
+							"label": "Keset debu"
+						},
+						{
+							"value": "barrier",
+							"label": "Pembatas penuh"
+						},
+						{
+							"value": "negative",
+							"label": "Tekanan negatif dengan HEPA"
+						},
+						{
+							"value": "anteroom",
+							"label": "Ruang antara"
+						},
+						{
+							"value": "covered",
+							"label": "Puing dalam wadah tertutup"
+						},
+						{
+							"value": "route",
+							"label": "Jalur khusus puing dan pekerja"
+						},
+						{
+							"value": "vacuum",
+							"label": "Penyedot debu HEPA"
+						},
+						{
+							"value": "clothing",
+							"label": "Pakaian dan sepatu pelindung"
+						},
+						{
+							"value": "relocation",
+							"label": "Pasien dipindah"
+						}
+					]
+				},
+				{
+					"id": "plan",
+					"label": "Rencana dan jadwal pembersihan",
+					"kind": "long_text"
+				},
+				{
+					"id": "responsible",
+					"label": "Penanggung jawab",
+					"kind": "text"
+				},
+				{
+					"id": "note",
+					"label": "Keterangan",
+					"kind": "long_text",
+					"optional": true
+				}
+			]
+		}
+	],
+	"conclusions": [
+		{
+			"when": {
+				"all": [
+					{
+						"item": "type",
+						"any_of": ["d"]
+					},
+					{
+						"item": "group",
+						"any_of": ["medium", "high", "highest"]
+					}
+				]
+			},
+			"label": "Kelas IV",
+			"level": "critical",
+			"advice": "Seperti kelas III, ditambah segel semua lubang, ruang antara untuk pekerja, dan pakaian kerja yang dilepas sebelum keluar area."
+		},
+		{
+			"when": {
+				"any": [
+					{
+						"all": [
+							{
+								"item": "type",
+								"any_of": ["c"]
+							},
+							{
+								"item": "group",
+								"any_of": ["high", "highest"]
+							}
+						]
+					},
+					{
+						"all": [
+							{
+								"item": "type",
+								"any_of": ["b"]
+							},
+							{
+								"item": "group",
+								"any_of": ["highest"]
+							}
+						]
+					},
+					{
+						"all": [
+							{
+								"item": "type",
+								"any_of": ["d"]
+							},
+							{
+								"item": "group",
+								"any_of": ["low"]
+							}
+						]
+					}
+				]
+			},
+			"label": "Kelas III atau IV",
+			"level": "high",
+			"advice": "Komite PPI menetapkan kelasnya. Matikan atau pisahkan tata udara area kerja, pasang pembatas penuh sebelum mulai, jaga tekanan negatif dengan filter HEPA, dan jangan lepas pembatas sebelum diperiksa tim PPI."
+		},
+		{
+			"when": {
+				"all": [
+					{
+						"item": "type",
+						"any_of": ["c"]
+					},
+					{
+						"item": "group",
+						"any_of": ["medium"]
+					}
+				]
+			},
+			"label": "Kelas III",
+			"level": "high",
+			"advice": "Matikan atau pisahkan tata udara area kerja, pasang pembatas penuh sebelum mulai, jaga tekanan negatif dengan filter HEPA, dan jangan lepas pembatas sebelum diperiksa tim PPI."
+		},
+		{
+			"when": {
+				"any": [
+					{
+						"item": "type",
+						"any_of": ["c"]
+					},
+					{
+						"item": "type",
+						"any_of": ["b"]
+					},
+					{
+						"all": [
+							{
+								"item": "type",
+								"any_of": ["a"]
+							},
+							{
+								"item": "group",
+								"any_of": ["highest"]
+							}
+						]
+					}
+				]
+			},
+			"label": "Kelas II",
+			"level": "moderate",
+			"advice": "Cegah debu menyebar: basahi permukaan saat memotong, tutup pintu dan ventilasi area kerja, pasang keset debu, dan angkut puing dalam wadah tertutup."
+		},
+		{
+			"when": {
+				"otherwise": true
+			},
+			"label": "Kelas I",
+			"level": "low",
+			"advice": "Kerja dengan cara yang menimbulkan debu paling sedikit, dan segera tutup kembali plafon yang dibuka."
+		}
+	],
+	"alerts": [
+		{
+			"when": {
+				"all": [
+					{
+						"any": [
+							{
+								"item": "type",
+								"any_of": ["d"]
+							},
+							{
+								"all": [
+									{
+										"item": "type",
+										"any_of": ["c"]
+									},
+									{
+										"item": "group",
+										"any_of": ["medium", "high", "highest"]
+									}
+								]
+							},
+							{
+								"all": [
+									{
+										"item": "type",
+										"any_of": ["b"]
+									},
+									{
+										"item": "group",
+										"any_of": ["highest"]
+									}
+								]
+							}
+						]
+					},
+					{
+						"not": {
+							"item": "controls",
+							"is": "barrier"
+						}
+					}
+				]
+			},
+			"label": "Pembatas penuh belum ada",
+			"level": "critical",
+			"advice": "Kelas III dan IV memerlukan pembatas penuh sebelum mulai."
+		}
+	],
+	"scope": "facility"
+}

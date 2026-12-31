@@ -11,6 +11,7 @@ visit.
 | `audit` | Hand hygiene and its facilities, PPE and its facilities, sharps, waste, linen, sterilization, blood components, patient placement, mortuary, bundles (IADP, IDO, ISK, PLABSI, VAP), patient safety goals |
 | `surveillance` | Daily counts per unit (device days and infections), one infection of one patient |
 | `sanitation` | Waste water quality, liquid and solid waste, groundwater and mains water, pest control |
+| `construction` | Before, during and after building work: PCRA, ICRA, rounds and closing checks |
 
 ## Records
 
@@ -22,6 +23,17 @@ visit.
 - The database refuses to change a record. One entered in error is voided, by its author within
   2 x 24 hours or by the quality team at any time, and entered again.
 - Creating, opening, following up, closing and voiding are in the audit trail.
+
+## Building work
+
+_Proyek bangunan_ lists the projects. Every record of the category `construction` belongs to one.
+
+1. **PCRA** weighs nine hazards of the work, from dust to blocked escape routes, and lists the permits it needs.
+2. **ICRA** gives the class of precautions (I to IV) from the kind of activity and the risk group of the area, by the matrix of Permenkes 27/2017. Where the matrix leaves a choice between III and IV, so does the form: the infection control committee decides.
+3. **Rounds** check whether the rules are kept. A project says how many days may pass between two rounds; while it runs the page shows when the next is due and which are late. Nobody is sent a reminder.
+4. **Closing checks** say whether the area may be used again.
+
+The page shows the compliance of each project and, averaged over projects, of each contractor. What was found per criterion is under _Rekap dan laju_.
 
 ## Counts and rates
 

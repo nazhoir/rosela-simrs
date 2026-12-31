@@ -1,0 +1,611 @@
+{
+	"code": "social_aid_assessment",
+	"title": "Pengkajian penerima dana kesehatan",
+	"category": "assessment",
+	"group": "Sosial",
+	"description": "Menghitung 14 kriteria BPS. Hasilnya bahan pertimbangan, bukan keputusan bantuan.",
+	"sources": [
+		{
+			"citation": "Badan Pusat Statistik. Empat belas kriteria rumah tangga miskin, Pendataan Sosial Ekonomi Penduduk 2005"
+		},
+		{
+			"citation": "Permenkes No. 2269/Menkes/Per/XI/2011 tentang Pedoman Pembinaan Perilaku Hidup Bersih dan Sehat"
+		},
+		{
+			"citation": "Undang-Undang No. 23 Tahun 2011 tentang Pengelolaan Zakat"
+		}
+	],
+	"sections": [
+		{
+			"title": "Keluarga",
+			"items": [
+				{
+					"id": "head",
+					"label": "Nama kepala keluarga",
+					"kind": "text"
+				},
+				{
+					"id": "members",
+					"label": "Anggota keluarga serumah",
+					"kind": "number",
+					"unit": "orang",
+					"min": 1,
+					"max": 40
+				},
+				{
+					"id": "dependants",
+					"label": "Tanggungan",
+					"kind": "number",
+					"unit": "orang",
+					"min": 0,
+					"max": 40
+				},
+				{
+					"id": "low_education",
+					"label": "Kepala keluarga tamat SD atau di bawahnya",
+					"kind": "yes_no",
+					"points": [
+						{
+							"when": {
+								"item": "low_education",
+								"is": true
+							},
+							"score": 1
+						}
+					]
+				},
+				{
+					"id": "low_income",
+					"label": "Kepala keluarga berpenghasilan sangat rendah, misalnya buruh tani atau buruh harian",
+					"kind": "yes_no",
+					"points": [
+						{
+							"when": {
+								"item": "low_income",
+								"is": true
+							},
+							"score": 1
+						}
+					]
+				},
+				{
+					"id": "income",
+					"label": "Penghasilan keluarga",
+					"kind": "number",
+					"unit": "Rp per bulan",
+					"min": 0,
+					"max": 1000000000,
+					"optional": true
+				},
+				{
+					"id": "spending",
+					"label": "Pengeluaran keluarga",
+					"kind": "number",
+					"unit": "Rp per bulan",
+					"min": 0,
+					"max": 1000000000,
+					"optional": true
+				}
+			]
+		},
+		{
+			"title": "Rumah",
+			"items": [
+				{
+					"id": "area",
+					"label": "Luas lantai per orang",
+					"kind": "number",
+					"unit": "m²",
+					"min": 0,
+					"max": 500,
+					"points": [
+						{
+							"when": {
+								"item": "area",
+								"lt": 8
+							},
+							"score": 1
+						}
+					],
+					"decimals": 1
+				},
+				{
+					"id": "floor",
+					"label": "Lantai",
+					"kind": "choice",
+					"options": [
+						{
+							"value": "earth",
+							"label": "Tanah",
+							"score": 1
+						},
+						{
+							"value": "bamboo",
+							"label": "Bambu atau kayu murahan",
+							"score": 1
+						},
+						{
+							"value": "cement",
+							"label": "Semen"
+						},
+						{
+							"value": "tile",
+							"label": "Keramik atau lebih baik"
+						}
+					]
+				},
+				{
+					"id": "wall",
+					"label": "Dinding",
+					"kind": "choice",
+					"options": [
+						{
+							"value": "bamboo",
+							"label": "Bambu, rumbia atau kayu murahan",
+							"score": 1
+						},
+						{
+							"value": "bare",
+							"label": "Tembok tanpa plester",
+							"score": 1
+						},
+						{
+							"value": "plaster",
+							"label": "Tembok diplester"
+						}
+					]
+				},
+				{
+					"id": "roof",
+					"label": "Atap",
+					"kind": "choice",
+					"options": [
+						{
+							"value": "thatch",
+							"label": "Rumbia atau ijuk"
+						},
+						{
+							"value": "zinc",
+							"label": "Seng atau asbes"
+						},
+						{
+							"value": "tile",
+							"label": "Genteng"
+						},
+						{
+							"value": "concrete",
+							"label": "Beton"
+						}
+					]
+				},
+				{
+					"id": "ownership",
+					"label": "Kepemilikan",
+					"kind": "choice",
+					"options": [
+						{
+							"value": "own",
+							"label": "Milik sendiri"
+						},
+						{
+							"value": "rent",
+							"label": "Sewa"
+						},
+						{
+							"value": "family",
+							"label": "Menumpang keluarga"
+						},
+						{
+							"value": "other",
+							"label": "Lainnya"
+						}
+					]
+				},
+				{
+					"id": "toilet",
+					"label": "Kamar mandi dan jamban",
+					"kind": "choice",
+					"options": [
+						{
+							"value": "own",
+							"label": "Milik sendiri"
+						},
+						{
+							"value": "shared",
+							"label": "Bersama rumah lain",
+							"score": 1
+						},
+						{
+							"value": "none",
+							"label": "Tidak ada",
+							"score": 1
+						}
+					]
+				},
+				{
+					"id": "kitchen",
+					"label": "Dapur",
+					"kind": "choice",
+					"options": [
+						{
+							"value": "separate",
+							"label": "Terpisah"
+						},
+						{
+							"value": "inside",
+							"label": "Menyatu dengan ruang lain"
+						},
+						{
+							"value": "none",
+							"label": "Tidak ada"
+						}
+					]
+				},
+				{
+					"id": "seating",
+					"label": "Kursi tamu",
+					"kind": "choice",
+					"options": [
+						{
+							"value": "none",
+							"label": "Tidak ada"
+						},
+						{
+							"value": "plain",
+							"label": "Kayu atau plastik"
+						},
+						{
+							"value": "sofa",
+							"label": "Sofa"
+						}
+					]
+				},
+				{
+					"id": "lighting",
+					"label": "Penerangan",
+					"kind": "choice",
+					"options": [
+						{
+							"value": "electric",
+							"label": "Listrik"
+						},
+						{
+							"value": "other",
+							"label": "Bukan listrik",
+							"score": 1
+						}
+					]
+				},
+				{
+					"id": "water",
+					"label": "Air minum",
+					"kind": "choice",
+					"options": [
+						{
+							"value": "piped",
+							"label": "Ledeng, sumur bor atau kemasan"
+						},
+						{
+							"value": "protected",
+							"label": "Sumur terlindung"
+						},
+						{
+							"value": "unprotected",
+							"label": "Sumur tak terlindung, sungai atau hujan",
+							"score": 1
+						}
+					]
+				},
+				{
+					"id": "fuel",
+					"label": "Bahan bakar masak",
+					"kind": "choice",
+					"options": [
+						{
+							"value": "gas",
+							"label": "Gas atau listrik"
+						},
+						{
+							"value": "wood",
+							"label": "Kayu, arang atau minyak tanah",
+							"score": 1
+						}
+					]
+				}
+			]
+		},
+		{
+			"title": "Sehari-hari dan kepemilikan",
+			"items": [
+				{
+					"id": "rare_protein",
+					"label": "Makan daging, susu atau ayam paling banyak sekali seminggu",
+					"kind": "yes_no",
+					"points": [
+						{
+							"when": {
+								"item": "rare_protein",
+								"is": true
+							},
+							"score": 1
+						}
+					]
+				},
+				{
+					"id": "few_meals",
+					"label": "Hanya makan satu atau dua kali sehari",
+					"kind": "yes_no",
+					"points": [
+						{
+							"when": {
+								"item": "few_meals",
+								"is": true
+							},
+							"score": 1
+						}
+					]
+				},
+				{
+					"id": "few_clothes",
+					"label": "Hanya membeli satu stel pakaian baru setahun",
+					"kind": "yes_no",
+					"points": [
+						{
+							"when": {
+								"item": "few_clothes",
+								"is": true
+							},
+							"score": 1
+						}
+					]
+				},
+				{
+					"id": "no_care",
+					"label": "Tidak sanggup membayar berobat",
+					"kind": "yes_no",
+					"points": [
+						{
+							"when": {
+								"item": "no_care",
+								"is": true
+							},
+							"score": 1
+						}
+					]
+				},
+				{
+					"id": "no_savings",
+					"label": "Tidak punya tabungan atau barang yang mudah dijual",
+					"kind": "yes_no",
+					"points": [
+						{
+							"when": {
+								"item": "no_savings",
+								"is": true
+							},
+							"score": 1
+						}
+					]
+				},
+				{
+					"id": "electronics",
+					"label": "Elektronik",
+					"kind": "multi",
+					"options": [
+						{
+							"value": "none",
+							"label": "Tidak ada"
+						},
+						{
+							"value": "radio",
+							"label": "Radio"
+						},
+						{
+							"value": "tv",
+							"label": "Televisi"
+						},
+						{
+							"value": "fridge",
+							"label": "Kulkas"
+						},
+						{
+							"value": "washer",
+							"label": "Mesin cuci"
+						},
+						{
+							"value": "computer",
+							"label": "Komputer"
+						},
+						{
+							"value": "ac",
+							"label": "AC"
+						}
+					]
+				},
+				{
+					"id": "livestock",
+					"label": "Ternak",
+					"kind": "multi",
+					"options": [
+						{
+							"value": "none",
+							"label": "Tidak ada"
+						},
+						{
+							"value": "poultry",
+							"label": "Ayam atau bebek"
+						},
+						{
+							"value": "goat",
+							"label": "Kambing"
+						},
+						{
+							"value": "cattle",
+							"label": "Sapi atau kerbau"
+						},
+						{
+							"value": "other",
+							"label": "Lainnya"
+						}
+					]
+				},
+				{
+					"id": "savings",
+					"label": "Bentuk simpanan",
+					"kind": "choice",
+					"options": [
+						{
+							"value": "none",
+							"label": "Tidak ada"
+						},
+						{
+							"value": "cash",
+							"label": "Uang atau tabungan"
+						},
+						{
+							"value": "gold",
+							"label": "Emas"
+						},
+						{
+							"value": "land",
+							"label": "Tanah"
+						},
+						{
+							"value": "other",
+							"label": "Lainnya"
+						}
+					]
+				}
+			]
+		},
+		{
+			"title": "Penilaian",
+			"items": [
+				{
+					"id": "phbs",
+					"label": "Perilaku hidup bersih dan sehat",
+					"kind": "choice",
+					"options": [
+						{
+							"value": "good",
+							"label": "Baik"
+						},
+						{
+							"value": "fair",
+							"label": "Cukup"
+						},
+						{
+							"value": "poor",
+							"label": "Kurang"
+						}
+					]
+				},
+				{
+					"id": "asnaf",
+					"label": "Golongan penerima zakat",
+					"kind": "choice",
+					"options": [
+						{
+							"value": "poor",
+							"label": "Fakir"
+						},
+						{
+							"value": "needy",
+							"label": "Miskin"
+						},
+						{
+							"value": "debtor",
+							"label": "Gharimin"
+						},
+						{
+							"value": "traveller",
+							"label": "Ibnu sabil"
+						},
+						{
+							"value": "convert",
+							"label": "Mualaf"
+						},
+						{
+							"value": "cause",
+							"label": "Fisabilillah"
+						},
+						{
+							"value": "none",
+							"label": "Bukan penerima zakat"
+						}
+					]
+				},
+				{
+					"id": "social_problem",
+					"label": "Masalah sosial",
+					"kind": "multi",
+					"options": [
+						{
+							"value": "none",
+							"label": "Tidak ada"
+						},
+						{
+							"value": "gambling",
+							"label": "Judi"
+						},
+						{
+							"value": "alcohol",
+							"label": "Alkohol"
+						},
+						{
+							"value": "drugs",
+							"label": "Narkoba"
+						},
+						{
+							"value": "violence",
+							"label": "Kekerasan"
+						},
+						{
+							"value": "debt",
+							"label": "Terlilit utang"
+						},
+						{
+							"value": "other",
+							"label": "Lainnya"
+						}
+					]
+				},
+				{
+					"id": "requested",
+					"label": "Bantuan yang diajukan",
+					"kind": "number",
+					"unit": "Rp",
+					"min": 0,
+					"max": 10000000000,
+					"optional": true
+				},
+				{
+					"id": "recommendation",
+					"label": "Rekomendasi petugas",
+					"kind": "long_text"
+				}
+			]
+		}
+	],
+	"scores": [
+		{
+			"id": "criteria",
+			"label": "Kriteria yang terpenuhi",
+			"bands": [
+				{
+					"min": 0,
+					"max": 8,
+					"label": "Memenuhi kurang dari 9 dari 14 kriteria",
+					"level": "normal"
+				},
+				{
+					"min": 9,
+					"max": 14,
+					"label": "Memenuhi 9 atau lebih dari 14 kriteria",
+					"level": "moderate",
+					"advice": "Masuk kelompok rumah tangga miskin menurut BPS."
+				}
+			]
+		}
+	]
+}

@@ -48,15 +48,15 @@ published cut-off.
 | Category | Forms |
 | --- | --- |
 | `screening` | 35 screenings |
-| `assessment` | Medical assessment for each speciality, nursing assessment for each kind of care, risk of falls, pressure injury and suicide, pain, function, special needs |
-| `monitoring` | NEWS2, PEWS, MEOWS and WHO danger signs of the newborn; observation sheets, fluid balance, glucose, nursing notes |
+| `assessment` | Medical assessment for each speciality, nursing assessment for each kind of care, risk of falls, pressure injury and suicide, pain, function, special needs, physiotherapy, speech therapy, need for social aid |
+| `monitoring` | NEWS2, PEWS, MEOWS and WHO danger signs of the newborn; observation sheets, fluid balance, glucose, transfusion, nursing notes |
 | `examination` | ECG, echocardiography, treadmill, spirometry, ultrasound, slit lamp, OCT, ENT endoscopy |
 | `perioperative` | Before, during and after surgery and anaesthesia, recovery scores, TOLAC, Bishop score, procedure reports |
 | `criteria` | Entry to and discharge from ICU, HCU, PICU, NICU and isolation; fibrinolysis check list |
 | `consent` | General, inpatient and procedure consent, refusal of advice, discharge against advice, privacy, second opinion, no resuscitation and others, 18 in all |
 | `letter` | Sick leave, health, pregnancy, drug and TB test, fit to fly, referral, birth, death and others, 17 in all |
-| `incident`, `audit`, `surveillance`, `sanitation` | Records about the facility, 29 in all: see [quality and safety](quality.md) |
-| `care` | Education, case management, discharge planning, hand-over, delivery note, pharmacy counselling, register of tuberculosis cases |
+| `incident`, `audit`, `surveillance`, `sanitation`, `construction` | Records about the facility, 35 in all: see [quality and safety](quality.md) |
+| `care` | Education, case management, discharge planning, hand-over, delivery note, pharmacy counselling, register of tuberculosis cases, haemodialysis, rehabilitation |
 
 The entry and discharge criteria are a starting point: each hospital sets its own. The scores of
 Morse, Humpty Dumpty, Edmonson, Braden and MoCA-INA are recorded without the wording of the

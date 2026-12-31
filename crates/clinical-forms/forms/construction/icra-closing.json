@@ -1,0 +1,236 @@
+{
+	"code": "icra_closing",
+	"title": "Evaluasi akhir pengendalian infeksi proyek",
+	"category": "construction",
+	"group": "Pembangunan dan renovasi",
+	"sources": [
+		{
+			"citation": "Permenkes No. 27 Tahun 2017 tentang Pedoman Pencegahan dan Pengendalian Infeksi di Fasilitas Pelayanan Kesehatan"
+		}
+	],
+	"sections": [
+		{
+			"title": "Temuan",
+			"items": [
+				{
+					"id": "cleaned",
+					"label": "Area dibersihkan dan didisinfeksi",
+					"kind": "choice",
+					"options": [
+						{
+							"value": "yes",
+							"label": "Ya"
+						},
+						{
+							"value": "no",
+							"label": "Tidak"
+						},
+						{
+							"value": "na",
+							"label": "Tidak berlaku"
+						}
+					]
+				},
+				{
+					"id": "debris_gone",
+					"label": "Puing dan debu sudah tidak ada",
+					"kind": "choice",
+					"options": [
+						{
+							"value": "yes",
+							"label": "Ya"
+						},
+						{
+							"value": "no",
+							"label": "Tidak"
+						},
+						{
+							"value": "na",
+							"label": "Tidak berlaku"
+						}
+					]
+				},
+				{
+					"id": "ventilation",
+					"label": "Tata udara dibersihkan dan berfungsi",
+					"kind": "choice",
+					"options": [
+						{
+							"value": "yes",
+							"label": "Ya"
+						},
+						{
+							"value": "no",
+							"label": "Tidak"
+						},
+						{
+							"value": "na",
+							"label": "Tidak berlaku"
+						}
+					]
+				},
+				{
+					"id": "water",
+					"label": "Saluran air dibilas dan airnya jernih",
+					"kind": "choice",
+					"options": [
+						{
+							"value": "yes",
+							"label": "Ya"
+						},
+						{
+							"value": "no",
+							"label": "Tidak"
+						},
+						{
+							"value": "na",
+							"label": "Tidak berlaku"
+						}
+					]
+				},
+				{
+					"id": "hand_hygiene",
+					"label": "Fasilitas cuci tangan berfungsi",
+					"kind": "choice",
+					"options": [
+						{
+							"value": "yes",
+							"label": "Ya"
+						},
+						{
+							"value": "no",
+							"label": "Tidak"
+						},
+						{
+							"value": "na",
+							"label": "Tidak berlaku"
+						}
+					]
+				},
+				{
+					"id": "barrier_removed",
+					"label": "Pembatas dilepas tanpa menyebarkan debu",
+					"kind": "choice",
+					"options": [
+						{
+							"value": "yes",
+							"label": "Ya"
+						},
+						{
+							"value": "no",
+							"label": "Tidak"
+						},
+						{
+							"value": "na",
+							"label": "Tidak berlaku"
+						}
+					]
+				},
+				{
+					"id": "air_test",
+					"label": "Uji udara sesuai kebutuhan area",
+					"kind": "choice",
+					"options": [
+						{
+							"value": "yes",
+							"label": "Ya"
+						},
+						{
+							"value": "no",
+							"label": "Tidak"
+						},
+						{
+							"value": "na",
+							"label": "Tidak berlaku"
+						}
+					]
+				},
+				{
+					"id": "finding",
+					"label": "Temuan dan tindakan perbaikan",
+					"kind": "long_text",
+					"optional": true
+				},
+				{
+					"id": "contractor_on_site",
+					"label": "Wakil kontraktor di lokasi",
+					"kind": "text",
+					"optional": true
+				}
+			]
+		}
+	],
+	"conclusions": [
+		{
+			"when": {
+				"any": [
+					{
+						"item": "cleaned",
+						"is": "no"
+					},
+					{
+						"item": "debris_gone",
+						"is": "no"
+					},
+					{
+						"item": "ventilation",
+						"is": "no"
+					},
+					{
+						"item": "water",
+						"is": "no"
+					},
+					{
+						"item": "hand_hygiene",
+						"is": "no"
+					},
+					{
+						"item": "barrier_removed",
+						"is": "no"
+					},
+					{
+						"item": "air_test",
+						"is": "no"
+					}
+				]
+			},
+			"label": "Area belum boleh dipakai",
+			"level": "high",
+			"advice": "Perbaiki yang belum terpenuhi lalu nilai ulang."
+		},
+		{
+			"when": {
+				"otherwise": true
+			},
+			"label": "Area boleh dipakai lagi",
+			"level": "normal"
+		}
+	],
+	"scope": "facility",
+	"measures": [
+		{
+			"id": "compliance",
+			"label": "Kepatuhan",
+			"count": [
+				"cleaned",
+				"debris_gone",
+				"ventilation",
+				"water",
+				"hand_hygiene",
+				"barrier_removed",
+				"air_test"
+			],
+			"of": [
+				"cleaned",
+				"debris_gone",
+				"ventilation",
+				"water",
+				"hand_hygiene",
+				"barrier_removed",
+				"air_test"
+			],
+			"per": 100,
+			"unit": "%"
+		}
+	]
+}

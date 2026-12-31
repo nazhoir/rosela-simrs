@@ -22264,6 +22264,209 @@
         }
       }
     },
+    "/api/v1/facilities/{facility_id}/quality/projects": {
+      "get": {
+        "tags": [
+          "quality"
+        ],
+        "summary": "Building work, with where each project stands",
+        "operationId": "listProjects",
+        "parameters": [
+          {
+            "name": "facility_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/List_Project"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "quality"
+        ],
+        "summary": "Adds a project",
+        "operationId": "createProject",
+        "parameters": [
+          {
+            "name": "facility_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ProjectInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Project"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/facilities/{facility_id}/quality/projects/{project_id}": {
+      "put": {
+        "tags": [
+          "quality"
+        ],
+        "summary": "Changes a project",
+        "operationId": "updateProject",
+        "parameters": [
+          {
+            "name": "facility_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "project_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ProjectInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Project"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/facilities/{facility_id}/quality/records": {
       "get": {
         "tags": [
@@ -22312,6 +22515,15 @@
             "required": false,
             "schema": {
               "$ref": "#/components/schemas/FormLevel"
+            }
+          },
+          {
+            "name": "project_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
             }
           },
           {
@@ -42937,7 +43149,8 @@
           "incident",
           "audit",
           "surveillance",
-          "sanitation"
+          "sanitation",
+          "construction"
         ]
       },
       "FormCheck": {
@@ -52722,6 +52935,149 @@
           }
         }
       },
+      "List_Project": {
+        "type": "object",
+        "description": "Wrapper for list responses, leaving room for a cursor later.",
+        "required": [
+          "items"
+        ],
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "id",
+                "name",
+                "location",
+                "starts_on",
+                "status",
+                "icra_rounds",
+                "pcra_rounds"
+              ],
+              "properties": {
+                "contractor": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "ends_on": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "format": "date",
+                  "description": "The planned end."
+                },
+                "icra": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "description": "The class of the latest infection control assessment."
+                },
+                "icra_closing": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "icra_every_days": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ],
+                  "format": "int32",
+                  "description": "Days between two rounds for infection control."
+                },
+                "icra_level": {
+                  "oneOf": [
+                    {
+                      "type": "null"
+                    },
+                    {
+                      "$ref": "#/components/schemas/FormLevel"
+                    }
+                  ]
+                },
+                "icra_rounds": {
+                  "$ref": "#/components/schemas/ProjectRounds"
+                },
+                "id": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "location": {
+                  "type": "string"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "note": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "pcra": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "pcra_closing": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "pcra_every_days": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ],
+                  "format": "int32",
+                  "description": "Days between two rounds for safety."
+                },
+                "pcra_level": {
+                  "oneOf": [
+                    {
+                      "type": "null"
+                    },
+                    {
+                      "$ref": "#/components/schemas/FormLevel"
+                    }
+                  ]
+                },
+                "pcra_rounds": {
+                  "$ref": "#/components/schemas/ProjectRounds"
+                },
+                "starts_on": {
+                  "type": "string",
+                  "format": "date"
+                },
+                "status": {
+                  "$ref": "#/components/schemas/ProjectStatus"
+                },
+                "unit_id": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "format": "uuid"
+                },
+                "unit_name": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      },
       "List_QualityEntry": {
         "type": "object",
         "description": "Wrapper for list responses, leaving room for a cursor later.",
@@ -52797,6 +53153,19 @@
                   ]
                 },
                 "patient_name": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "project_id": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "format": "uuid"
+                },
+                "project_name": {
                   "type": [
                     "string",
                     "null"
@@ -60829,6 +61198,253 @@
           }
         }
       },
+      "Project": {
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "location",
+          "starts_on",
+          "status",
+          "icra_rounds",
+          "pcra_rounds"
+        ],
+        "properties": {
+          "contractor": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "ends_on": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date",
+            "description": "The planned end."
+          },
+          "icra": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "The class of the latest infection control assessment."
+          },
+          "icra_closing": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "icra_every_days": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int32",
+            "description": "Days between two rounds for infection control."
+          },
+          "icra_level": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/FormLevel"
+              }
+            ]
+          },
+          "icra_rounds": {
+            "$ref": "#/components/schemas/ProjectRounds"
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "location": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "note": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "pcra": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "pcra_closing": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "pcra_every_days": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int32",
+            "description": "Days between two rounds for safety."
+          },
+          "pcra_level": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/FormLevel"
+              }
+            ]
+          },
+          "pcra_rounds": {
+            "$ref": "#/components/schemas/ProjectRounds"
+          },
+          "starts_on": {
+            "type": "string",
+            "format": "date"
+          },
+          "status": {
+            "$ref": "#/components/schemas/ProjectStatus"
+          },
+          "unit_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
+          },
+          "unit_name": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        }
+      },
+      "ProjectInput": {
+        "type": "object",
+        "required": [
+          "name",
+          "location",
+          "starts_on",
+          "status"
+        ],
+        "properties": {
+          "contractor": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "ends_on": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date",
+            "description": "The planned end."
+          },
+          "icra_every_days": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int32",
+            "description": "Days between two rounds for infection control."
+          },
+          "location": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "note": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "pcra_every_days": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int32",
+            "description": "Days between two rounds for safety."
+          },
+          "starts_on": {
+            "type": "string",
+            "format": "date"
+          },
+          "status": {
+            "$ref": "#/components/schemas/ProjectStatus"
+          },
+          "unit_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
+          }
+        }
+      },
+      "ProjectRounds": {
+        "type": "object",
+        "description": "The rounds of one kind on a project.",
+        "required": [
+          "count",
+          "overdue"
+        ],
+        "properties": {
+          "compliance": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "format": "double",
+            "description": "Per cent of the criteria that were met."
+          },
+          "count": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "last_on": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date"
+          },
+          "next_on": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date",
+            "description": "When the next is due, while the work runs."
+          },
+          "overdue": {
+            "type": "boolean"
+          }
+        }
+      },
+      "ProjectStatus": {
+        "type": "string",
+        "enum": [
+          "planned",
+          "running",
+          "stopped",
+          "finished"
+        ]
+      },
       "PurchaseDomain": {
         "type": "string",
         "description": "The goods a purchase was for.",
@@ -60910,6 +61526,19 @@
               "null"
             ]
           },
+          "project_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
+          },
+          "project_name": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
           "status": {
             "$ref": "#/components/schemas/QualityStatus"
           },
@@ -60961,6 +61590,14 @@
             ],
             "format": "uuid",
             "description": "The patient an incident or an infection is about."
+          },
+          "project_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid",
+            "description": "The building work, for a form of the category `construction`."
           },
           "unit_id": {
             "type": [

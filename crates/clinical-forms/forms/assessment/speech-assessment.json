@@ -1,0 +1,358 @@
+{
+	"code": "speech_assessment",
+	"title": "Pengkajian terapi wicara",
+	"category": "assessment",
+	"group": "Rehabilitasi",
+	"sources": [
+		{
+			"citation": "Permenkes No. 81 Tahun 2014 tentang Standar Pelayanan Terapi Wicara"
+		},
+		{
+			"citation": "Permenkes No. 24 Tahun 2022 tentang Rekam Medis"
+		}
+	],
+	"sections": [
+		{
+			"title": "Anamnesis",
+			"items": [
+				{
+					"id": "chief_complaint",
+					"label": "Keluhan utama",
+					"kind": "long_text"
+				},
+				{
+					"id": "history",
+					"label": "Riwayat penyakit, kehamilan dan persalinan",
+					"kind": "long_text"
+				},
+				{
+					"id": "development",
+					"label": "Riwayat perkembangan bicara dan bahasa",
+					"kind": "long_text",
+					"optional": true
+				},
+				{
+					"id": "language",
+					"label": "Bahasa sehari-hari",
+					"kind": "choice",
+					"options": [
+						{
+							"value": "indonesian",
+							"label": "Indonesia"
+						},
+						{
+							"value": "regional",
+							"label": "Daerah"
+						},
+						{
+							"value": "both",
+							"label": "Indonesia dan daerah"
+						},
+						{
+							"value": "other",
+							"label": "Lainnya"
+						}
+					]
+				}
+			]
+		},
+		{
+			"title": "Pemeriksaan",
+			"items": [
+				{
+					"id": "hearing",
+					"label": "Respons terhadap suara",
+					"kind": "choice",
+					"options": [
+						{
+							"value": "normal",
+							"label": "Normal"
+						},
+						{
+							"value": "impaired",
+							"label": "Terganggu"
+						},
+						{
+							"value": "skipped",
+							"label": "Tidak diperiksa"
+						}
+					]
+				},
+				{
+					"id": "oral_motor",
+					"label": "Organ bicara dan oral motor",
+					"kind": "choice",
+					"options": [
+						{
+							"value": "normal",
+							"label": "Normal"
+						},
+						{
+							"value": "impaired",
+							"label": "Terganggu"
+						},
+						{
+							"value": "skipped",
+							"label": "Tidak diperiksa"
+						}
+					]
+				},
+				{
+					"id": "articulation",
+					"label": "Artikulasi",
+					"kind": "choice",
+					"options": [
+						{
+							"value": "normal",
+							"label": "Normal"
+						},
+						{
+							"value": "impaired",
+							"label": "Terganggu"
+						},
+						{
+							"value": "skipped",
+							"label": "Tidak diperiksa"
+						}
+					]
+				},
+				{
+					"id": "receptive",
+					"label": "Bahasa reseptif",
+					"kind": "choice",
+					"options": [
+						{
+							"value": "normal",
+							"label": "Normal"
+						},
+						{
+							"value": "impaired",
+							"label": "Terganggu"
+						},
+						{
+							"value": "skipped",
+							"label": "Tidak diperiksa"
+						}
+					]
+				},
+				{
+					"id": "expressive",
+					"label": "Bahasa ekspresif",
+					"kind": "choice",
+					"options": [
+						{
+							"value": "normal",
+							"label": "Normal"
+						},
+						{
+							"value": "impaired",
+							"label": "Terganggu"
+						},
+						{
+							"value": "skipped",
+							"label": "Tidak diperiksa"
+						}
+					]
+				},
+				{
+					"id": "voice",
+					"label": "Suara",
+					"kind": "choice",
+					"options": [
+						{
+							"value": "normal",
+							"label": "Normal"
+						},
+						{
+							"value": "impaired",
+							"label": "Terganggu"
+						},
+						{
+							"value": "skipped",
+							"label": "Tidak diperiksa"
+						}
+					]
+				},
+				{
+					"id": "fluency",
+					"label": "Kelancaran bicara",
+					"kind": "choice",
+					"options": [
+						{
+							"value": "normal",
+							"label": "Normal"
+						},
+						{
+							"value": "impaired",
+							"label": "Terganggu"
+						},
+						{
+							"value": "skipped",
+							"label": "Tidak diperiksa"
+						}
+					]
+				},
+				{
+					"id": "resonance",
+					"label": "Resonansi",
+					"kind": "choice",
+					"options": [
+						{
+							"value": "normal",
+							"label": "Normal"
+						},
+						{
+							"value": "impaired",
+							"label": "Terganggu"
+						},
+						{
+							"value": "skipped",
+							"label": "Tidak diperiksa"
+						}
+					]
+				},
+				{
+					"id": "swallowing",
+					"label": "Menelan",
+					"kind": "choice",
+					"options": [
+						{
+							"value": "normal",
+							"label": "Normal"
+						},
+						{
+							"value": "impaired",
+							"label": "Terganggu"
+						},
+						{
+							"value": "skipped",
+							"label": "Tidak diperiksa"
+						}
+					]
+				},
+				{
+					"id": "attention",
+					"label": "Perhatian dan kontak mata",
+					"kind": "choice",
+					"options": [
+						{
+							"value": "normal",
+							"label": "Normal"
+						},
+						{
+							"value": "impaired",
+							"label": "Terganggu"
+						},
+						{
+							"value": "skipped",
+							"label": "Tidak diperiksa"
+						}
+					]
+				},
+				{
+					"id": "finding",
+					"label": "Penjelasan temuan",
+					"kind": "long_text"
+				}
+			]
+		},
+		{
+			"title": "Kesimpulan dan rencana",
+			"items": [
+				{
+					"id": "diagnosis",
+					"label": "Jenis gangguan",
+					"kind": "multi",
+					"options": [
+						{
+							"value": "delay",
+							"label": "Keterlambatan bicara dan bahasa"
+						},
+						{
+							"value": "articulation",
+							"label": "Artikulasi"
+						},
+						{
+							"value": "dysarthria",
+							"label": "Disartria"
+						},
+						{
+							"value": "aphasia",
+							"label": "Afasia"
+						},
+						{
+							"value": "dysphonia",
+							"label": "Disfonia"
+						},
+						{
+							"value": "stuttering",
+							"label": "Gagap"
+						},
+						{
+							"value": "dysphagia",
+							"label": "Disfagia"
+						},
+						{
+							"value": "hearing",
+							"label": "Terkait gangguan dengar"
+						},
+						{
+							"value": "other",
+							"label": "Lainnya"
+						},
+						{
+							"value": "none",
+							"label": "Tidak ada gangguan"
+						}
+					]
+				},
+				{
+					"id": "goal",
+					"label": "Tujuan terapi",
+					"kind": "long_text"
+				},
+				{
+					"id": "plan",
+					"label": "Program terapi",
+					"kind": "long_text"
+				},
+				{
+					"id": "sessions",
+					"label": "Rencana jumlah sesi",
+					"kind": "number",
+					"unit": "kali",
+					"min": 1,
+					"max": 60,
+					"optional": true
+				},
+				{
+					"id": "education",
+					"label": "Edukasi keluarga",
+					"kind": "long_text",
+					"phrases": "education",
+					"optional": true
+				}
+			]
+		}
+	],
+	"alerts": [
+		{
+			"when": {
+				"item": "swallowing",
+				"is": "impaired"
+			},
+			"label": "Gangguan menelan",
+			"level": "high",
+			"advice": "Nilai risiko aspirasi sebelum memberi makan atau minum lewat mulut."
+		},
+		{
+			"when": {
+				"item": "hearing",
+				"is": "impaired"
+			},
+			"label": "Respons terhadap suara terganggu",
+			"level": "moderate",
+			"advice": "Rujuk untuk pemeriksaan pendengaran."
+		}
+	]
+}

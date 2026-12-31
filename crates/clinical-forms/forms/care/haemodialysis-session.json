@@ -1,0 +1,442 @@
+{
+	"code": "haemodialysis_session",
+	"title": "Catatan tindakan hemodialisis",
+	"category": "care",
+	"group": "Hemodialisis",
+	"sources": [
+		{
+			"citation": "Permenkes No. 812/Menkes/Per/VII/2010 tentang Penyelenggaraan Pelayanan Dialisis pada Fasilitas Pelayanan Kesehatan"
+		},
+		{
+			"citation": "National Kidney Foundation. KDOQI Clinical Practice Guideline for Hemodialysis Adequacy: 2015 Update. Am J Kidney Dis 2015;66:884-930",
+			"url": "https://pubmed.ncbi.nlm.nih.gov/26498416/"
+		},
+		{
+			"citation": "Permenkes No. 24 Tahun 2022 tentang Rekam Medis"
+		}
+	],
+	"sections": [
+		{
+			"title": "Sebelum tindakan",
+			"items": [
+				{
+					"id": "diagnosis",
+					"label": "Diagnosis",
+					"kind": "text"
+				},
+				{
+					"id": "session",
+					"label": "Hemodialisis ke",
+					"kind": "number",
+					"unit": "kali",
+					"min": 1,
+					"max": 5000,
+					"optional": true
+				},
+				{
+					"id": "schedule",
+					"label": "Jenis tindakan",
+					"kind": "choice",
+					"options": [
+						{
+							"value": "routine",
+							"label": "Rutin"
+						},
+						{
+							"value": "new",
+							"label": "Pertama kali"
+						},
+						{
+							"value": "urgent",
+							"label": "Cito"
+						}
+					]
+				},
+				{
+					"id": "dry_weight",
+					"label": "Berat badan kering",
+					"kind": "number",
+					"unit": "kg",
+					"min": 1,
+					"max": 350,
+					"optional": true,
+					"decimals": 1
+				},
+				{
+					"id": "weight_before",
+					"label": "Berat badan sebelum",
+					"kind": "number",
+					"unit": "kg",
+					"min": 1,
+					"max": 350,
+					"vital": "weight",
+					"decimals": 1
+				},
+				{
+					"id": "systolic",
+					"label": "Tekanan darah sistolik",
+					"kind": "number",
+					"unit": "mmHg",
+					"min": 30,
+					"max": 300,
+					"vital": "systolic",
+					"optional": true
+				},
+				{
+					"id": "diastolic",
+					"label": "Tekanan darah diastolik",
+					"kind": "number",
+					"unit": "mmHg",
+					"min": 10,
+					"max": 200,
+					"vital": "diastolic",
+					"optional": true
+				},
+				{
+					"id": "hbsag",
+					"label": "HBsAg",
+					"kind": "choice",
+					"options": [
+						{
+							"value": "negative",
+							"label": "Non reaktif"
+						},
+						{
+							"value": "reactive",
+							"label": "Reaktif"
+						},
+						{
+							"value": "unknown",
+							"label": "Belum diperiksa"
+						}
+					]
+				},
+				{
+					"id": "hcv",
+					"label": "Anti-HCV",
+					"kind": "choice",
+					"options": [
+						{
+							"value": "negative",
+							"label": "Non reaktif"
+						},
+						{
+							"value": "reactive",
+							"label": "Reaktif"
+						},
+						{
+							"value": "unknown",
+							"label": "Belum diperiksa"
+						}
+					]
+				},
+				{
+					"id": "hiv",
+					"label": "HIV",
+					"kind": "choice",
+					"options": [
+						{
+							"value": "negative",
+							"label": "Non reaktif"
+						},
+						{
+							"value": "reactive",
+							"label": "Reaktif"
+						},
+						{
+							"value": "unknown",
+							"label": "Belum diperiksa"
+						}
+					],
+					"optional": true
+				},
+				{
+					"id": "haemoglobin",
+					"label": "Hemoglobin",
+					"kind": "number",
+					"unit": "g/dL",
+					"min": 1,
+					"max": 25,
+					"optional": true,
+					"decimals": 1
+				},
+				{
+					"id": "urea_before",
+					"label": "Ureum sebelum",
+					"kind": "number",
+					"unit": "mg/dL",
+					"min": 1,
+					"max": 1000,
+					"optional": true
+				},
+				{
+					"id": "creatinine",
+					"label": "Kreatinin",
+					"kind": "number",
+					"unit": "mg/dL",
+					"min": 0,
+					"max": 50,
+					"optional": true,
+					"decimals": 1
+				}
+			]
+		},
+		{
+			"title": "Tindakan",
+			"items": [
+				{
+					"id": "access",
+					"label": "Akses vaskular",
+					"kind": "choice",
+					"options": [
+						{
+							"value": "fistula",
+							"label": "AV fistula"
+						},
+						{
+							"value": "graft",
+							"label": "AV graft"
+						},
+						{
+							"value": "tunnelled",
+							"label": "Kateter tunnel"
+						},
+						{
+							"value": "catheter",
+							"label": "Kateter sementara"
+						},
+						{
+							"value": "femoral",
+							"label": "Femoral"
+						}
+					]
+				},
+				{
+					"id": "dialyser",
+					"label": "Dialiser",
+					"kind": "text"
+				},
+				{
+					"id": "reuse",
+					"label": "Dialiser proses ulang",
+					"kind": "yes_no"
+				},
+				{
+					"id": "duration",
+					"label": "Lama tindakan",
+					"kind": "number",
+					"unit": "menit",
+					"min": 30,
+					"max": 900
+				},
+				{
+					"id": "blood_flow",
+					"label": "Aliran darah (Qb)",
+					"kind": "number",
+					"unit": "mL/menit",
+					"min": 50,
+					"max": 600
+				},
+				{
+					"id": "dialysate_flow",
+					"label": "Aliran dialisat (Qd)",
+					"kind": "number",
+					"unit": "mL/menit",
+					"min": 100,
+					"max": 1000
+				},
+				{
+					"id": "ultrafiltration",
+					"label": "Penarikan cairan",
+					"kind": "number",
+					"unit": "mL",
+					"min": 0,
+					"max": 10000
+				},
+				{
+					"id": "anticoagulant",
+					"label": "Antikoagulan",
+					"kind": "choice",
+					"options": [
+						{
+							"value": "heparin",
+							"label": "Heparin"
+						},
+						{
+							"value": "lmwh",
+							"label": "Heparin berat molekul rendah"
+						},
+						{
+							"value": "none",
+							"label": "Tanpa heparin"
+						}
+					]
+				},
+				{
+					"id": "transfusion",
+					"label": "Transfusi selama tindakan",
+					"kind": "number",
+					"unit": "kantong",
+					"min": 0,
+					"max": 10
+				},
+				{
+					"id": "drugs",
+					"label": "Obat selama tindakan",
+					"kind": "long_text",
+					"optional": true
+				}
+			]
+		},
+		{
+			"title": "Setelah tindakan",
+			"items": [
+				{
+					"id": "weight_after",
+					"label": "Berat badan setelah",
+					"kind": "number",
+					"unit": "kg",
+					"min": 1,
+					"max": 350,
+					"optional": true,
+					"decimals": 1
+				},
+				{
+					"id": "weight_change",
+					"label": "Turun berat badan",
+					"kind": "calculated",
+					"formula": "difference",
+					"from": ["weight_before", "weight_after"],
+					"unit": "kg",
+					"decimals": 1
+				},
+				{
+					"id": "urea_after",
+					"label": "Ureum setelah",
+					"kind": "number",
+					"unit": "mg/dL",
+					"min": 0,
+					"max": 1000,
+					"optional": true
+				},
+				{
+					"id": "kt_v",
+					"label": "Kt/V",
+					"kind": "number",
+					"unit": "per sesi",
+					"min": 0,
+					"max": 5,
+					"optional": true,
+					"decimals": 2
+				},
+				{
+					"id": "complication",
+					"label": "Komplikasi",
+					"kind": "multi",
+					"options": [
+						{
+							"value": "none",
+							"label": "Tidak ada"
+						},
+						{
+							"value": "hypotension",
+							"label": "Hipotensi"
+						},
+						{
+							"value": "cramp",
+							"label": "Kram"
+						},
+						{
+							"value": "nausea",
+							"label": "Mual atau muntah"
+						},
+						{
+							"value": "headache",
+							"label": "Sakit kepala"
+						},
+						{
+							"value": "chills",
+							"label": "Menggigil"
+						},
+						{
+							"value": "bleeding",
+							"label": "Perdarahan akses"
+						},
+						{
+							"value": "clotting",
+							"label": "Sirkuit membeku"
+						},
+						{
+							"value": "chest_pain",
+							"label": "Nyeri dada"
+						},
+						{
+							"value": "arrhythmia",
+							"label": "Aritmia"
+						},
+						{
+							"value": "other",
+							"label": "Lainnya"
+						}
+					]
+				},
+				{
+					"id": "note",
+					"label": "Catatan dan rencana",
+					"kind": "long_text",
+					"optional": true
+				}
+			]
+		}
+	],
+	"alerts": [
+		{
+			"when": {
+				"item": "complication",
+				"any_of": ["chest_pain", "arrhythmia"]
+			},
+			"label": "Nyeri dada atau aritmia saat hemodialisis",
+			"level": "critical",
+			"advice": "Hentikan tindakan bila perlu dan panggil dokter sekarang."
+		},
+		{
+			"when": {
+				"item": "kt_v",
+				"lt": 1.2
+			},
+			"label": "Kt/V di bawah 1,2",
+			"level": "high",
+			"advice": "Tinjau resep dialisis: lama, aliran darah, dialiser dan akses."
+		},
+		{
+			"when": {
+				"any": [
+					{
+						"item": "hbsag",
+						"is": "reactive"
+					},
+					{
+						"item": "hcv",
+						"is": "reactive"
+					},
+					{
+						"item": "hiv",
+						"is": "reactive"
+					}
+				]
+			},
+			"label": "Pemeriksaan infeksi reaktif",
+			"level": "high",
+			"advice": "Pakai mesin dan area sesuai kebijakan pencegahan infeksi unit dialisis."
+		},
+		{
+			"when": {
+				"item": "hbsag",
+				"is": "unknown"
+			},
+			"label": "HBsAg belum diperiksa",
+			"level": "moderate",
+			"advice": "Periksa sebelum memakai mesin bersama."
+		}
+	]
+}

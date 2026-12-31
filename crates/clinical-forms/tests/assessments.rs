@@ -378,3 +378,66 @@ fn phrases_are_kept_once_and_in_order() {
         [("nursing_problems", "form.answer_invalid")]
     );
 }
+
+#[test]
+fn a_transfusion_is_stopped_for_a_reaction() {
+    let c = filled("transfusion_monitoring", adult(40, "female"))
+        .set(json!({"two_checks": true, "temperature_before": 36.8, "signs": ["none"]}));
+    let worst = |given: Value| {
+        c.clone()
+            .set(given)
+            .run()
+            .result
+            .alerts
+            .iter()
+            .map(|a| a.level)
+            .max()
+    };
+    assert_eq!(worst(json!({"temperature": 37.7})), None, "below 38");
+    assert_eq!(worst(json!({"temperature": 38.0})), Some(Level::High));
+    let warm = json!({"temperature_before": 37.5, "temperature": 38.4});
+    assert_eq!(worst(warm), None, "it rose by less than one degree");
+    assert_eq!(worst(json!({"signs": ["itch"]})), Some(Level::Moderate));
+    let severe = json!({"signs": ["itch", "dyspnoea"]});
+    assert_eq!(worst(severe), Some(Level::Critical));
+    assert_eq!(worst(json!({"two_checks": false})), Some(Level::Critical));
+}
+
+#[test]
+fn dialysis_is_held_against_its_target() {
+    let c = filled("haemodialysis_session", adult(50, "male"))
+        .set(json!({"weight_before": 62.4, "weight_after": 60.1}));
+    let r = c.run();
+    assert_eq!(
+        r.answers.get("weight_change").and_then(Value::as_f64),
+        Some(2.3)
+    );
+    assert!(r.result.alerts.is_empty(), "{:?}", r.result.alerts);
+    let alerts = |v: Value| c.clone().set(v).run().result.alerts.len();
+    assert_eq!(alerts(json!({"kt_v": 1.2})), 0);
+    assert_eq!(alerts(json!({"kt_v": 1.19})), 1);
+    assert_eq!(alerts(json!({"hbsag": "reactive"})), 1);
+}
+
+/// Nine of the fourteen criteria of Statistics Indonesia.
+#[test]
+fn a_poor_household_meets_nine_criteria() {
+    let c = filled("social_aid_assessment", adult(50, "male")).set(json!({
+        "area": 10, "floor": "tile", "wall": "plaster", "toilet": "own"
+    }));
+    assert_eq!(score(&c, "criteria"), 0);
+    let eight = json!({
+        "low_education": true, "low_income": true, "area": 7.9, "floor": "earth",
+        "wall": "bare", "toilet": "shared", "lighting": "other", "water": "unprotected"
+    });
+    let c = c.set(eight);
+    assert_eq!(score(&c, "criteria"), 8);
+    assert_eq!(level(&c), Level::Normal);
+    let c = c.set(json!({"fuel": "wood"}));
+    assert_eq!(level(&c), Level::Moderate);
+    let c = c.set(json!({
+        "rare_protein": true, "few_meals": true, "few_clothes": true, "no_care": true,
+        "no_savings": true
+    }));
+    assert_eq!(score(&c, "criteria"), 14);
+}

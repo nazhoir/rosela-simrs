@@ -1,0 +1,300 @@
+{
+	"code": "pcra_monitoring",
+	"title": "Pemantauan keselamatan proyek",
+	"category": "construction",
+	"group": "Pembangunan dan renovasi",
+	"sources": [
+		{
+			"citation": "Standar Akreditasi Rumah Sakit, KMK No. HK.01.07/MENKES/1128/2022, bab Manajemen Fasilitas dan Keselamatan"
+		},
+		{
+			"citation": "Permenkes No. 66 Tahun 2016 tentang Keselamatan dan Kesehatan Kerja Rumah Sakit"
+		}
+	],
+	"sections": [
+		{
+			"title": "Temuan",
+			"items": [
+				{
+					"id": "fence",
+					"label": "Area kerja dibatasi dan terkunci",
+					"kind": "choice",
+					"options": [
+						{
+							"value": "yes",
+							"label": "Ya"
+						},
+						{
+							"value": "no",
+							"label": "Tidak"
+						},
+						{
+							"value": "na",
+							"label": "Tidak berlaku"
+						}
+					]
+				},
+				{
+					"id": "signage",
+					"label": "Rambu bahaya terpasang",
+					"kind": "choice",
+					"options": [
+						{
+							"value": "yes",
+							"label": "Ya"
+						},
+						{
+							"value": "no",
+							"label": "Tidak"
+						},
+						{
+							"value": "na",
+							"label": "Tidak berlaku"
+						}
+					]
+				},
+				{
+					"id": "ppe",
+					"label": "Pekerja memakai APD K3",
+					"kind": "choice",
+					"options": [
+						{
+							"value": "yes",
+							"label": "Ya"
+						},
+						{
+							"value": "no",
+							"label": "Tidak"
+						},
+						{
+							"value": "na",
+							"label": "Tidak berlaku"
+						}
+					]
+				},
+				{
+					"id": "permit",
+					"label": "Izin kerja masih berlaku",
+					"kind": "choice",
+					"options": [
+						{
+							"value": "yes",
+							"label": "Ya"
+						},
+						{
+							"value": "no",
+							"label": "Tidak"
+						},
+						{
+							"value": "na",
+							"label": "Tidak berlaku"
+						}
+					]
+				},
+				{
+					"id": "hot_work",
+					"label": "Pekerjaan panas diawasi dan ada APAR",
+					"kind": "choice",
+					"options": [
+						{
+							"value": "yes",
+							"label": "Ya"
+						},
+						{
+							"value": "no",
+							"label": "Tidak"
+						},
+						{
+							"value": "na",
+							"label": "Tidak berlaku"
+						}
+					]
+				},
+				{
+					"id": "evacuation",
+					"label": "Jalur evakuasi bebas hambatan",
+					"kind": "choice",
+					"options": [
+						{
+							"value": "yes",
+							"label": "Ya"
+						},
+						{
+							"value": "no",
+							"label": "Tidak"
+						},
+						{
+							"value": "na",
+							"label": "Tidak berlaku"
+						}
+					]
+				},
+				{
+					"id": "electric",
+					"label": "Instalasi listrik sementara aman",
+					"kind": "choice",
+					"options": [
+						{
+							"value": "yes",
+							"label": "Ya"
+						},
+						{
+							"value": "no",
+							"label": "Tidak"
+						},
+						{
+							"value": "na",
+							"label": "Tidak berlaku"
+						}
+					]
+				},
+				{
+					"id": "utility",
+					"label": "Pemadaman sesuai jadwal yang disetujui",
+					"kind": "choice",
+					"options": [
+						{
+							"value": "yes",
+							"label": "Ya"
+						},
+						{
+							"value": "no",
+							"label": "Tidak"
+						},
+						{
+							"value": "na",
+							"label": "Tidak berlaku"
+						}
+					]
+				},
+				{
+					"id": "noise",
+					"label": "Kebisingan dan getaran sesuai jam yang disepakati",
+					"kind": "choice",
+					"options": [
+						{
+							"value": "yes",
+							"label": "Ya"
+						},
+						{
+							"value": "no",
+							"label": "Tidak"
+						},
+						{
+							"value": "na",
+							"label": "Tidak berlaku"
+						}
+					]
+				},
+				{
+					"id": "material",
+					"label": "Bahan dan alat tersimpan aman",
+					"kind": "choice",
+					"options": [
+						{
+							"value": "yes",
+							"label": "Ya"
+						},
+						{
+							"value": "no",
+							"label": "Tidak"
+						},
+						{
+							"value": "na",
+							"label": "Tidak berlaku"
+						}
+					]
+				},
+				{
+					"id": "height",
+					"label": "Pengaman kerja di ketinggian dipakai",
+					"kind": "choice",
+					"options": [
+						{
+							"value": "yes",
+							"label": "Ya"
+						},
+						{
+							"value": "no",
+							"label": "Tidak"
+						},
+						{
+							"value": "na",
+							"label": "Tidak berlaku"
+						}
+					]
+				},
+				{
+					"id": "finding",
+					"label": "Temuan dan tindakan perbaikan",
+					"kind": "long_text",
+					"optional": true
+				},
+				{
+					"id": "contractor_on_site",
+					"label": "Wakil kontraktor di lokasi",
+					"kind": "text",
+					"optional": true
+				}
+			]
+		}
+	],
+	"alerts": [
+		{
+			"when": {
+				"any": [
+					{
+						"item": "evacuation",
+						"is": "no"
+					},
+					{
+						"item": "hot_work",
+						"is": "no"
+					},
+					{
+						"item": "height",
+						"is": "no"
+					}
+				]
+			},
+			"label": "Bahaya yang bisa mencelakai segera",
+			"level": "critical",
+			"advice": "Hentikan pekerjaan sampai diperbaiki."
+		}
+	],
+	"scope": "facility",
+	"measures": [
+		{
+			"id": "compliance",
+			"label": "Kepatuhan",
+			"count": [
+				"fence",
+				"signage",
+				"ppe",
+				"permit",
+				"hot_work",
+				"evacuation",
+				"electric",
+				"utility",
+				"noise",
+				"material",
+				"height"
+			],
+			"of": [
+				"fence",
+				"signage",
+				"ppe",
+				"permit",
+				"hot_work",
+				"evacuation",
+				"electric",
+				"utility",
+				"noise",
+				"material",
+				"height"
+			],
+			"per": 100,
+			"unit": "%"
+		}
+	]
+}

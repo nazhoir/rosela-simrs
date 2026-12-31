@@ -1,0 +1,522 @@
+{
+	"code": "pcra",
+	"title": "Pengkajian risiko pra konstruksi (PCRA)",
+	"category": "construction",
+	"group": "Pembangunan dan renovasi",
+	"sources": [
+		{
+			"citation": "Standar Akreditasi Rumah Sakit, KMK No. HK.01.07/MENKES/1128/2022, bab Manajemen Fasilitas dan Keselamatan"
+		},
+		{
+			"citation": "Permenkes No. 66 Tahun 2016 tentang Keselamatan dan Kesehatan Kerja Rumah Sakit"
+		}
+	],
+	"sections": [
+		{
+			"title": "Pekerjaan",
+			"items": [
+				{
+					"id": "work",
+					"label": "Uraian pekerjaan",
+					"kind": "long_text"
+				},
+				{
+					"id": "activities",
+					"label": "Jenis kegiatan",
+					"kind": "multi",
+					"options": [
+						{
+							"value": "inspection",
+							"label": "Pemeriksaan tanpa membongkar"
+						},
+						{
+							"value": "painting",
+							"label": "Pengecatan"
+						},
+						{
+							"value": "wall",
+							"label": "Membongkar atau membuat dinding"
+						},
+						{
+							"value": "ceiling",
+							"label": "Membuka plafon"
+						},
+						{
+							"value": "floor",
+							"label": "Membongkar lantai"
+						},
+						{
+							"value": "electrical",
+							"label": "Pekerjaan listrik"
+						},
+						{
+							"value": "plumbing",
+							"label": "Pekerjaan pipa dan air"
+						},
+						{
+							"value": "hvac",
+							"label": "Pekerjaan tata udara"
+						},
+						{
+							"value": "demolition",
+							"label": "Pembongkaran besar"
+						},
+						{
+							"value": "new_building",
+							"label": "Bangunan baru"
+						},
+						{
+							"value": "hot_work",
+							"label": "Pekerjaan panas atau las"
+						},
+						{
+							"value": "height",
+							"label": "Bekerja di ketinggian"
+						}
+					]
+				},
+				{
+					"id": "areas",
+					"label": "Area dan layanan yang terkena",
+					"kind": "long_text"
+				},
+				{
+					"id": "days",
+					"label": "Perkiraan lama pekerjaan",
+					"kind": "number",
+					"unit": "hari",
+					"min": 1,
+					"max": 3650
+				}
+			]
+		},
+		{
+			"title": "Tingkat risiko",
+			"items": [
+				{
+					"id": "air",
+					"label": "Debu dan kualitas udara",
+					"kind": "choice",
+					"options": [
+						{
+							"value": "none",
+							"label": "Tidak ada"
+						},
+						{
+							"value": "low",
+							"label": "Rendah"
+						},
+						{
+							"value": "medium",
+							"label": "Sedang"
+						},
+						{
+							"value": "high",
+							"label": "Tinggi"
+						}
+					]
+				},
+				{
+					"id": "infection",
+					"label": "Infeksi",
+					"kind": "choice",
+					"options": [
+						{
+							"value": "none",
+							"label": "Tidak ada"
+						},
+						{
+							"value": "low",
+							"label": "Rendah"
+						},
+						{
+							"value": "medium",
+							"label": "Sedang"
+						},
+						{
+							"value": "high",
+							"label": "Tinggi"
+						}
+					]
+				},
+				{
+					"id": "utility",
+					"label": "Gangguan listrik, air, gas medis atau data",
+					"kind": "choice",
+					"options": [
+						{
+							"value": "none",
+							"label": "Tidak ada"
+						},
+						{
+							"value": "low",
+							"label": "Rendah"
+						},
+						{
+							"value": "medium",
+							"label": "Sedang"
+						},
+						{
+							"value": "high",
+							"label": "Tinggi"
+						}
+					]
+				},
+				{
+					"id": "noise",
+					"label": "Kebisingan",
+					"kind": "choice",
+					"options": [
+						{
+							"value": "none",
+							"label": "Tidak ada"
+						},
+						{
+							"value": "low",
+							"label": "Rendah"
+						},
+						{
+							"value": "medium",
+							"label": "Sedang"
+						},
+						{
+							"value": "high",
+							"label": "Tinggi"
+						}
+					]
+				},
+				{
+					"id": "vibration",
+					"label": "Getaran",
+					"kind": "choice",
+					"options": [
+						{
+							"value": "none",
+							"label": "Tidak ada"
+						},
+						{
+							"value": "low",
+							"label": "Rendah"
+						},
+						{
+							"value": "medium",
+							"label": "Sedang"
+						},
+						{
+							"value": "high",
+							"label": "Tinggi"
+						}
+					]
+				},
+				{
+					"id": "hazmat",
+					"label": "Bahan berbahaya",
+					"kind": "choice",
+					"options": [
+						{
+							"value": "none",
+							"label": "Tidak ada"
+						},
+						{
+							"value": "low",
+							"label": "Rendah"
+						},
+						{
+							"value": "medium",
+							"label": "Sedang"
+						},
+						{
+							"value": "high",
+							"label": "Tinggi"
+						}
+					]
+				},
+				{
+					"id": "emergency",
+					"label": "Akses darurat dan evakuasi terhambat",
+					"kind": "choice",
+					"options": [
+						{
+							"value": "none",
+							"label": "Tidak ada"
+						},
+						{
+							"value": "low",
+							"label": "Rendah"
+						},
+						{
+							"value": "medium",
+							"label": "Sedang"
+						},
+						{
+							"value": "high",
+							"label": "Tinggi"
+						}
+					]
+				},
+				{
+					"id": "fire",
+					"label": "Kebakaran",
+					"kind": "choice",
+					"options": [
+						{
+							"value": "none",
+							"label": "Tidak ada"
+						},
+						{
+							"value": "low",
+							"label": "Rendah"
+						},
+						{
+							"value": "medium",
+							"label": "Sedang"
+						},
+						{
+							"value": "high",
+							"label": "Tinggi"
+						}
+					]
+				},
+				{
+					"id": "injury",
+					"label": "Kecelakaan pekerja, pasien atau pengunjung",
+					"kind": "choice",
+					"options": [
+						{
+							"value": "none",
+							"label": "Tidak ada"
+						},
+						{
+							"value": "low",
+							"label": "Rendah"
+						},
+						{
+							"value": "medium",
+							"label": "Sedang"
+						},
+						{
+							"value": "high",
+							"label": "Tinggi"
+						}
+					]
+				}
+			]
+		},
+		{
+			"title": "Pengendalian",
+			"items": [
+				{
+					"id": "requirements",
+					"label": "Persyaratan yang harus dipenuhi",
+					"kind": "multi",
+					"options": [
+						{
+							"value": "icra",
+							"label": "ICRA disetujui"
+						},
+						{
+							"value": "permit",
+							"label": "Izin kerja"
+						},
+						{
+							"value": "hot_permit",
+							"label": "Izin kerja panas"
+						},
+						{
+							"value": "induction",
+							"label": "Induksi keselamatan pekerja"
+						},
+						{
+							"value": "insurance",
+							"label": "Jaminan kecelakaan kerja"
+						},
+						{
+							"value": "barrier",
+							"label": "Pembatas area"
+						},
+						{
+							"value": "signage",
+							"label": "Rambu dan jalur alternatif"
+						},
+						{
+							"value": "shutdown",
+							"label": "Jadwal pemadaman disetujui unit terkait"
+						},
+						{
+							"value": "apar",
+							"label": "APAR di lokasi"
+						},
+						{
+							"value": "msds",
+							"label": "Lembar data keselamatan bahan"
+						}
+					]
+				},
+				{
+					"id": "control",
+					"label": "Rencana pengendalian risiko",
+					"kind": "long_text"
+				},
+				{
+					"id": "responsible",
+					"label": "Penanggung jawab lapangan",
+					"kind": "text"
+				},
+				{
+					"id": "note",
+					"label": "Keterangan",
+					"kind": "long_text",
+					"optional": true
+				}
+			]
+		}
+	],
+	"conclusions": [
+		{
+			"when": {
+				"any": [
+					{
+						"item": "air",
+						"is": "high"
+					},
+					{
+						"item": "infection",
+						"is": "high"
+					},
+					{
+						"item": "utility",
+						"is": "high"
+					},
+					{
+						"item": "noise",
+						"is": "high"
+					},
+					{
+						"item": "vibration",
+						"is": "high"
+					},
+					{
+						"item": "hazmat",
+						"is": "high"
+					},
+					{
+						"item": "emergency",
+						"is": "high"
+					},
+					{
+						"item": "fire",
+						"is": "high"
+					},
+					{
+						"item": "injury",
+						"is": "high"
+					}
+				]
+			},
+			"label": "Risiko tinggi",
+			"level": "high",
+			"advice": "Jangan mulai sebelum pengendalian terpasang dan disetujui pimpinan."
+		},
+		{
+			"when": {
+				"any": [
+					{
+						"item": "air",
+						"is": "medium"
+					},
+					{
+						"item": "infection",
+						"is": "medium"
+					},
+					{
+						"item": "utility",
+						"is": "medium"
+					},
+					{
+						"item": "noise",
+						"is": "medium"
+					},
+					{
+						"item": "vibration",
+						"is": "medium"
+					},
+					{
+						"item": "hazmat",
+						"is": "medium"
+					},
+					{
+						"item": "emergency",
+						"is": "medium"
+					},
+					{
+						"item": "fire",
+						"is": "medium"
+					},
+					{
+						"item": "injury",
+						"is": "medium"
+					}
+				]
+			},
+			"label": "Risiko sedang",
+			"level": "moderate",
+			"advice": "Mulai setelah pengendalian terpasang."
+		},
+		{
+			"when": {
+				"otherwise": true
+			},
+			"label": "Risiko rendah",
+			"level": "low"
+		}
+	],
+	"alerts": [
+		{
+			"when": {
+				"all": [
+					{
+						"item": "activities",
+						"is": "hot_work"
+					},
+					{
+						"not": {
+							"item": "requirements",
+							"is": "hot_permit"
+						}
+					}
+				]
+			},
+			"label": "Pekerjaan panas tanpa izin kerja panas",
+			"level": "critical",
+			"advice": "Terbitkan izin kerja panas dan siapkan APAR."
+		},
+		{
+			"when": {
+				"all": [
+					{
+						"any": [
+							{
+								"item": "infection",
+								"any_of": ["medium", "high"]
+							},
+							{
+								"item": "air",
+								"any_of": ["medium", "high"]
+							}
+						]
+					},
+					{
+						"not": {
+							"item": "requirements",
+							"is": "icra"
+						}
+					}
+				]
+			},
+			"label": "ICRA belum ada",
+			"level": "high",
+			"advice": "Isi pengkajian risiko infeksi (ICRA) sebelum mulai."
+		}
+	],
+	"scope": "facility"
+}
