@@ -15,6 +15,20 @@ with a name and a phone number, up to a year ahead.
 - **Absent** is worked out: an appointment still open after its day.
 - Nothing is sent to the patient. The phone number is there to call when a doctor is away.
 
+## Check-ups for companies
+
+A company books a check-up for its people in one go (page "MCU perusahaan"): the company, a polyclinic,
+a day and a pasted list of names, phone numbers and employee numbers. The company is one of the
+guarantors. Each person gets an appointment without a doctor's schedule, so on the day they are
+registered, queue and are seen like anyone else, and a new patient record is only made when they come.
+
+What the company pays is put on its account at the cashier, person by person, and billed together (see
+[Receivables](receivables.md)). When the results of a person are ready, the desk marks it on the booking.
+
+The doctor fills in the form "Pemeriksaan kesehatan berkala (medical check-up)". It ends in whether the
+person is fit for the work. The booking shows a company nothing about health, and a report to a company
+should name fitness and restrictions, not a diagnosis.
+
 ## Referrals
 
 `visit.referral` holds the letter a patient came with (one a visit) and the facilities a patient was sent

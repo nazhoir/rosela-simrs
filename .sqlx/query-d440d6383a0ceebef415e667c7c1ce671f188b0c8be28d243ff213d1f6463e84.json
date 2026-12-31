@@ -1,0 +1,92 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT k.id, k.number, k.guarantor_id, g.name AS guarantor_name, k.unit_id,\n                  n.name AS unit_name, k.day, k.note, u.display_name AS created_by_name,\n                  count(a.id) AS \"people!\",\n                  count(a.id) FILTER (WHERE a.status = 'arrived') AS \"arrived!\",\n                  count(a.results_at) AS \"ready!\"\n           FROM visit.checkup k\n           JOIN billing.guarantor g ON g.id = k.guarantor_id\n           JOIN core.unit n ON n.id = k.unit_id\n           JOIN iam.user_account u ON u.id = k.created_by\n           LEFT JOIN visit.appointment a ON a.checkup_id = k.id AND a.status <> 'cancelled'\n           WHERE k.facility_id = $1 AND ($2::uuid IS NULL OR k.id = $2)\n             AND ($3::uuid IS NULL OR k.guarantor_id = $3)\n             AND ($4::date IS NULL OR k.day BETWEEN $4 AND $5)\n           GROUP BY k.id, g.name, n.name, u.display_name\n           ORDER BY k.day DESC, k.number DESC LIMIT 500",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 1,
+        "name": "number",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 2,
+        "name": "guarantor_id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 3,
+        "name": "guarantor_name",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 4,
+        "name": "unit_id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 5,
+        "name": "unit_name",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 6,
+        "name": "day",
+        "type_info": "Date"
+      },
+      {
+        "ordinal": 7,
+        "name": "note",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 8,
+        "name": "created_by_name",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 9,
+        "name": "people!",
+        "type_info": "Int8"
+      },
+      {
+        "ordinal": 10,
+        "name": "arrived!",
+        "type_info": "Int8"
+      },
+      {
+        "ordinal": 11,
+        "name": "ready!",
+        "type_info": "Int8"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid",
+        "Uuid",
+        "Date",
+        "Date"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      true,
+      false,
+      null,
+      null,
+      null
+    ]
+  },
+  "hash": "d440d6383a0ceebef415e667c7c1ce671f188b0c8be28d243ff213d1f6463e84"
+}

@@ -6953,6 +6953,397 @@
         }
       }
     },
+    "/api/v1/facilities/{facility_id}/checkups": {
+      "get": {
+        "tags": [
+          "planning"
+        ],
+        "summary": "Check-ups booked by companies",
+        "operationId": "listCheckups",
+        "parameters": [
+          {
+            "name": "facility_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "guarantor_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "from",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          },
+          {
+            "name": "to",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/List_Checkup"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "planning"
+        ],
+        "summary": "Books a check-up for the people of a company",
+        "operationId": "createCheckup",
+        "parameters": [
+          {
+            "name": "facility_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CheckupInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CheckupDetail"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/facilities/{facility_id}/checkups/{checkup_id}": {
+      "get": {
+        "tags": [
+          "planning"
+        ],
+        "summary": "A check-up with its people",
+        "operationId": "getCheckup",
+        "parameters": [
+          {
+            "name": "facility_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "checkup_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CheckupDetail"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/facilities/{facility_id}/checkups/{checkup_id}/people": {
+      "post": {
+        "tags": [
+          "planning"
+        ],
+        "summary": "Adds people to a check-up",
+        "operationId": "addCheckupPeople",
+        "parameters": [
+          {
+            "name": "facility_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "checkup_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CheckupPeopleInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CheckupDetail"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/facilities/{facility_id}/checkups/{checkup_id}/people/{appointment_id}/results": {
+      "post": {
+        "tags": [
+          "planning"
+        ],
+        "summary": "The results of a person are ready, or not after all",
+        "operationId": "setCheckupResults",
+        "parameters": [
+          {
+            "name": "facility_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "checkup_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "appointment_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CheckupResults"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CheckupDetail"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/facilities/{facility_id}/claims": {
       "get": {
         "tags": [
@@ -47474,6 +47865,234 @@
           }
         }
       },
+      "Checkup": {
+        "type": "object",
+        "required": [
+          "id",
+          "number",
+          "guarantor_id",
+          "guarantor_name",
+          "unit_id",
+          "unit_name",
+          "day",
+          "created_by_name",
+          "people",
+          "arrived",
+          "ready"
+        ],
+        "properties": {
+          "arrived": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "created_by_name": {
+            "type": "string"
+          },
+          "day": {
+            "type": "string",
+            "format": "date"
+          },
+          "guarantor_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "guarantor_name": {
+            "type": "string"
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "note": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "number": {
+            "type": "string"
+          },
+          "people": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Without who was cancelled."
+          },
+          "ready": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Whose results are ready."
+          },
+          "unit_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "unit_name": {
+            "type": "string"
+          }
+        }
+      },
+      "CheckupDetail": {
+        "type": "object",
+        "required": [
+          "checkup",
+          "list"
+        ],
+        "properties": {
+          "checkup": {
+            "$ref": "#/components/schemas/Checkup"
+          },
+          "list": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CheckupPerson"
+            }
+          }
+        }
+      },
+      "CheckupInput": {
+        "type": "object",
+        "required": [
+          "guarantor_id",
+          "unit_id",
+          "day",
+          "people"
+        ],
+        "properties": {
+          "day": {
+            "type": "string",
+            "format": "date"
+          },
+          "guarantor_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "note": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "people": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CheckupPersonInput"
+            }
+          },
+          "unit_id": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      },
+      "CheckupPeopleInput": {
+        "type": "object",
+        "required": [
+          "people"
+        ],
+        "properties": {
+          "people": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CheckupPersonInput"
+            }
+          }
+        }
+      },
+      "CheckupPerson": {
+        "type": "object",
+        "required": [
+          "id",
+          "full_name",
+          "status"
+        ],
+        "properties": {
+          "employee_no": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "The person's number at the company."
+          },
+          "full_name": {
+            "type": "string"
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "description": "The appointment of the person."
+          },
+          "mrn": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "patient_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
+          },
+          "phone": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "results_at": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
+          "status": {
+            "$ref": "#/components/schemas/AppointmentStatus"
+          },
+          "visit_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
+          }
+        }
+      },
+      "CheckupPersonInput": {
+        "type": "object",
+        "required": [
+          "full_name"
+        ],
+        "properties": {
+          "employee_no": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "full_name": {
+            "type": "string"
+          },
+          "phone": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        }
+      },
+      "CheckupResults": {
+        "type": "object",
+        "required": [
+          "ready"
+        ],
+        "properties": {
+          "ready": {
+            "type": "boolean"
+          }
+        }
+      },
       "Claim": {
         "type": "object",
         "required": [
@@ -61169,6 +61788,84 @@
                 },
                 "phase": {
                   "$ref": "#/components/schemas/ChecklistPhase"
+                }
+              }
+            }
+          }
+        }
+      },
+      "List_Checkup": {
+        "type": "object",
+        "description": "Wrapper for list responses, leaving room for a cursor later.",
+        "required": [
+          "items"
+        ],
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "id",
+                "number",
+                "guarantor_id",
+                "guarantor_name",
+                "unit_id",
+                "unit_name",
+                "day",
+                "created_by_name",
+                "people",
+                "arrived",
+                "ready"
+              ],
+              "properties": {
+                "arrived": {
+                  "type": "integer",
+                  "format": "int64"
+                },
+                "created_by_name": {
+                  "type": "string"
+                },
+                "day": {
+                  "type": "string",
+                  "format": "date"
+                },
+                "guarantor_id": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "guarantor_name": {
+                  "type": "string"
+                },
+                "id": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "note": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "number": {
+                  "type": "string"
+                },
+                "people": {
+                  "type": "integer",
+                  "format": "int64",
+                  "description": "Without who was cancelled."
+                },
+                "ready": {
+                  "type": "integer",
+                  "format": "int64",
+                  "description": "Whose results are ready."
+                },
+                "unit_id": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "unit_name": {
+                  "type": "string"
                 }
               }
             }

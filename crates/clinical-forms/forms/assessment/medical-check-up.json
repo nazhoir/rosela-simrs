@@ -1,0 +1,1076 @@
+{
+	"code": "medical_check_up",
+	"title": "Pemeriksaan kesehatan berkala (medical check-up)",
+	"category": "assessment",
+	"group": "Pengkajian medis",
+	"author": "doctor",
+	"sources": [
+		{
+			"citation": "Permenaker No. Per.02/MEN/1980 tentang Pemeriksaan Kesehatan Tenaga Kerja dalam Penyelenggaraan Keselamatan Kerja"
+		},
+		{
+			"citation": "Permenkes No. 56 Tahun 2016 tentang Penyelenggaraan Pelayanan Penyakit Akibat Kerja"
+		},
+		{
+			"citation": "Permenkes No. 24 Tahun 2022 tentang Rekam Medis"
+		}
+	],
+	"sections": [
+		{
+			"title": "Riwayat",
+			"items": [
+				{
+					"id": "purpose",
+					"label": "Tujuan pemeriksaan",
+					"kind": "choice",
+					"options": [
+						{
+							"value": "pre",
+							"label": "Sebelum bekerja"
+						},
+						{
+							"value": "periodic",
+							"label": "Berkala"
+						},
+						{
+							"value": "special",
+							"label": "Khusus"
+						},
+						{
+							"value": "personal",
+							"label": "Atas permintaan sendiri"
+						},
+						{
+							"value": "other",
+							"label": "Lainnya"
+						}
+					]
+				},
+				{
+					"id": "occupation",
+					"label": "Pekerjaan dan bagian",
+					"kind": "text",
+					"optional": true
+				},
+				{
+					"id": "exposure",
+					"label": "Pajanan di tempat kerja",
+					"kind": "multi",
+					"options": [
+						{
+							"value": "none",
+							"label": "Tidak ada"
+						},
+						{
+							"value": "noise",
+							"label": "Bising"
+						},
+						{
+							"value": "dust",
+							"label": "Debu"
+						},
+						{
+							"value": "chemical",
+							"label": "Bahan kimia"
+						},
+						{
+							"value": "radiation",
+							"label": "Radiasi"
+						},
+						{
+							"value": "heat",
+							"label": "Panas"
+						},
+						{
+							"value": "height",
+							"label": "Ketinggian"
+						},
+						{
+							"value": "lifting",
+							"label": "Mengangkat beban"
+						},
+						{
+							"value": "night",
+							"label": "Kerja malam"
+						},
+						{
+							"value": "biological",
+							"label": "Bahan biologi"
+						},
+						{
+							"value": "screen",
+							"label": "Layar komputer"
+						}
+					]
+				},
+				{
+					"id": "complaint",
+					"label": "Keluhan sekarang",
+					"kind": "long_text"
+				},
+				{
+					"id": "past_illness",
+					"label": "Riwayat penyakit dahulu, operasi dan rawat inap",
+					"kind": "long_text"
+				},
+				{
+					"id": "family_illness",
+					"label": "Riwayat penyakit keluarga",
+					"kind": "long_text",
+					"optional": true
+				},
+				{
+					"id": "medication",
+					"label": "Obat yang sedang dipakai",
+					"kind": "long_text",
+					"optional": true
+				},
+				{
+					"id": "allergy",
+					"label": "Riwayat alergi",
+					"kind": "text",
+					"optional": true
+				},
+				{
+					"id": "smoking",
+					"label": "Merokok",
+					"kind": "choice",
+					"options": [
+						{
+							"value": "never",
+							"label": "Tidak pernah"
+						},
+						{
+							"value": "former",
+							"label": "Sudah berhenti"
+						},
+						{
+							"value": "current",
+							"label": "Masih merokok"
+						}
+					]
+				},
+				{
+					"id": "cigarettes",
+					"label": "Jumlah rokok",
+					"kind": "number",
+					"unit": "batang/hari",
+					"min": 1,
+					"max": 100,
+					"optional": true,
+					"show_if": {
+						"item": "smoking",
+						"is": "current"
+					}
+				},
+				{
+					"id": "alcohol",
+					"label": "Minum alkohol",
+					"kind": "choice",
+					"options": [
+						{
+							"value": "never",
+							"label": "Tidak"
+						},
+						{
+							"value": "sometimes",
+							"label": "Kadang"
+						},
+						{
+							"value": "often",
+							"label": "Sering"
+						}
+					]
+				},
+				{
+					"id": "exercise",
+					"label": "Olahraga",
+					"kind": "choice",
+					"options": [
+						{
+							"value": "none",
+							"label": "Tidak"
+						},
+						{
+							"value": "one",
+							"label": "1 sampai 2 kali seminggu"
+						},
+						{
+							"value": "three",
+							"label": "3 kali seminggu atau lebih"
+						}
+					]
+				}
+			]
+		},
+		{
+			"title": "Tanda vital dan keadaan umum",
+			"items": [
+				{
+					"id": "general_state",
+					"label": "Keadaan umum",
+					"kind": "choice",
+					"options": [
+						{
+							"value": "good",
+							"label": "Baik"
+						},
+						{
+							"value": "moderate",
+							"label": "Tampak sakit sedang"
+						},
+						{
+							"value": "poor",
+							"label": "Tampak sakit berat"
+						}
+					]
+				},
+				{
+					"id": "consciousness",
+					"label": "Kesadaran",
+					"kind": "choice",
+					"options": [
+						{
+							"value": "alert",
+							"label": "Sadar penuh"
+						},
+						{
+							"value": "apathetic",
+							"label": "Apatis"
+						},
+						{
+							"value": "somnolent",
+							"label": "Somnolen"
+						},
+						{
+							"value": "stupor",
+							"label": "Sopor"
+						},
+						{
+							"value": "coma",
+							"label": "Koma"
+						}
+					]
+				},
+				{
+					"id": "systolic",
+					"label": "Tekanan darah sistolik",
+					"kind": "number",
+					"unit": "mmHg",
+					"min": 30,
+					"max": 300,
+					"vital": "systolic",
+					"optional": true
+				},
+				{
+					"id": "diastolic",
+					"label": "Tekanan darah diastolik",
+					"kind": "number",
+					"unit": "mmHg",
+					"min": 10,
+					"max": 200,
+					"vital": "diastolic",
+					"optional": true
+				},
+				{
+					"id": "pulse",
+					"label": "Nadi",
+					"kind": "number",
+					"unit": "x/menit",
+					"min": 10,
+					"max": 300,
+					"vital": "pulse",
+					"optional": true
+				},
+				{
+					"id": "respiratory_rate",
+					"label": "Pernapasan",
+					"kind": "number",
+					"unit": "x/menit",
+					"min": 2,
+					"max": 150,
+					"vital": "respiratory_rate",
+					"optional": true
+				},
+				{
+					"id": "temperature",
+					"label": "Suhu",
+					"kind": "number",
+					"unit": "°C",
+					"min": 25,
+					"max": 45,
+					"vital": "temperature",
+					"optional": true,
+					"decimals": 1
+				},
+				{
+					"id": "spo2",
+					"label": "Saturasi oksigen",
+					"kind": "number",
+					"unit": "%",
+					"min": 30,
+					"max": 100,
+					"vital": "spo2",
+					"optional": true
+				},
+				{
+					"id": "weight",
+					"label": "Berat badan",
+					"kind": "number",
+					"unit": "kg",
+					"min": 1,
+					"max": 350,
+					"vital": "weight",
+					"optional": true,
+					"decimals": 1
+				},
+				{
+					"id": "height",
+					"label": "Tinggi badan",
+					"kind": "number",
+					"unit": "cm",
+					"min": 30,
+					"max": 250,
+					"vital": "height",
+					"optional": true,
+					"decimals": 1
+				},
+				{
+					"id": "bmi",
+					"label": "IMT",
+					"kind": "calculated",
+					"formula": "bmi",
+					"from": ["weight", "height"],
+					"unit": "kg/m²",
+					"decimals": 1
+				},
+				{
+					"id": "waist",
+					"label": "Lingkar pinggang",
+					"kind": "number",
+					"unit": "cm",
+					"min": 30,
+					"max": 250,
+					"optional": true,
+					"decimals": 1
+				}
+			]
+		},
+		{
+			"title": "Mata dan telinga",
+			"items": [
+				{
+					"id": "vision_right",
+					"label": "Visus kanan",
+					"kind": "text"
+				},
+				{
+					"id": "vision_left",
+					"label": "Visus kiri",
+					"kind": "text"
+				},
+				{
+					"id": "glasses",
+					"label": "Memakai kacamata atau lensa kontak",
+					"kind": "yes_no"
+				},
+				{
+					"id": "colour",
+					"label": "Penglihatan warna",
+					"kind": "choice",
+					"options": [
+						{
+							"value": "normal",
+							"label": "Normal"
+						},
+						{
+							"value": "partial",
+							"label": "Buta warna parsial"
+						},
+						{
+							"value": "total",
+							"label": "Buta warna total"
+						},
+						{
+							"value": "skipped",
+							"label": "Tidak diperiksa"
+						}
+					]
+				},
+				{
+					"id": "visual_field",
+					"label": "Lapang pandang",
+					"kind": "choice",
+					"options": [
+						{
+							"value": "normal",
+							"label": "Normal"
+						},
+						{
+							"value": "abnormal",
+							"label": "Tidak normal"
+						},
+						{
+							"value": "skipped",
+							"label": "Tidak diperiksa"
+						}
+					]
+				},
+				{
+					"id": "hearing",
+					"label": "Pendengaran",
+					"kind": "choice",
+					"options": [
+						{
+							"value": "normal",
+							"label": "Normal"
+						},
+						{
+							"value": "abnormal",
+							"label": "Tidak normal"
+						},
+						{
+							"value": "skipped",
+							"label": "Tidak diperiksa"
+						}
+					]
+				},
+				{
+					"id": "eardrum",
+					"label": "Liang telinga dan gendang telinga",
+					"kind": "choice",
+					"options": [
+						{
+							"value": "normal",
+							"label": "Normal"
+						},
+						{
+							"value": "abnormal",
+							"label": "Tidak normal"
+						},
+						{
+							"value": "skipped",
+							"label": "Tidak diperiksa"
+						}
+					]
+				}
+			]
+		},
+		{
+			"title": "Pemeriksaan fisik",
+			"items": [
+				{
+					"id": "ex_head",
+					"label": "Kepala",
+					"kind": "choice",
+					"options": [
+						{
+							"value": "normal",
+							"label": "Normal"
+						},
+						{
+							"value": "abnormal",
+							"label": "Tidak normal"
+						},
+						{
+							"value": "skipped",
+							"label": "Tidak diperiksa"
+						}
+					]
+				},
+				{
+					"id": "ex_eyes",
+					"label": "Mata",
+					"kind": "choice",
+					"options": [
+						{
+							"value": "normal",
+							"label": "Normal"
+						},
+						{
+							"value": "abnormal",
+							"label": "Tidak normal"
+						},
+						{
+							"value": "skipped",
+							"label": "Tidak diperiksa"
+						}
+					]
+				},
+				{
+					"id": "ex_ent",
+					"label": "THT",
+					"kind": "choice",
+					"options": [
+						{
+							"value": "normal",
+							"label": "Normal"
+						},
+						{
+							"value": "abnormal",
+							"label": "Tidak normal"
+						},
+						{
+							"value": "skipped",
+							"label": "Tidak diperiksa"
+						}
+					]
+				},
+				{
+					"id": "ex_mouth",
+					"label": "Gigi dan mulut",
+					"kind": "choice",
+					"options": [
+						{
+							"value": "normal",
+							"label": "Normal"
+						},
+						{
+							"value": "abnormal",
+							"label": "Tidak normal"
+						},
+						{
+							"value": "skipped",
+							"label": "Tidak diperiksa"
+						}
+					]
+				},
+				{
+					"id": "ex_neck",
+					"label": "Leher",
+					"kind": "choice",
+					"options": [
+						{
+							"value": "normal",
+							"label": "Normal"
+						},
+						{
+							"value": "abnormal",
+							"label": "Tidak normal"
+						},
+						{
+							"value": "skipped",
+							"label": "Tidak diperiksa"
+						}
+					]
+				},
+				{
+					"id": "ex_lymph",
+					"label": "Kelenjar getah bening",
+					"kind": "choice",
+					"options": [
+						{
+							"value": "normal",
+							"label": "Normal"
+						},
+						{
+							"value": "abnormal",
+							"label": "Tidak normal"
+						},
+						{
+							"value": "skipped",
+							"label": "Tidak diperiksa"
+						}
+					]
+				},
+				{
+					"id": "ex_chest",
+					"label": "Toraks",
+					"kind": "choice",
+					"options": [
+						{
+							"value": "normal",
+							"label": "Normal"
+						},
+						{
+							"value": "abnormal",
+							"label": "Tidak normal"
+						},
+						{
+							"value": "skipped",
+							"label": "Tidak diperiksa"
+						}
+					]
+				},
+				{
+					"id": "ex_heart",
+					"label": "Jantung",
+					"kind": "choice",
+					"options": [
+						{
+							"value": "normal",
+							"label": "Normal"
+						},
+						{
+							"value": "abnormal",
+							"label": "Tidak normal"
+						},
+						{
+							"value": "skipped",
+							"label": "Tidak diperiksa"
+						}
+					]
+				},
+				{
+					"id": "ex_lungs",
+					"label": "Paru",
+					"kind": "choice",
+					"options": [
+						{
+							"value": "normal",
+							"label": "Normal"
+						},
+						{
+							"value": "abnormal",
+							"label": "Tidak normal"
+						},
+						{
+							"value": "skipped",
+							"label": "Tidak diperiksa"
+						}
+					]
+				},
+				{
+					"id": "ex_abdomen",
+					"label": "Abdomen",
+					"kind": "choice",
+					"options": [
+						{
+							"value": "normal",
+							"label": "Normal"
+						},
+						{
+							"value": "abnormal",
+							"label": "Tidak normal"
+						},
+						{
+							"value": "skipped",
+							"label": "Tidak diperiksa"
+						}
+					]
+				},
+				{
+					"id": "ex_back",
+					"label": "Punggung dan tulang belakang",
+					"kind": "choice",
+					"options": [
+						{
+							"value": "normal",
+							"label": "Normal"
+						},
+						{
+							"value": "abnormal",
+							"label": "Tidak normal"
+						},
+						{
+							"value": "skipped",
+							"label": "Tidak diperiksa"
+						}
+					]
+				},
+				{
+					"id": "ex_genital",
+					"label": "Genital dan anus",
+					"kind": "choice",
+					"options": [
+						{
+							"value": "normal",
+							"label": "Normal"
+						},
+						{
+							"value": "abnormal",
+							"label": "Tidak normal"
+						},
+						{
+							"value": "skipped",
+							"label": "Tidak diperiksa"
+						}
+					]
+				},
+				{
+					"id": "ex_limbs",
+					"label": "Ekstremitas",
+					"kind": "choice",
+					"options": [
+						{
+							"value": "normal",
+							"label": "Normal"
+						},
+						{
+							"value": "abnormal",
+							"label": "Tidak normal"
+						},
+						{
+							"value": "skipped",
+							"label": "Tidak diperiksa"
+						}
+					]
+				},
+				{
+					"id": "ex_skin",
+					"label": "Kulit",
+					"kind": "choice",
+					"options": [
+						{
+							"value": "normal",
+							"label": "Normal"
+						},
+						{
+							"value": "abnormal",
+							"label": "Tidak normal"
+						},
+						{
+							"value": "skipped",
+							"label": "Tidak diperiksa"
+						}
+					]
+				},
+				{
+					"id": "ex_neuro",
+					"label": "Neurologis",
+					"kind": "choice",
+					"options": [
+						{
+							"value": "normal",
+							"label": "Normal"
+						},
+						{
+							"value": "abnormal",
+							"label": "Tidak normal"
+						},
+						{
+							"value": "skipped",
+							"label": "Tidak diperiksa"
+						}
+					]
+				},
+				{
+					"id": "ex_note",
+					"label": "Penjelasan temuan yang tidak normal",
+					"kind": "long_text",
+					"phrases": "examination",
+					"optional": true
+				}
+			]
+		},
+		{
+			"title": "Pemeriksaan penunjang",
+			"items": [
+				{
+					"id": "laboratory",
+					"label": "Laboratorium",
+					"kind": "long_text",
+					"optional": true
+				},
+				{
+					"id": "radiology",
+					"label": "Radiologi",
+					"kind": "long_text",
+					"optional": true
+				},
+				{
+					"id": "ecg",
+					"label": "EKG",
+					"kind": "choice",
+					"options": [
+						{
+							"value": "normal",
+							"label": "Normal"
+						},
+						{
+							"value": "abnormal",
+							"label": "Tidak normal"
+						},
+						{
+							"value": "skipped",
+							"label": "Tidak dilakukan"
+						}
+					]
+				},
+				{
+					"id": "ecg_note",
+					"label": "Hasil EKG",
+					"kind": "text",
+					"show_if": {
+						"item": "ecg",
+						"is": "abnormal"
+					}
+				},
+				{
+					"id": "spirometry",
+					"label": "Spirometri",
+					"kind": "choice",
+					"options": [
+						{
+							"value": "normal",
+							"label": "Normal"
+						},
+						{
+							"value": "abnormal",
+							"label": "Tidak normal"
+						},
+						{
+							"value": "skipped",
+							"label": "Tidak dilakukan"
+						}
+					]
+				},
+				{
+					"id": "spirometry_note",
+					"label": "Hasil Spirometri",
+					"kind": "text",
+					"show_if": {
+						"item": "spirometry",
+						"is": "abnormal"
+					}
+				},
+				{
+					"id": "audiometry",
+					"label": "Audiometri",
+					"kind": "choice",
+					"options": [
+						{
+							"value": "normal",
+							"label": "Normal"
+						},
+						{
+							"value": "abnormal",
+							"label": "Tidak normal"
+						},
+						{
+							"value": "skipped",
+							"label": "Tidak dilakukan"
+						}
+					]
+				},
+				{
+					"id": "audiometry_note",
+					"label": "Hasil Audiometri",
+					"kind": "text",
+					"show_if": {
+						"item": "audiometry",
+						"is": "abnormal"
+					}
+				},
+				{
+					"id": "treadmill",
+					"label": "Treadmill",
+					"kind": "choice",
+					"options": [
+						{
+							"value": "normal",
+							"label": "Normal"
+						},
+						{
+							"value": "abnormal",
+							"label": "Tidak normal"
+						},
+						{
+							"value": "skipped",
+							"label": "Tidak dilakukan"
+						}
+					]
+				},
+				{
+					"id": "treadmill_note",
+					"label": "Hasil Treadmill",
+					"kind": "text",
+					"show_if": {
+						"item": "treadmill",
+						"is": "abnormal"
+					}
+				},
+				{
+					"id": "romberg",
+					"label": "Tes Romberg",
+					"kind": "choice",
+					"options": [
+						{
+							"value": "normal",
+							"label": "Normal"
+						},
+						{
+							"value": "abnormal",
+							"label": "Tidak normal"
+						},
+						{
+							"value": "skipped",
+							"label": "Tidak dilakukan"
+						}
+					]
+				},
+				{
+					"id": "romberg_note",
+					"label": "Hasil Tes Romberg",
+					"kind": "text",
+					"show_if": {
+						"item": "romberg",
+						"is": "abnormal"
+					}
+				},
+				{
+					"id": "back_strength",
+					"label": "Kekuatan otot punggung",
+					"kind": "choice",
+					"options": [
+						{
+							"value": "normal",
+							"label": "Normal"
+						},
+						{
+							"value": "abnormal",
+							"label": "Tidak normal"
+						},
+						{
+							"value": "skipped",
+							"label": "Tidak dilakukan"
+						}
+					]
+				},
+				{
+					"id": "back_strength_note",
+					"label": "Hasil Kekuatan otot punggung",
+					"kind": "text",
+					"show_if": {
+						"item": "back_strength",
+						"is": "abnormal"
+					}
+				},
+				{
+					"id": "abi",
+					"label": "Ankle brachial index",
+					"kind": "choice",
+					"options": [
+						{
+							"value": "normal",
+							"label": "Normal"
+						},
+						{
+							"value": "abnormal",
+							"label": "Tidak normal"
+						},
+						{
+							"value": "skipped",
+							"label": "Tidak dilakukan"
+						}
+					]
+				},
+				{
+					"id": "abi_note",
+					"label": "Hasil Ankle brachial index",
+					"kind": "text",
+					"show_if": {
+						"item": "abi",
+						"is": "abnormal"
+					}
+				},
+				{
+					"id": "other_tests",
+					"label": "Pemeriksaan lain",
+					"kind": "long_text",
+					"optional": true
+				}
+			]
+		},
+		{
+			"title": "Kesimpulan",
+			"items": [
+				{
+					"id": "findings",
+					"label": "Kelainan yang ditemukan",
+					"kind": "long_text"
+				},
+				{
+					"id": "fitness",
+					"label": "Kelaikan bekerja",
+					"kind": "choice",
+					"options": [
+						{
+							"value": "fit",
+							"label": "Laik bekerja"
+						},
+						{
+							"value": "restricted",
+							"label": "Laik bekerja dengan catatan"
+						},
+						{
+							"value": "temporary",
+							"label": "Sementara belum laik bekerja"
+						},
+						{
+							"value": "unfit",
+							"label": "Tidak laik bekerja"
+						},
+						{
+							"value": "none",
+							"label": "Tidak dinilai"
+						}
+					]
+				},
+				{
+					"id": "restriction",
+					"label": "Catatan atau pembatasan pekerjaan",
+					"kind": "long_text",
+					"show_if": {
+						"item": "fitness",
+						"any_of": ["restricted", "temporary", "unfit"]
+					}
+				},
+				{
+					"id": "advice",
+					"label": "Anjuran",
+					"kind": "long_text",
+					"phrases": "education"
+				},
+				{
+					"id": "work_related",
+					"label": "Diduga penyakit akibat kerja",
+					"kind": "yes_no"
+				},
+				{
+					"id": "next_on",
+					"label": "Pemeriksaan berikutnya",
+					"kind": "date",
+					"optional": true
+				}
+			]
+		}
+	],
+	"alerts": [
+		{
+			"when": {
+				"any": [
+					{
+						"item": "systolic",
+						"gte": 180
+					},
+					{
+						"item": "diastolic",
+						"gte": 120
+					}
+				]
+			},
+			"label": "Tekanan darah sangat tinggi",
+			"level": "critical",
+			"advice": "Nilai segera apakah ada kerusakan organ. Jangan tunggu laporan MCU selesai."
+		},
+		{
+			"when": {
+				"item": "work_related",
+				"is": true
+			},
+			"label": "Diduga penyakit akibat kerja",
+			"level": "high",
+			"advice": "Tegakkan diagnosis penyakit akibat kerja dan laporkan sesuai ketentuan."
+		},
+		{
+			"when": {
+				"item": "fitness",
+				"any_of": ["temporary", "unfit"]
+			},
+			"label": "Tidak laik bekerja",
+			"level": "high",
+			"advice": "Jelaskan alasannya kepada pekerja. Kepada perusahaan cukup kelaikan dan pembatasannya, bukan diagnosisnya."
+		}
+	]
+}

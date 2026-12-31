@@ -1,0 +1,18 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE visit.appointment\n         SET results_at = CASE WHEN $4 THEN coalesce(results_at, now()) END,\n             results_by = CASE WHEN $4 THEN coalesce(results_by, $5) END\n         WHERE facility_id = $1 AND checkup_id = $2 AND id = $3 AND status = 'arrived'",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid",
+        "Uuid",
+        "Bool",
+        "Uuid"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "4620985ac5167a1e2f268708d526ae5f07c0746e518bd1395e912154fc799ae4"
+}

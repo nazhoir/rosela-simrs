@@ -68,6 +68,12 @@
 					perm: 'visit.visit.read'
 				},
 				{
+					href: '/(app)/checkups',
+					label: t('nav.checkups'),
+					icon: 'registry',
+					perm: 'visit.visit.read'
+				},
+				{
 					href: '/(app)/referrals',
 					label: t('nav.referrals'),
 					icon: 'registry',

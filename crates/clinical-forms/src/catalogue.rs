@@ -49,6 +49,7 @@ forms![
     "screening/curb65",
     "screening/psi",
     "screening/partner-violence",
+    "assessment/medical-check-up",
     "assessment/medical-emergency",
     "assessment/medical-emergency-psychiatric",
     "assessment/medical-outpatient",

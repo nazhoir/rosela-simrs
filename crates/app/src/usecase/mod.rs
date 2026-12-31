@@ -11,6 +11,7 @@ pub mod bpjs_lookup;
 pub mod bpjs_service;
 pub mod cashbook;
 pub mod cashier;
+pub mod checkup;
 pub mod claim;
 pub mod clinical;
 pub mod consultation;
