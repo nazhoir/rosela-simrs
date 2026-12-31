@@ -1,0 +1,185 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT a.id, a.facility_id, a.number, a.name, a.kind, a.category, a.brand, a.maker, a.model, a.serial_no, a.source, a.supplier_id,\n                  s.name AS \"supplier_name?\", a.acquired_on, a.price, a.warranty_until, a.maintenance_months,\n                  a.maintenance_due, a.calibration_months, a.calibration_due, a.sterile_days, a.sterile_until,\n                  a.condition, a.status, a.unit_id, u.name AS \"unit_name?\", a.place, a.note\n           FROM asset.asset a\n           LEFT JOIN pharmacy.supplier s ON s.id = a.supplier_id\n           LEFT JOIN core.unit u ON u.id = a.unit_id\n           WHERE a.facility_id = $1 AND ($2::uuid IS NULL OR a.id = $2)\n           ORDER BY a.name, a.number",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 1,
+        "name": "facility_id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 2,
+        "name": "number",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 3,
+        "name": "name",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 4,
+        "name": "kind",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 5,
+        "name": "category",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 6,
+        "name": "brand",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 7,
+        "name": "maker",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 8,
+        "name": "model",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 9,
+        "name": "serial_no",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 10,
+        "name": "source",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 11,
+        "name": "supplier_id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 12,
+        "name": "supplier_name?",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 13,
+        "name": "acquired_on",
+        "type_info": "Date"
+      },
+      {
+        "ordinal": 14,
+        "name": "price",
+        "type_info": "Numeric"
+      },
+      {
+        "ordinal": 15,
+        "name": "warranty_until",
+        "type_info": "Date"
+      },
+      {
+        "ordinal": 16,
+        "name": "maintenance_months",
+        "type_info": "Int2"
+      },
+      {
+        "ordinal": 17,
+        "name": "maintenance_due",
+        "type_info": "Date"
+      },
+      {
+        "ordinal": 18,
+        "name": "calibration_months",
+        "type_info": "Int2"
+      },
+      {
+        "ordinal": 19,
+        "name": "calibration_due",
+        "type_info": "Date"
+      },
+      {
+        "ordinal": 20,
+        "name": "sterile_days",
+        "type_info": "Int2"
+      },
+      {
+        "ordinal": 21,
+        "name": "sterile_until",
+        "type_info": "Date"
+      },
+      {
+        "ordinal": 22,
+        "name": "condition",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 23,
+        "name": "status",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 24,
+        "name": "unit_id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 25,
+        "name": "unit_name?",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 26,
+        "name": "place",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 27,
+        "name": "note",
+        "type_info": "Text"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      true,
+      true,
+      true,
+      true,
+      true,
+      false,
+      true,
+      false,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      false,
+      false,
+      true,
+      false,
+      true,
+      true
+    ]
+  },
+  "hash": "77013920ce08e9612954941981df02d6037ac9307bac5f491e91806ce2e523c1"
+}

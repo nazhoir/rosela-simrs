@@ -28,6 +28,7 @@ fn may_count(p: &Principal, f: FacilityId, d: &Dataset) -> bool {
         Audience::Pharmacy => p.can(f, codes::REPORT_STATISTICS) || p.can(f, codes::STOCK_READ),
         Audience::Finance => p.can(f, codes::FINANCE_REPORT),
         Audience::Supplies => p.can(f, codes::SUPPLY_READ),
+        Audience::Assets => p.can(f, codes::ASSET_READ),
     }
 }
 
@@ -116,6 +117,7 @@ pub async fn report(
         let needed = match d.audience {
             Audience::Finance => codes::FINANCE_REPORT,
             Audience::Supplies => codes::SUPPLY_READ,
+            Audience::Assets => codes::ASSET_READ,
             Audience::Statistics | Audience::Pharmacy => codes::REPORT_STATISTICS,
         };
         p.require(f, needed)?;

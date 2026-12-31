@@ -312,7 +312,14 @@ async fn who_may_count_what(pool: PgPool) {
     assert_eq!(res.status, StatusCode::FORBIDDEN);
     assert_eq!(
         codes(&accountant.get(&datasets).await.body),
-        ["income", "payments", "supplies", "supply_documents"]
+        [
+            "income",
+            "payments",
+            "supplies",
+            "supply_documents",
+            "assets",
+            "asset_work"
+        ]
     );
     assert_eq!(cashier.get(&datasets).await.status, StatusCode::FORBIDDEN);
     let res = accountant

@@ -714,6 +714,94 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/facilities/{facility_id}/asset-work": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Repairs and other work; without the right to read all, one's own requests */
+        get: operations["listAssetWork"];
+        put?: never;
+        /** Reports something broken or asks for other work */
+        post: operations["requestAssetWork"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/facilities/{facility_id}/asset-work/{work_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Starts, finishes or cancels work */
+        post: operations["updateAssetWork"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/facilities/{facility_id}/assets": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The register */
+        get: operations["listAssets"];
+        put?: never;
+        /** Registers a piece */
+        post: operations["createAsset"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/facilities/{facility_id}/assets/{asset_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** One piece with where it went and the work on it */
+        get: operations["getAsset"];
+        /** Changes what is known about a piece, not its place */
+        put: operations["updateAsset"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/facilities/{facility_id}/assets/{asset_id}/movements": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Moves, lends, takes back or retires a piece */
+        post: operations["moveAsset"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/facilities/{facility_id}/audit-events": {
         parameters: {
             query?: never;
@@ -5709,6 +5797,216 @@ export interface components {
          * @enum {string}
          */
         ArrivalMode: "walk_in" | "ambulance" | "referral" | "police" | "other";
+        Asset: {
+            /** Format: date */
+            acquired_on?: string | null;
+            brand?: string | null;
+            /** Format: date */
+            calibration_due?: string | null;
+            /** Format: int32 */
+            calibration_months?: number | null;
+            /** @description The facility's own grouping. */
+            category?: string | null;
+            condition: components["schemas"]["AssetCondition"];
+            /** Format: uuid */
+            id: string;
+            kind: components["schemas"]["AssetKind"];
+            /** Format: date */
+            maintenance_due?: string | null;
+            /**
+             * Format: int32
+             * @description Months between two rounds of maintenance.
+             */
+            maintenance_months?: number | null;
+            maker?: string | null;
+            model?: string | null;
+            name: string;
+            note?: string | null;
+            number: string;
+            place?: string | null;
+            price?: string | null;
+            serial_no?: string | null;
+            source: components["schemas"]["AssetSource"];
+            status: components["schemas"]["AssetStatus"];
+            /**
+             * Format: int32
+             * @description Days a set stays sterile, for instrument sets.
+             */
+            sterile_days?: number | null;
+            /** Format: date */
+            sterile_until?: string | null;
+            /** Format: uuid */
+            supplier_id?: string | null;
+            supplier_name?: string | null;
+            /**
+             * Format: uuid
+             * @description Where it is. Moving it later is a movement.
+             */
+            unit_id?: string | null;
+            unit_name?: string | null;
+            /** Format: date */
+            warranty_until?: string | null;
+        };
+        /**
+         * @description Its state.
+         * @enum {string}
+         */
+        AssetCondition: "good" | "minor_damage" | "broken";
+        AssetDetail: components["schemas"]["Asset"] & {
+            movements: components["schemas"]["AssetMovement"][];
+            work: components["schemas"]["AssetWork"][];
+        };
+        /** @description The body to add or change a piece. */
+        AssetInput: {
+            /** Format: date */
+            acquired_on?: string | null;
+            brand?: string | null;
+            /** Format: date */
+            calibration_due?: string | null;
+            /** Format: int32 */
+            calibration_months?: number | null;
+            /** @description The facility's own grouping. */
+            category?: string | null;
+            condition: components["schemas"]["AssetCondition"];
+            kind: components["schemas"]["AssetKind"];
+            /** Format: date */
+            maintenance_due?: string | null;
+            /**
+             * Format: int32
+             * @description Months between two rounds of maintenance.
+             */
+            maintenance_months?: number | null;
+            maker?: string | null;
+            model?: string | null;
+            name: string;
+            note?: string | null;
+            /** @description The number on its label. */
+            number: string;
+            place?: string | null;
+            price?: string | null;
+            serial_no?: string | null;
+            source: components["schemas"]["AssetSource"];
+            /**
+             * Format: int32
+             * @description Days a set stays sterile, for instrument sets.
+             */
+            sterile_days?: number | null;
+            /** Format: uuid */
+            supplier_id?: string | null;
+            /**
+             * Format: uuid
+             * @description Where it is. Moving it later is a movement.
+             */
+            unit_id?: string | null;
+            /** Format: date */
+            warranty_until?: string | null;
+        };
+        /**
+         * @description What sort of thing it is.
+         * @enum {string}
+         */
+        AssetKind: "medical" | "instrument_set" | "office" | "computer" | "furniture" | "vehicle" | "building" | "other";
+        AssetMovement: {
+            borrower?: string | null;
+            /** Format: date-time */
+            created_at: string;
+            /** Format: date */
+            due_back?: string | null;
+            kind: components["schemas"]["AssetMovementKind"];
+            note?: string | null;
+            place?: string | null;
+            recorded_by: string;
+            unit_name?: string | null;
+        };
+        AssetMovementInput: {
+            /** @description Needed when it is lent. */
+            borrower?: string | null;
+            /** Format: date */
+            due_back?: string | null;
+            kind: components["schemas"]["AssetMovementKind"];
+            /** @description Needed when it is retired. */
+            note?: string | null;
+            place?: string | null;
+            /**
+             * Format: uuid
+             * @description The new unit for a move, or where it is put back.
+             */
+            unit_id?: string | null;
+        };
+        /**
+         * @description What happened to its place.
+         * @enum {string}
+         */
+        AssetMovementKind: "move" | "lend" | "return" | "retire";
+        /**
+         * @description How the facility got it.
+         * @enum {string}
+         */
+        AssetSource: "purchase" | "grant" | "other";
+        /**
+         * @description Whether it is in use.
+         * @enum {string}
+         */
+        AssetStatus: "in_use" | "stored" | "lent" | "retired";
+        AssetWork: {
+            /** Format: uuid */
+            asset_id?: string | null;
+            asset_number?: string | null;
+            cost?: string | null;
+            description: string;
+            done_by?: string | null;
+            /** Format: date-time */
+            finished_at?: string | null;
+            /** Format: uuid */
+            id: string;
+            kind: components["schemas"]["AssetWorkKind"];
+            number: string;
+            outside?: boolean | null;
+            /** Format: date-time */
+            requested_at: string;
+            requested_by_name: string;
+            result?: string | null;
+            /** Format: date-time */
+            started_at?: string | null;
+            status: components["schemas"]["AssetWorkStatus"];
+            /** @description The name of the piece, or what was named instead. */
+            subject: string;
+            unit_name?: string | null;
+            urgent: boolean;
+        };
+        AssetWorkInput: {
+            /**
+             * Format: uuid
+             * @description The piece, or `subject` for work without one.
+             */
+            asset_id?: string | null;
+            description: string;
+            kind: components["schemas"]["AssetWorkKind"];
+            /** @description What needs work when it is not registered, such as a leaking roof. */
+            subject?: string | null;
+            /** Format: uuid */
+            unit_id?: string | null;
+            urgent?: boolean;
+        };
+        /**
+         * @description Work on a piece.
+         * @enum {string}
+         */
+        AssetWorkKind: "repair" | "maintenance" | "calibration" | "sterilization";
+        /**
+         * @description Where the work stands.
+         * @enum {string}
+         */
+        AssetWorkStatus: "requested" | "in_progress" | "done" | "not_possible" | "cancelled";
+        /** @description The next step of work. Finishing it needs who did it and the result. */
+        AssetWorkUpdate: {
+            condition?: null | components["schemas"]["AssetCondition"];
+            cost?: string | null;
+            done_by?: string | null;
+            outside?: boolean;
+            result?: string | null;
+            status: components["schemas"]["AssetWorkStatus"];
+        };
         Attendance: {
             /** Format: date-time */
             clock_in_at: string;
@@ -7960,6 +8258,88 @@ export interface components {
                 sent_capacity?: number | null;
                 status?: null | components["schemas"]["AplicaresStatus"];
                 unit_name: string;
+            }[];
+        };
+        /** @description Wrapper for list responses, leaving room for a cursor later. */
+        List_Asset: {
+            items: {
+                /** Format: date */
+                acquired_on?: string | null;
+                brand?: string | null;
+                /** Format: date */
+                calibration_due?: string | null;
+                /** Format: int32 */
+                calibration_months?: number | null;
+                /** @description The facility's own grouping. */
+                category?: string | null;
+                condition: components["schemas"]["AssetCondition"];
+                /** Format: uuid */
+                id: string;
+                kind: components["schemas"]["AssetKind"];
+                /** Format: date */
+                maintenance_due?: string | null;
+                /**
+                 * Format: int32
+                 * @description Months between two rounds of maintenance.
+                 */
+                maintenance_months?: number | null;
+                maker?: string | null;
+                model?: string | null;
+                name: string;
+                note?: string | null;
+                number: string;
+                place?: string | null;
+                price?: string | null;
+                serial_no?: string | null;
+                source: components["schemas"]["AssetSource"];
+                status: components["schemas"]["AssetStatus"];
+                /**
+                 * Format: int32
+                 * @description Days a set stays sterile, for instrument sets.
+                 */
+                sterile_days?: number | null;
+                /** Format: date */
+                sterile_until?: string | null;
+                /** Format: uuid */
+                supplier_id?: string | null;
+                supplier_name?: string | null;
+                /**
+                 * Format: uuid
+                 * @description Where it is. Moving it later is a movement.
+                 */
+                unit_id?: string | null;
+                unit_name?: string | null;
+                /** Format: date */
+                warranty_until?: string | null;
+            }[];
+        };
+        /** @description Wrapper for list responses, leaving room for a cursor later. */
+        List_AssetWork: {
+            items: {
+                /** Format: uuid */
+                asset_id?: string | null;
+                asset_number?: string | null;
+                cost?: string | null;
+                description: string;
+                done_by?: string | null;
+                /** Format: date-time */
+                finished_at?: string | null;
+                /** Format: uuid */
+                id: string;
+                kind: components["schemas"]["AssetWorkKind"];
+                number: string;
+                outside?: boolean | null;
+                /** Format: date-time */
+                requested_at: string;
+                requested_by_name: string;
+                result?: string | null;
+                /** Format: date-time */
+                started_at?: string | null;
+                status: components["schemas"]["AssetWorkStatus"];
+                /** @description The name of the piece, or what was named instead. */
+                subject: string;
+                unit_name?: string | null;
+                urgent: boolean;
             }[];
         };
         /** @description Wrapper for list responses, leaving room for a cursor later. */
@@ -13490,6 +13870,345 @@ export interface operations {
                 };
             };
             409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    listAssetWork: {
+        parameters: {
+            query?: {
+                kind?: components["schemas"]["AssetWorkKind"];
+                status?: components["schemas"]["AssetWorkStatus"];
+            };
+            header?: never;
+            path: {
+                facility_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["List_AssetWork"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    requestAssetWork: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                facility_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AssetWorkInput"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AssetWork"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    updateAssetWork: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                facility_id: string;
+                work_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AssetWorkUpdate"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AssetWork"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    listAssets: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                facility_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["List_Asset"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    createAsset: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                facility_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AssetInput"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AssetDetail"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    getAsset: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                asset_id: string;
+                facility_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AssetDetail"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    updateAsset: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                asset_id: string;
+                facility_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AssetInput"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AssetDetail"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    moveAsset: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                asset_id: string;
+                facility_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AssetMovementInput"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AssetDetail"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            422: {
                 headers: {
                     [name: string]: unknown;
                 };

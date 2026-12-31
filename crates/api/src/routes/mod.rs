@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 pub mod aplicares;
+pub mod asset;
 pub mod audit;
 pub mod auth;
 pub mod billing;
@@ -85,6 +86,7 @@ pub fn v1() -> Router<App> {
         sso_provider::routes(),
         statistics::routes(),
         stock::routes(),
+        asset::routes(),
         supply::routes(),
         surgery::routes(),
         telemetry::routes(),

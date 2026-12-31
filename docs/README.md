@@ -11,6 +11,7 @@
 - [Desktop counter, kiosk and their devices](devices.md)
 - [Reports: counting records by anything, ready-made reports](reports.md)
 - [Supplies and purchasing: requests, orders, receipts, stock](supplies.md)
+- [Equipment: register, repairs, maintenance, calibration, sterilization](assets.md)
 - [Laboratory: ranges by sex and age, panels and the report](laboratory.md)
 - [Clinical forms: screenings as data, scoring and records](clinical-forms.md)
 - [Quality and safety: incidents, audits, infection surveillance, sanitation](quality.md)
