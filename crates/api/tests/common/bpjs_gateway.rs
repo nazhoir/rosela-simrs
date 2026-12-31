@@ -44,11 +44,19 @@ async fn answer_call(
     {
         return StatusCode::UNAUTHORIZED.into_response();
     }
+    // PCare signs in as a user of the facility: "faskes:sandi:095".
+    if uri.path().starts_with("/pcare/")
+        && headers.get("X-authorization").and_then(|h| h.to_str().ok())
+            != Some("Basic ZmFza2VzOnNhbmRpOjA5NQ==")
+    {
+        return StatusCode::UNAUTHORIZED.into_response();
+    }
     let path = uri
         .path()
         .trim_start_matches("/vclaim/")
         .trim_start_matches("/antrean/")
         .trim_start_matches("/icare/")
+        .trim_start_matches("/pcare/")
         .to_owned();
     let body: Value = serde_json::from_slice(&body).unwrap_or(Value::Null);
     m.calls
@@ -146,6 +154,59 @@ async fn answer_call(
             "200",
             Some(json!({ "url": "https://icare.example/history?token=contoh" })),
         ),
+        ("GET", ["peserta", card]) => answer(
+            &headers,
+            "200",
+            Some(
+                json!({ "noKartu": card, "nama": "LINA CONTOH", "aktif": *card != "0000000000002",
+                         "ketAktif": "PREMI",
+                         "kdProviderPst": { "kdProvider": "0301B001",
+                                            "nmProvider": "KLINIK CONTOH" } }),
+            ),
+        ),
+        ("GET", ["kesadaran"]) => answer(
+            &headers,
+            "200",
+            Some(json!({ "count": 1, "list": [{ "kdSadar": "01", "nmSadar": "Compos mentis" }] })),
+        ),
+        ("GET", ["pendaftaran", "tglDaftar", day, ..]) if day.len() == 10 => {
+            answer(&headers, "204", None)
+        }
+        ("POST", ["pendaftaran"]) => answer(
+            &headers,
+            "201",
+            Some(json!({ "field": "noUrut", "message": format!("A{}", next()) })),
+        ),
+        ("POST", ["kunjungan", "V1"]) => answer(
+            &headers,
+            "201",
+            Some(json!([{ "field": "noKunjungan",
+                          "message": format!("0301B0010127Y{:06}", next()) }])),
+        ),
+        ("PUT", ["kunjungan", "V1"]) => answer(&headers, "200", None),
+        ("POST", ["obat", "kunjungan"]) => answer(
+            &headers,
+            "201",
+            Some(json!([{ "field": "kdObatSK", "message": format!("{}", next()) }])),
+        ),
+        ("POST", ["tindakan"]) => answer(
+            &headers,
+            "201",
+            Some(json!({ "field": "kdTindakanSK", "message": format!("{}", next()) })),
+        ),
+        ("POST", ["kelompok", "kegiatan"]) => answer(
+            &headers,
+            "201",
+            Some(json!({ "field": "eduId", "message": "27010000001" })),
+        ),
+        ("POST", ["kelompok", "peserta"]) => answer(&headers, "201", None),
+        (
+            "DELETE",
+            [
+                "kunjungan" | "pendaftaran" | "obat" | "tindakan" | "kelompok",
+                ..,
+            ],
+        ) => answer(&headers, "200", None),
         _ => StatusCode::NOT_FOUND.into_response(),
     }
 }

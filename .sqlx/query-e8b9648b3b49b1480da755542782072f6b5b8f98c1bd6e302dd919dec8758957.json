@@ -1,0 +1,91 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT id, number, club_code, club_name, club_kind, kind, held_on, topic, speaker,\n                location, note, cost\n         FROM integration.pcare_activity\n         WHERE facility_id = $1 AND CASE WHEN $4::uuid IS NULL THEN held_on BETWEEN $2 AND $3\n                                         ELSE id = $4 END\n         ORDER BY held_on DESC, created_at DESC",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 1,
+        "name": "number",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 2,
+        "name": "club_code",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 3,
+        "name": "club_name",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 4,
+        "name": "club_kind",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 5,
+        "name": "kind",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 6,
+        "name": "held_on",
+        "type_info": "Date"
+      },
+      {
+        "ordinal": 7,
+        "name": "topic",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 8,
+        "name": "speaker",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 9,
+        "name": "location",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 10,
+        "name": "note",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 11,
+        "name": "cost",
+        "type_info": "Numeric"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Date",
+        "Date",
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      true,
+      false
+    ]
+  },
+  "hash": "e8b9648b3b49b1480da755542782072f6b5b8f98c1bd6e302dd919dec8758957"
+}

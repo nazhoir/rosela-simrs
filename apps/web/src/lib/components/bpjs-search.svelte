@@ -5,47 +5,39 @@
 	import type { Schemas } from '@rosela/api-client';
 	import { errorText } from '@rosela/i18n';
 	import { Button, Field, Input } from '@rosela/ui';
-	import { api } from '#lib/api.js';
-	import { session } from '#lib/session.svelte.js';
+	import { askTerms, type Query } from '#lib/bpjs.js';
+	import type { Term } from '#lib/bpjs-terms.js';
 
 	let {
 		id,
 		label,
 		lookup,
-		level,
+		query = {},
 		whole = false,
 		onpick
 	}: {
 		id: string;
 		label: string;
 		lookup: Schemas['BpjsLookup'];
-		/** For facilities: 1 primary care, 2 hospital. */
-		level?: string;
+		/** What else the question needs. */
+		query?: Query;
 		/** The reference is short and comes whole: no keyword is needed. */
 		whole?: boolean;
-		onpick: (found: { code: string; name: string }) => void;
+		onpick: (found: Term) => void;
 	} = $props();
-	const facility_id = session.facilityId!;
 	let keyword = $state('');
-	let found = $state<{ code: string; name: string }[] | null>(null);
+	let found = $state<Term[] | null>(null);
 	let failure = $state<string | undefined>();
 	let busy = $state(false);
 
 	async function search() {
 		busy = true;
-		const { data, error } = await api.GET(
-			'/api/v1/facilities/{facility_id}/bpjs/lookups/{lookup}',
-			{ params: { path: { facility_id, lookup }, query: { keyword: keyword || undefined, level } } }
-		);
+		const wanted = keyword.trim().toLowerCase();
+		const { terms, error } = await askTerms(lookup, whole ? query : { ...query, keyword });
 		busy = false;
 		failure = error ? errorText(error) : undefined;
-		if (!data) return;
-		const [code, name] = ['kode', 'nama'].map((c) => data.columns.indexOf(c));
-		found = data.rows
-			.map((r) => ({ code: r[code!] ?? '', name: r[name!] ?? '' }))
-			.filter(
-				(x) => x.code && (!whole || x.name.toLowerCase().includes(keyword.trim().toLowerCase()))
-			)
+		found = (terms ?? [])
+			.filter((x) => !whole || x.name.toLowerCase().includes(wanted) || x.code === keyword.trim())
 			.slice(0, 20);
 	}
 </script>

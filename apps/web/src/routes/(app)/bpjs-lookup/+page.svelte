@@ -14,7 +14,15 @@
 	import { session } from '#lib/session.svelte.js';
 
 	const facility_id = session.facilityId!;
-	const groups: Schemas['LookupGroup'][] = ['references', 'referrals', 'claims', 'prb', 'queue'];
+	const groups: Schemas['LookupGroup'][] = [
+		'references',
+		'referrals',
+		'claims',
+		'prb',
+		'queue',
+		'primary',
+		'primary_references'
+	];
 	let all = $state<Schemas['BpjsLookupInfo'][]>([]);
 	let group = $state<Schemas['LookupGroup']>('references');
 	let lookup = $state<Schemas['BpjsLookup']>('diagnoses');
@@ -34,12 +42,24 @@
 		claim_status: '1',
 		level: '1',
 		polyclinic: '',
-		area: ''
+		area: '',
+		care: '10',
+		inpatient: 'false',
+		allergy: '01',
+		specialty: '',
+		subspecialty: '',
+		facility_type: '',
+		special: '',
+		club: '01'
 	});
 	const choices: Partial<Record<Schemas['LookupParam'], string[]>> = {
 		service: ['1', '2'],
 		claim_status: ['1', '2', '3'],
-		level: ['1', '2']
+		level: ['1', '2'],
+		care: ['10', '20', '50'],
+		inpatient: ['false', 'true'],
+		allergy: ['01', '02', '03'],
+		club: ['01', '02']
 	};
 	const inGroup = $derived(all.filter((x) => x.group === group));
 	const params = $derived(all.find((x) => x.lookup === lookup)?.params ?? []);

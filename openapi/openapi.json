@@ -4481,6 +4481,362 @@
         }
       }
     },
+    "/api/v1/facilities/{facility_id}/bpjs/activities": {
+      "get": {
+        "tags": [
+          "bpjs"
+        ],
+        "summary": "Group activities of the chronic disease programme",
+        "operationId": "listPcareActivities",
+        "parameters": [
+          {
+            "name": "facility_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "from",
+            "in": "query",
+            "description": "First day (`YYYY-MM-DD`); the first of this month by default.",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          },
+          {
+            "name": "to",
+            "in": "query",
+            "description": "Last day (`YYYY-MM-DD`); today by default.",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/List_PcareActivity"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "bpjs"
+        ],
+        "summary": "Records a group activity at PCare",
+        "operationId": "createPcareActivity",
+        "parameters": [
+          {
+            "name": "facility_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PcareActivityInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PcareActivity"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/facilities/{facility_id}/bpjs/activities/{activity_id}": {
+      "delete": {
+        "tags": [
+          "bpjs"
+        ],
+        "summary": "Deletes a group activity at PCare and here",
+        "operationId": "deletePcareActivity",
+        "parameters": [
+          {
+            "name": "facility_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "activity_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": ""
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/facilities/{facility_id}/bpjs/activities/{activity_id}/participants": {
+      "post": {
+        "tags": [
+          "bpjs"
+        ],
+        "summary": "Adds a participant by card number",
+        "operationId": "addPcareParticipant",
+        "parameters": [
+          {
+            "name": "facility_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "activity_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PcareParticipantInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PcareActivity"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/facilities/{facility_id}/bpjs/activities/{activity_id}/participants/{card_number}": {
+      "delete": {
+        "tags": [
+          "bpjs"
+        ],
+        "summary": "Removes a participant",
+        "operationId": "removePcareParticipant",
+        "parameters": [
+          {
+            "name": "facility_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "activity_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "card_number",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PcareActivity"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/facilities/{facility_id}/bpjs/antrean": {
       "get": {
         "tags": [
@@ -4750,6 +5106,173 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/List_AplicaresRoom"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/facilities/{facility_id}/bpjs/codes/{service}/{kind}": {
+      "get": {
+        "tags": [
+          "bpjs"
+        ],
+        "summary": "Doctors, polyclinics, drugs or tariffs with their code at a BPJS service",
+        "operationId": "listServiceCodes",
+        "parameters": [
+          {
+            "name": "facility_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "service",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/BpjsService"
+            }
+          },
+          {
+            "name": "kind",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/MappedKind"
+            }
+          },
+          {
+            "name": "q",
+            "in": "query",
+            "description": "Part of the name, or the code.",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/List_ServiceCode"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/facilities/{facility_id}/bpjs/codes/{service}/{kind}/{local_id}": {
+      "put": {
+        "tags": [
+          "bpjs"
+        ],
+        "summary": "Sets or removes the code of one of them",
+        "operationId": "setServiceCode",
+        "parameters": [
+          {
+            "name": "facility_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "service",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/BpjsService"
+            }
+          },
+          {
+            "name": "kind",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/MappedKind"
+            }
+          },
+          {
+            "name": "local_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ServiceCodeInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": ""
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
                 }
               }
             }
@@ -5096,6 +5619,75 @@
             "name": "area",
             "in": "query",
             "description": "The code of a province or a regency.",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "care",
+            "in": "query",
+            "description": "PCare: 10 outpatient, 20 inpatient, 50 health promotion.",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "inpatient",
+            "in": "query",
+            "description": "PCare: `true` or `false`.",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "allergy",
+            "in": "query",
+            "description": "PCare: 01 food, 02 air, 03 medicine.",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "specialty",
+            "in": "query",
+            "description": "Codes of the references of PCare.",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "subspecialty",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "facility_type",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "special",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "club",
+            "in": "query",
+            "description": "PCare: 01 diabetes, 02 hypertension.",
             "required": false,
             "schema": {
               "type": "string"
@@ -34017,6 +34609,310 @@
         }
       }
     },
+    "/api/v1/facilities/{facility_id}/visits/{visit_id}/bpjs/pcare": {
+      "get": {
+        "tags": [
+          "bpjs"
+        ],
+        "summary": "The visit at PCare",
+        "operationId": "getPcareVisit",
+        "parameters": [
+          {
+            "name": "facility_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "visit_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PcareVisit"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/facilities/{facility_id}/visits/{visit_id}/bpjs/pcare/cancel": {
+      "post": {
+        "tags": [
+          "bpjs"
+        ],
+        "summary": "Cancels the visit at PCare",
+        "operationId": "cancelAtPcare",
+        "parameters": [
+          {
+            "name": "facility_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "visit_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SepDeleteInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PcareVisit"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/facilities/{facility_id}/visits/{visit_id}/bpjs/pcare/examination": {
+      "post": {
+        "tags": [
+          "bpjs"
+        ],
+        "summary": "Sends the examination with its medicines and procedures, or corrects it",
+        "operationId": "sendToPcare",
+        "parameters": [
+          {
+            "name": "facility_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "visit_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Examination"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PcareVisit"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/facilities/{facility_id}/visits/{visit_id}/bpjs/pcare/registration": {
+      "post": {
+        "tags": [
+          "bpjs"
+        ],
+        "summary": "Registers the visit at PCare",
+        "operationId": "registerAtPcare",
+        "parameters": [
+          {
+            "name": "facility_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "visit_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PcareRegistrationInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PcareVisit"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/facilities/{facility_id}/visits/{visit_id}/bpjs/referrals": {
       "post": {
         "tags": [
@@ -38753,6 +39649,14 @@
           "expense"
         ]
       },
+      "ActivityKind": {
+        "type": "string",
+        "enum": [
+          "exercise",
+          "education",
+          "both"
+        ]
+      },
       "Adjustment": {
         "type": "object",
         "description": "A charge or discount added by hand to what a visit owes.",
@@ -42682,7 +43586,35 @@
           "queue_polyclinics",
           "queue_doctors",
           "queue_schedules",
-          "bookings"
+          "bookings",
+          "pcare_participant",
+          "pcare_referral",
+          "pcare_visits_of_card",
+          "pcare_registrations",
+          "pcare_visit_drugs",
+          "pcare_visit_procedures",
+          "pcare_activities",
+          "pcare_activity_participants",
+          "pcare_diagnoses",
+          "pcare_drugs",
+          "pcare_procedures",
+          "pcare_doctors",
+          "pcare_polyclinics",
+          "pcare_consciousness",
+          "pcare_discharges",
+          "pcare_prognoses",
+          "pcare_allergies",
+          "pcare_providers",
+          "pcare_specialists",
+          "pcare_subspecialists",
+          "pcare_facility_types",
+          "pcare_special_cases",
+          "pcare_referral_facilities",
+          "pcare_special_facilities",
+          "pcare_blood_facilities",
+          "pcare_clubs",
+          "primary_queue_polyclinics",
+          "primary_queue_doctors"
         ]
       },
       "BpjsLookupInfo": {
@@ -42800,6 +43732,7 @@
         "enum": [
           "icare",
           "pcare",
+          "primary_queue",
           "pharmacy"
         ]
       },
@@ -44465,6 +45398,14 @@
             ]
           }
         }
+      },
+      "ClubKind": {
+        "type": "string",
+        "description": "The disease a group of the chronic disease programme is about.",
+        "enum": [
+          "diabetes",
+          "hypertension"
+        ]
       },
       "Collection": {
         "type": "object",
@@ -49441,6 +50382,68 @@
             "propertyNames": {
               "type": "string"
             }
+          }
+        }
+      },
+      "Examination": {
+        "type": "object",
+        "description": "What PCare needs of an examination that the record does not hold in its\ncodes.",
+        "required": [
+          "consciousness_code",
+          "discharge_code",
+          "prognosis_code",
+          "food_allergy_code",
+          "air_allergy_code",
+          "drug_allergy_code"
+        ],
+        "properties": {
+          "air_allergy_code": {
+            "type": "string"
+          },
+          "consciousness_code": {
+            "type": "string",
+            "description": "Codes of the references of PCare."
+          },
+          "discharge_code": {
+            "type": "string"
+          },
+          "drug_allergy_code": {
+            "type": "string"
+          },
+          "food_allergy_code": {
+            "type": "string"
+          },
+          "internal_poli_code": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Sent on to another polyclinic here."
+          },
+          "other_therapy": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "prognosis_code": {
+            "type": "string"
+          },
+          "referral": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/PcareReferral"
+              }
+            ]
+          },
+          "supplies": {
+            "type": [
+              "string",
+              "null"
+            ]
           }
         }
       },
@@ -61194,6 +62197,82 @@
           }
         }
       },
+      "List_PcareActivity": {
+        "type": "object",
+        "description": "Wrapper for list responses, leaving room for a cursor later.",
+        "required": [
+          "items"
+        ],
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "description": "A group activity of the chronic disease programme (Prolanis).",
+              "required": [
+                "id",
+                "number",
+                "club_name",
+                "club_kind",
+                "kind",
+                "held_on",
+                "topic",
+                "speaker",
+                "location",
+                "cost",
+                "participants"
+              ],
+              "properties": {
+                "club_kind": {
+                  "$ref": "#/components/schemas/ClubKind"
+                },
+                "club_name": {
+                  "type": "string"
+                },
+                "cost": {
+                  "type": "string",
+                  "example": "150000.00"
+                },
+                "held_on": {
+                  "type": "string",
+                  "format": "date"
+                },
+                "id": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "kind": {
+                  "$ref": "#/components/schemas/ActivityKind"
+                },
+                "location": {
+                  "type": "string"
+                },
+                "note": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "number": {
+                  "type": "string"
+                },
+                "participants": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/PcareParticipant"
+                  }
+                },
+                "speaker": {
+                  "type": "string"
+                },
+                "topic": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      },
       "List_PendingAdmission": {
         "type": "object",
         "description": "Wrapper for list responses, leaving room for a cursor later.",
@@ -63175,6 +64254,48 @@
                     "null"
                   ],
                   "format": "date-time"
+                }
+              }
+            }
+          }
+        }
+      },
+      "List_ServiceCode": {
+        "type": "object",
+        "description": "Wrapper for list responses, leaving room for a cursor later.",
+        "required": [
+          "items"
+        ],
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "description": "Something here and its code at a BPJS service.",
+              "required": [
+                "id",
+                "name"
+              ],
+              "properties": {
+                "code": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "code_name": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "description": "What BPJS calls it."
+                },
+                "id": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "name": {
+                  "type": "string"
                 }
               }
             }
@@ -65227,7 +66348,9 @@
           "referrals",
           "prb",
           "references",
-          "queue"
+          "queue",
+          "primary",
+          "primary_references"
         ]
       },
       "LookupParam": {
@@ -65246,7 +66369,25 @@
           "claim_status",
           "level",
           "polyclinic",
-          "area"
+          "area",
+          "care",
+          "inpatient",
+          "allergy",
+          "specialty",
+          "subspecialty",
+          "facility_type",
+          "special",
+          "club"
+        ]
+      },
+      "MappedKind": {
+        "type": "string",
+        "description": "What has a code at a BPJS service.",
+        "enum": [
+          "doctor",
+          "polyclinic",
+          "drug",
+          "procedure"
         ]
       },
       "MaritalStatus": {
@@ -68920,6 +70061,367 @@
           }
         }
       },
+      "PcareActivity": {
+        "type": "object",
+        "description": "A group activity of the chronic disease programme (Prolanis).",
+        "required": [
+          "id",
+          "number",
+          "club_name",
+          "club_kind",
+          "kind",
+          "held_on",
+          "topic",
+          "speaker",
+          "location",
+          "cost",
+          "participants"
+        ],
+        "properties": {
+          "club_kind": {
+            "$ref": "#/components/schemas/ClubKind"
+          },
+          "club_name": {
+            "type": "string"
+          },
+          "cost": {
+            "type": "string",
+            "example": "150000.00"
+          },
+          "held_on": {
+            "type": "string",
+            "format": "date"
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "kind": {
+            "$ref": "#/components/schemas/ActivityKind"
+          },
+          "location": {
+            "type": "string"
+          },
+          "note": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "number": {
+            "type": "string"
+          },
+          "participants": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PcareParticipant"
+            }
+          },
+          "speaker": {
+            "type": "string"
+          },
+          "topic": {
+            "type": "string"
+          }
+        }
+      },
+      "PcareActivityInput": {
+        "type": "object",
+        "required": [
+          "club_code",
+          "club_name",
+          "club_kind",
+          "kind",
+          "held_on",
+          "topic",
+          "speaker",
+          "location"
+        ],
+        "properties": {
+          "club_code": {
+            "type": "string"
+          },
+          "club_kind": {
+            "$ref": "#/components/schemas/ClubKind"
+          },
+          "club_name": {
+            "type": "string"
+          },
+          "cost": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "example": "150000.00"
+          },
+          "held_on": {
+            "type": "string",
+            "format": "date"
+          },
+          "kind": {
+            "$ref": "#/components/schemas/ActivityKind"
+          },
+          "location": {
+            "type": "string"
+          },
+          "note": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "speaker": {
+            "type": "string"
+          },
+          "topic": {
+            "type": "string"
+          }
+        }
+      },
+      "PcareItem": {
+        "type": "object",
+        "required": [
+          "kind",
+          "name",
+          "state"
+        ],
+        "properties": {
+          "kind": {
+            "$ref": "#/components/schemas/MappedKind"
+          },
+          "message": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "What BPJS said when it refused."
+          },
+          "name": {
+            "type": "string"
+          },
+          "state": {
+            "$ref": "#/components/schemas/PcareItemState"
+          }
+        }
+      },
+      "PcareItemState": {
+        "type": "string",
+        "enum": [
+          "sent",
+          "refused",
+          "unmapped"
+        ]
+      },
+      "PcareParticipant": {
+        "type": "object",
+        "required": [
+          "card_number",
+          "full_name"
+        ],
+        "properties": {
+          "card_number": {
+            "type": "string"
+          },
+          "full_name": {
+            "type": "string"
+          }
+        }
+      },
+      "PcareParticipantInput": {
+        "type": "object",
+        "required": [
+          "card_number"
+        ],
+        "properties": {
+          "card_number": {
+            "type": "string"
+          }
+        }
+      },
+      "PcareReferral": {
+        "type": "object",
+        "description": "A referral to a hospital.",
+        "required": [
+          "planned_date",
+          "provider_code",
+          "provider_name",
+          "reason"
+        ],
+        "properties": {
+          "facility_type_code": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "note": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "planned_date": {
+            "type": "string",
+            "format": "date"
+          },
+          "provider_code": {
+            "type": "string"
+          },
+          "provider_name": {
+            "type": "string"
+          },
+          "reason": {
+            "$ref": "#/components/schemas/ReferralReason"
+          },
+          "reason_note": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "special_code": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Dialysis, thalassaemia, haemophilia and the like, instead of a\nsubspecialty."
+          },
+          "subspecialty_code": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "By subspecialty, with the kind of facility it needs."
+          }
+        }
+      },
+      "PcareRegistration": {
+        "type": "object",
+        "required": [
+          "card_number",
+          "registered_on",
+          "poli_code",
+          "care",
+          "sick",
+          "queue_number"
+        ],
+        "properties": {
+          "card_number": {
+            "type": "string"
+          },
+          "care": {
+            "$ref": "#/components/schemas/PrimaryCare"
+          },
+          "poli_code": {
+            "type": "string"
+          },
+          "queue_number": {
+            "type": "string",
+            "description": "The queue number PCare gave."
+          },
+          "registered_on": {
+            "type": "string",
+            "format": "date"
+          },
+          "sick": {
+            "type": "boolean"
+          }
+        }
+      },
+      "PcareRegistrationInput": {
+        "type": "object",
+        "required": [
+          "card_number",
+          "care",
+          "sick"
+        ],
+        "properties": {
+          "card_number": {
+            "type": "string"
+          },
+          "care": {
+            "$ref": "#/components/schemas/PrimaryCare"
+          },
+          "complaint": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "sick": {
+            "type": "boolean",
+            "description": "Not a healthy visit, such as a check-up or counselling."
+          },
+          "waist_cm": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int32"
+          }
+        }
+      },
+      "PcareVisit": {
+        "type": "object",
+        "description": "A visit at PCare.",
+        "required": [
+          "available",
+          "items"
+        ],
+        "properties": {
+          "available": {
+            "type": "boolean",
+            "description": "The facility uses PCare."
+          },
+          "examination": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/Examination"
+              }
+            ]
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PcareItem"
+            }
+          },
+          "registration": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/PcareRegistration"
+              }
+            ]
+          },
+          "sent_at": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
+          "suggested_prognosis": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "The prognosis of the last signed note, as a PCare code."
+          },
+          "visit_number": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "The visit's number at BPJS, once the examination is sent."
+          }
+        }
+      },
       "PendingAdmission": {
         "type": "object",
         "description": "An emergency patient whose disposition was \"admitted\" and who has no\nbed yet.",
@@ -70484,6 +71986,15 @@
           "emergency",
           "inpatient",
           "sale"
+        ]
+      },
+      "PrimaryCare": {
+        "type": "string",
+        "description": "Where the care is given (`kdTkp`).",
+        "enum": [
+          "outpatient",
+          "inpatient",
+          "preventive"
         ]
       },
       "Priority": {
@@ -72233,6 +73744,17 @@
           "obstetric",
           "child",
           "other"
+        ]
+      },
+      "ReferralReason": {
+        "type": "string",
+        "description": "Why a case that primary care could treat is referred (TACC).",
+        "enum": [
+          "none",
+          "time",
+          "age",
+          "complication",
+          "comorbidity"
         ]
       },
       "RefreshRequest": {
@@ -74174,6 +75696,54 @@
           },
           "status": {
             "$ref": "#/components/schemas/MealStatus"
+          }
+        }
+      },
+      "ServiceCode": {
+        "type": "object",
+        "description": "Something here and its code at a BPJS service.",
+        "required": [
+          "id",
+          "name"
+        ],
+        "properties": {
+          "code": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "code_name": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "What BPJS calls it."
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string"
+          }
+        }
+      },
+      "ServiceCodeInput": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Empty removes the mapping."
+          },
+          "name": {
+            "type": [
+              "string",
+              "null"
+            ]
           }
         }
       },

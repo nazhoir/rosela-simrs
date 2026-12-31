@@ -32,6 +32,7 @@ pub mod nik;
 pub mod nutrition;
 pub mod office;
 pub mod patient;
+pub mod pcare;
 pub mod permission;
 pub mod portal;
 pub mod quality;

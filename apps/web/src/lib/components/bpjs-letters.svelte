@@ -269,7 +269,7 @@
 				id="ref-to"
 				label="Dirujuk ke"
 				lookup="facilities"
-				level={referral.level}
+				query={{ level: referral.level }}
 				onpick={(x) => (referral.to = x)}
 			/>
 			{#if referral.to}

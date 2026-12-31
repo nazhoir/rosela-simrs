@@ -1,0 +1,96 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT di.id, d.prescription_id, di.drug_name, m.code AS \"code?\", m.name AS code_name,\n                di.quantity, pi.quantity AS prescribed, pi.dose, pi.frequency, pi.instructions,\n                pc.position AS \"compound?\", pc.dose AS \"compound_dose?\",\n                pc.frequency AS \"compound_frequency?\"\n         FROM pharmacy.dispense d\n         JOIN pharmacy.dispense_item di ON di.dispense_id = d.id\n         JOIN emr.prescription_item pi ON pi.id = di.prescription_item_id\n         LEFT JOIN emr.prescription_compound pc ON pc.id = pi.compound_id\n         LEFT JOIN integration.bpjs_code m ON m.facility_id = $1 AND m.service = $3\n             AND m.kind = 'drug' AND m.local_id = di.drug_id\n         WHERE d.facility_id = $1 AND d.visit_id = $2 AND di.quantity > 0\n         ORDER BY d.dispensed_at, pi.position",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 1,
+        "name": "prescription_id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 2,
+        "name": "drug_name",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 3,
+        "name": "code?",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 4,
+        "name": "code_name",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 5,
+        "name": "quantity",
+        "type_info": "Numeric"
+      },
+      {
+        "ordinal": 6,
+        "name": "prescribed",
+        "type_info": "Numeric"
+      },
+      {
+        "ordinal": 7,
+        "name": "dose",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 8,
+        "name": "frequency",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 9,
+        "name": "instructions",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 10,
+        "name": "compound?",
+        "type_info": "Int2"
+      },
+      {
+        "ordinal": 11,
+        "name": "compound_dose?",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 12,
+        "name": "compound_frequency?",
+        "type_info": "Text"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid",
+        "Text"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false,
+      true,
+      false,
+      false,
+      false,
+      false,
+      true,
+      false,
+      false,
+      false
+    ]
+  },
+  "hash": "d31be69558f797b00961cbe6aba6b559685b3b1d6cfbb1163ae1cac4197a31be"
+}

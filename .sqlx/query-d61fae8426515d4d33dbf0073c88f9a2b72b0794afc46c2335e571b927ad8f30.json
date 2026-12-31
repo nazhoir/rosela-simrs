@@ -1,0 +1,20 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO integration.bpjs_code (facility_id, service, kind, local_id, code, name,\n                                            updated_by)\n         VALUES ($1, $2, $3, $4, $5, $6, $7)\n         ON CONFLICT (facility_id, service, kind, local_id) DO UPDATE\n         SET code = EXCLUDED.code, name = EXCLUDED.name, updated_at = now(),\n             updated_by = EXCLUDED.updated_by",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Text",
+        "Text",
+        "Uuid",
+        "Text",
+        "Text",
+        "Uuid"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "d61fae8426515d4d33dbf0073c88f9a2b72b0794afc46c2335e571b927ad8f30"
+}

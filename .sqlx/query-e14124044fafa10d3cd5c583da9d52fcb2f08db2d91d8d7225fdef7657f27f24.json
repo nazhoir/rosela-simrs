@@ -1,0 +1,89 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT visit_id, card_number, registered_on, poli_code, care, sick, complaint, waist_cm,\n                queue_number, visit_number, content, sent_at\n         FROM integration.pcare_visit WHERE facility_id = $1 AND visit_id = $2",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "visit_id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 1,
+        "name": "card_number",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 2,
+        "name": "registered_on",
+        "type_info": "Date"
+      },
+      {
+        "ordinal": 3,
+        "name": "poli_code",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 4,
+        "name": "care",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 5,
+        "name": "sick",
+        "type_info": "Bool"
+      },
+      {
+        "ordinal": 6,
+        "name": "complaint",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 7,
+        "name": "waist_cm",
+        "type_info": "Int2"
+      },
+      {
+        "ordinal": 8,
+        "name": "queue_number",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 9,
+        "name": "visit_number",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 10,
+        "name": "content",
+        "type_info": "Jsonb"
+      },
+      {
+        "ordinal": 11,
+        "name": "sent_at",
+        "type_info": "Timestamptz"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      true,
+      true,
+      false,
+      true,
+      true,
+      true
+    ]
+  },
+  "hash": "e14124044fafa10d3cd5c583da9d52fcb2f08db2d91d8d7225fdef7657f27f24"
+}
