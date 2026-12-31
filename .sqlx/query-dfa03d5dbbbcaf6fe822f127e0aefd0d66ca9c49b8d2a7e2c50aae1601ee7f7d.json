@@ -1,6 +1,6 @@
 {
   "db_name": "PostgreSQL",
-  "query": "SELECT id, code, name, kind, regency, province, time_zone, is_active, created_at\n         FROM core.facility WHERE id = $1",
+  "query": "SELECT id, code, name, kind, regency, province, address, phone, email,\n                time_zone, is_active, created_at\n         FROM core.facility WHERE id = $1",
   "describe": {
     "columns": [
       {
@@ -35,16 +35,31 @@
       },
       {
         "ordinal": 6,
-        "name": "time_zone",
+        "name": "address",
         "type_info": "Text"
       },
       {
         "ordinal": 7,
+        "name": "phone",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 8,
+        "name": "email",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 9,
+        "name": "time_zone",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 10,
         "name": "is_active",
         "type_info": "Bool"
       },
       {
-        "ordinal": 8,
+        "ordinal": 11,
         "name": "created_at",
         "type_info": "Timestamptz"
       }
@@ -61,10 +76,13 @@
       false,
       true,
       true,
+      true,
+      true,
+      true,
       false,
       false,
       false
     ]
   },
-  "hash": "dda7d7705ce95c8b5b15c4cfc3368b4c9b163a503bcef2149fd335051a6312c1"
+  "hash": "dfa03d5dbbbcaf6fe822f127e0aefd0d66ca9c49b8d2a7e2c50aae1601ee7f7d"
 }

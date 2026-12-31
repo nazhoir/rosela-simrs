@@ -13,6 +13,7 @@
 	import ClinicalFormEditor from '#lib/components/clinical-form-editor.svelte';
 	import ClinicalFormResult from '#lib/components/clinical-form-result.svelte';
 	import ClinicalFormSources from '#lib/components/clinical-form-sources.svelte';
+	import LetterView from '#lib/components/letter-view.svelte';
 	import FormActions from '#lib/components/form-actions.svelte';
 	import FormError from '#lib/components/form-error.svelte';
 	import { formatDate } from '#lib/format.js';
@@ -75,9 +76,36 @@
 	);
 </script>
 
+{#snippet findings(r: Schemas['FormRecord'])}
+	{#if r.result.conclusion || r.result.scores.length || r.result.alerts.length}
+		<Card title="Hasil">
+			<ClinicalFormResult result={r.result} />
+		</Card>
+	{/if}
+	{#each sections.filter((s) => s.rows.length > 0) as s (s.title)}
+		<Card title={s.title} class="break-inside-avoid">
+			<dl class="grid gap-2 text-sm">
+				{#each s.rows as row (row.id)}
+					<div class="flex flex-wrap justify-between gap-x-6 gap-y-0.5 border-b pb-2 last:border-0">
+						<dt class="max-w-prose text-muted-foreground">{row.label}</dt>
+						<dd class="font-medium whitespace-pre-line">{row.text || '-'}</dd>
+					</div>
+				{/each}
+			</dl>
+		</Card>
+	{/each}
+	<p class="text-sm">
+		{r.signed_at ? 'Ditandatangani' : 'Dibuat'}
+		{r.author_name}{r.author_profession ? `, ${t(`practitioner.${r.author_profession}`)}` : ''} ·
+		{formatDateTime(r.signed_at ?? r.created_at)}
+	</p>
+{/snippet}
+
 <FormError message={voiding ? null : failure} />
 {#if r}
-	<div class="flex flex-wrap items-start justify-between gap-3">
+	<div
+		class="flex flex-wrap items-start justify-between gap-3 {r.letter.length ? 'print:hidden' : ''}"
+	>
 		<div class="grid gap-1">
 			<p class="hidden text-sm font-semibold print:block">
 				{session.facility?.facility.name ?? ''}
@@ -153,33 +181,14 @@
 			oncancel={() => (editing = false)}
 		/>
 	{:else}
-		{#if r.result.conclusion || r.result.scores.length || r.result.alerts.length}
-			<Card title="Hasil">
-				<ClinicalFormResult result={r.result} />
-			</Card>
-		{/if}
-		{#each sections.filter((s) => s.rows.length > 0) as s (s.title)}
-			<Card title={s.title} class="break-inside-avoid">
-				<dl class="grid gap-2 text-sm">
-					{#each s.rows as row (row.id)}
-						<div
-							class="flex flex-wrap justify-between gap-x-6 gap-y-0.5 border-b pb-2 last:border-0"
-						>
-							<dt class="max-w-prose text-muted-foreground">{row.label}</dt>
-							<dd class="font-medium whitespace-pre-line">{row.text || '-'}</dd>
-						</div>
-					{/each}
-				</dl>
-			</Card>
-		{/each}
-		<p class="text-sm">
-			{r.signed_at ? 'Ditandatangani' : 'Dibuat'}
-			{r.author_name}{r.author_profession ? `, ${t(`practitioner.${r.author_profession}`)}` : ''} ·
-			{formatDateTime(r.signed_at ?? r.created_at)}
-		</p>
+		{#if r.letter.length}<LetterView record={r} />{/if}
+		{#if !r.letter.length || r.result.alerts.length}{@render findings(r)}{/if}
 	{/if}
-	<ClinicalFormSources definition={r.definition} />
-
+	{#if r.definition.sources.length}
+		<div class={r.letter.length ? 'print:hidden' : ''}>
+			<ClinicalFormSources definition={r.definition} />
+		</div>
+	{/if}
 	<Dialog
 		bind:open={voiding}
 		title={r.status === 'draft' ? 'Buang draf' : 'Batalkan formulir'}

@@ -1,6 +1,6 @@
 {
   "db_name": "PostgreSQL",
-  "query": "SELECT id, facility_id, visit_id, patient_id, form_code, category, definition, answers,\n                result, outcome, level, status, author_id, author_name, author_profession,\n                observed_at, created_at, updated_at, signed_at, replaces, replaced_by, correction_reason,\n                voided_at, voided_by_name, void_reason\n             FROM emr.form_record WHERE facility_id = $1 AND id = $2",
+  "query": "SELECT id, facility_id, visit_id, patient_id, form_code, category, definition, answers,\n                result, outcome, level, status, author_id, author_name, author_profession,\n                observed_at, created_at, updated_at, signed_at, replaces, replaced_by, correction_reason,\n                voided_at, voided_by_name, void_reason, number, signatures\n             FROM emr.form_record WHERE facility_id = $1 AND id = $2",
   "describe": {
     "columns": [
       {
@@ -127,6 +127,16 @@
         "ordinal": 24,
         "name": "void_reason",
         "type_info": "Text"
+      },
+      {
+        "ordinal": 25,
+        "name": "number",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 26,
+        "name": "signatures",
+        "type_info": "Jsonb"
       }
     ],
     "parameters": {
@@ -160,8 +170,10 @@
       true,
       true,
       true,
-      true
+      true,
+      true,
+      false
     ]
   },
-  "hash": "fef860e200876921acb7532abaed4790f4c015c3b834d3181244b46e353bf24c"
+  "hash": "0e9eca7619fd457efc3519998c985c1d240e90ed6ab444a4b9948e422f05cbf5"
 }

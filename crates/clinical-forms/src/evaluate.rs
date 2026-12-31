@@ -55,10 +55,10 @@ pub struct Evaluation {
     pub outside_group: bool,
 }
 
-struct Context<'a> {
-    answers: &'a Answers,
-    scores: &'a [ScoreResult],
-    subject: Subject<'a>,
+pub(crate) struct Context<'a> {
+    pub answers: &'a Answers,
+    pub scores: &'a [ScoreResult],
+    pub subject: Subject<'a>,
 }
 
 fn number(v: &Value) -> Option<f64> {
@@ -69,7 +69,7 @@ fn in_range(value: f64, c: &Condition) -> bool {
     c.gte.is_none_or(|g| value >= g) && c.lt.is_none_or(|l| value < l)
 }
 
-fn holds(c: &Condition, x: &Context<'_>) -> bool {
+pub(crate) fn holds(c: &Condition, x: &Context<'_>) -> bool {
     if let Some(id) = &c.item {
         let Some(answer) = x.answers.get(id) else {
             return false;

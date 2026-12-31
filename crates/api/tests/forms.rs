@@ -428,3 +428,109 @@ async fn forms_without_a_conclusion_and_the_facility_phrases(pool: PgPool) {
     assert!(register["recap"][0]["level"].is_null());
     assert!(register["items"][0]["outcome"].is_null());
 }
+
+#[sqlx::test(migrator = "rosela_db::MIGRATOR")]
+async fn letters_are_numbered_and_consents_are_signed(pool: PgPool) {
+    let Fixture {
+        mut admin,
+        f,
+        visit,
+        ..
+    } = fixture(&pool).await;
+    let mut doctor = user_with_role(&mut admin, &f, "dokter", "doctor").await;
+    let mut clerk = user_with_role(&mut admin, &f, "loket", "registration_officer").await;
+    let base = format!("/api/v1/facilities/{f}");
+    let forms = format!("{base}/visits/{visit}/forms");
+
+    // The letterhead.
+    let identity =
+        json!({ "name": "RS Contoh", "address": "Jalan Contoh 1", "phone": "0231-000000" });
+    let res = clerk
+        .send(
+            "PUT",
+            &format!("{base}/identity"),
+            Some(identity.clone()),
+            true,
+        )
+        .await;
+    assert_eq!(res.status, StatusCode::FORBIDDEN);
+    let res = admin
+        .send("PUT", &format!("{base}/identity"), Some(identity), true)
+        .await;
+    assert_eq!(res.body["address"], "Jalan Contoh 1", "{}", res.body);
+
+    // A letter gets its number when it is signed, one after the other.
+    let leave = |sign: bool| {
+        json!({ "form": "sick_leave", "sign": sign,
+            "answers": { "days": 2, "start": "2026-12-31", "end": "2027-01-01" } })
+    };
+    let draft = post_ok(&mut doctor, &forms, leave(false)).await;
+    assert!(draft["number"].is_null());
+    let first = post_ok(&mut doctor, &forms, leave(true)).await;
+    let second = post_ok(&mut doctor, &forms, leave(true)).await;
+    let number = first["number"].as_str().unwrap();
+    assert!(number.starts_with("0001/SKS/"), "{number}");
+    assert!(second["number"].as_str().unwrap().starts_with("0002/SKS/"));
+    assert!(
+        first["letter"][2]
+            .as_str()
+            .unwrap()
+            .contains("selama 2 hari")
+    );
+    // A correction keeps the number.
+    let url = format!("{base}/forms/{}/correct", first["id"].as_str().unwrap());
+    let fixed = post_ok(
+        &mut doctor,
+        &url,
+        json!({ "answers": { "days": 3, "start": "2026-12-31", "end": "2027-01-02" },
+                "reason": "Salah tanggal" }),
+    )
+    .await;
+    assert_eq!(fixed["number"], first["number"]);
+
+    // The front office takes a general consent, signed by the family.
+    let consent = |signatures: Value| {
+        json!({ "form": "general_consent", "sign": true, "signatures": signatures,
+            "answers": { "signer": "spouse", "signer_name": "Budi Contoh", "treatment": true,
+                "rights": true, "payment": true, "data_insurer": false, "students": false } })
+    };
+    let res = clerk.post(&forms, consent(json!([]))).await;
+    assert_eq!(res.body["error"]["code"], "form.signer_missing");
+    let bad =
+        json!([{ "role": "declarant", "name": "Budi Contoh", "drawing": "M0 0\"/><script>" }]);
+    let res = clerk.post(&forms, consent(bad)).await;
+    assert_eq!(res.body["error"]["code"], "form.signature_invalid");
+    let good = json!([{ "role": "declarant", "name": "Budi Contoh", "drawing": "M10.5 20L30 40" }]);
+    let signed = post_ok(&mut clerk, &forms, consent(good)).await;
+    assert_eq!(signed["signatures"][0]["drawing"], "M10.5 20L30 40");
+    assert!(signed["number"].is_null());
+    let changed =
+        sqlx::query("UPDATE emr.form_record SET signatures = '[]' WHERE status = 'signed'")
+            .execute(&pool)
+            .await;
+    assert!(changed.is_err(), "the database keeps what was signed");
+
+    // It sees consents and letters, and nothing clinical.
+    let body = json!({ "form": "glucose", "answers": { "glucose": 90, "timing": "random" }, "sign": true });
+    let res = clerk.post(&forms, body.clone()).await;
+    assert_eq!(res.status, StatusCode::FORBIDDEN);
+    let clinical = post_ok(&mut doctor, &forms, body).await;
+    let res = clerk
+        .get(&format!(
+            "{base}/forms/{}",
+            clinical["id"].as_str().unwrap()
+        ))
+        .await;
+    assert_eq!(res.status, StatusCode::NOT_FOUND);
+    let seen = clerk.get(&forms).await.body;
+    let codes: Vec<&str> = seen["items"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|e| e["form"].as_str().unwrap())
+        .collect();
+    assert!(codes.contains(&"general_consent") && codes.contains(&"sick_leave"));
+    assert!(!codes.contains(&"glucose"));
+    let res = clerk.get(&format!("{forms}/glucose/series")).await;
+    assert_eq!(res.status, StatusCode::FORBIDDEN);
+}

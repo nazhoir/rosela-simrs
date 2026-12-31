@@ -64,14 +64,19 @@ pub struct RecordRow {
     pub voided_at: Option<OffsetDateTime>,
     pub voided_by_name: Option<String>,
     pub void_reason: Option<String>,
+    pub number: Option<String>,
+    /// `[{"role", "name", "drawing"}]`
+    pub signatures: serde_json::Value,
 }
 
 pub async fn insert(c: &mut PgConnection, r: &RecordRow) -> sqlx::Result<()> {
     sqlx::query!(
         "INSERT INTO emr.form_record (id, facility_id, visit_id, patient_id, form_code, category,
                 definition, answers, result, outcome, level, status, author_id, author_name,
-                author_profession, signed_at, replaces, correction_reason, observed_at)
-         VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18, $19)",
+                author_profession, signed_at, replaces, correction_reason, observed_at,
+                number, signatures)
+         VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18, $19,
+                 $20, $21)",
         r.id,
         r.facility_id,
         r.visit_id,
@@ -90,7 +95,9 @@ pub async fn insert(c: &mut PgConnection, r: &RecordRow) -> sqlx::Result<()> {
         r.signed_at,
         r.replaces,
         r.correction_reason,
-        r.observed_at
+        r.observed_at,
+        r.number,
+        r.signatures
     )
     .execute(c)
     .await?;
@@ -103,7 +110,7 @@ pub async fn update_draft(c: &mut PgConnection, r: &RecordRow) -> sqlx::Result<b
     let done = sqlx::query!(
         "UPDATE emr.form_record
          SET answers = $3, result = $4, outcome = $5, level = $6, status = $7, signed_at = $8,
-             observed_at = $9, updated_at = now()
+             observed_at = $9, number = $10, signatures = $11, updated_at = now()
          WHERE facility_id = $1 AND id = $2 AND status = 'draft'",
         r.facility_id,
         r.id,
@@ -113,11 +120,34 @@ pub async fn update_draft(c: &mut PgConnection, r: &RecordRow) -> sqlx::Result<b
         r.level,
         r.status,
         r.signed_at,
-        r.observed_at
+        r.observed_at,
+        r.number,
+        r.signatures
     )
     .execute(c)
     .await?;
     Ok(done.rows_affected() == 1)
+}
+
+/// The next number of a kind of letter in a year. The row stays locked
+/// until the transaction ends, so no number is given twice.
+pub async fn next_letter(
+    c: &mut PgConnection,
+    facility_id: Uuid,
+    code: &str,
+    year: i32,
+) -> sqlx::Result<i32> {
+    sqlx::query_scalar!(
+        "INSERT INTO emr.letter_counter (facility_id, code, year, last_value) VALUES ($1, $2, $3, 1)
+         ON CONFLICT (facility_id, code, year)
+         DO UPDATE SET last_value = emr.letter_counter.last_value + 1
+         RETURNING last_value",
+        facility_id,
+        code,
+        year
+    )
+    .fetch_one(c)
+    .await
 }
 
 pub async fn mark_replaced(
@@ -168,7 +198,7 @@ macro_rules! select_record {
             "SELECT id, facility_id, visit_id, patient_id, form_code, category, definition, answers,
                 result, outcome, level, status, author_id, author_name, author_profession,
                 observed_at, created_at, updated_at, signed_at, replaces, replaced_by, correction_reason,
-                voided_at, voided_by_name, void_reason
+                voided_at, voided_by_name, void_reason, number, signatures
              FROM emr.form_record " + $rest,
             $($arg),+
         )

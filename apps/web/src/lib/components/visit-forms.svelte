@@ -21,7 +21,9 @@
 	} = $props();
 
 	const facility_id = session.facilityId!;
-	const canFill = session.can('emr.form.record');
+	/** The front office fills consents and letters only. */
+	const clinical = session.can('emr.form.record');
+	const canFill = clinical || session.can('emr.consent.record');
 	const isDoctor = session.can('emr.diagnosis.write');
 	let entries = $state<Schemas['FormEntry'][]>([]);
 	let forms = $state<Schemas['FormSummary'][]>([]);
@@ -69,6 +71,7 @@
 		const found = forms.filter(
 			(f) =>
 				(f.author !== 'doctor' || isDoctor) &&
+				(clinical || f.category === 'consent' || f.category === 'letter') &&
 				(!category || f.category === category) &&
 				(everyone || suits(f.applies, { sex: patient.sex, ageMonths })) &&
 				`${f.title} ${f.group}`.toLowerCase().includes(wanted)

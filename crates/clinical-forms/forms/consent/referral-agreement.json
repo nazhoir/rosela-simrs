@@ -1,0 +1,144 @@
+{
+	"code": "referral_agreement",
+	"title": "Pernyataan bersedia dirujuk",
+	"category": "consent",
+	"group": "Persetujuan dan pernyataan",
+	"sources": [
+		{
+			"citation": "Permenkes No. 290/MENKES/PER/III/2008 tentang Persetujuan Tindakan Kedokteran"
+		},
+		{
+			"citation": "Standar Akreditasi Rumah Sakit, KMK No. HK.01.07/MENKES/1128/2022, bab Hak Pasien dan Keterlibatan Keluarga"
+		}
+	],
+	"sections": [
+		{
+			"title": "Yang menyatakan",
+			"items": [
+				{
+					"id": "signer",
+					"label": "Yang menyatakan",
+					"kind": "choice",
+					"options": [
+						{
+							"value": "self",
+							"label": "pasien sendiri"
+						},
+						{
+							"value": "spouse",
+							"label": "suami atau istri"
+						},
+						{
+							"value": "parent",
+							"label": "orang tua"
+						},
+						{
+							"value": "child",
+							"label": "anak"
+						},
+						{
+							"value": "guardian",
+							"label": "wali"
+						},
+						{
+							"value": "other",
+							"label": "keluarga lain"
+						}
+					]
+				},
+				{
+					"id": "signer_name",
+					"label": "Nama",
+					"kind": "text"
+				},
+				{
+					"id": "signer_address",
+					"label": "Alamat dan nomor telepon",
+					"kind": "text",
+					"optional": true
+				}
+			]
+		},
+		{
+			"title": "Rujukan",
+			"items": [
+				{
+					"id": "to_facility",
+					"label": "Fasilitas tujuan",
+					"kind": "text"
+				},
+				{
+					"id": "reason",
+					"label": "Alasan rujukan",
+					"kind": "text"
+				},
+				{
+					"id": "risks",
+					"label": "Risiko selama perjalanan",
+					"kind": "long_text",
+					"optional": true
+				},
+				{
+					"id": "decision",
+					"label": "Keputusan",
+					"kind": "choice",
+					"options": [
+						{
+							"value": "agree",
+							"label": "bersedia"
+						},
+						{
+							"value": "refuse",
+							"label": "menolak"
+						}
+					]
+				}
+			]
+		}
+	],
+	"conclusions": [
+		{
+			"when": {
+				"item": "decision",
+				"is": "refuse"
+			},
+			"label": "Menolak dirujuk",
+			"level": "high",
+			"advice": "Jelaskan lagi risikonya dan rencanakan perawatan di sini."
+		},
+		{
+			"when": {
+				"otherwise": true
+			},
+			"label": "Bersedia dirujuk",
+			"level": "normal"
+		}
+	],
+	"letter": {
+		"paragraphs": [
+			{
+				"text": "Yang menyatakan: {signer_name}, {signer} dari pasien {patient.name}, No. RM {patient.mrn}, lahir {patient.birth_date}."
+			},
+			{
+				"text": "Pasien perlu dirujuk ke {to_facility} karena {reason}."
+			},
+			{
+				"text": "Risiko selama perjalanan: {risks}"
+			},
+			{
+				"text": "Saya {decision} dirujuk."
+			}
+		]
+	},
+	"signers": [
+		{
+			"id": "declarant",
+			"label": "Yang menyatakan"
+		},
+		{
+			"id": "witness",
+			"label": "Saksi",
+			"optional": true
+		}
+	]
+}

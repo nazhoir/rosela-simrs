@@ -1,0 +1,138 @@
+{
+	"code": "no_resuscitation",
+	"title": "Pernyataan penolakan resusitasi",
+	"category": "consent",
+	"group": "Persetujuan dan pernyataan",
+	"author": "doctor",
+	"sources": [
+		{
+			"citation": "Permenkes No. 290/MENKES/PER/III/2008 tentang Persetujuan Tindakan Kedokteran"
+		},
+		{
+			"citation": "Standar Akreditasi Rumah Sakit, KMK No. HK.01.07/MENKES/1128/2022, bab Hak Pasien dan Keterlibatan Keluarga"
+		},
+		{
+			"citation": "Permenkes No. 37 Tahun 2014 tentang Penentuan Kematian dan Pemanfaatan Organ Donor"
+		}
+	],
+	"sections": [
+		{
+			"title": "Yang menyatakan",
+			"items": [
+				{
+					"id": "signer",
+					"label": "Yang menyatakan",
+					"kind": "choice",
+					"options": [
+						{
+							"value": "self",
+							"label": "pasien sendiri"
+						},
+						{
+							"value": "spouse",
+							"label": "suami atau istri"
+						},
+						{
+							"value": "parent",
+							"label": "orang tua"
+						},
+						{
+							"value": "child",
+							"label": "anak"
+						},
+						{
+							"value": "guardian",
+							"label": "wali"
+						},
+						{
+							"value": "other",
+							"label": "keluarga lain"
+						}
+					]
+				},
+				{
+					"id": "signer_name",
+					"label": "Nama",
+					"kind": "text"
+				},
+				{
+					"id": "signer_address",
+					"label": "Alamat dan nomor telepon",
+					"kind": "text",
+					"optional": true
+				}
+			]
+		},
+		{
+			"title": "Keputusan",
+			"items": [
+				{
+					"id": "explained",
+					"label": "Dokter sudah menjelaskan keadaan pasien dan arti keputusan ini",
+					"kind": "yes_no"
+				},
+				{
+					"id": "condition",
+					"label": "Keadaan pasien",
+					"kind": "long_text"
+				},
+				{
+					"id": "other_care",
+					"label": "Perawatan yang tetap diberikan",
+					"kind": "long_text"
+				}
+			]
+		}
+	],
+	"conclusions": [
+		{
+			"when": {
+				"otherwise": true
+			},
+			"label": "Jangan resusitasi (DNR)",
+			"level": "critical",
+			"advice": "Pasang penanda dan sampaikan pada setiap serah terima."
+		}
+	],
+	"alerts": [
+		{
+			"when": {
+				"item": "explained",
+				"is": false
+			},
+			"label": "Penjelasan dokter belum diberikan",
+			"level": "critical",
+			"advice": "Keputusan belum berlaku sebelum dokter menjelaskan."
+		}
+	],
+	"letter": {
+		"paragraphs": [
+			{
+				"text": "Yang menyatakan: {signer_name}, {signer} dari pasien {patient.name}, No. RM {patient.mrn}, lahir {patient.birth_date}."
+			},
+			{
+				"text": "Dokter {author.name} sudah menjelaskan keadaan pasien: {condition}"
+			},
+			{
+				"text": "Saya meminta agar tidak dilakukan resusitasi jantung paru bila terjadi henti napas atau henti jantung."
+			},
+			{
+				"text": "Perawatan yang tetap diberikan: {other_care}"
+			},
+			{
+				"text": "Keputusan ini bisa saya cabut kapan saja."
+			}
+		]
+	},
+	"signers": [
+		{
+			"id": "declarant",
+			"label": "Yang menyatakan"
+		},
+		{
+			"id": "witness",
+			"label": "Saksi",
+			"optional": true
+		}
+	]
+}

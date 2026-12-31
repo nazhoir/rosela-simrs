@@ -111,3 +111,25 @@ test('observations are recorded again and read as one table', async ({ page }) =
 	await expect(page.getByRole('cell', { name: '60', exact: true })).toBeVisible();
 	await expect(page.getByRole('cell', { name: '120', exact: true })).toBeVisible();
 });
+
+test('a consent is signed on the screen and reads as a letter', async ({ page }) => {
+	await signIn(page);
+	const visit = await visitOf(page, '3301010101010021', 'Wati Contoh', '1990-02-10');
+
+	await page.goto(`/forms/visit/${visit.id}/privacy_request`);
+	await page.getByLabel('Yang menyatakan').first().selectOption('pasien sendiri');
+	await page.locator('#q-signer_name').fill('Wati Contoh');
+	await page.getByLabel('kamar tersendiri').check();
+	await page.locator('#signer-declarant').fill('Wati Contoh');
+	const pad = page.getByRole('img', { name: 'Tanda tangan yang menyatakan' });
+	await pad.scrollIntoViewIfNeeded();
+	const box = (await pad.boundingBox())!;
+	await page.mouse.move(box.x + 40, box.y + 40);
+	await page.mouse.down();
+	await page.mouse.move(box.x + 120, box.y + 80, { steps: 5 });
+	await page.mouse.up();
+	await page.getByRole('button', { name: 'Tanda tangani' }).click();
+
+	await expect(page.getByText('Saya meminta privasi berupa: kamar tersendiri.')).toBeVisible();
+	await expect(page.getByRole('img', { name: 'Tanda tangan' })).toBeVisible();
+});

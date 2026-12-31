@@ -1,0 +1,117 @@
+{
+	"code": "self_pay",
+	"title": "Pernyataan sebagai pasien umum",
+	"category": "consent",
+	"group": "Persetujuan dan pernyataan",
+	"sources": [
+		{
+			"citation": "Permenkes No. 290/MENKES/PER/III/2008 tentang Persetujuan Tindakan Kedokteran"
+		},
+		{
+			"citation": "Standar Akreditasi Rumah Sakit, KMK No. HK.01.07/MENKES/1128/2022, bab Hak Pasien dan Keterlibatan Keluarga"
+		}
+	],
+	"sections": [
+		{
+			"title": "Yang menyatakan",
+			"items": [
+				{
+					"id": "signer",
+					"label": "Yang menyatakan",
+					"kind": "choice",
+					"options": [
+						{
+							"value": "self",
+							"label": "pasien sendiri"
+						},
+						{
+							"value": "spouse",
+							"label": "suami atau istri"
+						},
+						{
+							"value": "parent",
+							"label": "orang tua"
+						},
+						{
+							"value": "child",
+							"label": "anak"
+						},
+						{
+							"value": "guardian",
+							"label": "wali"
+						},
+						{
+							"value": "other",
+							"label": "keluarga lain"
+						}
+					]
+				},
+				{
+					"id": "signer_name",
+					"label": "Nama",
+					"kind": "text"
+				},
+				{
+					"id": "signer_address",
+					"label": "Alamat dan nomor telepon",
+					"kind": "text",
+					"optional": true
+				}
+			]
+		},
+		{
+			"title": "Pernyataan",
+			"items": [
+				{
+					"id": "coverage",
+					"label": "Jaminan yang dimiliki",
+					"kind": "choice",
+					"options": [
+						{
+							"value": "none",
+							"label": "tidak punya jaminan"
+						},
+						{
+							"value": "unused",
+							"label": "punya jaminan tetapi tidak dipakai"
+						}
+					]
+				},
+				{
+					"id": "reason",
+					"label": "Alasan tidak memakai jaminan",
+					"kind": "text",
+					"show_if": {
+						"item": "coverage",
+						"is": "unused"
+					},
+					"optional": true
+				}
+			]
+		}
+	],
+	"letter": {
+		"paragraphs": [
+			{
+				"text": "Yang menyatakan: {signer_name}, {signer} dari pasien {patient.name}, No. RM {patient.mrn}, lahir {patient.birth_date}."
+			},
+			{
+				"text": "Saya memilih pelayanan sebagai pasien umum ({coverage}) dan bersedia membayar seluruh biayanya sendiri. Biaya ini tidak saya tagihkan ke penjamin mana pun di kemudian hari."
+			},
+			{
+				"text": "Alasan: {reason}."
+			}
+		]
+	},
+	"signers": [
+		{
+			"id": "declarant",
+			"label": "Yang menyatakan"
+		},
+		{
+			"id": "witness",
+			"label": "Saksi",
+			"optional": true
+		}
+	]
+}

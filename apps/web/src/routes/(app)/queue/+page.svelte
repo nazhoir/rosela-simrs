@@ -36,7 +36,7 @@
 
 	const canQueue = $derived(session.can('visit.queue.manage'));
 	const canVitals = $derived(session.can('emr.vital.record'));
-	const canScreen = session.can('emr.form.record');
+	const canScreen = session.can('emr.form.record') || session.can('emr.consent.record');
 	const doctors = $derived(schedules.filter((s) => s.unit_id === unitId));
 	const unit = $derived(units.find((u) => u.id === unitId));
 	const calling = $derived(
@@ -419,7 +419,7 @@
 											variant="outline"
 											href={resolve('/(app)/forms/visit/[visitId]', { visitId: e.visit.id })}
 										>
-											Skrining
+											Formulir
 										</Button>
 									{/if}
 									{#if canQueue && ['waiting', 'ready', 'skipped'].includes(e.visit.status)}

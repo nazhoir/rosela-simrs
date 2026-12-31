@@ -29,7 +29,8 @@
 		'operation_report',
 		'education',
 		'checkup_conclusion',
-		'checkup_advice'
+		'checkup_advice',
+		'consent'
 	];
 	const facility_id = session.facilityId!;
 	const canManage = session.can('emr.phrase.manage');

@@ -1946,6 +1946,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/facilities/{facility_id}/identity": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Changes the facility's name and letterhead */
+        put: operations["setFacilityIdentity"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/facilities/{facility_id}/inpatient/admissions": {
         parameters: {
             query?: never;
@@ -6233,17 +6250,30 @@ export interface components {
             };
         };
         Facility: {
+            /** @description The letterhead of what the facility gives out. */
+            address?: string | null;
             code: string;
             /** Format: date-time */
             created_at: string;
+            email?: string | null;
             /** Format: uuid */
             id: string;
             is_active: boolean;
             kind: components["schemas"]["FacilityKind"];
             name: string;
+            phone?: string | null;
             province?: string | null;
             regency?: string | null;
             time_zone: components["schemas"]["FacilityTimeZone"];
+        };
+        /** @description Name and letterhead of a facility. */
+        FacilityIdentity: {
+            address?: string | null;
+            email?: string | null;
+            name: string;
+            phone?: string | null;
+            province?: string | null;
+            regency?: string | null;
         };
         /**
          * @description Kind of health facility. Hospital classes follow the A to D grading.
@@ -6396,7 +6426,7 @@ export interface components {
             min?: number | null;
         };
         /** @enum {string} */
-        FormCategory: "screening" | "assessment" | "monitoring" | "examination" | "perioperative" | "criteria" | "care";
+        FormCategory: "screening" | "assessment" | "monitoring" | "examination" | "perioperative" | "criteria" | "care" | "consent" | "letter";
         /** @description What answers come to, without saving them. */
         FormCheck: {
             /** @description The answers as they would be saved, with calculated ones. */
@@ -6424,6 +6454,8 @@ export interface components {
              */
             observed_at?: string | null;
             reason: string;
+            /** @description Who signed besides the author, for forms with `signers`. */
+            signatures?: components["schemas"]["FormSignature"][];
         };
         FormDefinition: {
             /** @description Every rule that holds is shown. */
@@ -6440,6 +6472,7 @@ export interface components {
             description?: string | null;
             /** @description Groups the form in lists: "Gizi", "Kanker". */
             group: string;
+            letter?: null | components["schemas"]["FormLetter"];
             /** @description The wording belongs to someone else, so the form takes scores only. */
             licensed?: boolean;
             scores?: components["schemas"]["FormScore"][];
@@ -6449,6 +6482,8 @@ export interface components {
              *     as one table over time.
              */
             series?: boolean;
+            /** @description Who signs besides the author. */
+            signers?: components["schemas"]["FormSigner"][];
             sources: components["schemas"]["FormSource"][];
             title: string;
         };
@@ -6500,6 +6535,8 @@ export interface components {
             observed_at?: string | null;
             /** @description Signs at once; otherwise the record stays a draft. */
             sign?: boolean;
+            /** @description Who signed besides the author, for forms with `signers`. */
+            signatures?: components["schemas"]["FormSignature"][];
         };
         FormItem: {
             /** @description In a series: added up for each day. */
@@ -6538,6 +6575,15 @@ export interface components {
         };
         /** @enum {string} */
         FormItemKind: "yes_no" | "choice" | "multi" | "number" | "text" | "long_text" | "phrases" | "date" | "calculated";
+        /** @description A letter or a form to agree to, as people read it. */
+        FormLetter: {
+            /**
+             * @description The code in the number of a letter (`0012/SKS/XII/2026`). Without
+             *     one the text has no number.
+             */
+            number_code?: string | null;
+            paragraphs: components["schemas"]["FormParagraph"][];
+        };
         /**
          * @description How much attention a result needs.
          * @enum {string}
@@ -6553,6 +6599,15 @@ export interface components {
             advice?: string | null;
             label: string;
             level: components["schemas"]["FormLevel"];
+        };
+        /** @description Text with `{places}` for answers and for facts such as `{patient.name}`. */
+        FormParagraph: {
+            text: string;
+            /**
+             * @description Left out unless this holds. A paragraph whose answers are all open is
+             *     left out as well.
+             */
+            when?: Record<string, never> | null;
         };
         /** @description Points of a number, yes/no answer or anything a condition can test. */
         FormPoints: {
@@ -6585,10 +6640,15 @@ export interface components {
             definition: components["schemas"]["FormDefinition"];
             /** @description The viewer may still change, correct or void it. */
             editable: boolean;
+            /** @description The text of a letter or consent, filled in; empty for other forms. */
+            letter: string[];
+            /** @description Number of a letter, given when it is signed. */
+            number?: string | null;
             patient: components["schemas"]["PatientSummary"];
             /** Format: uuid */
             replaces?: string | null;
             result: components["schemas"]["FormResult"];
+            signatures: components["schemas"]["FormSignature"][];
             unit_name: string;
             /** Format: date */
             visit_date: string;
@@ -6688,6 +6748,23 @@ export interface components {
             observed_at: string;
             result: components["schemas"]["FormResult"];
         };
+        /** @description The signature of a patient, a relative or a witness. */
+        FormSignature: {
+            /**
+             * @description What was drawn, as an SVG path in a box of 400 by 160. Without it
+             *     the printed paper is signed by hand.
+             */
+            drawing?: string | null;
+            name: string;
+            /** @description The `id` of one of the form's `signers`. */
+            role: string;
+        };
+        FormSigner: {
+            id: string;
+            /** @description "Pasien atau keluarga", "Saksi". */
+            label: string;
+            optional?: boolean;
+        };
         /** @description Where the questions, points and cut-offs come from. */
         FormSource: {
             citation: string;
@@ -6722,6 +6799,8 @@ export interface components {
              */
             observed_at?: string | null;
             sign?: boolean;
+            /** @description Who signed besides the author, for forms with `signers`. */
+            signatures?: components["schemas"]["FormSignature"][];
         };
         FormVoid: {
             reason: string;
@@ -7513,14 +7592,18 @@ export interface components {
         /** @description Wrapper for list responses, leaving room for a cursor later. */
         List_Facility: {
             items: {
+                /** @description The letterhead of what the facility gives out. */
+                address?: string | null;
                 code: string;
                 /** Format: date-time */
                 created_at: string;
+                email?: string | null;
                 /** Format: uuid */
                 id: string;
                 is_active: boolean;
                 kind: components["schemas"]["FacilityKind"];
                 name: string;
+                phone?: string | null;
                 province?: string | null;
                 regency?: string | null;
                 time_zone: components["schemas"]["FacilityTimeZone"];
@@ -15682,6 +15765,55 @@ export interface operations {
                 };
             };
             409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    setFacilityIdentity: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                facility_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["FacilityIdentity"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Facility"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            404: {
                 headers: {
                     [name: string]: unknown;
                 };

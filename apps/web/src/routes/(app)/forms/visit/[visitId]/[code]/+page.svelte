@@ -13,24 +13,22 @@
 	import ClinicalFormSources from '#lib/components/clinical-form-sources.svelte';
 	import FormError from '#lib/components/form-error.svelte';
 	import { formatDate, sexShort } from '#lib/format.js';
-	import { session } from '#lib/session.svelte.js';
+	import { visitFacts, type VisitFacts } from '#lib/visit-facts.js';
 
-	const facility_id = session.facilityId!;
 	const visitId = $derived(page.params.visitId!);
 	const code = $derived(page.params.code!);
 	let definition = $state<Schemas['FormDefinition'] | null>(null);
-	let record = $state<Schemas['ClinicalRecord'] | null>(null);
+	let record = $state<VisitFacts | null>(null);
 	let failure = $state<string | null>(null);
 
 	$effect(() => {
-		const path = { facility_id, visit_id: visitId };
 		void Promise.all([
 			api.GET('/api/v1/clinical-forms/{code}', { params: { path: { code } } }),
-			api.GET('/api/v1/facilities/{facility_id}/visits/{visit_id}/record', { params: { path } })
+			visitFacts(visitId)
 		]).then(([form, visit]) => {
 			definition = form.data ?? null;
-			record = visit.data ?? null;
-			failure = form.data && visit.data ? null : errorText(form.error ?? visit.error);
+			record = visit.facts;
+			failure = form.data ? visit.failure : errorText(form.error);
 		});
 	});
 
@@ -51,7 +49,7 @@
 		<ClinicalFormEditor
 			{visitId}
 			{definition}
-			initial={fromVitals(items, record.vitals[0])}
+			initial={fromVitals(items, record.vitals)}
 			onsaved={(saved) => goto(resolve('/(app)/forms/[formId]', { formId: saved.id }))}
 			oncancel={back}
 		/>

@@ -1,0 +1,94 @@
+{
+	"code": "fit_to_fly",
+	"title": "Surat keterangan layak terbang",
+	"category": "letter",
+	"group": "Surat keterangan",
+	"author": "doctor",
+	"sources": [
+		{
+			"citation": "Permenkes No. 24 Tahun 2022 tentang Rekam Medis"
+		},
+		{
+			"citation": "IATA. Medical Manual, 13th ed. Montreal: International Air Transport Association",
+			"url": "https://www.iata.org/en/publications/medical-manual/"
+		}
+	],
+	"sections": [
+		{
+			"title": "Penerbangan",
+			"items": [
+				{
+					"id": "flight_date",
+					"label": "Tanggal terbang",
+					"kind": "date"
+				},
+				{
+					"id": "route",
+					"label": "Rute",
+					"kind": "text",
+					"optional": true
+				},
+				{
+					"id": "gestation",
+					"label": "Umur kehamilan, bila hamil",
+					"kind": "number",
+					"unit": "minggu",
+					"min": 1,
+					"max": 45,
+					"optional": true
+				},
+				{
+					"id": "result",
+					"label": "Kesimpulan",
+					"kind": "choice",
+					"options": [
+						{
+							"value": "fit",
+							"label": "layak terbang"
+						},
+						{
+							"value": "escort",
+							"label": "layak terbang dengan pendamping"
+						},
+						{
+							"value": "unfit",
+							"label": "belum layak terbang"
+						}
+					]
+				},
+				{
+					"id": "needs",
+					"label": "Kebutuhan khusus",
+					"kind": "text",
+					"optional": true
+				}
+			]
+		}
+	],
+	"letter": {
+		"number_code": "SKLT",
+		"paragraphs": [
+			{
+				"text": "Yang bertanda tangan di bawah ini menerangkan bahwa:"
+			},
+			{
+				"text": "Nama: {patient.name}\nNo. RM: {patient.mrn}\nTempat, tanggal lahir: {patient.birth_place}, {patient.birth_date}\nJenis kelamin: {patient.sex}\nUmur: {patient.age}\nPekerjaan: {patient.occupation}\nAlamat: {patient.address}"
+			},
+			{
+				"text": "Berdasarkan pemeriksaan pada tanggal {visit.date}, yang bersangkutan dinyatakan {result} untuk penerbangan tanggal {flight_date}."
+			},
+			{
+				"text": "Rute: {route}."
+			},
+			{
+				"text": "Umur kehamilan: {gestation}."
+			},
+			{
+				"text": "Kebutuhan khusus: {needs}."
+			},
+			{
+				"text": "Surat ini dibuat dengan sebenarnya untuk dipergunakan sebagaimana mestinya."
+			}
+		]
+	}
+}

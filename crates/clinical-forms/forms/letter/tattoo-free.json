@@ -1,0 +1,92 @@
+{
+	"code": "tattoo_free",
+	"title": "Surat keterangan pemeriksaan tato",
+	"category": "letter",
+	"group": "Surat keterangan",
+	"author": "doctor",
+	"sources": [
+		{
+			"citation": "Permenkes No. 24 Tahun 2022 tentang Rekam Medis"
+		}
+	],
+	"sections": [
+		{
+			"title": "Pemeriksaan",
+			"items": [
+				{
+					"id": "tattoo",
+					"label": "Tato",
+					"kind": "choice",
+					"options": [
+						{
+							"value": "none",
+							"label": "tidak ditemukan tato"
+						},
+						{
+							"value": "present",
+							"label": "ditemukan tato"
+						}
+					]
+				},
+				{
+					"id": "location",
+					"label": "Letak tato",
+					"kind": "text",
+					"show_if": {
+						"item": "tattoo",
+						"is": "present"
+					},
+					"optional": true
+				},
+				{
+					"id": "piercing",
+					"label": "Tindik",
+					"kind": "choice",
+					"options": [
+						{
+							"value": "none",
+							"label": "tidak ditemukan tindik"
+						},
+						{
+							"value": "ear",
+							"label": "tindik telinga"
+						},
+						{
+							"value": "other",
+							"label": "tindik di tempat lain"
+						}
+					]
+				},
+				{
+					"id": "purpose",
+					"label": "Keperluan",
+					"kind": "text",
+					"optional": true
+				}
+			]
+		}
+	],
+	"letter": {
+		"number_code": "SKTT",
+		"paragraphs": [
+			{
+				"text": "Yang bertanda tangan di bawah ini menerangkan bahwa:"
+			},
+			{
+				"text": "Nama: {patient.name}\nNo. RM: {patient.mrn}\nTempat, tanggal lahir: {patient.birth_place}, {patient.birth_date}\nJenis kelamin: {patient.sex}\nUmur: {patient.age}\nPekerjaan: {patient.occupation}\nAlamat: {patient.address}"
+			},
+			{
+				"text": "Berdasarkan pemeriksaan fisik pada tanggal {visit.date}, {tattoo} dan {piercing}."
+			},
+			{
+				"text": "Letak tato: {location}."
+			},
+			{
+				"text": "Keperluan: {purpose}."
+			},
+			{
+				"text": "Surat ini dibuat dengan sebenarnya untuk dipergunakan sebagaimana mestinya."
+			}
+		]
+	}
+}

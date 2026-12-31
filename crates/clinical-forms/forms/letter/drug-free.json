@@ -1,0 +1,247 @@
+{
+	"code": "drug_free",
+	"title": "Surat keterangan pemeriksaan narkoba",
+	"category": "letter",
+	"group": "Surat keterangan",
+	"author": "doctor",
+	"sources": [
+		{
+			"citation": "Permenkes No. 24 Tahun 2022 tentang Rekam Medis"
+		}
+	],
+	"sections": [
+		{
+			"title": "Pemeriksaan",
+			"items": [
+				{
+					"id": "test_date",
+					"label": "Tanggal pemeriksaan",
+					"kind": "date"
+				},
+				{
+					"id": "sample",
+					"label": "Sampel",
+					"kind": "choice",
+					"options": [
+						{
+							"value": "urine",
+							"label": "urine"
+						},
+						{
+							"value": "blood",
+							"label": "darah"
+						},
+						{
+							"value": "saliva",
+							"label": "air liur"
+						}
+					]
+				},
+				{
+					"id": "amphetamine",
+					"label": "Amfetamin",
+					"kind": "choice",
+					"options": [
+						{
+							"value": "negative",
+							"label": "negatif"
+						},
+						{
+							"value": "positive",
+							"label": "positif"
+						},
+						{
+							"value": "not_tested",
+							"label": "tidak diperiksa"
+						}
+					]
+				},
+				{
+					"id": "methamphetamine",
+					"label": "Metamfetamin",
+					"kind": "choice",
+					"options": [
+						{
+							"value": "negative",
+							"label": "negatif"
+						},
+						{
+							"value": "positive",
+							"label": "positif"
+						},
+						{
+							"value": "not_tested",
+							"label": "tidak diperiksa"
+						}
+					]
+				},
+				{
+					"id": "morphine",
+					"label": "Morfin atau opiat",
+					"kind": "choice",
+					"options": [
+						{
+							"value": "negative",
+							"label": "negatif"
+						},
+						{
+							"value": "positive",
+							"label": "positif"
+						},
+						{
+							"value": "not_tested",
+							"label": "tidak diperiksa"
+						}
+					]
+				},
+				{
+					"id": "cannabis",
+					"label": "THC (ganja)",
+					"kind": "choice",
+					"options": [
+						{
+							"value": "negative",
+							"label": "negatif"
+						},
+						{
+							"value": "positive",
+							"label": "positif"
+						},
+						{
+							"value": "not_tested",
+							"label": "tidak diperiksa"
+						}
+					]
+				},
+				{
+					"id": "cocaine",
+					"label": "Kokain",
+					"kind": "choice",
+					"options": [
+						{
+							"value": "negative",
+							"label": "negatif"
+						},
+						{
+							"value": "positive",
+							"label": "positif"
+						},
+						{
+							"value": "not_tested",
+							"label": "tidak diperiksa"
+						}
+					]
+				},
+				{
+					"id": "benzodiazepine",
+					"label": "Benzodiazepin",
+					"kind": "choice",
+					"options": [
+						{
+							"value": "negative",
+							"label": "negatif"
+						},
+						{
+							"value": "positive",
+							"label": "positif"
+						},
+						{
+							"value": "not_tested",
+							"label": "tidak diperiksa"
+						}
+					]
+				},
+				{
+					"id": "purpose",
+					"label": "Keperluan",
+					"kind": "text",
+					"optional": true
+				}
+			]
+		}
+	],
+	"letter": {
+		"number_code": "SKBN",
+		"paragraphs": [
+			{
+				"text": "Yang bertanda tangan di bawah ini menerangkan bahwa:"
+			},
+			{
+				"text": "Nama: {patient.name}\nNo. RM: {patient.mrn}\nTempat, tanggal lahir: {patient.birth_place}, {patient.birth_date}\nJenis kelamin: {patient.sex}\nUmur: {patient.age}\nPekerjaan: {patient.occupation}\nAlamat: {patient.address}"
+			},
+			{
+				"text": "Telah dilakukan pemeriksaan narkoba dengan sampel {sample} pada tanggal {test_date} dengan hasil:\nAmfetamin: {amphetamine}\nMetamfetamin: {methamphetamine}\nMorfin atau opiat: {morphine}\nTHC (ganja): {cannabis}\nKokain: {cocaine}\nBenzodiazepin: {benzodiazepine}"
+			},
+			{
+				"text": "Pada saat pemeriksaan tidak ditemukan zat yang diperiksa.",
+				"when": {
+					"not": {
+						"any": [
+							{
+								"item": "amphetamine",
+								"is": "positive"
+							},
+							{
+								"item": "methamphetamine",
+								"is": "positive"
+							},
+							{
+								"item": "morphine",
+								"is": "positive"
+							},
+							{
+								"item": "cannabis",
+								"is": "positive"
+							},
+							{
+								"item": "cocaine",
+								"is": "positive"
+							},
+							{
+								"item": "benzodiazepine",
+								"is": "positive"
+							}
+						]
+					}
+				}
+			},
+			{
+				"text": "Hasil positif di atas perlu dipastikan dengan pemeriksaan konfirmasi.",
+				"when": {
+					"any": [
+						{
+							"item": "amphetamine",
+							"is": "positive"
+						},
+						{
+							"item": "methamphetamine",
+							"is": "positive"
+						},
+						{
+							"item": "morphine",
+							"is": "positive"
+						},
+						{
+							"item": "cannabis",
+							"is": "positive"
+						},
+						{
+							"item": "cocaine",
+							"is": "positive"
+						},
+						{
+							"item": "benzodiazepine",
+							"is": "positive"
+						}
+					]
+				}
+			},
+			{
+				"text": "Keperluan: {purpose}."
+			},
+			{
+				"text": "Surat ini dibuat dengan sebenarnya untuk dipergunakan sebagaimana mestinya."
+			}
+		]
+	}
+}

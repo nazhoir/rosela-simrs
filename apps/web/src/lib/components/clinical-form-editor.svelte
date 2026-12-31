@@ -9,6 +9,7 @@
 	import { localInput, toAnswers, type Answers } from '#lib/clinical-forms.js';
 	import ClinicalFormQuestions from '#lib/components/clinical-form-questions.svelte';
 	import ClinicalFormResult from '#lib/components/clinical-form-result.svelte';
+	import SignaturePad from '#lib/components/signature-pad.svelte';
 	import FormError from '#lib/components/form-error.svelte';
 	import { session } from '#lib/session.svelte.js';
 
@@ -35,6 +36,19 @@
 	// The page mounts this again for another form.
 	// svelte-ignore state_referenced_locally
 	let typed = $state<Answers>({ ...initial });
+	/** Names and drawings of those who sign, by role. */
+	// svelte-ignore state_referenced_locally
+	let signed = $state(
+		(definition.signers ?? []).map((s) => {
+			const given = record?.signatures.find((x) => x.role === s.id);
+			// A correction is signed again.
+			return {
+				...s,
+				name: given?.name ?? '',
+				drawing: record?.status === 'signed' ? '' : (given?.drawing ?? '')
+			};
+		})
+	);
 	let check = $state<Schemas['FormCheck'] | null>(null);
 	let asked = $state<ReadonlySet<string>>(new Set());
 	let reason = $state('');
@@ -100,20 +114,23 @@
 			definition.series && observed && observed !== before
 				? new Date(observed).toISOString()
 				: undefined;
+		const signatures = signed
+			.filter((s) => s.name.trim())
+			.map((s) => ({ role: s.id, name: s.name, drawing: s.drawing || undefined }));
 		const path = { facility_id, form_id: record?.id ?? '' };
 		const { data, error } = !record
 			? await api.POST('/api/v1/facilities/{facility_id}/visits/{visit_id}/forms', {
 					params: { path: { facility_id, visit_id: visitId } },
-					body: { form: definition.code, answers, sign, observed_at }
+					body: { form: definition.code, answers, sign, observed_at, signatures }
 				})
 			: correcting
 				? await api.POST('/api/v1/facilities/{facility_id}/forms/{form_id}/correct', {
 						params: { path },
-						body: { answers, reason, observed_at }
+						body: { answers, reason, observed_at, signatures }
 					})
 				: await api.PUT('/api/v1/facilities/{facility_id}/forms/{form_id}', {
 						params: { path },
-						body: { answers, sign, observed_at }
+						body: { answers, sign, observed_at, signatures }
 					});
 		busy = false;
 		if (data) onsaved(data);
@@ -131,6 +148,17 @@
 			{errors}
 			onchange={changed}
 		/>
+		{#each signed as s, n (s.id)}
+			<Card title="Tanda tangan: {s.label.toLowerCase()}" contentClass="grid gap-3">
+				<Field label={s.optional ? 'Nama (opsional)' : 'Nama'} id="signer-{s.id}">
+					<Input id="signer-{s.id}" class="max-w-md" bind:value={signed[n]!.name} />
+				</Field>
+				<SignaturePad
+					bind:drawing={signed[n]!.drawing}
+					label="Tanda tangan {s.label.toLowerCase()}"
+				/>
+			</Card>
+		{/each}
 	</div>
 	<aside class="sticky top-20 grid min-w-64 flex-[1_1_300px] gap-4">
 		<Card title="Hasil" contentClass="grid gap-4">
