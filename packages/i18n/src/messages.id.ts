@@ -648,6 +648,7 @@ export const messages = {
 	'nav.registration': 'Pendaftaran',
 	'nav.appointments': 'Janji temu',
 	'nav.referrals': 'Rujukan',
+	'nav.portal_messages': 'Pesan pasien',
 	'nav.life_events': 'Kelahiran dan kematian',
 	'nav.consultations': 'Konsultasi',
 	'nav.screening': 'Skrining dan formulir',
@@ -1790,6 +1791,8 @@ export const messages = {
 	'nav.hr': 'SDM',
 	'nav.attendance': 'Presensi saya',
 	'permission.portal.access.manage': 'Mengundang pasien ke portal pasien dan mencabut aksesnya',
+	'permission.portal.message.answer': 'Membaca dan menjawab pesan dari portal pasien',
+	'permission.portal.announcement.manage': 'Menulis pengumuman untuk portal pasien',
 	'permission.iam.sso_client.manage':
 		'Mendaftarkan aplikasi lain yang masuk dengan akun Rosela (SSO) dan mengelola secret-nya',
 	'permission.fhir.client.manage':
@@ -1809,6 +1812,13 @@ export const messages = {
 	'sso.redirect_uri_invalid':
 		'Redirect URI tidak sesuai. Pakai https, atau http hanya untuk localhost, tanpa tanda #.',
 	'sso.token_invalid': 'Token tidak berlaku.',
+	'portal.announcement_not_found': 'Pengumuman tidak ditemukan.',
+	'portal.conversation_not_found': 'Percakapan tidak ditemukan.',
+	'portal.conversation_closed':
+		'Percakapan ini sudah selesai. Tulis pesan baru kalau masih ada pertanyaan.',
+	'portal.kind.question': 'Pertanyaan',
+	'portal.kind.complaint': 'Pengaduan',
+	'portal.kind.suggestion': 'Saran',
 	'portal.status.invited': 'Diundang',
 	'portal.status.active': 'Aktif',
 	'portal.status.revoked': 'Dicabut',

@@ -133,6 +133,8 @@ pub mod codes {
     pub const ROSTER_MANAGE: &str = "hr.roster.manage";
     pub const LEAVE_APPROVE: &str = "hr.leave.approve";
     pub const PORTAL_MANAGE: &str = "portal.access.manage";
+    pub const PORTAL_ANSWER: &str = "portal.message.answer";
+    pub const ANNOUNCEMENT_MANAGE: &str = "portal.announcement.manage";
     pub const SSO_CLIENT_MANAGE: &str = "iam.sso_client.manage";
     pub const FHIR_CLIENT_MANAGE: &str = "fhir.client.manage";
 
@@ -265,6 +267,8 @@ pub mod codes {
         ROSTER_MANAGE,
         LEAVE_APPROVE,
         PORTAL_MANAGE,
+        PORTAL_ANSWER,
+        ANNOUNCEMENT_MANAGE,
         SSO_CLIENT_MANAGE,
         FHIR_CLIENT_MANAGE,
     ];

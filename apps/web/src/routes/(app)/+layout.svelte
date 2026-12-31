@@ -79,6 +79,12 @@
 					icon: 'hr',
 					perm: 'emr.record.read'
 				},
+				{
+					href: '/(app)/portal-messages',
+					label: t('nav.portal_messages'),
+					icon: 'help',
+					perm: 'portal.message.answer'
+				},
 				{ href: '/(app)/queue', label: t('nav.queue'), icon: 'queue', perm: 'visit.visit.read' },
 				{
 					href: '/(app)/consultations',

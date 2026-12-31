@@ -1,0 +1,86 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT k.id, k.patient_id, p.mrn, p.full_name AS patient_name, k.kind, k.subject,\n                  k.created_at, k.last_at, k.waiting, k.closed_at,\n                  (SELECT count(*) FROM portal.message m\n                   WHERE m.conversation_id = k.id AND m.read_at IS NULL\n                     AND (m.author_id IS NOT NULL) = $5) AS \"unread!\"\n           FROM portal.conversation k JOIN patient.patient p ON p.id = k.patient_id\n           WHERE k.facility_id = $1 AND ($2::uuid IS NULL OR k.id = $2)\n             AND ($3::uuid IS NULL OR k.patient_id = $3) AND (NOT $4 OR k.closed_at IS NULL)\n           ORDER BY (k.waiting AND k.closed_at IS NULL) DESC, k.last_at DESC LIMIT 300",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 1,
+        "name": "patient_id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 2,
+        "name": "mrn",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 3,
+        "name": "patient_name",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 4,
+        "name": "kind",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 5,
+        "name": "subject",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 6,
+        "name": "created_at",
+        "type_info": "Timestamptz"
+      },
+      {
+        "ordinal": 7,
+        "name": "last_at",
+        "type_info": "Timestamptz"
+      },
+      {
+        "ordinal": 8,
+        "name": "waiting",
+        "type_info": "Bool"
+      },
+      {
+        "ordinal": 9,
+        "name": "closed_at",
+        "type_info": "Timestamptz"
+      },
+      {
+        "ordinal": 10,
+        "name": "unread!",
+        "type_info": "Int8"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid",
+        "Uuid",
+        "Bool",
+        "Bool"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      true,
+      null
+    ]
+  },
+  "hash": "125d248b6973e6e4abcba4563c78cff8a87afc2a98c82ccacf4834561cd1d6f5"
+}
