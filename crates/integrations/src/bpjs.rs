@@ -17,10 +17,10 @@
 //! Base URLs and credentials come from configuration; nothing is
 //! hard-coded. Secrets never appear in `Debug` output or errors.
 
-use aes::cipher::{BlockDecryptMut, BlockEncryptMut, KeyIvInit, block_padding::Pkcs7};
+use aes::cipher::{BlockModeDecrypt, BlockModeEncrypt, KeyIvInit, block_padding::Pkcs7};
 use base64::Engine;
 use base64::engine::general_purpose::STANDARD;
-use hmac::{Hmac, Mac};
+use hmac::{Hmac, KeyInit, Mac};
 use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
 
@@ -115,7 +115,7 @@ pub fn decrypt(
         .decode(payload.trim())
         .map_err(|_| Error::Decode("response is not base64".into()))?;
     let plain = cbc::Decryptor::<aes::Aes256>::new(&key.into(), &iv.into())
-        .decrypt_padded_vec_mut::<Pkcs7>(&data)
+        .decrypt_padded_vec::<Pkcs7>(&data)
         .map_err(|_| Error::Decode("response could not be decrypted".into()))?;
     let text =
         String::from_utf8(plain).map_err(|_| Error::Decode("response is not UTF-8".into()))?;
@@ -129,7 +129,7 @@ pub fn encrypt(cons_id: &str, secret: &str, timestamp: &str, text: &str) -> Stri
     let (key, iv) = key_iv(cons_id, secret, timestamp);
     let packed = lz_str::compress_to_encoded_uri_component(text);
     let data = cbc::Encryptor::<aes::Aes256>::new(&key.into(), &iv.into())
-        .encrypt_padded_vec_mut::<Pkcs7>(packed.as_bytes());
+        .encrypt_padded_vec::<Pkcs7>(packed.as_bytes());
     STANDARD.encode(data)
 }
 

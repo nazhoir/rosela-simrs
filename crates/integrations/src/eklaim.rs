@@ -16,10 +16,10 @@
 //! in its own test installation, before use. Secrets never appear in
 //! `Debug` output or errors.
 
-use aes::cipher::{BlockDecryptMut, BlockEncryptMut, KeyIvInit, block_padding::Pkcs7};
+use aes::cipher::{BlockModeDecrypt, BlockModeEncrypt, KeyIvInit, block_padding::Pkcs7};
 use base64::Engine;
 use base64::engine::general_purpose::STANDARD;
-use hmac::{Hmac, Mac};
+use hmac::{Hmac, KeyInit, Mac};
 use serde_json::{Value, json};
 use sha2::Sha256;
 use std::time::Duration;
@@ -89,7 +89,7 @@ fn signature(key: &[u8; 32], data: &[u8]) -> [u8; 10] {
 /// Encrypts a payload as E-Klaim expects it, with the given IV.
 pub fn encrypt_with_iv(key: &[u8; 32], iv: [u8; 16], plain: &str) -> String {
     let data = cbc::Encryptor::<aes::Aes256>::new(key.into(), &iv.into())
-        .encrypt_padded_vec_mut::<Pkcs7>(plain.as_bytes());
+        .encrypt_padded_vec::<Pkcs7>(plain.as_bytes());
     let mut packed = Vec::with_capacity(26 + data.len());
     packed.extend_from_slice(&signature(key, &data));
     packed.extend_from_slice(&iv);
@@ -126,7 +126,7 @@ pub fn decrypt(key: &[u8; 32], text: &str) -> Result<String, Error> {
     let mut iv16 = [0u8; 16];
     iv16.copy_from_slice(iv);
     let plain = cbc::Decryptor::<aes::Aes256>::new(key.into(), &iv16.into())
-        .decrypt_padded_vec_mut::<Pkcs7>(cipher)
+        .decrypt_padded_vec::<Pkcs7>(cipher)
         .map_err(|_| Error::Decode("answer could not be decrypted".into()))?;
     String::from_utf8(plain).map_err(|_| Error::Decode("answer is not UTF-8".into()))
 }
