@@ -74,7 +74,7 @@ fn reference(method: MoneyMethod, given: Option<&str>) -> AppResult<Option<Strin
     })
 }
 
-async fn number(tx: &mut Tx, facility: Uuid, prefix: &str) -> AppResult<String> {
+pub(crate) async fn number(tx: &mut Tx, facility: Uuid, prefix: &str) -> AppResult<String> {
     let year = core::facility_today(tx, facility).await?.0.year();
     let n = repo::next_number(tx, facility, prefix, year).await?;
     Ok(document_number(prefix, year, n))

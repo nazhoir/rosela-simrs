@@ -1,0 +1,127 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT q.id, q.number, q.unit_id, n.name AS \"unit_name?\", q.urgency, q.purpose, q.reason,\n                  q.needed_on, q.status, q.amount, q.approved_amount, q.created_by,\n                  u.display_name AS created_by_name, q.created_at,\n                  d.display_name AS \"decided_by_name?\", q.decided_at, q.decision_note,\n                  e.number AS \"paid_number?\"\n           FROM finance.cost_request q\n           JOIN iam.user_account u ON u.id = q.created_by\n           LEFT JOIN core.unit n ON n.id = q.unit_id\n           LEFT JOIN iam.user_account d ON d.id = q.decided_by\n           LEFT JOIN finance.cash_entry e ON e.request_id = q.id AND e.voided_at IS NULL\n           WHERE q.facility_id = $1 AND ($2::uuid IS NULL OR q.id = $2)\n             AND ($3::uuid IS NULL OR q.created_by = $3)\n             AND ($4::text IS NULL OR q.status = $4)\n           ORDER BY q.created_at DESC\n           LIMIT 500",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 1,
+        "name": "number",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 2,
+        "name": "unit_id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 3,
+        "name": "unit_name?",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 4,
+        "name": "urgency",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 5,
+        "name": "purpose",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 6,
+        "name": "reason",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 7,
+        "name": "needed_on",
+        "type_info": "Date"
+      },
+      {
+        "ordinal": 8,
+        "name": "status",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 9,
+        "name": "amount",
+        "type_info": "Numeric"
+      },
+      {
+        "ordinal": 10,
+        "name": "approved_amount",
+        "type_info": "Numeric"
+      },
+      {
+        "ordinal": 11,
+        "name": "created_by",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 12,
+        "name": "created_by_name",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 13,
+        "name": "created_at",
+        "type_info": "Timestamptz"
+      },
+      {
+        "ordinal": 14,
+        "name": "decided_by_name?",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 15,
+        "name": "decided_at",
+        "type_info": "Timestamptz"
+      },
+      {
+        "ordinal": 16,
+        "name": "decision_note",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 17,
+        "name": "paid_number?",
+        "type_info": "Text"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid",
+        "Uuid",
+        "Text"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      true,
+      false,
+      false,
+      false,
+      true,
+      true,
+      false,
+      false,
+      true,
+      false,
+      false,
+      false,
+      false,
+      true,
+      true,
+      false
+    ]
+  },
+  "hash": "aef32c9ef9c3a2fdfeea048ed5d77bc07816130a17b42b7e5097b9d31c53a67b"
+}

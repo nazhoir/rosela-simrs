@@ -59,6 +59,12 @@ pub mod codes {
     pub const ACCOUNT_MANAGE: &str = "finance.account.manage";
     pub const JOURNAL_WRITE: &str = "finance.journal.write";
     pub const FINANCE_REPORT: &str = "finance.report.read";
+    pub const PAYABLE_READ: &str = "finance.payable.read";
+    pub const PAYABLE_MANAGE: &str = "finance.payable.manage";
+    pub const PAYABLE_VALIDATE: &str = "finance.payable.validate";
+    pub const CASH_MANAGE: &str = "finance.cash.manage";
+    pub const COST_REQUEST: &str = "finance.cost_request.create";
+    pub const COST_APPROVE: &str = "finance.cost_request.approve";
     pub const PERIOD_CLOSE: &str = "finance.period.close";
     pub const SATUSEHAT_READ: &str = "integration.satusehat.read";
     pub const SATUSEHAT_MANAGE: &str = "integration.satusehat.manage";
@@ -169,6 +175,12 @@ pub mod codes {
         ACCOUNT_MANAGE,
         JOURNAL_WRITE,
         FINANCE_REPORT,
+        PAYABLE_READ,
+        PAYABLE_MANAGE,
+        PAYABLE_VALIDATE,
+        CASH_MANAGE,
+        COST_REQUEST,
+        COST_APPROVE,
         PERIOD_CLOSE,
         SATUSEHAT_READ,
         SATUSEHAT_MANAGE,

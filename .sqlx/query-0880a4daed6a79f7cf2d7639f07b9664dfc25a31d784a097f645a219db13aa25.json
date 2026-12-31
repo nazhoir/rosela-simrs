@@ -1,0 +1,54 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT a.id AS account_id, a.code, a.name, a.kind, sum(l.debit) AS \"debit!\",\n                  sum(l.credit) AS \"credit!\"\n           FROM finance.journal j\n           JOIN finance.journal_line l ON l.journal_id = j.id\n           JOIN finance.account a ON a.id = l.account_id AND NOT a.is_cash\n           WHERE j.facility_id = $1 AND j.entry_date BETWEEN $2 AND $3\n             AND EXISTS (SELECT FROM finance.journal_line x\n                         JOIN finance.account k ON k.id = x.account_id\n                         WHERE x.journal_id = j.id AND k.is_cash)\n           GROUP BY a.id, a.code, a.name, a.kind\n           ORDER BY a.code",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "account_id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 1,
+        "name": "code",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 2,
+        "name": "name",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 3,
+        "name": "kind",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 4,
+        "name": "debit!",
+        "type_info": "Numeric"
+      },
+      {
+        "ordinal": 5,
+        "name": "credit!",
+        "type_info": "Numeric"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Date",
+        "Date"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false,
+      null,
+      null
+    ]
+  },
+  "hash": "0880a4daed6a79f7cf2d7639f07b9664dfc25a31d784a097f645a219db13aa25"
+}

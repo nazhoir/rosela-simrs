@@ -118,19 +118,23 @@ pub struct SupplierRow {
     pub phone: Option<String>,
     pub address: Option<String>,
     pub is_active: bool,
+    /// Days to pay an invoice.
+    pub payment_days: i16,
 }
 
 pub async fn insert_supplier(c: &mut PgConnection, s: &SupplierRow) -> sqlx::Result<()> {
     sqlx::query!(
-        "INSERT INTO pharmacy.supplier (id, facility_id, code, name, phone, address, is_active)
-         VALUES ($1, $2, $3, $4, $5, $6, $7)",
+        "INSERT INTO pharmacy.supplier (id, facility_id, code, name, phone, address, is_active,
+                payment_days)
+         VALUES ($1, $2, $3, $4, $5, $6, $7, $8)",
         s.id,
         s.facility_id,
         s.code,
         s.name,
         s.phone,
         s.address,
-        s.is_active
+        s.is_active,
+        s.payment_days
     )
     .execute(c)
     .await?;
@@ -139,14 +143,16 @@ pub async fn insert_supplier(c: &mut PgConnection, s: &SupplierRow) -> sqlx::Res
 
 pub async fn update_supplier(c: &mut PgConnection, s: &SupplierRow) -> sqlx::Result<bool> {
     let done = sqlx::query!(
-        "UPDATE pharmacy.supplier SET name = $3, phone = $4, address = $5, is_active = $6
+        "UPDATE pharmacy.supplier SET name = $3, phone = $4, address = $5, is_active = $6,
+                payment_days = $7
          WHERE facility_id = $1 AND id = $2",
         s.facility_id,
         s.id,
         s.name,
         s.phone,
         s.address,
-        s.is_active
+        s.is_active,
+        s.payment_days
     )
     .execute(c)
     .await?;
@@ -160,7 +166,7 @@ pub async fn get_supplier(
 ) -> sqlx::Result<Option<SupplierRow>> {
     sqlx::query_as!(
         SupplierRow,
-        "SELECT id, facility_id, code, name, phone, address, is_active
+        "SELECT id, facility_id, code, name, phone, address, is_active, payment_days
          FROM pharmacy.supplier WHERE facility_id = $1 AND id = $2",
         facility_id,
         id
@@ -175,7 +181,7 @@ pub async fn list_suppliers(
 ) -> sqlx::Result<Vec<SupplierRow>> {
     sqlx::query_as!(
         SupplierRow,
-        "SELECT id, facility_id, code, name, phone, address, is_active
+        "SELECT id, facility_id, code, name, phone, address, is_active, payment_days
          FROM pharmacy.supplier WHERE facility_id = $1 ORDER BY name",
         facility_id
     )

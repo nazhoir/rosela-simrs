@@ -13,11 +13,13 @@ use crate::dto::{
     SupplyLine, SupplyLineInput, SupplyMovement, SupplyStatus as Status,
 };
 use crate::state::Tx;
+use crate::usecase::payable::{Received, received};
 use crate::{App, AppError, AppResult, RequestMeta};
 use rosela_auth::authz::Principal;
 use rosela_db::repo::supply::{self as repo, DocumentFilter, DocumentRow, ItemRow, LineRow};
 use rosela_db::repo::{core, emr, pharmacy, stock};
 use rosela_domain::facility::validate_code;
+use rosela_domain::finance::PurchaseDomain;
 use rosela_domain::ids::FacilityId;
 use rosela_domain::permission::codes;
 use rust_decimal::Decimal;
@@ -426,6 +428,34 @@ async fn settle(tx: &mut Tx, facility: Uuid, source: Uuid) -> AppResult<()> {
     Ok(())
 }
 
+/// Writes down what is owed for goods bought from a supplier.
+async fn owe(tx: &mut Tx, facility: Uuid, d: &DocumentRow, total: Decimal) -> AppResult<()> {
+    let Some(supplier_id) = d.supplier_id else {
+        return Ok(());
+    };
+    let supplier = stock::get_supplier(tx, facility, supplier_id)
+        .await?
+        .ok_or(AppError::NotFound("stock.supplier_not_found"))?;
+    received(
+        tx,
+        facility,
+        Received {
+            domain: PurchaseDomain::parse(&d.domain).unwrap_or(PurchaseDomain::General),
+            supplier_id,
+            payment_days: supplier.payment_days,
+            receipt_id: None,
+            document_id: Some(d.id),
+            number: &d.number,
+            supplier_name: &supplier.name,
+            invoice_no: d.reference_no.as_deref(),
+            day: d.document_date,
+            amount: total,
+            by: d.created_by,
+        },
+    )
+    .await
+}
+
 pub async fn create(
     app: &App,
     meta: &RequestMeta,
@@ -484,6 +514,7 @@ pub async fn create(
     // each other.
     let mut order: Vec<usize> = (0..input.lines.len()).collect();
     order.sort_by_key(|n| input.lines.get(*n).map(|l| l.item_id));
+    let mut total = Decimal::ZERO;
     for n in order {
         let Some(line) = input.lines.get(n) else {
             continue;
@@ -517,11 +548,15 @@ pub async fn create(
             },
             fulfilled: Decimal::ZERO,
         };
+        total += (saved.quantity * saved.unit_cost).round_dp(2);
         let position = i16::try_from(n).unwrap_or(i16::MAX);
         repo::insert_line(&mut tx, facility, id, position, &saved).await?;
     }
     if let Some(source) = source_id {
         settle(&mut tx, facility, source).await?;
+    }
+    if kind == Kind::Receipt {
+        owe(&mut tx, facility, &row, total).await?;
     }
     let action = format!("supply.{}.create", kind.as_str());
     let mut a = audit_for(meta, p, facility, &action, "supply_document", id);

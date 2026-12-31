@@ -1,0 +1,18 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE finance.cost_request\n         SET status = CASE WHEN $3::numeric IS NULL THEN 'rejected' ELSE 'approved' END,\n             approved_amount = $3, decision_note = $4, decided_by = $5, decided_at = now()\n         WHERE facility_id = $1 AND id = $2 AND status = 'submitted'",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid",
+        "Numeric",
+        "Text",
+        "Uuid"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "1d96df8e3e8af79b567a22b1d8cd27ad634307bf6a8fea9799ef97e7a76cee74"
+}

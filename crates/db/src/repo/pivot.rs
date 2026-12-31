@@ -64,6 +64,7 @@ pub enum Audience {
     Supplies,
     Assets,
     Receivables,
+    Payables,
 }
 
 #[derive(Debug, Clone, Copy)]
@@ -88,6 +89,9 @@ pub struct Dataset {
 pub const PERIODS: &[&str] = &["day", "month", "year", "weekday", "hour"];
 
 const YES_NO: &[&str] = &["yes", "no"];
+
+/// Kinds of goods the facility buys.
+const DOMAINS: &[&str] = &["pharmacy", "general", "kitchen", "asset"];
 
 /// Ways of paying an invoice.
 const METHODS: &[&str] = &[
@@ -1111,7 +1115,7 @@ pub const DATASETS: &[Dataset] = &[
                 "cash_source",
                 "e.source",
                 "cash.source",
-                &["invoice", "deposit", "receivable"],
+                &["invoice", "deposit", "receivable", "payable", "cash_book"],
             ),
             coded("method", "e.method", "payment.method", METHODS),
             text("recorded_by", "a.display_name"),
@@ -1193,6 +1197,152 @@ pub const DATASETS: &[Dataset] = &[
             measure("outstanding", "sum(r.amount - r.settled)", Unit::Money),
         ],
         audience: Audience::Receivables,
+        clinical: false,
+    },
+    Dataset {
+        code: "payables",
+        from: "finance.payable y JOIN core.facility f ON f.id = y.facility_id
+               LEFT JOIN pharmacy.supplier s ON s.id = y.supplier_id
+               LEFT JOIN finance.creditor k ON k.id = y.creditor_id
+               LEFT JOIN finance.lodging l ON l.id = y.lodging_id",
+        facility: "y.facility_id",
+        day: "y.issued_on",
+        at: None,
+        only: "y.status <> 'void'",
+        dimensions: &[&[
+            coded(
+                "payable_kind",
+                "y.kind",
+                "payable.kind",
+                &["purchase", "loan", "expense"],
+            ),
+            coded("logistics", "y.domain", "supply.domain", DOMAINS),
+            text("owed_to", "coalesce(s.name, k.name)"),
+            coded(
+                "payable_status",
+                "y.status",
+                "receivable.status",
+                &["open", "settled"],
+            ),
+            coded(
+                "overdue",
+                "CASE WHEN y.status <> 'open' THEN 'settled'
+                      WHEN y.due_on >= current_date THEN 'not_due'
+                      WHEN y.due_on >= current_date - 30 THEN 'd30'
+                      WHEN y.due_on >= current_date - 90 THEN 'd90' ELSE 'older' END",
+                "receivable.overdue",
+                &["not_due", "d30", "d90", "older", "settled"],
+            ),
+            coded(
+                "invoice_state",
+                "coalesce(l.status, 'none')",
+                "payable.invoice",
+                &["none", "lodged", "validated"],
+            ),
+            text("supplier_invoice", "y.invoice_no"),
+            text("document", "y.number"),
+        ]],
+        measures: &[
+            measure("payables", "count(*)", Unit::Count),
+            measure("amount", "sum(y.amount)", Unit::Money),
+            measure("settled", "sum(y.settled)", Unit::Money),
+            measure("outstanding", "sum(y.amount - y.settled)", Unit::Money),
+        ],
+        audience: Audience::Payables,
+        clinical: false,
+    },
+    Dataset {
+        code: "payable_payments",
+        from: "finance.payable_payment m JOIN core.facility f ON f.id = m.facility_id
+               JOIN finance.payable y ON y.id = m.payable_id
+               JOIN iam.user_account a ON a.id = m.paid_by
+               LEFT JOIN pharmacy.supplier s ON s.id = y.supplier_id
+               LEFT JOIN finance.creditor k ON k.id = y.creditor_id
+               LEFT JOIN finance.account c ON c.id = m.account_id",
+        facility: "m.facility_id",
+        day: "m.paid_on",
+        at: None,
+        only: "true",
+        dimensions: &[&[
+            coded(
+                "payable_kind",
+                "y.kind",
+                "payable.kind",
+                &["purchase", "loan", "expense"],
+            ),
+            coded("logistics", "y.domain", "supply.domain", DOMAINS),
+            text("owed_to", "coalesce(s.name, k.name)"),
+            coded("method", "m.method", "payment.method", &["cash", "transfer"]),
+            text("account", "c.name"),
+            text("recorded_by", "a.display_name"),
+            text("supplier_invoice", "y.invoice_no"),
+            text("document", "m.number"),
+        ]],
+        measures: &[
+            measure("amount", "sum(m.amount)", Unit::Money),
+            measure("deduction", "sum(m.deduction)", Unit::Money),
+            measure("payments", "count(*)", Unit::Count),
+        ],
+        audience: Audience::Payables,
+        clinical: false,
+    },
+    Dataset {
+        code: "cash_book",
+        from: "finance.cash_entry e JOIN core.facility f ON f.id = e.facility_id
+               JOIN finance.cash_category k ON k.id = e.category_id
+               JOIN iam.user_account a ON a.id = e.created_by
+               LEFT JOIN finance.account c ON c.id = e.account_id",
+        facility: "e.facility_id",
+        day: "e.entry_date",
+        at: None,
+        only: "e.voided_at IS NULL",
+        dimensions: &[&[
+            coded("cash_kind", "e.kind", "cash.kind", &["income", "expense"]),
+            text("cash_category", "k.name"),
+            coded("method", "e.method", "payment.method", &["cash", "transfer"]),
+            text("account", "c.name"),
+            text("recorded_by", "a.display_name"),
+            text("document", "e.number"),
+        ]],
+        measures: &[
+            measure("amount", "sum(e.amount)", Unit::Money),
+            measure("entries", "count(*)", Unit::Count),
+        ],
+        audience: Audience::Finance,
+        clinical: false,
+    },
+    Dataset {
+        code: "cost_requests",
+        from: "finance.cost_request q JOIN core.facility f ON f.id = q.facility_id
+               JOIN iam.user_account a ON a.id = q.created_by
+               LEFT JOIN core.unit u ON u.id = q.unit_id",
+        facility: "q.facility_id",
+        day: "(q.created_at AT TIME ZONE f.time_zone)::date",
+        at: Some("q.created_at"),
+        only: "true",
+        dimensions: &[&[
+            coded(
+                "request_status",
+                "q.status",
+                "cost_request.status",
+                &["submitted", "approved", "rejected", "paid", "cancelled"],
+            ),
+            coded(
+                "urgency",
+                "q.urgency",
+                "cost_request.urgency",
+                &["normal", "urgent", "emergency"],
+            ),
+            text("unit", "u.name"),
+            text("recorded_by", "a.display_name"),
+            text("document", "q.number"),
+        ]],
+        measures: &[
+            measure("requests", "count(*)", Unit::Count),
+            measure("amount", "sum(q.amount)", Unit::Money),
+            measure("approved", "sum(q.approved_amount)", Unit::Money),
+        ],
+        audience: Audience::Finance,
         clinical: false,
     },
     Dataset {

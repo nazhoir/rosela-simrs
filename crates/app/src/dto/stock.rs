@@ -43,6 +43,8 @@ pub struct Supplier {
     pub phone: Option<String>,
     pub address: Option<String>,
     pub is_active: bool,
+    /// Days to pay an invoice.
+    pub payment_days: i16,
 }
 
 #[derive(Debug, Deserialize, ToSchema)]
@@ -56,6 +58,11 @@ pub struct SupplierInput {
     pub address: Option<String>,
     #[serde(default = "crate::dto::yes")]
     pub is_active: bool,
+    /// Days to pay an invoice; 30 for a new supplier and unchanged for
+    /// another when left out.
+    #[serde(default)]
+    #[schema(minimum = 0, maximum = 365)]
+    pub payment_days: Option<i16>,
 }
 
 #[derive(Debug, Deserialize, IntoParams)]

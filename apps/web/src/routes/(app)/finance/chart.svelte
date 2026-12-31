@@ -11,13 +11,16 @@
 		accounts,
 		rules,
 		onadd,
-		ontoggle,
+		onchange,
 		onrules
 	}: {
 		accounts: Schemas['Account'][];
 		rules: Schemas['PostingRule'][];
 		onadd: () => void;
-		ontoggle: (account: Schemas['Account']) => void;
+		onchange: (
+			account: Schemas['Account'],
+			change: { is_active?: boolean; is_cash?: boolean }
+		) => void;
 		onrules: () => void;
 	} = $props();
 
@@ -41,12 +44,29 @@
 					<span class={a.is_active ? '' : 'text-muted-foreground line-through'}>
 						<span class="font-mono text-xs">{a.code}</span>
 						{a.name}
-						<span class="text-xs text-muted-foreground">· {t(`account.kind.${a.kind}`)}</span>
+						<span class="text-xs text-muted-foreground">
+							· {a.is_cash ? 'Kas dan bank' : t(`account.kind.${a.kind}`)}
+						</span>
 					</span>
 					{#if canManage}
-						<Button size="sm" variant="ghost" onclick={() => ontoggle(a)}>
-							{a.is_active ? 'Nonaktifkan' : 'Aktifkan'}
-						</Button>
+						<span class="flex shrink-0">
+							{#if a.kind === 'asset'}
+								<Button
+									size="sm"
+									variant="ghost"
+									onclick={() => onchange(a, { is_cash: !a.is_cash })}
+								>
+									{a.is_cash ? 'Bukan kas' : 'Jadikan kas'}
+								</Button>
+							{/if}
+							<Button
+								size="sm"
+								variant="ghost"
+								onclick={() => onchange(a, { is_active: !a.is_active })}
+							>
+								{a.is_active ? 'Nonaktifkan' : 'Aktifkan'}
+							</Button>
+						</span>
 					{/if}
 				</li>
 			{:else}

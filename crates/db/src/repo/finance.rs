@@ -15,6 +15,8 @@ pub struct AccountRow {
     pub name: String,
     pub kind: String,
     pub is_active: bool,
+    /// Cash in hand or at the bank.
+    pub is_cash: bool,
 }
 
 pub async fn list_accounts(
@@ -23,7 +25,7 @@ pub async fn list_accounts(
 ) -> sqlx::Result<Vec<AccountRow>> {
     sqlx::query_as!(
         AccountRow,
-        "SELECT id, facility_id, code, name, kind, is_active
+        "SELECT id, facility_id, code, name, kind, is_active, is_cash
          FROM finance.account WHERE facility_id = $1 ORDER BY code",
         facility_id
     )
@@ -33,14 +35,15 @@ pub async fn list_accounts(
 
 pub async fn insert_account(c: &mut PgConnection, a: &AccountRow) -> sqlx::Result<()> {
     sqlx::query!(
-        "INSERT INTO finance.account (id, facility_id, code, name, kind, is_active)
-         VALUES ($1, $2, $3, $4, $5, $6)",
+        "INSERT INTO finance.account (id, facility_id, code, name, kind, is_active, is_cash)
+         VALUES ($1, $2, $3, $4, $5, $6, $7)",
         a.id,
         a.facility_id,
         a.code,
         a.name,
         a.kind,
-        a.is_active
+        a.is_active,
+        a.is_cash
     )
     .execute(c)
     .await?;
@@ -49,11 +52,13 @@ pub async fn insert_account(c: &mut PgConnection, a: &AccountRow) -> sqlx::Resul
 
 pub async fn update_account(c: &mut PgConnection, a: &AccountRow) -> sqlx::Result<bool> {
     let done = sqlx::query!(
-        "UPDATE finance.account SET name = $3, is_active = $4 WHERE facility_id = $1 AND id = $2",
+        "UPDATE finance.account SET name = $3, is_active = $4, is_cash = $5
+         WHERE facility_id = $1 AND id = $2",
         a.facility_id,
         a.id,
         a.name,
-        a.is_active
+        a.is_active,
+        a.is_cash
     )
     .execute(c)
     .await?;
@@ -442,13 +447,14 @@ pub async fn pending_entries(
     .await
 }
 
+/// Takes an entry off the waiting list; false when it was not on it.
 pub async fn clear_pending_entry(
     c: &mut PgConnection,
     facility_id: Uuid,
     source: &str,
     source_id: Uuid,
-) -> sqlx::Result<()> {
-    sqlx::query!(
+) -> sqlx::Result<bool> {
+    let done = sqlx::query!(
         "DELETE FROM finance.pending_entry
          WHERE facility_id = $1 AND source = $2 AND source_id = $3",
         facility_id,
@@ -457,7 +463,7 @@ pub async fn clear_pending_entry(
     )
     .execute(c)
     .await?;
-    Ok(())
+    Ok(done.rows_affected() == 1)
 }
 
 pub async fn note_pending(
@@ -616,6 +622,73 @@ pub async fn opening(
     .fetch_one(c)
     .await?;
     Ok((r.debit, r.credit))
+}
+
+/// Where cash came from and went to between two days: the other accounts of
+/// every journal that touched a cash account. `credit` is what came in and
+/// `debit` what went out.
+pub async fn cash_flow(
+    c: &mut PgConnection,
+    facility_id: Uuid,
+    from: Date,
+    to: Date,
+) -> sqlx::Result<Vec<SumRow>> {
+    sqlx::query_as!(
+        SumRow,
+        r#"SELECT a.id AS account_id, a.code, a.name, a.kind, sum(l.debit) AS "debit!",
+                  sum(l.credit) AS "credit!"
+           FROM finance.journal j
+           JOIN finance.journal_line l ON l.journal_id = j.id
+           JOIN finance.account a ON a.id = l.account_id AND NOT a.is_cash
+           WHERE j.facility_id = $1 AND j.entry_date BETWEEN $2 AND $3
+             AND EXISTS (SELECT FROM finance.journal_line x
+                         JOIN finance.account k ON k.id = x.account_id
+                         WHERE x.journal_id = j.id AND k.is_cash)
+           GROUP BY a.id, a.code, a.name, a.kind
+           ORDER BY a.code"#,
+        facility_id,
+        from,
+        to
+    )
+    .fetch_all(c)
+    .await
+}
+
+/// What each cash account held before a day and at the end of another.
+pub async fn cash_balances(
+    c: &mut PgConnection,
+    facility_id: Uuid,
+    before: Date,
+    to: Date,
+) -> sqlx::Result<Vec<CashBalanceRow>> {
+    sqlx::query_as!(
+        CashBalanceRow,
+        r#"SELECT a.id AS account_id, a.code, a.name,
+                  coalesce(sum(m.debit - m.credit) FILTER (WHERE m.entry_date < $2), 0) AS "opening!",
+                  coalesce(sum(m.debit - m.credit), 0) AS "closing!"
+           FROM finance.account a
+           LEFT JOIN (SELECT l.account_id, l.debit, l.credit, j.entry_date
+                      FROM finance.journal_line l
+                      JOIN finance.journal j ON j.id = l.journal_id
+                      WHERE j.entry_date <= $3) m ON m.account_id = a.id
+           WHERE a.facility_id = $1 AND a.is_cash
+           GROUP BY a.id, a.code, a.name
+           ORDER BY a.code"#,
+        facility_id,
+        before,
+        to
+    )
+    .fetch_all(c)
+    .await
+}
+
+#[derive(Debug, Clone)]
+pub struct CashBalanceRow {
+    pub account_id: Uuid,
+    pub code: String,
+    pub name: String,
+    pub opening: Decimal,
+    pub closing: Decimal,
 }
 
 /// Paid or voided invoices without their journal, for catching up.

@@ -11,9 +11,10 @@
 
 use super::{audit_for, lookup, validate};
 use crate::dto::{
-    Account, AccountInput, AccountLedgerQuery, BalanceRow, BalanceSheet, CloseInput, FinanceStatus,
-    IncomeStatement, Journal, JournalInput, JournalLine, Ledger, LedgerEntry, PendingPosting,
-    PeriodQuery, PostingRule, PostingRulesInput, ReverseInput, TrialBalance,
+    Account, AccountInput, AccountLedgerQuery, BalanceRow, BalanceSheet, CashAccountBalance,
+    CashFlow, CashFlowLine, CloseInput, FinanceStatus, IncomeStatement, Journal, JournalInput,
+    JournalLine, Ledger, LedgerEntry, PendingPosting, PeriodQuery, PostingRule, PostingRulesInput,
+    ReverseInput, TrialBalance,
 };
 use crate::state::Tx;
 use crate::usecase::outbox::Outcome;
@@ -26,8 +27,8 @@ use rosela_db::repo::finance::{
 };
 use rosela_domain::billing::{LineKind, PaymentMethod};
 use rosela_domain::finance::{
-    AccountKind, BASIC_CHART, JournalSource, check_balanced, journal_number, line_key, payment_key,
-    rule_accounts, rule_keys,
+    AccountKind, BASIC_CHART, JournalSource, check_balanced, is_cash, journal_number, line_key,
+    payment_key, rule_accounts, rule_keys,
 };
 use rosela_domain::ids::FacilityId;
 use rosela_domain::permission::codes;
@@ -63,7 +64,16 @@ fn account_dto(a: AccountRow) -> Account {
         name: a.name,
         kind: AccountKind::parse(&a.kind).unwrap_or(AccountKind::Asset),
         is_active: a.is_active,
+        is_cash: a.is_cash,
     }
+}
+
+/// Only an asset can hold cash.
+fn check_cash(a: &AccountRow) -> AppResult<()> {
+    if a.is_cash && a.kind != AccountKind::Asset.as_str() {
+        return Err(AppError::invalid("is_cash", "finance.cash_not_asset"));
+    }
+    Ok(())
 }
 
 fn can_read(p: &Principal, facility: Uuid) -> AppResult<()> {
@@ -77,7 +87,12 @@ fn can_read(p: &Principal, facility: Uuid) -> AppResult<()> {
 // ----- accounts and rules -----------------------------------------------------------
 
 pub async fn accounts(app: &App, p: &Principal, facility: Uuid) -> AppResult<Vec<Account>> {
-    if !p.can(FacilityId(facility), codes::JOURNAL_WRITE) {
+    let others = [
+        codes::JOURNAL_WRITE,
+        codes::PAYABLE_MANAGE,
+        codes::CASH_MANAGE,
+    ];
+    if !others.iter().any(|c| p.can(FacilityId(facility), c)) {
         can_read(p, facility)?;
     }
     let mut tx = app.facility_tx(facility).await?;
@@ -109,7 +124,9 @@ pub async fn create_account(
         name: validate::required("name", &input.name, 120)?,
         kind: input.kind.as_str().into(),
         is_active: input.is_active,
+        is_cash: input.is_cash.unwrap_or_default(),
     };
+    check_cash(&row)?;
     let mut tx = app.facility_tx(facility).await?;
     repo::insert_account(&mut tx, &row).await?;
     let r = audit_for(
@@ -143,6 +160,8 @@ pub async fn update_account(
         .ok_or(AppError::NotFound("finance.account_not_found"))?;
     row.name = name;
     row.is_active = input.is_active;
+    row.is_cash = input.is_cash.unwrap_or(row.is_cash);
+    check_cash(&row)?;
     repo::update_account(&mut tx, &row).await?;
     let r = audit_for(meta, p, facility, "finance.account.update", "account", id);
     rosela_db::repo::audit::append(&mut tx, &r).await?;
@@ -174,6 +193,7 @@ pub async fn use_basic_chart(
                 name: (*name).into(),
                 kind: kind.as_str().into(),
                 is_active: true,
+                is_cash: is_cash(keys),
             },
         )
         .await?;
@@ -652,8 +672,50 @@ pub async fn post_invoice(
     Ok(())
 }
 
+/// An active account of the facility of one of these kinds. Cash accounts
+/// are refused: money goes through them, it is not spent on them.
+pub(crate) async fn chosen_account(
+    tx: &mut Tx,
+    facility: Uuid,
+    id: Uuid,
+    kinds: &[AccountKind],
+) -> AppResult<AccountRow> {
+    repo::list_accounts(tx, facility)
+        .await?
+        .into_iter()
+        .find(|a| {
+            a.id == id
+                && a.is_active
+                && !a.is_cash
+                && AccountKind::parse(&a.kind).is_some_and(|k| kinds.contains(&k))
+        })
+        .ok_or(AppError::invalid(
+            "account_id",
+            "finance.account_not_allowed",
+        ))
+}
+
+/// An active account that holds cash.
+pub(crate) async fn cash_account(tx: &mut Tx, facility: Uuid, id: Uuid) -> AppResult<AccountRow> {
+    repo::list_accounts(tx, facility)
+        .await?
+        .into_iter()
+        .find(|a| a.id == id && a.is_active && a.is_cash)
+        .ok_or(AppError::invalid(
+            "account_id",
+            "finance.not_a_cash_account",
+        ))
+}
+
+const ACCOUNT_PREFIX: &str = "account:";
+
+/// The key of a line that names its account itself instead of a rule.
+pub(crate) fn account_key(id: Uuid) -> String {
+    format!("{ACCOUNT_PREFIX}{id}")
+}
+
 /// Something other than an invoice to journalise: each line names a posting
-/// rule and is on the debit side when above zero.
+/// rule or an account and is on the debit side when above zero.
 pub(crate) struct Record<'a> {
     pub source: JournalSource,
     pub source_id: Uuid,
@@ -670,11 +732,14 @@ pub(crate) async fn record(tx: &mut Tx, facility: Uuid, r: Record<'_>) -> AppRes
     let mut lines = Vec::new();
     let mut missing = None;
     for (key, amount) in r.lines.iter().filter(|(_, a)| !a.is_zero()) {
-        match rules.get(key) {
-            Some(&account) if amount.is_sign_negative() => {
+        let named = key
+            .strip_prefix(ACCOUNT_PREFIX)
+            .and_then(|id| id.parse::<Uuid>().ok());
+        match named.or_else(|| rules.get(key).copied()) {
+            Some(account) if amount.is_sign_negative() => {
                 lines.push(line(account, Decimal::ZERO, -*amount));
             }
-            Some(&account) => lines.push(line(account, *amount, Decimal::ZERO)),
+            Some(account) => lines.push(line(account, *amount, Decimal::ZERO)),
             None => missing = missing.or(Some(key.clone())),
         }
     }
@@ -708,6 +773,43 @@ pub(crate) async fn record(tx: &mut Tx, facility: Uuid, r: Record<'_>) -> AppRes
         lines,
     };
     post(tx, facility, entry).await?;
+    Ok(())
+}
+
+/// Takes back what `record` did: a waiting record is dropped, a journal is
+/// reversed today.
+pub(crate) async fn undo(
+    tx: &mut Tx,
+    facility: Uuid,
+    source: JournalSource,
+    as_source: JournalSource,
+    source_id: Uuid,
+    description: &str,
+    by: Uuid,
+) -> AppResult<()> {
+    if repo::clear_pending_entry(tx, facility, source.as_str(), source_id).await? {
+        return Ok(());
+    }
+    let Some(original) = repo::journal_of_source(tx, facility, source.as_str(), source_id).await?
+    else {
+        return Ok(());
+    };
+    let j = load(tx, facility, original).await?;
+    let today = core::facility_today(tx, facility).await?.0;
+    let entry = Entry {
+        date: open_day(tx, facility, today).await?,
+        description,
+        source: as_source,
+        source_id: Some(source_id),
+        by: Some(by),
+        lines: j
+            .lines
+            .iter()
+            .map(|l| line(l.account_id, l.credit, l.debit))
+            .collect(),
+    };
+    let id = post(tx, facility, entry).await?;
+    repo::set_reversed_by(tx, facility, original, id).await?;
     Ok(())
 }
 
@@ -962,6 +1064,51 @@ pub async fn balance_sheet(
         liabilities,
         equity,
         retained_earnings,
+    })
+}
+
+/// Where cash came from and went to.
+pub async fn cash_flow(
+    app: &App,
+    p: &Principal,
+    facility: Uuid,
+    q: &PeriodQuery,
+) -> AppResult<CashFlow> {
+    can_read(p, facility)?;
+    let mut tx = app.facility_tx(facility).await?;
+    let (from, to) = period(&mut tx, facility, q).await?;
+    let accounts: Vec<CashAccountBalance> = repo::cash_balances(&mut tx, facility, from, to)
+        .await?
+        .into_iter()
+        .map(|b| CashAccountBalance {
+            account_id: b.account_id,
+            code: b.code,
+            name: b.name,
+            opening: b.opening,
+            closing: b.closing,
+        })
+        .collect();
+    let lines: Vec<CashFlowLine> = repo::cash_flow(&mut tx, facility, from, to)
+        .await?
+        .into_iter()
+        .map(|s| CashFlowLine {
+            account_id: s.account_id,
+            kind: AccountKind::parse(&s.kind).unwrap_or(AccountKind::Asset),
+            code: s.code,
+            name: s.name,
+            money_in: s.credit,
+            money_out: s.debit,
+        })
+        .collect();
+    Ok(CashFlow {
+        from,
+        to,
+        opening: accounts.iter().map(|a| a.opening).sum(),
+        closing: accounts.iter().map(|a| a.closing).sum(),
+        money_in: lines.iter().map(|l| l.money_in).sum(),
+        money_out: lines.iter().map(|l| l.money_out).sum(),
+        accounts,
+        lines,
     })
 }
 

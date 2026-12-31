@@ -3211,6 +3211,432 @@
         }
       }
     },
+    "/api/v1/facilities/{facility_id}/cash-categories": {
+      "get": {
+        "tags": [
+          "finance"
+        ],
+        "summary": "Categories of the cash book",
+        "operationId": "listCashCategories",
+        "parameters": [
+          {
+            "name": "facility_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/List_CashCategory"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "finance"
+        ],
+        "summary": "Adds a category to the cash book",
+        "operationId": "createCashCategory",
+        "parameters": [
+          {
+            "name": "facility_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CashCategoryInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CashCategory"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/facilities/{facility_id}/cash-categories/{category_id}": {
+      "put": {
+        "tags": [
+          "finance"
+        ],
+        "summary": "Changes a category of the cash book",
+        "operationId": "updateCashCategory",
+        "parameters": [
+          {
+            "name": "facility_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "category_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CashCategoryInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CashCategory"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/facilities/{facility_id}/cash-entries": {
+      "get": {
+        "tags": [
+          "finance"
+        ],
+        "summary": "The cash book of a period",
+        "operationId": "listCashEntries",
+        "parameters": [
+          {
+            "name": "facility_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "from",
+            "in": "query",
+            "description": "First day (`YYYY-MM-DD`); the first of this month by default.",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          },
+          {
+            "name": "to",
+            "in": "query",
+            "description": "Last day (`YYYY-MM-DD`); today by default.",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/List_CashEntry"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "finance"
+        ],
+        "summary": "Records other income or an expense",
+        "operationId": "createCashEntry",
+        "parameters": [
+          {
+            "name": "facility_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CashEntryInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CashEntry"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/facilities/{facility_id}/cash-entries/{entry_id}/void": {
+      "post": {
+        "tags": [
+          "finance"
+        ],
+        "summary": "Cancels an entry of the cash book",
+        "operationId": "voidCashEntry",
+        "parameters": [
+          {
+            "name": "facility_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "entry_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CashEntryVoid"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CashEntry"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/facilities/{facility_id}/cashier-shifts": {
       "get": {
         "tags": [
@@ -4309,6 +4735,653 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/CollectionDetail"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/facilities/{facility_id}/cost-requests": {
+      "get": {
+        "tags": [
+          "finance"
+        ],
+        "summary": "Requests for a budget: all of them, or only your own",
+        "operationId": "listCostRequests",
+        "parameters": [
+          {
+            "name": "facility_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "status",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "$ref": "#/components/schemas/CostRequestStatus"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/List_CostRequest"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "finance"
+        ],
+        "summary": "Asks for a budget",
+        "operationId": "createCostRequest",
+        "parameters": [
+          {
+            "name": "facility_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CostRequestInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CostRequestDetail"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/facilities/{facility_id}/cost-requests/{request_id}": {
+      "get": {
+        "tags": [
+          "finance"
+        ],
+        "summary": "A request for a budget with its lines",
+        "operationId": "getCostRequest",
+        "parameters": [
+          {
+            "name": "facility_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "request_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CostRequestDetail"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/facilities/{facility_id}/cost-requests/{request_id}/cancel": {
+      "post": {
+        "tags": [
+          "finance"
+        ],
+        "summary": "Takes back a request that was not paid out",
+        "operationId": "cancelCostRequest",
+        "parameters": [
+          {
+            "name": "facility_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "request_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CostRequestDetail"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/facilities/{facility_id}/cost-requests/{request_id}/decision": {
+      "post": {
+        "tags": [
+          "finance"
+        ],
+        "summary": "Approves or refuses a request",
+        "operationId": "decideCostRequest",
+        "parameters": [
+          {
+            "name": "facility_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "request_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CostRequestDecision"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CostRequestDetail"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/facilities/{facility_id}/cost-requests/{request_id}/payment": {
+      "post": {
+        "tags": [
+          "finance"
+        ],
+        "summary": "Pays out an approved request",
+        "operationId": "payCostRequest",
+        "parameters": [
+          {
+            "name": "facility_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "request_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CostRequestPayment"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CostRequestDetail"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/facilities/{facility_id}/creditors": {
+      "get": {
+        "tags": [
+          "finance"
+        ],
+        "summary": "Banks, landlords and others the facility owes",
+        "operationId": "listCreditors",
+        "parameters": [
+          {
+            "name": "facility_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/List_Creditor"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "finance"
+        ],
+        "summary": "Adds a creditor",
+        "operationId": "createCreditor",
+        "parameters": [
+          {
+            "name": "facility_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreditorInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Creditor"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/facilities/{facility_id}/creditors/{creditor_id}": {
+      "put": {
+        "tags": [
+          "finance"
+        ],
+        "summary": "Changes a creditor",
+        "operationId": "updateCreditor",
+        "parameters": [
+          {
+            "name": "facility_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "creditor_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreditorInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Creditor"
                 }
               }
             }
@@ -6438,6 +7511,78 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/BalanceSheet"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/facilities/{facility_id}/finance/reports/cash-flow": {
+      "get": {
+        "tags": [
+          "finance"
+        ],
+        "summary": "Where cash came from and went to",
+        "operationId": "cashFlow",
+        "parameters": [
+          {
+            "name": "facility_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "from",
+            "in": "query",
+            "description": "First day (`YYYY-MM-DD`); the first of this month by default.",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          },
+          {
+            "name": "to",
+            "in": "query",
+            "description": "Last day (`YYYY-MM-DD`); today by default.",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CashFlow"
                 }
               }
             }
@@ -9608,6 +10753,270 @@
         }
       }
     },
+    "/api/v1/facilities/{facility_id}/invoice-lodgings": {
+      "get": {
+        "tags": [
+          "finance"
+        ],
+        "summary": "Invoices suppliers handed in",
+        "operationId": "listInvoiceLodgings",
+        "parameters": [
+          {
+            "name": "facility_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/List_InvoiceLodging"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "finance"
+        ],
+        "summary": "Takes in invoices of a supplier",
+        "operationId": "createInvoiceLodging",
+        "parameters": [
+          {
+            "name": "facility_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/InvoiceLodgingInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InvoiceLodgingDetail"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/facilities/{facility_id}/invoice-lodgings/{lodging_id}": {
+      "get": {
+        "tags": [
+          "finance"
+        ],
+        "summary": "One hand-in with its invoices",
+        "operationId": "getInvoiceLodging",
+        "parameters": [
+          {
+            "name": "facility_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "lodging_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InvoiceLodgingDetail"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/facilities/{facility_id}/invoice-lodgings/{lodging_id}/decision": {
+      "post": {
+        "tags": [
+          "finance"
+        ],
+        "summary": "Validates the invoices or sends them back",
+        "operationId": "decideInvoiceLodging",
+        "parameters": [
+          {
+            "name": "facility_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "lodging_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/InvoiceLodgingDecision"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InvoiceLodgingDetail"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/facilities/{facility_id}/invoice-settings": {
       "get": {
         "tags": [
@@ -12578,6 +13987,553 @@
             }
           },
           "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/facilities/{facility_id}/payable-payments": {
+      "get": {
+        "tags": [
+          "finance"
+        ],
+        "summary": "Payments to suppliers and creditors in a period",
+        "operationId": "listPayablePayments",
+        "parameters": [
+          {
+            "name": "facility_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "from",
+            "in": "query",
+            "description": "First day (`YYYY-MM-DD`); the first of this month by default.",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          },
+          {
+            "name": "to",
+            "in": "query",
+            "description": "Last day (`YYYY-MM-DD`); today by default.",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/List_PayablePayment"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "finance"
+        ],
+        "summary": "Pays one or more debts to one supplier or creditor",
+        "operationId": "payPayables",
+        "parameters": [
+          {
+            "name": "facility_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PayablePaymentInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/List_PayablePayment"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/facilities/{facility_id}/payables": {
+      "get": {
+        "tags": [
+          "finance"
+        ],
+        "summary": "What the facility owes",
+        "operationId": "listPayables",
+        "parameters": [
+          {
+            "name": "facility_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "status",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "$ref": "#/components/schemas/PayableStatus"
+            }
+          },
+          {
+            "name": "kind",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "$ref": "#/components/schemas/PayableKind"
+            }
+          },
+          {
+            "name": "domain",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "$ref": "#/components/schemas/PurchaseDomain"
+            }
+          },
+          {
+            "name": "supplier_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "creditor_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "from",
+            "in": "query",
+            "description": "First day of issue.",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          },
+          {
+            "name": "to",
+            "in": "query",
+            "description": "Last day of issue.",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/List_Payable"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "finance"
+        ],
+        "summary": "Writes down a debt that no goods receipt made",
+        "operationId": "createPayable",
+        "parameters": [
+          {
+            "name": "facility_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PayableInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PayableDetail"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/facilities/{facility_id}/payables/{payable_id}": {
+      "get": {
+        "tags": [
+          "finance"
+        ],
+        "summary": "A debt with its payments",
+        "operationId": "getPayable",
+        "parameters": [
+          {
+            "name": "facility_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "payable_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PayableDetail"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "finance"
+        ],
+        "summary": "Corrects an open debt to match the invoice",
+        "operationId": "changePayable",
+        "parameters": [
+          {
+            "name": "facility_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "payable_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PayableChangeInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PayableDetail"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/facilities/{facility_id}/payables/{payable_id}/void": {
+      "post": {
+        "tags": [
+          "finance"
+        ],
+        "summary": "Cancels a debt that was not paid at all",
+        "operationId": "voidPayable",
+        "parameters": [
+          {
+            "name": "facility_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "payable_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PayableVoid"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PayableDetail"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "422": {
             "description": "",
             "content": {
               "application/json": {
@@ -23791,7 +25747,8 @@
           "code",
           "name",
           "kind",
-          "is_active"
+          "is_active",
+          "is_cash"
         ],
         "properties": {
           "code": {
@@ -23803,6 +25760,10 @@
           },
           "is_active": {
             "type": "boolean"
+          },
+          "is_cash": {
+            "type": "boolean",
+            "description": "Cash in hand or at the bank."
           },
           "kind": {
             "$ref": "#/components/schemas/AccountKind"
@@ -23826,6 +25787,13 @@
           },
           "is_active": {
             "type": "boolean"
+          },
+          "is_cash": {
+            "type": [
+              "boolean",
+              "null"
+            ],
+            "description": "Cash in hand or at the bank; unchanged when left out."
           },
           "kind": {
             "$ref": "#/components/schemas/AccountKind"
@@ -26743,6 +28711,355 @@
           "old"
         ]
       },
+      "CashAccountBalance": {
+        "type": "object",
+        "required": [
+          "account_id",
+          "code",
+          "name",
+          "opening",
+          "closing"
+        ],
+        "properties": {
+          "account_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "closing": {
+            "type": "string"
+          },
+          "code": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "opening": {
+            "type": "string"
+          }
+        }
+      },
+      "CashCategory": {
+        "type": "object",
+        "required": [
+          "id",
+          "kind",
+          "code",
+          "name",
+          "account_id",
+          "is_active"
+        ],
+        "properties": {
+          "account_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "code": {
+            "type": "string"
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "is_active": {
+            "type": "boolean"
+          },
+          "kind": {
+            "$ref": "#/components/schemas/CashKind"
+          },
+          "name": {
+            "type": "string"
+          }
+        }
+      },
+      "CashCategoryInput": {
+        "type": "object",
+        "required": [
+          "kind",
+          "code",
+          "name",
+          "account_id"
+        ],
+        "properties": {
+          "account_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "code": {
+            "type": "string"
+          },
+          "is_active": {
+            "type": "boolean"
+          },
+          "kind": {
+            "$ref": "#/components/schemas/CashKind",
+            "description": "Ignored when changing a category."
+          },
+          "name": {
+            "type": "string"
+          }
+        }
+      },
+      "CashEntry": {
+        "type": "object",
+        "required": [
+          "id",
+          "number",
+          "kind",
+          "category_id",
+          "category_name",
+          "entry_date",
+          "amount",
+          "method",
+          "description",
+          "created_by_name",
+          "created_at"
+        ],
+        "properties": {
+          "account_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
+          },
+          "account_name": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "amount": {
+            "type": "string",
+            "example": "150000.00"
+          },
+          "category_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "category_name": {
+            "type": "string"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "created_by_name": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          },
+          "entry_date": {
+            "type": "string",
+            "format": "date"
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "kind": {
+            "$ref": "#/components/schemas/CashKind"
+          },
+          "method": {
+            "$ref": "#/components/schemas/PayMethod"
+          },
+          "number": {
+            "type": "string"
+          },
+          "party": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "reference": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "request_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
+          },
+          "request_number": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "void_reason": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "voided_at": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          }
+        }
+      },
+      "CashEntryInput": {
+        "type": "object",
+        "required": [
+          "category_id",
+          "amount",
+          "method",
+          "description"
+        ],
+        "properties": {
+          "account_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid",
+            "description": "The cash account it went through. Left out, it is that of the method and counts for the cashier's drawer."
+          },
+          "amount": {
+            "type": "string",
+            "example": "150000.00"
+          },
+          "category_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "description": {
+            "type": "string"
+          },
+          "entry_date": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date",
+            "description": "Today when left out."
+          },
+          "method": {
+            "$ref": "#/components/schemas/PayMethod"
+          },
+          "party": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Who paid or was paid."
+          },
+          "reference": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        }
+      },
+      "CashEntryVoid": {
+        "type": "object",
+        "required": [
+          "reason"
+        ],
+        "properties": {
+          "reason": {
+            "type": "string"
+          }
+        }
+      },
+      "CashFlow": {
+        "type": "object",
+        "description": "The movement of cash: the opening plus what came in less what went out is\nthe closing.",
+        "required": [
+          "from",
+          "to",
+          "accounts",
+          "lines",
+          "opening",
+          "money_in",
+          "money_out",
+          "closing"
+        ],
+        "properties": {
+          "accounts": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CashAccountBalance"
+            }
+          },
+          "closing": {
+            "type": "string"
+          },
+          "from": {
+            "type": "string",
+            "format": "date"
+          },
+          "lines": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CashFlowLine"
+            }
+          },
+          "money_in": {
+            "type": "string"
+          },
+          "money_out": {
+            "type": "string"
+          },
+          "opening": {
+            "type": "string"
+          },
+          "to": {
+            "type": "string",
+            "format": "date"
+          }
+        }
+      },
+      "CashFlowLine": {
+        "type": "object",
+        "description": "What came in from and went out to one account.",
+        "required": [
+          "account_id",
+          "code",
+          "name",
+          "kind",
+          "money_in",
+          "money_out"
+        ],
+        "properties": {
+          "account_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "code": {
+            "type": "string"
+          },
+          "kind": {
+            "$ref": "#/components/schemas/AccountKind"
+          },
+          "money_in": {
+            "type": "string"
+          },
+          "money_out": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          }
+        }
+      },
+      "CashKind": {
+        "type": "string",
+        "enum": [
+          "income",
+          "expense"
+        ]
+      },
       "CashSum": {
         "type": "object",
         "description": "What came in and went out during a shift, by source and method.",
@@ -27817,6 +30134,312 @@
           }
         }
       },
+      "CostRequest": {
+        "type": "object",
+        "description": "A request for a budget.",
+        "required": [
+          "id",
+          "number",
+          "urgency",
+          "purpose",
+          "status",
+          "amount",
+          "is_mine",
+          "created_by_name",
+          "created_at"
+        ],
+        "properties": {
+          "amount": {
+            "type": "string",
+            "example": "150000.00"
+          },
+          "approved_amount": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "example": "150000.00"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "created_by_name": {
+            "type": "string"
+          },
+          "decided_at": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
+          "decided_by_name": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "decision_note": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "is_mine": {
+            "type": "boolean"
+          },
+          "needed_on": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date"
+          },
+          "number": {
+            "type": "string"
+          },
+          "paid_number": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "The cash book entry that paid it out."
+          },
+          "purpose": {
+            "type": "string"
+          },
+          "reason": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "status": {
+            "$ref": "#/components/schemas/CostRequestStatus"
+          },
+          "unit_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
+          },
+          "unit_name": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "urgency": {
+            "$ref": "#/components/schemas/CostUrgency"
+          }
+        }
+      },
+      "CostRequestDecision": {
+        "type": "object",
+        "required": [
+          "approve"
+        ],
+        "properties": {
+          "amount": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "At most what was asked for; all of it when left out.",
+            "example": "150000.00"
+          },
+          "approve": {
+            "type": "boolean"
+          },
+          "note": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Required when refusing."
+          }
+        }
+      },
+      "CostRequestDetail": {
+        "type": "object",
+        "required": [
+          "request",
+          "lines"
+        ],
+        "properties": {
+          "lines": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CostRequestLine"
+            }
+          },
+          "request": {
+            "$ref": "#/components/schemas/CostRequest"
+          }
+        }
+      },
+      "CostRequestInput": {
+        "type": "object",
+        "required": [
+          "urgency",
+          "purpose"
+        ],
+        "properties": {
+          "lines": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CostRequestLineInput"
+            }
+          },
+          "needed_on": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date"
+          },
+          "purpose": {
+            "type": "string"
+          },
+          "reason": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "What it brings or why it is needed."
+          },
+          "unit_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
+          },
+          "urgency": {
+            "$ref": "#/components/schemas/CostUrgency"
+          }
+        }
+      },
+      "CostRequestLine": {
+        "type": "object",
+        "required": [
+          "description",
+          "quantity",
+          "unit_price",
+          "amount"
+        ],
+        "properties": {
+          "amount": {
+            "type": "string",
+            "example": "150000.00"
+          },
+          "description": {
+            "type": "string"
+          },
+          "quantity": {
+            "type": "string",
+            "example": "150000.00"
+          },
+          "unit": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "unit_price": {
+            "type": "string",
+            "example": "150000.00"
+          }
+        }
+      },
+      "CostRequestLineInput": {
+        "type": "object",
+        "required": [
+          "description",
+          "quantity",
+          "unit_price"
+        ],
+        "properties": {
+          "description": {
+            "type": "string"
+          },
+          "quantity": {
+            "type": "string",
+            "example": "150000.00"
+          },
+          "unit": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "unit_price": {
+            "type": "string",
+            "example": "150000.00"
+          }
+        }
+      },
+      "CostRequestPayment": {
+        "type": "object",
+        "description": "Pays out an approved request through the cash book.",
+        "required": [
+          "category_id",
+          "method"
+        ],
+        "properties": {
+          "account_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
+          },
+          "category_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "method": {
+            "$ref": "#/components/schemas/PayMethod"
+          },
+          "paid_on": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date"
+          },
+          "reference": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        }
+      },
+      "CostRequestStatus": {
+        "type": "string",
+        "enum": [
+          "submitted",
+          "approved",
+          "rejected",
+          "paid",
+          "cancelled"
+        ]
+      },
+      "CostUrgency": {
+        "type": "string",
+        "enum": [
+          "normal",
+          "urgent",
+          "emergency"
+        ]
+      },
       "Count": {
         "type": "object",
         "required": [
@@ -27861,6 +30484,73 @@
               "null"
             ],
             "description": "Required when the count differs from the system."
+          }
+        }
+      },
+      "Creditor": {
+        "type": "object",
+        "description": "Someone owed money who is not a supplier of goods.",
+        "required": [
+          "id",
+          "code",
+          "name",
+          "is_active"
+        ],
+        "properties": {
+          "address": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "code": {
+            "type": "string"
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "is_active": {
+            "type": "boolean"
+          },
+          "name": {
+            "type": "string"
+          },
+          "phone": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        }
+      },
+      "CreditorInput": {
+        "type": "object",
+        "required": [
+          "code",
+          "name"
+        ],
+        "properties": {
+          "address": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "code": {
+            "type": "string"
+          },
+          "is_active": {
+            "type": "boolean"
+          },
+          "name": {
+            "type": "string"
+          },
+          "phone": {
+            "type": [
+              "string",
+              "null"
+            ]
           }
         }
       },
@@ -31747,6 +34437,159 @@
           }
         }
       },
+      "InvoiceLodging": {
+        "type": "object",
+        "description": "Invoices a supplier handed in at one time.",
+        "required": [
+          "id",
+          "number",
+          "supplier_id",
+          "supplier_name",
+          "lodged_on",
+          "handed_by",
+          "status",
+          "items",
+          "amount",
+          "created_by_name"
+        ],
+        "properties": {
+          "amount": {
+            "type": "string",
+            "example": "150000.00"
+          },
+          "created_by_name": {
+            "type": "string"
+          },
+          "decided_at": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
+          "decided_by_name": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "decision_note": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "handed_by": {
+            "type": "string"
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "items": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "lodged_on": {
+            "type": "string",
+            "format": "date"
+          },
+          "note": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "number": {
+            "type": "string"
+          },
+          "status": {
+            "$ref": "#/components/schemas/LodgingStatus"
+          },
+          "supplier_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "supplier_name": {
+            "type": "string"
+          }
+        }
+      },
+      "InvoiceLodgingDecision": {
+        "type": "object",
+        "required": [
+          "validate"
+        ],
+        "properties": {
+          "note": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Required when they are sent back."
+          },
+          "validate": {
+            "type": "boolean",
+            "description": "False sends the invoices back."
+          }
+        }
+      },
+      "InvoiceLodgingDetail": {
+        "type": "object",
+        "required": [
+          "lodging",
+          "payables"
+        ],
+        "properties": {
+          "lodging": {
+            "$ref": "#/components/schemas/InvoiceLodging"
+          },
+          "payables": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Payable"
+            }
+          }
+        }
+      },
+      "InvoiceLodgingInput": {
+        "type": "object",
+        "required": [
+          "supplier_id",
+          "handed_by"
+        ],
+        "properties": {
+          "handed_by": {
+            "type": "string",
+            "description": "Who brought the invoices."
+          },
+          "lodged_on": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date",
+            "description": "Today when left out."
+          },
+          "note": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "payable_ids": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          "supplier_id": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      },
       "InvoiceSettings": {
         "type": "object",
         "description": "Settings of the facility's invoices.",
@@ -31959,7 +34802,12 @@
           "reversal",
           "deposit",
           "receivable",
-          "receivable_payment"
+          "receivable_payment",
+          "payable",
+          "payable_change",
+          "payable_payment",
+          "cash_entry",
+          "cash_entry_void"
         ]
       },
       "KioskIdentify": {
@@ -33096,7 +35944,8 @@
                 "code",
                 "name",
                 "kind",
-                "is_active"
+                "is_active",
+                "is_cash"
               ],
               "properties": {
                 "code": {
@@ -33108,6 +35957,10 @@
                 },
                 "is_active": {
                   "type": "boolean"
+                },
+                "is_cash": {
+                  "type": "boolean",
+                  "description": "Cash in hand or at the bank."
                 },
                 "kind": {
                   "$ref": "#/components/schemas/AccountKind"
@@ -34175,6 +37028,170 @@
           }
         }
       },
+      "List_CashCategory": {
+        "type": "object",
+        "description": "Wrapper for list responses, leaving room for a cursor later.",
+        "required": [
+          "items"
+        ],
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "id",
+                "kind",
+                "code",
+                "name",
+                "account_id",
+                "is_active"
+              ],
+              "properties": {
+                "account_id": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "code": {
+                  "type": "string"
+                },
+                "id": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "is_active": {
+                  "type": "boolean"
+                },
+                "kind": {
+                  "$ref": "#/components/schemas/CashKind"
+                },
+                "name": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      },
+      "List_CashEntry": {
+        "type": "object",
+        "description": "Wrapper for list responses, leaving room for a cursor later.",
+        "required": [
+          "items"
+        ],
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "id",
+                "number",
+                "kind",
+                "category_id",
+                "category_name",
+                "entry_date",
+                "amount",
+                "method",
+                "description",
+                "created_by_name",
+                "created_at"
+              ],
+              "properties": {
+                "account_id": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "format": "uuid"
+                },
+                "account_name": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "amount": {
+                  "type": "string",
+                  "example": "150000.00"
+                },
+                "category_id": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "category_name": {
+                  "type": "string"
+                },
+                "created_at": {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                "created_by_name": {
+                  "type": "string"
+                },
+                "description": {
+                  "type": "string"
+                },
+                "entry_date": {
+                  "type": "string",
+                  "format": "date"
+                },
+                "id": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "kind": {
+                  "$ref": "#/components/schemas/CashKind"
+                },
+                "method": {
+                  "$ref": "#/components/schemas/PayMethod"
+                },
+                "number": {
+                  "type": "string"
+                },
+                "party": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "reference": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "request_id": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "format": "uuid"
+                },
+                "request_number": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "void_reason": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "voided_at": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "format": "date-time"
+                }
+              }
+            }
+          }
+        }
+      },
       "List_CashierShift": {
         "type": "object",
         "description": "Wrapper for list responses, leaving room for a cursor later.",
@@ -34415,6 +37432,173 @@
                 },
                 "status": {
                   "$ref": "#/components/schemas/CollectionStatus"
+                }
+              }
+            }
+          }
+        }
+      },
+      "List_CostRequest": {
+        "type": "object",
+        "description": "Wrapper for list responses, leaving room for a cursor later.",
+        "required": [
+          "items"
+        ],
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "description": "A request for a budget.",
+              "required": [
+                "id",
+                "number",
+                "urgency",
+                "purpose",
+                "status",
+                "amount",
+                "is_mine",
+                "created_by_name",
+                "created_at"
+              ],
+              "properties": {
+                "amount": {
+                  "type": "string",
+                  "example": "150000.00"
+                },
+                "approved_amount": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "example": "150000.00"
+                },
+                "created_at": {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                "created_by_name": {
+                  "type": "string"
+                },
+                "decided_at": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "format": "date-time"
+                },
+                "decided_by_name": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "decision_note": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "id": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "is_mine": {
+                  "type": "boolean"
+                },
+                "needed_on": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "format": "date"
+                },
+                "number": {
+                  "type": "string"
+                },
+                "paid_number": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "description": "The cash book entry that paid it out."
+                },
+                "purpose": {
+                  "type": "string"
+                },
+                "reason": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "status": {
+                  "$ref": "#/components/schemas/CostRequestStatus"
+                },
+                "unit_id": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "format": "uuid"
+                },
+                "unit_name": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "urgency": {
+                  "$ref": "#/components/schemas/CostUrgency"
+                }
+              }
+            }
+          }
+        }
+      },
+      "List_Creditor": {
+        "type": "object",
+        "description": "Wrapper for list responses, leaving room for a cursor later.",
+        "required": [
+          "items"
+        ],
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "description": "Someone owed money who is not a supplier of goods.",
+              "required": [
+                "id",
+                "code",
+                "name",
+                "is_active"
+              ],
+              "properties": {
+                "address": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "code": {
+                  "type": "string"
+                },
+                "id": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "is_active": {
+                  "type": "boolean"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "phone": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
                 }
               }
             }
@@ -35451,6 +38635,96 @@
           }
         }
       },
+      "List_InvoiceLodging": {
+        "type": "object",
+        "description": "Wrapper for list responses, leaving room for a cursor later.",
+        "required": [
+          "items"
+        ],
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "description": "Invoices a supplier handed in at one time.",
+              "required": [
+                "id",
+                "number",
+                "supplier_id",
+                "supplier_name",
+                "lodged_on",
+                "handed_by",
+                "status",
+                "items",
+                "amount",
+                "created_by_name"
+              ],
+              "properties": {
+                "amount": {
+                  "type": "string",
+                  "example": "150000.00"
+                },
+                "created_by_name": {
+                  "type": "string"
+                },
+                "decided_at": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "format": "date-time"
+                },
+                "decided_by_name": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "decision_note": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "handed_by": {
+                  "type": "string"
+                },
+                "id": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "items": {
+                  "type": "integer",
+                  "format": "int64"
+                },
+                "lodged_on": {
+                  "type": "string",
+                  "format": "date"
+                },
+                "note": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "number": {
+                  "type": "string"
+                },
+                "status": {
+                  "$ref": "#/components/schemas/LodgingStatus"
+                },
+                "supplier_id": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "supplier_name": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      },
       "List_Journal": {
         "type": "object",
         "description": "Wrapper for list responses, leaving room for a cursor later.",
@@ -36279,6 +39553,231 @@
                 },
                 "sex": {
                   "$ref": "#/components/schemas/Sex"
+                }
+              }
+            }
+          }
+        }
+      },
+      "List_Payable": {
+        "type": "object",
+        "description": "Wrapper for list responses, leaving room for a cursor later.",
+        "required": [
+          "items"
+        ],
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "description": "A debt to a supplier or a creditor.",
+              "required": [
+                "id",
+                "number",
+                "kind",
+                "owed_to",
+                "description",
+                "amount",
+                "settled",
+                "outstanding",
+                "status",
+                "issued_on",
+                "due_on",
+                "overdue"
+              ],
+              "properties": {
+                "amount": {
+                  "type": "string",
+                  "example": "150000.00"
+                },
+                "creditor_id": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "format": "uuid"
+                },
+                "description": {
+                  "type": "string"
+                },
+                "domain": {
+                  "oneOf": [
+                    {
+                      "type": "null"
+                    },
+                    {
+                      "$ref": "#/components/schemas/PurchaseDomain",
+                      "description": "The goods bought, for a purchase."
+                    }
+                  ]
+                },
+                "due_on": {
+                  "type": "string",
+                  "format": "date"
+                },
+                "id": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "invoice_no": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "issued_on": {
+                  "type": "string",
+                  "format": "date"
+                },
+                "kind": {
+                  "$ref": "#/components/schemas/PayableKind"
+                },
+                "lodging_id": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "format": "uuid"
+                },
+                "lodging_number": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "lodging_status": {
+                  "oneOf": [
+                    {
+                      "type": "null"
+                    },
+                    {
+                      "$ref": "#/components/schemas/LodgingStatus"
+                    }
+                  ]
+                },
+                "number": {
+                  "type": "string"
+                },
+                "outstanding": {
+                  "type": "string",
+                  "example": "150000.00"
+                },
+                "overdue": {
+                  "type": "boolean"
+                },
+                "owed_to": {
+                  "type": "string"
+                },
+                "receipt_number": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "description": "The goods receipt it follows from."
+                },
+                "settled": {
+                  "type": "string",
+                  "example": "150000.00"
+                },
+                "status": {
+                  "$ref": "#/components/schemas/PayableStatus"
+                },
+                "supplier_id": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "format": "uuid"
+                }
+              }
+            }
+          }
+        }
+      },
+      "List_PayablePayment": {
+        "type": "object",
+        "description": "Wrapper for list responses, leaving room for a cursor later.",
+        "required": [
+          "items"
+        ],
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "id",
+                "payable_id",
+                "payable_number",
+                "owed_to",
+                "number",
+                "paid_on",
+                "method",
+                "amount",
+                "deduction",
+                "paid_by_name"
+              ],
+              "properties": {
+                "account_name": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "description": "The account it was paid from, when not that of the method."
+                },
+                "amount": {
+                  "type": "string",
+                  "example": "150000.00"
+                },
+                "deduction": {
+                  "type": "string",
+                  "example": "150000.00"
+                },
+                "id": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "invoice_no": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "method": {
+                  "$ref": "#/components/schemas/PayMethod"
+                },
+                "note": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "number": {
+                  "type": "string",
+                  "description": "Payments made at one time share their number."
+                },
+                "owed_to": {
+                  "type": "string"
+                },
+                "paid_by_name": {
+                  "type": "string"
+                },
+                "paid_on": {
+                  "type": "string",
+                  "format": "date"
+                },
+                "payable_id": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "payable_number": {
+                  "type": "string"
+                },
+                "reference": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
                 }
               }
             }
@@ -38533,7 +42032,8 @@
                 "id",
                 "code",
                 "name",
-                "is_active"
+                "is_active",
+                "payment_days"
               ],
               "properties": {
                 "address": {
@@ -38554,6 +42054,11 @@
                 },
                 "name": {
                   "type": "string"
+                },
+                "payment_days": {
+                  "type": "integer",
+                  "format": "int32",
+                  "description": "Days to pay an invoice."
                 },
                 "phone": {
                   "type": [
@@ -39410,6 +42915,15 @@
             "description": "The SATUSEHAT Location id of the polyclinic; empty to clear it."
           }
         }
+      },
+      "LodgingStatus": {
+        "type": "string",
+        "description": "Invoices a supplier handed in at one time.",
+        "enum": [
+          "lodged",
+          "validated",
+          "rejected"
+        ]
       },
       "LoginRequest": {
         "type": "object",
@@ -41377,6 +44891,434 @@
           }
         }
       },
+      "PayMethod": {
+        "type": "string",
+        "description": "How the facility pays.",
+        "enum": [
+          "cash",
+          "transfer"
+        ]
+      },
+      "Payable": {
+        "type": "object",
+        "description": "A debt to a supplier or a creditor.",
+        "required": [
+          "id",
+          "number",
+          "kind",
+          "owed_to",
+          "description",
+          "amount",
+          "settled",
+          "outstanding",
+          "status",
+          "issued_on",
+          "due_on",
+          "overdue"
+        ],
+        "properties": {
+          "amount": {
+            "type": "string",
+            "example": "150000.00"
+          },
+          "creditor_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
+          },
+          "description": {
+            "type": "string"
+          },
+          "domain": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/PurchaseDomain",
+                "description": "The goods bought, for a purchase."
+              }
+            ]
+          },
+          "due_on": {
+            "type": "string",
+            "format": "date"
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "invoice_no": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "issued_on": {
+            "type": "string",
+            "format": "date"
+          },
+          "kind": {
+            "$ref": "#/components/schemas/PayableKind"
+          },
+          "lodging_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
+          },
+          "lodging_number": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "lodging_status": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/LodgingStatus"
+              }
+            ]
+          },
+          "number": {
+            "type": "string"
+          },
+          "outstanding": {
+            "type": "string",
+            "example": "150000.00"
+          },
+          "overdue": {
+            "type": "boolean"
+          },
+          "owed_to": {
+            "type": "string"
+          },
+          "receipt_number": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "The goods receipt it follows from."
+          },
+          "settled": {
+            "type": "string",
+            "example": "150000.00"
+          },
+          "status": {
+            "$ref": "#/components/schemas/PayableStatus"
+          },
+          "supplier_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
+          }
+        }
+      },
+      "PayableChangeInput": {
+        "type": "object",
+        "description": "Corrects an open debt, such as after the supplier's invoice came with tax.",
+        "required": [
+          "amount",
+          "due_on"
+        ],
+        "properties": {
+          "amount": {
+            "type": "string",
+            "example": "150000.00"
+          },
+          "due_on": {
+            "type": "string",
+            "format": "date"
+          },
+          "invoice_no": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        }
+      },
+      "PayableDetail": {
+        "type": "object",
+        "required": [
+          "payable",
+          "payments"
+        ],
+        "properties": {
+          "payable": {
+            "$ref": "#/components/schemas/Payable"
+          },
+          "payments": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PayablePayment"
+            }
+          }
+        }
+      },
+      "PayableInput": {
+        "type": "object",
+        "description": "A debt that does not come from a goods receipt.",
+        "required": [
+          "kind",
+          "description",
+          "amount"
+        ],
+        "properties": {
+          "account_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid",
+            "description": "What it is booked on: the cash account that got a loan, or the expense. A purchase uses its posting rule when left out."
+          },
+          "amount": {
+            "type": "string",
+            "example": "150000.00"
+          },
+          "creditor_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid",
+            "description": "Required for anything else."
+          },
+          "description": {
+            "type": "string"
+          },
+          "domain": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/PurchaseDomain",
+                "description": "Required for a purchase."
+              }
+            ]
+          },
+          "due_on": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date",
+            "description": "Follows the supplier's terms when left out."
+          },
+          "invoice_no": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "issued_on": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date",
+            "description": "Today when left out."
+          },
+          "kind": {
+            "$ref": "#/components/schemas/PayableKind"
+          },
+          "supplier_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid",
+            "description": "Required for a purchase."
+          }
+        }
+      },
+      "PayableKind": {
+        "type": "string",
+        "enum": [
+          "purchase",
+          "loan",
+          "expense"
+        ]
+      },
+      "PayablePayment": {
+        "type": "object",
+        "required": [
+          "id",
+          "payable_id",
+          "payable_number",
+          "owed_to",
+          "number",
+          "paid_on",
+          "method",
+          "amount",
+          "deduction",
+          "paid_by_name"
+        ],
+        "properties": {
+          "account_name": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "The account it was paid from, when not that of the method."
+          },
+          "amount": {
+            "type": "string",
+            "example": "150000.00"
+          },
+          "deduction": {
+            "type": "string",
+            "example": "150000.00"
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "invoice_no": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "method": {
+            "$ref": "#/components/schemas/PayMethod"
+          },
+          "note": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "number": {
+            "type": "string",
+            "description": "Payments made at one time share their number."
+          },
+          "owed_to": {
+            "type": "string"
+          },
+          "paid_by_name": {
+            "type": "string"
+          },
+          "paid_on": {
+            "type": "string",
+            "format": "date"
+          },
+          "payable_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "payable_number": {
+            "type": "string"
+          },
+          "reference": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        }
+      },
+      "PayablePaymentInput": {
+        "type": "object",
+        "description": "One payment for one or more debts to the same supplier or creditor.",
+        "required": [
+          "method"
+        ],
+        "properties": {
+          "account_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid",
+            "description": "The cash account it is paid from; that of the method's posting rule when left out."
+          },
+          "lines": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PayablePaymentLine"
+            }
+          },
+          "method": {
+            "$ref": "#/components/schemas/PayMethod"
+          },
+          "note": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "paid_on": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date",
+            "description": "Today when left out."
+          },
+          "reference": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Required for a transfer."
+          }
+        }
+      },
+      "PayablePaymentLine": {
+        "type": "object",
+        "required": [
+          "payable_id",
+          "amount"
+        ],
+        "properties": {
+          "amount": {
+            "type": "string",
+            "example": "150000.00"
+          },
+          "deduction": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "What the supplier let off: a discount, or goods sent back.",
+            "example": "150000.00"
+          },
+          "payable_id": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      },
+      "PayableStatus": {
+        "type": "string",
+        "enum": [
+          "open",
+          "settled",
+          "void"
+        ]
+      },
+      "PayableVoid": {
+        "type": "object",
+        "required": [
+          "reason"
+        ],
+        "properties": {
+          "reason": {
+            "type": "string"
+          }
+        }
+      },
       "Payer": {
         "type": "string",
         "description": "Who pays: the patient, or BPJS Kesehatan (JKN) under a SEP.",
@@ -42883,6 +46825,16 @@
             "description": "The tariff the cashier charges for it."
           }
         }
+      },
+      "PurchaseDomain": {
+        "type": "string",
+        "description": "The goods a purchase was for.",
+        "enum": [
+          "pharmacy",
+          "general",
+          "kitchen",
+          "asset"
+        ]
       },
       "QualityEntry": {
         "type": "object",
@@ -46838,7 +50790,8 @@
           "id",
           "code",
           "name",
-          "is_active"
+          "is_active",
+          "payment_days"
         ],
         "properties": {
           "address": {
@@ -46859,6 +50812,11 @@
           },
           "name": {
             "type": "string"
+          },
+          "payment_days": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Days to pay an invoice."
           },
           "phone": {
             "type": [
@@ -46890,6 +50848,16 @@
           },
           "name": {
             "type": "string"
+          },
+          "payment_days": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int32",
+            "description": "Days to pay an invoice; 30 for a new supplier and unchanged for\nanother when left out.",
+            "maximum": 365,
+            "minimum": 0
           },
           "phone": {
             "type": [

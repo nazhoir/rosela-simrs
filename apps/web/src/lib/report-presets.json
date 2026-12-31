@@ -2752,5 +2752,182 @@
 				"values": ["sterilization"]
 			}
 		]
+	},
+	{
+		"group": "Utang dan pengeluaran",
+		"title": "Ringkasan utang pemasok obat dan alkes",
+		"dataset": "payables",
+		"rows": ["owed_to"],
+		"measures": ["payables", "amount", "settled", "outstanding"],
+		"filters": [
+			{
+				"dimension": "logistics",
+				"values": ["pharmacy"]
+			}
+		]
+	},
+	{
+		"group": "Utang dan pengeluaran",
+		"title": "Ringkasan utang pemasok barang nonmedis",
+		"dataset": "payables",
+		"rows": ["owed_to"],
+		"measures": ["payables", "amount", "settled", "outstanding"],
+		"filters": [
+			{
+				"dimension": "logistics",
+				"values": ["general"]
+			}
+		]
+	},
+	{
+		"group": "Utang dan pengeluaran",
+		"title": "Ringkasan utang pemasok barang dapur",
+		"dataset": "payables",
+		"rows": ["owed_to"],
+		"measures": ["payables", "amount", "settled", "outstanding"],
+		"filters": [
+			{
+				"dimension": "logistics",
+				"values": ["kitchen"]
+			}
+		]
+	},
+	{
+		"group": "Utang dan pengeluaran",
+		"title": "Ringkasan utang pemasok aset",
+		"dataset": "payables",
+		"rows": ["owed_to"],
+		"measures": ["payables", "amount", "settled", "outstanding"],
+		"filters": [
+			{
+				"dimension": "logistics",
+				"values": ["asset"]
+			}
+		]
+	},
+	{
+		"group": "Utang dan pengeluaran",
+		"title": "Utang yang belum lunas menurut umur",
+		"dataset": "payables",
+		"rows": ["owed_to"],
+		"column": "overdue",
+		"measures": ["outstanding"],
+		"filters": [
+			{
+				"dimension": "payable_status",
+				"values": ["open"]
+			}
+		]
+	},
+	{
+		"group": "Utang dan pengeluaran",
+		"title": "Utang per bulan",
+		"dataset": "payables",
+		"rows": ["month"],
+		"measures": ["amount", "settled", "outstanding"]
+	},
+	{
+		"group": "Utang dan pengeluaran",
+		"title": "Utang menurut status validasi faktur",
+		"dataset": "payables",
+		"rows": ["owed_to"],
+		"column": "invoice_state",
+		"measures": ["outstanding"],
+		"filters": [
+			{
+				"dimension": "payable_status",
+				"values": ["open"]
+			}
+		]
+	},
+	{
+		"group": "Utang dan pengeluaran",
+		"title": "Ringkasan utang lain",
+		"dataset": "payables",
+		"rows": ["owed_to", "payable_kind"],
+		"measures": ["payables", "amount", "settled", "outstanding"],
+		"filters": [
+			{
+				"dimension": "payable_kind",
+				"values": ["loan", "expense"]
+			}
+		]
+	},
+	{
+		"group": "Utang dan pengeluaran",
+		"title": "Pembayaran utang per pemasok",
+		"dataset": "payable_payments",
+		"rows": ["owed_to"],
+		"measures": ["payments", "amount", "deduction"]
+	},
+	{
+		"group": "Utang dan pengeluaran",
+		"title": "Pembayaran utang per hari",
+		"dataset": "payable_payments",
+		"rows": ["day"],
+		"column": "method",
+		"measures": ["amount"]
+	},
+	{
+		"group": "Utang dan pengeluaran",
+		"title": "Pengeluaran harian per kategori",
+		"dataset": "cash_book",
+		"rows": ["cash_category"],
+		"measures": ["entries", "amount"],
+		"filters": [
+			{
+				"dimension": "cash_kind",
+				"values": ["expense"]
+			}
+		]
+	},
+	{
+		"group": "Utang dan pengeluaran",
+		"title": "Pemasukan lain per kategori",
+		"dataset": "cash_book",
+		"rows": ["cash_category"],
+		"measures": ["entries", "amount"],
+		"filters": [
+			{
+				"dimension": "cash_kind",
+				"values": ["income"]
+			}
+		]
+	},
+	{
+		"group": "Utang dan pengeluaran",
+		"title": "Kas harian per hari",
+		"dataset": "cash_book",
+		"rows": ["day"],
+		"column": "cash_kind",
+		"measures": ["amount"]
+	},
+	{
+		"group": "Utang dan pengeluaran",
+		"title": "Pengeluaran per bulan",
+		"dataset": "cash_book",
+		"rows": ["month"],
+		"column": "cash_category",
+		"measures": ["amount"],
+		"filters": [
+			{
+				"dimension": "cash_kind",
+				"values": ["expense"]
+			}
+		]
+	},
+	{
+		"group": "Utang dan pengeluaran",
+		"title": "Rekap pengajuan biaya",
+		"dataset": "cost_requests",
+		"rows": ["unit"],
+		"measures": ["requests", "amount", "approved"]
+	},
+	{
+		"group": "Utang dan pengeluaran",
+		"title": "Pengajuan biaya menurut status",
+		"dataset": "cost_requests",
+		"rows": ["request_status"],
+		"measures": ["requests", "amount", "approved"]
 	}
 ]

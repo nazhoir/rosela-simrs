@@ -100,7 +100,7 @@
 		}
 	}
 
-	const emptySupplier = { code: '', name: '', phone: '', address: '' };
+	const emptySupplier = { code: '', name: '', phone: '', address: '', payment_days: '30' };
 	let supplierEdit = $state<string | null>(null);
 	let supplier = $state({ ...emptySupplier });
 	let supplierErrors = $state<Record<string, string>>({});
@@ -108,7 +108,13 @@
 		supplierErrors = {};
 		supplierEdit = s?.id ?? null;
 		supplier = s
-			? { code: s.code, name: s.name, phone: s.phone ?? '', address: s.address ?? '' }
+			? {
+					code: s.code,
+					name: s.name,
+					phone: s.phone ?? '',
+					address: s.address ?? '',
+					payment_days: String(s.payment_days)
+				}
 			: { ...emptySupplier };
 		open('supplier');
 	}
@@ -119,7 +125,11 @@
 		if (!v.data) return;
 		busy = true;
 		const current = suppliers.find((s) => s.id === supplierEdit);
-		const body = { ...v.data, is_active: current?.is_active ?? true };
+		const body = {
+			...v.data,
+			is_active: current?.is_active ?? true,
+			payment_days: Number(supplier.payment_days)
+		};
 		const { error } = supplierEdit
 			? await api.PUT('/api/v1/facilities/{facility_id}/pharmacy/suppliers/{supplier_id}', {
 					params: { path: { facility_id, supplier_id: supplierEdit } },
@@ -240,6 +250,16 @@
 			</Field>
 			<Field label="Alamat" id="p-address" error={supplierErrors.address}>
 				<Input id="p-address" bind:value={supplier.address} />
+			</Field>
+			<Field label="Jangka waktu bayar (hari)" id="p-days">
+				<Input
+					id="p-days"
+					type="number"
+					min="0"
+					max="365"
+					bind:value={supplier.payment_days}
+					required
+				/>
 			</Field>
 		</div>
 		<FormActions

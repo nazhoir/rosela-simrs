@@ -13,7 +13,10 @@ export function ruleLabel(key: string): string {
 /** The kinds of account a posting rule may point to, as the server checks. */
 export function ruleAccounts(key: string): string[] {
 	if (key === 'payment.deposit') return ['liability'];
-	if (key === 'line.discount' || key === 'receivable.difference') return ['revenue', 'expense'];
+	if (key === 'payable.supplier' || key === 'payable.other') return ['liability'];
+	if (['line.discount', 'receivable.difference', 'payable.difference'].includes(key))
+		return ['revenue', 'expense'];
+	if (key.startsWith('purchase.')) return ['asset', 'expense'];
 	if (key === 'receivable.loan' || key.startsWith('payment.')) return ['asset'];
 	return ['revenue'];
 }

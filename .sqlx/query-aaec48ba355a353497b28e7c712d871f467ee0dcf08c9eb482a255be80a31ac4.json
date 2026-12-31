@@ -1,0 +1,139 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT y.id, y.number, y.kind, y.domain, y.supplier_id, y.creditor_id,\n                  y.account_id, coalesce(s.name, k.name) AS \"owed_to!\",\n                  coalesce(r.number, d.number) AS receipt_number, y.lodging_id,\n                  l.number AS \"lodging_number?\", l.status AS \"lodging_status?\", y.invoice_no,\n                  y.description, y.amount, y.settled, y.status, y.issued_on, y.due_on\n           FROM finance.payable y\n           LEFT JOIN pharmacy.supplier s ON s.id = y.supplier_id\n           LEFT JOIN finance.creditor k ON k.id = y.creditor_id\n           LEFT JOIN pharmacy.receipt r ON r.id = y.receipt_id\n           LEFT JOIN supply.document d ON d.id = y.document_id\n           LEFT JOIN finance.lodging l ON l.id = y.lodging_id\n           WHERE y.facility_id = $1 AND ($2::uuid[] IS NULL OR y.id = ANY($2))\n             AND ($3::uuid IS NULL OR y.lodging_id = $3)\n             AND ($4::uuid IS NULL OR y.supplier_id = $4)\n             AND ($5::uuid IS NULL OR y.creditor_id = $5)\n             AND ($6::text IS NULL OR y.kind = $6)\n             AND ($7::text IS NULL OR y.domain = $7)\n             AND ($8::text IS NULL OR y.status = $8)\n             AND ($9::date IS NULL OR y.issued_on >= $9)\n             AND ($10::date IS NULL OR y.issued_on <= $10)\n           ORDER BY y.due_on, y.number\n           LIMIT 2000",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 1,
+        "name": "number",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 2,
+        "name": "kind",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 3,
+        "name": "domain",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 4,
+        "name": "supplier_id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 5,
+        "name": "creditor_id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 6,
+        "name": "account_id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 7,
+        "name": "owed_to!",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 8,
+        "name": "receipt_number",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 9,
+        "name": "lodging_id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 10,
+        "name": "lodging_number?",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 11,
+        "name": "lodging_status?",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 12,
+        "name": "invoice_no",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 13,
+        "name": "description",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 14,
+        "name": "amount",
+        "type_info": "Numeric"
+      },
+      {
+        "ordinal": 15,
+        "name": "settled",
+        "type_info": "Numeric"
+      },
+      {
+        "ordinal": 16,
+        "name": "status",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 17,
+        "name": "issued_on",
+        "type_info": "Date"
+      },
+      {
+        "ordinal": 18,
+        "name": "due_on",
+        "type_info": "Date"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "UuidArray",
+        "Uuid",
+        "Uuid",
+        "Uuid",
+        "Text",
+        "Text",
+        "Text",
+        "Date",
+        "Date"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      true,
+      true,
+      true,
+      true,
+      null,
+      null,
+      true,
+      false,
+      false,
+      true,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false
+    ]
+  },
+  "hash": "aaec48ba355a353497b28e7c712d871f467ee0dcf08c9eb482a255be80a31ac4"
+}

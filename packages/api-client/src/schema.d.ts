@@ -1123,6 +1123,76 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/facilities/{facility_id}/cash-categories": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Categories of the cash book */
+        get: operations["listCashCategories"];
+        put?: never;
+        /** Adds a category to the cash book */
+        post: operations["createCashCategory"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/facilities/{facility_id}/cash-categories/{category_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Changes a category of the cash book */
+        put: operations["updateCashCategory"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/facilities/{facility_id}/cash-entries": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The cash book of a period */
+        get: operations["listCashEntries"];
+        put?: never;
+        /** Records other income or an expense */
+        post: operations["createCashEntry"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/facilities/{facility_id}/cash-entries/{entry_id}/void": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Cancels an entry of the cash book */
+        post: operations["voidCashEntry"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/facilities/{facility_id}/cashier-shifts": {
         parameters: {
             query?: never;
@@ -1372,6 +1442,127 @@ export interface paths {
         put?: never;
         /** Records one payment for a whole bill */
         post: operations["payCollection"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/facilities/{facility_id}/cost-requests": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Requests for a budget: all of them, or only your own */
+        get: operations["listCostRequests"];
+        put?: never;
+        /** Asks for a budget */
+        post: operations["createCostRequest"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/facilities/{facility_id}/cost-requests/{request_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** A request for a budget with its lines */
+        get: operations["getCostRequest"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/facilities/{facility_id}/cost-requests/{request_id}/cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Takes back a request that was not paid out */
+        post: operations["cancelCostRequest"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/facilities/{facility_id}/cost-requests/{request_id}/decision": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Approves or refuses a request */
+        post: operations["decideCostRequest"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/facilities/{facility_id}/cost-requests/{request_id}/payment": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Pays out an approved request */
+        post: operations["payCostRequest"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/facilities/{facility_id}/creditors": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Banks, landlords and others the facility owes */
+        get: operations["listCreditors"];
+        put?: never;
+        /** Adds a creditor */
+        post: operations["createCreditor"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/facilities/{facility_id}/creditors/{creditor_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Changes a creditor */
+        put: operations["updateCreditor"];
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -1835,6 +2026,23 @@ export interface paths {
             cookie?: never;
         };
         get: operations["balanceSheet"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/facilities/{facility_id}/finance/reports/cash-flow": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Where cash came from and went to */
+        get: operations["cashFlow"];
         put?: never;
         post?: never;
         delete?: never;
@@ -2492,6 +2700,58 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/facilities/{facility_id}/invoice-lodgings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Invoices suppliers handed in */
+        get: operations["listInvoiceLodgings"];
+        put?: never;
+        /** Takes in invoices of a supplier */
+        post: operations["createInvoiceLodging"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/facilities/{facility_id}/invoice-lodgings/{lodging_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** One hand-in with its invoices */
+        get: operations["getInvoiceLodging"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/facilities/{facility_id}/invoice-lodgings/{lodging_id}/decision": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Validates the invoices or sends them back */
+        post: operations["decideInvoiceLodging"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/facilities/{facility_id}/invoice-settings": {
         parameters: {
             query?: never;
@@ -3131,6 +3391,77 @@ export interface paths {
         get: operations["listPatientVisits"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/facilities/{facility_id}/payable-payments": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Payments to suppliers and creditors in a period */
+        get: operations["listPayablePayments"];
+        put?: never;
+        /** Pays one or more debts to one supplier or creditor */
+        post: operations["payPayables"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/facilities/{facility_id}/payables": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** What the facility owes */
+        get: operations["listPayables"];
+        put?: never;
+        /** Writes down a debt that no goods receipt made */
+        post: operations["createPayable"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/facilities/{facility_id}/payables/{payable_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** A debt with its payments */
+        get: operations["getPayable"];
+        /** Corrects an open debt to match the invoice */
+        put: operations["changePayable"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/facilities/{facility_id}/payables/{payable_id}/void": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Cancels a debt that was not paid at all */
+        post: operations["voidPayable"];
         delete?: never;
         options?: never;
         head?: never;
@@ -5862,6 +6193,8 @@ export interface components {
             /** Format: uuid */
             id: string;
             is_active: boolean;
+            /** @description Cash in hand or at the bank. */
+            is_cash: boolean;
             kind: components["schemas"]["AccountKind"];
             name: string;
         };
@@ -5869,6 +6202,8 @@ export interface components {
             /** @description Ignored when changing an account, like its kind. */
             code: string;
             is_active?: boolean;
+            /** @description Cash in hand or at the bank; unchanged when left out. */
+            is_cash?: boolean | null;
             kind: components["schemas"]["AccountKind"];
             name: string;
         };
@@ -6797,6 +7132,112 @@ export interface components {
          * @enum {string}
          */
         CaseStatus: "new" | "old";
+        CashAccountBalance: {
+            /** Format: uuid */
+            account_id: string;
+            closing: string;
+            code: string;
+            name: string;
+            opening: string;
+        };
+        CashCategory: {
+            /** Format: uuid */
+            account_id: string;
+            code: string;
+            /** Format: uuid */
+            id: string;
+            is_active: boolean;
+            kind: components["schemas"]["CashKind"];
+            name: string;
+        };
+        CashCategoryInput: {
+            /** Format: uuid */
+            account_id: string;
+            code: string;
+            is_active?: boolean;
+            /** @description Ignored when changing a category. */
+            kind: components["schemas"]["CashKind"];
+            name: string;
+        };
+        CashEntry: {
+            /** Format: uuid */
+            account_id?: string | null;
+            account_name?: string | null;
+            /** @example 150000.00 */
+            amount: string;
+            /** Format: uuid */
+            category_id: string;
+            category_name: string;
+            /** Format: date-time */
+            created_at: string;
+            created_by_name: string;
+            description: string;
+            /** Format: date */
+            entry_date: string;
+            /** Format: uuid */
+            id: string;
+            kind: components["schemas"]["CashKind"];
+            method: components["schemas"]["PayMethod"];
+            number: string;
+            party?: string | null;
+            reference?: string | null;
+            /** Format: uuid */
+            request_id?: string | null;
+            request_number?: string | null;
+            void_reason?: string | null;
+            /** Format: date-time */
+            voided_at?: string | null;
+        };
+        CashEntryInput: {
+            /**
+             * Format: uuid
+             * @description The cash account it went through. Left out, it is that of the method and counts for the cashier's drawer.
+             */
+            account_id?: string | null;
+            /** @example 150000.00 */
+            amount: string;
+            /** Format: uuid */
+            category_id: string;
+            description: string;
+            /**
+             * Format: date
+             * @description Today when left out.
+             */
+            entry_date?: string | null;
+            method: components["schemas"]["PayMethod"];
+            /** @description Who paid or was paid. */
+            party?: string | null;
+            reference?: string | null;
+        };
+        CashEntryVoid: {
+            reason: string;
+        };
+        /**
+         * @description The movement of cash: the opening plus what came in less what went out is
+         *     the closing.
+         */
+        CashFlow: {
+            accounts: components["schemas"]["CashAccountBalance"][];
+            closing: string;
+            /** Format: date */
+            from: string;
+            lines: components["schemas"]["CashFlowLine"][];
+            money_in: string;
+            money_out: string;
+            opening: string;
+            /** Format: date */
+            to: string;
+        };
+        /** @description What came in from and went out to one account. */
+        CashFlowLine: {
+            /** Format: uuid */
+            account_id: string;
+            code: string;
+            kind: components["schemas"]["AccountKind"];
+            money_in: string;
+            money_out: string;
+            name: string;
+        };
         CashierDay: {
             /** Format: date */
             date: string;
@@ -6846,6 +7287,8 @@ export interface components {
             sums: components["schemas"]["CashSum"][];
             user_name: string;
         };
+        /** @enum {string} */
+        CashKind: "income" | "expense";
         /** @description What came in and went out during a shift, by source and method. */
         CashSum: {
             /** @example 150000.00 */
@@ -7123,6 +7566,93 @@ export interface components {
             /** Format: uuid */
             unit_id: string;
         };
+        /** @description A request for a budget. */
+        CostRequest: {
+            /** @example 150000.00 */
+            amount: string;
+            /** @example 150000.00 */
+            approved_amount?: string | null;
+            /** Format: date-time */
+            created_at: string;
+            created_by_name: string;
+            /** Format: date-time */
+            decided_at?: string | null;
+            decided_by_name?: string | null;
+            decision_note?: string | null;
+            /** Format: uuid */
+            id: string;
+            is_mine: boolean;
+            /** Format: date */
+            needed_on?: string | null;
+            number: string;
+            /** @description The cash book entry that paid it out. */
+            paid_number?: string | null;
+            purpose: string;
+            reason?: string | null;
+            status: components["schemas"]["CostRequestStatus"];
+            /** Format: uuid */
+            unit_id?: string | null;
+            unit_name?: string | null;
+            urgency: components["schemas"]["CostUrgency"];
+        };
+        CostRequestDecision: {
+            /**
+             * @description At most what was asked for; all of it when left out.
+             * @example 150000.00
+             */
+            amount?: string | null;
+            approve: boolean;
+            /** @description Required when refusing. */
+            note?: string | null;
+        };
+        CostRequestDetail: {
+            lines: components["schemas"]["CostRequestLine"][];
+            request: components["schemas"]["CostRequest"];
+        };
+        CostRequestInput: {
+            lines?: components["schemas"]["CostRequestLineInput"][];
+            /** Format: date */
+            needed_on?: string | null;
+            purpose: string;
+            /** @description What it brings or why it is needed. */
+            reason?: string | null;
+            /** Format: uuid */
+            unit_id?: string | null;
+            urgency: components["schemas"]["CostUrgency"];
+        };
+        CostRequestLine: {
+            /** @example 150000.00 */
+            amount: string;
+            description: string;
+            /** @example 150000.00 */
+            quantity: string;
+            unit?: string | null;
+            /** @example 150000.00 */
+            unit_price: string;
+        };
+        CostRequestLineInput: {
+            description: string;
+            /** @example 150000.00 */
+            quantity: string;
+            unit?: string | null;
+            /** @example 150000.00 */
+            unit_price: string;
+        };
+        /** @description Pays out an approved request through the cash book. */
+        CostRequestPayment: {
+            /** Format: uuid */
+            account_id?: string | null;
+            /** Format: uuid */
+            category_id: string;
+            method: components["schemas"]["PayMethod"];
+            /** Format: date */
+            paid_on?: string | null;
+            reference?: string | null;
+        };
+        /** @enum {string} */
+        CostRequestStatus: "submitted" | "approved" | "rejected" | "paid" | "cancelled";
+        /** @enum {string} */
+        CostUrgency: "normal" | "urgent" | "emergency";
         Count: {
             /** Format: int64 */
             count: number;
@@ -7139,6 +7669,23 @@ export interface components {
             counted_qty: string;
             /** @description Required when the count differs from the system. */
             reason?: string | null;
+        };
+        /** @description Someone owed money who is not a supplier of goods. */
+        Creditor: {
+            address?: string | null;
+            code: string;
+            /** Format: uuid */
+            id: string;
+            is_active: boolean;
+            name: string;
+            phone?: string | null;
+        };
+        CreditorInput: {
+            address?: string | null;
+            code: string;
+            is_active?: boolean;
+            name: string;
+            phone?: string | null;
         };
         /** @description The shift of the signed-in user, if one is open. */
         CurrentCashierShift: {
@@ -8308,6 +8855,52 @@ export interface components {
             /** @example 25000.00 */
             unit_price: string;
         };
+        /** @description Invoices a supplier handed in at one time. */
+        InvoiceLodging: {
+            /** @example 150000.00 */
+            amount: string;
+            created_by_name: string;
+            /** Format: date-time */
+            decided_at?: string | null;
+            decided_by_name?: string | null;
+            decision_note?: string | null;
+            handed_by: string;
+            /** Format: uuid */
+            id: string;
+            /** Format: int64 */
+            items: number;
+            /** Format: date */
+            lodged_on: string;
+            note?: string | null;
+            number: string;
+            status: components["schemas"]["LodgingStatus"];
+            /** Format: uuid */
+            supplier_id: string;
+            supplier_name: string;
+        };
+        InvoiceLodgingDecision: {
+            /** @description Required when they are sent back. */
+            note?: string | null;
+            /** @description False sends the invoices back. */
+            validate: boolean;
+        };
+        InvoiceLodgingDetail: {
+            lodging: components["schemas"]["InvoiceLodging"];
+            payables: components["schemas"]["Payable"][];
+        };
+        InvoiceLodgingInput: {
+            /** @description Who brought the invoices. */
+            handed_by: string;
+            /**
+             * Format: date
+             * @description Today when left out.
+             */
+            lodged_on?: string | null;
+            note?: string | null;
+            payable_ids?: string[];
+            /** Format: uuid */
+            supplier_id: string;
+        };
         /** @description Settings of the facility's invoices. */
         InvoiceSettings: {
             /** @description Text at the foot of every invoice, such as the bank account. */
@@ -8371,7 +8964,7 @@ export interface components {
             memo?: string | null;
         };
         /** @enum {string} */
-        JournalSource: "manual" | "invoice" | "invoice_void" | "reversal" | "deposit" | "receivable" | "receivable_payment";
+        JournalSource: "manual" | "invoice" | "invoice_void" | "reversal" | "deposit" | "receivable" | "receivable_payment" | "payable" | "payable_change" | "payable_payment" | "cash_entry" | "cash_entry_void";
         /**
          * @description A returning patient identifies with their record number or NIK and
          *     their birth date; both must match.
@@ -8724,6 +9317,8 @@ export interface components {
                 /** Format: uuid */
                 id: string;
                 is_active: boolean;
+                /** @description Cash in hand or at the bank. */
+                is_cash: boolean;
                 kind: components["schemas"]["AccountKind"];
                 name: string;
             }[];
@@ -9028,6 +9623,51 @@ export interface components {
             }[];
         };
         /** @description Wrapper for list responses, leaving room for a cursor later. */
+        List_CashCategory: {
+            items: {
+                /** Format: uuid */
+                account_id: string;
+                code: string;
+                /** Format: uuid */
+                id: string;
+                is_active: boolean;
+                kind: components["schemas"]["CashKind"];
+                name: string;
+            }[];
+        };
+        /** @description Wrapper for list responses, leaving room for a cursor later. */
+        List_CashEntry: {
+            items: {
+                /** Format: uuid */
+                account_id?: string | null;
+                account_name?: string | null;
+                /** @example 150000.00 */
+                amount: string;
+                /** Format: uuid */
+                category_id: string;
+                category_name: string;
+                /** Format: date-time */
+                created_at: string;
+                created_by_name: string;
+                description: string;
+                /** Format: date */
+                entry_date: string;
+                /** Format: uuid */
+                id: string;
+                kind: components["schemas"]["CashKind"];
+                method: components["schemas"]["PayMethod"];
+                number: string;
+                party?: string | null;
+                reference?: string | null;
+                /** Format: uuid */
+                request_id?: string | null;
+                request_number?: string | null;
+                void_reason?: string | null;
+                /** Format: date-time */
+                voided_at?: string | null;
+            }[];
+        };
+        /** @description Wrapper for list responses, leaving room for a cursor later. */
         List_CashierShift: {
             items: {
                 /** Format: date-time */
@@ -9094,6 +9734,49 @@ export interface components {
                 /** @example 150000.00 */
                 settled: string;
                 status: components["schemas"]["CollectionStatus"];
+            }[];
+        };
+        /** @description Wrapper for list responses, leaving room for a cursor later. */
+        List_CostRequest: {
+            items: {
+                /** @example 150000.00 */
+                amount: string;
+                /** @example 150000.00 */
+                approved_amount?: string | null;
+                /** Format: date-time */
+                created_at: string;
+                created_by_name: string;
+                /** Format: date-time */
+                decided_at?: string | null;
+                decided_by_name?: string | null;
+                decision_note?: string | null;
+                /** Format: uuid */
+                id: string;
+                is_mine: boolean;
+                /** Format: date */
+                needed_on?: string | null;
+                number: string;
+                /** @description The cash book entry that paid it out. */
+                paid_number?: string | null;
+                purpose: string;
+                reason?: string | null;
+                status: components["schemas"]["CostRequestStatus"];
+                /** Format: uuid */
+                unit_id?: string | null;
+                unit_name?: string | null;
+                urgency: components["schemas"]["CostUrgency"];
+            }[];
+        };
+        /** @description Wrapper for list responses, leaving room for a cursor later. */
+        List_Creditor: {
+            items: {
+                address?: string | null;
+                code: string;
+                /** Format: uuid */
+                id: string;
+                is_active: boolean;
+                name: string;
+                phone?: string | null;
             }[];
         };
         /** @description Wrapper for list responses, leaving room for a cursor later. */
@@ -9389,6 +10072,31 @@ export interface components {
             }[];
         };
         /** @description Wrapper for list responses, leaving room for a cursor later. */
+        List_InvoiceLodging: {
+            items: {
+                /** @example 150000.00 */
+                amount: string;
+                created_by_name: string;
+                /** Format: date-time */
+                decided_at?: string | null;
+                decided_by_name?: string | null;
+                decision_note?: string | null;
+                handed_by: string;
+                /** Format: uuid */
+                id: string;
+                /** Format: int64 */
+                items: number;
+                /** Format: date */
+                lodged_on: string;
+                note?: string | null;
+                number: string;
+                status: components["schemas"]["LodgingStatus"];
+                /** Format: uuid */
+                supplier_id: string;
+                supplier_name: string;
+            }[];
+        };
+        /** @description Wrapper for list responses, leaving room for a cursor later. */
         List_Journal: {
             items: {
                 description: string;
@@ -9625,6 +10333,67 @@ export interface components {
                 /** @example ************0001 */
                 nik_masked?: string | null;
                 sex: components["schemas"]["Sex"];
+            }[];
+        };
+        /** @description Wrapper for list responses, leaving room for a cursor later. */
+        List_Payable: {
+            items: {
+                /** @example 150000.00 */
+                amount: string;
+                /** Format: uuid */
+                creditor_id?: string | null;
+                description: string;
+                domain?: null | components["schemas"]["PurchaseDomain"];
+                /** Format: date */
+                due_on: string;
+                /** Format: uuid */
+                id: string;
+                invoice_no?: string | null;
+                /** Format: date */
+                issued_on: string;
+                kind: components["schemas"]["PayableKind"];
+                /** Format: uuid */
+                lodging_id?: string | null;
+                lodging_number?: string | null;
+                lodging_status?: null | components["schemas"]["LodgingStatus"];
+                number: string;
+                /** @example 150000.00 */
+                outstanding: string;
+                overdue: boolean;
+                owed_to: string;
+                /** @description The goods receipt it follows from. */
+                receipt_number?: string | null;
+                /** @example 150000.00 */
+                settled: string;
+                status: components["schemas"]["PayableStatus"];
+                /** Format: uuid */
+                supplier_id?: string | null;
+            }[];
+        };
+        /** @description Wrapper for list responses, leaving room for a cursor later. */
+        List_PayablePayment: {
+            items: {
+                /** @description The account it was paid from, when not that of the method. */
+                account_name?: string | null;
+                /** @example 150000.00 */
+                amount: string;
+                /** @example 150000.00 */
+                deduction: string;
+                /** Format: uuid */
+                id: string;
+                invoice_no?: string | null;
+                method: components["schemas"]["PayMethod"];
+                note?: string | null;
+                /** @description Payments made at one time share their number. */
+                number: string;
+                owed_to: string;
+                paid_by_name: string;
+                /** Format: date */
+                paid_on: string;
+                /** Format: uuid */
+                payable_id: string;
+                payable_number: string;
+                reference?: string | null;
             }[];
         };
         /** @description Wrapper for list responses, leaving room for a cursor later. */
@@ -10295,6 +11064,11 @@ export interface components {
                 id: string;
                 is_active: boolean;
                 name: string;
+                /**
+                 * Format: int32
+                 * @description Days to pay an invoice.
+                 */
+                payment_days: number;
                 phone?: string | null;
             }[];
         };
@@ -10544,6 +11318,11 @@ export interface components {
             /** @description The SATUSEHAT Location id of the polyclinic; empty to clear it. */
             location_id?: string | null;
         };
+        /**
+         * @description Invoices a supplier handed in at one time.
+         * @enum {string}
+         */
+        LodgingStatus: "lodged" | "validated" | "rejected";
         LoginRequest: {
             password: string;
             username: string;
@@ -11134,6 +11913,144 @@ export interface components {
             nik_masked?: string | null;
             sex: components["schemas"]["Sex"];
         };
+        /** @description A debt to a supplier or a creditor. */
+        Payable: {
+            /** @example 150000.00 */
+            amount: string;
+            /** Format: uuid */
+            creditor_id?: string | null;
+            description: string;
+            domain?: null | components["schemas"]["PurchaseDomain"];
+            /** Format: date */
+            due_on: string;
+            /** Format: uuid */
+            id: string;
+            invoice_no?: string | null;
+            /** Format: date */
+            issued_on: string;
+            kind: components["schemas"]["PayableKind"];
+            /** Format: uuid */
+            lodging_id?: string | null;
+            lodging_number?: string | null;
+            lodging_status?: null | components["schemas"]["LodgingStatus"];
+            number: string;
+            /** @example 150000.00 */
+            outstanding: string;
+            overdue: boolean;
+            owed_to: string;
+            /** @description The goods receipt it follows from. */
+            receipt_number?: string | null;
+            /** @example 150000.00 */
+            settled: string;
+            status: components["schemas"]["PayableStatus"];
+            /** Format: uuid */
+            supplier_id?: string | null;
+        };
+        /** @description Corrects an open debt, such as after the supplier's invoice came with tax. */
+        PayableChangeInput: {
+            /** @example 150000.00 */
+            amount: string;
+            /** Format: date */
+            due_on: string;
+            invoice_no?: string | null;
+        };
+        PayableDetail: {
+            payable: components["schemas"]["Payable"];
+            payments: components["schemas"]["PayablePayment"][];
+        };
+        /** @description A debt that does not come from a goods receipt. */
+        PayableInput: {
+            /**
+             * Format: uuid
+             * @description What it is booked on: the cash account that got a loan, or the expense. A purchase uses its posting rule when left out.
+             */
+            account_id?: string | null;
+            /** @example 150000.00 */
+            amount: string;
+            /**
+             * Format: uuid
+             * @description Required for anything else.
+             */
+            creditor_id?: string | null;
+            description: string;
+            domain?: null | components["schemas"]["PurchaseDomain"];
+            /**
+             * Format: date
+             * @description Follows the supplier's terms when left out.
+             */
+            due_on?: string | null;
+            invoice_no?: string | null;
+            /**
+             * Format: date
+             * @description Today when left out.
+             */
+            issued_on?: string | null;
+            kind: components["schemas"]["PayableKind"];
+            /**
+             * Format: uuid
+             * @description Required for a purchase.
+             */
+            supplier_id?: string | null;
+        };
+        /** @enum {string} */
+        PayableKind: "purchase" | "loan" | "expense";
+        PayablePayment: {
+            /** @description The account it was paid from, when not that of the method. */
+            account_name?: string | null;
+            /** @example 150000.00 */
+            amount: string;
+            /** @example 150000.00 */
+            deduction: string;
+            /** Format: uuid */
+            id: string;
+            invoice_no?: string | null;
+            method: components["schemas"]["PayMethod"];
+            note?: string | null;
+            /** @description Payments made at one time share their number. */
+            number: string;
+            owed_to: string;
+            paid_by_name: string;
+            /** Format: date */
+            paid_on: string;
+            /** Format: uuid */
+            payable_id: string;
+            payable_number: string;
+            reference?: string | null;
+        };
+        /** @description One payment for one or more debts to the same supplier or creditor. */
+        PayablePaymentInput: {
+            /**
+             * Format: uuid
+             * @description The cash account it is paid from; that of the method's posting rule when left out.
+             */
+            account_id?: string | null;
+            lines?: components["schemas"]["PayablePaymentLine"][];
+            method: components["schemas"]["PayMethod"];
+            note?: string | null;
+            /**
+             * Format: date
+             * @description Today when left out.
+             */
+            paid_on?: string | null;
+            /** @description Required for a transfer. */
+            reference?: string | null;
+        };
+        PayablePaymentLine: {
+            /** @example 150000.00 */
+            amount: string;
+            /**
+             * @description What the supplier let off: a discount, or goods sent back.
+             * @example 150000.00
+             */
+            deduction?: string | null;
+            /** Format: uuid */
+            payable_id: string;
+        };
+        /** @enum {string} */
+        PayableStatus: "open" | "settled" | "void";
+        PayableVoid: {
+            reason: string;
+        };
         /**
          * @description Who pays: the patient, or BPJS Kesehatan (JKN) under a SEP.
          * @enum {string}
@@ -11235,6 +12152,11 @@ export interface components {
         };
         /** @enum {string} */
         PaymentMethod: "cash" | "edc" | "bpjs" | "virtual_account" | "qris" | "transfer" | "deposit" | "receivable";
+        /**
+         * @description How the facility pays.
+         * @enum {string}
+         */
+        PayMethod: "cash" | "transfer";
         /**
          * @description An emergency patient whose disposition was "admitted" and who has no
          *     bed yet.
@@ -11607,6 +12529,11 @@ export interface components {
              */
             tariff_id?: string | null;
         };
+        /**
+         * @description The goods a purchase was for.
+         * @enum {string}
+         */
+        PurchaseDomain: "pharmacy" | "general" | "kitchen" | "asset";
         QualityEntry: {
             /** @description The answers, to show the main ones in a list. */
             answers: {
@@ -12845,6 +13772,11 @@ export interface components {
             id: string;
             is_active: boolean;
             name: string;
+            /**
+             * Format: int32
+             * @description Days to pay an invoice.
+             */
+            payment_days: number;
             phone?: string | null;
         };
         SupplierInput: {
@@ -12853,6 +13785,12 @@ export interface components {
             code: string;
             is_active?: boolean;
             name: string;
+            /**
+             * Format: int32
+             * @description Days to pay an invoice; 30 for a new supplier and unchanged for
+             *     another when left out.
+             */
+            payment_days?: number | null;
             phone?: string | null;
         };
         SupplyClose: {
@@ -15829,6 +16767,283 @@ export interface operations {
             };
         };
     };
+    listCashCategories: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                facility_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["List_CashCategory"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    createCashCategory: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                facility_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CashCategoryInput"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CashCategory"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    updateCashCategory: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                category_id: string;
+                facility_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CashCategoryInput"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CashCategory"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    listCashEntries: {
+        parameters: {
+            query?: {
+                /** @description First day (`YYYY-MM-DD`); the first of this month by default. */
+                from?: string;
+                /** @description Last day (`YYYY-MM-DD`); today by default. */
+                to?: string;
+            };
+            header?: never;
+            path: {
+                facility_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["List_CashEntry"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    createCashEntry: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                facility_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CashEntryInput"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CashEntry"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    voidCashEntry: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                entry_id: string;
+                facility_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CashEntryVoid"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CashEntry"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
     listCashierShifts: {
         parameters: {
             query?: {
@@ -16531,6 +17746,430 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["CollectionDetail"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    listCostRequests: {
+        parameters: {
+            query?: {
+                status?: components["schemas"]["CostRequestStatus"];
+            };
+            header?: never;
+            path: {
+                facility_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["List_CostRequest"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    createCostRequest: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                facility_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CostRequestInput"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CostRequestDetail"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    getCostRequest: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                facility_id: string;
+                request_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CostRequestDetail"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    cancelCostRequest: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                facility_id: string;
+                request_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CostRequestDetail"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    decideCostRequest: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                facility_id: string;
+                request_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CostRequestDecision"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CostRequestDetail"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    payCostRequest: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                facility_id: string;
+                request_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CostRequestPayment"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CostRequestDetail"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    listCreditors: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                facility_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["List_Creditor"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    createCreditor: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                facility_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreditorInput"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Creditor"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    updateCreditor: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                creditor_id: string;
+                facility_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreditorInput"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Creditor"];
                 };
             };
             403: {
@@ -17891,6 +19530,48 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["BalanceSheet"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    cashFlow: {
+        parameters: {
+            query?: {
+                /** @description First day (`YYYY-MM-DD`); the first of this month by default. */
+                from?: string;
+                /** @description Last day (`YYYY-MM-DD`); today by default. */
+                to?: string;
+            };
+            header?: never;
+            path: {
+                facility_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CashFlow"];
                 };
             };
             403: {
@@ -19909,6 +21590,180 @@ export interface operations {
             };
         };
     };
+    listInvoiceLodgings: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                facility_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["List_InvoiceLodging"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    createInvoiceLodging: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                facility_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["InvoiceLodgingInput"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["InvoiceLodgingDetail"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    getInvoiceLodging: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                facility_id: string;
+                lodging_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["InvoiceLodgingDetail"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    decideInvoiceLodging: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                facility_id: string;
+                lodging_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["InvoiceLodgingDecision"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["InvoiceLodgingDetail"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
     getInvoiceSettings: {
         parameters: {
             query?: never;
@@ -21732,6 +23587,331 @@ export interface operations {
                 };
             };
             403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    listPayablePayments: {
+        parameters: {
+            query?: {
+                /** @description First day (`YYYY-MM-DD`); the first of this month by default. */
+                from?: string;
+                /** @description Last day (`YYYY-MM-DD`); today by default. */
+                to?: string;
+            };
+            header?: never;
+            path: {
+                facility_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["List_PayablePayment"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    payPayables: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                facility_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PayablePaymentInput"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["List_PayablePayment"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    listPayables: {
+        parameters: {
+            query?: {
+                creditor_id?: string;
+                domain?: components["schemas"]["PurchaseDomain"];
+                /** @description First day of issue. */
+                from?: string;
+                kind?: components["schemas"]["PayableKind"];
+                status?: components["schemas"]["PayableStatus"];
+                supplier_id?: string;
+                /** @description Last day of issue. */
+                to?: string;
+            };
+            header?: never;
+            path: {
+                facility_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["List_Payable"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    createPayable: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                facility_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PayableInput"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PayableDetail"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    getPayable: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                facility_id: string;
+                payable_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PayableDetail"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    changePayable: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                facility_id: string;
+                payable_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PayableChangeInput"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PayableDetail"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    voidPayable: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                facility_id: string;
+                payable_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PayableVoid"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PayableDetail"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            422: {
                 headers: {
                     [name: string]: unknown;
                 };

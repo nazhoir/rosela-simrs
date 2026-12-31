@@ -3,7 +3,7 @@
 <script lang="ts">
 	import type { Schemas } from '@rosela/api-client';
 	import { errorText, t } from '@rosela/i18n';
-	import { Dialog, Field, Input, Select } from '@rosela/ui';
+	import { Checkbox, Dialog, Field, Input, Select } from '@rosela/ui';
 	import { api } from '#lib/api.js';
 	import FormActions from '#lib/components/form-actions.svelte';
 	import { session } from '#lib/session.svelte.js';
@@ -16,7 +16,7 @@
 	const facility_id = session.facilityId!;
 	let open = $state(false);
 	let failure = $state<string | null>(null);
-	let account = $state({ code: '', name: '', kind: 'expense' as Kind });
+	let account = $state({ code: '', name: '', kind: 'expense' as Kind, is_cash: false });
 
 	export function start() {
 		failure = null;
@@ -32,12 +32,16 @@
 		e.preventDefault();
 		const { error } = await api.POST('/api/v1/facilities/{facility_id}/finance/accounts', {
 			params: { path: { facility_id } },
-			body: { ...account, is_active: true }
+			body: {
+				...account,
+				is_cash: account.is_cash && account.kind === 'asset',
+				is_active: true
+			}
 		});
 		if (error) failure = errorText(error);
 		else {
 			close();
-			account = { code: '', name: '', kind: 'expense' };
+			account = { code: '', name: '', kind: 'expense', is_cash: false };
 			onsaved();
 		}
 	}
@@ -54,6 +58,12 @@
 				{#each kinds as k (k)}<option value={k}>{t(`account.kind.${k}`)}</option>{/each}
 			</Select>
 		</Field>
+		{#if account.kind === 'asset'}
+			<label class="flex items-center gap-2 text-sm">
+				<Checkbox bind:checked={account.is_cash} />
+				Akun kas atau rekening bank
+			</label>
+		{/if}
 		<FormActions label={t('action.add')} oncancel={close} />
 	</form>
 </Dialog>
