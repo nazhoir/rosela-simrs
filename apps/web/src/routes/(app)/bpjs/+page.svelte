@@ -248,8 +248,9 @@
 
 {#if current?.configured}
 	<AplicaresCard facilityId={facility_id} />
-	<Services />
 {/if}
+
+<Services />
 
 {#snippet codeTable(kind: 'unit' | 'doctor', rows: Schemas['BpjsMapping'][], empty: string)}
 	<DataTable columns={['Nama', 'Kode BPJS', '']} {rows} {empty}>
