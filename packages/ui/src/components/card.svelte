@@ -23,7 +23,7 @@
 </script>
 
 <Card.Root class={className} {...rest}>
-	{#if title || actions}
+	{#if title || description || actions}
 		<Card.Header class="border-b">
 			{#if title}<Card.Title><h2 class="text-base font-semibold">{title}</h2></Card.Title>{/if}
 			{#if description}<Card.Description>{description}</Card.Description>{/if}
