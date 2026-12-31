@@ -42,11 +42,17 @@ gen-api:
 sqlx-prepare:
     cargo sqlx prepare --workspace
 
+# The Rust tests. The migrations create cluster-wide roles, and the tests
+# migrate their databases in parallel, so the roles are created once first.
+test:
+    ROSELA__DATABASE__URL="${DATABASE_URL:-postgres://rosela:rosela@localhost:5432/rosela}" cargo run -q -p rosela-api -- migrate
+    cargo test --workspace
+
 # Everything CI checks, locally.
 check:
     cargo fmt --all --check
     cargo clippy --workspace --all-targets -- -D warnings
-    cargo test --workspace
+    just test
     bun run check
     bun run test
     bun run check:licenses
