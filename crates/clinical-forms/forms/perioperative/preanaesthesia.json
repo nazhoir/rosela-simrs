@@ -1,0 +1,370 @@
+{
+	"code": "preanaesthesia",
+	"title": "Pengkajian pra anestesi",
+	"category": "perioperative",
+	"group": "Anestesi",
+	"author": "doctor",
+	"sources": [
+		{
+			"citation": "Standar Akreditasi Rumah Sakit, KMK No. HK.01.07/MENKES/1128/2022, bab Pengkajian Pasien"
+		},
+		{
+			"citation": "Permenkes No. 24 Tahun 2022 tentang Rekam Medis"
+		},
+		{
+			"citation": "Standar Akreditasi Rumah Sakit, KMK No. HK.01.07/MENKES/1128/2022, bab Pelayanan Anestesi dan Bedah"
+		},
+		{
+			"citation": "American Society of Anesthesiologists. ASA Physical Status Classification System",
+			"url": "https://www.asahq.org/standards-and-practice-parameters/statement-on-asa-physical-status-classification-system"
+		},
+		{
+			"citation": "Mallampati SR, dkk. A clinical sign to predict difficult tracheal intubation. Can Anaesth Soc J 1985;32:429-434",
+			"url": "https://pubmed.ncbi.nlm.nih.gov/4027773/"
+		}
+	],
+	"sections": [
+		{
+			"title": "Riwayat",
+			"items": [
+				{
+					"id": "planned_procedure",
+					"label": "Rencana tindakan",
+					"kind": "text"
+				},
+				{
+					"id": "history",
+					"label": "Penyakit penyerta",
+					"kind": "long_text"
+				},
+				{
+					"id": "anaesthesia_history",
+					"label": "Riwayat anestesi dan komplikasi",
+					"kind": "long_text",
+					"optional": true
+				},
+				{
+					"id": "medication",
+					"label": "Obat yang dipakai",
+					"kind": "long_text",
+					"optional": true
+				},
+				{
+					"id": "allergy",
+					"label": "Alergi",
+					"kind": "text",
+					"optional": true
+				},
+				{
+					"id": "smoker",
+					"label": "Merokok",
+					"kind": "yes_no"
+				},
+				{
+					"id": "pregnant",
+					"label": "Hamil",
+					"kind": "yes_no",
+					"show_if": {
+						"sex": "female"
+					}
+				}
+			]
+		},
+		{
+			"title": "Pemeriksaan",
+			"items": [
+				{
+					"id": "systolic",
+					"label": "Tekanan darah sistolik",
+					"kind": "number",
+					"unit": "mmHg",
+					"min": 30,
+					"max": 300,
+					"vital": "systolic"
+				},
+				{
+					"id": "diastolic",
+					"label": "Tekanan darah diastolik",
+					"kind": "number",
+					"unit": "mmHg",
+					"min": 10,
+					"max": 200,
+					"vital": "diastolic"
+				},
+				{
+					"id": "pulse",
+					"label": "Nadi",
+					"kind": "number",
+					"unit": "x/menit",
+					"min": 0,
+					"max": 300,
+					"vital": "pulse"
+				},
+				{
+					"id": "respiratory_rate",
+					"label": "Pernapasan",
+					"kind": "number",
+					"unit": "x/menit",
+					"min": 0,
+					"max": 150,
+					"vital": "respiratory_rate"
+				},
+				{
+					"id": "temperature",
+					"label": "Suhu",
+					"kind": "number",
+					"unit": "°C",
+					"min": 25,
+					"max": 45,
+					"vital": "temperature",
+					"optional": true,
+					"decimals": 1
+				},
+				{
+					"id": "spo2",
+					"label": "Saturasi oksigen",
+					"kind": "number",
+					"unit": "%",
+					"min": 30,
+					"max": 100,
+					"vital": "spo2"
+				},
+				{
+					"id": "weight",
+					"label": "Berat badan",
+					"kind": "number",
+					"unit": "kg",
+					"min": 1,
+					"max": 350,
+					"vital": "weight",
+					"decimals": 1
+				},
+				{
+					"id": "height",
+					"label": "Tinggi badan",
+					"kind": "number",
+					"unit": "cm",
+					"min": 30,
+					"max": 250,
+					"vital": "height",
+					"optional": true,
+					"decimals": 1
+				},
+				{
+					"id": "mallampati",
+					"label": "Mallampati",
+					"kind": "choice",
+					"options": [
+						{
+							"value": "1",
+							"label": "I"
+						},
+						{
+							"value": "2",
+							"label": "II"
+						},
+						{
+							"value": "3",
+							"label": "III"
+						},
+						{
+							"value": "4",
+							"label": "IV"
+						}
+					]
+				},
+				{
+					"id": "mouth_opening",
+					"label": "Buka mulut",
+					"kind": "choice",
+					"options": [
+						{
+							"value": "normal",
+							"label": "3 jari atau lebih"
+						},
+						{
+							"value": "limited",
+							"label": "Kurang dari 3 jari"
+						}
+					]
+				},
+				{
+					"id": "neck",
+					"label": "Gerak leher",
+					"kind": "choice",
+					"options": [
+						{
+							"value": "normal",
+							"label": "Bebas"
+						},
+						{
+							"value": "limited",
+							"label": "Terbatas"
+						}
+					]
+				},
+				{
+					"id": "difficult_history",
+					"label": "Riwayat sulit intubasi",
+					"kind": "yes_no"
+				},
+				{
+					"id": "teeth",
+					"label": "Gigi goyang atau gigi tiruan",
+					"kind": "text",
+					"optional": true
+				},
+				{
+					"id": "physical",
+					"label": "Jantung, paru dan lainnya",
+					"kind": "long_text",
+					"optional": true
+				},
+				{
+					"id": "supporting",
+					"label": "Pemeriksaan penunjang",
+					"kind": "long_text",
+					"optional": true
+				}
+			]
+		},
+		{
+			"title": "Rencana",
+			"items": [
+				{
+					"id": "asa",
+					"label": "Status fisik ASA",
+					"kind": "choice",
+					"options": [
+						{
+							"value": "1",
+							"label": "I, sehat"
+						},
+						{
+							"value": "2",
+							"label": "II, penyakit sistemik ringan"
+						},
+						{
+							"value": "3",
+							"label": "III, penyakit sistemik berat"
+						},
+						{
+							"value": "4",
+							"label": "IV, mengancam nyawa terus-menerus"
+						},
+						{
+							"value": "5",
+							"label": "V, tidak akan bertahan tanpa operasi"
+						},
+						{
+							"value": "6",
+							"label": "VI, mati batang otak, donor organ"
+						}
+					]
+				},
+				{
+					"id": "emergency",
+					"label": "Operasi darurat (E)",
+					"kind": "yes_no"
+				},
+				{
+					"id": "technique",
+					"label": "Teknik",
+					"kind": "choice",
+					"options": [
+						{
+							"value": "general",
+							"label": "Umum"
+						},
+						{
+							"value": "regional",
+							"label": "Regional"
+						},
+						{
+							"value": "sedation",
+							"label": "Sedasi"
+						},
+						{
+							"value": "combined",
+							"label": "Kombinasi"
+						},
+						{
+							"value": "local",
+							"label": "Lokal dipantau"
+						}
+					]
+				},
+				{
+					"id": "after_care",
+					"label": "Perawatan setelahnya",
+					"kind": "choice",
+					"options": [
+						{
+							"value": "ward",
+							"label": "Ruang rawat"
+						},
+						{
+							"value": "hcu",
+							"label": "HCU"
+						},
+						{
+							"value": "icu",
+							"label": "ICU"
+						},
+						{
+							"value": "day",
+							"label": "Pulang hari yang sama"
+						}
+					]
+				},
+				{
+					"id": "premedication",
+					"label": "Premedikasi",
+					"kind": "text",
+					"optional": true
+				},
+				{
+					"id": "instruction",
+					"label": "Instruksi puasa dan lainnya",
+					"kind": "long_text"
+				}
+			]
+		}
+	],
+	"alerts": [
+		{
+			"when": {
+				"any": [
+					{
+						"item": "mallampati",
+						"any_of": ["3", "4"]
+					},
+					{
+						"item": "mouth_opening",
+						"is": "limited"
+					},
+					{
+						"item": "neck",
+						"is": "limited"
+					},
+					{
+						"item": "difficult_history",
+						"is": true
+					}
+				]
+			},
+			"label": "Mungkin sulit jalan napas",
+			"level": "high",
+			"advice": "Siapkan alat dan bantuan untuk jalan napas sulit."
+		},
+		{
+			"when": {
+				"item": "asa",
+				"any_of": ["3", "4", "5"]
+			},
+			"label": "ASA III atau lebih",
+			"level": "moderate",
+			"advice": "Diskusikan risiko dengan pasien, keluarga dan dokter bedah."
+		}
+	]
+}

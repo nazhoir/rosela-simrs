@@ -1,0 +1,22 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT DISTINCT antibiotic AS \"a!\" FROM lab.susceptibility WHERE facility_id = $1\n           ORDER BY 1",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "a!",
+        "type_info": "Text"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false
+    ]
+  },
+  "hash": "8fb5dac5381d65081e7080f8ac616d8d11e8b0eb9ee5e2f836cdc8c5459cb34e"
+}

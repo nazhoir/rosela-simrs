@@ -1,0 +1,58 @@
+{
+	"code": "esat",
+	"title": "Deteksi dini autisme (ESAT)",
+	"category": "screening",
+	"group": "Anak",
+	"description": "Lembar ESAT milik penulisnya. Di sini hanya hasilnya yang dicatat.",
+	"licensed": true,
+	"applies": {
+		"min_age_months": 14,
+		"below_age_months": 48
+	},
+	"sources": [
+		{
+			"citation": "Swinkels SH, dkk. Screening for autistic spectrum in children aged 14 to 15 months: the Early Screening of Autistic Traits Questionnaire. J Autism Dev Disord 2006;36:723-732"
+		}
+	],
+	"sections": [
+		{
+			"title": "Hasil",
+			"hint": "Isi dari lembar ESAT resmi milik fasilitas.",
+			"items": [
+				{
+					"id": "failed_items",
+					"label": "Jumlah butir yang tidak sesuai harapan",
+					"kind": "number",
+					"unit": "butir",
+					"min": 0,
+					"max": 14
+				},
+				{
+					"id": "note",
+					"label": "Keterangan",
+					"kind": "long_text",
+					"optional": true
+				}
+			]
+		}
+	],
+	"conclusions": [
+		{
+			"when": {
+				"item": "failed_items",
+				"gte": 3
+			},
+			"label": "Berisiko gangguan spektrum autisme",
+			"level": "high",
+			"advice": "Rujuk ke klinik tumbuh kembang atau dokter anak konsultan."
+		},
+		{
+			"when": {
+				"otherwise": true
+			},
+			"label": "Risiko rendah",
+			"level": "normal",
+			"advice": "Pantau tumbuh kembang sesuai jadwal."
+		}
+	]
+}

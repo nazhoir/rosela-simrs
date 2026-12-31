@@ -1,0 +1,90 @@
+{
+	"code": "endoscopy_throat",
+	"title": "Hasil endoskopi faring dan laring",
+	"category": "examination",
+	"group": "Endoskopi THT",
+	"author": "doctor",
+	"sources": [
+		{
+			"citation": "Standar Akreditasi Rumah Sakit, KMK No. HK.01.07/MENKES/1128/2022, bab Pengkajian Pasien"
+		},
+		{
+			"citation": "Permenkes No. 24 Tahun 2022 tentang Rekam Medis"
+		}
+	],
+	"sections": [
+		{
+			"title": "Pemeriksaan",
+			"items": [
+				{
+					"id": "indication",
+					"label": "Indikasi atau diagnosis klinis",
+					"kind": "text"
+				},
+				{
+					"id": "device",
+					"label": "Alat",
+					"kind": "text",
+					"optional": true
+				}
+			]
+		},
+		{
+			"title": "Temuan",
+			"items": [
+				{
+					"id": "nasopharynx",
+					"label": "Nasofaring",
+					"kind": "long_text",
+					"optional": true
+				},
+				{
+					"id": "oropharynx",
+					"label": "Orofaring",
+					"kind": "long_text",
+					"optional": true
+				},
+				{
+					"id": "hypopharynx",
+					"label": "Hipofaring",
+					"kind": "long_text",
+					"optional": true
+				},
+				{
+					"id": "epiglottis",
+					"label": "Epiglotis dan aritenoid",
+					"kind": "long_text",
+					"optional": true
+				},
+				{
+					"id": "vocal_cords",
+					"label": "Pita suara dan geraknya",
+					"kind": "long_text",
+					"optional": true
+				},
+				{
+					"id": "subglottis",
+					"label": "Subglotis",
+					"kind": "long_text",
+					"optional": true
+				}
+			]
+		},
+		{
+			"title": "Kesimpulan",
+			"items": [
+				{
+					"id": "conclusion",
+					"label": "Kesan",
+					"kind": "long_text"
+				},
+				{
+					"id": "recommendation",
+					"label": "Saran",
+					"kind": "long_text",
+					"optional": true
+				}
+			]
+		}
+	]
+}

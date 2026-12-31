@@ -1,0 +1,466 @@
+{
+	"code": "news2",
+	"title": "EWS dewasa (NEWS2)",
+	"category": "monitoring",
+	"group": "EWS",
+	"description": "Tidak untuk anak di bawah 16 tahun dan ibu hamil.",
+	"series": true,
+	"applies": {
+		"min_age_months": 192
+	},
+	"sources": [
+		{
+			"citation": "Royal College of Physicians. National Early Warning Score (NEWS) 2: Standardising the assessment of acute-illness severity in the NHS. London: RCP, 2017",
+			"url": "https://www.rcp.ac.uk/improving-care/resources/national-early-warning-score-news-2/"
+		}
+	],
+	"sections": [
+		{
+			"title": "Tanda vital",
+			"items": [
+				{
+					"id": "respiratory_rate",
+					"label": "Pernapasan",
+					"kind": "number",
+					"unit": "x/menit",
+					"min": 0,
+					"max": 100,
+					"points": [
+						{
+							"when": {
+								"item": "respiratory_rate",
+								"lt": 9
+							},
+							"score": 3
+						},
+						{
+							"when": {
+								"item": "respiratory_rate",
+								"gte": 9,
+								"lt": 12
+							},
+							"score": 1
+						},
+						{
+							"when": {
+								"item": "respiratory_rate",
+								"gte": 21,
+								"lt": 25
+							},
+							"score": 2
+						},
+						{
+							"when": {
+								"item": "respiratory_rate",
+								"gte": 25
+							},
+							"score": 3
+						}
+					],
+					"vital": "respiratory_rate"
+				},
+				{
+					"id": "hypercapnic",
+					"label": "Pasien gagal napas hiperkapnia, target SpO2 88 sampai 92% (atas instruksi dokter)",
+					"kind": "yes_no",
+					"optional": true
+				},
+				{
+					"id": "oxygen",
+					"label": "Memakai oksigen",
+					"kind": "yes_no",
+					"points": [
+						{
+							"when": {
+								"item": "oxygen",
+								"is": true
+							},
+							"score": 2
+						}
+					]
+				},
+				{
+					"id": "spo2",
+					"label": "Saturasi oksigen",
+					"kind": "number",
+					"unit": "%",
+					"min": 30,
+					"max": 100,
+					"points": [
+						{
+							"when": {
+								"item": "spo2",
+								"lt": 92
+							},
+							"score": 3
+						},
+						{
+							"when": {
+								"item": "spo2",
+								"gte": 92,
+								"lt": 94
+							},
+							"score": 2
+						},
+						{
+							"when": {
+								"item": "spo2",
+								"gte": 94,
+								"lt": 96
+							},
+							"score": 1
+						}
+					],
+					"vital": "spo2",
+					"show_if": {
+						"not": {
+							"item": "hypercapnic",
+							"is": true
+						}
+					}
+				},
+				{
+					"id": "spo2_scale2",
+					"label": "Saturasi oksigen (skala 2)",
+					"kind": "number",
+					"unit": "%",
+					"min": 30,
+					"max": 100,
+					"points": [
+						{
+							"when": {
+								"item": "spo2_scale2",
+								"lt": 84
+							},
+							"score": 3
+						},
+						{
+							"when": {
+								"item": "spo2_scale2",
+								"gte": 84,
+								"lt": 86
+							},
+							"score": 2
+						},
+						{
+							"when": {
+								"item": "spo2_scale2",
+								"gte": 86,
+								"lt": 88
+							},
+							"score": 1
+						},
+						{
+							"when": {
+								"all": [
+									{
+										"item": "spo2_scale2",
+										"gte": 97
+									},
+									{
+										"item": "oxygen",
+										"is": true
+									}
+								]
+							},
+							"score": 3
+						},
+						{
+							"when": {
+								"all": [
+									{
+										"item": "spo2_scale2",
+										"gte": 95,
+										"lt": 97
+									},
+									{
+										"item": "oxygen",
+										"is": true
+									}
+								]
+							},
+							"score": 2
+						},
+						{
+							"when": {
+								"all": [
+									{
+										"item": "spo2_scale2",
+										"gte": 93,
+										"lt": 95
+									},
+									{
+										"item": "oxygen",
+										"is": true
+									}
+								]
+							},
+							"score": 1
+						}
+					],
+					"show_if": {
+						"item": "hypercapnic",
+						"is": true
+					}
+				},
+				{
+					"id": "systolic",
+					"label": "Tekanan darah sistolik",
+					"kind": "number",
+					"unit": "mmHg",
+					"min": 30,
+					"max": 300,
+					"points": [
+						{
+							"when": {
+								"item": "systolic",
+								"lt": 91
+							},
+							"score": 3
+						},
+						{
+							"when": {
+								"item": "systolic",
+								"gte": 91,
+								"lt": 101
+							},
+							"score": 2
+						},
+						{
+							"when": {
+								"item": "systolic",
+								"gte": 101,
+								"lt": 111
+							},
+							"score": 1
+						},
+						{
+							"when": {
+								"item": "systolic",
+								"gte": 220
+							},
+							"score": 3
+						}
+					],
+					"vital": "systolic"
+				},
+				{
+					"id": "diastolic",
+					"label": "Tekanan darah diastolik",
+					"kind": "number",
+					"unit": "mmHg",
+					"min": 10,
+					"max": 200,
+					"vital": "diastolic",
+					"optional": true
+				},
+				{
+					"id": "pulse",
+					"label": "Nadi",
+					"kind": "number",
+					"unit": "x/menit",
+					"min": 0,
+					"max": 300,
+					"points": [
+						{
+							"when": {
+								"item": "pulse",
+								"lt": 41
+							},
+							"score": 3
+						},
+						{
+							"when": {
+								"item": "pulse",
+								"gte": 41,
+								"lt": 51
+							},
+							"score": 1
+						},
+						{
+							"when": {
+								"item": "pulse",
+								"gte": 91,
+								"lt": 111
+							},
+							"score": 1
+						},
+						{
+							"when": {
+								"item": "pulse",
+								"gte": 111,
+								"lt": 131
+							},
+							"score": 2
+						},
+						{
+							"when": {
+								"item": "pulse",
+								"gte": 131
+							},
+							"score": 3
+						}
+					],
+					"vital": "pulse"
+				},
+				{
+					"id": "acvpu",
+					"label": "Kesadaran",
+					"kind": "choice",
+					"options": [
+						{
+							"value": "alert",
+							"label": "Sadar penuh",
+							"score": 0
+						},
+						{
+							"value": "confusion",
+							"label": "Bingung, baru muncul",
+							"score": 3
+						},
+						{
+							"value": "voice",
+							"label": "Respons terhadap suara",
+							"score": 3
+						},
+						{
+							"value": "pain",
+							"label": "Respons terhadap nyeri",
+							"score": 3
+						},
+						{
+							"value": "unresponsive",
+							"label": "Tidak respons",
+							"score": 3
+						}
+					]
+				},
+				{
+					"id": "temperature",
+					"label": "Suhu",
+					"kind": "number",
+					"unit": "°C",
+					"min": 25,
+					"max": 45,
+					"points": [
+						{
+							"when": {
+								"item": "temperature",
+								"lt": 35.1
+							},
+							"score": 3
+						},
+						{
+							"when": {
+								"item": "temperature",
+								"gte": 35.1,
+								"lt": 36.1
+							},
+							"score": 1
+						},
+						{
+							"when": {
+								"item": "temperature",
+								"gte": 38.1,
+								"lt": 39.1
+							},
+							"score": 1
+						},
+						{
+							"when": {
+								"item": "temperature",
+								"gte": 39.1
+							},
+							"score": 2
+						}
+					],
+					"vital": "temperature",
+					"decimals": 1
+				},
+				{
+					"id": "note",
+					"label": "Keterangan",
+					"kind": "long_text",
+					"optional": true
+				}
+			]
+		}
+	],
+	"scores": [
+		{
+			"id": "total",
+			"label": "Skor NEWS2",
+			"items": [
+				"respiratory_rate",
+				"spo2",
+				"spo2_scale2",
+				"oxygen",
+				"systolic",
+				"pulse",
+				"acvpu",
+				"temperature"
+			]
+		},
+		{
+			"id": "single",
+			"label": "Skor tertinggi satu parameter",
+			"items": [
+				"respiratory_rate",
+				"spo2",
+				"spo2_scale2",
+				"oxygen",
+				"systolic",
+				"pulse",
+				"acvpu",
+				"temperature"
+			],
+			"highest": true
+		}
+	],
+	"conclusions": [
+		{
+			"when": {
+				"score": "total",
+				"gte": 7
+			},
+			"label": "Risiko tinggi",
+			"level": "critical",
+			"advice": "Panggil tim gawat darurat atau dokter perawatan intensif sekarang. Pantau terus-menerus."
+		},
+		{
+			"when": {
+				"score": "total",
+				"gte": 5
+			},
+			"label": "Risiko sedang",
+			"level": "high",
+			"advice": "Dokter menilai segera. Pantau minimal tiap jam."
+		},
+		{
+			"when": {
+				"score": "single",
+				"gte": 3
+			},
+			"label": "Satu parameter bernilai 3",
+			"level": "high",
+			"advice": "Dokter menilai segera. Pantau minimal tiap jam."
+		},
+		{
+			"when": {
+				"score": "total",
+				"gte": 1
+			},
+			"label": "Risiko rendah",
+			"level": "low",
+			"advice": "Perawat menilai. Pantau tiap 4 sampai 6 jam."
+		},
+		{
+			"when": {
+				"otherwise": true
+			},
+			"label": "Skor 0",
+			"level": "normal",
+			"advice": "Pantau minimal tiap 12 jam."
+		}
+	]
+}

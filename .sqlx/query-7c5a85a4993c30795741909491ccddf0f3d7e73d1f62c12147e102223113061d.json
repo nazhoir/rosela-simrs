@@ -1,0 +1,158 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT r.id, r.facility_id, r.form_code, r.category, r.definition, r.occurred_on,\n                  r.unit_id, u.name AS \"unit_name?\", r.patient_id, p.mrn AS \"mrn?\",\n                  p.full_name AS \"patient_name?\", r.answers, r.result, r.outcome, r.level,\n                  r.status, r.created_at, r.created_by, r.author_name, r.voided_at,\n                  r.voided_by_name, r.void_reason\n           FROM quality.record r\n           LEFT JOIN core.unit u ON u.id = r.unit_id\n           LEFT JOIN patient.patient p ON p.id = r.patient_id\n           WHERE r.facility_id = $1\n             AND ($2::uuid IS NULL OR r.id = $2)\n             AND ($3::text IS NULL OR r.category = $3)\n             AND ($4::text IS NULL OR r.form_code = $4)\n             AND ($5::uuid IS NULL OR r.unit_id = $5)\n             AND ($6::text IS NULL OR r.level = $6)\n             AND ($7::date IS NULL OR r.occurred_on >= $7)\n             AND ($8::date IS NULL OR r.occurred_on <= $8)\n             AND ($9::uuid IS NULL OR r.created_by = $9)\n             AND (NOT $10 OR r.status <> 'voided')\n           ORDER BY r.occurred_on DESC, r.id DESC LIMIT $11",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 1,
+        "name": "facility_id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 2,
+        "name": "form_code",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 3,
+        "name": "category",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 4,
+        "name": "definition",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 5,
+        "name": "occurred_on",
+        "type_info": "Date"
+      },
+      {
+        "ordinal": 6,
+        "name": "unit_id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 7,
+        "name": "unit_name?",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 8,
+        "name": "patient_id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 9,
+        "name": "mrn?",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 10,
+        "name": "patient_name?",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 11,
+        "name": "answers",
+        "type_info": "Jsonb"
+      },
+      {
+        "ordinal": 12,
+        "name": "result",
+        "type_info": "Jsonb"
+      },
+      {
+        "ordinal": 13,
+        "name": "outcome",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 14,
+        "name": "level",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 15,
+        "name": "status",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 16,
+        "name": "created_at",
+        "type_info": "Timestamptz"
+      },
+      {
+        "ordinal": 17,
+        "name": "created_by",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 18,
+        "name": "author_name",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 19,
+        "name": "voided_at",
+        "type_info": "Timestamptz"
+      },
+      {
+        "ordinal": 20,
+        "name": "voided_by_name",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 21,
+        "name": "void_reason",
+        "type_info": "Text"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid",
+        "Text",
+        "Text",
+        "Uuid",
+        "Text",
+        "Date",
+        "Date",
+        "Uuid",
+        "Bool",
+        "Int8"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      true,
+      false,
+      true,
+      false,
+      false,
+      false,
+      false,
+      true,
+      true,
+      false,
+      false,
+      false,
+      false,
+      true,
+      true,
+      true
+    ]
+  },
+  "hash": "7c5a85a4993c30795741909491ccddf0f3d7e73d1f62c12147e102223113061d"
+}

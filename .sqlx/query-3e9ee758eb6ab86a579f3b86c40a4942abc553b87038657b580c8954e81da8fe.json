@@ -1,0 +1,18 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE lab.study_exam SET name = $3, tariff_id = $4, is_active = $5\n         WHERE facility_id = $1 AND id = $2",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid",
+        "Text",
+        "Uuid",
+        "Bool"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "3e9ee758eb6ab86a579f3b86c40a4942abc553b87038657b580c8954e81da8fe"
+}

@@ -1,0 +1,193 @@
+{
+	"code": "patient_safety_goals",
+	"title": "Kepatuhan sasaran keselamatan pasien",
+	"category": "audit",
+	"group": "Sasaran keselamatan pasien",
+	"sources": [
+		{
+			"citation": "Permenkes No. 11 Tahun 2017 tentang Keselamatan Pasien"
+		}
+	],
+	"sections": [
+		{
+			"title": "Yang diaudit",
+			"items": [
+				{
+					"id": "staff_name",
+					"label": "Nama petugas",
+					"kind": "text"
+				},
+				{
+					"id": "profession",
+					"label": "Profesi",
+					"kind": "choice",
+					"options": [
+						{
+							"value": "doctor",
+							"label": "Dokter"
+						},
+						{
+							"value": "nurse",
+							"label": "Perawat atau bidan"
+						},
+						{
+							"value": "analyst",
+							"label": "Analis"
+						},
+						{
+							"value": "cleaner",
+							"label": "Petugas kebersihan"
+						},
+						{
+							"value": "other",
+							"label": "Lainnya"
+						}
+					]
+				}
+			]
+		},
+		{
+			"title": "Kriteria",
+			"items": [
+				{
+					"id": "identification",
+					"label": "Identifikasi pasien dengan dua identitas",
+					"kind": "choice",
+					"options": [
+						{
+							"value": "yes",
+							"label": "Ya"
+						},
+						{
+							"value": "no",
+							"label": "Tidak"
+						},
+						{
+							"value": "na",
+							"label": "Tidak berlaku"
+						}
+					]
+				},
+				{
+					"id": "communication",
+					"label": "Instruksi lisan ditulis, dibaca ulang dan dikonfirmasi",
+					"kind": "choice",
+					"options": [
+						{
+							"value": "yes",
+							"label": "Ya"
+						},
+						{
+							"value": "no",
+							"label": "Tidak"
+						},
+						{
+							"value": "na",
+							"label": "Tidak berlaku"
+						}
+					]
+				},
+				{
+					"id": "high_alert",
+					"label": "Obat berisiko tinggi diperiksa dua petugas",
+					"kind": "choice",
+					"options": [
+						{
+							"value": "yes",
+							"label": "Ya"
+						},
+						{
+							"value": "no",
+							"label": "Tidak"
+						},
+						{
+							"value": "na",
+							"label": "Tidak berlaku"
+						}
+					]
+				},
+				{
+					"id": "surgery",
+					"label": "Penandaan lokasi dan time out dilakukan",
+					"kind": "choice",
+					"options": [
+						{
+							"value": "yes",
+							"label": "Ya"
+						},
+						{
+							"value": "no",
+							"label": "Tidak"
+						},
+						{
+							"value": "na",
+							"label": "Tidak berlaku"
+						}
+					]
+				},
+				{
+					"id": "hand_hygiene",
+					"label": "Kebersihan tangan sesuai lima momen",
+					"kind": "choice",
+					"options": [
+						{
+							"value": "yes",
+							"label": "Ya"
+						},
+						{
+							"value": "no",
+							"label": "Tidak"
+						},
+						{
+							"value": "na",
+							"label": "Tidak berlaku"
+						}
+					]
+				},
+				{
+					"id": "falls",
+					"label": "Pencegahan jatuh diterapkan",
+					"kind": "choice",
+					"options": [
+						{
+							"value": "yes",
+							"label": "Ya"
+						},
+						{
+							"value": "no",
+							"label": "Tidak"
+						},
+						{
+							"value": "na",
+							"label": "Tidak berlaku"
+						}
+					]
+				},
+				{
+					"id": "note",
+					"label": "Keterangan",
+					"kind": "long_text",
+					"optional": true
+				}
+			]
+		}
+	],
+	"scope": "facility",
+	"measures": [
+		{
+			"id": "compliance",
+			"label": "Kepatuhan",
+			"count": [
+				"identification",
+				"communication",
+				"high_alert",
+				"surgery",
+				"hand_hygiene",
+				"falls"
+			],
+			"of": ["identification", "communication", "high_alert", "surgery", "hand_hygiene", "falls"],
+			"per": 100,
+			"unit": "%"
+		}
+	]
+}

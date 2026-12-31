@@ -1,0 +1,444 @@
+{
+	"code": "work_accident",
+	"title": "Kecelakaan dan cedera kerja (K3)",
+	"category": "incident",
+	"group": "Keselamatan kerja",
+	"sources": [
+		{
+			"citation": "Permenkes No. 66 Tahun 2016 tentang Keselamatan dan Kesehatan Kerja Rumah Sakit"
+		}
+	],
+	"sections": [
+		{
+			"title": "Kejadian",
+			"items": [
+				{
+					"id": "time",
+					"label": "Jam kejadian",
+					"kind": "text"
+				},
+				{
+					"id": "staff_name",
+					"label": "Nama petugas",
+					"kind": "text"
+				},
+				{
+					"id": "chronology",
+					"label": "Kronologi",
+					"kind": "long_text"
+				},
+				{
+					"id": "work",
+					"label": "Jenis pekerjaan",
+					"kind": "choice",
+					"options": [
+						{
+							"value": "nursing",
+							"label": "Pelayanan keperawatan"
+						},
+						{
+							"value": "medical",
+							"label": "Pelayanan medis"
+						},
+						{
+							"value": "laboratory",
+							"label": "Laboratorium"
+						},
+						{
+							"value": "radiology",
+							"label": "Radiologi"
+						},
+						{
+							"value": "cleaning",
+							"label": "Kebersihan"
+						},
+						{
+							"value": "kitchen",
+							"label": "Dapur"
+						},
+						{
+							"value": "laundry",
+							"label": "Linen dan laundry"
+						},
+						{
+							"value": "maintenance",
+							"label": "Pemeliharaan"
+						},
+						{
+							"value": "office",
+							"label": "Administrasi"
+						},
+						{
+							"value": "transport",
+							"label": "Transportasi"
+						},
+						{
+							"value": "other",
+							"label": "Lainnya"
+						}
+					]
+				},
+				{
+					"id": "location",
+					"label": "Lokasi kejadian",
+					"kind": "choice",
+					"options": [
+						{
+							"value": "ward",
+							"label": "Ruang rawat"
+						},
+						{
+							"value": "clinic",
+							"label": "Poliklinik"
+						},
+						{
+							"value": "emergency",
+							"label": "IGD"
+						},
+						{
+							"value": "theatre",
+							"label": "Kamar operasi"
+						},
+						{
+							"value": "laboratory",
+							"label": "Laboratorium"
+						},
+						{
+							"value": "kitchen",
+							"label": "Dapur"
+						},
+						{
+							"value": "waste",
+							"label": "Tempat limbah"
+						},
+						{
+							"value": "corridor",
+							"label": "Koridor atau tangga"
+						},
+						{
+							"value": "outside",
+							"label": "Luar gedung"
+						},
+						{
+							"value": "commute",
+							"label": "Perjalanan kerja"
+						},
+						{
+							"value": "other",
+							"label": "Lainnya"
+						}
+					]
+				},
+				{
+					"id": "event",
+					"label": "Peristiwa",
+					"kind": "choice",
+					"options": [
+						{
+							"value": "needlestick",
+							"label": "Tertusuk jarum atau benda tajam"
+						},
+						{
+							"value": "splash",
+							"label": "Terpercik darah atau cairan tubuh"
+						},
+						{
+							"value": "slip",
+							"label": "Terpeleset atau jatuh"
+						},
+						{
+							"value": "lift",
+							"label": "Cedera mengangkat"
+						},
+						{
+							"value": "burn",
+							"label": "Terbakar atau tersiram"
+						},
+						{
+							"value": "electric",
+							"label": "Tersengat listrik"
+						},
+						{
+							"value": "chemical",
+							"label": "Terpajan bahan kimia"
+						},
+						{
+							"value": "hit",
+							"label": "Terbentur atau tertimpa"
+						},
+						{
+							"value": "violence",
+							"label": "Kekerasan"
+						},
+						{
+							"value": "traffic",
+							"label": "Lalu lintas"
+						},
+						{
+							"value": "other",
+							"label": "Lainnya"
+						}
+					]
+				}
+			]
+		},
+		{
+			"title": "Cedera",
+			"items": [
+				{
+					"id": "injury",
+					"label": "Jenis cedera",
+					"kind": "choice",
+					"options": [
+						{
+							"value": "none",
+							"label": "Tidak ada"
+						},
+						{
+							"value": "open",
+							"label": "Luka terbuka"
+						},
+						{
+							"value": "puncture",
+							"label": "Luka tusuk"
+						},
+						{
+							"value": "bruise",
+							"label": "Memar"
+						},
+						{
+							"value": "sprain",
+							"label": "Terkilir"
+						},
+						{
+							"value": "fracture",
+							"label": "Patah tulang"
+						},
+						{
+							"value": "burn",
+							"label": "Luka bakar"
+						},
+						{
+							"value": "poisoning",
+							"label": "Keracunan"
+						},
+						{
+							"value": "infection",
+							"label": "Pajanan infeksi"
+						},
+						{
+							"value": "other",
+							"label": "Lainnya"
+						}
+					]
+				},
+				{
+					"id": "body_part",
+					"label": "Bagian tubuh",
+					"kind": "choice",
+					"options": [
+						{
+							"value": "none",
+							"label": "Tidak ada"
+						},
+						{
+							"value": "head",
+							"label": "Kepala"
+						},
+						{
+							"value": "eye",
+							"label": "Mata"
+						},
+						{
+							"value": "neck",
+							"label": "Leher"
+						},
+						{
+							"value": "trunk",
+							"label": "Badan"
+						},
+						{
+							"value": "back",
+							"label": "Punggung"
+						},
+						{
+							"value": "arm",
+							"label": "Lengan"
+						},
+						{
+							"value": "hand",
+							"label": "Tangan dan jari"
+						},
+						{
+							"value": "leg",
+							"label": "Tungkai"
+						},
+						{
+							"value": "foot",
+							"label": "Kaki"
+						},
+						{
+							"value": "multiple",
+							"label": "Beberapa bagian"
+						}
+					]
+				},
+				{
+					"id": "impact",
+					"label": "Dampak",
+					"kind": "choice",
+					"options": [
+						{
+							"value": "none",
+							"label": "Tidak cedera"
+						},
+						{
+							"value": "first_aid",
+							"label": "Pertolongan pertama"
+						},
+						{
+							"value": "treatment",
+							"label": "Perlu pengobatan"
+						},
+						{
+							"value": "lost_time",
+							"label": "Tidak masuk kerja"
+						},
+						{
+							"value": "disability",
+							"label": "Cacat"
+						},
+						{
+							"value": "death",
+							"label": "Meninggal"
+						}
+					]
+				},
+				{
+					"id": "lost_days",
+					"label": "Hari tidak masuk kerja",
+					"kind": "number",
+					"unit": "hari",
+					"min": 0,
+					"max": 365,
+					"show_if": {
+						"item": "impact",
+						"any_of": ["lost_time", "disability"]
+					}
+				}
+			]
+		},
+		{
+			"title": "Penyebab dan tindakan",
+			"items": [
+				{
+					"id": "causes",
+					"label": "Penyebab",
+					"kind": "multi",
+					"options": [
+						{
+							"value": "unsafe_act",
+							"label": "Tindakan tidak aman"
+						},
+						{
+							"value": "unsafe_condition",
+							"label": "Kondisi tidak aman"
+						},
+						{
+							"value": "no_ppe",
+							"label": "Tidak memakai APD"
+						},
+						{
+							"value": "equipment",
+							"label": "Alat rusak"
+						},
+						{
+							"value": "fatigue",
+							"label": "Kelelahan"
+						},
+						{
+							"value": "training",
+							"label": "Kurang pelatihan"
+						},
+						{
+							"value": "other",
+							"label": "Lainnya"
+						}
+					]
+				},
+				{
+					"id": "ppe",
+					"label": "APD dipakai saat kejadian",
+					"kind": "yes_no"
+				},
+				{
+					"id": "source_known",
+					"label": "Sumber pajanan diketahui",
+					"kind": "yes_no",
+					"show_if": {
+						"item": "event",
+						"any_of": ["needlestick", "splash"]
+					}
+				},
+				{
+					"id": "action",
+					"label": "Tindakan segera",
+					"kind": "long_text"
+				},
+				{
+					"id": "prevention",
+					"label": "Rencana pencegahan",
+					"kind": "long_text",
+					"optional": true
+				}
+			]
+		}
+	],
+	"conclusions": [
+		{
+			"when": {
+				"item": "impact",
+				"any_of": ["disability", "death"]
+			},
+			"label": "Kecelakaan berat",
+			"level": "critical",
+			"advice": "Lapor direktur dan dinas terkait segera."
+		},
+		{
+			"when": {
+				"item": "impact",
+				"is": "lost_time"
+			},
+			"label": "Kecelakaan dengan hari kerja hilang",
+			"level": "high",
+			"advice": "Lakukan investigasi."
+		},
+		{
+			"when": {
+				"item": "impact",
+				"is": "treatment"
+			},
+			"label": "Kecelakaan perlu pengobatan",
+			"level": "moderate"
+		},
+		{
+			"when": {
+				"otherwise": true
+			},
+			"label": "Kecelakaan ringan atau hampir celaka",
+			"level": "low"
+		}
+	],
+	"alerts": [
+		{
+			"when": {
+				"item": "event",
+				"any_of": ["needlestick", "splash"]
+			},
+			"label": "Pajanan darah atau cairan tubuh",
+			"level": "high",
+			"advice": "Cuci luka, periksa status sumber dan petugas, dan nilai profilaksis HIV secepatnya, paling lama 72 jam."
+		}
+	],
+	"scope": "facility"
+}

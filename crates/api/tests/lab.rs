@@ -392,3 +392,220 @@ async fn a_cancelled_order_is_not_charged(pool: PgPool) {
             .unwrap();
     assert_eq!(n, 1);
 }
+
+#[sqlx::test(migrator = "rosela_db::MIGRATOR")]
+async fn panels_patient_ranges_and_the_responsible_doctor(pool: PgPool) {
+    let (_app, router) = app(pool.clone()).await;
+    let mut admin = Client::new(router);
+    let f = setup_and_login(&mut admin).await;
+    let (unit, doctor_employee, schedule) = clinic(&mut admin, &pool, &f, 10).await;
+    let mut doctor = user_with_role(&mut admin, &f, "dokter", "doctor").await;
+    let mut analyst = user_with_role(&mut admin, &f, "analis", "lab_analyst").await;
+    let mut cashier = user_with_role(&mut admin, &f, "kasir", "cashier").await;
+    let base = format!("/api/v1/facilities/{f}");
+    let tests = format!("{base}/lab/tests");
+    let panels = format!("{base}/lab/panels");
+    let t_hb = tariff(&mut admin, &f, "LAB-HB", "Hemoglobin", "30000.00").await;
+    let t_gds = tariff(&mut admin, &f, "LAB-GDS", "Glukosa sewaktu", "20000.00").await;
+    let t_dl = tariff(&mut admin, &f, "LAB-DL", "Darah lengkap", "90000.00").await;
+
+    // Haemoglobin differs by sex and age; the test's own range is for the rest.
+    let range = |sex: Value, from: Value, below: Value, low: &str, high: &str| {
+        json!({ "sex": sex, "age_unit": "year", "from_age": from, "below_age": below,
+                "low": low, "high": high })
+    };
+    let hb = |ranges: Value| {
+        json!({ "code": "HB", "name": "Hemoglobin", "section": "Hematologi",
+                "specimen": "whole_blood", "value_type": "numeric", "unit": "g/dL",
+                "reference_low": "11", "reference_high": "16", "tariff_id": t_hb,
+                "ranges": ranges })
+    };
+    let res = analyst
+        .post(
+            &tests,
+            hb(json!([range(
+                json!("male"),
+                json!(20),
+                json!(10),
+                "13",
+                "17"
+            )])),
+        )
+        .await;
+    assert_eq!(res.body["error"]["code"], "lab.range_age_invalid");
+    let res = analyst
+        .post(
+            &tests,
+            hb(json!([range(
+                json!("male"),
+                json!(18),
+                json!(null),
+                "17",
+                "13"
+            )])),
+        )
+        .await;
+    assert_eq!(res.body["error"]["code"], "lab.range_invalid");
+    let hb = post_ok(
+        &mut analyst,
+        &tests,
+        hb(json!([
+            range(json!("male"), json!(18), json!(null), "13", "17"),
+            range(json!("female"), json!(18), json!(null), "12", "15.5"),
+        ])),
+    )
+    .await;
+    assert_eq!(hb["ranges"][1]["high"], "15.5");
+    let hb = hb["id"].as_str().unwrap().to_owned();
+    let mut others = Vec::new();
+    for (code, name, tariff) in [
+        ("LEU", "Leukosit", None),
+        ("GDS", "Glukosa sewaktu", Some(&t_gds)),
+    ] {
+        others.push(id(&analyst
+            .post(
+                &tests,
+                json!({ "code": code, "name": name, "section": "Hematologi", "specimen": "whole_blood",
+                        "value_type": "numeric", "reference_low": "1", "reference_high": "200",
+                        "tariff_id": tariff }),
+            )
+            .await));
+    }
+    let (leu, gds) = (others[0].clone(), others[1].clone());
+
+    // A panel needs known tests; only the laboratory manages it.
+    let dl =
+        json!({ "code": "dl", "name": "Darah lengkap", "test_ids": [hb, leu], "tariff_id": t_dl });
+    assert_eq!(
+        doctor.post(&panels, dl.clone()).await.status,
+        StatusCode::FORBIDDEN
+    );
+    let mut bad = dl.clone();
+    bad["test_ids"] = json!([hb, unknown_id()]);
+    let res = analyst.post(&panels, bad).await;
+    assert_eq!(res.body["error"]["code"], "lab.test_not_found");
+    let panel = post_ok(&mut analyst, &panels, dl).await;
+    assert_eq!(panel["code"], "DL");
+    let panel = panel["id"].as_str().unwrap().to_owned();
+    assert_eq!(
+        doctor.get(&panels).await.body["items"][0]["name"],
+        "Darah lengkap"
+    );
+
+    // The panel and one of its tests: the test is done once.
+    let patient = id(&admin
+        .post(
+            &format!("{base}/patients"),
+            patient_body("3301010101010005", "Ratna Contoh"),
+        )
+        .await);
+    let visit = id(&admin
+        .post(
+            &format!("{base}/visits"),
+            json!({ "patient_id": patient, "unit_id": unit, "schedule_id": schedule }),
+        )
+        .await);
+    let orders = format!("{base}/visits/{visit}/lab-orders");
+    let res = doctor.post(&orders, json!({ "priority": "routine" })).await;
+    assert_eq!(res.body["error"]["code"], "lab.tests_required");
+    let order = post_ok(
+        &mut doctor,
+        &orders,
+        json!({ "panel_ids": [panel], "test_ids": [hb, gds], "priority": "routine" }),
+    )
+    .await;
+    let items = order["items"].as_array().unwrap();
+    assert_eq!(items.len(), 3);
+    assert_eq!(items[0]["panel_name"], "Darah lengkap");
+    assert_eq!(items[0]["reference"], "12 - 15.5", "a woman of 54");
+    assert!(items[2]["panel_name"].is_null());
+
+    // The cashier charges the panel once, and the test outside it.
+    sqlx::query(
+        "UPDATE visit.visit SET status = 'finished', called_at = now(), exam_started_at = now(),
+                finished_at = now()",
+    )
+    .execute(&pool)
+    .await
+    .unwrap();
+    let bill = post_ok(
+        &mut cashier,
+        &format!("{base}/visits/{visit}/invoice"),
+        json!({}),
+    )
+    .await;
+    let lines: Vec<(&str, &str)> = bill["lines"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .filter(|l| l["kind"] == "laboratory")
+        .map(|l| {
+            (
+                l["description"].as_str().unwrap(),
+                l["amount"].as_str().unwrap(),
+            )
+        })
+        .collect();
+    assert_eq!(
+        lines,
+        [
+            ("Darah lengkap", "90000.00"),
+            ("Glukosa sewaktu", "20000.00")
+        ],
+        "{bill}"
+    );
+
+    // The responsible doctor is on the report, with a suggestion.
+    let leads = format!("{base}/service-leads");
+    let one = format!("{leads}/laboratory");
+    let lead = json!({ "employee_id": doctor_employee });
+    assert_eq!(
+        analyst
+            .send("PUT", &one, Some(lead.clone()), true)
+            .await
+            .status,
+        StatusCode::FORBIDDEN
+    );
+    let res = admin.send("PUT", &one, Some(lead), true).await;
+    assert_eq!(
+        res.body["items"][0]["employee_name"],
+        "dr. Contoh Dokter, Sp.PD"
+    );
+    let order_url = format!(
+        "{base}/lab/orders/{}",
+        order["entry"]["id"].as_str().unwrap()
+    );
+    post_ok(&mut analyst, &format!("{order_url}/collect"), json!({})).await;
+    let values: Vec<Value> = items
+        .iter()
+        .map(|i| json!({ "order_item_id": i["id"], "value": "11,8" }))
+        .collect();
+    let res = analyst
+        .send(
+            "PUT",
+            &format!("{order_url}/results"),
+            Some(json!({ "items": values })),
+            true,
+        )
+        .await;
+    assert_eq!(res.body["items"][0]["result"]["flag"], "low");
+    let done = post_ok(
+        &mut doctor,
+        &format!("{order_url}/validate"),
+        json!({ "conclusion": "Anemia ringan", "suggestion": "Periksa feritin" }),
+    )
+    .await;
+    assert_eq!(done["suggestion"], "Periksa feritin");
+    assert_eq!(done["responsible_name"], "dr. Contoh Dokter, Sp.PD");
+
+    // Taking the lead away does not change the report.
+    let res = admin.send("PUT", &one, Some(json!({})), true).await;
+    assert_eq!(res.body["items"], json!([]));
+    let again = analyst.get(&order_url).await;
+    assert_eq!(again.body["responsible_name"], "dr. Contoh Dokter, Sp.PD");
+}
+
+/// A well-formed id that belongs to nothing.
+fn unknown_id() -> &'static str {
+    "01940000-0000-7000-8000-00000000ffff"
+}

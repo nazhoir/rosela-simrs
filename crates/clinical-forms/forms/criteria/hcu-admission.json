@@ -1,0 +1,74 @@
+{
+	"code": "hcu_admission",
+	"title": "Kriteria masuk HCU",
+	"category": "criteria",
+	"group": "HCU",
+	"description": "Rumah sakit menetapkan kriterianya sendiri. Cocokkan daftar ini dengan kebijakan yang berlaku.",
+	"sources": [
+		{
+			"citation": "KMK No. 834/MENKES/SK/VII/2010 tentang Pedoman Penyelenggaraan Pelayanan HCU di Rumah Sakit"
+		}
+	],
+	"sections": [
+		{
+			"title": "Kriteria",
+			"items": [
+				{
+					"id": "single_organ",
+					"label": "Gangguan satu organ yang perlu pemantauan ketat",
+					"kind": "yes_no"
+				},
+				{
+					"id": "step_down",
+					"label": "Pindah dari ICU, masih perlu pemantauan",
+					"kind": "yes_no"
+				},
+				{
+					"id": "post_op",
+					"label": "Setelah operasi, perlu pemantauan ketat",
+					"kind": "yes_no"
+				},
+				{
+					"id": "arrhythmia",
+					"label": "Aritmia atau nyeri dada yang perlu dipantau",
+					"kind": "yes_no"
+				},
+				{
+					"id": "oxygen",
+					"label": "Perlu oksigen aliran tinggi atau ventilasi noninvasif",
+					"kind": "yes_no"
+				},
+				{
+					"id": "other",
+					"label": "Alasan lain",
+					"kind": "text",
+					"optional": true
+				},
+				{
+					"id": "note",
+					"label": "Keterangan",
+					"kind": "long_text",
+					"optional": true
+				}
+			]
+		}
+	],
+	"conclusions": [
+		{
+			"when": {
+				"yes_count": ["single_organ", "step_down", "post_op", "arrhythmia", "oxygen"],
+				"gte": 1
+			},
+			"label": "Memenuhi kriteria masuk HCU",
+			"level": "high",
+			"advice": "Hubungi dokter penanggung jawab HCU."
+		},
+		{
+			"when": {
+				"otherwise": true
+			},
+			"label": "Tidak memenuhi kriteria pada daftar",
+			"level": "normal"
+		}
+	]
+}

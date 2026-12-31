@@ -1,0 +1,98 @@
+{
+	"code": "waste_medical_solid",
+	"title": "Limbah padat B3 medis",
+	"category": "sanitation",
+	"group": "Kesehatan lingkungan",
+	"sources": [
+		{
+			"citation": "Permenkes No. 18 Tahun 2020 tentang Pengelolaan Limbah Medis Fasilitas Pelayanan Kesehatan Berbasis Wilayah"
+		}
+	],
+	"sections": [
+		{
+			"title": "Limbah",
+			"items": [
+				{
+					"id": "weight",
+					"label": "Berat",
+					"kind": "number",
+					"unit": "kg",
+					"min": 0,
+					"max": 100000,
+					"decimals": 2
+				},
+				{
+					"id": "kind",
+					"label": "Jenis",
+					"kind": "choice",
+					"options": [
+						{
+							"value": "infectious",
+							"label": "Infeksius"
+						},
+						{
+							"value": "sharps",
+							"label": "Benda tajam"
+						},
+						{
+							"value": "pathology",
+							"label": "Patologis"
+						},
+						{
+							"value": "pharmacy",
+							"label": "Farmasi"
+						},
+						{
+							"value": "cytotoxic",
+							"label": "Sitotoksik"
+						},
+						{
+							"value": "chemical",
+							"label": "Kimia"
+						},
+						{
+							"value": "radioactive",
+							"label": "Radioaktif"
+						}
+					]
+				},
+				{
+					"id": "handling",
+					"label": "Penanganan",
+					"kind": "choice",
+					"options": [
+						{
+							"value": "stored",
+							"label": "Disimpan di TPS"
+						},
+						{
+							"value": "third_party",
+							"label": "Diangkut pihak ketiga"
+						},
+						{
+							"value": "incinerated",
+							"label": "Diinsinerasi"
+						},
+						{
+							"value": "autoclaved",
+							"label": "Diautoklaf"
+						}
+					]
+				},
+				{
+					"id": "manifest",
+					"label": "Nomor manifes",
+					"kind": "text",
+					"optional": true
+				},
+				{
+					"id": "note",
+					"label": "Keterangan",
+					"kind": "long_text",
+					"optional": true
+				}
+			]
+		}
+	],
+	"scope": "facility"
+}

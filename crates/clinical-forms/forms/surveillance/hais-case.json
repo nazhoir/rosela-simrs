@@ -1,0 +1,118 @@
+{
+	"code": "hais_case",
+	"title": "Kasus HAIs per pasien",
+	"category": "surveillance",
+	"group": "HAIs",
+	"sources": [
+		{
+			"citation": "Permenkes No. 27 Tahun 2017 tentang Pedoman Pencegahan dan Pengendalian Infeksi di Fasilitas Pelayanan Kesehatan"
+		},
+		{
+			"citation": "CDC National Healthcare Safety Network. Patient Safety Component Manual",
+			"url": "https://www.cdc.gov/nhsn/pdfs/pscmanual/pcsmanual_current.pdf"
+		}
+	],
+	"sections": [
+		{
+			"title": "Infeksi",
+			"items": [
+				{
+					"id": "infection",
+					"label": "Jenis",
+					"kind": "choice",
+					"options": [
+						{
+							"value": "vap",
+							"label": "VAP"
+						},
+						{
+							"value": "iadp",
+							"label": "IADP"
+						},
+						{
+							"value": "isk",
+							"label": "ISK"
+						},
+						{
+							"value": "ido",
+							"label": "IDO"
+						},
+						{
+							"value": "plebitis",
+							"label": "Plebitis"
+						},
+						{
+							"value": "hap",
+							"label": "HAP"
+						},
+						{
+							"value": "pressure",
+							"label": "Dekubitus"
+						},
+						{
+							"value": "other",
+							"label": "Lainnya"
+						}
+					]
+				},
+				{
+					"id": "onset",
+					"label": "Tanggal mulai gejala",
+					"kind": "date"
+				},
+				{
+					"id": "device_days",
+					"label": "Lama alat terpasang",
+					"kind": "number",
+					"unit": "hari",
+					"min": 0,
+					"max": 1000,
+					"optional": true
+				},
+				{
+					"id": "signs",
+					"label": "Tanda dan gejala",
+					"kind": "long_text"
+				},
+				{
+					"id": "culture",
+					"label": "Hasil kultur",
+					"kind": "text",
+					"optional": true
+				},
+				{
+					"id": "antibiotic",
+					"label": "Antibiotik",
+					"kind": "text",
+					"optional": true
+				},
+				{
+					"id": "outcome",
+					"label": "Hasil akhir",
+					"kind": "choice",
+					"options": [
+						{
+							"value": "ongoing",
+							"label": "Masih dirawat"
+						},
+						{
+							"value": "recovered",
+							"label": "Sembuh"
+						},
+						{
+							"value": "died",
+							"label": "Meninggal"
+						}
+					]
+				},
+				{
+					"id": "note",
+					"label": "Keterangan",
+					"kind": "long_text",
+					"optional": true
+				}
+			]
+		}
+	],
+	"scope": "facility"
+}

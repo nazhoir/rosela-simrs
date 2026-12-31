@@ -1,0 +1,118 @@
+{
+	"code": "body_part_handover",
+	"title": "Serah terima anggota tubuh atau barang",
+	"category": "consent",
+	"group": "Persetujuan dan pernyataan",
+	"sources": [
+		{
+			"citation": "Permenkes No. 290/MENKES/PER/III/2008 tentang Persetujuan Tindakan Kedokteran"
+		},
+		{
+			"citation": "Standar Akreditasi Rumah Sakit, KMK No. HK.01.07/MENKES/1128/2022, bab Hak Pasien dan Keterlibatan Keluarga"
+		}
+	],
+	"sections": [
+		{
+			"title": "Yang menyatakan",
+			"items": [
+				{
+					"id": "signer",
+					"label": "Yang menyatakan",
+					"kind": "choice",
+					"options": [
+						{
+							"value": "self",
+							"label": "pasien sendiri"
+						},
+						{
+							"value": "spouse",
+							"label": "suami atau istri"
+						},
+						{
+							"value": "parent",
+							"label": "orang tua"
+						},
+						{
+							"value": "child",
+							"label": "anak"
+						},
+						{
+							"value": "guardian",
+							"label": "wali"
+						},
+						{
+							"value": "other",
+							"label": "keluarga lain"
+						}
+					]
+				},
+				{
+					"id": "signer_name",
+					"label": "Nama",
+					"kind": "text"
+				},
+				{
+					"id": "signer_address",
+					"label": "Alamat dan nomor telepon",
+					"kind": "text",
+					"optional": true
+				}
+			]
+		},
+		{
+			"title": "Yang diserahkan",
+			"items": [
+				{
+					"id": "what",
+					"label": "Anggota tubuh, jaringan atau barang",
+					"kind": "text"
+				},
+				{
+					"id": "origin",
+					"label": "Asal, misalnya nama operasi",
+					"kind": "text",
+					"optional": true
+				},
+				{
+					"id": "next",
+					"label": "Selanjutnya",
+					"kind": "choice",
+					"options": [
+						{
+							"value": "family",
+							"label": "dibawa keluarga"
+						},
+						{
+							"value": "facility",
+							"label": "diserahkan kepada fasilitas untuk dimusnahkan"
+						}
+					]
+				}
+			]
+		}
+	],
+	"letter": {
+		"paragraphs": [
+			{
+				"text": "Yang menyatakan: {signer_name}, {signer} dari pasien {patient.name}, No. RM {patient.mrn}, lahir {patient.birth_date}."
+			},
+			{
+				"text": "Telah diserahterimakan {what}. Asal: {origin}."
+			},
+			{
+				"text": "Selanjutnya {next}."
+			}
+		]
+	},
+	"signers": [
+		{
+			"id": "declarant",
+			"label": "Yang menyatakan"
+		},
+		{
+			"id": "witness",
+			"label": "Saksi",
+			"optional": true
+		}
+	]
+}

@@ -18,6 +18,7 @@ rosela-api = { path = "crates/api" }
 rosela-app = { path = "crates/app" }
 rosela-audit = { path = "crates/audit" }
 rosela-auth = { path = "crates/auth" }
+rosela-clinical-forms = { path = "crates/clinical-forms" }
 rosela-db = { path = "crates/db" }
 rosela-domain = { path = "crates/domain" }
 rosela-integrations = { path = "crates/integrations" }

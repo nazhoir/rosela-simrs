@@ -1,0 +1,182 @@
+{
+	"code": "observation_infant",
+	"title": "Catatan observasi bayi",
+	"category": "monitoring",
+	"group": "Observasi",
+	"series": true,
+	"applies": {
+		"below_age_months": 12
+	},
+	"sources": [
+		{
+			"citation": "Standar Akreditasi Rumah Sakit, KMK No. HK.01.07/MENKES/1128/2022, bab Pengkajian Pasien"
+		},
+		{
+			"citation": "Permenkes No. 24 Tahun 2022 tentang Rekam Medis"
+		}
+	],
+	"sections": [
+		{
+			"title": "Observasi",
+			"items": [
+				{
+					"id": "gcs",
+					"label": "GCS",
+					"kind": "number",
+					"unit": "dari 15",
+					"min": 3,
+					"max": 15,
+					"optional": true
+				},
+				{
+					"id": "systolic",
+					"label": "Tekanan darah sistolik",
+					"kind": "number",
+					"unit": "mmHg",
+					"min": 30,
+					"max": 300,
+					"vital": "systolic",
+					"optional": true
+				},
+				{
+					"id": "diastolic",
+					"label": "Tekanan darah diastolik",
+					"kind": "number",
+					"unit": "mmHg",
+					"min": 10,
+					"max": 200,
+					"vital": "diastolic",
+					"optional": true
+				},
+				{
+					"id": "pulse",
+					"label": "Nadi",
+					"kind": "number",
+					"unit": "x/menit",
+					"min": 0,
+					"max": 300,
+					"vital": "pulse",
+					"optional": true
+				},
+				{
+					"id": "respiratory_rate",
+					"label": "Pernapasan",
+					"kind": "number",
+					"unit": "x/menit",
+					"min": 0,
+					"max": 150,
+					"vital": "respiratory_rate",
+					"optional": true
+				},
+				{
+					"id": "temperature",
+					"label": "Suhu",
+					"kind": "number",
+					"unit": "°C",
+					"min": 25,
+					"max": 45,
+					"vital": "temperature",
+					"optional": true,
+					"decimals": 1
+				},
+				{
+					"id": "spo2",
+					"label": "Saturasi oksigen",
+					"kind": "number",
+					"unit": "%",
+					"min": 30,
+					"max": 100,
+					"vital": "spo2",
+					"optional": true
+				},
+				{
+					"id": "weight",
+					"label": "Berat badan",
+					"kind": "number",
+					"unit": "kg",
+					"min": 1,
+					"max": 350,
+					"vital": "weight",
+					"optional": true,
+					"decimals": 1
+				},
+				{
+					"id": "feeding",
+					"label": "Minum",
+					"kind": "text",
+					"optional": true
+				},
+				{
+					"id": "intake",
+					"label": "Jumlah minum",
+					"kind": "number",
+					"unit": "mL",
+					"min": 0,
+					"max": 2000,
+					"optional": true,
+					"daily_total": true
+				},
+				{
+					"id": "urine",
+					"label": "Buang air kecil",
+					"kind": "choice",
+					"options": [
+						{
+							"value": "yes",
+							"label": "Ya"
+						},
+						{
+							"value": "no",
+							"label": "Tidak"
+						}
+					],
+					"optional": true
+				},
+				{
+					"id": "stool",
+					"label": "Buang air besar",
+					"kind": "choice",
+					"options": [
+						{
+							"value": "yes",
+							"label": "Ya"
+						},
+						{
+							"value": "no",
+							"label": "Tidak"
+						}
+					],
+					"optional": true
+				},
+				{
+					"id": "activity",
+					"label": "Aktivitas",
+					"kind": "choice",
+					"options": [
+						{
+							"value": "active",
+							"label": "Aktif"
+						},
+						{
+							"value": "reduced",
+							"label": "Kurang aktif"
+						}
+					],
+					"optional": true
+				},
+				{
+					"id": "action",
+					"label": "Tindakan dan obat",
+					"kind": "long_text",
+					"optional": true
+				},
+				{
+					"id": "note",
+					"label": "Keterangan",
+					"kind": "long_text",
+					"optional": true
+				}
+			]
+		}
+	]
+}

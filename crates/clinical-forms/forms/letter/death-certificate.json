@@ -1,0 +1,96 @@
+{
+	"code": "death_certificate",
+	"title": "Surat keterangan kematian",
+	"category": "letter",
+	"group": "Surat keterangan",
+	"author": "doctor",
+	"sources": [
+		{
+			"citation": "Permenkes No. 24 Tahun 2022 tentang Rekam Medis"
+		},
+		{
+			"citation": "Peraturan Bersama Menteri Dalam Negeri dan Menteri Kesehatan No. 15 Tahun 2010 dan No. 162/MENKES/PB/I/2010 tentang Pelaporan Kematian dan Penyebab Kematian"
+		}
+	],
+	"sections": [
+		{
+			"title": "Kematian",
+			"items": [
+				{
+					"id": "death_date",
+					"label": "Tanggal meninggal",
+					"kind": "date"
+				},
+				{
+					"id": "death_time",
+					"label": "Jam meninggal",
+					"kind": "text"
+				},
+				{
+					"id": "place",
+					"label": "Tempat",
+					"kind": "choice",
+					"options": [
+						{
+							"value": "here",
+							"label": "di fasilitas ini"
+						},
+						{
+							"value": "doa",
+							"label": "meninggal sebelum tiba"
+						},
+						{
+							"value": "home",
+							"label": "di rumah"
+						}
+					]
+				},
+				{
+					"id": "manner",
+					"label": "Sebab",
+					"kind": "choice",
+					"options": [
+						{
+							"value": "natural",
+							"label": "penyakit"
+						},
+						{
+							"value": "unnatural",
+							"label": "bukan karena penyakit"
+						},
+						{
+							"value": "unknown",
+							"label": "belum diketahui"
+						}
+					]
+				},
+				{
+					"id": "informant",
+					"label": "Diserahkan kepada",
+					"kind": "text",
+					"optional": true
+				}
+			]
+		}
+	],
+	"letter": {
+		"number_code": "SKK",
+		"paragraphs": [
+			{
+				"text": "Yang bertanda tangan di bawah ini menerangkan bahwa:"
+			},
+			{
+				"text": "Nama: {patient.name}\nNo. RM: {patient.mrn}\nTempat, tanggal lahir: {patient.birth_place}, {patient.birth_date}\nJenis kelamin: {patient.sex}\nUmur: {patient.age}\nPekerjaan: {patient.occupation}\nAlamat: {patient.address}"
+			},
+			{
+				"text": "Telah meninggal dunia pada tanggal {death_date} pukul {death_time}, {place}."
+			},
+			{
+				"text": "Surat ini diserahkan kepada {informant}."
+			},
+			{
+				"text": "Surat ini dibuat dengan sebenarnya untuk dipergunakan sebagaimana mestinya."
+			}
+		]
+	}
+}

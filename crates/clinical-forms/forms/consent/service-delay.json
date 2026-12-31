@@ -1,0 +1,131 @@
+{
+	"code": "service_delay",
+	"title": "Persetujuan penundaan pelayanan",
+	"category": "consent",
+	"group": "Persetujuan dan pernyataan",
+	"sources": [
+		{
+			"citation": "Permenkes No. 290/MENKES/PER/III/2008 tentang Persetujuan Tindakan Kedokteran"
+		},
+		{
+			"citation": "Standar Akreditasi Rumah Sakit, KMK No. HK.01.07/MENKES/1128/2022, bab Hak Pasien dan Keterlibatan Keluarga"
+		}
+	],
+	"sections": [
+		{
+			"title": "Yang menyatakan",
+			"items": [
+				{
+					"id": "signer",
+					"label": "Yang menyatakan",
+					"kind": "choice",
+					"options": [
+						{
+							"value": "self",
+							"label": "pasien sendiri"
+						},
+						{
+							"value": "spouse",
+							"label": "suami atau istri"
+						},
+						{
+							"value": "parent",
+							"label": "orang tua"
+						},
+						{
+							"value": "child",
+							"label": "anak"
+						},
+						{
+							"value": "guardian",
+							"label": "wali"
+						},
+						{
+							"value": "other",
+							"label": "keluarga lain"
+						}
+					]
+				},
+				{
+					"id": "signer_name",
+					"label": "Nama",
+					"kind": "text"
+				},
+				{
+					"id": "signer_address",
+					"label": "Alamat dan nomor telepon",
+					"kind": "text",
+					"optional": true
+				}
+			]
+		},
+		{
+			"title": "Penundaan",
+			"items": [
+				{
+					"id": "service",
+					"label": "Pelayanan yang ditunda",
+					"kind": "text"
+				},
+				{
+					"id": "reason",
+					"label": "Alasan",
+					"kind": "text"
+				},
+				{
+					"id": "until",
+					"label": "Perkiraan dilayani",
+					"kind": "text"
+				},
+				{
+					"id": "alternatives",
+					"label": "Alternatif yang ditawarkan",
+					"kind": "long_text",
+					"optional": true
+				},
+				{
+					"id": "decision",
+					"label": "Keputusan",
+					"kind": "choice",
+					"options": [
+						{
+							"value": "wait",
+							"label": "bersedia menunggu"
+						},
+						{
+							"value": "other",
+							"label": "memilih alternatif"
+						}
+					]
+				}
+			]
+		}
+	],
+	"letter": {
+		"paragraphs": [
+			{
+				"text": "Yang menyatakan: {signer_name}, {signer} dari pasien {patient.name}, No. RM {patient.mrn}, lahir {patient.birth_date}."
+			},
+			{
+				"text": "Pelayanan {service} ditunda karena {reason}. Perkiraan dilayani: {until}."
+			},
+			{
+				"text": "Alternatif yang ditawarkan: {alternatives}"
+			},
+			{
+				"text": "Saya {decision}."
+			}
+		]
+	},
+	"signers": [
+		{
+			"id": "declarant",
+			"label": "Yang menyatakan"
+		},
+		{
+			"id": "witness",
+			"label": "Saksi",
+			"optional": true
+		}
+	]
+}

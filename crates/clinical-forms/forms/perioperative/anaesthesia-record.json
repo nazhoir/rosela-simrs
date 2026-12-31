@@ -1,0 +1,234 @@
+{
+	"code": "anaesthesia_record",
+	"title": "Catatan anestesi dan sedasi",
+	"category": "perioperative",
+	"group": "Anestesi",
+	"author": "doctor",
+	"sources": [
+		{
+			"citation": "Standar Akreditasi Rumah Sakit, KMK No. HK.01.07/MENKES/1128/2022, bab Pengkajian Pasien"
+		},
+		{
+			"citation": "Permenkes No. 24 Tahun 2022 tentang Rekam Medis"
+		},
+		{
+			"citation": "Standar Akreditasi Rumah Sakit, KMK No. HK.01.07/MENKES/1128/2022, bab Pelayanan Anestesi dan Bedah"
+		},
+		{
+			"citation": "American Society of Anesthesiologists. ASA Physical Status Classification System",
+			"url": "https://www.asahq.org/standards-and-practice-parameters/statement-on-asa-physical-status-classification-system"
+		}
+	],
+	"sections": [
+		{
+			"title": "Tim dan waktu",
+			"items": [
+				{
+					"id": "surgeon",
+					"label": "Dokter bedah",
+					"kind": "text",
+					"optional": true
+				},
+				{
+					"id": "anaesthetist_nurse",
+					"label": "Penata anestesi",
+					"kind": "text",
+					"optional": true
+				},
+				{
+					"id": "start",
+					"label": "Jam mulai anestesi",
+					"kind": "text"
+				},
+				{
+					"id": "end",
+					"label": "Jam selesai anestesi",
+					"kind": "text",
+					"optional": true
+				}
+			]
+		},
+		{
+			"title": "Teknik",
+			"items": [
+				{
+					"id": "asa",
+					"label": "Status fisik ASA",
+					"kind": "choice",
+					"options": [
+						{
+							"value": "1",
+							"label": "I, sehat"
+						},
+						{
+							"value": "2",
+							"label": "II, penyakit sistemik ringan"
+						},
+						{
+							"value": "3",
+							"label": "III, penyakit sistemik berat"
+						},
+						{
+							"value": "4",
+							"label": "IV, mengancam nyawa terus-menerus"
+						},
+						{
+							"value": "5",
+							"label": "V, tidak akan bertahan tanpa operasi"
+						},
+						{
+							"value": "6",
+							"label": "VI, mati batang otak, donor organ"
+						}
+					]
+				},
+				{
+					"id": "technique",
+					"label": "Teknik",
+					"kind": "choice",
+					"options": [
+						{
+							"value": "general",
+							"label": "Umum"
+						},
+						{
+							"value": "spinal",
+							"label": "Spinal"
+						},
+						{
+							"value": "epidural",
+							"label": "Epidural"
+						},
+						{
+							"value": "block",
+							"label": "Blok saraf"
+						},
+						{
+							"value": "sedation",
+							"label": "Sedasi"
+						},
+						{
+							"value": "combined",
+							"label": "Kombinasi"
+						}
+					]
+				},
+				{
+					"id": "airway",
+					"label": "Jalan napas",
+					"kind": "choice",
+					"options": [
+						{
+							"value": "mask",
+							"label": "Sungkup"
+						},
+						{
+							"value": "lma",
+							"label": "LMA"
+						},
+						{
+							"value": "ett",
+							"label": "ETT"
+						},
+						{
+							"value": "nasal",
+							"label": "Kanula nasal"
+						},
+						{
+							"value": "none",
+							"label": "Tanpa alat"
+						}
+					]
+				},
+				{
+					"id": "airway_detail",
+					"label": "Ukuran, percobaan dan penyulit",
+					"kind": "text",
+					"optional": true
+				},
+				{
+					"id": "position",
+					"label": "Posisi",
+					"kind": "text",
+					"optional": true
+				},
+				{
+					"id": "drugs",
+					"label": "Obat dan dosis",
+					"kind": "long_text"
+				}
+			]
+		},
+		{
+			"title": "Cairan dan kejadian",
+			"hint": "Tanda vital selama anestesi dicatat di Pemantauan anestesi dan sedasi.",
+			"items": [
+				{
+					"id": "crystalloid",
+					"label": "Kristaloid",
+					"kind": "number",
+					"unit": "mL",
+					"min": 0,
+					"max": 30000,
+					"optional": true
+				},
+				{
+					"id": "colloid",
+					"label": "Koloid",
+					"kind": "number",
+					"unit": "mL",
+					"min": 0,
+					"max": 10000,
+					"optional": true
+				},
+				{
+					"id": "blood",
+					"label": "Darah",
+					"kind": "number",
+					"unit": "mL",
+					"min": 0,
+					"max": 20000,
+					"optional": true
+				},
+				{
+					"id": "fluid_in",
+					"label": "Total cairan masuk",
+					"kind": "calculated",
+					"formula": "sum",
+					"from": ["crystalloid", "colloid", "blood"],
+					"unit": "mL",
+					"decimals": 0
+				},
+				{
+					"id": "blood_loss",
+					"label": "Perdarahan",
+					"kind": "number",
+					"unit": "mL",
+					"min": 0,
+					"max": 30000,
+					"optional": true
+				},
+				{
+					"id": "urine",
+					"label": "Urine",
+					"kind": "number",
+					"unit": "mL",
+					"min": 0,
+					"max": 20000,
+					"optional": true
+				},
+				{
+					"id": "events",
+					"label": "Kejadian selama anestesi",
+					"kind": "long_text",
+					"optional": true
+				},
+				{
+					"id": "after",
+					"label": "Keadaan akhir dan instruksi",
+					"kind": "long_text"
+				}
+			]
+		}
+	]
+}

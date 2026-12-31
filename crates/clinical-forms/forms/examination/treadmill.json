@@ -1,0 +1,189 @@
+{
+	"code": "treadmill",
+	"title": "Hasil pemeriksaan treadmill",
+	"category": "examination",
+	"group": "Jantung",
+	"author": "doctor",
+	"sources": [
+		{
+			"citation": "Standar Akreditasi Rumah Sakit, KMK No. HK.01.07/MENKES/1128/2022, bab Pengkajian Pasien"
+		},
+		{
+			"citation": "Permenkes No. 24 Tahun 2022 tentang Rekam Medis"
+		}
+	],
+	"sections": [
+		{
+			"title": "Pemeriksaan",
+			"items": [
+				{
+					"id": "indication",
+					"label": "Indikasi atau diagnosis klinis",
+					"kind": "text"
+				},
+				{
+					"id": "device",
+					"label": "Alat",
+					"kind": "text",
+					"optional": true
+				}
+			]
+		},
+		{
+			"title": "Uji",
+			"items": [
+				{
+					"id": "protocol",
+					"label": "Protokol",
+					"kind": "choice",
+					"options": [
+						{
+							"value": "bruce",
+							"label": "Bruce"
+						},
+						{
+							"value": "modified",
+							"label": "Bruce modifikasi"
+						},
+						{
+							"value": "other",
+							"label": "Lainnya"
+						}
+					]
+				},
+				{
+					"id": "duration",
+					"label": "Lama uji",
+					"kind": "number",
+					"unit": "menit",
+					"min": 0,
+					"max": 60,
+					"decimals": 1
+				},
+				{
+					"id": "mets",
+					"label": "Kapasitas",
+					"kind": "number",
+					"unit": "METs",
+					"min": 0,
+					"max": 30,
+					"decimals": 1
+				},
+				{
+					"id": "max_hr",
+					"label": "Nadi maksimum",
+					"kind": "number",
+					"unit": "x/menit",
+					"min": 0,
+					"max": 250
+				},
+				{
+					"id": "target_percent",
+					"label": "Dari target nadi",
+					"kind": "number",
+					"unit": "%",
+					"min": 0,
+					"max": 150
+				},
+				{
+					"id": "rest_systolic",
+					"label": "Sistolik saat istirahat",
+					"kind": "number",
+					"unit": "mmHg",
+					"min": 30,
+					"max": 300
+				},
+				{
+					"id": "peak_systolic",
+					"label": "Sistolik puncak",
+					"kind": "number",
+					"unit": "mmHg",
+					"min": 30,
+					"max": 350
+				},
+				{
+					"id": "stop_reason",
+					"label": "Alasan berhenti",
+					"kind": "choice",
+					"options": [
+						{
+							"value": "target",
+							"label": "Target tercapai"
+						},
+						{
+							"value": "fatigue",
+							"label": "Lelah"
+						},
+						{
+							"value": "chest_pain",
+							"label": "Nyeri dada"
+						},
+						{
+							"value": "ecg",
+							"label": "Perubahan EKG"
+						},
+						{
+							"value": "bp",
+							"label": "Tekanan darah"
+						},
+						{
+							"value": "other",
+							"label": "Lainnya"
+						}
+					]
+				},
+				{
+					"id": "ecg_change",
+					"label": "Perubahan EKG",
+					"kind": "long_text"
+				}
+			]
+		},
+		{
+			"title": "Kesimpulan",
+			"items": [
+				{
+					"id": "ischaemia",
+					"label": "Respons iskemik",
+					"kind": "choice",
+					"options": [
+						{
+							"value": "negative",
+							"label": "Negatif"
+						},
+						{
+							"value": "positive",
+							"label": "Positif"
+						},
+						{
+							"value": "inconclusive",
+							"label": "Tidak dapat disimpulkan"
+						}
+					]
+				},
+				{
+					"id": "conclusion",
+					"label": "Kesan",
+					"kind": "long_text"
+				},
+				{
+					"id": "recommendation",
+					"label": "Saran",
+					"kind": "long_text",
+					"optional": true
+				}
+			]
+		}
+	],
+	"alerts": [
+		{
+			"when": {
+				"item": "ischaemia",
+				"is": "positive"
+			},
+			"label": "Respons iskemik positif",
+			"level": "high",
+			"advice": "Rujuk ke dokter jantung untuk pemeriksaan lanjut."
+		}
+	]
+}

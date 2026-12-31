@@ -1,0 +1,188 @@
+{
+	"code": "tolac_admission",
+	"title": "Admisi dan skoring TOLAC",
+	"category": "perioperative",
+	"group": "TOLAC",
+	"author": "doctor",
+	"applies": {
+		"sex": "female"
+	},
+	"sources": [
+		{
+			"citation": "Flamm BL, Geiger AM. Vaginal birth after cesarean delivery: an admission scoring system. Obstet Gynecol 1997;90:907-910",
+			"url": "https://pubmed.ncbi.nlm.nih.gov/9397100/"
+		}
+	],
+	"sections": [
+		{
+			"title": "Skor saat masuk",
+			"items": [
+				{
+					"id": "age",
+					"label": "Umur ibu",
+					"kind": "choice",
+					"options": [
+						{
+							"value": "under",
+							"label": "Di bawah 40 tahun",
+							"score": 2
+						},
+						{
+							"value": "over",
+							"label": "40 tahun atau lebih",
+							"score": 0
+						}
+					]
+				},
+				{
+					"id": "vaginal_birth",
+					"label": "Riwayat lahir pervaginam",
+					"kind": "choice",
+					"options": [
+						{
+							"value": "both",
+							"label": "Sebelum dan sesudah seksio pertama",
+							"score": 4
+						},
+						{
+							"value": "after",
+							"label": "Sesudah seksio pertama",
+							"score": 2
+						},
+						{
+							"value": "before",
+							"label": "Sebelum seksio pertama",
+							"score": 1
+						},
+						{
+							"value": "none",
+							"label": "Belum pernah",
+							"score": 0
+						}
+					]
+				},
+				{
+					"id": "cs_reason",
+					"label": "Alasan seksio pertama",
+					"kind": "choice",
+					"options": [
+						{
+							"value": "other",
+							"label": "Bukan karena partus tidak maju",
+							"score": 1
+						},
+						{
+							"value": "failure",
+							"label": "Partus tidak maju",
+							"score": 0
+						}
+					]
+				},
+				{
+					"id": "effacement",
+					"label": "Pendataran serviks",
+					"kind": "choice",
+					"options": [
+						{
+							"value": "high",
+							"label": "Lebih dari 75%",
+							"score": 2
+						},
+						{
+							"value": "mid",
+							"label": "25 sampai 75%",
+							"score": 1
+						},
+						{
+							"value": "low",
+							"label": "Kurang dari 25%",
+							"score": 0
+						}
+					]
+				},
+				{
+					"id": "dilatation",
+					"label": "Pembukaan saat masuk",
+					"kind": "choice",
+					"options": [
+						{
+							"value": "wide",
+							"label": "4 cm atau lebih",
+							"score": 1
+						},
+						{
+							"value": "narrow",
+							"label": "Kurang dari 4 cm",
+							"score": 0
+						}
+					]
+				},
+				{
+					"id": "fetal_heart",
+					"label": "Denyut jantung janin",
+					"kind": "number",
+					"unit": "x/menit",
+					"min": 0,
+					"max": 250
+				},
+				{
+					"id": "note",
+					"label": "Keterangan",
+					"kind": "long_text",
+					"optional": true
+				}
+			]
+		}
+	],
+	"scores": [
+		{
+			"id": "total",
+			"label": "Skor Flamm dan Geiger",
+			"bands": [
+				{
+					"min": 0,
+					"max": 2,
+					"label": "Peluang berhasil sekitar 49%",
+					"level": "high",
+					"advice": "Bicarakan ulang pilihan persalinan dengan pasien."
+				},
+				{
+					"min": 3,
+					"max": 3,
+					"label": "Peluang berhasil sekitar 60%",
+					"level": "moderate"
+				},
+				{
+					"min": 4,
+					"max": 4,
+					"label": "Peluang berhasil sekitar 67%",
+					"level": "moderate"
+				},
+				{
+					"min": 5,
+					"max": 5,
+					"label": "Peluang berhasil sekitar 77%",
+					"level": "low"
+				},
+				{
+					"min": 6,
+					"max": 6,
+					"label": "Peluang berhasil sekitar 89%",
+					"level": "normal"
+				},
+				{
+					"min": 7,
+					"max": 7,
+					"label": "Peluang berhasil sekitar 93%",
+					"level": "normal"
+				},
+				{
+					"min": 8,
+					"max": 10,
+					"label": "Peluang berhasil sekitar 95%",
+					"level": "normal"
+				}
+			]
+		}
+	]
+}

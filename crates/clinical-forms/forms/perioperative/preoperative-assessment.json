@@ -1,0 +1,82 @@
+{
+	"code": "preoperative_assessment",
+	"title": "Pengkajian pra operasi",
+	"category": "perioperative",
+	"group": "Bedah",
+	"author": "doctor",
+	"sources": [
+		{
+			"citation": "Standar Akreditasi Rumah Sakit, KMK No. HK.01.07/MENKES/1128/2022, bab Pengkajian Pasien"
+		},
+		{
+			"citation": "Permenkes No. 24 Tahun 2022 tentang Rekam Medis"
+		},
+		{
+			"citation": "Standar Akreditasi Rumah Sakit, KMK No. HK.01.07/MENKES/1128/2022, bab Pelayanan Anestesi dan Bedah"
+		}
+	],
+	"sections": [
+		{
+			"title": "Pengkajian bedah",
+			"items": [
+				{
+					"id": "summary",
+					"label": "Ringkasan klinis",
+					"kind": "long_text"
+				},
+				{
+					"id": "physical",
+					"label": "Pemeriksaan fisik",
+					"kind": "long_text"
+				},
+				{
+					"id": "supporting",
+					"label": "Pemeriksaan penunjang",
+					"kind": "long_text",
+					"optional": true
+				},
+				{
+					"id": "diagnosis",
+					"label": "Diagnosis pra operasi",
+					"kind": "long_text"
+				},
+				{
+					"id": "procedure",
+					"label": "Rencana tindakan",
+					"kind": "text"
+				},
+				{
+					"id": "indication",
+					"label": "Indikasi",
+					"kind": "long_text"
+				},
+				{
+					"id": "alternatives",
+					"label": "Alternatif",
+					"kind": "long_text",
+					"optional": true
+				},
+				{
+					"id": "risks",
+					"label": "Risiko dan komplikasi",
+					"kind": "long_text"
+				},
+				{
+					"id": "duration",
+					"label": "Perkiraan lama operasi",
+					"kind": "number",
+					"unit": "menit",
+					"min": 5,
+					"max": 2000,
+					"optional": true
+				},
+				{
+					"id": "preparation",
+					"label": "Persiapan khusus, antibiotik dan darah",
+					"kind": "long_text",
+					"optional": true
+				}
+			]
+		}
+	]
+}

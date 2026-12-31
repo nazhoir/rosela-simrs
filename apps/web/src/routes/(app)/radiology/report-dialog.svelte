@@ -6,6 +6,7 @@
 	import { Dialog, Field, Input, Textarea } from '@rosela/ui';
 	import { api } from '#lib/api.js';
 	import FormActions from '#lib/components/form-actions.svelte';
+	import TemplatePicker from '#lib/components/template-picker.svelte';
 	import { session } from '#lib/session.svelte.js';
 
 	type Order = Schemas['RadiologyOrder'];
@@ -65,6 +66,11 @@
 >
 	<form class="grid gap-4" onsubmit={saveReport} novalidate>
 		<Field label="Temuan" id="findings">
+			<TemplatePicker
+				list="radiology_report"
+				text={report.findings}
+				onpick={(v) => (report.findings = v)}
+			/>
 			<Textarea id="findings" bind:value={report.findings} rows={6} />
 		</Field>
 		<Field label="Kesan" id="impression">

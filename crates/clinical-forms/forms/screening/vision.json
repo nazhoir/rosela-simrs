@@ -1,0 +1,257 @@
+{
+	"code": "vision",
+	"title": "Skrining penglihatan",
+	"category": "screening",
+	"group": "Indra",
+	"sources": [
+		{
+			"citation": "WHO. ICD-11, 9D90 Vision impairment including blindness",
+			"url": "https://icd.who.int/browse/2024-01/mms/en#1103667651"
+		}
+	],
+	"sections": [
+		{
+			"title": "Mata luar",
+			"items": [
+				{
+					"id": "red_or_discharge",
+					"label": "Mata merah, nyeri atau berair",
+					"kind": "yes_no"
+				},
+				{
+					"id": "cloudy_lens",
+					"label": "Lensa keruh (curiga katarak)",
+					"kind": "choice",
+					"options": [
+						{
+							"value": "none",
+							"label": "Tidak"
+						},
+						{
+							"value": "right",
+							"label": "Kanan"
+						},
+						{
+							"value": "left",
+							"label": "Kiri"
+						},
+						{
+							"value": "both",
+							"label": "Keduanya"
+						}
+					]
+				}
+			]
+		},
+		{
+			"title": "Tajam penglihatan",
+			"hint": "Ukur dengan kacamata bila pasien biasa memakainya.",
+			"items": [
+				{
+					"id": "glasses",
+					"label": "Memakai kacamata atau lensa kontak",
+					"kind": "yes_no"
+				},
+				{
+					"id": "right_eye",
+					"label": "Mata kanan",
+					"kind": "choice",
+					"options": [
+						{
+							"value": "normal",
+							"label": "6/12 atau lebih baik"
+						},
+						{
+							"value": "mild",
+							"label": "Lebih buruk dari 6/12 sampai 6/18"
+						},
+						{
+							"value": "moderate",
+							"label": "Lebih buruk dari 6/18 sampai 6/60"
+						},
+						{
+							"value": "severe",
+							"label": "Lebih buruk dari 6/60 sampai 3/60"
+						},
+						{
+							"value": "blind",
+							"label": "Lebih buruk dari 3/60"
+						}
+					]
+				},
+				{
+					"id": "left_eye",
+					"label": "Mata kiri",
+					"kind": "choice",
+					"options": [
+						{
+							"value": "normal",
+							"label": "6/12 atau lebih baik"
+						},
+						{
+							"value": "mild",
+							"label": "Lebih buruk dari 6/12 sampai 6/18"
+						},
+						{
+							"value": "moderate",
+							"label": "Lebih buruk dari 6/18 sampai 6/60"
+						},
+						{
+							"value": "severe",
+							"label": "Lebih buruk dari 6/60 sampai 3/60"
+						},
+						{
+							"value": "blind",
+							"label": "Lebih buruk dari 3/60"
+						}
+					]
+				},
+				{
+					"id": "pinhole",
+					"label": "Dengan lubang jarum (pinhole)",
+					"kind": "choice",
+					"options": [
+						{
+							"value": "not_done",
+							"label": "Tidak dilakukan"
+						},
+						{
+							"value": "improved",
+							"label": "Membaik"
+						},
+						{
+							"value": "same",
+							"label": "Tidak membaik"
+						}
+					]
+				}
+			]
+		},
+		{
+			"title": "Penglihatan warna",
+			"items": [
+				{
+					"id": "colour",
+					"label": "Tes buta warna",
+					"kind": "choice",
+					"options": [
+						{
+							"value": "not_done",
+							"label": "Tidak dilakukan"
+						},
+						{
+							"value": "normal",
+							"label": "Normal"
+						},
+						{
+							"value": "partial",
+							"label": "Buta warna sebagian"
+						},
+						{
+							"value": "total",
+							"label": "Buta warna total"
+						}
+					]
+				},
+				{
+					"id": "note",
+					"label": "Keterangan",
+					"kind": "long_text",
+					"optional": true
+				}
+			]
+		}
+	],
+	"conclusions": [
+		{
+			"when": {
+				"any": [
+					{
+						"item": "cloudy_lens",
+						"any_of": ["right", "left", "both"]
+					},
+					{
+						"all": [
+							{
+								"item": "right_eye",
+								"any_of": ["severe", "blind"]
+							},
+							{
+								"item": "left_eye",
+								"any_of": ["severe", "blind"]
+							}
+						]
+					}
+				]
+			},
+			"label": "Perlu dokter mata",
+			"level": "high",
+			"advice": "Rujuk ke dokter spesialis mata."
+		},
+		{
+			"when": {
+				"all": [
+					{
+						"any": [
+							{
+								"item": "right_eye",
+								"any_of": ["mild", "moderate", "severe", "blind"]
+							},
+							{
+								"item": "left_eye",
+								"any_of": ["mild", "moderate", "severe", "blind"]
+							}
+						]
+					},
+					{
+						"item": "pinhole",
+						"is": "improved"
+					}
+				]
+			},
+			"label": "Curiga kelainan refraksi",
+			"level": "moderate",
+			"advice": "Rujuk untuk pemeriksaan kacamata."
+		},
+		{
+			"when": {
+				"any": [
+					{
+						"item": "right_eye",
+						"any_of": ["mild", "moderate", "severe", "blind"]
+					},
+					{
+						"item": "left_eye",
+						"any_of": ["mild", "moderate", "severe", "blind"]
+					},
+					{
+						"item": "red_or_discharge",
+						"is": true
+					}
+				]
+			},
+			"label": "Gangguan penglihatan",
+			"level": "moderate",
+			"advice": "Rujuk ke dokter mata."
+		},
+		{
+			"when": {
+				"otherwise": true
+			},
+			"label": "Penglihatan baik",
+			"level": "normal",
+			"advice": "Periksa ulang setiap tahun."
+		}
+	],
+	"alerts": [
+		{
+			"when": {
+				"item": "colour",
+				"any_of": ["partial", "total"]
+			},
+			"label": "Buta warna",
+			"level": "low",
+			"advice": "Jelaskan pengaruhnya untuk pekerjaan tertentu."
+		}
+	]
+}

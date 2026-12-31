@@ -1,0 +1,100 @@
+{
+	"code": "tolac_outcome",
+	"title": "Resume hasil persalinan TOLAC",
+	"category": "perioperative",
+	"group": "TOLAC",
+	"author": "doctor",
+	"applies": {
+		"sex": "female"
+	},
+	"sources": [
+		{
+			"citation": "ACOG Practice Bulletin No. 205: Vaginal Birth After Cesarean Delivery. Obstet Gynecol 2019;133:e110-e127",
+			"url": "https://pubmed.ncbi.nlm.nih.gov/30681543/"
+		}
+	],
+	"sections": [
+		{
+			"title": "Hasil",
+			"items": [
+				{
+					"id": "outcome",
+					"label": "Hasil",
+					"kind": "choice",
+					"options": [
+						{
+							"value": "vaginal",
+							"label": "Lahir pervaginam"
+						},
+						{
+							"value": "assisted",
+							"label": "Lahir dengan bantuan alat"
+						},
+						{
+							"value": "section",
+							"label": "Seksio sesarea"
+						}
+					]
+				},
+				{
+					"id": "section_reason",
+					"label": "Alasan seksio",
+					"kind": "long_text",
+					"show_if": {
+						"item": "outcome",
+						"is": "section"
+					}
+				},
+				{
+					"id": "blood_loss",
+					"label": "Perdarahan",
+					"kind": "number",
+					"unit": "mL",
+					"min": 0,
+					"max": 20000
+				},
+				{
+					"id": "rupture",
+					"label": "Ruptur uteri",
+					"kind": "yes_no"
+				},
+				{
+					"id": "birth_weight",
+					"label": "Berat lahir",
+					"kind": "number",
+					"unit": "gram",
+					"min": 300,
+					"max": 7000
+				},
+				{
+					"id": "apgar_1",
+					"label": "Apgar menit 1",
+					"kind": "number",
+					"unit": "poin",
+					"min": 0,
+					"max": 10
+				},
+				{
+					"id": "apgar_5",
+					"label": "Apgar menit 5",
+					"kind": "number",
+					"unit": "poin",
+					"min": 0,
+					"max": 10
+				},
+				{
+					"id": "complication",
+					"label": "Komplikasi",
+					"kind": "long_text",
+					"optional": true
+				},
+				{
+					"id": "next_pregnancy",
+					"label": "Saran untuk kehamilan berikutnya",
+					"kind": "long_text",
+					"optional": true
+				}
+			]
+		}
+	]
+}

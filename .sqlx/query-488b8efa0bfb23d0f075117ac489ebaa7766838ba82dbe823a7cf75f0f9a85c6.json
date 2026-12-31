@@ -1,0 +1,20 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE core.facility\n         SET name = $2, regency = $3, province = $4, address = $5, phone = $6, email = $7\n         WHERE id = $1",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Text",
+        "Text",
+        "Text",
+        "Text",
+        "Text",
+        "Text"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "488b8efa0bfb23d0f075117ac489ebaa7766838ba82dbe823a7cf75f0f9a85c6"
+}

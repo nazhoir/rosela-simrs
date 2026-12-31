@@ -462,6 +462,40 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/clinical-forms": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Every clinical form that can be filled */
+        get: operations["listClinicalForms"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/clinical-forms/{code}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The questions, scoring and sources of a form */
+        get: operations["getClinicalForm"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/devices/display/beds": {
         parameters: {
             query?: never;
@@ -1702,6 +1736,74 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/facilities/{facility_id}/forms": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Signed forms of a period with a recap by level */
+        get: operations["getFormRegister"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/facilities/{facility_id}/forms/{form_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["getForm"];
+        /** Saves the author's draft, and signs it when asked to */
+        put: operations["updateForm"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/facilities/{facility_id}/forms/{form_id}/correct": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Corrects a signed form with a new signed one */
+        post: operations["correctForm"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/facilities/{facility_id}/forms/{form_id}/void": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Marks a form as entered in error, or drops a draft */
+        post: operations["voidForm"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/facilities/{facility_id}/hr/attendance": {
         parameters: {
             query?: never;
@@ -1925,6 +2027,23 @@ export interface paths {
         };
         get?: never;
         put: operations["updateShift"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/facilities/{facility_id}/identity": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Changes the facility's name and letterhead */
+        put: operations["setFacilityIdentity"];
         post?: never;
         delete?: never;
         options?: never;
@@ -2235,6 +2354,40 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/facilities/{facility_id}/lab/antibiogram": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Susceptibility per organism over a period */
+        get: operations["getAntibiogram"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/facilities/{facility_id}/lab/microbiology-terms": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Organisms and antibiotics reported before */
+        get: operations["getMicrobiologyTerms"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/facilities/{facility_id}/lab/orders": {
         parameters: {
             query?: never;
@@ -2330,6 +2483,159 @@ export interface paths {
         put?: never;
         /** Validates and releases the results */
         post: operations["validateLabOrder"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/facilities/{facility_id}/lab/panels": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Tests that are ordered as one */
+        get: operations["listLabPanels"];
+        put?: never;
+        post: operations["createLabPanel"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/facilities/{facility_id}/lab/panels/{panel_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: operations["updateLabPanel"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/facilities/{facility_id}/lab/studies": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Open studies, or those ordered in a period */
+        get: operations["listStudies"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/facilities/{facility_id}/lab/studies/{study_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** One study with its reports */
+        get: operations["getStudy"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/facilities/{facility_id}/lab/studies/{study_id}/cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Cancels a study that has no released report */
+        post: operations["cancelStudy"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/facilities/{facility_id}/lab/studies/{study_id}/receive": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** The specimen reached the laboratory */
+        post: operations["receiveSpecimen"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/facilities/{facility_id}/lab/studies/{study_id}/report": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Saves the report as a draft, or releases it */
+        put: operations["reportStudy"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/facilities/{facility_id}/lab/study-exams": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The examinations of pathology and microbiology */
+        get: operations["listStudyExams"];
+        put?: never;
+        /** Adds an examination */
+        post: operations["createStudyExam"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/facilities/{facility_id}/lab/study-exams/{exam_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Changes an examination */
+        put: operations["updateStudyExam"];
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -2497,6 +2803,23 @@ export interface paths {
         put?: never;
         /** Sets an allergy aside (recorded by mistake); it stays in the record */
         post: operations["removeAllergy"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/facilities/{facility_id}/patients/{patient_id}/forms": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The signed forms of a patient over all visits, newest first */
+        get: operations["listPatientForms"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -2920,6 +3243,144 @@ export interface paths {
         put?: never;
         /** Moves batches from one store to another */
         post: operations["transferStock"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/facilities/{facility_id}/phrases": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The phrases and templates of a list */
+        get: operations["listPhrases"];
+        put?: never;
+        /** Adds a phrase or template */
+        post: operations["createPhrase"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/facilities/{facility_id}/phrases/{phrase_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Changes a phrase or template, or stops offering it */
+        put: operations["updatePhrase"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/facilities/{facility_id}/quality/forms/{code}/evaluate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Checks and grades answers without saving them */
+        post: operations["evaluateQualityForm"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/facilities/{facility_id}/quality/records": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The records of a period; without the right to read all, one's own */
+        get: operations["listQualityRecords"];
+        put?: never;
+        /** Records an incident, audit, surveillance day or sanitation reading */
+        post: operations["createQualityRecord"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/facilities/{facility_id}/quality/records/{record_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** One record with what was done about it */
+        get: operations["getQualityRecord"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/facilities/{facility_id}/quality/records/{record_id}/follow-ups": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Adds what was found or done about an incident, and closes it if asked */
+        post: operations["followUpQualityRecord"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/facilities/{facility_id}/quality/records/{record_id}/void": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Marks a record as entered in error */
+        post: operations["voidQualityRecord"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/facilities/{facility_id}/quality/summary": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Counts, sums and rates of a form over time */
+        get: operations["getQualitySummary"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -3369,6 +3830,40 @@ export interface paths {
         get?: never;
         /** Turns a practice schedule on or off */
         put: operations["setScheduleActive"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/facilities/{facility_id}/service-leads": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The doctors responsible for the supporting services */
+        get: operations["listServiceLeads"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/facilities/{facility_id}/service-leads/{service}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Sets the doctor responsible for a service; answers all of them */
+        put: operations["setServiceLead"];
         post?: never;
         delete?: never;
         options?: never;
@@ -4105,6 +4600,57 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/facilities/{facility_id}/visits/{visit_id}/forms": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The forms of a visit; other people's drafts are left out */
+        get: operations["listVisitForms"];
+        put?: never;
+        post: operations["createForm"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/facilities/{facility_id}/visits/{visit_id}/forms/{code}/evaluate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Scores answers without saving them */
+        post: operations["evaluateForm"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/facilities/{facility_id}/visits/{visit_id}/forms/{code}/series": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The signed records of one form at a visit, side by side */
+        get: operations["getFormSeries"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/facilities/{facility_id}/visits/{visit_id}/invoice": {
         parameters: {
             query?: never;
@@ -4134,6 +4680,24 @@ export interface paths {
         put?: never;
         /** Orders laboratory tests for a visit during its examination */
         post: operations["orderLabTests"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/facilities/{facility_id}/visits/{visit_id}/lab-studies": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The pathology and microbiology studies of a visit */
+        get: operations["listVisitStudies"];
+        put?: never;
+        /** Orders the examination of a specimen */
+        post: operations["orderStudy"];
         delete?: never;
         options?: never;
         head?: never;
@@ -5048,6 +5612,11 @@ export interface components {
          * @enum {string}
          */
         AgeGroup: "d0_6" | "d7_28" | "d29_1y" | "y1_4" | "y5_14" | "y15_24" | "y25_44" | "y45_64" | "y65";
+        /**
+         * @description What the ages of a range are counted in.
+         * @enum {string}
+         */
+        AgeUnit: "day" | "month" | "year";
         Allergy: {
             /** Format: uuid */
             id: string;
@@ -5084,6 +5653,44 @@ export interface components {
          * @enum {string}
          */
         Answer: "yes" | "not_applicable";
+        /** @description Susceptibility per organism: the first isolate of each patient. */
+        Antibiogram: {
+            /** Format: date */
+            from: string;
+            /**
+             * Format: int64
+             * @description Fewer isolates than this give no reliable percentage (CLSI M39).
+             */
+            minimum_isolates: number;
+            organisms: components["schemas"]["AntibiogramOrganism"][];
+            /** Format: date */
+            to: string;
+        };
+        AntibiogramEntry: {
+            antibiotic: string;
+            /** Format: int64 */
+            susceptible: number;
+            /** Format: int64 */
+            tested: number;
+        };
+        AntibiogramOrganism: {
+            antibiotics: components["schemas"]["AntibiogramEntry"][];
+            /** Format: int64 */
+            isolates: number;
+            organism: string;
+        };
+        /** @description One antibiotic against one organism. */
+        AntibioticResult: {
+            antibiotic: string;
+            /** @description Minimum inhibitory concentration as reported ("<=0.25"). */
+            mic?: string | null;
+            result: components["schemas"]["Susceptibility"];
+            /**
+             * Format: int32
+             * @description Zone of inhibition in millimetres.
+             */
+            zone_mm?: number | null;
+        };
         AntreanSettings: {
             antrean_url?: string | null;
             /** @description False until the VClaim settings are saved. */
@@ -6484,17 +7091,30 @@ export interface components {
             };
         };
         Facility: {
+            /** @description The letterhead of what the facility gives out. */
+            address?: string | null;
             code: string;
             /** Format: date-time */
             created_at: string;
+            email?: string | null;
             /** Format: uuid */
             id: string;
             is_active: boolean;
             kind: components["schemas"]["FacilityKind"];
             name: string;
+            phone?: string | null;
             province?: string | null;
             regency?: string | null;
             time_zone: components["schemas"]["FacilityTimeZone"];
+        };
+        /** @description Name and letterhead of a facility. */
+        FacilityIdentity: {
+            address?: string | null;
+            email?: string | null;
+            name: string;
+            phone?: string | null;
+            province?: string | null;
+            regency?: string | null;
         };
         /**
          * @description Kind of health facility. Hospital classes follow the A to D grading.
@@ -6604,6 +7224,468 @@ export interface components {
             /** @description Invoices not journalised yet, and why. */
             pending: components["schemas"]["PendingPosting"][];
         };
+        FollowUp: {
+            author_name: string;
+            /** Format: date-time */
+            created_at: string;
+            note: string;
+        };
+        FollowUpInput: {
+            /** @description Closes the incident with this note. */
+            close?: boolean;
+            note: string;
+        };
+        FormAnswerError: {
+            code: string;
+            item: string;
+        };
+        /**
+         * @description Answers by item: true or false, a value of an option, a list of those,
+         *     a number, text or a date (`YYYY-MM-DD`).
+         */
+        FormAnswers: {
+            answers: {
+                [key: string]: unknown;
+            };
+        };
+        /**
+         * @description Whom the form is meant for. Outside it the form can still be filled;
+         *     the result says that it was.
+         */
+        FormApplies: {
+            /**
+             * Format: int32
+             * @description The first age, in months, that is too old.
+             */
+            below_age_months?: number | null;
+            /** Format: int32 */
+            min_age_months?: number | null;
+            sex?: string | null;
+        };
+        /**
+         * @description Who may fill a form.
+         * @enum {string}
+         */
+        FormAuthor: "staff" | "doctor";
+        /** @description What a range of a score means; both ends belong to it. */
+        FormBand: {
+            advice?: string | null;
+            label: string;
+            level: components["schemas"]["FormLevel"];
+            /** Format: int32 */
+            max?: number | null;
+            /** Format: int32 */
+            min?: number | null;
+        };
+        /** @enum {string} */
+        FormCategory: "screening" | "assessment" | "monitoring" | "examination" | "perioperative" | "criteria" | "care" | "consent" | "letter" | "incident" | "audit" | "surveillance" | "sanitation";
+        /** @description What answers come to, without saving them. */
+        FormCheck: {
+            /** @description The answers as they would be saved, with calculated ones. */
+            answers: {
+                [key: string]: unknown;
+            };
+            /**
+             * @description The questions that apply, given the answers so far. Empty when an
+             *     answer is invalid.
+             */
+            asked: string[];
+            /** @description Answers that cannot be saved. */
+            invalid: components["schemas"]["FormAnswerError"][];
+            /** @description Required questions still open. */
+            missing: string[];
+            result?: null | components["schemas"]["FormResult"];
+        };
+        FormCorrection: {
+            answers: {
+                [key: string]: unknown;
+            };
+            /**
+             * Format: date-time
+             * @description When it was observed; unchanged by default.
+             */
+            observed_at?: string | null;
+            reason: string;
+            /** @description Who signed besides the author, for forms with `signers`. */
+            signatures?: components["schemas"]["FormSignature"][];
+        };
+        FormDefinition: {
+            /** @description Every rule that holds is shown. */
+            alerts?: components["schemas"]["FormRule"][];
+            applies?: null | components["schemas"]["FormApplies"];
+            author?: components["schemas"]["FormAuthor"];
+            category: components["schemas"]["FormCategory"];
+            code: string;
+            /**
+             * @description The first rule that holds is the conclusion. Without one, the first
+             *     score's band is.
+             */
+            conclusions?: components["schemas"]["FormRule"][];
+            description?: string | null;
+            /** @description Groups the form in lists: "Gizi", "Kanker". */
+            group: string;
+            letter?: null | components["schemas"]["FormLetter"];
+            /** @description The wording belongs to someone else, so the form takes scores only. */
+            licensed?: boolean;
+            /**
+             * @description Rates over many records, such as compliance or infections per 1,000
+             *     device days.
+             */
+            measures?: components["schemas"]["FormMeasure"][];
+            scope?: components["schemas"]["FormScope"];
+            scores?: components["schemas"]["FormScore"][];
+            sections: components["schemas"]["FormSection"][];
+            /**
+             * @description Filled again and again during a visit; the visit shows the records
+             *     as one table over time.
+             */
+            series?: boolean;
+            /** @description Who signs besides the author. */
+            signers?: components["schemas"]["FormSigner"][];
+            sources: components["schemas"]["FormSource"][];
+            title: string;
+        };
+        /** @description A record in a list. */
+        FormEntry: {
+            author_name: string;
+            author_profession?: string | null;
+            category: components["schemas"]["FormCategory"];
+            /** Format: date-time */
+            created_at: string;
+            form: string;
+            /** Format: uuid */
+            id: string;
+            is_mine: boolean;
+            level?: null | components["schemas"]["FormLevel"];
+            /** Format: date-time */
+            observed_at: string;
+            /**
+             * @description The conclusion; empty while a draft is incomplete, and for a form
+             *     that only records what was found.
+             */
+            outcome?: string | null;
+            /**
+             * Format: uuid
+             * @description A later record corrects this one.
+             */
+            replaced_by?: string | null;
+            /** @description Its form is filled again and again during a visit. */
+            series: boolean;
+            /** Format: date-time */
+            signed_at?: string | null;
+            status: components["schemas"]["FormStatus"];
+            title: string;
+            /** Format: uuid */
+            visit_id: string;
+        };
+        /** @enum {string} */
+        FormFormula: "bmi" | "pack_years" | "sum" | "difference" | "mean_pressure";
+        FormInput: {
+            answers: {
+                [key: string]: unknown;
+            };
+            /** @description Code of the form. */
+            form: string;
+            /**
+             * Format: date-time
+             * @description When it was observed; now by default.
+             */
+            observed_at?: string | null;
+            /** @description Signs at once; otherwise the record stays a draft. */
+            sign?: boolean;
+            /** @description Who signed besides the author, for forms with `signers`. */
+            signatures?: components["schemas"]["FormSignature"][];
+        };
+        FormItem: {
+            /** @description In a series: added up for each day. */
+            daily_total?: boolean;
+            /**
+             * Format: int32
+             * @description Digits after the decimal separator; whole numbers by default.
+             */
+            decimals?: number;
+            formula?: null | components["schemas"]["FormFormula"];
+            /** @description The answers a formula works on, in its order. */
+            from?: string[];
+            hint?: string | null;
+            id: string;
+            kind: components["schemas"]["FormItemKind"];
+            label: string;
+            /** Format: double */
+            max?: number | null;
+            /** Format: double */
+            min?: number | null;
+            /** @description Questions may be left open. */
+            optional?: boolean;
+            options?: components["schemas"]["FormOption"][];
+            /**
+             * @description The facility's list to pick from: phrases for `phrases`, templates
+             *     for `long_text`.
+             */
+            phrases?: string | null;
+            /** @description The first that holds gives the points. */
+            points?: components["schemas"]["FormPoints"][];
+            /** @description Asked only when this holds. */
+            show_if?: Record<string, never> | null;
+            unit?: string | null;
+            /** @description The vital sign that fills the answer at first (`weight`, `systolic`). */
+            vital?: string | null;
+        };
+        /** @enum {string} */
+        FormItemKind: "yes_no" | "choice" | "multi" | "number" | "text" | "long_text" | "phrases" | "date" | "calculated";
+        /** @description A letter or a form to agree to, as people read it. */
+        FormLetter: {
+            /**
+             * @description The code in the number of a letter (`0012/SKS/XII/2026`). Without
+             *     one the text has no number.
+             */
+            number_code?: string | null;
+            paragraphs: components["schemas"]["FormParagraph"][];
+        };
+        /**
+         * @description How much attention a result needs.
+         * @enum {string}
+         */
+        FormLevel: "normal" | "low" | "moderate" | "high" | "critical";
+        /**
+         * @description `count` over `of`, times `per`. A number counts as it is. A question
+         *     answered yes counts one; in `of` so does one answered no, and one that
+         *     does not apply counts nowhere.
+         */
+        FormMeasure: {
+            count: string[];
+            id: string;
+            label: string;
+            of: string[];
+            /** Format: int32 */
+            per: number;
+            unit: string;
+        };
+        FormOption: {
+            label: string;
+            /** Format: int32 */
+            score?: number | null;
+            value: string;
+        };
+        FormOutcome: {
+            advice?: string | null;
+            label: string;
+            level: components["schemas"]["FormLevel"];
+        };
+        /** @description Text with `{places}` for answers and for facts such as `{patient.name}`. */
+        FormParagraph: {
+            text: string;
+            /**
+             * @description Left out unless this holds. A paragraph whose answers are all open is
+             *     left out as well.
+             */
+            when?: Record<string, never> | null;
+        };
+        /** @description Points of a number, yes/no answer or anything a condition can test. */
+        FormPoints: {
+            /** Format: int32 */
+            score: number;
+            when: Record<string, never>;
+        };
+        FormRecap: {
+            form: string;
+            level?: null | components["schemas"]["FormLevel"];
+            /** Format: int64 */
+            patients: number;
+            /** Format: int64 */
+            records: number;
+            title: string;
+        };
+        /** @description A record with the form it was filled with. */
+        FormRecord: components["schemas"]["FormEntry"] & {
+            /**
+             * Format: int32
+             * @description Age in months on the day of the visit, as scoring uses it.
+             */
+            age_months: number;
+            answers: {
+                [key: string]: unknown;
+            };
+            /** @description The questions that applied. */
+            asked: string[];
+            correction_reason?: string | null;
+            definition: components["schemas"]["FormDefinition"];
+            /** @description The viewer may still change, correct or void it. */
+            editable: boolean;
+            /** @description The text of a letter or consent, filled in; empty for other forms. */
+            letter: string[];
+            /** @description Number of a letter, given when it is signed. */
+            number?: string | null;
+            patient: components["schemas"]["PatientSummary"];
+            /** Format: uuid */
+            replaces?: string | null;
+            result: components["schemas"]["FormResult"];
+            signatures: components["schemas"]["FormSignature"][];
+            unit_name: string;
+            /** Format: date */
+            visit_date: string;
+            void_reason?: string | null;
+            /** Format: date-time */
+            voided_at?: string | null;
+            voided_by_name?: string | null;
+        };
+        /** @description Signed forms of a period: how many at each level, and the records. */
+        FormRegister: {
+            /** Format: date */
+            from: string;
+            /** @description The newest records, at most 2000; `total` counts them all. */
+            items: components["schemas"]["FormRegisterEntry"][];
+            recap: components["schemas"]["FormRecap"][];
+            /** Format: date */
+            to: string;
+            /** Format: int64 */
+            total: number;
+        };
+        FormRegisterEntry: {
+            /** Format: int32 */
+            age_years: number;
+            author_name: string;
+            form: string;
+            /** Format: uuid */
+            id: string;
+            level?: null | components["schemas"]["FormLevel"];
+            mrn: string;
+            outcome?: string | null;
+            /** Format: uuid */
+            patient_id: string;
+            patient_name: string;
+            sex: components["schemas"]["Sex"];
+            /** Format: date-time */
+            signed_at?: string | null;
+            title: string;
+            unit_name: string;
+            /** Format: date */
+            visit_date: string;
+            /** Format: uuid */
+            visit_id: string;
+        };
+        FormResult: {
+            alerts: components["schemas"]["FormOutcome"][];
+            conclusion?: null | components["schemas"]["FormOutcome"];
+            /** @description The patient is outside the group the form is meant for. */
+            outside_group: boolean;
+            scores: components["schemas"]["FormScoreResult"][];
+        };
+        FormRule: {
+            advice?: string | null;
+            label: string;
+            level: components["schemas"]["FormLevel"];
+            when: Record<string, never>;
+        };
+        /**
+         * @description What a record of the form belongs to.
+         * @enum {string}
+         */
+        FormScope: "visit" | "facility";
+        FormScore: {
+            /** @description The patient's age in years is added to the score. */
+            add_age_years?: boolean;
+            bands?: components["schemas"]["FormBand"][];
+            /** @description Points that do not come from an answer, such as age. */
+            extra?: components["schemas"]["FormPoints"][];
+            /** @description The most points of any one item instead of their sum. */
+            highest?: boolean;
+            id: string;
+            /** @description The items it adds up; every item with points when left out. */
+            items?: string[];
+            label: string;
+            /** @description Number answers added as they are, such as the scores of scales. */
+            sum?: string[];
+        };
+        FormScoreResult: {
+            id: string;
+            label: string;
+            outcome?: null | components["schemas"]["FormOutcome"];
+            /** Format: int32 */
+            value: number;
+        };
+        FormSection: {
+            hint?: string | null;
+            items: components["schemas"]["FormItem"][];
+            title: string;
+        };
+        /** @description The signed records of one form at a visit, side by side. */
+        FormSeries: {
+            definition: components["schemas"]["FormDefinition"];
+            entries: components["schemas"]["FormSeriesEntry"][];
+        };
+        FormSeriesEntry: {
+            answers: {
+                [key: string]: unknown;
+            };
+            author_name: string;
+            /** Format: uuid */
+            id: string;
+            /** Format: date-time */
+            observed_at: string;
+            result: components["schemas"]["FormResult"];
+        };
+        /** @description The signature of a patient, a relative or a witness. */
+        FormSignature: {
+            /**
+             * @description What was drawn, as an SVG path in a box of 400 by 160. Without it
+             *     the printed paper is signed by hand.
+             */
+            drawing?: string | null;
+            name: string;
+            /** @description The `id` of one of the form's `signers`. */
+            role: string;
+        };
+        FormSigner: {
+            id: string;
+            /** @description "Pasien atau keluarga", "Saksi". */
+            label: string;
+            optional?: boolean;
+        };
+        /** @description Where the questions, points and cut-offs come from. */
+        FormSource: {
+            citation: string;
+            url?: string | null;
+        };
+        /**
+         * @description A clinical form record. A voided one was entered in error.
+         * @enum {string}
+         */
+        FormStatus: "draft" | "signed" | "voided";
+        /** @description A form in the list of forms to fill. */
+        FormSummary: {
+            applies?: null | components["schemas"]["FormApplies"];
+            author: components["schemas"]["FormAuthor"];
+            category: components["schemas"]["FormCategory"];
+            code: string;
+            description?: string | null;
+            group: string;
+            /** @description Takes scores only, because the wording belongs to someone else. */
+            licensed: boolean;
+            /** @description Whether a record belongs to a visit, or to a day in the facility. */
+            scope: components["schemas"]["FormScope"];
+            /** @description Filled again and again during a visit. */
+            series: boolean;
+            title: string;
+        };
+        FormUpdate: {
+            answers: {
+                [key: string]: unknown;
+            };
+            /**
+             * Format: date-time
+             * @description When it was observed; unchanged by default.
+             */
+            observed_at?: string | null;
+            sign?: boolean;
+            /** @description Who signed besides the author, for forms with `signers`. */
+            signatures?: components["schemas"]["FormSignature"][];
+        };
+        FormVoid: {
+            reason: string;
+        };
+        /** @enum {string} */
+        Growth: "pending" | "no_growth" | "growth" | "contaminated";
         Health: {
             status: string;
             version: string;
@@ -6691,6 +7773,14 @@ export interface components {
         };
         /** @enum {string} */
         InvoiceStatus: "open" | "paid" | "void";
+        Isolate: {
+            antibiotics?: components["schemas"]["AntibioticResult"][];
+            organism: string;
+            /** @description Colony count or how much grew ("> 10^5 CFU/mL"). */
+            quantity?: string | null;
+            /** @description Resistance found: ESBL, MRSA, a carbapenemase. */
+            resistance?: string | null;
+        };
         Journal: {
             description: string;
             /** Format: date */
@@ -6844,6 +7934,9 @@ export interface components {
             /** @description A released result is critical: the ordering doctor must be told. */
             has_critical: boolean;
             items: components["schemas"]["LabOrderItem"][];
+            /** @description The doctor responsible for the laboratory when it was released. */
+            responsible_name?: string | null;
+            suggestion?: string | null;
             /** Format: date-time */
             validated_at?: string | null;
             validated_by_name?: string | null;
@@ -6876,12 +7969,16 @@ export interface components {
         LabOrderInput: {
             /** @description Clinical information for the laboratory: suspected diagnosis, drugs. */
             clinical_note?: string | null;
+            /** @description Panels, whose tests are added. A test ordered twice is done once. */
+            panel_ids?: string[];
             priority: components["schemas"]["Priority"];
-            test_ids: string[];
+            test_ids?: string[];
         };
         LabOrderItem: {
             /** Format: uuid */
             id: string;
+            /** @description The panel it was ordered in. */
+            panel_name?: string | null;
             /** @description The reference as printed: "12 - 16" or "Negatif". */
             reference?: string | null;
             /** @description Earlier values this one replaced, newest first. */
@@ -6900,6 +7997,34 @@ export interface components {
          * @enum {string}
          */
         LabOrderStatus: "ordered" | "collected" | "resulted" | "validated" | "cancelled";
+        /** @description Tests ordered as one, for example Darah lengkap. */
+        LabPanel: {
+            code: string;
+            /** Format: uuid */
+            id: string;
+            is_active: boolean;
+            name: string;
+            /** Format: int32 */
+            position: number;
+            /** Format: uuid */
+            tariff_id?: string | null;
+            /** @description In the order they are reported. */
+            test_ids: string[];
+        };
+        LabPanelInput: {
+            /** @description Ignored when changing a panel. */
+            code: string;
+            is_active?: boolean;
+            name: string;
+            /** Format: int32 */
+            position?: number;
+            /**
+             * Format: uuid
+             * @description Charged once for the panel; without one each test is charged.
+             */
+            tariff_id?: string | null;
+            test_ids: string[];
+        };
         LabResult: {
             /** @description Why a released value was changed. */
             correction_reason?: string | null;
@@ -6925,6 +8050,11 @@ export interface components {
             name: string;
             /** Format: int32 */
             position: number;
+            /**
+             * @description Ranges by sex and age; the first that fits the patient is used, else
+             *     the range above.
+             */
+            ranges: components["schemas"]["PatientRange"][];
             /** @example 16 */
             reference_high?: string | null;
             /** @example 12 */
@@ -6948,6 +8078,7 @@ export interface components {
             name: string;
             /** Format: int32 */
             position?: number;
+            ranges?: components["schemas"]["PatientRange"][];
             reference_high?: string | null;
             reference_low?: string | null;
             reference_text?: string | null;
@@ -7473,14 +8604,18 @@ export interface components {
         /** @description Wrapper for list responses, leaving room for a cursor later. */
         List_Facility: {
             items: {
+                /** @description The letterhead of what the facility gives out. */
+                address?: string | null;
                 code: string;
                 /** Format: date-time */
                 created_at: string;
+                email?: string | null;
                 /** Format: uuid */
                 id: string;
                 is_active: boolean;
                 kind: components["schemas"]["FacilityKind"];
                 name: string;
+                phone?: string | null;
                 province?: string | null;
                 regency?: string | null;
                 time_zone: components["schemas"]["FacilityTimeZone"];
@@ -7527,6 +8662,59 @@ export interface components {
                 purpose: string;
                 /** @description The FHIR resource types the party may read. */
                 resource_types: string[];
+            }[];
+        };
+        /** @description Wrapper for list responses, leaving room for a cursor later. */
+        List_FormEntry: {
+            items: {
+                author_name: string;
+                author_profession?: string | null;
+                category: components["schemas"]["FormCategory"];
+                /** Format: date-time */
+                created_at: string;
+                form: string;
+                /** Format: uuid */
+                id: string;
+                is_mine: boolean;
+                level?: null | components["schemas"]["FormLevel"];
+                /** Format: date-time */
+                observed_at: string;
+                /**
+                 * @description The conclusion; empty while a draft is incomplete, and for a form
+                 *     that only records what was found.
+                 */
+                outcome?: string | null;
+                /**
+                 * Format: uuid
+                 * @description A later record corrects this one.
+                 */
+                replaced_by?: string | null;
+                /** @description Its form is filled again and again during a visit. */
+                series: boolean;
+                /** Format: date-time */
+                signed_at?: string | null;
+                status: components["schemas"]["FormStatus"];
+                title: string;
+                /** Format: uuid */
+                visit_id: string;
+            }[];
+        };
+        /** @description Wrapper for list responses, leaving room for a cursor later. */
+        List_FormSummary: {
+            items: {
+                applies?: null | components["schemas"]["FormApplies"];
+                author: components["schemas"]["FormAuthor"];
+                category: components["schemas"]["FormCategory"];
+                code: string;
+                description?: string | null;
+                group: string;
+                /** @description Takes scores only, because the wording belongs to someone else. */
+                licensed: boolean;
+                /** @description Whether a record belongs to a visit, or to a day in the facility. */
+                scope: components["schemas"]["FormScope"];
+                /** @description Filled again and again during a visit. */
+                series: boolean;
+                title: string;
             }[];
         };
         /** @description Wrapper for list responses, leaving room for a cursor later. */
@@ -7584,6 +8772,9 @@ export interface components {
                 /** @description A released result is critical: the ordering doctor must be told. */
                 has_critical: boolean;
                 items: components["schemas"]["LabOrderItem"][];
+                /** @description The doctor responsible for the laboratory when it was released. */
+                responsible_name?: string | null;
+                suggestion?: string | null;
                 /** Format: date-time */
                 validated_at?: string | null;
                 validated_by_name?: string | null;
@@ -7616,6 +8807,22 @@ export interface components {
             }[];
         };
         /** @description Wrapper for list responses, leaving room for a cursor later. */
+        List_LabPanel: {
+            items: {
+                code: string;
+                /** Format: uuid */
+                id: string;
+                is_active: boolean;
+                name: string;
+                /** Format: int32 */
+                position: number;
+                /** Format: uuid */
+                tariff_id?: string | null;
+                /** @description In the order they are reported. */
+                test_ids: string[];
+            }[];
+        };
+        /** @description Wrapper for list responses, leaving room for a cursor later. */
         List_LabTest: {
             items: {
                 code: string;
@@ -7630,6 +8837,11 @@ export interface components {
                 name: string;
                 /** Format: int32 */
                 position: number;
+                /**
+                 * @description Ranges by sex and age; the first that fits the patient is used, else
+                 *     the range above.
+                 */
+                ranges: components["schemas"]["PatientRange"][];
                 /** @example 16 */
                 reference_high?: string | null;
                 /** @example 12 */
@@ -7810,6 +9022,24 @@ export interface components {
             }[];
         };
         /** @description Wrapper for list responses, leaving room for a cursor later. */
+        List_Phrase: {
+            items: {
+                /** @description The text of a template; a phrase is its title. */
+                body?: string | null;
+                /** Format: uuid */
+                id: string;
+                is_active: boolean;
+                /** @description `nursing_adult`, `radiology_report`, `education` and so on. */
+                list: string;
+                /**
+                 * Format: uuid
+                 * @description The nursing problem that a plan belongs to.
+                 */
+                parent_id?: string | null;
+                title: string;
+            }[];
+        };
+        /** @description Wrapper for list responses, leaving room for a cursor later. */
         List_PortalFacility: {
             items: {
                 /** Format: uuid */
@@ -7879,6 +9109,33 @@ export interface components {
                 account_id?: string | null;
                 /** @description `payment.cash`, `line.drug`, ... */
                 key: string;
+            }[];
+        };
+        /** @description Wrapper for list responses, leaving room for a cursor later. */
+        List_QualityEntry: {
+            items: {
+                /** @description The answers, to show the main ones in a list. */
+                answers: {
+                    [key: string]: unknown;
+                };
+                author_name: string;
+                category: components["schemas"]["FormCategory"];
+                /** Format: date-time */
+                created_at: string;
+                form: string;
+                /** Format: uuid */
+                id: string;
+                level?: null | components["schemas"]["FormLevel"];
+                mrn?: string | null;
+                /** Format: date */
+                occurred_on: string;
+                outcome?: string | null;
+                patient_name?: string | null;
+                status: components["schemas"]["QualityStatus"];
+                title: string;
+                /** Format: uuid */
+                unit_id?: string | null;
+                unit_name?: string | null;
             }[];
         };
         /** @description Wrapper for list responses, leaving room for a cursor later. */
@@ -8069,6 +9326,15 @@ export interface components {
             }[];
         };
         /** @description Wrapper for list responses, leaving room for a cursor later. */
+        List_ServiceLead: {
+            items: {
+                /** Format: uuid */
+                employee_id: string;
+                employee_name: string;
+                service: components["schemas"]["SupportService"];
+            }[];
+        };
+        /** @description Wrapper for list responses, leaving room for a cursor later. */
         List_ServiceTicket: {
             items: {
                 /** Format: int32 */
@@ -8240,6 +9506,58 @@ export interface components {
                 name: string;
                 /** @description The outpatient pharmacy dispenses from this store. */
                 serves_outpatient: boolean;
+            }[];
+        };
+        /** @description Wrapper for list responses, leaving room for a cursor later. */
+        List_Study: {
+            items: {
+                /** Format: int32 */
+                age_years: number;
+                cancelled_reason?: string | null;
+                clinical_note?: string | null;
+                draft?: null | components["schemas"]["StudyReport"];
+                /** @description Released reports it replaced, newest first. */
+                earlier_reports: components["schemas"]["StudyReport"][];
+                exam_name: string;
+                /** Format: uuid */
+                id: string;
+                kind: components["schemas"]["StudyKind"];
+                method?: string | null;
+                mrn: string;
+                number: string;
+                /** Format: date-time */
+                ordered_at: string;
+                ordered_by_name: string;
+                /** Format: uuid */
+                patient_id: string;
+                patient_name: string;
+                preparation?: string | null;
+                priority: components["schemas"]["Priority"];
+                /** Format: date-time */
+                received_at?: string | null;
+                received_by_name?: string | null;
+                received_note?: string | null;
+                report?: null | components["schemas"]["StudyReport"];
+                sex: components["schemas"]["Sex"];
+                site?: string | null;
+                specimen: string;
+                status: components["schemas"]["StudyStatus"];
+                unit_name: string;
+                /** Format: uuid */
+                visit_id: string;
+            }[];
+        };
+        /** @description Wrapper for list responses, leaving room for a cursor later. */
+        List_StudyExam: {
+            items: {
+                code: string;
+                /** Format: uuid */
+                id: string;
+                is_active: boolean;
+                kind: components["schemas"]["StudyKind"];
+                name: string;
+                /** Format: uuid */
+                tariff_id?: string | null;
             }[];
         };
         /** @description Wrapper for list responses, leaving room for a cursor later. */
@@ -8652,6 +9970,11 @@ export interface components {
             /** @description Six-digit TOTP code or a recovery code (`xxxx-xxxx-xxxx`). */
             code: string;
         };
+        /** @description Names used in earlier reports, to offer while typing. */
+        MicrobiologyTerms: {
+            antibiotics: string[];
+            organisms: string[];
+        };
         /**
          * @description DICOM modality codes the facility orders by.
          * @enum {string}
@@ -9034,6 +10357,29 @@ export interface components {
             sex: components["schemas"]["Sex"];
             village?: string | null;
         };
+        /** @description The reference for some patients: a sex, an age, or both. */
+        PatientRange: {
+            age_unit: components["schemas"]["AgeUnit"];
+            /**
+             * Format: int32
+             * @description The first age that is too old for it.
+             */
+            below_age?: number | null;
+            critical_high?: string | null;
+            critical_low?: string | null;
+            /**
+             * Format: int32
+             * @description The youngest age it holds for.
+             */
+            from_age?: number | null;
+            /** @example 16 */
+            high?: string | null;
+            /** @example 12 */
+            low?: string | null;
+            sex?: null | components["schemas"]["Sex"];
+            /** @description The reference of a text result, or a remark on the range. */
+            text?: string | null;
+        };
         /**
          * @description A search result. The NIK is masked to its last four digits; open the
          *     patient for the full record (that view is recorded in the audit log).
@@ -9214,6 +10560,31 @@ export interface components {
             /** @description Current price of each drug, by drug id, for the handover total. */
             prices: components["schemas"]["DrugPrice"][];
             review?: null | components["schemas"]["PrescriptionReview"];
+        };
+        /** @description A phrase or template that the facility keeps for its forms. */
+        Phrase: {
+            /** @description The text of a template; a phrase is its title. */
+            body?: string | null;
+            /** Format: uuid */
+            id: string;
+            is_active: boolean;
+            /** @description `nursing_adult`, `radiology_report`, `education` and so on. */
+            list: string;
+            /**
+             * Format: uuid
+             * @description The nursing problem that a plan belongs to.
+             */
+            parent_id?: string | null;
+            title: string;
+        };
+        PhraseInput: {
+            body?: string | null;
+            is_active?: boolean;
+            /** @description List and parent are ignored when changing a phrase. */
+            list: string;
+            /** Format: uuid */
+            parent_id?: string | null;
+            title: string;
         };
         PivotFilter: {
             dimension: string;
@@ -9474,6 +10845,89 @@ export interface components {
              */
             tariff_id?: string | null;
         };
+        QualityEntry: {
+            /** @description The answers, to show the main ones in a list. */
+            answers: {
+                [key: string]: unknown;
+            };
+            author_name: string;
+            category: components["schemas"]["FormCategory"];
+            /** Format: date-time */
+            created_at: string;
+            form: string;
+            /** Format: uuid */
+            id: string;
+            level?: null | components["schemas"]["FormLevel"];
+            mrn?: string | null;
+            /** Format: date */
+            occurred_on: string;
+            outcome?: string | null;
+            patient_name?: string | null;
+            status: components["schemas"]["QualityStatus"];
+            title: string;
+            /** Format: uuid */
+            unit_id?: string | null;
+            unit_name?: string | null;
+        };
+        QualityInput: {
+            answers: {
+                [key: string]: unknown;
+            };
+            /** @description Code of a form with the scope `facility`. */
+            form: string;
+            /** Format: date */
+            occurred_on: string;
+            /**
+             * Format: uuid
+             * @description The patient an incident or an infection is about.
+             */
+            patient_id?: string | null;
+            /** Format: uuid */
+            unit_id?: string | null;
+        };
+        QualityRecord: components["schemas"]["QualityEntry"] & {
+            definition: components["schemas"]["FormDefinition"];
+            follow_ups: components["schemas"]["FollowUp"][];
+            result: components["schemas"]["FormResult"];
+            void_reason?: string | null;
+            /** @description The viewer may mark it as entered in error. */
+            voidable: boolean;
+            /** Format: date-time */
+            voided_at?: string | null;
+            voided_by_name?: string | null;
+        };
+        /** @enum {string} */
+        QualityStatus: "open" | "closed" | "voided";
+        /** @description Records of a form counted over time. */
+        QualitySummary: {
+            /** Format: date */
+            from: string;
+            /** @description `2026-12-31`, `2026-12` or `2026`, in order, only those with records. */
+            periods: string[];
+            rows: components["schemas"]["QualitySummaryRow"][];
+            /** Format: date */
+            to: string;
+            total: components["schemas"]["QualityTally"];
+        };
+        QualitySummaryRow: {
+            /** @description One for each period. */
+            cells: components["schemas"]["QualityTally"][];
+            /** @description Empty for records without a unit, level or answer. */
+            label?: string | null;
+            total: components["schemas"]["QualityTally"];
+        };
+        QualityTally: {
+            /** @description Rates by measure; left out where there was nothing to count over. */
+            rates: {
+                [key: string]: number;
+            };
+            /** Format: int64 */
+            records: number;
+            /** @description Sums of the numbers, by question. */
+            totals: {
+                [key: string]: number;
+            };
+        };
         /** @description A visit in the polyclinic queue, with its current vital signs. */
         QueueEntry: {
             visit: components["schemas"]["Visit"];
@@ -9613,6 +11067,10 @@ export interface components {
             /** Format: int64 */
             count: number;
             method: components["schemas"]["PaymentMethod"];
+        };
+        ReceiveInput: {
+            /** @description State of the specimen: too little, no fixative, leaking. */
+            note?: string | null;
         };
         /**
          * @description Who took the drugs at the pharmacy counter.
@@ -10014,6 +11472,20 @@ export interface components {
             meal: components["schemas"]["Meal"];
             status: components["schemas"]["MealStatus"];
         };
+        /** @description The doctor responsible for a supporting service, named on its reports. */
+        ServiceLead: {
+            /** Format: uuid */
+            employee_id: string;
+            employee_name: string;
+            service: components["schemas"]["SupportService"];
+        };
+        ServiceLeadInput: {
+            /**
+             * Format: uuid
+             * @description A doctor of the facility; none when left out.
+             */
+            employee_id?: string | null;
+        };
         /** @description A queue number of a service unit, as staff see it. */
         ServiceTicket: {
             /** Format: int32 */
@@ -10362,6 +11834,120 @@ export interface components {
         };
         /** @enum {string} */
         StoreKind: "warehouse" | "dispensary";
+        Study: {
+            /** Format: int32 */
+            age_years: number;
+            cancelled_reason?: string | null;
+            clinical_note?: string | null;
+            draft?: null | components["schemas"]["StudyReport"];
+            /** @description Released reports it replaced, newest first. */
+            earlier_reports: components["schemas"]["StudyReport"][];
+            exam_name: string;
+            /** Format: uuid */
+            id: string;
+            kind: components["schemas"]["StudyKind"];
+            method?: string | null;
+            mrn: string;
+            number: string;
+            /** Format: date-time */
+            ordered_at: string;
+            ordered_by_name: string;
+            /** Format: uuid */
+            patient_id: string;
+            patient_name: string;
+            preparation?: string | null;
+            priority: components["schemas"]["Priority"];
+            /** Format: date-time */
+            received_at?: string | null;
+            received_by_name?: string | null;
+            received_note?: string | null;
+            report?: null | components["schemas"]["StudyReport"];
+            sex: components["schemas"]["Sex"];
+            site?: string | null;
+            specimen: string;
+            status: components["schemas"]["StudyStatus"];
+            unit_name: string;
+            /** Format: uuid */
+            visit_id: string;
+        };
+        /** @description An examination of the pathology or microbiology laboratory. */
+        StudyExam: {
+            code: string;
+            /** Format: uuid */
+            id: string;
+            is_active: boolean;
+            kind: components["schemas"]["StudyKind"];
+            name: string;
+            /** Format: uuid */
+            tariff_id?: string | null;
+        };
+        StudyExamInput: {
+            code: string;
+            is_active?: boolean;
+            /** @description Kind and code are ignored when changing an examination. */
+            kind: components["schemas"]["StudyKind"];
+            name: string;
+            /** Format: uuid */
+            tariff_id?: string | null;
+        };
+        /** @description What a report says, by kind of study. */
+        StudyFindings: {
+            /** @enum {string} */
+            kind: "pathology";
+            macroscopic: string;
+            microscopic: string;
+            /** @description Immunohistochemistry and special stains. */
+            stains?: string | null;
+        } | {
+            growth: components["schemas"]["Growth"];
+            isolates?: components["schemas"]["Isolate"][];
+            /** @enum {string} */
+            kind: "microbiology";
+            /** @description Gram, Ziehl-Neelsen, KOH and other direct stains. */
+            microscopy?: string | null;
+        };
+        /** @description One specimen to examine. */
+        StudyInput: {
+            /** @description Clinical information: diagnosis, course, earlier findings. */
+            clinical_note?: string | null;
+            /** Format: uuid */
+            exam_id: string;
+            /** @description How it was taken: eksisi, FNAB, aspirasi. */
+            method?: string | null;
+            /** @description Pathology: the fixative. Microbiology: antibiotics given before. */
+            preparation?: string | null;
+            priority: components["schemas"]["Priority"];
+            /** @description Where it was taken. */
+            site?: string | null;
+            /** @description Jaringan payudara, darah, pus. */
+            specimen: string;
+        };
+        /** @enum {string} */
+        StudyKind: "pathology" | "microbiology";
+        StudyReport: {
+            /** @description Diagnosis or summary. */
+            conclusion?: string | null;
+            correction_reason?: string | null;
+            findings: components["schemas"]["StudyFindings"];
+            /** Format: date-time */
+            released_at?: string | null;
+            released_by_name?: string | null;
+            suggestion?: string | null;
+            /** Format: date-time */
+            written_at: string;
+            written_by_name: string;
+        };
+        StudyReportInput: {
+            conclusion?: string | null;
+            /** @description Required when a released report is replaced. */
+            correction_reason?: string | null;
+            findings: components["schemas"]["StudyFindings"];
+            /** @description Releases the report at once; otherwise it is kept as a draft. */
+            release?: boolean;
+            suggestion?: string | null;
+        };
+        /** @enum {string} */
+        StudyStatus: "ordered" | "received" | "reported" | "cancelled";
         Submission: {
             /** Format: int32 */
             attempts: number;
@@ -10564,6 +12150,11 @@ export interface components {
          * @enum {string}
          */
         SupplyStatus: "submitted" | "approved" | "rejected" | "open" | "done" | "cancelled";
+        /**
+         * @description Services with a responsible doctor whose name is on their reports.
+         * @enum {string}
+         */
+        SupportService: "laboratory" | "pathology" | "microbiology" | "radiology" | "dialysis" | "blood_bank";
         SurgeryBooking: {
             /** Format: int32 */
             age_years: number;
@@ -10616,6 +12207,8 @@ export interface components {
             /** Format: uuid */
             visit_id: string;
         };
+        /** @enum {string} */
+        Susceptibility: "susceptible" | "intermediate" | "resistant";
         Tariff: {
             /**
              * @description Rupiah as a decimal string with two places, for example "150000.00".
@@ -10848,6 +12441,8 @@ export interface components {
         ValidateInput: {
             /** @description The validator's interpretation, printed on the report. */
             conclusion?: string | null;
+            /** @description What the validator suggests: a repeat, a further test. */
+            suggestion?: string | null;
         };
         /** @enum {string} */
         ValueType: "numeric" | "text";
@@ -11786,6 +13381,54 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["RevokedSessions"];
+                };
+            };
+        };
+    };
+    listClinicalForms: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["List_FormSummary"];
+                };
+            };
+        };
+    };
+    getClinicalForm: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                code: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FormDefinition"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
                 };
             };
         };
@@ -15117,6 +16760,224 @@ export interface operations {
             };
         };
     };
+    getFormRegister: {
+        parameters: {
+            query: {
+                category: components["schemas"]["FormCategory"];
+                /** @description Only this form. */
+                form?: string;
+                /** @description First day (`YYYY-MM-DD`); the first of this month by default. */
+                from?: string;
+                level?: components["schemas"]["FormLevel"];
+                /** @description Last day; today by default. At most 366 days after `from`. */
+                to?: string;
+            };
+            header?: never;
+            path: {
+                facility_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FormRegister"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    getForm: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                facility_id: string;
+                form_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FormRecord"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    updateForm: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                facility_id: string;
+                form_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["FormUpdate"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FormRecord"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    correctForm: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                facility_id: string;
+                form_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["FormCorrection"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FormRecord"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    voidForm: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                facility_id: string;
+                form_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["FormVoid"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FormRecord"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
     listAttendance: {
         parameters: {
             query?: {
@@ -15936,6 +17797,55 @@ export interface operations {
             };
         };
     };
+    setFacilityIdentity: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                facility_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["FacilityIdentity"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Facility"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
     listAdmissions: {
         parameters: {
             query?: {
@@ -16722,6 +18632,71 @@ export interface operations {
             };
         };
     };
+    getAntibiogram: {
+        parameters: {
+            query?: {
+                /** @description First day (`YYYY-MM-DD`); the first of this month by default. */
+                from?: string;
+                /** @description Only this specimen, as written on the orders. */
+                specimen?: string;
+                /** @description Last day; today by default. At most 366 days after `from`. */
+                to?: string;
+            };
+            header?: never;
+            path: {
+                facility_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Antibiogram"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    getMicrobiologyTerms: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                facility_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MicrobiologyTerms"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
     listLabOrders: {
         parameters: {
             query?: {
@@ -16948,6 +18923,453 @@ export interface operations {
                 };
             };
             409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    listLabPanels: {
+        parameters: {
+            query?: {
+                /** @description Include tests that are no longer offered. */
+                all?: boolean;
+            };
+            header?: never;
+            path: {
+                facility_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["List_LabPanel"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    createLabPanel: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                facility_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LabPanelInput"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LabPanel"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    updateLabPanel: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                facility_id: string;
+                panel_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LabPanelInput"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LabPanel"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    listStudies: {
+        parameters: {
+            query?: {
+                /**
+                 * @description Without dates, every study not yet reported, however old. With
+                 *     dates, the studies ordered in the period, in any state.
+                 */
+                from?: string;
+                kind?: components["schemas"]["StudyKind"];
+                to?: string;
+            };
+            header?: never;
+            path: {
+                facility_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["List_Study"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    getStudy: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                facility_id: string;
+                study_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Study"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    cancelStudy: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                facility_id: string;
+                study_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CancelOrderInput"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Study"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    receiveSpecimen: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                facility_id: string;
+                study_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReceiveInput"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Study"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    reportStudy: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                facility_id: string;
+                study_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["StudyReportInput"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Study"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    listStudyExams: {
+        parameters: {
+            query?: {
+                /** @description Include examinations that are no longer offered. */
+                all?: boolean;
+            };
+            header?: never;
+            path: {
+                facility_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["List_StudyExam"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    createStudyExam: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                facility_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["StudyExamInput"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StudyExam"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    updateStudyExam: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                exam_id: string;
+                facility_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["StudyExamInput"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StudyExam"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            422: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -17516,6 +19938,39 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    listPatientForms: {
+        parameters: {
+            query?: {
+                /** @description Only this form. */
+                form?: string;
+            };
+            header?: never;
+            path: {
+                facility_id: string;
+                patient_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["List_FormEntry"];
+                };
             };
             404: {
                 headers: {
@@ -18518,6 +20973,432 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["StockDocumentDetail"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    listPhrases: {
+        parameters: {
+            query: {
+                /** @description Include phrases that are no longer used. */
+                all?: boolean;
+                list: string;
+            };
+            header?: never;
+            path: {
+                facility_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["List_Phrase"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    createPhrase: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                facility_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PhraseInput"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Phrase"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    updatePhrase: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                facility_id: string;
+                phrase_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PhraseInput"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Phrase"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    evaluateQualityForm: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                code: string;
+                facility_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["FormAnswers"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FormCheck"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    listQualityRecords: {
+        parameters: {
+            query?: {
+                category?: components["schemas"]["FormCategory"];
+                form?: string;
+                /** @description First day (`YYYY-MM-DD`); the first of this month by default. */
+                from?: string;
+                level?: components["schemas"]["FormLevel"];
+                /** @description Last day; today by default. At most 366 days after `from`. */
+                to?: string;
+                unit_id?: string;
+            };
+            header?: never;
+            path: {
+                facility_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["List_QualityEntry"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    createQualityRecord: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                facility_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["QualityInput"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["QualityRecord"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    getQualityRecord: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                facility_id: string;
+                record_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["QualityRecord"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    followUpQualityRecord: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                facility_id: string;
+                record_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["FollowUpInput"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["QualityRecord"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    voidQualityRecord: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                facility_id: string;
+                record_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["FormVoid"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["QualityRecord"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    getQualitySummary: {
+        parameters: {
+            query: {
+                /**
+                 * @description One row for each `unit`, `level`, or answer to this question; one
+                 *     row in all when left out.
+                 */
+                by?: string;
+                form: string;
+                /** @description First day; the first of this month by default. */
+                from?: string;
+                /** @description One column for each day, month or year. */
+                period: "day" | "month" | "year";
+                /** @description Last day; today by default. At most five years after `from`. */
+                to?: string;
+                unit_id?: string;
+            };
+            header?: never;
+            path: {
+                facility_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["QualitySummary"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
                 };
             };
             404: {
@@ -19722,6 +22603,69 @@ export interface operations {
                 content?: never;
             };
             404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    listServiceLeads: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                facility_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["List_ServiceLead"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    setServiceLead: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                facility_id: string;
+                service: components["schemas"]["SupportService"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ServiceLeadInput"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["List_ServiceLead"];
+                };
+            };
+            422: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -21761,6 +24705,152 @@ export interface operations {
             };
         };
     };
+    listVisitForms: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                facility_id: string;
+                visit_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["List_FormEntry"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    createForm: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                facility_id: string;
+                visit_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["FormInput"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FormRecord"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    evaluateForm: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                code: string;
+                facility_id: string;
+                visit_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["FormAnswers"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FormCheck"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    getFormSeries: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                code: string;
+                facility_id: string;
+                visit_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FormSeries"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
     prepareInvoice: {
         parameters: {
             query?: never;
@@ -21851,6 +24941,86 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["LabOrder"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    listVisitStudies: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                facility_id: string;
+                visit_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["List_Study"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    orderStudy: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                facility_id: string;
+                visit_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["StudyInput"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Study"];
                 };
             };
             404: {

@@ -1,0 +1,17 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE lab.study SET status = 'cancelled', cancelled_at = now(), cancelled_by = $3,\n                cancelled_reason = $4\n         WHERE facility_id = $1 AND id = $2",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid",
+        "Uuid",
+        "Text"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "2eeeb955288e22662c64448a6f56b2113e277a3f813e2974d918c36265c2fb71"
+}

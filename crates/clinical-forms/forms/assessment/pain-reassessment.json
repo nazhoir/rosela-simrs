@@ -1,0 +1,202 @@
+{
+	"code": "pain_reassessment",
+	"title": "Pengkajian ulang nyeri",
+	"category": "assessment",
+	"group": "Nyeri",
+	"series": true,
+	"sources": [
+		{
+			"citation": "Standar Akreditasi Rumah Sakit, KMK No. HK.01.07/MENKES/1128/2022, bab Pengkajian Pasien"
+		},
+		{
+			"citation": "Permenkes No. 24 Tahun 2022 tentang Rekam Medis"
+		}
+	],
+	"sections": [
+		{
+			"title": "Penilaian nyeri",
+			"items": [
+				{
+					"id": "scale",
+					"label": "Skala yang dipakai",
+					"kind": "choice",
+					"options": [
+						{
+							"value": "nrs",
+							"label": "Angka 0 sampai 10"
+						},
+						{
+							"value": "faces",
+							"label": "Gambar wajah"
+						},
+						{
+							"value": "behaviour",
+							"label": "Skala perilaku"
+						},
+						{
+							"value": "other",
+							"label": "Lainnya"
+						}
+					]
+				},
+				{
+					"id": "pain_score",
+					"label": "Skor nyeri",
+					"kind": "number",
+					"unit": "dari 10",
+					"min": 0,
+					"max": 10
+				},
+				{
+					"id": "location",
+					"label": "Lokasi",
+					"kind": "text",
+					"optional": true
+				},
+				{
+					"id": "quality",
+					"label": "Sifat",
+					"kind": "choice",
+					"options": [
+						{
+							"value": "sharp",
+							"label": "Tajam"
+						},
+						{
+							"value": "dull",
+							"label": "Tumpul"
+						},
+						{
+							"value": "burning",
+							"label": "Terbakar"
+						},
+						{
+							"value": "cramping",
+							"label": "Kram"
+						},
+						{
+							"value": "throbbing",
+							"label": "Berdenyut"
+						},
+						{
+							"value": "other",
+							"label": "Lainnya"
+						}
+					],
+					"optional": true
+				},
+				{
+					"id": "triggers",
+					"label": "Pencetus dan pereda",
+					"kind": "text",
+					"optional": true
+				},
+				{
+					"id": "duration",
+					"label": "Lamanya",
+					"kind": "choice",
+					"options": [
+						{
+							"value": "constant",
+							"label": "Terus-menerus"
+						},
+						{
+							"value": "intermittent",
+							"label": "Hilang timbul"
+						}
+					],
+					"optional": true
+				}
+			]
+		},
+		{
+			"title": "Penanganan",
+			"items": [
+				{
+					"id": "drug",
+					"label": "Obat yang diberikan, dosis dan cara",
+					"kind": "long_text",
+					"optional": true
+				},
+				{
+					"id": "non_drug",
+					"label": "Tanpa obat",
+					"kind": "multi",
+					"options": [
+						{
+							"value": "none",
+							"label": "Tidak ada"
+						},
+						{
+							"value": "relaxation",
+							"label": "Relaksasi"
+						},
+						{
+							"value": "distraction",
+							"label": "Distraksi"
+						},
+						{
+							"value": "cold",
+							"label": "Kompres dingin"
+						},
+						{
+							"value": "warm",
+							"label": "Kompres hangat"
+						},
+						{
+							"value": "position",
+							"label": "Atur posisi"
+						},
+						{
+							"value": "massage",
+							"label": "Pijat"
+						}
+					]
+				},
+				{
+					"id": "recheck",
+					"label": "Nilai ulang setelah",
+					"kind": "number",
+					"unit": "menit",
+					"min": 5,
+					"max": 1440
+				}
+			]
+		}
+	],
+	"conclusions": [
+		{
+			"when": {
+				"item": "pain_score",
+				"gte": 7
+			},
+			"label": "Nyeri berat",
+			"level": "high",
+			"advice": "Laporkan ke dokter."
+		},
+		{
+			"when": {
+				"item": "pain_score",
+				"gte": 4
+			},
+			"label": "Nyeri sedang",
+			"level": "moderate",
+			"advice": "Beri penanganan dan nilai ulang."
+		},
+		{
+			"when": {
+				"item": "pain_score",
+				"gte": 1
+			},
+			"label": "Nyeri ringan",
+			"level": "low"
+		},
+		{
+			"when": {
+				"otherwise": true
+			},
+			"label": "Tidak nyeri",
+			"level": "normal"
+		}
+	]
+}

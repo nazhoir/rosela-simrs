@@ -10,8 +10,8 @@ use axum::{Json, Router};
 use http::StatusCode;
 use rosela_app::App;
 use rosela_app::dto::{
-    CancelOrderInput, LabOrder, LabOrderEntry, LabOrderInput, LabQuery, LabTest, LabTestInput,
-    LabTestQuery, List, ResultsInput, ValidateInput,
+    CancelOrderInput, LabOrder, LabOrderEntry, LabOrderInput, LabPanel, LabPanelInput, LabQuery,
+    LabTest, LabTestInput, LabTestQuery, List, ResultsInput, ValidateInput,
 };
 use rosela_app::usecase::lab as uc;
 use uuid::Uuid;
@@ -29,6 +29,14 @@ pub fn routes() -> Router<App> {
         .route(
             "/facilities/{facility_id}/visits/{visit_id}/lab-orders",
             get(of_visit).post(order),
+        )
+        .route(
+            "/facilities/{facility_id}/lab/panels",
+            get(list_panels).post(create_panel),
+        )
+        .route(
+            "/facilities/{facility_id}/lab/panels/{panel_id}",
+            put(update_panel),
         )
         .route("/facilities/{facility_id}/lab/orders", get(list))
         .route(
@@ -95,6 +103,52 @@ pub async fn update_test(
 ) -> ApiResult<Json<LabTest>> {
     Ok(Json(
         uc::update_test(&app, &meta, &a.principal, facility_id, id, &req).await?,
+    ))
+}
+
+/// Tests that are ordered as one
+#[utoipa::path(get, path = "/api/v1/facilities/{facility_id}/lab/panels", operation_id = "listLabPanels", tag = "laboratory",
+    params(("facility_id" = Uuid, Path), LabTestQuery),
+    responses((status = 200, body = List<LabPanel>), (status = 403, body = ErrorBody)))]
+pub async fn list_panels(
+    State(app): State<App>,
+    a: Auth,
+    Path(facility_id): Path<Uuid>,
+    Query(q): Query<LabTestQuery>,
+) -> ApiResult<Json<List<LabPanel>>> {
+    Ok(Json(List {
+        items: uc::list_panels(&app, &a.principal, facility_id, q.all).await?,
+    }))
+}
+
+#[utoipa::path(post, path = "/api/v1/facilities/{facility_id}/lab/panels", operation_id = "createLabPanel", tag = "laboratory",
+    params(("facility_id" = Uuid, Path)), request_body = LabPanelInput,
+    responses((status = 201, body = LabPanel), (status = 409, body = ErrorBody), (status = 422, body = ErrorBody)))]
+pub async fn create_panel(
+    State(app): State<App>,
+    Meta(meta): Meta,
+    a: Auth,
+    Path(facility_id): Path<Uuid>,
+    Json(req): Json<LabPanelInput>,
+) -> ApiResult<(StatusCode, Json<LabPanel>)> {
+    Ok((
+        StatusCode::CREATED,
+        Json(uc::save_panel(&app, &meta, &a.principal, facility_id, None, &req).await?),
+    ))
+}
+
+#[utoipa::path(put, path = "/api/v1/facilities/{facility_id}/lab/panels/{panel_id}", operation_id = "updateLabPanel", tag = "laboratory",
+    params(("facility_id" = Uuid, Path), ("panel_id" = Uuid, Path)), request_body = LabPanelInput,
+    responses((status = 200, body = LabPanel), (status = 404, body = ErrorBody), (status = 422, body = ErrorBody)))]
+pub async fn update_panel(
+    State(app): State<App>,
+    Meta(meta): Meta,
+    a: Auth,
+    Path((facility_id, id)): Path<(Uuid, Uuid)>,
+    Json(req): Json<LabPanelInput>,
+) -> ApiResult<Json<LabPanel>> {
+    Ok(Json(
+        uc::save_panel(&app, &meta, &a.principal, facility_id, Some(id), &req).await?,
     ))
 }
 

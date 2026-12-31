@@ -1,0 +1,188 @@
+{
+	"code": "bundle_isk",
+	"title": "Audit bundle ISK (kateter urine)",
+	"category": "audit",
+	"group": "Audit bundle",
+	"sources": [
+		{
+			"citation": "Permenkes No. 27 Tahun 2017 tentang Pedoman Pencegahan dan Pengendalian Infeksi di Fasilitas Pelayanan Kesehatan"
+		},
+		{
+			"citation": "Gould CV, dkk. Guideline for Prevention of Catheter-associated Urinary Tract Infections. CDC/HICPAC, 2009",
+			"url": "https://www.cdc.gov/infection-control/hcp/cauti/index.html"
+		}
+	],
+	"sections": [
+		{
+			"title": "Kriteria",
+			"items": [
+				{
+					"id": "indication",
+					"label": "Ada indikasi pemasangan",
+					"kind": "choice",
+					"options": [
+						{
+							"value": "yes",
+							"label": "Ya"
+						},
+						{
+							"value": "no",
+							"label": "Tidak"
+						},
+						{
+							"value": "na",
+							"label": "Tidak berlaku"
+						}
+					]
+				},
+				{
+					"id": "aseptic",
+					"label": "Dipasang dengan teknik aseptik",
+					"kind": "choice",
+					"options": [
+						{
+							"value": "yes",
+							"label": "Ya"
+						},
+						{
+							"value": "no",
+							"label": "Tidak"
+						},
+						{
+							"value": "na",
+							"label": "Tidak berlaku"
+						}
+					]
+				},
+				{
+					"id": "secured",
+					"label": "Kateter difiksasi",
+					"kind": "choice",
+					"options": [
+						{
+							"value": "yes",
+							"label": "Ya"
+						},
+						{
+							"value": "no",
+							"label": "Tidak"
+						},
+						{
+							"value": "na",
+							"label": "Tidak berlaku"
+						}
+					]
+				},
+				{
+					"id": "closed",
+					"label": "Sistem drainase tertutup",
+					"kind": "choice",
+					"options": [
+						{
+							"value": "yes",
+							"label": "Ya"
+						},
+						{
+							"value": "no",
+							"label": "Tidak"
+						},
+						{
+							"value": "na",
+							"label": "Tidak berlaku"
+						}
+					]
+				},
+				{
+					"id": "below_bladder",
+					"label": "Kantong urine di bawah kandung kemih dan tidak menyentuh lantai",
+					"kind": "choice",
+					"options": [
+						{
+							"value": "yes",
+							"label": "Ya"
+						},
+						{
+							"value": "no",
+							"label": "Tidak"
+						},
+						{
+							"value": "na",
+							"label": "Tidak berlaku"
+						}
+					]
+				},
+				{
+					"id": "daily_review",
+					"label": "Kebutuhan ditinjau tiap hari",
+					"kind": "choice",
+					"options": [
+						{
+							"value": "yes",
+							"label": "Ya"
+						},
+						{
+							"value": "no",
+							"label": "Tidak"
+						},
+						{
+							"value": "na",
+							"label": "Tidak berlaku"
+						}
+					]
+				},
+				{
+					"id": "perineal_care",
+					"label": "Perawatan perineum dilakukan",
+					"kind": "choice",
+					"options": [
+						{
+							"value": "yes",
+							"label": "Ya"
+						},
+						{
+							"value": "no",
+							"label": "Tidak"
+						},
+						{
+							"value": "na",
+							"label": "Tidak berlaku"
+						}
+					]
+				},
+				{
+					"id": "note",
+					"label": "Keterangan",
+					"kind": "long_text",
+					"optional": true
+				}
+			]
+		}
+	],
+	"scope": "facility",
+	"measures": [
+		{
+			"id": "compliance",
+			"label": "Kepatuhan",
+			"count": [
+				"indication",
+				"aseptic",
+				"secured",
+				"closed",
+				"below_bladder",
+				"daily_review",
+				"perineal_care"
+			],
+			"of": [
+				"indication",
+				"aseptic",
+				"secured",
+				"closed",
+				"below_bladder",
+				"daily_review",
+				"perineal_care"
+			],
+			"per": 100,
+			"unit": "%"
+		}
+	]
+}

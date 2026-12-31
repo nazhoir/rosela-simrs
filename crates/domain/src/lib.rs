@@ -20,6 +20,7 @@ pub mod inpatient;
 pub mod integration;
 pub mod jkn;
 pub mod lab;
+pub mod lab_study;
 pub mod nik;
 pub mod nutrition;
 pub mod patient;

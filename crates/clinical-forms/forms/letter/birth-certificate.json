@@ -1,0 +1,104 @@
+{
+	"code": "birth_certificate",
+	"title": "Surat keterangan lahir",
+	"category": "letter",
+	"group": "Surat keterangan",
+	"author": "doctor",
+	"applies": {
+		"sex": "female"
+	},
+	"sources": [
+		{
+			"citation": "Permenkes No. 24 Tahun 2022 tentang Rekam Medis"
+		}
+	],
+	"sections": [
+		{
+			"title": "Kelahiran",
+			"items": [
+				{
+					"id": "birth_date",
+					"label": "Tanggal lahir bayi",
+					"kind": "date"
+				},
+				{
+					"id": "birth_time",
+					"label": "Jam lahir",
+					"kind": "text"
+				},
+				{
+					"id": "sex",
+					"label": "Jenis kelamin bayi",
+					"kind": "choice",
+					"options": [
+						{
+							"value": "male",
+							"label": "laki-laki"
+						},
+						{
+							"value": "female",
+							"label": "perempuan"
+						}
+					]
+				},
+				{
+					"id": "birth_weight",
+					"label": "Berat",
+					"kind": "number",
+					"unit": "gram",
+					"min": 300,
+					"max": 7000
+				},
+				{
+					"id": "birth_length",
+					"label": "Panjang",
+					"kind": "number",
+					"unit": "cm",
+					"min": 20,
+					"max": 65,
+					"decimals": 1
+				},
+				{
+					"id": "child_order",
+					"label": "Anak ke",
+					"kind": "text"
+				},
+				{
+					"id": "baby_name",
+					"label": "Nama bayi",
+					"kind": "text",
+					"optional": true
+				},
+				{
+					"id": "father_name",
+					"label": "Nama ayah",
+					"kind": "text",
+					"optional": true
+				}
+			]
+		}
+	],
+	"letter": {
+		"number_code": "SKL",
+		"paragraphs": [
+			{
+				"text": "Yang bertanda tangan di bawah ini menerangkan bahwa:"
+			},
+			{
+				"text": "Nama: {patient.name}\nNo. RM: {patient.mrn}\nTempat, tanggal lahir: {patient.birth_place}, {patient.birth_date}\nJenis kelamin: {patient.sex}\nUmur: {patient.age}\nPekerjaan: {patient.occupation}\nAlamat: {patient.address}"
+			},
+			{
+				"text": "Telah melahirkan seorang bayi {sex} pada tanggal {birth_date} pukul {birth_time}, dengan berat {birth_weight} dan panjang {birth_length}, anak ke-{child_order}."
+			},
+			{
+				"text": "Nama bayi: {baby_name}."
+			},
+			{
+				"text": "Nama ayah: {father_name}."
+			},
+			{
+				"text": "Surat ini dibuat dengan sebenarnya untuk dipergunakan sebagaimana mestinya."
+			}
+		]
+	}
+}

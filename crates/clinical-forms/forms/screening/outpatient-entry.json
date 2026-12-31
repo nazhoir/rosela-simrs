@@ -1,0 +1,266 @@
+{
+	"code": "outpatient_entry",
+	"title": "Skrining pasien rawat jalan",
+	"category": "screening",
+	"group": "Umum",
+	"sources": [
+		{
+			"citation": "Standar Akreditasi Rumah Sakit, KMK No. HK.01.07/MENKES/1128/2022, bab Akses dan Kesinambungan Pelayanan (skrining pada kontak pertama)"
+		}
+	],
+	"sections": [
+		{
+			"title": "Pengamatan saat datang",
+			"items": [
+				{
+					"id": "consciousness",
+					"label": "Kesadaran",
+					"kind": "choice",
+					"options": [
+						{
+							"value": "alert",
+							"label": "Sadar penuh"
+						},
+						{
+							"value": "drowsy",
+							"label": "Mengantuk atau gelisah"
+						},
+						{
+							"value": "unresponsive",
+							"label": "Tidak merespons"
+						}
+					]
+				},
+				{
+					"id": "breathing",
+					"label": "Pernapasan",
+					"kind": "choice",
+					"options": [
+						{
+							"value": "normal",
+							"label": "Normal"
+						},
+						{
+							"value": "short",
+							"label": "Tampak sesak"
+						},
+						{
+							"value": "absent",
+							"label": "Tidak bernapas"
+						}
+					]
+				},
+				{
+					"id": "chest_pain",
+					"label": "Nyeri dada",
+					"kind": "choice",
+					"options": [
+						{
+							"value": "none",
+							"label": "Tidak ada"
+						},
+						{
+							"value": "present",
+							"label": "Ada"
+						},
+						{
+							"value": "radiating",
+							"label": "Ada, menjalar ke lengan, rahang atau punggung"
+						}
+					]
+				},
+				{
+					"id": "bleeding",
+					"label": "Perdarahan yang tidak berhenti",
+					"kind": "yes_no"
+				}
+			]
+		},
+		{
+			"title": "Gejala infeksi menular",
+			"items": [
+				{
+					"id": "cough",
+					"label": "Batuk",
+					"kind": "yes_no"
+				},
+				{
+					"id": "fever",
+					"label": "Demam atau riwayat demam dalam 14 hari",
+					"kind": "yes_no"
+				},
+				{
+					"id": "rash",
+					"label": "Ruam kulit yang baru muncul",
+					"kind": "yes_no"
+				},
+				{
+					"id": "cough_days",
+					"label": "Lama batuk",
+					"kind": "number",
+					"unit": "hari",
+					"min": 0,
+					"max": 3650,
+					"show_if": {
+						"item": "cough",
+						"is": true
+					}
+				}
+			]
+		},
+		{
+			"title": "Risiko jatuh",
+			"items": [
+				{
+					"id": "unsteady",
+					"label": "Berjalan tidak seimbang, sempoyongan atau limbung",
+					"kind": "yes_no"
+				},
+				{
+					"id": "walking_aid",
+					"label": "Memakai alat bantu jalan, atau berpegangan saat akan duduk",
+					"kind": "yes_no"
+				}
+			]
+		},
+		{
+			"title": "Keputusan",
+			"items": [
+				{
+					"id": "decision",
+					"label": "Pasien diarahkan ke",
+					"kind": "choice",
+					"options": [
+						{
+							"value": "clinic",
+							"label": "Poliklinik sesuai antrean"
+						},
+						{
+							"value": "priority",
+							"label": "Poliklinik, didahulukan"
+						},
+						{
+							"value": "emergency",
+							"label": "IGD"
+						},
+						{
+							"value": "isolation",
+							"label": "Ruang atau antrean terpisah"
+						}
+					]
+				},
+				{
+					"id": "note",
+					"label": "Keterangan",
+					"kind": "long_text",
+					"optional": true
+				}
+			]
+		}
+	],
+	"conclusions": [
+		{
+			"when": {
+				"any": [
+					{
+						"item": "consciousness",
+						"any_of": ["drowsy", "unresponsive"]
+					},
+					{
+						"item": "breathing",
+						"any_of": ["short", "absent"]
+					},
+					{
+						"item": "chest_pain",
+						"any_of": ["present", "radiating"]
+					},
+					{
+						"item": "bleeding",
+						"is": true
+					}
+				]
+			},
+			"label": "Kegawatan",
+			"level": "critical",
+			"advice": "Antar ke IGD sekarang."
+		},
+		{
+			"when": {
+				"any": [
+					{
+						"all": [
+							{
+								"item": "cough",
+								"is": true
+							},
+							{
+								"item": "fever",
+								"is": true
+							}
+						]
+					},
+					{
+						"item": "cough_days",
+						"gte": 14
+					},
+					{
+						"all": [
+							{
+								"item": "fever",
+								"is": true
+							},
+							{
+								"item": "rash",
+								"is": true
+							}
+						]
+					}
+				]
+			},
+			"label": "Curiga infeksi menular",
+			"level": "high",
+			"advice": "Beri masker, tempatkan terpisah dan dahulukan."
+		},
+		{
+			"when": {
+				"all": [
+					{
+						"item": "unsteady",
+						"is": true
+					},
+					{
+						"item": "walking_aid",
+						"is": true
+					}
+				]
+			},
+			"label": "Risiko jatuh tinggi",
+			"level": "moderate",
+			"advice": "Pasang penanda risiko jatuh dan dampingi pasien."
+		},
+		{
+			"when": {
+				"any": [
+					{
+						"item": "unsteady",
+						"is": true
+					},
+					{
+						"item": "walking_aid",
+						"is": true
+					}
+				]
+			},
+			"label": "Risiko jatuh rendah",
+			"level": "low",
+			"advice": "Beri edukasi pencegahan jatuh."
+		},
+		{
+			"when": {
+				"otherwise": true
+			},
+			"label": "Aman menunggu di poliklinik",
+			"level": "normal"
+		}
+	]
+}
