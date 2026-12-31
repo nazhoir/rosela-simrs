@@ -1,0 +1,178 @@
+{
+	"code": "obesity",
+	"title": "Skrining obesitas",
+	"category": "screening",
+	"group": "Penyakit tidak menular",
+	"applies": {
+		"min_age_months": 216
+	},
+	"sources": [
+		{
+			"citation": "WHO, IASO, IOTF. The Asia-Pacific perspective: redefining obesity and its treatment, 2000"
+		}
+	],
+	"sections": [
+		{
+			"title": "Kebiasaan",
+			"items": [
+				{
+					"id": "sweet_food",
+					"label": "Sering makan atau minum manis dan berlemak",
+					"kind": "yes_no"
+				},
+				{
+					"id": "inactive",
+					"label": "Aktivitas fisik kurang dari 150 menit seminggu",
+					"kind": "yes_no"
+				},
+				{
+					"id": "poor_sleep",
+					"label": "Kurang istirahat",
+					"kind": "yes_no"
+				},
+				{
+					"id": "smoker",
+					"label": "Merokok",
+					"kind": "yes_no"
+				},
+				{
+					"id": "steroid",
+					"label": "Memakai obat steroid lama",
+					"kind": "yes_no"
+				},
+				{
+					"id": "family_history",
+					"label": "Orang tua atau saudara kandung obesitas",
+					"kind": "yes_no"
+				}
+			]
+		},
+		{
+			"title": "Pengukuran",
+			"items": [
+				{
+					"id": "weight",
+					"label": "Berat badan",
+					"kind": "number",
+					"unit": "kg",
+					"min": 1,
+					"max": 350,
+					"vital": "weight",
+					"decimals": 1
+				},
+				{
+					"id": "height",
+					"label": "Tinggi badan",
+					"kind": "number",
+					"unit": "cm",
+					"min": 30,
+					"max": 250,
+					"vital": "height",
+					"decimals": 1
+				},
+				{
+					"id": "bmi",
+					"label": "IMT",
+					"kind": "calculated",
+					"formula": "bmi",
+					"from": ["weight", "height"],
+					"unit": "kg/m²",
+					"decimals": 1
+				},
+				{
+					"id": "waist",
+					"label": "Lingkar pinggang",
+					"kind": "number",
+					"unit": "cm",
+					"min": 30,
+					"max": 250,
+					"decimals": 1
+				},
+				{
+					"id": "note",
+					"label": "Keterangan",
+					"kind": "long_text",
+					"optional": true
+				}
+			]
+		}
+	],
+	"conclusions": [
+		{
+			"when": {
+				"item": "bmi",
+				"gte": 30
+			},
+			"label": "Obesitas II",
+			"level": "high",
+			"advice": "Rujuk ke dokter dan ahli gizi."
+		},
+		{
+			"when": {
+				"item": "bmi",
+				"gte": 25
+			},
+			"label": "Obesitas I",
+			"level": "high",
+			"advice": "Rujuk ke dokter dan ahli gizi."
+		},
+		{
+			"when": {
+				"item": "bmi",
+				"gte": 23
+			},
+			"label": "Berat badan berlebih, berisiko obesitas",
+			"level": "moderate",
+			"advice": "Atur makan dan tambah aktivitas fisik."
+		},
+		{
+			"when": {
+				"item": "bmi",
+				"gte": 18.5
+			},
+			"label": "Berat badan normal",
+			"level": "normal"
+		},
+		{
+			"when": {
+				"otherwise": true
+			},
+			"label": "Berat badan kurang",
+			"level": "moderate",
+			"advice": "Lakukan skrining gizi."
+		}
+	],
+	"alerts": [
+		{
+			"when": {
+				"any": [
+					{
+						"all": [
+							{
+								"sex": "male"
+							},
+							{
+								"item": "waist",
+								"gte": 90
+							}
+						]
+					},
+					{
+						"all": [
+							{
+								"sex": "female"
+							},
+							{
+								"item": "waist",
+								"gte": 80
+							}
+						]
+					}
+				]
+			},
+			"label": "Obesitas sentral",
+			"level": "high",
+			"advice": "Periksa tekanan darah, glukosa dan profil lipid."
+		}
+	]
+}

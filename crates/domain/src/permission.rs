@@ -31,6 +31,7 @@ pub mod codes {
     pub const EMR_READ: &str = "emr.record.read";
     pub const VITAL_RECORD: &str = "emr.vital.record";
     pub const NOTE_WRITE: &str = "emr.note.write";
+    pub const FORM_RECORD: &str = "emr.form.record";
     pub const DIAGNOSIS_WRITE: &str = "emr.diagnosis.write";
     pub const PRESCRIPTION_WRITE: &str = "emr.prescription.write";
     pub const ALLERGY_WRITE: &str = "emr.allergy.write";
@@ -121,6 +122,7 @@ pub mod codes {
         EMR_READ,
         VITAL_RECORD,
         NOTE_WRITE,
+        FORM_RECORD,
         DIAGNOSIS_WRITE,
         PRESCRIPTION_WRITE,
         ALLERGY_WRITE,

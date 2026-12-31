@@ -1,0 +1,209 @@
+{
+	"code": "nicotine_dependence",
+	"title": "Skrining ketergantungan nikotin (Fagerström)",
+	"category": "screening",
+	"group": "Kebiasaan merokok",
+	"sources": [
+		{
+			"citation": "Heatherton TF, dkk. The Fagerström Test for Nicotine Dependence. Br J Addict 1991;86:1119-1127",
+			"url": "https://pubmed.ncbi.nlm.nih.gov/1932883/"
+		}
+	],
+	"sections": [
+		{
+			"title": "Pertanyaan",
+			"items": [
+				{
+					"id": "first_cigarette",
+					"label": "Berapa lama setelah bangun tidur Anda mengisap rokok pertama?",
+					"kind": "choice",
+					"options": [
+						{
+							"value": "within_5",
+							"label": "Dalam 5 menit",
+							"score": 3
+						},
+						{
+							"value": "min_6_30",
+							"label": "6 sampai 30 menit",
+							"score": 2
+						},
+						{
+							"value": "min_31_60",
+							"label": "31 sampai 60 menit",
+							"score": 1
+						},
+						{
+							"value": "after_60",
+							"label": "Setelah 60 menit",
+							"score": 0
+						}
+					]
+				},
+				{
+					"id": "hard_to_refrain",
+					"label": "Apakah Anda sulit menahan diri untuk tidak merokok di tempat yang melarang merokok?",
+					"kind": "yes_no",
+					"points": [
+						{
+							"when": {
+								"item": "hard_to_refrain",
+								"is": true
+							},
+							"score": 1
+						}
+					]
+				},
+				{
+					"id": "hardest_to_give_up",
+					"label": "Rokok mana yang paling berat untuk ditinggalkan?",
+					"kind": "choice",
+					"options": [
+						{
+							"value": "morning",
+							"label": "Rokok pertama di pagi hari",
+							"score": 1
+						},
+						{
+							"value": "other",
+							"label": "Yang lain",
+							"score": 0
+						}
+					]
+				},
+				{
+					"id": "per_day",
+					"label": "Berapa batang rokok yang Anda isap sehari?",
+					"kind": "choice",
+					"options": [
+						{
+							"value": "up_to_10",
+							"label": "10 atau kurang",
+							"score": 0
+						},
+						{
+							"value": "n11_20",
+							"label": "11 sampai 20",
+							"score": 1
+						},
+						{
+							"value": "n21_30",
+							"label": "21 sampai 30",
+							"score": 2
+						},
+						{
+							"value": "over_30",
+							"label": "31 atau lebih",
+							"score": 3
+						}
+					]
+				},
+				{
+					"id": "more_in_morning",
+					"label": "Apakah Anda lebih sering merokok pada jam-jam pertama setelah bangun daripada sisa hari?",
+					"kind": "yes_no",
+					"points": [
+						{
+							"when": {
+								"item": "more_in_morning",
+								"is": true
+							},
+							"score": 1
+						}
+					]
+				},
+				{
+					"id": "smokes_when_ill",
+					"label": "Apakah Anda tetap merokok saat sakit berat dan harus berbaring hampir sepanjang hari?",
+					"kind": "yes_no",
+					"points": [
+						{
+							"when": {
+								"item": "smokes_when_ill",
+								"is": true
+							},
+							"score": 1
+						}
+					]
+				}
+			]
+		},
+		{
+			"title": "Motivasi",
+			"items": [
+				{
+					"id": "readiness",
+					"label": "Kesiapan berhenti merokok",
+					"kind": "choice",
+					"options": [
+						{
+							"value": "no_plan",
+							"label": "Belum berpikir untuk berhenti"
+						},
+						{
+							"value": "thinking",
+							"label": "Berpikir untuk berhenti suatu saat"
+						},
+						{
+							"value": "planning",
+							"label": "Berencana berhenti dalam 30 hari"
+						},
+						{
+							"value": "trying",
+							"label": "Sudah mulai berhenti"
+						}
+					]
+				},
+				{
+					"id": "note",
+					"label": "Keterangan",
+					"kind": "long_text",
+					"optional": true
+				}
+			]
+		}
+	],
+	"scores": [
+		{
+			"id": "total",
+			"label": "Skor FTND",
+			"bands": [
+				{
+					"min": 0,
+					"max": 2,
+					"label": "Ketergantungan sangat rendah",
+					"level": "low",
+					"advice": "Beri saran singkat untuk berhenti."
+				},
+				{
+					"min": 3,
+					"max": 4,
+					"label": "Ketergantungan rendah",
+					"level": "low",
+					"advice": "Beri konseling berhenti merokok."
+				},
+				{
+					"min": 5,
+					"max": 5,
+					"label": "Ketergantungan sedang",
+					"level": "moderate",
+					"advice": "Beri konseling, pertimbangkan terapi pengganti nikotin."
+				},
+				{
+					"min": 6,
+					"max": 7,
+					"label": "Ketergantungan tinggi",
+					"level": "high",
+					"advice": "Rujuk ke klinik berhenti merokok, pertimbangkan obat."
+				},
+				{
+					"min": 8,
+					"max": 10,
+					"label": "Ketergantungan sangat tinggi",
+					"level": "high",
+					"advice": "Rujuk ke klinik berhenti merokok, pertimbangkan obat."
+				}
+			]
+		}
+	]
+}

@@ -1,0 +1,201 @@
+{
+	"code": "frail",
+	"title": "Skrining kerapuhan (FRAIL)",
+	"category": "screening",
+	"group": "Lansia",
+	"applies": {
+		"min_age_months": 720
+	},
+	"sources": [
+		{
+			"citation": "Morley JE, dkk. A simple frailty questionnaire (FRAIL) predicts outcomes in middle aged African Americans. J Nutr Health Aging 2012;16:601-608",
+			"url": "https://efrailty.hsl.harvard.edu/ToolFRAILScale.html"
+		}
+	],
+	"sections": [
+		{
+			"title": "Pertanyaan",
+			"items": [
+				{
+					"id": "fatigue",
+					"label": "Dalam 4 minggu terakhir, seberapa sering Anda merasa lelah?",
+					"kind": "choice",
+					"options": [
+						{
+							"value": "always",
+							"label": "Sepanjang waktu",
+							"score": 1
+						},
+						{
+							"value": "mostly",
+							"label": "Sebagian besar waktu",
+							"score": 1
+						},
+						{
+							"value": "sometimes",
+							"label": "Kadang-kadang",
+							"score": 0
+						},
+						{
+							"value": "rarely",
+							"label": "Jarang atau tidak pernah",
+							"score": 0
+						}
+					]
+				},
+				{
+					"id": "resistance",
+					"label": "Sulit naik 10 anak tangga sendiri tanpa istirahat dan tanpa alat bantu",
+					"kind": "yes_no",
+					"points": [
+						{
+							"when": {
+								"item": "resistance",
+								"is": true
+							},
+							"score": 1
+						}
+					]
+				},
+				{
+					"id": "ambulation",
+					"label": "Sulit berjalan sekitar 300 meter sendiri tanpa alat bantu",
+					"kind": "yes_no",
+					"points": [
+						{
+							"when": {
+								"item": "ambulation",
+								"is": true
+							},
+							"score": 1
+						}
+					]
+				},
+				{
+					"id": "illness_hypertension",
+					"label": "Pernah didiagnosis: hipertensi",
+					"kind": "yes_no"
+				},
+				{
+					"id": "illness_diabetes",
+					"label": "Pernah didiagnosis: diabetes",
+					"kind": "yes_no"
+				},
+				{
+					"id": "illness_cancer",
+					"label": "Pernah didiagnosis: kanker",
+					"kind": "yes_no"
+				},
+				{
+					"id": "illness_chronic_lung",
+					"label": "Pernah didiagnosis: penyakit paru kronik",
+					"kind": "yes_no"
+				},
+				{
+					"id": "illness_heart_attack",
+					"label": "Pernah didiagnosis: serangan jantung",
+					"kind": "yes_no"
+				},
+				{
+					"id": "illness_heart_failure",
+					"label": "Pernah didiagnosis: gagal jantung",
+					"kind": "yes_no"
+				},
+				{
+					"id": "illness_angina",
+					"label": "Pernah didiagnosis: nyeri dada (angina)",
+					"kind": "yes_no"
+				},
+				{
+					"id": "illness_asthma",
+					"label": "Pernah didiagnosis: asma",
+					"kind": "yes_no"
+				},
+				{
+					"id": "illness_arthritis",
+					"label": "Pernah didiagnosis: radang sendi",
+					"kind": "yes_no"
+				},
+				{
+					"id": "illness_stroke",
+					"label": "Pernah didiagnosis: stroke",
+					"kind": "yes_no"
+				},
+				{
+					"id": "illness_kidney",
+					"label": "Pernah didiagnosis: penyakit ginjal",
+					"kind": "yes_no"
+				},
+				{
+					"id": "weight_loss",
+					"label": "Berat badan turun lebih dari 5% dalam setahun",
+					"kind": "yes_no",
+					"points": [
+						{
+							"when": {
+								"item": "weight_loss",
+								"is": true
+							},
+							"score": 1
+						}
+					]
+				},
+				{
+					"id": "note",
+					"label": "Keterangan",
+					"kind": "long_text",
+					"optional": true
+				}
+			]
+		}
+	],
+	"scores": [
+		{
+			"id": "total",
+			"label": "Skor FRAIL",
+			"extra": [
+				{
+					"when": {
+						"yes_count": [
+							"illness_hypertension",
+							"illness_diabetes",
+							"illness_cancer",
+							"illness_chronic_lung",
+							"illness_heart_attack",
+							"illness_heart_failure",
+							"illness_angina",
+							"illness_asthma",
+							"illness_arthritis",
+							"illness_stroke",
+							"illness_kidney"
+						],
+						"gte": 5
+					},
+					"score": 1
+				}
+			],
+			"bands": [
+				{
+					"min": 0,
+					"max": 0,
+					"label": "Tidak rapuh",
+					"level": "normal"
+				},
+				{
+					"min": 1,
+					"max": 2,
+					"label": "Pra-rapuh",
+					"level": "moderate",
+					"advice": "Anjurkan latihan fisik, cukup protein, dan tinjau obat."
+				},
+				{
+					"min": 3,
+					"max": 5,
+					"label": "Rapuh",
+					"level": "high",
+					"advice": "Rujuk untuk pengkajian geriatri lengkap."
+				}
+			]
+		}
+	]
+}

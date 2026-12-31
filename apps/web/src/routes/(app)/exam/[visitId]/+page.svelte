@@ -14,6 +14,7 @@
 	import FormError from '#lib/components/form-error.svelte';
 	import LabOrders from '#lib/components/lab-orders.svelte';
 	import RadiologyOrders from '#lib/components/radiology-orders.svelte';
+	import VisitForms from '#lib/components/visit-forms.svelte';
 	import { formatDate, formatTime, sexShort } from '#lib/format.js';
 	import { session } from '#lib/session.svelte.js';
 	import Allergies from './allergies.svelte';
@@ -263,6 +264,16 @@
 
 		<aside class="grid min-w-64 flex-[1_1_300px] gap-4">
 			<SignedNotes notes={signed} onchange={reload} />
+
+			<VisitForms
+				visitId={visit_id}
+				editable={rec.editable}
+				patient={{
+					sex: rec.patient.sex,
+					birthDate: rec.patient.birth_date,
+					visitDate: rec.visit.visit_date
+				}}
+			/>
 
 			{#if session.can('lab.order.read')}
 				<LabOrders visitId={visit_id} {open} />

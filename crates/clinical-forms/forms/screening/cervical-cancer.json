@@ -1,0 +1,236 @@
+{
+	"code": "cervical_cancer",
+	"title": "Skrining kanker leher rahim",
+	"category": "screening",
+	"group": "Kanker",
+	"applies": {
+		"sex": "female",
+		"min_age_months": 240
+	},
+	"sources": [
+		{
+			"citation": "Permenkes No. 34 Tahun 2015 tentang Penanggulangan Kanker Payudara dan Kanker Leher Rahim, diubah dengan Permenkes No. 29 Tahun 2017"
+		},
+		{
+			"citation": "WHO guideline for screening and treatment of cervical pre-cancer lesions for cervical cancer prevention, second edition, 2021"
+		}
+	],
+	"sections": [
+		{
+			"title": "Riwayat",
+			"items": [
+				{
+					"id": "sexually_active",
+					"label": "Pernah berhubungan seksual",
+					"kind": "yes_no"
+				},
+				{
+					"id": "early_marriage",
+					"label": "Hubungan seksual pertama sebelum usia 18 tahun",
+					"kind": "yes_no"
+				},
+				{
+					"id": "multiple_partners",
+					"label": "Pasien atau pasangannya punya lebih dari satu pasangan",
+					"kind": "yes_no"
+				},
+				{
+					"id": "smoker",
+					"label": "Merokok",
+					"kind": "yes_no"
+				},
+				{
+					"id": "hiv",
+					"label": "Hidup dengan HIV",
+					"kind": "yes_no"
+				},
+				{
+					"id": "hpv_vaccine",
+					"label": "Sudah vaksin HPV",
+					"kind": "yes_no"
+				},
+				{
+					"id": "family_history",
+					"label": "Ada keluarga sakit kanker leher rahim",
+					"kind": "yes_no"
+				}
+			]
+		},
+		{
+			"title": "Gejala",
+			"items": [
+				{
+					"id": "contact_bleeding",
+					"label": "Perdarahan setelah berhubungan",
+					"kind": "yes_no"
+				},
+				{
+					"id": "abnormal_bleeding",
+					"label": "Perdarahan di luar haid atau setelah menopause",
+					"kind": "yes_no"
+				},
+				{
+					"id": "discharge",
+					"label": "Keputihan berbau atau bercampur darah",
+					"kind": "yes_no"
+				}
+			]
+		},
+		{
+			"title": "Pemeriksaan",
+			"items": [
+				{
+					"id": "via",
+					"label": "Inspeksi visual asam asetat (IVA)",
+					"kind": "choice",
+					"options": [
+						{
+							"value": "not_done",
+							"label": "Tidak dilakukan"
+						},
+						{
+							"value": "negative",
+							"label": "Negatif"
+						},
+						{
+							"value": "positive",
+							"label": "Positif"
+						},
+						{
+							"value": "suspicious",
+							"label": "Curiga kanker"
+						}
+					]
+				},
+				{
+					"id": "hpv_dna",
+					"label": "Tes DNA HPV",
+					"kind": "choice",
+					"options": [
+						{
+							"value": "not_done",
+							"label": "Tidak dilakukan"
+						},
+						{
+							"value": "negative",
+							"label": "Negatif"
+						},
+						{
+							"value": "positive",
+							"label": "Positif"
+						}
+					]
+				},
+				{
+					"id": "pap_smear",
+					"label": "Pap smear",
+					"kind": "choice",
+					"options": [
+						{
+							"value": "not_done",
+							"label": "Tidak dilakukan"
+						},
+						{
+							"value": "normal",
+							"label": "Normal"
+						},
+						{
+							"value": "abnormal",
+							"label": "Tidak normal"
+						}
+					]
+				},
+				{
+					"id": "note",
+					"label": "Keterangan",
+					"kind": "long_text",
+					"optional": true
+				}
+			]
+		}
+	],
+	"conclusions": [
+		{
+			"when": {
+				"item": "via",
+				"is": "suspicious"
+			},
+			"label": "Curiga kanker leher rahim",
+			"level": "critical",
+			"advice": "Rujuk segera ke dokter kandungan konsultan onkologi untuk biopsi."
+		},
+		{
+			"when": {
+				"any": [
+					{
+						"item": "via",
+						"is": "positive"
+					},
+					{
+						"item": "hpv_dna",
+						"is": "positive"
+					},
+					{
+						"item": "pap_smear",
+						"is": "abnormal"
+					}
+				]
+			},
+			"label": "Hasil skrining positif",
+			"level": "high",
+			"advice": "Lakukan triase atau krioterapi/ablasi termal sesuai syarat, atau rujuk untuk kolposkopi."
+		},
+		{
+			"when": {
+				"any": [
+					{
+						"item": "contact_bleeding",
+						"is": true
+					},
+					{
+						"item": "abnormal_bleeding",
+						"is": true
+					}
+				]
+			},
+			"label": "Ada gejala yang perlu diperiksa",
+			"level": "high",
+			"advice": "Rujuk ke dokter kandungan walau hasil skrining negatif."
+		},
+		{
+			"when": {
+				"all": [
+					{
+						"not": {
+							"any": [
+								{
+									"item": "via",
+									"is": "negative"
+								},
+								{
+									"item": "hpv_dna",
+									"is": "negative"
+								},
+								{
+									"item": "pap_smear",
+									"is": "normal"
+								}
+							]
+						}
+					}
+				]
+			},
+			"label": "Belum diperiksa",
+			"level": "low",
+			"advice": "Tawarkan IVA atau tes DNA HPV."
+		},
+		{
+			"when": {
+				"otherwise": true
+			},
+			"label": "Hasil skrining negatif",
+			"level": "normal",
+			"advice": "Ulangi IVA 3 tahun lagi, atau tes DNA HPV 5 tahun lagi. Lebih sering bila hidup dengan HIV."
+		}
+	]
+}

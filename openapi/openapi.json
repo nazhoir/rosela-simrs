@@ -871,6 +871,68 @@
         }
       }
     },
+    "/api/v1/clinical-forms": {
+      "get": {
+        "tags": [
+          "forms"
+        ],
+        "summary": "Every clinical form that can be filled",
+        "operationId": "listClinicalForms",
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/List_FormSummary"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/clinical-forms/{code}": {
+      "get": {
+        "tags": [
+          "forms"
+        ],
+        "summary": "The questions, scoring and sources of a form",
+        "operationId": "getClinicalForm",
+        "parameters": [
+          {
+            "name": "code",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FormDefinition"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/devices/display/beds": {
       "get": {
         "tags": [
@@ -5439,6 +5501,384 @@
         }
       }
     },
+    "/api/v1/facilities/{facility_id}/forms": {
+      "get": {
+        "tags": [
+          "forms"
+        ],
+        "summary": "Signed forms of a period with a recap by level",
+        "operationId": "getFormRegister",
+        "parameters": [
+          {
+            "name": "facility_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "category",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/FormCategory"
+            }
+          },
+          {
+            "name": "form",
+            "in": "query",
+            "description": "Only this form.",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "level",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "$ref": "#/components/schemas/FormLevel"
+            }
+          },
+          {
+            "name": "from",
+            "in": "query",
+            "description": "First day (`YYYY-MM-DD`); the first of this month by default.",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          },
+          {
+            "name": "to",
+            "in": "query",
+            "description": "Last day; today by default. At most 366 days after `from`.",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FormRegister"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/facilities/{facility_id}/forms/{form_id}": {
+      "get": {
+        "tags": [
+          "forms"
+        ],
+        "operationId": "getForm",
+        "parameters": [
+          {
+            "name": "facility_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "form_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FormRecord"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "forms"
+        ],
+        "summary": "Saves the author's draft, and signs it when asked to",
+        "operationId": "updateForm",
+        "parameters": [
+          {
+            "name": "facility_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "form_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FormUpdate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FormRecord"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/facilities/{facility_id}/forms/{form_id}/correct": {
+      "post": {
+        "tags": [
+          "forms"
+        ],
+        "summary": "Corrects a signed form with a new signed one",
+        "operationId": "correctForm",
+        "parameters": [
+          {
+            "name": "facility_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "form_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FormCorrection"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FormRecord"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/facilities/{facility_id}/forms/{form_id}/void": {
+      "post": {
+        "tags": [
+          "forms"
+        ],
+        "summary": "Marks a form as entered in error, or drops a draft",
+        "operationId": "voidForm",
+        "parameters": [
+          {
+            "name": "facility_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "form_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FormVoid"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FormRecord"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/facilities/{facility_id}/hr/attendance": {
       "get": {
         "tags": [
@@ -9244,6 +9684,66 @@
         "responses": {
           "204": {
             "description": ""
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/facilities/{facility_id}/patients/{patient_id}/forms": {
+      "get": {
+        "tags": [
+          "forms"
+        ],
+        "summary": "The signed forms of a patient over all visits, newest first",
+        "operationId": "listPatientForms",
+        "parameters": [
+          {
+            "name": "facility_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "patient_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "form",
+            "in": "query",
+            "description": "Only this form.",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/List_FormEntry"
+                }
+              }
+            }
           },
           "404": {
             "description": "",
@@ -15285,6 +15785,204 @@
             }
           },
           "422": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/facilities/{facility_id}/visits/{visit_id}/forms": {
+      "get": {
+        "tags": [
+          "forms"
+        ],
+        "summary": "The forms of a visit; other people's drafts are left out",
+        "operationId": "listVisitForms",
+        "parameters": [
+          {
+            "name": "facility_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "visit_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/List_FormEntry"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "forms"
+        ],
+        "operationId": "createForm",
+        "parameters": [
+          {
+            "name": "facility_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "visit_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FormInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FormRecord"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/facilities/{facility_id}/visits/{visit_id}/forms/{code}/evaluate": {
+      "post": {
+        "tags": [
+          "forms"
+        ],
+        "summary": "Scores answers without saving them",
+        "operationId": "evaluateForm",
+        "parameters": [
+          {
+            "name": "facility_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "visit_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "code",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FormAnswers"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FormCheck"
+                }
+              }
+            }
+          },
+          "404": {
             "description": "",
             "content": {
               "application/json": {
@@ -22794,6 +23492,1078 @@
           }
         }
       },
+      "FormAnswerError": {
+        "type": "object",
+        "required": [
+          "item",
+          "code"
+        ],
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "item": {
+            "type": "string"
+          }
+        }
+      },
+      "FormAnswers": {
+        "type": "object",
+        "description": "Answers by item: true or false, a value of an option, a list of those,\na number, text or a date (`YYYY-MM-DD`).",
+        "required": [
+          "answers"
+        ],
+        "properties": {
+          "answers": {
+            "type": "object",
+            "additionalProperties": {},
+            "propertyNames": {
+              "type": "string"
+            }
+          }
+        }
+      },
+      "FormApplies": {
+        "type": "object",
+        "description": "Whom the form is meant for. Outside it the form can still be filled;\nthe result says that it was.",
+        "properties": {
+          "below_age_months": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int32",
+            "description": "The first age, in months, that is too old."
+          },
+          "min_age_months": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int32"
+          },
+          "sex": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "additionalProperties": false
+      },
+      "FormAuthor": {
+        "type": "string",
+        "description": "Who may fill a form.",
+        "enum": [
+          "staff",
+          "doctor"
+        ]
+      },
+      "FormBand": {
+        "type": "object",
+        "description": "What a range of a score means; both ends belong to it.",
+        "required": [
+          "label",
+          "level"
+        ],
+        "properties": {
+          "advice": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "label": {
+            "type": "string"
+          },
+          "level": {
+            "$ref": "#/components/schemas/FormLevel"
+          },
+          "max": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int32"
+          },
+          "min": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int32"
+          }
+        },
+        "additionalProperties": false
+      },
+      "FormCategory": {
+        "type": "string",
+        "enum": [
+          "screening"
+        ]
+      },
+      "FormCheck": {
+        "type": "object",
+        "description": "What answers come to, without saving them.",
+        "required": [
+          "asked",
+          "missing",
+          "invalid",
+          "answers"
+        ],
+        "properties": {
+          "answers": {
+            "type": "object",
+            "description": "The answers as they would be saved, with calculated ones.",
+            "additionalProperties": {},
+            "propertyNames": {
+              "type": "string"
+            }
+          },
+          "asked": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "The questions that apply, given the answers so far. Empty when an\nanswer is invalid."
+          },
+          "invalid": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/FormAnswerError"
+            },
+            "description": "Answers that cannot be saved."
+          },
+          "missing": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Required questions still open."
+          },
+          "result": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/FormResult"
+              }
+            ]
+          }
+        }
+      },
+      "FormCorrection": {
+        "type": "object",
+        "required": [
+          "answers",
+          "reason"
+        ],
+        "properties": {
+          "answers": {
+            "type": "object",
+            "additionalProperties": {},
+            "propertyNames": {
+              "type": "string"
+            }
+          },
+          "reason": {
+            "type": "string"
+          }
+        }
+      },
+      "FormDefinition": {
+        "type": "object",
+        "required": [
+          "code",
+          "title",
+          "category",
+          "group",
+          "sources",
+          "sections"
+        ],
+        "properties": {
+          "alerts": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/FormRule"
+            },
+            "description": "Every rule that holds is shown."
+          },
+          "applies": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/FormApplies"
+              }
+            ]
+          },
+          "author": {
+            "$ref": "#/components/schemas/FormAuthor"
+          },
+          "category": {
+            "$ref": "#/components/schemas/FormCategory"
+          },
+          "code": {
+            "type": "string"
+          },
+          "conclusions": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/FormRule"
+            },
+            "description": "The first rule that holds is the conclusion. Without one, the first\nscore's band is."
+          },
+          "description": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "group": {
+            "type": "string",
+            "description": "Groups the form in lists: \"Gizi\", \"Kanker\"."
+          },
+          "licensed": {
+            "type": "boolean",
+            "description": "The wording belongs to someone else, so the form takes scores only."
+          },
+          "scores": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/FormScore"
+            }
+          },
+          "sections": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/FormSection"
+            }
+          },
+          "sources": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/FormSource"
+            }
+          },
+          "title": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false
+      },
+      "FormEntry": {
+        "type": "object",
+        "description": "A record in a list.",
+        "required": [
+          "id",
+          "visit_id",
+          "form",
+          "title",
+          "category",
+          "status",
+          "author_name",
+          "is_mine",
+          "created_at"
+        ],
+        "properties": {
+          "author_name": {
+            "type": "string"
+          },
+          "author_profession": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "category": {
+            "$ref": "#/components/schemas/FormCategory"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "form": {
+            "type": "string"
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "is_mine": {
+            "type": "boolean"
+          },
+          "level": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/FormLevel"
+              }
+            ]
+          },
+          "outcome": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "The conclusion; empty while a draft is incomplete."
+          },
+          "replaced_by": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid",
+            "description": "A later record corrects this one."
+          },
+          "signed_at": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
+          "status": {
+            "$ref": "#/components/schemas/FormStatus"
+          },
+          "title": {
+            "type": "string"
+          },
+          "visit_id": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      },
+      "FormFormula": {
+        "type": "string",
+        "enum": [
+          "bmi",
+          "pack_years"
+        ]
+      },
+      "FormInput": {
+        "type": "object",
+        "required": [
+          "form",
+          "answers"
+        ],
+        "properties": {
+          "answers": {
+            "type": "object",
+            "additionalProperties": {},
+            "propertyNames": {
+              "type": "string"
+            }
+          },
+          "form": {
+            "type": "string",
+            "description": "Code of the form."
+          },
+          "sign": {
+            "type": "boolean",
+            "description": "Signs at once; otherwise the record stays a draft."
+          }
+        }
+      },
+      "FormItem": {
+        "type": "object",
+        "required": [
+          "id",
+          "label",
+          "kind"
+        ],
+        "properties": {
+          "decimals": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Digits after the decimal separator; whole numbers by default.",
+            "minimum": 0
+          },
+          "formula": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/FormFormula"
+              }
+            ]
+          },
+          "from": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "The answers a formula works on, in its order."
+          },
+          "hint": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "id": {
+            "type": "string"
+          },
+          "kind": {
+            "$ref": "#/components/schemas/FormItemKind"
+          },
+          "label": {
+            "type": "string"
+          },
+          "max": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "format": "double"
+          },
+          "min": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "format": "double"
+          },
+          "optional": {
+            "type": "boolean",
+            "description": "Questions may be left open."
+          },
+          "options": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/FormOption"
+            }
+          },
+          "points": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/FormPoints"
+            },
+            "description": "The first that holds gives the points."
+          },
+          "show_if": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "description": "Asked only when this holds."
+          },
+          "unit": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "vital": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "The vital sign that fills the answer at first (`weight`, `systolic`)."
+          }
+        },
+        "additionalProperties": false
+      },
+      "FormItemKind": {
+        "type": "string",
+        "enum": [
+          "yes_no",
+          "choice",
+          "multi",
+          "number",
+          "text",
+          "long_text",
+          "date",
+          "calculated"
+        ]
+      },
+      "FormLevel": {
+        "type": "string",
+        "description": "How much attention a result needs.",
+        "enum": [
+          "normal",
+          "low",
+          "moderate",
+          "high",
+          "critical"
+        ]
+      },
+      "FormOption": {
+        "type": "object",
+        "required": [
+          "value",
+          "label"
+        ],
+        "properties": {
+          "label": {
+            "type": "string"
+          },
+          "score": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int32"
+          },
+          "value": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false
+      },
+      "FormOutcome": {
+        "type": "object",
+        "required": [
+          "label",
+          "level"
+        ],
+        "properties": {
+          "advice": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "label": {
+            "type": "string"
+          },
+          "level": {
+            "$ref": "#/components/schemas/FormLevel"
+          }
+        }
+      },
+      "FormPoints": {
+        "type": "object",
+        "description": "Points of a number, yes/no answer or anything a condition can test.",
+        "required": [
+          "when",
+          "score"
+        ],
+        "properties": {
+          "score": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "when": {
+            "type": "object"
+          }
+        },
+        "additionalProperties": false
+      },
+      "FormRecap": {
+        "type": "object",
+        "required": [
+          "form",
+          "title",
+          "level",
+          "records",
+          "patients"
+        ],
+        "properties": {
+          "form": {
+            "type": "string"
+          },
+          "level": {
+            "$ref": "#/components/schemas/FormLevel"
+          },
+          "patients": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "records": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "title": {
+            "type": "string"
+          }
+        }
+      },
+      "FormRecord": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/FormEntry"
+          },
+          {
+            "type": "object",
+            "required": [
+              "patient",
+              "unit_name",
+              "visit_date",
+              "age_months",
+              "definition",
+              "asked",
+              "answers",
+              "result",
+              "editable"
+            ],
+            "properties": {
+              "age_months": {
+                "type": "integer",
+                "format": "int32",
+                "description": "Age in months on the day of the visit, as scoring uses it."
+              },
+              "answers": {
+                "type": "object",
+                "additionalProperties": {},
+                "propertyNames": {
+                  "type": "string"
+                }
+              },
+              "asked": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                },
+                "description": "The questions that applied."
+              },
+              "correction_reason": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "definition": {
+                "$ref": "#/components/schemas/FormDefinition"
+              },
+              "editable": {
+                "type": "boolean",
+                "description": "The viewer may still change, correct or void it."
+              },
+              "patient": {
+                "$ref": "#/components/schemas/PatientSummary"
+              },
+              "replaces": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "format": "uuid"
+              },
+              "result": {
+                "$ref": "#/components/schemas/FormResult"
+              },
+              "unit_name": {
+                "type": "string"
+              },
+              "visit_date": {
+                "type": "string",
+                "format": "date"
+              },
+              "void_reason": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "voided_at": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "format": "date-time"
+              },
+              "voided_by_name": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
+            }
+          }
+        ],
+        "description": "A record with the form it was filled with."
+      },
+      "FormRegister": {
+        "type": "object",
+        "description": "Signed forms of a period: how many at each level, and the records.",
+        "required": [
+          "from",
+          "to",
+          "recap",
+          "total",
+          "items"
+        ],
+        "properties": {
+          "from": {
+            "type": "string",
+            "format": "date"
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/FormRegisterEntry"
+            },
+            "description": "The newest records, at most 2000; `total` counts them all."
+          },
+          "recap": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/FormRecap"
+            }
+          },
+          "to": {
+            "type": "string",
+            "format": "date"
+          },
+          "total": {
+            "type": "integer",
+            "format": "int64"
+          }
+        }
+      },
+      "FormRegisterEntry": {
+        "type": "object",
+        "required": [
+          "id",
+          "visit_id",
+          "patient_id",
+          "mrn",
+          "patient_name",
+          "sex",
+          "age_years",
+          "visit_date",
+          "unit_name",
+          "form",
+          "title",
+          "outcome",
+          "level",
+          "author_name"
+        ],
+        "properties": {
+          "age_years": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "author_name": {
+            "type": "string"
+          },
+          "form": {
+            "type": "string"
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "level": {
+            "$ref": "#/components/schemas/FormLevel"
+          },
+          "mrn": {
+            "type": "string"
+          },
+          "outcome": {
+            "type": "string"
+          },
+          "patient_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "patient_name": {
+            "type": "string"
+          },
+          "sex": {
+            "$ref": "#/components/schemas/Sex"
+          },
+          "signed_at": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
+          "title": {
+            "type": "string"
+          },
+          "unit_name": {
+            "type": "string"
+          },
+          "visit_date": {
+            "type": "string",
+            "format": "date"
+          },
+          "visit_id": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      },
+      "FormResult": {
+        "type": "object",
+        "required": [
+          "scores",
+          "alerts",
+          "outside_group"
+        ],
+        "properties": {
+          "alerts": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/FormOutcome"
+            }
+          },
+          "conclusion": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/FormOutcome"
+              }
+            ]
+          },
+          "outside_group": {
+            "type": "boolean",
+            "description": "The patient is outside the group the form is meant for."
+          },
+          "scores": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/FormScoreResult"
+            }
+          }
+        }
+      },
+      "FormRule": {
+        "type": "object",
+        "required": [
+          "when",
+          "label",
+          "level"
+        ],
+        "properties": {
+          "advice": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "label": {
+            "type": "string"
+          },
+          "level": {
+            "$ref": "#/components/schemas/FormLevel"
+          },
+          "when": {
+            "type": "object"
+          }
+        },
+        "additionalProperties": false
+      },
+      "FormScore": {
+        "type": "object",
+        "required": [
+          "id",
+          "label"
+        ],
+        "properties": {
+          "add_age_years": {
+            "type": "boolean",
+            "description": "The patient's age in years is added to the score."
+          },
+          "bands": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/FormBand"
+            }
+          },
+          "extra": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/FormPoints"
+            },
+            "description": "Points that do not come from an answer, such as age."
+          },
+          "id": {
+            "type": "string"
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "The items it adds up; every item with points when left out."
+          },
+          "label": {
+            "type": "string"
+          },
+          "sum": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Number answers added as they are, such as the scores of scales."
+          }
+        },
+        "additionalProperties": false
+      },
+      "FormScoreResult": {
+        "type": "object",
+        "required": [
+          "id",
+          "label",
+          "value"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "label": {
+            "type": "string"
+          },
+          "outcome": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/FormOutcome",
+                "description": "What the value means, when the form says so."
+              }
+            ]
+          },
+          "value": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
+      },
+      "FormSection": {
+        "type": "object",
+        "required": [
+          "title",
+          "items"
+        ],
+        "properties": {
+          "hint": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/FormItem"
+            }
+          },
+          "title": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false
+      },
+      "FormSource": {
+        "type": "object",
+        "description": "Where the questions, points and cut-offs come from.",
+        "required": [
+          "citation"
+        ],
+        "properties": {
+          "citation": {
+            "type": "string"
+          },
+          "url": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "additionalProperties": false
+      },
+      "FormStatus": {
+        "type": "string",
+        "description": "A clinical form record. A voided one was entered in error.",
+        "enum": [
+          "draft",
+          "signed",
+          "voided"
+        ]
+      },
+      "FormSummary": {
+        "type": "object",
+        "description": "A form in the list of forms to fill.",
+        "required": [
+          "code",
+          "title",
+          "category",
+          "group",
+          "author",
+          "licensed"
+        ],
+        "properties": {
+          "applies": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/FormApplies"
+              }
+            ]
+          },
+          "author": {
+            "$ref": "#/components/schemas/FormAuthor"
+          },
+          "category": {
+            "$ref": "#/components/schemas/FormCategory"
+          },
+          "code": {
+            "type": "string"
+          },
+          "description": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "group": {
+            "type": "string"
+          },
+          "licensed": {
+            "type": "boolean",
+            "description": "Takes scores only, because the wording belongs to someone else."
+          },
+          "title": {
+            "type": "string"
+          }
+        }
+      },
+      "FormUpdate": {
+        "type": "object",
+        "required": [
+          "answers"
+        ],
+        "properties": {
+          "answers": {
+            "type": "object",
+            "additionalProperties": {},
+            "propertyNames": {
+              "type": "string"
+            }
+          },
+          "sign": {
+            "type": "boolean"
+          }
+        }
+      },
+      "FormVoid": {
+        "type": "object",
+        "required": [
+          "reason"
+        ],
+        "properties": {
+          "reason": {
+            "type": "string"
+          }
+        }
+      },
       "Health": {
         "type": "object",
         "required": [
@@ -25676,6 +27446,164 @@
                     "type": "string"
                   },
                   "description": "The FHIR resource types the party may read."
+                }
+              }
+            }
+          }
+        }
+      },
+      "List_FormEntry": {
+        "type": "object",
+        "description": "Wrapper for list responses, leaving room for a cursor later.",
+        "required": [
+          "items"
+        ],
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "description": "A record in a list.",
+              "required": [
+                "id",
+                "visit_id",
+                "form",
+                "title",
+                "category",
+                "status",
+                "author_name",
+                "is_mine",
+                "created_at"
+              ],
+              "properties": {
+                "author_name": {
+                  "type": "string"
+                },
+                "author_profession": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "category": {
+                  "$ref": "#/components/schemas/FormCategory"
+                },
+                "created_at": {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                "form": {
+                  "type": "string"
+                },
+                "id": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "is_mine": {
+                  "type": "boolean"
+                },
+                "level": {
+                  "oneOf": [
+                    {
+                      "type": "null"
+                    },
+                    {
+                      "$ref": "#/components/schemas/FormLevel"
+                    }
+                  ]
+                },
+                "outcome": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "description": "The conclusion; empty while a draft is incomplete."
+                },
+                "replaced_by": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "format": "uuid",
+                  "description": "A later record corrects this one."
+                },
+                "signed_at": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "format": "date-time"
+                },
+                "status": {
+                  "$ref": "#/components/schemas/FormStatus"
+                },
+                "title": {
+                  "type": "string"
+                },
+                "visit_id": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            }
+          }
+        }
+      },
+      "List_FormSummary": {
+        "type": "object",
+        "description": "Wrapper for list responses, leaving room for a cursor later.",
+        "required": [
+          "items"
+        ],
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "description": "A form in the list of forms to fill.",
+              "required": [
+                "code",
+                "title",
+                "category",
+                "group",
+                "author",
+                "licensed"
+              ],
+              "properties": {
+                "applies": {
+                  "oneOf": [
+                    {
+                      "type": "null"
+                    },
+                    {
+                      "$ref": "#/components/schemas/FormApplies"
+                    }
+                  ]
+                },
+                "author": {
+                  "$ref": "#/components/schemas/FormAuthor"
+                },
+                "category": {
+                  "$ref": "#/components/schemas/FormCategory"
+                },
+                "code": {
+                  "type": "string"
+                },
+                "description": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "group": {
+                  "type": "string"
+                },
+                "licensed": {
+                  "type": "boolean",
+                  "description": "Takes scores only, because the wording belongs to someone else."
+                },
+                "title": {
+                  "type": "string"
                 }
               }
             }

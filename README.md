@@ -30,6 +30,7 @@ crates/
   app/            use cases: permissions, transactions, audit
   domain/         entities and rules, no I/O
   db/             SQLx repositories and migrations
+  clinical-forms/ screenings and other clinical forms as data, with their scoring
   auth/           Argon2id, TOTP, session tokens, column encryption, per-facility authorization
   audit/          audit log with a hash chain
   worker/         background jobs on Redis Streams

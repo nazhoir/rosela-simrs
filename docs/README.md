@@ -8,6 +8,7 @@
 - [BPJS VClaim: connecting a facility, SEP and control letters](bpjs.md)
 - [Bank payments: virtual accounts, QRIS and reconciliation over SNAP BI](payments.md)
 - [Desktop counter, kiosk and their devices](devices.md)
+- [Clinical forms: screenings as data, scoring and records](clinical-forms.md)
 - [Mobile app for doctors and nurses](mobile.md)
 - [UI components: shadcn-svelte in packages/ui](ui.md)
 - [Importing from SIMRS-Khanza](khanza-import.md)

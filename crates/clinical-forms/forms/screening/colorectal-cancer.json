@@ -1,0 +1,225 @@
+{
+	"code": "colorectal_cancer",
+	"title": "Skrining kanker kolorektal (APCS)",
+	"category": "screening",
+	"group": "Kanker",
+	"applies": {
+		"min_age_months": 216
+	},
+	"sources": [
+		{
+			"citation": "Yeoh KG, dkk. The Asia-Pacific Colorectal Screening score: a validated tool that stratifies risk for colorectal advanced neoplasia in asymptomatic Asian subjects. Gut 2011;60:1236-1241",
+			"url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC5587841"
+		}
+	],
+	"sections": [
+		{
+			"title": "Faktor risiko",
+			"items": [
+				{
+					"id": "family_history",
+					"label": "Orang tua, saudara atau anak sakit kanker kolorektal",
+					"kind": "choice",
+					"options": [
+						{
+							"value": "no",
+							"label": "Tidak",
+							"score": 0
+						},
+						{
+							"value": "yes",
+							"label": "Ya",
+							"score": 2
+						}
+					]
+				},
+				{
+					"id": "smoking",
+					"label": "Merokok",
+					"kind": "choice",
+					"options": [
+						{
+							"value": "never",
+							"label": "Tidak pernah",
+							"score": 0
+						},
+						{
+							"value": "ever",
+							"label": "Pernah atau masih",
+							"score": 1
+						}
+					]
+				},
+				{
+					"id": "polyp",
+					"label": "Pernah punya polip adenoma",
+					"kind": "yes_no"
+				},
+				{
+					"id": "resection",
+					"label": "Pernah operasi kanker kolorektal",
+					"kind": "yes_no"
+				},
+				{
+					"id": "ibd",
+					"label": "Radang usus kronik",
+					"kind": "yes_no"
+				}
+			]
+		},
+		{
+			"title": "Gejala dan pemeriksaan",
+			"items": [
+				{
+					"id": "blood_in_stool",
+					"label": "BAB berdarah",
+					"kind": "yes_no"
+				},
+				{
+					"id": "bowel_change",
+					"label": "Pola BAB berubah lebih dari 6 minggu",
+					"kind": "yes_no"
+				},
+				{
+					"id": "rectal_exam",
+					"label": "Colok dubur",
+					"kind": "choice",
+					"options": [
+						{
+							"value": "not_done",
+							"label": "Tidak dilakukan"
+						},
+						{
+							"value": "normal",
+							"label": "Normal"
+						},
+						{
+							"value": "mass",
+							"label": "Teraba massa atau ada darah"
+						}
+					]
+				},
+				{
+					"id": "occult_blood",
+					"label": "Darah samar feses",
+					"kind": "choice",
+					"options": [
+						{
+							"value": "not_done",
+							"label": "Tidak dilakukan"
+						},
+						{
+							"value": "negative",
+							"label": "Negatif"
+						},
+						{
+							"value": "positive",
+							"label": "Positif"
+						}
+					]
+				},
+				{
+					"id": "note",
+					"label": "Keterangan",
+					"kind": "long_text",
+					"optional": true
+				}
+			]
+		}
+	],
+	"scores": [
+		{
+			"id": "apcs",
+			"label": "Skor APCS",
+			"extra": [
+				{
+					"when": {
+						"sex": "male"
+					},
+					"score": 1
+				},
+				{
+					"when": {
+						"age_months": true,
+						"gte": 600,
+						"lt": 840
+					},
+					"score": 2
+				},
+				{
+					"when": {
+						"age_months": true,
+						"gte": 840
+					},
+					"score": 3
+				}
+			],
+			"bands": [
+				{
+					"min": 0,
+					"max": 1,
+					"label": "Risiko rendah",
+					"level": "normal"
+				},
+				{
+					"min": 2,
+					"max": 3,
+					"label": "Risiko sedang",
+					"level": "moderate",
+					"advice": "Lakukan tes darah samar feses."
+				},
+				{
+					"min": 4,
+					"max": 7,
+					"label": "Risiko tinggi",
+					"level": "high",
+					"advice": "Anjurkan kolonoskopi."
+				}
+			]
+		}
+	],
+	"conclusions": [
+		{
+			"when": {
+				"item": "rectal_exam",
+				"is": "mass"
+			},
+			"label": "Curiga kanker kolorektal",
+			"level": "critical",
+			"advice": "Rujuk segera untuk kolonoskopi dan biopsi."
+		},
+		{
+			"when": {
+				"any": [
+					{
+						"item": "blood_in_stool",
+						"is": true
+					},
+					{
+						"item": "bowel_change",
+						"is": true
+					},
+					{
+						"item": "occult_blood",
+						"is": "positive"
+					},
+					{
+						"item": "polyp",
+						"is": true
+					},
+					{
+						"item": "resection",
+						"is": true
+					},
+					{
+						"item": "ibd",
+						"is": true
+					}
+				]
+			},
+			"label": "Perlu kolonoskopi",
+			"level": "high",
+			"advice": "Rujuk untuk kolonoskopi."
+		}
+	]
+}

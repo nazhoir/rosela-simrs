@@ -1,0 +1,203 @@
+{
+	"code": "hypertension",
+	"title": "Skrining hipertensi",
+	"category": "screening",
+	"group": "Penyakit tidak menular",
+	"applies": {
+		"min_age_months": 216
+	},
+	"sources": [
+		{
+			"citation": "Unger T, dkk. 2020 International Society of Hypertension Global Hypertension Practice Guidelines. Hypertension 2020;75:1334-1357"
+		},
+		{
+			"citation": "Perhimpunan Dokter Hipertensi Indonesia. Konsensus Penatalaksanaan Hipertensi 2021"
+		}
+	],
+	"sections": [
+		{
+			"title": "Faktor risiko",
+			"items": [
+				{
+					"id": "known",
+					"label": "Pernah dinyatakan hipertensi",
+					"kind": "yes_no"
+				},
+				{
+					"id": "treated",
+					"label": "Sedang minum obat hipertensi",
+					"kind": "yes_no",
+					"show_if": {
+						"item": "known",
+						"is": true
+					}
+				},
+				{
+					"id": "family_history",
+					"label": "Orang tua atau saudara kandung hipertensi",
+					"kind": "yes_no"
+				},
+				{
+					"id": "smoker",
+					"label": "Merokok",
+					"kind": "yes_no"
+				},
+				{
+					"id": "salty_food",
+					"label": "Sering makan asin",
+					"kind": "yes_no"
+				},
+				{
+					"id": "inactive",
+					"label": "Aktivitas fisik kurang dari 150 menit seminggu",
+					"kind": "yes_no"
+				},
+				{
+					"id": "low_fruit",
+					"label": "Kurang makan buah dan sayur",
+					"kind": "yes_no"
+				},
+				{
+					"id": "poor_sleep",
+					"label": "Kurang istirahat",
+					"kind": "yes_no"
+				}
+			]
+		},
+		{
+			"title": "Tekanan darah",
+			"hint": "Rata-rata dua pengukuran dengan jarak 1 sampai 2 menit, setelah pasien duduk tenang 5 menit.",
+			"items": [
+				{
+					"id": "systolic",
+					"label": "Sistolik",
+					"kind": "number",
+					"unit": "mmHg",
+					"min": 50,
+					"max": 300,
+					"vital": "systolic"
+				},
+				{
+					"id": "diastolic",
+					"label": "Diastolik",
+					"kind": "number",
+					"unit": "mmHg",
+					"min": 20,
+					"max": 200,
+					"vital": "diastolic"
+				},
+				{
+					"id": "note",
+					"label": "Keterangan",
+					"kind": "long_text",
+					"optional": true
+				}
+			]
+		}
+	],
+	"conclusions": [
+		{
+			"when": {
+				"any": [
+					{
+						"item": "systolic",
+						"gte": 180
+					},
+					{
+						"item": "diastolic",
+						"gte": 110
+					}
+				]
+			},
+			"label": "Tekanan darah sangat tinggi",
+			"level": "critical",
+			"advice": "Periksa tanda kerusakan organ. Bila ada, tangani sebagai hipertensi emergensi."
+		},
+		{
+			"when": {
+				"any": [
+					{
+						"item": "systolic",
+						"gte": 160
+					},
+					{
+						"item": "diastolic",
+						"gte": 100
+					}
+				]
+			},
+			"label": "Hipertensi derajat 2",
+			"level": "high",
+			"advice": "Rujuk ke dokter untuk memulai obat."
+		},
+		{
+			"when": {
+				"any": [
+					{
+						"item": "systolic",
+						"gte": 140
+					},
+					{
+						"item": "diastolic",
+						"gte": 90
+					}
+				]
+			},
+			"label": "Hipertensi derajat 1",
+			"level": "high",
+			"advice": "Pastikan dengan pengukuran ulang di hari lain dan rujuk ke dokter."
+		},
+		{
+			"when": {
+				"any": [
+					{
+						"item": "systolic",
+						"gte": 130
+					},
+					{
+						"item": "diastolic",
+						"gte": 85
+					}
+				]
+			},
+			"label": "Normal tinggi",
+			"level": "moderate",
+			"advice": "Ubah gaya hidup dan ukur ulang dalam 3 bulan."
+		},
+		{
+			"when": {
+				"otherwise": true
+			},
+			"label": "Normal",
+			"level": "normal",
+			"advice": "Ukur ulang setiap tahun."
+		}
+	],
+	"alerts": [
+		{
+			"when": {
+				"all": [
+					{
+						"item": "systolic",
+						"gte": 140
+					},
+					{
+						"item": "diastolic",
+						"lt": 90
+					}
+				]
+			},
+			"label": "Hipertensi sistolik terisolasi",
+			"level": "moderate"
+		},
+		{
+			"when": {
+				"item": "systolic",
+				"lt": 90
+			},
+			"label": "Tekanan darah rendah",
+			"level": "high",
+			"advice": "Nilai keadaan umum pasien."
+		}
+	]
+}
