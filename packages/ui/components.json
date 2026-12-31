@@ -4,7 +4,7 @@
 	"aliases": {
 		"components": "@rosela/ui/components",
 		"utils": "@rosela/ui/utils",
-		"ui": "@rosela/ui/components",
+		"ui": "@rosela/ui/components/ui",
 		"hooks": "@rosela/ui/hooks",
 		"lib": "@rosela/ui"
 	},

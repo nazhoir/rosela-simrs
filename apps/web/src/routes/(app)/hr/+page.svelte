@@ -5,7 +5,7 @@
 <script lang="ts">
 	import type { Schemas } from '@rosela/api-client';
 	import { errorText, t } from '@rosela/i18n';
-	import { Badge, Button, Card, Dialog, Field, Input, Select } from '@rosela/ui';
+	import { Badge, Button, Card, Checkbox, Dialog, Field, Input, Select, Table } from '@rosela/ui';
 	import { api } from '#lib/api.js';
 	import FormActions from '#lib/components/form-actions.svelte';
 	import FormError from '#lib/components/form-error.svelte';
@@ -271,24 +271,24 @@
 	{#if roster}
 		<Card title="Jadwal dinas {formatDate(roster.from)} sampai {formatDate(roster.to)}">
 			<div class="overflow-x-auto">
-				<table class="w-full text-sm">
-					<thead class="text-left text-xs text-muted-foreground">
-						<tr>
-							<th class="px-2 py-1">Pegawai</th>
+				<Table.Root class="w-full text-sm">
+					<Table.Header class="text-left text-xs text-muted-foreground">
+						<Table.Row>
+							<Table.Head class="px-2 py-1">Pegawai</Table.Head>
 							{#each days as d (d)}
-								<th class="px-2 py-1">{weekday(d)} {d.slice(8)}</th>
+								<Table.Head class="px-2 py-1">{weekday(d)} {d.slice(8)}</Table.Head>
 							{/each}
-						</tr>
-					</thead>
-					<tbody>
+						</Table.Row>
+					</Table.Header>
+					<Table.Body>
 						{#each roster.staff as s (s.id)}
-							<tr class="border-t">
-								<td class="px-2 py-1">
+							<Table.Row class="border-t">
+								<Table.Cell class="px-2 py-1">
 									{s.full_name}
 									<span class="block text-xs text-muted-foreground">{s.profession}</span>
-								</td>
+								</Table.Cell>
 								{#each days as d (d)}
-									<td class="px-1 py-1">
+									<Table.Cell class="px-1 py-1">
 										{#if onLeave(s.id, d)}
 											<Badge tone="primary">{t(`hr.leave.kind.${onLeave(s.id, d)!.kind}`)}</Badge>
 										{:else if can.manage}
@@ -305,12 +305,12 @@
 										{:else}
 											{roster.shifts.find((x) => x.id === cell(s.id, d))?.code ?? '-'}
 										{/if}
-									</td>
+									</Table.Cell>
 								{/each}
-							</tr>
+							</Table.Row>
 						{/each}
-					</tbody>
-				</table>
+					</Table.Body>
+				</Table.Root>
 			</div>
 		</Card>
 	{/if}
@@ -322,30 +322,36 @@
 		<Field label="Sampai" id="att-to"><Input id="att-to" type="date" bind:value={attTo} /></Field>
 	</div>
 	<Card title="Presensi">
-		<table class="w-full text-sm">
-			<thead class="text-left text-xs text-muted-foreground">
-				<tr>
-					<th class="px-2 py-1">Tanggal</th>
-					<th class="px-2 py-1">Pegawai</th>
-					<th class="px-2 py-1">Shift</th>
-					<th class="px-2 py-1">Masuk</th>
-					<th class="px-2 py-1">Pulang</th>
-					<th class="px-2 py-1 text-right">Terlambat</th>
-					<th class="px-2 py-1 text-right">Pulang cepat</th>
-					<th class="px-2 py-1"></th>
-				</tr>
-			</thead>
-			<tbody>
+		<Table.Root class="w-full text-sm">
+			<Table.Header class="text-left text-xs text-muted-foreground">
+				<Table.Row>
+					<Table.Head class="px-2 py-1">Tanggal</Table.Head>
+					<Table.Head class="px-2 py-1">Pegawai</Table.Head>
+					<Table.Head class="px-2 py-1">Shift</Table.Head>
+					<Table.Head class="px-2 py-1">Masuk</Table.Head>
+					<Table.Head class="px-2 py-1">Pulang</Table.Head>
+					<Table.Head class="px-2 py-1 text-right">Terlambat</Table.Head>
+					<Table.Head class="px-2 py-1 text-right">Pulang cepat</Table.Head>
+					<Table.Head class="px-2 py-1"></Table.Head>
+				</Table.Row>
+			</Table.Header>
+			<Table.Body>
 				{#each attendance as a (a.id)}
-					<tr class="border-t">
-						<td class="px-2 py-1">{formatDate(a.day)}</td>
-						<td class="px-2 py-1">{a.employee_name}</td>
-						<td class="px-2 py-1">{a.shift_code ?? '-'}</td>
-						<td class="px-2 py-1">{formatTime(a.clock_in_at)}</td>
-						<td class="px-2 py-1">{a.clock_out_at ? formatTime(a.clock_out_at) : '-'}</td>
-						<td class="px-2 py-1 text-right tabular-nums">{a.late_minutes || ''}</td>
-						<td class="px-2 py-1 text-right tabular-nums">{a.early_minutes || ''}</td>
-						<td class="px-2 py-1 text-right">
+					<Table.Row class="border-t">
+						<Table.Cell class="px-2 py-1">{formatDate(a.day)}</Table.Cell>
+						<Table.Cell class="px-2 py-1">{a.employee_name}</Table.Cell>
+						<Table.Cell class="px-2 py-1">{a.shift_code ?? '-'}</Table.Cell>
+						<Table.Cell class="px-2 py-1">{formatTime(a.clock_in_at)}</Table.Cell>
+						<Table.Cell class="px-2 py-1">
+							{a.clock_out_at ? formatTime(a.clock_out_at) : '-'}
+						</Table.Cell>
+						<Table.Cell class="px-2 py-1 text-right tabular-nums">
+							{a.late_minutes || ''}
+						</Table.Cell>
+						<Table.Cell class="px-2 py-1 text-right tabular-nums">
+							{a.early_minutes || ''}
+						</Table.Cell>
+						<Table.Cell class="px-2 py-1 text-right">
 							{#if a.correction}<Badge tone="neutral">dikoreksi</Badge>{/if}
 							{#if can.approve}
 								<Button
@@ -364,13 +370,17 @@
 									Koreksi
 								</Button>
 							{/if}
-						</td>
-					</tr>
+						</Table.Cell>
+					</Table.Row>
 				{:else}
-					<tr><td class="px-2 py-2 text-muted-foreground" colspan="8">Belum ada presensi.</td></tr>
+					<Table.Row>
+						<Table.Cell class="px-2 py-2 text-muted-foreground" colspan={8}>
+							Belum ada presensi.
+						</Table.Cell>
+					</Table.Row>
 				{/each}
-			</tbody>
-		</table>
+			</Table.Body>
+		</Table.Root>
 	</Card>
 {:else if view === 'leave'}
 	<div class="flex flex-wrap gap-1.5">
@@ -417,36 +427,38 @@
 	<Field label="Bulan" id="month"><Input id="month" type="month" bind:value={month} /></Field>
 	{#if recap}
 		<Card title="Rekap presensi sampai {formatDate(recap.until)}">
-			<table class="w-full text-sm">
-				<thead class="text-left text-xs text-muted-foreground">
-					<tr>
-						<th class="px-2 py-1">Pegawai</th>
-						<th class="px-2 py-1 text-right">Jadwal</th>
-						<th class="px-2 py-1 text-right">Hadir</th>
-						<th class="px-2 py-1 text-right">Tidak hadir</th>
-						<th class="px-2 py-1 text-right">Cuti</th>
-						<th class="px-2 py-1 text-right">Terlambat (kali)</th>
-						<th class="px-2 py-1 text-right">Terlambat (menit)</th>
-						<th class="px-2 py-1 text-right">Pulang cepat (menit)</th>
-					</tr>
-				</thead>
-				<tbody>
+			<Table.Root class="w-full text-sm">
+				<Table.Header class="text-left text-xs text-muted-foreground">
+					<Table.Row>
+						<Table.Head class="px-2 py-1">Pegawai</Table.Head>
+						<Table.Head class="px-2 py-1 text-right">Jadwal</Table.Head>
+						<Table.Head class="px-2 py-1 text-right">Hadir</Table.Head>
+						<Table.Head class="px-2 py-1 text-right">Tidak hadir</Table.Head>
+						<Table.Head class="px-2 py-1 text-right">Cuti</Table.Head>
+						<Table.Head class="px-2 py-1 text-right">Terlambat (kali)</Table.Head>
+						<Table.Head class="px-2 py-1 text-right">Terlambat (menit)</Table.Head>
+						<Table.Head class="px-2 py-1 text-right">Pulang cepat (menit)</Table.Head>
+					</Table.Row>
+				</Table.Header>
+				<Table.Body>
 					{#each recap.rows as r (r.employee.id)}
-						<tr class="border-t">
-							<td class="px-2 py-1">{r.employee.full_name}</td>
-							<td class="px-2 py-1 text-right tabular-nums">{r.rostered}</td>
-							<td class="px-2 py-1 text-right tabular-nums">{r.present}</td>
-							<td class="px-2 py-1 text-right tabular-nums {r.absent ? 'text-destructive' : ''}">
+						<Table.Row class="border-t">
+							<Table.Cell class="px-2 py-1">{r.employee.full_name}</Table.Cell>
+							<Table.Cell class="px-2 py-1 text-right tabular-nums">{r.rostered}</Table.Cell>
+							<Table.Cell class="px-2 py-1 text-right tabular-nums">{r.present}</Table.Cell>
+							<Table.Cell
+								class="px-2 py-1 text-right tabular-nums {r.absent ? 'text-destructive' : ''}"
+							>
 								{r.absent}
-							</td>
-							<td class="px-2 py-1 text-right tabular-nums">{r.on_leave}</td>
-							<td class="px-2 py-1 text-right tabular-nums">{r.late_count}</td>
-							<td class="px-2 py-1 text-right tabular-nums">{r.late_minutes}</td>
-							<td class="px-2 py-1 text-right tabular-nums">{r.early_minutes}</td>
-						</tr>
+							</Table.Cell>
+							<Table.Cell class="px-2 py-1 text-right tabular-nums">{r.on_leave}</Table.Cell>
+							<Table.Cell class="px-2 py-1 text-right tabular-nums">{r.late_count}</Table.Cell>
+							<Table.Cell class="px-2 py-1 text-right tabular-nums">{r.late_minutes}</Table.Cell>
+							<Table.Cell class="px-2 py-1 text-right tabular-nums">{r.early_minutes}</Table.Cell>
+						</Table.Row>
 					{/each}
-				</tbody>
-			</table>
+				</Table.Body>
+			</Table.Root>
 		</Card>
 	{/if}
 {:else}
@@ -460,16 +472,17 @@
 			<ul class="grid gap-1 text-sm">
 				{#each shifts as s (s.id)}
 					<li>
-						<button
+						<Button
+							variant="ghost"
 							type="button"
-							class="w-full rounded-md px-2 py-1 text-left hover:bg-muted"
+							class="h-auto justify-stretch text-left font-normal whitespace-normal w-full rounded-md px-2 py-1 text-left hover:bg-muted"
 							disabled={!can.manage}
 							onclick={() => startShift(s)}
 						>
 							<strong>{s.code}</strong> · {s.name} · {s.starts_at} sampai {s.ends_at}
 							{s.grace_minutes ? `· toleransi ${s.grace_minutes} menit` : ''}
 							{s.is_active ? '' : '· tidak aktif'}
-						</button>
+						</Button>
 					</li>
 				{:else}
 					<li class="text-muted-foreground">Belum ada shift.</li>
@@ -547,7 +560,7 @@
 			</Field>
 		</div>
 		<label class="flex items-center gap-2 text-sm">
-			<input type="checkbox" bind:checked={shiftForm.is_active} /> Aktif
+			<Checkbox bind:checked={shiftForm.is_active} /> Aktif
 		</label>
 		<FormActions loading={busy} oncancel={() => (shifting = false)} />
 	</form>

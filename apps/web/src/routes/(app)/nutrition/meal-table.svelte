@@ -4,7 +4,7 @@
 <script lang="ts">
 	import type { Schemas } from '@rosela/api-client';
 	import { t } from '@rosela/i18n';
-	import { Badge, Button, Select } from '@rosela/ui';
+	import { Badge, Button, Select, Table } from '@rosela/ui';
 	import { sexShort } from '#lib/format.js';
 	import { session } from '#lib/session.svelte.js';
 
@@ -27,38 +27,39 @@
 	const intakes: Schemas['Intake'][] = ['none', 'quarter', 'half', 'three_quarters', 'all'];
 </script>
 
-<table class="w-full text-sm">
-	<thead class="text-left text-xs text-muted-foreground">
-		<tr>
-			<th class="px-2 py-1">Pasien</th>
-			<th class="px-2 py-1">Tempat</th>
-			<th class="px-2 py-1">Diet</th>
-			<th class="px-2 py-1 print:hidden">Penyajian</th>
-		</tr>
-	</thead>
-	<tbody>
+<Table.Root class="w-full text-sm">
+	<Table.Header class="text-left text-xs text-muted-foreground">
+		<Table.Row>
+			<Table.Head class="px-2 py-1">Pasien</Table.Head>
+			<Table.Head class="px-2 py-1">Tempat</Table.Head>
+			<Table.Head class="px-2 py-1">Diet</Table.Head>
+			<Table.Head class="px-2 py-1 print:hidden">Penyajian</Table.Head>
+		</Table.Row>
+	</Table.Header>
+	<Table.Body>
 		{#each entries as e (e.visit_id)}
-			<tr class="border-t align-top">
-				<td class="px-2 py-2">
-					<button
-						class="text-left font-semibold hover:underline"
+			<Table.Row class="border-t align-top">
+				<Table.Cell class="px-2 py-2">
+					<Button
+						variant="link"
+						class="LINK text-foreground text-left font-semibold hover:underline"
 						onclick={() => onopen(e.visit_id)}
 					>
 						{e.patient_name}
-					</button>
+					</Button>
 					<p class="text-xs text-muted-foreground">
 						{e.mrn} · {sexShort(e.sex)} · {e.age_years} tahun
 					</p>
 					{#if e.at_risk}<Badge tone="danger">Risiko malnutrisi</Badge>{/if}
-				</td>
-				<td class="px-2 py-2">
+				</Table.Cell>
+				<Table.Cell class="px-2 py-2">
 					{e.ward_name}<br />
 					<span class="text-xs text-muted-foreground">
 						{e.room_name ?? '-'}
 						{e.bed_code ?? ''}
 					</span>
-				</td>
-				<td class="px-2 py-2">
+				</Table.Cell>
+				<Table.Cell class="px-2 py-2">
 					{#if e.diet_name}
 						<span class="font-medium">{e.diet_name}</span>
 						{#if e.restrictions}<p class="text-xs text-destructive">{e.restrictions}</p>{/if}
@@ -66,8 +67,8 @@
 					{:else}
 						<span class="text-muted-foreground">Belum ada diet</span>
 					{/if}
-				</td>
-				<td class="px-2 py-2 print:hidden">
+				</Table.Cell>
+				<Table.Cell class="px-2 py-2 print:hidden">
 					{#if e.status}
 						<Badge tone={e.status === 'served' ? 'success' : 'neutral'}>
 							{t(`meal.status.${e.status}`)}
@@ -116,14 +117,14 @@
 							</Select>
 						{/if}
 					{/if}
-				</td>
-			</tr>
+				</Table.Cell>
+			</Table.Row>
 		{:else}
-			<tr>
-				<td colspan="4" class="px-2 py-6 text-center text-muted-foreground">
+			<Table.Row>
+				<Table.Cell colspan={4} class="px-2 py-6 text-center text-muted-foreground">
 					Tidak ada pasien rawat inap pada tanggal ini.
-				</td>
-			</tr>
+				</Table.Cell>
+			</Table.Row>
 		{/each}
-	</tbody>
-</table>
+	</Table.Body>
+</Table.Root>

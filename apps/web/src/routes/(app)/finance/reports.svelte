@@ -4,7 +4,7 @@
 <script lang="ts">
 	import type { Schemas } from '@rosela/api-client';
 	import { errorText, formatRupiah } from '@rosela/i18n';
-	import { Button, Card, Select } from '@rosela/ui';
+	import { Button, Card, Select, Table } from '@rosela/ui';
 	import { api } from '#lib/api.js';
 	import ViewSwitch from '#lib/components/view-switch.svelte';
 	import { formatDate } from '#lib/format.js';
@@ -90,120 +90,144 @@
 </div>
 {#snippet rows(list: Schemas['BalanceRow'][])}
 	{#each list as r (r.account_id)}
-		<tr>
-			<td class="py-0.5">{r.code} {r.name}</td>
-			<td class="text-right tabular-nums">{formatRupiah(r.balance)}</td>
-		</tr>
+		<Table.Row>
+			<Table.Cell class="py-0.5">{r.code} {r.name}</Table.Cell>
+			<Table.Cell class="text-right tabular-nums">{formatRupiah(r.balance)}</Table.Cell>
+		</Table.Row>
 	{/each}
 {/snippet}
 {#if report === 'income' && income}
 	<Card title="Laba rugi {formatDate(income.from)} sampai {formatDate(income.to)}">
-		<table class="w-full text-sm">
-			<tbody>
-				<tr><th class="pt-2 text-left" colspan="2">Pendapatan</th></tr>
+		<Table.Root class="w-full text-sm">
+			<Table.Body>
+				<Table.Row>
+					<Table.Head class="pt-2 text-left" colspan={2}>Pendapatan</Table.Head>
+				</Table.Row>
 				{@render rows(income.revenue)}
-				<tr class="border-t font-semibold">
-					<td>Jumlah pendapatan</td>
-					<td class="text-right tabular-nums">{formatRupiah(income.revenue_total)}</td>
-				</tr>
-				<tr><th class="pt-4 text-left" colspan="2">Beban</th></tr>
+				<Table.Row class="border-t font-semibold">
+					<Table.Cell>Jumlah pendapatan</Table.Cell>
+					<Table.Cell class="text-right tabular-nums">
+						{formatRupiah(income.revenue_total)}
+					</Table.Cell>
+				</Table.Row>
+				<Table.Row><Table.Head class="pt-4 text-left" colspan={2}>Beban</Table.Head></Table.Row>
 				{@render rows(income.expense)}
-				<tr class="border-t font-semibold">
-					<td>Jumlah beban</td>
-					<td class="text-right tabular-nums">{formatRupiah(income.expense_total)}</td>
-				</tr>
-				<tr class="border-t-2 text-base font-bold">
-					<td class="pt-2">Laba (rugi) bersih</td>
-					<td class="pt-2 text-right tabular-nums">{formatRupiah(income.net)}</td>
-				</tr>
-			</tbody>
-		</table>
+				<Table.Row class="border-t font-semibold">
+					<Table.Cell>Jumlah beban</Table.Cell>
+					<Table.Cell class="text-right tabular-nums">
+						{formatRupiah(income.expense_total)}
+					</Table.Cell>
+				</Table.Row>
+				<Table.Row class="border-t-2 text-base font-bold">
+					<Table.Cell class="pt-2">Laba (rugi) bersih</Table.Cell>
+					<Table.Cell class="pt-2 text-right tabular-nums">{formatRupiah(income.net)}</Table.Cell>
+				</Table.Row>
+			</Table.Body>
+		</Table.Root>
 	</Card>
 {:else if report === 'balance' && balance}
 	<Card title="Neraca per {formatDate(balance.to)}">
-		<table class="w-full text-sm">
-			<tbody>
-				<tr><th class="text-left" colspan="2">Aset</th></tr>
+		<Table.Root class="w-full text-sm">
+			<Table.Body>
+				<Table.Row><Table.Head class="text-left" colspan={2}>Aset</Table.Head></Table.Row>
 				{@render rows(balance.assets)}
-				<tr class="border-t font-semibold">
-					<td>Jumlah aset</td>
-					<td class="text-right tabular-nums">{formatRupiah(balance.assets_total)}</td>
-				</tr>
-				<tr><th class="pt-4 text-left" colspan="2">Kewajiban</th></tr>
+				<Table.Row class="border-t font-semibold">
+					<Table.Cell>Jumlah aset</Table.Cell>
+					<Table.Cell class="text-right tabular-nums">
+						{formatRupiah(balance.assets_total)}
+					</Table.Cell>
+				</Table.Row>
+				<Table.Row><Table.Head class="pt-4 text-left" colspan={2}>Kewajiban</Table.Head></Table.Row>
 				{@render rows(balance.liabilities)}
-				<tr><th class="pt-4 text-left" colspan="2">Ekuitas</th></tr>
+				<Table.Row><Table.Head class="pt-4 text-left" colspan={2}>Ekuitas</Table.Head></Table.Row>
 				{@render rows(balance.equity)}
-				<tr>
-					<td class="py-0.5">Laba ditahan dan laba berjalan</td>
-					<td class="text-right tabular-nums">{formatRupiah(balance.retained_earnings)}</td>
-				</tr>
-				<tr class="border-t font-semibold">
-					<td>Jumlah kewajiban dan ekuitas</td>
-					<td class="text-right tabular-nums">
+				<Table.Row>
+					<Table.Cell class="py-0.5">Laba ditahan dan laba berjalan</Table.Cell>
+					<Table.Cell class="text-right tabular-nums">
+						{formatRupiah(balance.retained_earnings)}
+					</Table.Cell>
+				</Table.Row>
+				<Table.Row class="border-t font-semibold">
+					<Table.Cell>Jumlah kewajiban dan ekuitas</Table.Cell>
+					<Table.Cell class="text-right tabular-nums">
 						{formatRupiah(balance.liabilities_and_equity_total)}
-					</td>
-				</tr>
-			</tbody>
-		</table>
+					</Table.Cell>
+				</Table.Row>
+			</Table.Body>
+		</Table.Root>
 	</Card>
 {:else if report === 'trial' && trial}
 	<Card title="Neraca saldo per {formatDate(trial.to)}">
-		<table class="w-full text-sm">
-			<thead class="text-left text-xs text-muted-foreground">
-				<tr><th>Akun</th><th class="text-right">Debit</th><th class="text-right">Kredit</th></tr>
-			</thead>
-			<tbody>
+		<Table.Root class="w-full text-sm">
+			<Table.Header class="text-left text-xs text-muted-foreground">
+				<Table.Row>
+					<Table.Head>Akun</Table.Head><Table.Head class="text-right">Debit</Table.Head><Table.Head
+						class="text-right"
+					>
+						Kredit
+					</Table.Head>
+				</Table.Row>
+			</Table.Header>
+			<Table.Body>
 				{#each trial.rows as r (r.account_id)}
-					<tr>
-						<td class="py-0.5">{r.code} {r.name}</td>
-						<td class="text-right tabular-nums">
+					<Table.Row>
+						<Table.Cell class="py-0.5">{r.code} {r.name}</Table.Cell>
+						<Table.Cell class="text-right tabular-nums">
 							{netOf(r) >= 0 ? formatRupiah(netOf(r).toFixed(2)) : ''}
-						</td>
-						<td class="text-right tabular-nums">
+						</Table.Cell>
+						<Table.Cell class="text-right tabular-nums">
 							{netOf(r) < 0 ? formatRupiah((-netOf(r)).toFixed(2)) : ''}
-						</td>
-					</tr>
+						</Table.Cell>
+					</Table.Row>
 				{/each}
-				<tr class="border-t font-semibold">
-					<td>Jumlah</td>
-					<td class="text-right tabular-nums">{formatRupiah(trial.debit_total)}</td>
-					<td class="text-right tabular-nums">{formatRupiah(trial.credit_total)}</td>
-				</tr>
-			</tbody>
-		</table>
+				<Table.Row class="border-t font-semibold">
+					<Table.Cell>Jumlah</Table.Cell>
+					<Table.Cell class="text-right tabular-nums">{formatRupiah(trial.debit_total)}</Table.Cell>
+					<Table.Cell class="text-right tabular-nums">
+						{formatRupiah(trial.credit_total)}
+					</Table.Cell>
+				</Table.Row>
+			</Table.Body>
+		</Table.Root>
 	</Card>
 {:else if report === 'ledger' && ledger}
 	<Card title="Buku besar {ledger.account.code} {ledger.account.name}">
-		<table class="w-full text-sm">
-			<thead class="text-left text-xs text-muted-foreground">
-				<tr>
-					<th>Tanggal</th><th>Jurnal</th><th class="text-right">Debit</th>
-					<th class="text-right">Kredit</th><th class="text-right">Saldo</th>
-				</tr>
-			</thead>
-			<tbody>
-				<tr>
-					<td colspan="4">Saldo awal</td>
-					<td class="text-right tabular-nums">{formatRupiah(ledger.opening)}</td>
-				</tr>
+		<Table.Root class="w-full text-sm">
+			<Table.Header class="text-left text-xs text-muted-foreground">
+				<Table.Row>
+					<Table.Head>Tanggal</Table.Head><Table.Head>Jurnal</Table.Head><Table.Head
+						class="text-right"
+					>
+						Debit
+					</Table.Head>
+					<Table.Head class="text-right">Kredit</Table.Head><Table.Head class="text-right">
+						Saldo
+					</Table.Head>
+				</Table.Row>
+			</Table.Header>
+			<Table.Body>
+				<Table.Row>
+					<Table.Cell colspan={4}>Saldo awal</Table.Cell>
+					<Table.Cell class="text-right tabular-nums">{formatRupiah(ledger.opening)}</Table.Cell>
+				</Table.Row>
 				{#each ledger.entries as e, i (i)}
-					<tr class="border-t">
-						<td class="py-0.5">{formatDate(e.entry_date)}</td>
-						<td>{e.number} · {e.description}</td>
-						<td class="text-right tabular-nums">
+					<Table.Row class="border-t">
+						<Table.Cell class="py-0.5">{formatDate(e.entry_date)}</Table.Cell>
+						<Table.Cell>{e.number} · {e.description}</Table.Cell>
+						<Table.Cell class="text-right tabular-nums">
 							{Number(e.debit) > 0 ? formatRupiah(e.debit) : ''}
-						</td>
-						<td class="text-right tabular-nums">
+						</Table.Cell>
+						<Table.Cell class="text-right tabular-nums">
 							{Number(e.credit) > 0 ? formatRupiah(e.credit) : ''}
-						</td>
-						<td class="text-right tabular-nums">{formatRupiah(e.balance)}</td>
-					</tr>
+						</Table.Cell>
+						<Table.Cell class="text-right tabular-nums">{formatRupiah(e.balance)}</Table.Cell>
+					</Table.Row>
 				{/each}
-				<tr class="border-t font-semibold">
-					<td colspan="4">Saldo akhir</td>
-					<td class="text-right tabular-nums">{formatRupiah(ledger.closing)}</td>
-				</tr>
-			</tbody>
-		</table>
+				<Table.Row class="border-t font-semibold">
+					<Table.Cell colspan={4}>Saldo akhir</Table.Cell>
+					<Table.Cell class="text-right tabular-nums">{formatRupiah(ledger.closing)}</Table.Cell>
+				</Table.Row>
+			</Table.Body>
+		</Table.Root>
 	</Card>
 {/if}

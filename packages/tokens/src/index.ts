@@ -20,15 +20,31 @@ export interface Palette {
 	primaryForeground: string;
 	secondary: string;
 	secondaryForeground: string;
+	/** Hover and focus surfaces of menus and ghost buttons (shadcn-svelte). */
 	accent: string;
 	accentForeground: string;
+	/** Menus, popovers and tooltips. */
+	popover: string;
+	popoverForeground: string;
 	destructive: string;
 	destructiveForeground: string;
 	success: string;
+	/** Soft green surface for success messages and badges. */
+	successSoft: string;
+	successSoftForeground: string;
 	warning: string;
 	border: string;
 	input: string;
 	ring: string;
+	/** The side menu of the web and desktop apps. */
+	sidebar: string;
+	sidebarForeground: string;
+	sidebarPrimary: string;
+	sidebarPrimaryForeground: string;
+	sidebarAccent: string;
+	sidebarAccentForeground: string;
+	sidebarBorder: string;
+	sidebarRing: string;
 }
 
 export const colors: Record<ColorScheme, Palette> = {
@@ -43,15 +59,27 @@ export const colors: Record<ColorScheme, Palette> = {
 		primaryForeground: '#FFFFFF',
 		secondary: '#F6E6EA',
 		secondaryForeground: '#5C0A24',
-		accent: '#E9F3EE',
-		accentForeground: '#14532D',
+		accent: '#F3ECEA',
+		accentForeground: '#1F1416',
+		popover: '#FFFFFF',
+		popoverForeground: '#1F1416',
 		destructive: '#C2261D',
 		destructiveForeground: '#FFFFFF',
 		success: '#1D7A46',
+		successSoft: '#E9F3EE',
+		successSoftForeground: '#14532D',
 		warning: '#B45309',
 		border: '#E7DCD9',
 		input: '#DCCFCB',
-		ring: '#A3123F'
+		ring: '#A3123F',
+		sidebar: '#FFFFFF',
+		sidebarForeground: '#6E5C5F',
+		sidebarPrimary: '#A3123F',
+		sidebarPrimaryForeground: '#FFFFFF',
+		sidebarAccent: '#F6E6EA',
+		sidebarAccentForeground: '#5C0A24',
+		sidebarBorder: '#E7DCD9',
+		sidebarRing: '#A3123F'
 	},
 	dark: {
 		background: '#141012',
@@ -64,15 +92,27 @@ export const colors: Record<ColorScheme, Palette> = {
 		primaryForeground: '#1F0710',
 		secondary: '#3A1621',
 		secondaryForeground: '#F8D6E0',
-		accent: '#173326',
-		accentForeground: '#C9F0DA',
+		accent: '#2A2225',
+		accentForeground: '#F5EEEF',
+		popover: '#1C1719',
+		popoverForeground: '#F5EEEF',
 		destructive: '#F26D5B',
 		destructiveForeground: '#1F0A07',
 		success: '#5CCB8E',
+		successSoft: '#173326',
+		successSoftForeground: '#C9F0DA',
 		warning: '#F5A524',
 		border: '#3A3033',
 		input: '#463A3E',
-		ring: '#F0547F'
+		ring: '#F0547F',
+		sidebar: '#1C1719',
+		sidebarForeground: '#B7A6AA',
+		sidebarPrimary: '#F0547F',
+		sidebarPrimaryForeground: '#1F0710',
+		sidebarAccent: '#3A1621',
+		sidebarAccentForeground: '#F8D6E0',
+		sidebarBorder: '#3A3033',
+		sidebarRing: '#F0547F'
 	}
 };
 

@@ -4,7 +4,18 @@
 	import type { Schemas } from '@rosela/api-client';
 	import { storeForm, storeKind, supplierForm } from '@rosela/forms';
 	import { errorText, t } from '@rosela/i18n';
-	import { Badge, Button, Card, DataTable, Dialog, Field, Input, Select } from '@rosela/ui';
+	import {
+		Badge,
+		Button,
+		Card,
+		Checkbox,
+		DataTable,
+		Dialog,
+		Field,
+		Input,
+		Select,
+		Table
+	} from '@rosela/ui';
 	import { api } from '#lib/api.js';
 	import ActiveBadge from '#lib/components/active-badge.svelte';
 	import FormActions from '#lib/components/form-actions.svelte';
@@ -139,21 +150,21 @@
 		<div>
 			<DataTable columns={['Kode', 'Nama', 'Jenis', 'Status', '']} rows={stores}>
 				{#snippet row(s)}
-					<td class="px-3 py-2 font-mono text-xs">{s.code}</td>
-					<td class="px-3 py-2">
+					<Table.Cell class="px-3 py-2 font-mono text-xs">{s.code}</Table.Cell>
+					<Table.Cell class="px-3 py-2">
 						{s.name}
 						{#if s.serves_outpatient}<Badge tone="primary">Rawat jalan</Badge>{/if}
-					</td>
-					<td class="px-3 py-2">{t(`store.kind.${s.kind}`)}</td>
-					<td class="px-3 py-2">
+					</Table.Cell>
+					<Table.Cell class="px-3 py-2">{t(`store.kind.${s.kind}`)}</Table.Cell>
+					<Table.Cell class="px-3 py-2">
 						<ActiveBadge active={s.is_active} />
-					</td>
-					<td class="px-3 py-2 text-right">
+					</Table.Cell>
+					<Table.Cell class="px-3 py-2 text-right">
 						<Button size="sm" variant="ghost" onclick={() => startStore(s)}>Ubah</Button>
 						<Button size="sm" variant="ghost" onclick={() => toggleStore(s)}>
 							{s.is_active ? 'Nonaktifkan' : 'Aktifkan'}
 						</Button>
-					</td>
+					</Table.Cell>
 				{/snippet}
 			</DataTable>
 		</div>
@@ -165,12 +176,12 @@
 		<div>
 			<DataTable columns={['Kode', 'Nama', 'Telepon', '']} rows={suppliers}>
 				{#snippet row(s)}
-					<td class="px-3 py-2 font-mono text-xs">{s.code}</td>
-					<td class="px-3 py-2">{s.name}</td>
-					<td class="px-3 py-2">{s.phone ?? '-'}</td>
-					<td class="px-3 py-2 text-right">
+					<Table.Cell class="px-3 py-2 font-mono text-xs">{s.code}</Table.Cell>
+					<Table.Cell class="px-3 py-2">{s.name}</Table.Cell>
+					<Table.Cell class="px-3 py-2">{s.phone ?? '-'}</Table.Cell>
+					<Table.Cell class="px-3 py-2 text-right">
 						<Button size="sm" variant="ghost" onclick={() => startSupplier(s)}>Ubah</Button>
-					</td>
+					</Table.Cell>
 				{/snippet}
 			</DataTable>
 		</div>
@@ -199,7 +210,7 @@
 				</Select>
 			</Field>
 			<label class="flex min-h-11 items-center gap-2 self-end text-sm">
-				<input type="checkbox" bind:checked={store.serves_outpatient} /> Melayani resep rawat jalan
+				<Checkbox bind:checked={store.serves_outpatient} /> Melayani resep rawat jalan
 			</label>
 		</div>
 		<FormActions

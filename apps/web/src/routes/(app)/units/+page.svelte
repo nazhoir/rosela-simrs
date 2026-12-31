@@ -3,7 +3,7 @@
 	import type { Schemas } from '@rosela/api-client';
 	import { unitForm, unitKind } from '@rosela/forms';
 	import { errorText, t } from '@rosela/i18n';
-	import { Button, Card, DataTable, Dialog, Field, Input, Select } from '@rosela/ui';
+	import { Button, Card, DataTable, Dialog, Field, Input, Select, Table } from '@rosela/ui';
 	import { onMount } from 'svelte';
 	import { api } from '#lib/api.js';
 	import ActiveBadge from '#lib/components/active-badge.svelte';
@@ -126,13 +126,13 @@
 		rows={items}
 	>
 		{#snippet row(u)}
-			<td class="px-3 py-2 font-mono text-xs">{u.code}</td>
-			<td class="px-3 py-2">{u.name}</td>
-			<td class="px-3 py-2">{t(`unit.kind.${u.kind}`)}</td>
-			<td class="px-3 py-2 font-mono text-xs">
+			<Table.Cell class="px-3 py-2 font-mono text-xs">{u.code}</Table.Cell>
+			<Table.Cell class="px-3 py-2">{u.name}</Table.Cell>
+			<Table.Cell class="px-3 py-2">{t(`unit.kind.${u.kind}`)}</Table.Cell>
+			<Table.Cell class="px-3 py-2 font-mono text-xs">
 				{callable(u) ? `${u.queue_prefix ?? '(kode)'}-001` : '-'}
-			</td>
-			<td class="px-3 py-2">
+			</Table.Cell>
+			<Table.Cell class="px-3 py-2">
 				{#if !callable(u)}
 					-
 				{:else if session.can('core.unit.manage')}
@@ -146,10 +146,10 @@
 				{:else}
 					{t(`unit.call_voice.${u.call_voice}`)}
 				{/if}
-			</td>
-			<td class="px-3 py-2">
+			</Table.Cell>
+			<Table.Cell class="px-3 py-2">
 				<ActiveBadge active={u.is_active} />
-			</td>
+			</Table.Cell>
 		{/snippet}
 	</DataTable>
 </Card>

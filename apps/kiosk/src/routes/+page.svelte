@@ -8,7 +8,7 @@
      never a full name. -->
 <script lang="ts">
 	import type { Schemas } from '@rosela/api-client';
-	import { Button } from '@rosela/ui';
+	import { Button, Card } from '@rosela/ui';
 	import { onMount } from 'svelte';
 	import { call } from '#lib/api.js';
 	import { clock } from '#lib/clock.svelte.js';
@@ -213,26 +213,28 @@
 			</div>
 			<div class="mx-auto grid w-full max-w-3xl gap-5">
 				{#if menu?.outpatient ?? true}
-					<button
+					<Button
+						variant="default"
 						type="button"
 						onclick={() => (step = 'identify')}
-						class="rounded-2xl bg-primary px-16 py-10 font-heading text-4xl font-extrabold text-primary-foreground shadow-lg active:scale-[0.98]"
+						class="h-auto whitespace-normal rounded-2xl bg-primary px-16 py-10 font-heading text-4xl font-extrabold text-primary-foreground shadow-lg active:scale-[0.98]"
 					>
 						Ambil nomor antrean poli
-					</button>
+					</Button>
 				{/if}
 				{#each menu?.ticket_units ?? [] as u (u.unit_id)}
-					<button
+					<Button
+						variant={menu?.outpatient ? 'outline' : 'default'}
 						type="button"
 						disabled={busy}
 						onclick={() => takeService(u.unit_id)}
-						class="grid gap-1 rounded-2xl px-16 py-8 font-heading shadow-lg active:scale-[0.98] disabled:opacity-60 {menu?.outpatient
+						class="h-auto whitespace-normal grid gap-1 rounded-2xl px-16 py-8 font-heading shadow-lg active:scale-[0.98] disabled:opacity-60 {menu?.outpatient
 							? 'border-2 border-primary bg-card text-foreground'
 							: 'bg-primary text-primary-foreground'}"
 					>
 						<span class="text-4xl font-extrabold">Antrean {u.unit_name}</span>
 						<span class="text-xl font-semibold opacity-80">{u.waiting} menunggu</span>
-					</button>
+					</Button>
 				{/each}
 			</div>
 			{#if failure}<p class="text-xl text-destructive" role="alert">{failure}</p>{/if}
@@ -247,25 +249,28 @@
 			<h1 class="text-center text-4xl font-extrabold">Masukkan data Anda</h1>
 			<div class="grid gap-2">
 				<span class="text-xl font-semibold">No. RM atau NIK</span>
-				<button
+				<Button
+					variant="outline"
 					type="button"
 					onclick={() => (focus = 'identifier')}
-					class="h-20 rounded-xl border-2 bg-card px-6 text-left font-mono text-4xl tracking-widest tabular-nums {focus ===
+					class="h-auto justify-start whitespace-normal h-20 rounded-xl border-2 bg-card px-6 text-left font-mono text-4xl tracking-widest tabular-nums {focus ===
 					'identifier'
 						? 'border-primary'
 						: 'border-input'}"
 				>
 					{identifier || ' '}
-				</button>
+				</Button>
 			</div>
 			<div class="grid gap-2">
 				<span class="text-xl font-semibold">Tanggal lahir</span>
 				<div class="grid grid-cols-[1fr_1fr_1.5fr] gap-3">
 					{#each dateParts as [key, label, value] (key)}
-						<button
+						<Button
+							variant="outline"
 							type="button"
 							onclick={() => (focus = key)}
-							class="grid h-20 rounded-xl border-2 bg-card px-4 text-left {focus === key
+							class="h-auto justify-stretch whitespace-normal grid h-20 rounded-xl border-2 bg-card px-4 text-left {focus ===
+							key
 								? 'border-primary'
 								: 'border-input'}"
 						>
@@ -273,22 +278,23 @@
 							<span class="font-mono text-3xl tabular-nums">
 								{key === 'month' && value ? `${value} · ${months[Number(value) - 1] ?? ''}` : value}
 							</span>
-						</button>
+						</Button>
 					{/each}
 				</div>
 			</div>
 			<div class="grid grid-cols-3 gap-3" aria-label="Tombol angka">
 				{#each ['1', '2', '3', '4', '5', '6', '7', '8', '9', 'del', '0', 'ok'] as key (key)}
-					<button
+					<Button
+						variant={key === 'ok' ? 'default' : 'outline'}
 						type="button"
 						onclick={() => (key === 'ok' ? identify() : press(key))}
 						disabled={busy}
-						class="h-20 rounded-xl text-3xl font-bold active:scale-[0.98] {key === 'ok'
+						class="h-auto h-20 rounded-xl text-3xl font-bold active:scale-[0.98] {key === 'ok'
 							? 'bg-primary text-primary-foreground'
 							: 'border bg-card'}"
 					>
 						{key === 'del' ? 'Hapus' : key === 'ok' ? 'Lanjut' : key}
-					</button>
+					</Button>
 				{/each}
 			</div>
 			{#if failure}<p class="text-center text-xl text-destructive" role="alert">{failure}</p>{/if}
@@ -306,14 +312,15 @@
 				</p>
 			{/if}
 			{#each services as s (s.unit_id)}
-				<div class="grid gap-3 rounded-2xl border bg-card p-6">
+				<Card class="rounded-2xl p-2" contentClass="grid gap-3">
 					<h2 class="text-2xl font-bold">{s.unit_name}</h2>
 					{#each s.schedules as d (d.schedule_id)}
-						<button
+						<Button
+							variant="outline"
 							type="button"
 							disabled={busy || d.remaining === 0}
 							onclick={() => take(s.unit_id, d.schedule_id)}
-							class="flex items-center justify-between gap-4 rounded-xl border-2 border-input px-6 py-5 text-left text-xl active:scale-[0.99] disabled:opacity-50"
+							class="h-auto whitespace-normal flex items-center justify-between gap-4 rounded-xl border-2 border-input px-6 py-5 text-left text-xl active:scale-[0.99] disabled:opacity-50"
 						>
 							<span class="grid">
 								<span class="font-semibold">{d.practitioner_name}</span>
@@ -322,23 +329,23 @@
 							<span class="text-lg font-semibold">
 								{d.remaining === 0 ? 'Penuh' : d.remaining == null ? '' : `Sisa ${d.remaining}`}
 							</span>
-						</button>
+						</Button>
 					{/each}
-				</div>
+				</Card>
 			{/each}
 			{#if failure}<p class="text-center text-xl text-destructive" role="alert">{failure}</p>{/if}
 			<Button variant="outline" size="lg" onclick={reset}>Batal</Button>
 		</section>
 	{:else if serviceTicket}
 		<section class="mx-auto grid w-full max-w-xl flex-1 content-center gap-6 text-center">
-			<div class="grid gap-2 rounded-2xl border bg-card p-8 print:border-0 print:p-0">
+			<Card class="rounded-2xl p-4 print:p-0 print:ring-0" contentClass="grid gap-2">
 				<p class="text-xl">{device.me?.facility_name}</p>
 				<p class="text-2xl text-muted-foreground">Nomor antrean {serviceTicket.unit_name}</p>
 				<p class="font-heading text-8xl font-extrabold text-primary tabular-nums">
 					{serviceTicket.queue_code}
 				</p>
 				<p class="text-lg text-muted-foreground">{serviceTicket.ahead} nomor di depan Anda</p>
-			</div>
+			</Card>
 			<p class="text-xl text-muted-foreground print:hidden">
 				Ambil tiket Anda dan tunggu nomor dipanggil.
 			</p>
@@ -346,7 +353,7 @@
 		</section>
 	{:else if ticket}
 		<section class="mx-auto grid w-full max-w-xl flex-1 content-center gap-6 text-center">
-			<div class="grid gap-2 rounded-2xl border bg-card p-8 print:border-0 print:p-0">
+			<Card class="rounded-2xl p-4 print:p-0 print:ring-0" contentClass="grid gap-2">
 				<p class="text-xl">{device.me?.facility_name}</p>
 				<p class="text-2xl text-muted-foreground">Nomor antrean {ticket.unit_name}</p>
 				<p class="font-heading text-8xl font-extrabold text-primary tabular-nums">
@@ -356,7 +363,7 @@
 				<p class="text-lg text-muted-foreground">
 					{ticket.initials} · {ticket.mrn} · {ticket.ahead} pasien di depan Anda
 				</p>
-			</div>
+			</Card>
 			<p class="text-xl text-muted-foreground print:hidden">
 				Ambil tiket Anda dan tunggu nomor dipanggil di layar ruang tunggu.
 			</p>

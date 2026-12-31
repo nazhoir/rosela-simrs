@@ -1,6 +1,8 @@
 /* SPDX-License-Identifier: AGPL-3.0-or-later */
 /* Base styles for every Svelte client. Import after `tailwindcss`. */
 @import '@rosela/tokens/theme.css';
+/* Enter and exit animations of the shadcn-svelte components. */
+@import 'tw-animate-css';
 /* Fonts of the approved design: Inter for text, Plus Jakarta Sans for headings. */
 @import '@fontsource-variable/inter';
 @import '@fontsource-variable/plus-jakarta-sans';
@@ -20,10 +22,6 @@
 		color: var(--foreground);
 		font-size: 14px;
 		line-height: 1.5;
-	}
-	/* The page behind an open dialog stays where it is. */
-	html:has(dialog[open]) {
-		overflow: hidden;
 	}
 	h1,
 	h2,

@@ -211,8 +211,9 @@
 				<ul class="grid gap-1">
 					{#each census as a (a.visit.id)}
 						<li>
-							<button
-								class="grid w-full gap-0.5 rounded-md px-3 py-2 text-left text-sm hover:bg-muted"
+							<Button
+								variant="ghost"
+								class="h-auto justify-stretch text-left font-normal whitespace-normal grid w-full gap-0.5 rounded-md px-3 py-2 text-left text-sm hover:bg-muted"
 								onclick={() => open(a.visit.id)}
 							>
 								<span class="flex items-center justify-between gap-2">
@@ -230,7 +231,7 @@
 									)}
 									· {a.attending_name}
 								</span>
-							</button>
+							</Button>
 						</li>
 					{:else}
 						<li class="px-3 py-6 text-center text-sm text-muted-foreground">Tidak ada pasien.</li>

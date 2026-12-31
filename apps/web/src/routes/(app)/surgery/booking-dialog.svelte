@@ -3,7 +3,7 @@
 <script lang="ts">
 	import type { Schemas } from '@rosela/api-client';
 	import { errorText, t } from '@rosela/i18n';
-	import { Dialog, Field, Input, Select, Textarea } from '@rosela/ui';
+	import { Checkbox, Dialog, Field, Input, Select, Textarea } from '@rosela/ui';
 	import { api } from '#lib/api.js';
 	import FormActions from '#lib/components/form-actions.svelte';
 	import { given } from '#lib/forms.js';
@@ -171,7 +171,7 @@
 				</Select>
 			</Field>
 			<label class="flex items-center gap-2 self-end text-sm">
-				<input type="checkbox" bind:checked={form.asa_emergency} />
+				<Checkbox bind:checked={form.asa_emergency} />
 				Operasi darurat (ASA E)
 			</label>
 			<Field label="Tarif operasi" id="b-tariff">

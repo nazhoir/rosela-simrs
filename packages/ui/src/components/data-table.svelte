@@ -1,7 +1,9 @@
 <!-- SPDX-License-Identifier: AGPL-3.0-or-later -->
-<!-- A plain table with a header row and an empty state. -->
+<!-- The shadcn-svelte table with a header row and an empty state. The `row`
+     snippet renders the cells of one row (Table.Cell). -->
 <script lang="ts" generics="T">
 	import type { Snippet } from 'svelte';
+	import * as Table from './ui/table/index.js';
 
 	let {
 		columns,
@@ -11,25 +13,23 @@
 	}: { columns: string[]; rows: T[]; row: Snippet<[T]>; empty?: string } = $props();
 </script>
 
-<div class="overflow-x-auto">
-	<table class="w-full text-left text-sm">
-		<thead class="border-b text-muted-foreground">
-			<tr>
-				{#each columns as column (column)}
-					<th class="px-3 py-2 font-medium">{column}</th>
-				{/each}
-			</tr>
-		</thead>
-		<tbody class="divide-y">
-			{#each rows as item, i (i)}
-				<tr class="hover:bg-muted/50">{@render row(item)}</tr>
-			{:else}
-				<tr>
-					<td class="px-3 py-6 text-center text-muted-foreground" colspan={columns.length}>
-						{empty}
-					</td>
-				</tr>
+<Table.Root>
+	<Table.Header>
+		<Table.Row class="hover:bg-transparent">
+			{#each columns as column (column)}
+				<Table.Head class="px-3 text-muted-foreground">{column}</Table.Head>
 			{/each}
-		</tbody>
-	</table>
-</div>
+		</Table.Row>
+	</Table.Header>
+	<Table.Body>
+		{#each rows as item, i (i)}
+			<Table.Row>{@render row(item)}</Table.Row>
+		{:else}
+			<Table.Row class="hover:bg-transparent">
+				<Table.Cell class="px-3 py-6 text-center text-muted-foreground" colspan={columns.length}>
+					{empty}
+				</Table.Cell>
+			</Table.Row>
+		{/each}
+	</Table.Body>
+</Table.Root>

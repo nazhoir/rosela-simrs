@@ -128,8 +128,8 @@
 		<label class="flex items-center gap-2 text-sm">
 			<Checkbox
 				checked={target.resource_types.includes(ty.key)}
-				onchange={(e) => {
-					target.resource_types = toggle(target.resource_types, ty.key, e.currentTarget.checked);
+				onCheckedChange={(checked) => {
+					target.resource_types = toggle(target.resource_types, ty.key, checked);
 				}}
 			/>
 			{ty.label}

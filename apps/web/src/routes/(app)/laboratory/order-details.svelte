@@ -4,7 +4,7 @@
 <script lang="ts">
 	import type { Schemas } from '@rosela/api-client';
 	import { formatDateTime, t } from '@rosela/i18n';
-	import { Badge, Button, Card, Textarea } from '@rosela/ui';
+	import { Badge, Button, Card, Table, Textarea } from '@rosela/ui';
 	import OrderFooter from '#lib/components/order-footer.svelte';
 	import { sexShort } from '#lib/format.js';
 	import { flagTone } from '#lib/orders.js';
@@ -79,23 +79,23 @@
 
 <Card title="Hasil pemeriksaan">
 	<div class="overflow-x-auto">
-		<table class="w-full text-left text-sm">
-			<thead class="border-b text-muted-foreground">
-				<tr>
-					<th class="px-2 py-2 font-medium">Pemeriksaan</th>
-					<th class="px-2 py-2 font-medium">Hasil</th>
-					<th class="px-2 py-2 font-medium">Satuan</th>
-					<th class="px-2 py-2 font-medium">Nilai rujukan</th>
-				</tr>
-			</thead>
-			<tbody class="divide-y">
+		<Table.Root class="w-full text-left text-sm">
+			<Table.Header class="border-b text-muted-foreground">
+				<Table.Row>
+					<Table.Head class="px-2 py-2 font-medium">Pemeriksaan</Table.Head>
+					<Table.Head class="px-2 py-2 font-medium">Hasil</Table.Head>
+					<Table.Head class="px-2 py-2 font-medium">Satuan</Table.Head>
+					<Table.Head class="px-2 py-2 font-medium">Nilai rujukan</Table.Head>
+				</Table.Row>
+			</Table.Header>
+			<Table.Body class="divide-y">
 				{#each current.items as i (i.id)}
-					<tr class="align-top">
-						<td class="px-2 py-2">
+					<Table.Row class="align-top">
+						<Table.Cell class="px-2 py-2">
 							<span class="font-medium">{i.test_name}</span>
 							<span class="block text-xs text-muted-foreground">{i.section}</span>
-						</td>
-						<td class="grid gap-1 px-2 py-2">
+						</Table.Cell>
+						<Table.Cell class="grid gap-1 px-2 py-2">
 							{#if i.result}
 								<span>
 									<Badge tone={flagTone(i.result.flag)}>
@@ -117,13 +117,13 @@
 									</span>
 								{/each}
 							{/if}
-						</td>
-						<td class="px-2 py-2">{i.unit ?? ''}</td>
-						<td class="px-2 py-2 text-muted-foreground">{i.reference ?? '-'}</td>
-					</tr>
+						</Table.Cell>
+						<Table.Cell class="px-2 py-2">{i.unit ?? ''}</Table.Cell>
+						<Table.Cell class="px-2 py-2 text-muted-foreground">{i.reference ?? '-'}</Table.Cell>
+					</Table.Row>
 				{/each}
-			</tbody>
-		</table>
+			</Table.Body>
+		</Table.Root>
 	</div>
 	{#if can.write && ['collected', 'resulted', 'validated'].includes(current.entry.status)}
 		<Button class="mt-3 print:hidden" onclick={onresults}>

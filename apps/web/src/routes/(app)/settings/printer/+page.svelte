@@ -3,7 +3,7 @@
      by the desktop app: a network printer (raw TCP, usually port 9100) or
      a printer the operating system exposes as a device or share. -->
 <script lang="ts">
-	import { Badge, Button, Card, Dialog, Field, Input, Select } from '@rosela/ui';
+	import { Badge, Button, Card, Checkbox, Dialog, Field, Input, Select } from '@rosela/ui';
 	import { onMount } from 'svelte';
 	import FormActions from '#lib/components/form-actions.svelte';
 	import Facts from '#lib/components/facts.svelte';
@@ -165,7 +165,7 @@
 			{/if}
 		</div>
 		<label class="flex items-center gap-2 text-sm">
-			<input type="checkbox" bind:checked={cut} />
+			<Checkbox bind:checked={cut} />
 			Potong kertas sesudah mencetak
 		</label>
 		<div class="flex flex-wrap items-center gap-2">

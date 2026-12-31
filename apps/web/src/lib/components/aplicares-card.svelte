@@ -5,7 +5,17 @@
 <script lang="ts">
 	import type { Schemas } from '@rosela/api-client';
 	import { errorText, formatDateTime, t } from '@rosela/i18n';
-	import { Badge, Button, Card, Dialog, Field, Input } from '@rosela/ui';
+	import {
+		Badge,
+		Button,
+		Card,
+		Checkbox,
+		Collapsible,
+		Dialog,
+		Field,
+		Input,
+		Table
+	} from '@rosela/ui';
 	import { onMount } from 'svelte';
 	import { api } from '#lib/api.js';
 	import FormActions from '#lib/components/form-actions.svelte';
@@ -133,25 +143,25 @@
 		{#if saved}<p class="mt-3 text-sm text-success" role="status">Tersimpan.</p>{/if}
 		{#if rooms.length > 0}
 			<div class="mt-4 overflow-x-auto">
-				<table class="w-full text-left text-sm">
-					<thead class="border-b text-muted-foreground">
-						<tr>
-							<th class="px-2 py-2 font-medium">Kamar</th>
-							<th class="px-2 py-2 font-medium">Kelas</th>
-							<th class="px-2 py-2 font-medium">Kosong / kapasitas</th>
-							<th class="px-2 py-2 font-medium">Di BPJS</th>
-						</tr>
-					</thead>
-					<tbody class="divide-y">
+				<Table.Root class="w-full text-left text-sm">
+					<Table.Header class="border-b text-muted-foreground">
+						<Table.Row>
+							<Table.Head class="px-2 py-2 font-medium">Kamar</Table.Head>
+							<Table.Head class="px-2 py-2 font-medium">Kelas</Table.Head>
+							<Table.Head class="px-2 py-2 font-medium">Kosong / kapasitas</Table.Head>
+							<Table.Head class="px-2 py-2 font-medium">Di BPJS</Table.Head>
+						</Table.Row>
+					</Table.Header>
+					<Table.Body class="divide-y">
 						{#each rooms as r (r.room_id)}
-							<tr>
-								<td class="px-2 py-2">
+							<Table.Row>
+								<Table.Cell class="px-2 py-2">
 									<span class="font-medium">{r.unit_name} · {r.name}</span>
 									<span class="font-mono text-xs text-muted-foreground">{r.code}</span>
-								</td>
-								<td class="px-2 py-2">{r.class_code}</td>
-								<td class="px-2 py-2 tabular-nums">{r.available} / {r.capacity}</td>
-								<td class="px-2 py-2">
+								</Table.Cell>
+								<Table.Cell class="px-2 py-2">{r.class_code}</Table.Cell>
+								<Table.Cell class="px-2 py-2 tabular-nums">{r.available} / {r.capacity}</Table.Cell>
+								<Table.Cell class="px-2 py-2">
 									<Badge tone={tone(r.status)}>
 										{r.status ? statusText[r.status] : 'Belum dikirim'}
 									</Badge>
@@ -163,11 +173,11 @@
 									{#if r.last_error}
 										<span class="block text-xs text-destructive">{r.last_error}</span>
 									{/if}
-								</td>
-							</tr>
+								</Table.Cell>
+							</Table.Row>
 						{/each}
-					</tbody>
-				</table>
+					</Table.Body>
+				</Table.Root>
 			</div>
 		{/if}
 	</Card>
@@ -180,7 +190,7 @@
 	>
 		<form class="grid gap-3" onsubmit={save}>
 			<label class="flex items-center gap-2 text-sm">
-				<input type="checkbox" bind:checked={form.enabled} /> Kirim ketersediaan tempat tidur ke BPJS
+				<Checkbox bind:checked={form.enabled} /> Kirim ketersediaan tempat tidur ke BPJS
 			</label>
 			<div class="grid gap-3 sm:grid-cols-2">
 				<Field label="Alamat Aplicares" id="apl-url">
@@ -195,23 +205,30 @@
 					<Input id="apl-key" type="password" bind:value={form.user_key} autocomplete="off" />
 				</Field>
 			</div>
-			<details class="text-sm">
-				<summary class="cursor-pointer font-medium">Kode kelas BPJS</summary>
-				<p class="my-2 text-muted-foreground">
-					Cocokkan dengan referensi kelas Aplicares dari BPJS. Kosongkan untuk memakai kode bawaan.
-				</p>
-				<div class="grid gap-2 sm:grid-cols-3">
-					{#each current.classes as c (c.care_class)}
-						<Field label={t(`care_class.${c.care_class}`)} id={`apl-${c.care_class}`}>
-							<Input
-								id={`apl-${c.care_class}`}
-								bind:value={codes[c.care_class]}
-								placeholder={c.default_code}
-							/>
-						</Field>
-					{/each}
-				</div>
-			</details>
+			<Collapsible.Root class="text-sm">
+				<Collapsible.Trigger
+					class="cursor-pointer text-left underline-offset-4 hover:underline font-medium"
+				>
+					Kode kelas BPJS
+				</Collapsible.Trigger>
+				<Collapsible.Content>
+					<p class="my-2 text-muted-foreground">
+						Cocokkan dengan referensi kelas Aplicares dari BPJS. Kosongkan untuk memakai kode
+						bawaan.
+					</p>
+					<div class="grid gap-2 sm:grid-cols-3">
+						{#each current.classes as c (c.care_class)}
+							<Field label={t(`care_class.${c.care_class}`)} id={`apl-${c.care_class}`}>
+								<Input
+									id={`apl-${c.care_class}`}
+									bind:value={codes[c.care_class]}
+									placeholder={c.default_code}
+								/>
+							</Field>
+						{/each}
+					</div>
+				</Collapsible.Content>
+			</Collapsible.Root>
 			<FormActions loading={busy} oncancel={() => (editing = false)} />
 		</form>
 	</Dialog>

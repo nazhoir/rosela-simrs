@@ -6,7 +6,7 @@
 <script lang="ts">
 	import type { Schemas } from '@rosela/api-client';
 	import { errorText, formatDateTime, t } from '@rosela/i18n';
-	import { Badge, Button, Card, Field, Input } from '@rosela/ui';
+	import { Badge, Button, Card, Empty, Field, Input } from '@rosela/ui';
 	import { onMount } from 'svelte';
 	import { page } from '$app/state';
 	import { api } from '#lib/api.js';
@@ -206,8 +206,9 @@
 				<ul class="grid gap-1">
 					{#each g.items as b (b.id)}
 						<li>
-							<button
-								class="grid w-full gap-0.5 rounded-md px-3 py-2 text-left text-sm hover:bg-muted {current?.id ===
+							<Button
+								variant="ghost"
+								class="h-auto justify-stretch text-left font-normal whitespace-normal grid w-full gap-0.5 rounded-md px-3 py-2 text-left text-sm hover:bg-muted {current?.id ===
 								b.id
 									? 'bg-secondary'
 									: ''}"
@@ -225,7 +226,7 @@
 									{b.planned_procedure} · {b.surgeon_name}
 								</span>
 								<span class="text-xs">{t(`surgery.status.${b.status}`)}</span>
-							</button>
+							</Button>
 						</li>
 					{:else}
 						<li class="px-3 py-3 text-sm text-muted-foreground">Tidak ada jadwal.</li>
@@ -305,9 +306,11 @@
 					{/if}
 				</div>
 			{:else}
-				<p class="rounded-xl border bg-card p-6 text-muted-foreground">
-					Pilih operasi di jadwal untuk mengisi checklist atau laporan operasi.
-				</p>
+				<Empty.Root class="border bg-card">
+					<Empty.Description>
+						Pilih operasi di jadwal untuk mengisi checklist atau laporan operasi.
+					</Empty.Description>
+				</Empty.Root>
 			{/if}
 		</section>
 	</div>

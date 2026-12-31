@@ -6,7 +6,7 @@
 <script lang="ts">
 	import type { Schemas } from '@rosela/api-client';
 	import { errorText, t } from '@rosela/i18n';
-	import { Button, Card, Field, Input } from '@rosela/ui';
+	import { Button, Card, Field, Input, Table } from '@rosela/ui';
 	import { api } from '#lib/api.js';
 	import { downloadCsv, toCsv } from '#lib/browser.js';
 	import FormError from '#lib/components/form-error.svelte';
@@ -175,56 +175,62 @@
 		)} ({inpatient.days} hari)"
 	>
 		<div class="overflow-x-auto">
-			<table class="w-full text-sm">
-				<thead class="text-left text-xs text-muted-foreground">
-					<tr>
-						<th class="px-2 py-1">Ruang</th>
+			<Table.Root class="w-full text-sm">
+				<Table.Header class="text-left text-xs text-muted-foreground">
+					<Table.Row>
+						<Table.Head class="px-2 py-1">Ruang</Table.Head>
 						{#each censusColumns as c (c.key)}
-							<th class="px-2 py-1 text-right">{c.label}</th>
+							<Table.Head class="px-2 py-1 text-right">{c.label}</Table.Head>
 						{/each}
-					</tr>
-				</thead>
-				<tbody>
+					</Table.Row>
+				</Table.Header>
+				<Table.Body>
 					{#each [...inpatient.wards, { ...inpatient.total, unit_name: 'Total' }] as w, i (i)}
-						<tr class="border-t {w.unit_id ? '' : 'font-semibold'}">
-							<td class="px-2 py-1">{w.unit_name}</td>
+						<Table.Row class="border-t {w.unit_id ? '' : 'font-semibold'}">
+							<Table.Cell class="px-2 py-1">{w.unit_name}</Table.Cell>
 							{#each censusColumns as c (c.key)}
-								<td class="px-2 py-1 text-right tabular-nums">{num(w[c.key] as number | null)}</td>
+								<Table.Cell class="px-2 py-1 text-right tabular-nums">
+									{num(w[c.key] as number | null)}
+								</Table.Cell>
 							{/each}
-						</tr>
+						</Table.Row>
 					{/each}
-				</tbody>
-			</table>
+				</Table.Body>
+			</Table.Root>
 		</div>
 	</Card>
 {:else if view === 'outpatient' && outpatient}
 	<Card title="Kunjungan rawat jalan dan IGD">
-		<table class="w-full text-sm">
-			<thead class="text-left text-xs text-muted-foreground">
-				<tr>
-					<th class="px-2 py-1">Unit</th>
-					<th class="px-2 py-1 text-right">Pasien baru</th>
-					<th class="px-2 py-1 text-right">Pasien lama</th>
-					<th class="px-2 py-1 text-right">Total</th>
-				</tr>
-			</thead>
-			<tbody>
+		<Table.Root class="w-full text-sm">
+			<Table.Header class="text-left text-xs text-muted-foreground">
+				<Table.Row>
+					<Table.Head class="px-2 py-1">Unit</Table.Head>
+					<Table.Head class="px-2 py-1 text-right">Pasien baru</Table.Head>
+					<Table.Head class="px-2 py-1 text-right">Pasien lama</Table.Head>
+					<Table.Head class="px-2 py-1 text-right">Total</Table.Head>
+				</Table.Row>
+			</Table.Header>
+			<Table.Body>
 				{#each outpatient.units as u (u.unit_id)}
-					<tr class="border-t">
-						<td class="px-2 py-1">{u.unit_name}</td>
-						<td class="px-2 py-1 text-right tabular-nums">{num(u.new_patients)}</td>
-						<td class="px-2 py-1 text-right tabular-nums">{num(u.returning)}</td>
-						<td class="px-2 py-1 text-right tabular-nums">{num(u.total)}</td>
-					</tr>
+					<Table.Row class="border-t">
+						<Table.Cell class="px-2 py-1">{u.unit_name}</Table.Cell>
+						<Table.Cell class="px-2 py-1 text-right tabular-nums">{num(u.new_patients)}</Table.Cell>
+						<Table.Cell class="px-2 py-1 text-right tabular-nums">{num(u.returning)}</Table.Cell>
+						<Table.Cell class="px-2 py-1 text-right tabular-nums">{num(u.total)}</Table.Cell>
+					</Table.Row>
 				{/each}
-				<tr class="border-t font-semibold">
-					<td class="px-2 py-1">Total</td>
-					<td class="px-2 py-1 text-right tabular-nums">{num(outpatient.new_patients)}</td>
-					<td class="px-2 py-1 text-right tabular-nums">{num(outpatient.returning)}</td>
-					<td class="px-2 py-1 text-right tabular-nums">{num(outpatient.total)}</td>
-				</tr>
-			</tbody>
-		</table>
+				<Table.Row class="border-t font-semibold">
+					<Table.Cell class="px-2 py-1">Total</Table.Cell>
+					<Table.Cell class="px-2 py-1 text-right tabular-nums">
+						{num(outpatient.new_patients)}
+					</Table.Cell>
+					<Table.Cell class="px-2 py-1 text-right tabular-nums">
+						{num(outpatient.returning)}
+					</Table.Cell>
+					<Table.Cell class="px-2 py-1 text-right tabular-nums">{num(outpatient.total)}</Table.Cell>
+				</Table.Row>
+			</Table.Body>
+		</Table.Root>
 	</Card>
 {:else if (view === 'morbidity_inpatient' || view === 'morbidity_outpatient') && morbidity}
 	<Card
@@ -233,40 +239,48 @@
 			: 'Kasus baru rawat jalan dan IGD'}
 	>
 		<div class="overflow-x-auto">
-			<table class="w-full text-sm">
-				<thead class="text-left text-xs text-muted-foreground">
-					<tr>
-						<th class="px-2 py-1">ICD-10</th>
-						<th class="px-2 py-1">Diagnosis</th>
+			<Table.Root class="w-full text-sm">
+				<Table.Header class="text-left text-xs text-muted-foreground">
+					<Table.Row>
+						<Table.Head class="px-2 py-1">ICD-10</Table.Head>
+						<Table.Head class="px-2 py-1">Diagnosis</Table.Head>
 						{#each morbidity.age_groups as g (g)}
-							<th class="px-2 py-1 text-right">{t(`report.age.${g}`)}</th>
+							<Table.Head class="px-2 py-1 text-right">{t(`report.age.${g}`)}</Table.Head>
 						{/each}
-						<th class="px-2 py-1 text-right">L</th>
-						<th class="px-2 py-1 text-right">P</th>
-						<th class="px-2 py-1 text-right">Total</th>
-						{#if morbidity.care === 'inpatient'}<th class="px-2 py-1 text-right">Mati</th>{/if}
-					</tr>
-				</thead>
-				<tbody>
+						<Table.Head class="px-2 py-1 text-right">L</Table.Head>
+						<Table.Head class="px-2 py-1 text-right">P</Table.Head>
+						<Table.Head class="px-2 py-1 text-right">Total</Table.Head>
+						{#if morbidity.care === 'inpatient'}<Table.Head class="px-2 py-1 text-right">
+								Mati
+							</Table.Head>{/if}
+					</Table.Row>
+				</Table.Header>
+				<Table.Body>
 					{#each morbidity.rows as r (r.code)}
-						<tr class="border-t">
-							<td class="px-2 py-1 font-mono">{r.code}</td>
-							<td class="px-2 py-1">{r.display}</td>
+						<Table.Row class="border-t">
+							<Table.Cell class="px-2 py-1 font-mono">{r.code}</Table.Cell>
+							<Table.Cell class="px-2 py-1">{r.display}</Table.Cell>
 							{#each r.by_age as n, i (i)}
-								<td class="px-2 py-1 text-right tabular-nums">{n || ''}</td>
+								<Table.Cell class="px-2 py-1 text-right tabular-nums">{n || ''}</Table.Cell>
 							{/each}
-							<td class="px-2 py-1 text-right tabular-nums">{r.male}</td>
-							<td class="px-2 py-1 text-right tabular-nums">{r.female}</td>
-							<td class="px-2 py-1 text-right font-semibold tabular-nums">{r.total}</td>
+							<Table.Cell class="px-2 py-1 text-right tabular-nums">{r.male}</Table.Cell>
+							<Table.Cell class="px-2 py-1 text-right tabular-nums">{r.female}</Table.Cell>
+							<Table.Cell class="px-2 py-1 text-right font-semibold tabular-nums">
+								{r.total}
+							</Table.Cell>
 							{#if morbidity.care === 'inpatient'}
-								<td class="px-2 py-1 text-right tabular-nums">{r.died}</td>
+								<Table.Cell class="px-2 py-1 text-right tabular-nums">{r.died}</Table.Cell>
 							{/if}
-						</tr>
+						</Table.Row>
 					{:else}
-						<tr><td class="px-2 py-2 text-muted-foreground" colspan="14">Tidak ada kasus.</td></tr>
+						<Table.Row>
+							<Table.Cell class="px-2 py-2 text-muted-foreground" colspan={14}>
+								Tidak ada kasus.
+							</Table.Cell>
+						</Table.Row>
 					{/each}
-				</tbody>
-			</table>
+				</Table.Body>
+			</Table.Root>
 		</div>
 	</Card>
 {/if}

@@ -4,7 +4,7 @@
 <script lang="ts">
 	import type { Schemas } from '@rosela/api-client';
 	import { errorText, t } from '@rosela/i18n';
-	import { Dialog, Field, Input, Select, Textarea } from '@rosela/ui';
+	import { Checkbox, Dialog, Field, Input, Select, Textarea } from '@rosela/ui';
 	import { api } from '#lib/api.js';
 	import FormActions from '#lib/components/form-actions.svelte';
 	import { today } from '#lib/format.js';
@@ -188,7 +188,7 @@
 			</Select>
 		</Field>
 		<label class="flex items-center gap-2 text-sm">
-			<input type="checkbox" bind:checked={screening.poor_appetite} />
+			<Checkbox bind:checked={screening.poor_appetite} />
 			Makan sedikit karena nafsu makan berkurang
 		</label>
 		<Field label="Catatan" id="s-note">

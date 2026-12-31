@@ -3,7 +3,7 @@
 	import { resolve } from '$app/paths';
 	import { t } from '@rosela/i18n';
 	import type { Schemas } from '@rosela/api-client';
-	import { Alert, Badge, Card } from '@rosela/ui';
+	import { Alert, Badge, Button, Card } from '@rosela/ui';
 	import { onMount } from 'svelte';
 	import { api } from '#lib/api.js';
 	import { openExternal } from '#lib/browser.js';
@@ -33,13 +33,14 @@
 			? ', berisi perbaikan keamanan'
 			: ''}.
 		{#if release.release_url}
-			<button
+			<Button
+				variant="link"
 				type="button"
-				class="font-medium text-primary underline"
+				class="h-auto p-0 font-medium text-primary underline"
 				onclick={() => openExternal(release!.release_url!)}
 			>
 				Lihat catatan rilis
-			</button>
+			</Button>
 		{/if}
 	</Alert>
 {/if}

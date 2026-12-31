@@ -2,7 +2,7 @@
 <script lang="ts">
 	import type { Schemas } from '@rosela/api-client';
 	import { errorText, t } from '@rosela/i18n';
-	import { Button, Card, DataTable, Input } from '@rosela/ui';
+	import { Button, Card, DataTable, Input, Table } from '@rosela/ui';
 	import { api } from '#lib/api.js';
 	import FormError from '#lib/components/form-error.svelte';
 
@@ -43,8 +43,8 @@
 	{#if searched}
 		<DataTable columns={['Kode', 'Deskripsi']} rows={items} empty="Tidak ada kode yang cocok.">
 			{#snippet row(x)}
-				<td class="px-3 py-2 font-mono text-xs">{x.code}</td>
-				<td class="px-3 py-2">{x.display}</td>
+				<Table.Cell class="px-3 py-2 font-mono text-xs">{x.code}</Table.Cell>
+				<Table.Cell class="px-3 py-2">{x.display}</Table.Cell>
 			{/snippet}
 		</DataTable>
 	{/if}

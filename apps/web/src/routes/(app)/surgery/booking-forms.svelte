@@ -4,7 +4,17 @@
 <script lang="ts">
 	import type { Schemas } from '@rosela/api-client';
 	import { errorText, t } from '@rosela/i18n';
-	import { Dialog, Field, Input, Select, Textarea } from '@rosela/ui';
+	import {
+		Dialog,
+		Field,
+		FieldLegend,
+		FieldSet,
+		Input,
+		Label,
+		RadioGroup,
+		Select,
+		Textarea
+	} from '@rosela/ui';
 	import { untrack } from 'svelte';
 	import { api } from '#lib/api.js';
 	import FormActions from '#lib/components/form-actions.svelte';
@@ -153,20 +163,22 @@
 >
 	<form class="grid gap-3" onsubmit={saveChecklist} novalidate>
 		{#each items as i (i.code)}
-			<fieldset class="flex flex-wrap items-center gap-3 text-sm">
-				<legend class="sr-only">{t(`surgery.item.${i.code}`)}</legend>
+			<FieldSet class="flex flex-wrap items-center gap-3 text-sm">
+				<FieldLegend class="sr-only">{t(`surgery.item.${i.code}`)}</FieldLegend>
 				<span class="min-w-64 flex-1">{t(`surgery.item.${i.code}`)}</span>
-				<label class="flex items-center gap-1">
-					<input type="radio" name={i.code} value="yes" bind:group={answers[i.code]} />
-					Ya
-				</label>
-				{#if i.may_not_apply}
-					<label class="flex items-center gap-1">
-						<input type="radio" name={i.code} value="not_applicable" bind:group={answers[i.code]} />
-						Tidak berlaku
-					</label>
-				{/if}
-			</fieldset>
+				<RadioGroup.Root
+					class="flex flex-wrap items-center gap-4"
+					name={i.code}
+					bind:value={() => answers[i.code] ?? '', (v) => (answers[i.code] = v as AnswerValue | '')}
+				>
+					<Label class="font-normal"><RadioGroup.Item value="yes" /> Ya</Label>
+					{#if i.may_not_apply}
+						<Label class="font-normal">
+							<RadioGroup.Item value="not_applicable" /> Tidak berlaku
+						</Label>
+					{/if}
+				</RadioGroup.Root>
+			</FieldSet>
 		{/each}
 		<Field label="Catatan" id="ck-note">
 			<Input id="ck-note" bind:value={checklistNote} />

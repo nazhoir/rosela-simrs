@@ -9,6 +9,7 @@
      screen stays dark and the board is never loaded: the device only
      follows the calls and says them. -->
 <script lang="ts">
+	import { Button } from '@rosela/ui';
 	import type { Schemas } from '@rosela/api-client';
 	import { t } from '@rosela/i18n';
 	import { onMount } from 'svelte';
@@ -113,13 +114,14 @@
 
 {#snippet soundButton(extra = '')}
 	<!-- Browsers only allow sound after a touch or click on the page. -->
-	<button
+	<Button
+		variant="ghost"
 		type="button"
-		class="rounded-lg border border-background/40 px-4 py-2 text-lg {extra}"
+		class="h-auto hover:bg-background/10 hover:text-background rounded-lg border border-background/40 px-4 py-2 text-lg {extra}"
 		onclick={enableSound}
 	>
 		Aktifkan suara
-	</button>
+	</Button>
 {/snippet}
 
 {#if !shows}

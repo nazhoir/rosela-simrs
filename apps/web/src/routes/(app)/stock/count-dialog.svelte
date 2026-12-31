@@ -3,7 +3,7 @@
 <script lang="ts">
 	import type { Schemas } from '@rosela/api-client';
 	import { errorText } from '@rosela/i18n';
-	import { Badge, DataTable, Dialog, Field, Input, Select } from '@rosela/ui';
+	import { Badge, DataTable, Dialog, Field, Input, Select, Table } from '@rosela/ui';
 	import { api } from '#lib/api.js';
 	import FormActions from '#lib/components/form-actions.svelte';
 	import { formatDate } from '#lib/format.js';
@@ -106,24 +106,24 @@
 			empty="Pilih obat; semua batch yang ada di gudang ini akan tampil."
 		>
 			{#snippet row(l)}
-				<td class="px-3 py-2">{drugName(drugs, l.drug_id)}</td>
-				<td class="px-3 py-2 font-mono text-xs">{l.lot.batch_no}</td>
-				<td class="px-3 py-2">
+				<Table.Cell class="px-3 py-2">{drugName(drugs, l.drug_id)}</Table.Cell>
+				<Table.Cell class="px-3 py-2 font-mono text-xs">{l.lot.batch_no}</Table.Cell>
+				<Table.Cell class="px-3 py-2">
 					<Badge tone={l.lot.expired ? 'danger' : 'neutral'}>
 						{formatDate(l.lot.expiry_date)}
 					</Badge>
-				</td>
-				<td class="px-3 py-2 tabular-nums">{Number(l.lot.quantity)}</td>
-				<td class="px-3 py-2">
+				</Table.Cell>
+				<Table.Cell class="px-3 py-2 tabular-nums">{Number(l.lot.quantity)}</Table.Cell>
+				<Table.Cell class="px-3 py-2">
 					<Input bind:value={l.quantity} inputmode="decimal" aria-label="Hasil hitung" />
-				</td>
-				<td class="px-3 py-2">
+				</Table.Cell>
+				<Table.Cell class="px-3 py-2">
 					<Input
 						bind:value={l.reason}
 						aria-label="Alasan selisih"
 						placeholder={Number(l.quantity) === Number(l.lot.quantity) ? '' : 'Wajib diisi'}
 					/>
-				</td>
+				</Table.Cell>
 			{/snippet}
 		</DataTable>
 		<Field label="Catatan" id="c-note"><Input id="c-note" bind:value={count.note} /></Field>

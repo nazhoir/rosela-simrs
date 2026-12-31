@@ -3,7 +3,7 @@
 <script lang="ts">
 	import type { Schemas } from '@rosela/api-client';
 	import { formatDateTime, t } from '@rosela/i18n';
-	import { Badge, Button, Card } from '@rosela/ui';
+	import { Badge, Button, Card, Collapsible } from '@rosela/ui';
 	import { openExternal } from '#lib/browser.js';
 	import OrderFooter from '#lib/components/order-footer.svelte';
 	import { formatDate, sexShort } from '#lib/format.js';
@@ -57,13 +57,14 @@
 		</span>
 	</div>
 	{#if current.viewer_link}
-		<button
+		<Button
+			variant="link"
 			type="button"
-			class="mt-3 inline-block text-sm font-semibold text-primary underline print:hidden"
+			class="h-auto p-0 mt-3 inline-block text-sm font-semibold text-primary underline print:hidden"
 			onclick={() => openExternal(current.viewer_link!)}
 		>
 			Buka gambar di PACS
-		</button>
+		</Button>
 	{/if}
 	{#if current.performed_at}
 		<p class="mt-2 text-sm text-muted-foreground">
@@ -88,11 +89,15 @@
 			{current.report.addendum_reason ? ` · Adendum: ${current.report.addendum_reason}` : ''}
 		</p>
 		{#each current.earlier_reports as r (r.reported_at)}
-			<details class="mt-2 text-xs text-muted-foreground print:hidden">
-				<summary>Ekspertise sebelumnya, {formatDateTime(r.reported_at)}</summary>
-				<p class="whitespace-pre-line">{r.findings}</p>
-				<p>Kesan: {r.impression}</p>
-			</details>
+			<Collapsible.Root class="mt-2 text-xs text-muted-foreground print:hidden">
+				<Collapsible.Trigger class="cursor-pointer text-left underline-offset-4 hover:underline">
+					Ekspertise sebelumnya, {formatDateTime(r.reported_at)}
+				</Collapsible.Trigger>
+				<Collapsible.Content>
+					<p class="whitespace-pre-line">{r.findings}</p>
+					<p>Kesan: {r.impression}</p>
+				</Collapsible.Content>
+			</Collapsible.Root>
 		{/each}
 	</Card>
 {/if}

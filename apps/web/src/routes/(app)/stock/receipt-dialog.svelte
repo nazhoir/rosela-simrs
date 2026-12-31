@@ -3,7 +3,7 @@
 <script lang="ts">
 	import type { Schemas } from '@rosela/api-client';
 	import { errorText, formatRupiah } from '@rosela/i18n';
-	import { Button, Dialog, Field, Input, Select } from '@rosela/ui';
+	import { Button, Dialog, Field, Input, Select, Table } from '@rosela/ui';
 	import { api } from '#lib/api.js';
 	import FormActions from '#lib/components/form-actions.svelte';
 	import { session } from '#lib/session.svelte.js';
@@ -111,53 +111,53 @@
 			</Field>
 		</div>
 		<div class="overflow-x-auto">
-			<table class="w-full min-w-200 text-left text-sm">
-				<thead class="border-b text-muted-foreground">
-					<tr>
-						<th class="px-2 py-2 font-medium">Obat</th>
-						<th class="px-2 py-2 font-medium">No. batch</th>
-						<th class="px-2 py-2 font-medium">Kedaluwarsa</th>
-						<th class="px-2 py-2 font-medium">Jumlah</th>
-						<th class="px-2 py-2 font-medium">Harga beli satuan</th>
-						<th></th>
-					</tr>
-				</thead>
-				<tbody>
+			<Table.Root class="w-full min-w-200 text-left text-sm">
+				<Table.Header class="border-b text-muted-foreground">
+					<Table.Row>
+						<Table.Head class="px-2 py-2 font-medium">Obat</Table.Head>
+						<Table.Head class="px-2 py-2 font-medium">No. batch</Table.Head>
+						<Table.Head class="px-2 py-2 font-medium">Kedaluwarsa</Table.Head>
+						<Table.Head class="px-2 py-2 font-medium">Jumlah</Table.Head>
+						<Table.Head class="px-2 py-2 font-medium">Harga beli satuan</Table.Head>
+						<Table.Head></Table.Head>
+					</Table.Row>
+				</Table.Header>
+				<Table.Body>
 					{#each receipt.items as line, i (i)}
-						<tr>
-							<td class="px-2 py-1.5">
+						<Table.Row>
+							<Table.Cell class="px-2 py-1.5">
 								<Select bind:value={line.drug_id} aria-label="Obat baris {i + 1}">
 									<option value="" disabled>Pilih obat</option>
 									{#each drugs as d (d.id)}<option value={d.id}>
 											{drugName(drugs, d.id)}
 										</option>{/each}
 								</Select>
-							</td>
-							<td class="px-2 py-1.5">
+							</Table.Cell>
+							<Table.Cell class="px-2 py-1.5">
 								<Input bind:value={line.batch_no} aria-label="Nomor batch baris {i + 1}" />
-							</td>
-							<td class="px-2 py-1.5">
+							</Table.Cell>
+							<Table.Cell class="px-2 py-1.5">
 								<Input
 									type="date"
 									bind:value={line.expiry_date}
 									aria-label="Kedaluwarsa baris {i + 1}"
 								/>
-							</td>
-							<td class="px-2 py-1.5">
+							</Table.Cell>
+							<Table.Cell class="px-2 py-1.5">
 								<Input
 									bind:value={line.quantity}
 									inputmode="decimal"
 									aria-label="Jumlah baris {i + 1}"
 								/>
-							</td>
-							<td class="px-2 py-1.5">
+							</Table.Cell>
+							<Table.Cell class="px-2 py-1.5">
 								<Input
 									bind:value={line.unit_cost}
 									inputmode="decimal"
 									aria-label="Harga beli baris {i + 1}"
 								/>
-							</td>
-							<td class="px-2 py-1.5 text-right">
+							</Table.Cell>
+							<Table.Cell class="px-2 py-1.5 text-right">
 								{#if receipt.items.length > 1}
 									<Button
 										size="sm"
@@ -167,11 +167,11 @@
 										Hapus
 									</Button>
 								{/if}
-							</td>
-						</tr>
+							</Table.Cell>
+						</Table.Row>
 					{/each}
-				</tbody>
-			</table>
+				</Table.Body>
+			</Table.Root>
 		</div>
 		<div class="flex flex-wrap items-center justify-between gap-3">
 			<Button
