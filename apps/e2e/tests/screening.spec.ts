@@ -22,22 +22,30 @@ async function call(page: Page, method: string, path: string, body?: unknown) {
 	);
 }
 
-test('a screening is filled, scored, signed and registered', async ({ page }) => {
+async function signIn(page: Page) {
 	await page.goto('/login');
 	await page.getByLabel('Nama pengguna').fill('admin');
 	await page.getByLabel('Kata sandi').fill('kuda-baterai-staples-benar');
 	await page.getByRole('button', { name: 'Masuk', exact: true }).click();
 	await expect(page.getByRole('heading', { name: /Selamat datang/ })).toBeVisible();
+}
 
+/** A visit today of a new patient in the unit POLI-UMUM. */
+async function visitOf(page: Page, nik: string, full_name: string, birth_date: string) {
 	const units = await call(page, 'GET', 'units');
 	const unit = units.items.find((u: { code: string }) => u.code === 'POLI-UMUM');
 	const patient = await call(page, 'POST', 'patients', {
-		nik: '3301010101010001',
-		full_name: 'Yohana Contoh',
-		birth_date: '1972-03-14',
+		nik,
+		full_name,
+		birth_date,
 		sex: 'female'
 	});
-	const visit = await call(page, 'POST', 'visits', { patient_id: patient.id, unit_id: unit.id });
+	return call(page, 'POST', 'visits', { patient_id: patient.id, unit_id: unit.id });
+}
+
+test('a screening is filled, scored, signed and registered', async ({ page }) => {
+	await signIn(page);
+	const visit = await visitOf(page, '3301010101010001', 'Yohana Contoh', '1972-03-14');
 	await call(page, 'POST', `visits/${visit.id}/vitals`, { systolic: 150, diastolic: 85 });
 
 	await page.goto(`/forms/visit/${visit.id}`);
@@ -79,4 +87,27 @@ test('a screening is filled, scored, signed and registered', async ({ page }) =>
 		.getByRole('link', { name: 'Skrining' })
 		.click();
 	await expect(page.getByRole('cell', { name: 'Hipertensi derajat 1' })).toBeVisible();
+});
+
+test('observations are recorded again and read as one table', async ({ page }) => {
+	await signIn(page);
+	const visit = await visitOf(page, '3301010101010013', 'Sari Contoh', '1980-06-01');
+
+	for (const [glucose, outcome] of [
+		['60', 'Hipoglikemia level 1'],
+		['120', '70 sampai 180 mg/dL']
+	]) {
+		await page.goto(`/forms/visit/${visit.id}/glucose`);
+		await page.getByLabel('Gula darah, mg/dL').fill(glucose!);
+		await page.getByLabel('Waktu', { exact: true }).selectOption('Sewaktu');
+		await expect(page.getByText(outcome!)).toBeVisible();
+		await page.getByRole('button', { name: 'Tanda tangani' }).click();
+		await expect(page.getByText(/diamati/)).toBeVisible();
+	}
+
+	await page.getByRole('link', { name: 'Formulir kunjungan ini' }).click();
+	await expect(page.getByText(/2 catatan/)).toBeVisible();
+	await page.getByRole('link', { name: 'Catatan cek gula darah' }).click();
+	await expect(page.getByRole('cell', { name: '60', exact: true })).toBeVisible();
+	await expect(page.getByRole('cell', { name: '120', exact: true })).toBeVisible();
 });

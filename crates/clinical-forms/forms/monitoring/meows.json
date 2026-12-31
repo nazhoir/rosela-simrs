@@ -1,0 +1,322 @@
+{
+	"code": "meows",
+	"title": "EWS ibu hamil dan nifas (MEOWS)",
+	"category": "monitoring",
+	"group": "EWS",
+	"series": true,
+	"applies": {
+		"sex": "female"
+	},
+	"sources": [
+		{
+			"citation": "Singh S, dkk. A validation study of the CEMACH recommended modified early obstetric warning system (MEOWS). Anaesthesia 2012;67:12-18",
+			"url": "https://pubmed.ncbi.nlm.nih.gov/22066604/"
+		}
+	],
+	"sections": [
+		{
+			"title": "Tanda vital",
+			"items": [
+				{
+					"id": "systolic",
+					"label": "Tekanan darah sistolik",
+					"kind": "number",
+					"unit": "mmHg",
+					"min": 30,
+					"max": 300,
+					"vital": "systolic"
+				},
+				{
+					"id": "diastolic",
+					"label": "Tekanan darah diastolik",
+					"kind": "number",
+					"unit": "mmHg",
+					"min": 10,
+					"max": 200,
+					"vital": "diastolic"
+				},
+				{
+					"id": "pulse",
+					"label": "Nadi",
+					"kind": "number",
+					"unit": "x/menit",
+					"min": 0,
+					"max": 300,
+					"vital": "pulse"
+				},
+				{
+					"id": "respiratory_rate",
+					"label": "Pernapasan",
+					"kind": "number",
+					"unit": "x/menit",
+					"min": 0,
+					"max": 150,
+					"vital": "respiratory_rate"
+				},
+				{
+					"id": "temperature",
+					"label": "Suhu",
+					"kind": "number",
+					"unit": "°C",
+					"min": 25,
+					"max": 45,
+					"vital": "temperature",
+					"decimals": 1
+				},
+				{
+					"id": "spo2",
+					"label": "Saturasi oksigen",
+					"kind": "number",
+					"unit": "%",
+					"min": 30,
+					"max": 100,
+					"vital": "spo2"
+				},
+				{
+					"id": "neuro",
+					"label": "Kesadaran",
+					"kind": "choice",
+					"options": [
+						{
+							"value": "alert",
+							"label": "Sadar penuh"
+						},
+						{
+							"value": "voice",
+							"label": "Respons terhadap suara"
+						},
+						{
+							"value": "pain",
+							"label": "Respons terhadap nyeri"
+						},
+						{
+							"value": "unresponsive",
+							"label": "Tidak respons"
+						}
+					]
+				},
+				{
+					"id": "pain",
+					"label": "Skor nyeri",
+					"kind": "number",
+					"unit": "dari 3",
+					"min": 0,
+					"max": 3
+				},
+				{
+					"id": "lochia",
+					"label": "Lokia atau perdarahan",
+					"kind": "text",
+					"optional": true
+				},
+				{
+					"id": "note",
+					"label": "Keterangan",
+					"kind": "long_text",
+					"optional": true
+				}
+			]
+		}
+	],
+	"scores": [
+		{
+			"id": "red",
+			"label": "Tanda merah",
+			"items": ["note"],
+			"extra": [
+				{
+					"when": {
+						"item": "respiratory_rate",
+						"lt": 10
+					},
+					"score": 1
+				},
+				{
+					"when": {
+						"item": "respiratory_rate",
+						"gte": 31
+					},
+					"score": 1
+				},
+				{
+					"when": {
+						"item": "spo2",
+						"lt": 95
+					},
+					"score": 1
+				},
+				{
+					"when": {
+						"item": "temperature",
+						"lt": 35
+					},
+					"score": 1
+				},
+				{
+					"when": {
+						"item": "temperature",
+						"gte": 38.1
+					},
+					"score": 1
+				},
+				{
+					"when": {
+						"item": "systolic",
+						"lt": 90
+					},
+					"score": 1
+				},
+				{
+					"when": {
+						"item": "systolic",
+						"gte": 161
+					},
+					"score": 1
+				},
+				{
+					"when": {
+						"item": "diastolic",
+						"gte": 101
+					},
+					"score": 1
+				},
+				{
+					"when": {
+						"item": "pulse",
+						"lt": 40
+					},
+					"score": 1
+				},
+				{
+					"when": {
+						"item": "pulse",
+						"gte": 121
+					},
+					"score": 1
+				},
+				{
+					"when": {
+						"item": "neuro",
+						"any_of": ["pain", "unresponsive"]
+					},
+					"score": 1
+				}
+			]
+		},
+		{
+			"id": "yellow",
+			"label": "Tanda kuning",
+			"items": ["note"],
+			"extra": [
+				{
+					"when": {
+						"item": "respiratory_rate",
+						"gte": 21,
+						"lt": 31
+					},
+					"score": 1
+				},
+				{
+					"when": {
+						"item": "temperature",
+						"gte": 35,
+						"lt": 36.1
+					},
+					"score": 1
+				},
+				{
+					"when": {
+						"any": [
+							{
+								"item": "systolic",
+								"gte": 90,
+								"lt": 101
+							},
+							{
+								"item": "systolic",
+								"gte": 150,
+								"lt": 161
+							}
+						]
+					},
+					"score": 1
+				},
+				{
+					"when": {
+						"item": "diastolic",
+						"gte": 90,
+						"lt": 101
+					},
+					"score": 1
+				},
+				{
+					"when": {
+						"any": [
+							{
+								"item": "pulse",
+								"gte": 40,
+								"lt": 51
+							},
+							{
+								"item": "pulse",
+								"gte": 100,
+								"lt": 121
+							}
+						]
+					},
+					"score": 1
+				},
+				{
+					"when": {
+						"item": "neuro",
+						"is": "voice"
+					},
+					"score": 1
+				},
+				{
+					"when": {
+						"item": "pain",
+						"gte": 2
+					},
+					"score": 1
+				}
+			]
+		}
+	],
+	"conclusions": [
+		{
+			"when": {
+				"score": "red",
+				"gte": 1
+			},
+			"label": "Ada tanda merah",
+			"level": "critical",
+			"advice": "Panggil dokter kebidanan sekarang."
+		},
+		{
+			"when": {
+				"score": "yellow",
+				"gte": 2
+			},
+			"label": "Dua tanda kuning atau lebih",
+			"level": "high",
+			"advice": "Panggil dokter kebidanan sekarang."
+		},
+		{
+			"when": {
+				"score": "yellow",
+				"gte": 1
+			},
+			"label": "Satu tanda kuning",
+			"level": "moderate",
+			"advice": "Lapor bidan penanggung jawab dan ulangi dalam 30 menit."
+		},
+		{
+			"when": {
+				"otherwise": true
+			},
+			"label": "Tidak ada tanda bahaya",
+			"level": "normal"
+		}
+	]
+}

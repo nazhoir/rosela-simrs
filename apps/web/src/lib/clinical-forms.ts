@@ -34,7 +34,7 @@ export function answerText(item: Item, value: unknown): string {
 	const label = (v: unknown) => item.options?.find((o) => o.value === v)?.label ?? String(v);
 	if (typeof value === 'boolean') return value ? 'Ya' : 'Tidak';
 	if (typeof value === 'number') return [showNumber(value), item.unit].filter(Boolean).join(' ');
-	if (Array.isArray(value)) return value.map(label).join(', ');
+	if (Array.isArray(value)) return value.map(label).join(item.kind === 'phrases' ? '\n' : ', ');
 	if (item.kind === 'date') return formatDate(String(value));
 	return item.kind === 'choice' ? label(value) : String(value);
 }
@@ -106,4 +106,44 @@ export function monthsBetween(birth: string, day: string): number {
 /** "4 bulan" under two years, "35 tahun" after. */
 export function ageText(months: number): string {
 	return months < 24 ? `${months} bulan` : `${Math.floor(months / 12)} tahun`;
+}
+
+export const categories = [
+	'screening',
+	'assessment',
+	'monitoring',
+	'examination',
+	'perioperative',
+	'criteria',
+	'care'
+] as const;
+
+/** A moment as a `datetime-local` input holds it, in the time of this device. */
+export function localInput(moment: Date): string {
+	const shifted = new Date(moment.getTime() - moment.getTimezoneOffset() * 60_000);
+	return shifted.toISOString().slice(0, 16);
+}
+
+type Entry = Pick<Schemas['FormSeriesEntry'], 'observed_at' | 'answers'>;
+
+/**
+ * Sums per day of the items a form adds up, for the days that have any.
+ * `dayOf` gives the calendar day of a moment.
+ */
+export function dailyTotals(
+	items: readonly Item[],
+	entries: readonly Entry[],
+	dayOf: (moment: string) => string
+): { day: string; totals: { item: Item; value: number }[] }[] {
+	const summed = items.filter((i) => i.daily_total);
+	return [...new Set(entries.map((e) => dayOf(e.observed_at)))]
+		.map((day) => {
+			const mine = entries.filter((e) => dayOf(e.observed_at) === day);
+			const totals = summed.flatMap((item) => {
+				const given = mine.map((e) => e.answers[item.id]).filter((v) => typeof v === 'number');
+				return given.length ? [{ item, value: given.reduce((a, b) => a + b, 0) }] : [];
+			});
+			return { day, totals };
+		})
+		.filter((d) => d.totals.length > 0);
 }

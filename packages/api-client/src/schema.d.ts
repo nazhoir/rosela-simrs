@@ -2957,6 +2957,41 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/facilities/{facility_id}/phrases": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The phrases and templates of a list */
+        get: operations["listPhrases"];
+        put?: never;
+        /** Adds a phrase or template */
+        post: operations["createPhrase"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/facilities/{facility_id}/phrases/{phrase_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Changes a phrase or template, or stops offering it */
+        put: operations["updatePhrase"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/facilities/{facility_id}/queue": {
         parameters: {
             query?: never;
@@ -4006,6 +4041,23 @@ export interface paths {
         put?: never;
         /** Scores answers without saving them */
         post: operations["evaluateForm"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/facilities/{facility_id}/visits/{visit_id}/forms/{code}/series": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The signed records of one form at a visit, side by side */
+        get: operations["getFormSeries"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -6344,7 +6396,7 @@ export interface components {
             min?: number | null;
         };
         /** @enum {string} */
-        FormCategory: "screening";
+        FormCategory: "screening" | "assessment" | "monitoring" | "examination" | "perioperative" | "criteria" | "care";
         /** @description What answers come to, without saving them. */
         FormCheck: {
             /** @description The answers as they would be saved, with calculated ones. */
@@ -6366,6 +6418,11 @@ export interface components {
             answers: {
                 [key: string]: unknown;
             };
+            /**
+             * Format: date-time
+             * @description When it was observed; unchanged by default.
+             */
+            observed_at?: string | null;
             reason: string;
         };
         FormDefinition: {
@@ -6387,6 +6444,11 @@ export interface components {
             licensed?: boolean;
             scores?: components["schemas"]["FormScore"][];
             sections: components["schemas"]["FormSection"][];
+            /**
+             * @description Filled again and again during a visit; the visit shows the records
+             *     as one table over time.
+             */
+            series?: boolean;
             sources: components["schemas"]["FormSource"][];
             title: string;
         };
@@ -6402,13 +6464,20 @@ export interface components {
             id: string;
             is_mine: boolean;
             level?: null | components["schemas"]["FormLevel"];
-            /** @description The conclusion; empty while a draft is incomplete. */
+            /** Format: date-time */
+            observed_at: string;
+            /**
+             * @description The conclusion; empty while a draft is incomplete, and for a form
+             *     that only records what was found.
+             */
             outcome?: string | null;
             /**
              * Format: uuid
              * @description A later record corrects this one.
              */
             replaced_by?: string | null;
+            /** @description Its form is filled again and again during a visit. */
+            series: boolean;
             /** Format: date-time */
             signed_at?: string | null;
             status: components["schemas"]["FormStatus"];
@@ -6417,17 +6486,24 @@ export interface components {
             visit_id: string;
         };
         /** @enum {string} */
-        FormFormula: "bmi" | "pack_years";
+        FormFormula: "bmi" | "pack_years" | "sum" | "difference" | "mean_pressure";
         FormInput: {
             answers: {
                 [key: string]: unknown;
             };
             /** @description Code of the form. */
             form: string;
+            /**
+             * Format: date-time
+             * @description When it was observed; now by default.
+             */
+            observed_at?: string | null;
             /** @description Signs at once; otherwise the record stays a draft. */
             sign?: boolean;
         };
         FormItem: {
+            /** @description In a series: added up for each day. */
+            daily_total?: boolean;
             /**
              * Format: int32
              * @description Digits after the decimal separator; whole numbers by default.
@@ -6447,6 +6523,11 @@ export interface components {
             /** @description Questions may be left open. */
             optional?: boolean;
             options?: components["schemas"]["FormOption"][];
+            /**
+             * @description The facility's list to pick from: phrases for `phrases`, templates
+             *     for `long_text`.
+             */
+            phrases?: string | null;
             /** @description The first that holds gives the points. */
             points?: components["schemas"]["FormPoints"][];
             /** @description Asked only when this holds. */
@@ -6456,7 +6537,7 @@ export interface components {
             vital?: string | null;
         };
         /** @enum {string} */
-        FormItemKind: "yes_no" | "choice" | "multi" | "number" | "text" | "long_text" | "date" | "calculated";
+        FormItemKind: "yes_no" | "choice" | "multi" | "number" | "text" | "long_text" | "phrases" | "date" | "calculated";
         /**
          * @description How much attention a result needs.
          * @enum {string}
@@ -6481,7 +6562,7 @@ export interface components {
         };
         FormRecap: {
             form: string;
-            level: components["schemas"]["FormLevel"];
+            level?: null | components["schemas"]["FormLevel"];
             /** Format: int64 */
             patients: number;
             /** Format: int64 */
@@ -6535,9 +6616,9 @@ export interface components {
             form: string;
             /** Format: uuid */
             id: string;
-            level: components["schemas"]["FormLevel"];
+            level?: null | components["schemas"]["FormLevel"];
             mrn: string;
-            outcome: string;
+            outcome?: string | null;
             /** Format: uuid */
             patient_id: string;
             patient_name: string;
@@ -6570,6 +6651,8 @@ export interface components {
             bands?: components["schemas"]["FormBand"][];
             /** @description Points that do not come from an answer, such as age. */
             extra?: components["schemas"]["FormPoints"][];
+            /** @description The most points of any one item instead of their sum. */
+            highest?: boolean;
             id: string;
             /** @description The items it adds up; every item with points when left out. */
             items?: string[];
@@ -6588,6 +6671,22 @@ export interface components {
             hint?: string | null;
             items: components["schemas"]["FormItem"][];
             title: string;
+        };
+        /** @description The signed records of one form at a visit, side by side. */
+        FormSeries: {
+            definition: components["schemas"]["FormDefinition"];
+            entries: components["schemas"]["FormSeriesEntry"][];
+        };
+        FormSeriesEntry: {
+            answers: {
+                [key: string]: unknown;
+            };
+            author_name: string;
+            /** Format: uuid */
+            id: string;
+            /** Format: date-time */
+            observed_at: string;
+            result: components["schemas"]["FormResult"];
         };
         /** @description Where the questions, points and cut-offs come from. */
         FormSource: {
@@ -6609,12 +6708,19 @@ export interface components {
             group: string;
             /** @description Takes scores only, because the wording belongs to someone else. */
             licensed: boolean;
+            /** @description Filled again and again during a visit. */
+            series: boolean;
             title: string;
         };
         FormUpdate: {
             answers: {
                 [key: string]: unknown;
             };
+            /**
+             * Format: date-time
+             * @description When it was observed; unchanged by default.
+             */
+            observed_at?: string | null;
             sign?: boolean;
         };
         FormVoid: {
@@ -7476,13 +7582,20 @@ export interface components {
                 id: string;
                 is_mine: boolean;
                 level?: null | components["schemas"]["FormLevel"];
-                /** @description The conclusion; empty while a draft is incomplete. */
+                /** Format: date-time */
+                observed_at: string;
+                /**
+                 * @description The conclusion; empty while a draft is incomplete, and for a form
+                 *     that only records what was found.
+                 */
                 outcome?: string | null;
                 /**
                  * Format: uuid
                  * @description A later record corrects this one.
                  */
                 replaced_by?: string | null;
+                /** @description Its form is filled again and again during a visit. */
+                series: boolean;
                 /** Format: date-time */
                 signed_at?: string | null;
                 status: components["schemas"]["FormStatus"];
@@ -7502,6 +7615,8 @@ export interface components {
                 group: string;
                 /** @description Takes scores only, because the wording belongs to someone else. */
                 licensed: boolean;
+                /** @description Filled again and again during a visit. */
+                series: boolean;
                 title: string;
             }[];
         };
@@ -7783,6 +7898,24 @@ export interface components {
                 unit_name: string;
                 /** Format: uuid */
                 visit_id: string;
+            }[];
+        };
+        /** @description Wrapper for list responses, leaving room for a cursor later. */
+        List_Phrase: {
+            items: {
+                /** @description The text of a template; a phrase is its title. */
+                body?: string | null;
+                /** Format: uuid */
+                id: string;
+                is_active: boolean;
+                /** @description `nursing_adult`, `radiology_report`, `education` and so on. */
+                list: string;
+                /**
+                 * Format: uuid
+                 * @description The nursing problem that a plan belongs to.
+                 */
+                parent_id?: string | null;
+                title: string;
             }[];
         };
         /** @description Wrapper for list responses, leaving room for a cursor later. */
@@ -9126,6 +9259,31 @@ export interface components {
             /** @description Current price of each drug, by drug id, for the handover total. */
             prices: components["schemas"]["DrugPrice"][];
             review?: null | components["schemas"]["PrescriptionReview"];
+        };
+        /** @description A phrase or template that the facility keeps for its forms. */
+        Phrase: {
+            /** @description The text of a template; a phrase is its title. */
+            body?: string | null;
+            /** Format: uuid */
+            id: string;
+            is_active: boolean;
+            /** @description `nursing_adult`, `radiology_report`, `education` and so on. */
+            list: string;
+            /**
+             * Format: uuid
+             * @description The nursing problem that a plan belongs to.
+             */
+            parent_id?: string | null;
+            title: string;
+        };
+        PhraseInput: {
+            body?: string | null;
+            is_active?: boolean;
+            /** @description List and parent are ignored when changing a phrase. */
+            list: string;
+            /** Format: uuid */
+            parent_id?: string | null;
+            title: string;
         };
         PortalAccess: {
             /** Format: date-time */
@@ -18176,6 +18334,122 @@ export interface operations {
             };
         };
     };
+    listPhrases: {
+        parameters: {
+            query: {
+                /** @description Include phrases that are no longer used. */
+                all?: boolean;
+                list: string;
+            };
+            header?: never;
+            path: {
+                facility_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["List_Phrase"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    createPhrase: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                facility_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PhraseInput"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Phrase"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    updatePhrase: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                facility_id: string;
+                phrase_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PhraseInput"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Phrase"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
     listQueue: {
         parameters: {
             query: {
@@ -21065,6 +21339,37 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["FormCheck"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    getFormSeries: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                code: string;
+                facility_id: string;
+                visit_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FormSeries"];
                 };
             };
             404: {

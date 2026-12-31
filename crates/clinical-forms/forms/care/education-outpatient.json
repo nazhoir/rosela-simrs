@@ -1,0 +1,193 @@
+{
+	"code": "education_outpatient",
+	"title": "Edukasi pasien dan keluarga rawat jalan",
+	"category": "care",
+	"group": "Edukasi",
+	"sources": [
+		{
+			"citation": "Standar Akreditasi Rumah Sakit, KMK No. HK.01.07/MENKES/1128/2022, bab Pengkajian Pasien"
+		},
+		{
+			"citation": "Permenkes No. 24 Tahun 2022 tentang Rekam Medis"
+		}
+	],
+	"sections": [
+		{
+			"title": "Kebutuhan",
+			"items": [
+				{
+					"id": "receiver",
+					"label": "Penerima",
+					"kind": "choice",
+					"options": [
+						{
+							"value": "patient",
+							"label": "Pasien"
+						},
+						{
+							"value": "family",
+							"label": "Keluarga"
+						},
+						{
+							"value": "both",
+							"label": "Keduanya"
+						}
+					]
+				},
+				{
+					"id": "receiver_name",
+					"label": "Nama dan hubungan",
+					"kind": "text",
+					"optional": true
+				},
+				{
+					"id": "barriers",
+					"label": "Hambatan",
+					"kind": "multi",
+					"options": [
+						{
+							"value": "none",
+							"label": "Tidak ada"
+						},
+						{
+							"value": "language",
+							"label": "Bahasa"
+						},
+						{
+							"value": "hearing",
+							"label": "Pendengaran"
+						},
+						{
+							"value": "vision",
+							"label": "Penglihatan"
+						},
+						{
+							"value": "cognitive",
+							"label": "Kognitif"
+						},
+						{
+							"value": "emotional",
+							"label": "Emosi"
+						},
+						{
+							"value": "physical",
+							"label": "Fisik"
+						}
+					]
+				},
+				{
+					"id": "topics",
+					"label": "Topik",
+					"kind": "multi",
+					"options": [
+						{
+							"value": "rights",
+							"label": "Hak dan kewajiban"
+						},
+						{
+							"value": "condition",
+							"label": "Penyakit dan perawatannya"
+						},
+						{
+							"value": "medicine",
+							"label": "Obat dan efek samping"
+						},
+						{
+							"value": "nutrition",
+							"label": "Diet dan nutrisi"
+						},
+						{
+							"value": "pain",
+							"label": "Nyeri"
+						},
+						{
+							"value": "device",
+							"label": "Alat medis"
+						},
+						{
+							"value": "rehab",
+							"label": "Rehabilitasi"
+						},
+						{
+							"value": "hygiene",
+							"label": "Cuci tangan"
+						},
+						{
+							"value": "falls",
+							"label": "Pencegahan jatuh"
+						},
+						{
+							"value": "other",
+							"label": "Lainnya"
+						}
+					]
+				},
+				{
+					"id": "content",
+					"label": "Isi edukasi",
+					"kind": "long_text",
+					"phrases": "education"
+				}
+			]
+		},
+		{
+			"title": "Hasil",
+			"items": [
+				{
+					"id": "method",
+					"label": "Cara",
+					"kind": "choice",
+					"options": [
+						{
+							"value": "talk",
+							"label": "Penjelasan"
+						},
+						{
+							"value": "demo",
+							"label": "Demonstrasi"
+						},
+						{
+							"value": "leaflet",
+							"label": "Leaflet"
+						},
+						{
+							"value": "video",
+							"label": "Video"
+						}
+					]
+				},
+				{
+					"id": "understanding",
+					"label": "Pemahaman",
+					"kind": "choice",
+					"options": [
+						{
+							"value": "understood",
+							"label": "Mengerti dan bisa mengulang"
+						},
+						{
+							"value": "repeat",
+							"label": "Perlu diulang"
+						}
+					]
+				},
+				{
+					"id": "note",
+					"label": "Keterangan",
+					"kind": "long_text",
+					"optional": true
+				}
+			]
+		}
+	],
+	"alerts": [
+		{
+			"when": {
+				"item": "understanding",
+				"is": "repeat"
+			},
+			"label": "Edukasi perlu diulang",
+			"level": "moderate"
+		}
+	]
+}

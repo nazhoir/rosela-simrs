@@ -1,0 +1,136 @@
+{
+	"code": "eswl",
+	"title": "Dokumentasi tindakan ESWL",
+	"category": "perioperative",
+	"group": "Tindakan",
+	"author": "doctor",
+	"sources": [
+		{
+			"citation": "Standar Akreditasi Rumah Sakit, KMK No. HK.01.07/MENKES/1128/2022, bab Pengkajian Pasien"
+		},
+		{
+			"citation": "Permenkes No. 24 Tahun 2022 tentang Rekam Medis"
+		}
+	],
+	"sections": [
+		{
+			"title": "Tindakan",
+			"items": [
+				{
+					"id": "side",
+					"label": "Sisi",
+					"kind": "choice",
+					"options": [
+						{
+							"value": "right",
+							"label": "Kanan"
+						},
+						{
+							"value": "left",
+							"label": "Kiri"
+						},
+						{
+							"value": "both",
+							"label": "Kanan dan kiri"
+						}
+					]
+				},
+				{
+					"id": "stone_location",
+					"label": "Letak batu",
+					"kind": "text"
+				},
+				{
+					"id": "stone_size",
+					"label": "Ukuran batu",
+					"kind": "number",
+					"unit": "mm",
+					"min": 1,
+					"max": 100,
+					"decimals": 1
+				},
+				{
+					"id": "shocks",
+					"label": "Jumlah gelombang kejut",
+					"kind": "number",
+					"unit": "kali",
+					"min": 0,
+					"max": 10000
+				},
+				{
+					"id": "energy",
+					"label": "Energi",
+					"kind": "number",
+					"unit": "kV",
+					"min": 0,
+					"max": 30,
+					"decimals": 1
+				},
+				{
+					"id": "duration",
+					"label": "Lama tindakan",
+					"kind": "number",
+					"unit": "menit",
+					"min": 1,
+					"max": 300
+				},
+				{
+					"id": "guidance",
+					"label": "Pemandu",
+					"kind": "choice",
+					"options": [
+						{
+							"value": "fluoroscopy",
+							"label": "Fluoroskopi"
+						},
+						{
+							"value": "ultrasound",
+							"label": "USG"
+						}
+					]
+				},
+				{
+					"id": "analgesia",
+					"label": "Analgesia",
+					"kind": "text",
+					"optional": true
+				}
+			]
+		},
+		{
+			"title": "Hasil",
+			"items": [
+				{
+					"id": "fragmentation",
+					"label": "Pecahnya batu",
+					"kind": "choice",
+					"options": [
+						{
+							"value": "complete",
+							"label": "Pecah baik"
+						},
+						{
+							"value": "partial",
+							"label": "Sebagian"
+						},
+						{
+							"value": "none",
+							"label": "Tidak pecah"
+						}
+					]
+				},
+				{
+					"id": "complication",
+					"label": "Komplikasi",
+					"kind": "long_text",
+					"optional": true
+				},
+				{
+					"id": "plan",
+					"label": "Rencana dan kontrol",
+					"kind": "long_text"
+				}
+			]
+		}
+	]
+}

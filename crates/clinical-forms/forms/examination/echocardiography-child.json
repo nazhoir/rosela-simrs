@@ -1,0 +1,189 @@
+{
+	"code": "echocardiography_child",
+	"title": "Hasil pemeriksaan ekokardiografi anak",
+	"category": "examination",
+	"group": "Jantung",
+	"author": "doctor",
+	"applies": {
+		"below_age_months": 216
+	},
+	"sources": [
+		{
+			"citation": "Standar Akreditasi Rumah Sakit, KMK No. HK.01.07/MENKES/1128/2022, bab Pengkajian Pasien"
+		},
+		{
+			"citation": "Permenkes No. 24 Tahun 2022 tentang Rekam Medis"
+		}
+	],
+	"sections": [
+		{
+			"title": "Pemeriksaan",
+			"items": [
+				{
+					"id": "indication",
+					"label": "Indikasi atau diagnosis klinis",
+					"kind": "text"
+				},
+				{
+					"id": "device",
+					"label": "Alat",
+					"kind": "text",
+					"optional": true
+				}
+			]
+		},
+		{
+			"title": "Pengukuran",
+			"items": [
+				{
+					"id": "lvef",
+					"label": "Fraksi ejeksi ventrikel kiri",
+					"kind": "number",
+					"unit": "%",
+					"min": 5,
+					"max": 90,
+					"optional": true
+				},
+				{
+					"id": "lvedd",
+					"label": "LVEDD",
+					"kind": "number",
+					"unit": "mm",
+					"min": 0,
+					"max": 120,
+					"optional": true,
+					"decimals": 1
+				},
+				{
+					"id": "lvesd",
+					"label": "LVESD",
+					"kind": "number",
+					"unit": "mm",
+					"min": 0,
+					"max": 120,
+					"optional": true,
+					"decimals": 1
+				},
+				{
+					"id": "ivs",
+					"label": "Septum interventrikel",
+					"kind": "number",
+					"unit": "mm",
+					"min": 0,
+					"max": 50,
+					"optional": true,
+					"decimals": 1
+				},
+				{
+					"id": "lvpw",
+					"label": "Dinding posterior ventrikel kiri",
+					"kind": "number",
+					"unit": "mm",
+					"min": 0,
+					"max": 50,
+					"optional": true,
+					"decimals": 1
+				},
+				{
+					"id": "la",
+					"label": "Atrium kiri",
+					"kind": "number",
+					"unit": "mm",
+					"min": 0,
+					"max": 120,
+					"optional": true,
+					"decimals": 1
+				},
+				{
+					"id": "ao",
+					"label": "Aorta",
+					"kind": "number",
+					"unit": "mm",
+					"min": 0,
+					"max": 100,
+					"optional": true,
+					"decimals": 1
+				},
+				{
+					"id": "tapse",
+					"label": "TAPSE",
+					"kind": "number",
+					"unit": "mm",
+					"min": 0,
+					"max": 50,
+					"optional": true,
+					"decimals": 1
+				}
+			]
+		},
+		{
+			"title": "Temuan",
+			"items": [
+				{
+					"id": "situs",
+					"label": "Situs dan hubungan ruang",
+					"kind": "long_text",
+					"optional": true
+				},
+				{
+					"id": "veins",
+					"label": "Vena sistemik dan pulmonal",
+					"kind": "long_text",
+					"optional": true
+				},
+				{
+					"id": "atrial_septum",
+					"label": "Septum atrium",
+					"kind": "long_text",
+					"optional": true
+				},
+				{
+					"id": "ventricular_septum",
+					"label": "Septum ventrikel",
+					"kind": "long_text",
+					"optional": true
+				},
+				{
+					"id": "valves",
+					"label": "Katup",
+					"kind": "long_text",
+					"optional": true
+				},
+				{
+					"id": "great_vessels",
+					"label": "Pembuluh darah besar dan duktus",
+					"kind": "long_text",
+					"optional": true
+				},
+				{
+					"id": "arch",
+					"label": "Arkus aorta",
+					"kind": "long_text",
+					"optional": true
+				},
+				{
+					"id": "coronary",
+					"label": "Arteri koroner",
+					"kind": "long_text",
+					"optional": true
+				}
+			]
+		},
+		{
+			"title": "Kesimpulan",
+			"items": [
+				{
+					"id": "conclusion",
+					"label": "Kesan",
+					"kind": "long_text"
+				},
+				{
+					"id": "recommendation",
+					"label": "Saran",
+					"kind": "long_text",
+					"optional": true
+				}
+			]
+		}
+	]
+}

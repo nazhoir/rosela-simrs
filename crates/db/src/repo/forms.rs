@@ -54,6 +54,7 @@ pub struct RecordRow {
     pub author_id: Uuid,
     pub author_name: String,
     pub author_profession: Option<String>,
+    pub observed_at: OffsetDateTime,
     pub created_at: OffsetDateTime,
     pub updated_at: OffsetDateTime,
     pub signed_at: Option<OffsetDateTime>,
@@ -69,8 +70,8 @@ pub async fn insert(c: &mut PgConnection, r: &RecordRow) -> sqlx::Result<()> {
     sqlx::query!(
         "INSERT INTO emr.form_record (id, facility_id, visit_id, patient_id, form_code, category,
                 definition, answers, result, outcome, level, status, author_id, author_name,
-                author_profession, signed_at, replaces, correction_reason)
-         VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18)",
+                author_profession, signed_at, replaces, correction_reason, observed_at)
+         VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18, $19)",
         r.id,
         r.facility_id,
         r.visit_id,
@@ -88,7 +89,8 @@ pub async fn insert(c: &mut PgConnection, r: &RecordRow) -> sqlx::Result<()> {
         r.author_profession,
         r.signed_at,
         r.replaces,
-        r.correction_reason
+        r.correction_reason,
+        r.observed_at
     )
     .execute(c)
     .await?;
@@ -101,7 +103,7 @@ pub async fn update_draft(c: &mut PgConnection, r: &RecordRow) -> sqlx::Result<b
     let done = sqlx::query!(
         "UPDATE emr.form_record
          SET answers = $3, result = $4, outcome = $5, level = $6, status = $7, signed_at = $8,
-             updated_at = now()
+             observed_at = $9, updated_at = now()
          WHERE facility_id = $1 AND id = $2 AND status = 'draft'",
         r.facility_id,
         r.id,
@@ -110,7 +112,8 @@ pub async fn update_draft(c: &mut PgConnection, r: &RecordRow) -> sqlx::Result<b
         r.outcome,
         r.level,
         r.status,
-        r.signed_at
+        r.signed_at,
+        r.observed_at
     )
     .execute(c)
     .await?;
@@ -164,7 +167,7 @@ macro_rules! select_record {
             RecordRow,
             "SELECT id, facility_id, visit_id, patient_id, form_code, category, definition, answers,
                 result, outcome, level, status, author_id, author_name, author_profession,
-                created_at, updated_at, signed_at, replaces, replaced_by, correction_reason,
+                observed_at, created_at, updated_at, signed_at, replaces, replaced_by, correction_reason,
                 voided_at, voided_by_name, void_reason
              FROM emr.form_record " + $rest,
             $($arg),+
@@ -195,6 +198,25 @@ pub async fn of_visit(
         facility_id,
         visit_id,
         viewer
+    )
+    .fetch_all(c)
+    .await
+}
+
+/// The signed records of one form at a visit, in the order observed.
+pub async fn series(
+    c: &mut PgConnection,
+    facility_id: Uuid,
+    visit_id: Uuid,
+    form_code: &str,
+) -> sqlx::Result<Vec<RecordRow>> {
+    select_record!(
+        "WHERE facility_id = $1 AND visit_id = $2 AND form_code = $3 AND status = 'signed'
+           AND replaced_by IS NULL
+         ORDER BY observed_at, id",
+        facility_id,
+        visit_id,
+        form_code
     )
     .fetch_all(c)
     .await
@@ -283,7 +305,7 @@ pub async fn register(
 #[derive(Debug, Clone)]
 pub struct RecapRow {
     pub form_code: String,
-    pub level: String,
+    pub level: Option<String>,
     pub records: i64,
     pub patients: i64,
 }
@@ -292,7 +314,7 @@ pub struct RecapRow {
 pub async fn recap(c: &mut PgConnection, f: RegisterFilter<'_>) -> sqlx::Result<Vec<RecapRow>> {
     sqlx::query_as!(
         RecapRow,
-        r#"SELECT form_code, level AS "level!", count(*) AS "records!",
+        r#"SELECT form_code, level, count(*) AS "records!",
                   count(DISTINCT patient_id) AS "patients!"
            FROM emr.form_record
            WHERE facility_id = $1 AND status = 'signed' AND replaced_by IS NULL

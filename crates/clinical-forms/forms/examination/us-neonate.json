@@ -1,0 +1,87 @@
+{
+	"code": "us_neonate",
+	"title": "Hasil USG neonatus",
+	"category": "examination",
+	"group": "Ultrasonografi",
+	"author": "doctor",
+	"applies": {
+		"below_age_months": 12
+	},
+	"sources": [
+		{
+			"citation": "Standar Akreditasi Rumah Sakit, KMK No. HK.01.07/MENKES/1128/2022, bab Pengkajian Pasien"
+		},
+		{
+			"citation": "Permenkes No. 24 Tahun 2022 tentang Rekam Medis"
+		}
+	],
+	"sections": [
+		{
+			"title": "Pemeriksaan",
+			"items": [
+				{
+					"id": "indication",
+					"label": "Indikasi atau diagnosis klinis",
+					"kind": "text"
+				},
+				{
+					"id": "device",
+					"label": "Alat",
+					"kind": "text",
+					"optional": true
+				}
+			]
+		},
+		{
+			"title": "Temuan",
+			"items": [
+				{
+					"id": "brain",
+					"label": "Kepala dan ventrikel",
+					"kind": "long_text",
+					"optional": true
+				},
+				{
+					"id": "heart",
+					"label": "Jantung",
+					"kind": "long_text",
+					"optional": true
+				},
+				{
+					"id": "abdomen",
+					"label": "Abdomen",
+					"kind": "long_text",
+					"optional": true
+				},
+				{
+					"id": "kidneys",
+					"label": "Ginjal",
+					"kind": "long_text",
+					"optional": true
+				},
+				{
+					"id": "hips",
+					"label": "Panggul",
+					"kind": "long_text",
+					"optional": true
+				}
+			]
+		},
+		{
+			"title": "Kesimpulan",
+			"items": [
+				{
+					"id": "conclusion",
+					"label": "Kesan",
+					"kind": "long_text"
+				},
+				{
+					"id": "recommendation",
+					"label": "Saran",
+					"kind": "long_text",
+					"optional": true
+				}
+			]
+		}
+	]
+}

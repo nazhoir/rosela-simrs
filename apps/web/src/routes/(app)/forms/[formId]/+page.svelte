@@ -90,6 +90,7 @@
 			</p>
 			<p class="text-sm text-muted-foreground">
 				{r.unit_name}, {formatDate(r.visit_date)} · {t(`form.status.${r.status}`)}
+				{#if r.series}· diamati {formatDateTime(r.observed_at)}{/if}
 			</p>
 		</div>
 		{#if !editing}
@@ -152,9 +153,11 @@
 			oncancel={() => (editing = false)}
 		/>
 	{:else}
-		<Card title="Hasil">
-			<ClinicalFormResult result={r.result} />
-		</Card>
+		{#if r.result.conclusion || r.result.scores.length || r.result.alerts.length}
+			<Card title="Hasil">
+				<ClinicalFormResult result={r.result} />
+			</Card>
+		{/if}
 		{#each sections.filter((s) => s.rows.length > 0) as s (s.title)}
 			<Card title={s.title} class="break-inside-avoid">
 				<dl class="grid gap-2 text-sm">

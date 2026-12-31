@@ -1,0 +1,128 @@
+{
+	"code": "suicide_risk",
+	"title": "Pengkajian tambahan risiko bunuh diri",
+	"category": "assessment",
+	"group": "Jiwa dan perilaku",
+	"sources": [
+		{
+			"citation": "Horowitz LM, dkk. Ask Suicide-Screening Questions (ASQ). Arch Pediatr Adolesc Med 2012;166:1170-1176",
+			"url": "https://pubmed.ncbi.nlm.nih.gov/23027429/"
+		},
+		{
+			"citation": "National Institute of Mental Health. ASQ Toolkit",
+			"url": "https://www.nimh.nih.gov/research/research-conducted-at-nimh/asq-toolkit-materials"
+		}
+	],
+	"sections": [
+		{
+			"title": "Pertanyaan",
+			"items": [
+				{
+					"id": "wish_dead",
+					"label": "Dalam beberapa minggu terakhir, apakah Anda pernah berharap lebih baik mati?",
+					"kind": "yes_no"
+				},
+				{
+					"id": "better_off",
+					"label": "Dalam beberapa minggu terakhir, apakah Anda merasa Anda atau keluarga akan lebih baik jika Anda mati?",
+					"kind": "yes_no"
+				},
+				{
+					"id": "thoughts",
+					"label": "Dalam seminggu terakhir, apakah Anda memikirkan untuk bunuh diri?",
+					"kind": "yes_no"
+				},
+				{
+					"id": "attempt",
+					"label": "Apakah Anda pernah mencoba bunuh diri?",
+					"kind": "yes_no"
+				},
+				{
+					"id": "now",
+					"label": "Apakah Anda sedang memikirkan untuk bunuh diri sekarang?",
+					"kind": "yes_no",
+					"show_if": {
+						"any": [
+							{
+								"item": "wish_dead",
+								"is": true
+							},
+							{
+								"item": "better_off",
+								"is": true
+							},
+							{
+								"item": "thoughts",
+								"is": true
+							},
+							{
+								"item": "attempt",
+								"is": true
+							}
+						]
+					}
+				}
+			]
+		},
+		{
+			"title": "Faktor lain",
+			"items": [
+				{
+					"id": "support",
+					"label": "Dukungan dan alasan untuk hidup",
+					"kind": "long_text",
+					"optional": true
+				},
+				{
+					"id": "safety",
+					"label": "Tindakan pengamanan yang sudah dilakukan",
+					"kind": "long_text",
+					"optional": true
+				}
+			]
+		}
+	],
+	"conclusions": [
+		{
+			"when": {
+				"item": "now",
+				"is": true
+			},
+			"label": "Risiko bunuh diri mendesak",
+			"level": "critical",
+			"advice": "Jangan tinggalkan pasien sendirian, amankan lingkungan dan panggil dokter jiwa sekarang."
+		},
+		{
+			"when": {
+				"any": [
+					{
+						"item": "wish_dead",
+						"is": true
+					},
+					{
+						"item": "better_off",
+						"is": true
+					},
+					{
+						"item": "thoughts",
+						"is": true
+					},
+					{
+						"item": "attempt",
+						"is": true
+					}
+				]
+			},
+			"label": "Ada risiko bunuh diri",
+			"level": "high",
+			"advice": "Lakukan penilaian keamanan oleh dokter atau psikolog sebelum pasien pulang."
+		},
+		{
+			"when": {
+				"otherwise": true
+			},
+			"label": "Tidak ditemukan risiko bunuh diri",
+			"level": "normal"
+		}
+	]
+}

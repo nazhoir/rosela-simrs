@@ -10,21 +10,69 @@ use utoipa::ToSchema;
 pub enum Category {
     /// Looking for a disease or a risk in someone not known to have it.
     Screening,
+    /// What a profession finds when it takes on a patient, or looks again.
+    Assessment,
+    /// Observations repeated through a stay, with early warning scores.
+    Monitoring,
+    /// Findings of an examination such as an ECG or an ultrasound.
+    Examination,
+    /// Before, during and after surgery and anaesthesia.
+    Perioperative,
+    /// Criteria to enter or leave a unit.
+    Criteria,
+    /// Notes, education, case management and reports of a procedure.
+    Care,
 }
 
 impl Category {
+    pub const ALL: [Category; 7] = [
+        Category::Screening,
+        Category::Assessment,
+        Category::Monitoring,
+        Category::Examination,
+        Category::Perioperative,
+        Category::Criteria,
+        Category::Care,
+    ];
+
     pub fn as_str(self) -> &'static str {
         match self {
             Category::Screening => "screening",
+            Category::Assessment => "assessment",
+            Category::Monitoring => "monitoring",
+            Category::Examination => "examination",
+            Category::Perioperative => "perioperative",
+            Category::Criteria => "criteria",
+            Category::Care => "care",
         }
     }
 
     pub fn parse(value: &str) -> Option<Self> {
-        [Category::Screening]
-            .into_iter()
-            .find(|c| c.as_str() == value)
+        Self::ALL.into_iter().find(|c| c.as_str() == value)
     }
 }
+
+/// The lists of phrases and templates that a facility keeps for itself.
+/// Nursing problems have the plans that belong to them.
+pub const PHRASE_LISTS: [&str; 17] = [
+    "nursing_adult",
+    "nursing_dental",
+    "nursing_child",
+    "nursing_eye",
+    "nursing_emergency",
+    "nursing_icu",
+    "nursing_picu",
+    "nursing_nicu",
+    "nursing_psychiatric",
+    "nursing_geriatric",
+    "nursing_neonate",
+    "examination",
+    "radiology_report",
+    "operation_report",
+    "education",
+    "checkup_conclusion",
+    "checkup_advice",
+];
 
 /// Who may fill a form.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default, Serialize, Deserialize, ToSchema)]
@@ -117,6 +165,10 @@ pub struct Definition {
     /// The wording belongs to someone else, so the form takes scores only.
     #[serde(default)]
     pub licensed: bool,
+    /// Filled again and again during a visit; the visit shows the records
+    /// as one table over time.
+    #[serde(default)]
+    pub series: bool,
     pub sources: Vec<Source>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub applies: Option<Applies>,
@@ -161,6 +213,8 @@ pub enum ItemKind {
     Number,
     Text,
     LongText,
+    /// A list of phrases, from the facility's own list or typed.
+    Phrases,
     Date,
     /// Worked out from other answers by `formula`.
     Calculated,
@@ -194,6 +248,12 @@ pub enum Formula {
     Bmi,
     /// Cigarettes a day over 20, times years smoked.
     PackYears,
+    /// Everything given, added up; what is left open counts as nothing.
+    Sum,
+    /// The first less the second; what is left open counts as nothing.
+    Difference,
+    /// Mean arterial pressure from systolic and diastolic.
+    MeanPressure,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize, ToSchema)]
@@ -234,6 +294,13 @@ pub struct Item {
     /// The vital sign that fills the answer at first (`weight`, `systolic`).
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub vital: Option<String>,
+    /// The facility's list to pick from: phrases for `phrases`, templates
+    /// for `long_text`.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub phrases: Option<String>,
+    /// In a series: added up for each day.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub daily_total: bool,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize, ToSchema)]
@@ -254,6 +321,9 @@ pub struct Score {
     /// The patient's age in years is added to the score.
     #[serde(default)]
     pub add_age_years: bool,
+    /// The most points of any one item instead of their sum.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub highest: bool,
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub bands: Vec<Band>,
 }

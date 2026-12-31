@@ -1,0 +1,116 @@
+{
+	"code": "steward",
+	"title": "Skor Steward pasca anestesi anak",
+	"category": "perioperative",
+	"group": "Anestesi",
+	"series": true,
+	"applies": {
+		"below_age_months": 216
+	},
+	"sources": [
+		{
+			"citation": "Steward DJ. A simplified scoring system for the post-operative recovery room. Can Anaesth Soc J 1975;22:111-113",
+			"url": "https://pubmed.ncbi.nlm.nih.gov/1109714/"
+		}
+	],
+	"sections": [
+		{
+			"title": "Penilaian",
+			"items": [
+				{
+					"id": "consciousness",
+					"label": "Kesadaran",
+					"kind": "choice",
+					"options": [
+						{
+							"value": "2",
+							"label": "Bangun",
+							"score": 2
+						},
+						{
+							"value": "1",
+							"label": "Merespons rangsang",
+							"score": 1
+						},
+						{
+							"value": "0",
+							"label": "Tidak merespons",
+							"score": 0
+						}
+					]
+				},
+				{
+					"id": "airway",
+					"label": "Jalan napas",
+					"kind": "choice",
+					"options": [
+						{
+							"value": "2",
+							"label": "Batuk saat diminta atau menangis",
+							"score": 2
+						},
+						{
+							"value": "1",
+							"label": "Jalan napas baik tanpa bantuan",
+							"score": 1
+						},
+						{
+							"value": "0",
+							"label": "Jalan napas perlu dijaga",
+							"score": 0
+						}
+					]
+				},
+				{
+					"id": "movement",
+					"label": "Gerakan",
+					"kind": "choice",
+					"options": [
+						{
+							"value": "2",
+							"label": "Bergerak bertujuan",
+							"score": 2
+						},
+						{
+							"value": "1",
+							"label": "Bergerak tanpa tujuan",
+							"score": 1
+						},
+						{
+							"value": "0",
+							"label": "Tidak bergerak",
+							"score": 0
+						}
+					]
+				},
+				{
+					"id": "note",
+					"label": "Keterangan",
+					"kind": "long_text",
+					"optional": true
+				}
+			]
+		}
+	],
+	"scores": [
+		{
+			"id": "total",
+			"label": "Skor Steward",
+			"bands": [
+				{
+					"min": 0,
+					"max": 4,
+					"label": "Belum bisa pindah dari ruang pulih",
+					"level": "high",
+					"advice": "Lanjutkan pemantauan di ruang pulih."
+				},
+				{
+					"min": 5,
+					"max": 6,
+					"label": "Bisa pindah dari ruang pulih",
+					"level": "normal"
+				}
+			]
+		}
+	]
+}

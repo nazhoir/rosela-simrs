@@ -1,0 +1,46 @@
+{
+	"code": "nursing_note_inpatient",
+	"title": "Catatan keperawatan rawat inap",
+	"category": "monitoring",
+	"group": "Catatan keperawatan",
+	"series": true,
+	"sources": [
+		{
+			"citation": "Standar Akreditasi Rumah Sakit, KMK No. HK.01.07/MENKES/1128/2022, bab Pengkajian Pasien"
+		},
+		{
+			"citation": "Permenkes No. 24 Tahun 2022 tentang Rekam Medis"
+		}
+	],
+	"sections": [
+		{
+			"title": "Catatan",
+			"items": [
+				{
+					"id": "shift",
+					"label": "Dinas",
+					"kind": "choice",
+					"options": [
+						{
+							"value": "morning",
+							"label": "Pagi"
+						},
+						{
+							"value": "afternoon",
+							"label": "Siang"
+						},
+						{
+							"value": "night",
+							"label": "Malam"
+						}
+					]
+				},
+				{
+					"id": "note",
+					"label": "Catatan",
+					"kind": "long_text"
+				}
+			]
+		}
+	]
+}

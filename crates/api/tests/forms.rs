@@ -301,3 +301,130 @@ async fn forms_keep_to_the_role_the_window_and_the_facility(pool: PgPool) {
         .await;
     assert_eq!(res.body["error"]["code"], "emr.correction_window_passed");
 }
+
+#[sqlx::test(migrator = "rosela_db::MIGRATOR")]
+async fn observations_are_read_side_by_side(pool: PgPool) {
+    let Fixture {
+        mut admin,
+        f,
+        visit,
+        ..
+    } = fixture(&pool).await;
+    let mut nurse = user_with_role(&mut admin, &f, "perawat", "nurse").await;
+    let base = format!("/api/v1/facilities/{f}");
+    let forms = format!("{base}/visits/{visit}/forms");
+    let sugar = |glucose: i32| json!({ "glucose": glucose, "timing": "random" });
+    let rfc = |t: time::OffsetDateTime| {
+        t.format(&time::format_description::well_known::Rfc3339)
+            .unwrap()
+    };
+    let now = time::OffsetDateTime::now_utc();
+
+    let first = post_ok(
+        &mut nurse,
+        &forms,
+        json!({ "form": "glucose", "answers": sugar(150), "sign": true }),
+    )
+    .await;
+    // Written down later than it was observed.
+    let earlier = now - time::Duration::hours(1);
+    let body = json!({ "form": "glucose", "answers": sugar(60), "sign": true,
+        "observed_at": rfc(earlier) });
+    let second = post_ok(&mut nurse, &forms, body).await;
+    assert_eq!(second["level"], "high");
+    for (at, code) in [
+        (now + time::Duration::hours(1), "form.observed_in_future"),
+        (now - time::Duration::days(3), "form.observed_before_visit"),
+    ] {
+        let body = json!({ "form": "glucose", "answers": sugar(90), "observed_at": rfc(at) });
+        let res = nurse.post(&forms, body).await;
+        assert_eq!(res.body["error"]["code"], code, "{}", res.body);
+    }
+
+    let table = nurse.get(&format!("{forms}/glucose/series")).await.body;
+    let values: Vec<i64> = table["entries"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|e| e["answers"]["glucose"].as_i64().unwrap())
+        .collect();
+    assert_eq!(values, [60, 150], "in the order observed");
+
+    // A correction takes the place of the record it corrects.
+    let url = format!("{base}/forms/{}/correct", first["id"].as_str().unwrap());
+    let fixed = post_ok(
+        &mut nurse,
+        &url,
+        json!({ "answers": sugar(160), "reason": "Salah ketik" }),
+    )
+    .await;
+    assert_eq!(fixed["observed_at"], first["observed_at"]);
+    let table = nurse.get(&format!("{forms}/glucose/series")).await.body;
+    assert_eq!(table["entries"].as_array().unwrap().len(), 2);
+    assert_eq!(table["entries"][1]["answers"]["glucose"], 160);
+}
+
+#[sqlx::test(migrator = "rosela_db::MIGRATOR")]
+async fn forms_without_a_conclusion_and_the_facility_phrases(pool: PgPool) {
+    let Fixture {
+        mut admin,
+        f,
+        visit,
+        ..
+    } = fixture(&pool).await;
+    let mut nurse = user_with_role(&mut admin, &f, "perawat", "nurse").await;
+    let mut cashier = user_with_role(&mut admin, &f, "kasir", "cashier").await;
+    let base = format!("/api/v1/facilities/{f}");
+    let phrases = format!("{base}/phrases");
+
+    // A nursing problem with its plan.
+    let new = |list: &str, title: &str, parent: Option<&str>| json!({ "list": list, "title": title, "parent_id": parent });
+    let problem = post_ok(
+        &mut nurse,
+        &phrases,
+        new("nursing_adult", "Nyeri akut", None),
+    )
+    .await;
+    let parent = problem["id"].as_str().unwrap();
+    post_ok(
+        &mut nurse,
+        &phrases,
+        new("nursing_adult", "Nilai nyeri tiap 4 jam", Some(parent)),
+    )
+    .await;
+    let res = nurse
+        .post(&phrases, new("nursing_adult", "nyeri akut", None))
+        .await;
+    assert_eq!(res.status, StatusCode::CONFLICT);
+    let res = nurse
+        .post(&phrases, new("nursing_child", "Lain", Some(parent)))
+        .await;
+    assert_eq!(res.body["error"]["code"], "form.phrase_not_found");
+    let res = nurse.post(&phrases, new("anything", "Lain", None)).await;
+    assert_eq!(res.body["error"]["code"], "form.phrase_list_unknown");
+    let res = cashier.get(&format!("{phrases}?list=nursing_adult")).await;
+    assert_eq!(res.status, StatusCode::FORBIDDEN);
+    let mut changed = new("nursing_adult", "Nyeri akut", None);
+    changed["is_active"] = json!(false);
+    let res = nurse
+        .send("PUT", &format!("{phrases}/{parent}"), Some(changed), true)
+        .await;
+    assert_eq!(res.body["is_active"], false);
+    let count = |body: &Value| body["items"].as_array().unwrap().len();
+    let url = format!("{phrases}?list=nursing_adult");
+    assert_eq!(count(&nurse.get(&url).await.body), 1);
+    assert_eq!(count(&nurse.get(&format!("{url}&all=true")).await.body), 2);
+
+    // A note has nothing to conclude, and is still in the register.
+    let note = json!({ "form": "nursing_note_outpatient", "sign": true,
+        "answers": { "note": "Pasien tenang" } });
+    let saved = post_ok(&mut nurse, &format!("{base}/visits/{visit}/forms"), note).await;
+    assert!(saved["outcome"].is_null() && saved["level"].is_null());
+    let register = nurse
+        .get(&format!("{base}/forms?category=monitoring"))
+        .await
+        .body;
+    assert_eq!(register["total"], 1);
+    assert!(register["recap"][0]["level"].is_null());
+    assert!(register["items"][0]["outcome"].is_null());
+}
