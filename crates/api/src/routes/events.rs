@@ -3,7 +3,7 @@
 
 use crate::error::ApiError;
 use crate::extract::Auth;
-use crate::stream::{CHECK_EVERY, with_keep_alive};
+use crate::stream::{CHECK_EVERY, Wait, next_or_check, with_keep_alive};
 use axum::Router;
 use axum::extract::State;
 use axum::response::sse::{Event, Sse};
@@ -14,6 +14,7 @@ use rosela_app::events::Subscription;
 use rosela_app::usecase::events;
 use std::convert::Infallible;
 use std::time::Duration;
+use tokio::time::Instant;
 use uuid::Uuid;
 
 pub fn routes() -> Router<App> {
@@ -26,6 +27,7 @@ struct StreamState {
     /// The session's absolute end (unix seconds); the stream closes then.
     deadline: i64,
     subscription: Subscription,
+    check_at: Instant,
     ended: bool,
 }
 
@@ -56,6 +58,7 @@ pub async fn stream(
         session_id: auth.session.id,
         deadline,
         subscription,
+        check_at: Instant::now() + until_check(deadline),
         ended: false,
     };
     let stream = futures_util::stream::unfold(state, |mut st| async move {
@@ -63,21 +66,24 @@ pub async fn stream(
             return None;
         }
         loop {
-            tokio::select! {
-                next = st.subscription.next() => {
-                    let event = next?;
+            match next_or_check(st.subscription.next(), st.check_at).await {
+                Wait::Closed => return None,
+                Wait::Event(event) => {
                     if event.name == "session.ended" && ends(&event.data, st.session_id) {
                         st.ended = true;
                     }
                     return Some((Ok(to_sse(&event)), st));
                 }
-                () = tokio::time::sleep(until_check(st.deadline)) => {
-                    let past_deadline = time::OffsetDateTime::now_utc().unix_timestamp() >= st.deadline;
-                    if past_deadline || !st.app.sessions.alive(st.session_id).await.unwrap_or(true) {
+                Wait::Check => {
+                    let past_deadline =
+                        time::OffsetDateTime::now_utc().unix_timestamp() >= st.deadline;
+                    if past_deadline || !st.app.sessions.alive(st.session_id).await.unwrap_or(true)
+                    {
                         st.ended = true;
                         let event = rosela_app::events::Event::sessions_ended(&[st.session_id]);
                         return Some((Ok(to_sse(&event)), st));
                     }
+                    st.check_at = Instant::now() + until_check(st.deadline);
                 }
             }
         }

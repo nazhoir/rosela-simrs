@@ -379,3 +379,29 @@ pub fn json() -> String {
     s.push('\n');
     s
 }
+
+#[cfg(test)]
+mod tests {
+    use super::json;
+
+    /// The reverse proxy (`infra/Caddyfile`) leaves paths that end in
+    /// `/events` uncompressed, so that is where every event stream lives.
+    #[test]
+    fn the_proxy_does_not_compress_event_streams() {
+        let doc: serde_json::Value = serde_json::from_str(&json()).unwrap_or_default();
+        let streams: Vec<&String> = doc["paths"]
+            .as_object()
+            .into_iter()
+            .flatten()
+            .filter(|(_, item)| item.to_string().contains("text/event-stream"))
+            .map(|(path, _)| path)
+            .collect();
+        assert_eq!(streams.len(), 5, "{streams:?}");
+        assert!(
+            streams.iter().all(|p| p.ends_with("/events")),
+            "{streams:?}"
+        );
+        let caddyfile = include_str!("../../../infra/Caddyfile");
+        assert!(caddyfile.contains("@compress not path */events\n"));
+    }
+}
