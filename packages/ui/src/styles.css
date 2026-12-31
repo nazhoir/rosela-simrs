@@ -43,3 +43,17 @@
 		outline-offset: 2px;
 	}
 }
+
+/* Printed pages carry no browser header and footer: in the desktop app they
+   would show the web view's own address (http://tauri.localhost/…). The page
+   margin moves to the body and repeats on every page. */
+@page {
+	margin: 0;
+}
+@media print {
+	body {
+		padding: 12mm;
+		-webkit-box-decoration-break: clone;
+		box-decoration-break: clone;
+	}
+}
