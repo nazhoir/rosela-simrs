@@ -1,0 +1,17 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO integration.sirs_room (room_id, facility_id, bed_type, bed_type_name)\n         VALUES ($1, $2, $3, $4)\n         ON CONFLICT (room_id) DO UPDATE SET bed_type = $3, bed_type_name = $4",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid",
+        "Text",
+        "Text"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "6112b08d3d5270b8843ed79a845fe5b6e04242e55d24be20ae71a7dec90b2cd2"
+}

@@ -19209,6 +19209,375 @@
         }
       }
     },
+    "/api/v1/facilities/{facility_id}/kemkes/services": {
+      "get": {
+        "tags": [
+          "kemkes"
+        ],
+        "summary": "The connections of Sisrute and SIRS Online",
+        "operationId": "listKemkesServices",
+        "parameters": [
+          {
+            "name": "facility_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/List_KemkesSettings"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/facilities/{facility_id}/kemkes/services/{service}": {
+      "put": {
+        "tags": [
+          "kemkes"
+        ],
+        "summary": "Connects one of them, or turns it off",
+        "operationId": "saveKemkesService",
+        "parameters": [
+          {
+            "name": "facility_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "service",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/KemkesService"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/KemkesSettingsInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/List_KemkesSettings"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/facilities/{facility_id}/kemkes/sirs/bed-types": {
+      "get": {
+        "tags": [
+          "kemkes"
+        ],
+        "summary": "The kinds of bed the ministry counts",
+        "operationId": "listSirsBedTypes",
+        "parameters": [
+          {
+            "name": "facility_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/List_CodedName"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/facilities/{facility_id}/kemkes/sirs/rooms": {
+      "get": {
+        "tags": [
+          "kemkes"
+        ],
+        "summary": "Rooms and what SIRS Online was last told of them",
+        "operationId": "listSirsRooms",
+        "parameters": [
+          {
+            "name": "facility_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/List_SirsRoom"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/facilities/{facility_id}/kemkes/sirs/rooms/{room_id}": {
+      "put": {
+        "tags": [
+          "kemkes"
+        ],
+        "summary": "Says which kind of bed a room has there",
+        "operationId": "saveSirsRoom",
+        "parameters": [
+          {
+            "name": "facility_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "room_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SirsRoomInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/List_SirsRoom"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/facilities/{facility_id}/kemkes/sirs/send": {
+      "post": {
+        "tags": [
+          "kemkes"
+        ],
+        "summary": "Reports every room again",
+        "operationId": "sendSirsRooms",
+        "parameters": [
+          {
+            "name": "facility_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/List_SirsRoom"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/facilities/{facility_id}/lab/antibiogram": {
       "get": {
         "tags": [
@@ -31733,6 +32102,240 @@
         }
       }
     },
+    "/api/v1/facilities/{facility_id}/referrals/{referral_id}/sisrute": {
+      "get": {
+        "tags": [
+          "kemkes"
+        ],
+        "summary": "What is known of the patient of an outgoing referral",
+        "operationId": "getSisruteDraft",
+        "parameters": [
+          {
+            "name": "facility_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "referral_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SisruteDraft"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "kemkes"
+        ],
+        "summary": "Sends an outgoing referral through Sisrute",
+        "operationId": "sendSisruteReferral",
+        "parameters": [
+          {
+            "name": "facility_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "referral_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SisruteReferralInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SisruteSent"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/facilities/{facility_id}/referrals/{referral_id}/sisrute/cancel": {
+      "post": {
+        "tags": [
+          "kemkes"
+        ],
+        "summary": "Takes a referral back at Sisrute",
+        "operationId": "cancelSisruteReferral",
+        "parameters": [
+          {
+            "name": "facility_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "referral_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SisruteOfficerInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "Done"
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/facilities/{facility_id}/referrals/{referral_id}/void": {
       "post": {
         "tags": [
@@ -34280,6 +34883,242 @@
             }
           },
           "422": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/facilities/{facility_id}/sisrute/answers": {
+      "post": {
+        "tags": [
+          "kemkes"
+        ],
+        "summary": "Answers a referral that came in",
+        "operationId": "answerSisruteReferral",
+        "parameters": [
+          {
+            "name": "facility_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SisruteAnswerInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "Done"
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/facilities/{facility_id}/sisrute/incoming": {
+      "get": {
+        "tags": [
+          "kemkes"
+        ],
+        "summary": "Referrals that other facilities send here on a day",
+        "operationId": "listSisruteIncoming",
+        "parameters": [
+          {
+            "name": "facility_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "day",
+            "in": "query",
+            "description": "Today when left out.",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/List_SisruteIncoming"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/facilities/{facility_id}/sisrute/lists": {
+      "get": {
+        "tags": [
+          "kemkes"
+        ],
+        "summary": "A code list of Sisrute",
+        "operationId": "listSisruteCodes",
+        "parameters": [
+          {
+            "name": "facility_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "list",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/SisruteList"
+            }
+          },
+          {
+            "name": "q",
+            "in": "query",
+            "description": "Words to look for; for `criterion`, the code of the diagnosis.",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/List_CodedName"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/facilities/{facility_id}/sisrute/sent": {
+      "get": {
+        "tags": [
+          "kemkes"
+        ],
+        "summary": "Whether Sisrute is on, and the referrals it knows",
+        "operationId": "listSisruteSent",
+        "parameters": [
+          {
+            "name": "facility_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "from",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          },
+          {
+            "name": "to",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SisruteSentList"
+                }
+              }
+            }
+          },
+          "403": {
             "description": "",
             "content": {
               "application/json": {
@@ -48719,6 +49558,22 @@
           "hypertension"
         ]
       },
+      "CodedName": {
+        "type": "object",
+        "description": "An entry of a code list, there and in what is sent.",
+        "required": [
+          "code",
+          "name"
+        ],
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          }
+        }
+      },
       "Collection": {
         "type": "object",
         "description": "A bill to a guarantor or BPJS for several receivables.",
@@ -57499,6 +58354,70 @@
           "env_test_void"
         ]
       },
+      "KemkesService": {
+        "type": "string",
+        "enum": [
+          "sisrute",
+          "sirs_online"
+        ]
+      },
+      "KemkesSettings": {
+        "type": "object",
+        "required": [
+          "service",
+          "configured",
+          "enabled",
+          "base_url",
+          "user_code",
+          "has_password"
+        ],
+        "properties": {
+          "base_url": {
+            "type": "string"
+          },
+          "configured": {
+            "type": "boolean"
+          },
+          "enabled": {
+            "type": "boolean"
+          },
+          "has_password": {
+            "type": "boolean"
+          },
+          "service": {
+            "$ref": "#/components/schemas/KemkesService"
+          },
+          "user_code": {
+            "type": "string"
+          }
+        }
+      },
+      "KemkesSettingsInput": {
+        "type": "object",
+        "required": [
+          "enabled",
+          "base_url",
+          "user_code"
+        ],
+        "properties": {
+          "base_url": {
+            "type": "string"
+          },
+          "enabled": {
+            "type": "boolean"
+          },
+          "password": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Blank keeps the stored one."
+          },
+          "user_code": {
+            "type": "string"
+          }
+        }
+      },
       "KioskIdentify": {
         "type": "object",
         "description": "A returning patient identifies with their record number or NIK and\ntheir birth date; both must match.",
@@ -62040,6 +62959,34 @@
           }
         }
       },
+      "List_CodedName": {
+        "type": "object",
+        "description": "Wrapper for list responses, leaving room for a cursor later.",
+        "required": [
+          "items"
+        ],
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "description": "An entry of a code list, there and in what is sent.",
+              "required": [
+                "code",
+                "name"
+              ],
+              "properties": {
+                "code": {
+                  "type": "string"
+                },
+                "name": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      },
       "List_Collection": {
         "type": "object",
         "description": "Wrapper for list responses, leaving room for a cursor later.",
@@ -64963,6 +65910,49 @@
                   "description": "The invoice, or the journal a reversal reverses."
                 },
                 "total": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      },
+      "List_KemkesSettings": {
+        "type": "object",
+        "description": "Wrapper for list responses, leaving room for a cursor later.",
+        "required": [
+          "items"
+        ],
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "service",
+                "configured",
+                "enabled",
+                "base_url",
+                "user_code",
+                "has_password"
+              ],
+              "properties": {
+                "base_url": {
+                  "type": "string"
+                },
+                "configured": {
+                  "type": "boolean"
+                },
+                "enabled": {
+                  "type": "boolean"
+                },
+                "has_password": {
+                  "type": "boolean"
+                },
+                "service": {
+                  "$ref": "#/components/schemas/KemkesService"
+                },
+                "user_code": {
                   "type": "string"
                 }
               }
@@ -69663,6 +70653,250 @@
                   "format": "date"
                 },
                 "total": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      },
+      "List_SirsRoom": {
+        "type": "object",
+        "description": "Wrapper for list responses, leaving room for a cursor later.",
+        "required": [
+          "items"
+        ],
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "room_id",
+                "code",
+                "name",
+                "unit_name",
+                "care_class",
+                "is_active",
+                "beds",
+                "occupied"
+              ],
+              "properties": {
+                "bed_type": {
+                  "oneOf": [
+                    {
+                      "type": "null"
+                    },
+                    {
+                      "$ref": "#/components/schemas/CodedName"
+                    }
+                  ]
+                },
+                "beds": {
+                  "type": "integer",
+                  "format": "int64"
+                },
+                "care_class": {
+                  "$ref": "#/components/schemas/CareClass"
+                },
+                "code": {
+                  "type": "string"
+                },
+                "is_active": {
+                  "type": "boolean"
+                },
+                "last_error": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "name": {
+                  "type": "string"
+                },
+                "occupied": {
+                  "type": "integer",
+                  "format": "int64",
+                  "description": "Taken, being cleaned or out of use."
+                },
+                "room_id": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "sent_at": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "format": "date-time"
+                },
+                "sent_beds": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ],
+                  "format": "int32"
+                },
+                "sent_occupied": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ],
+                  "format": "int32"
+                },
+                "status": {
+                  "oneOf": [
+                    {
+                      "type": "null"
+                    },
+                    {
+                      "$ref": "#/components/schemas/SirsRoomStatus"
+                    }
+                  ]
+                },
+                "unit_name": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      },
+      "List_SisruteIncoming": {
+        "type": "object",
+        "description": "Wrapper for list responses, leaving room for a cursor later.",
+        "required": [
+          "items"
+        ],
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "description": "A referral that comes to the facility, as Sisrute shows it.",
+              "required": [
+                "number",
+                "sent_at",
+                "status",
+                "kind",
+                "from_facility",
+                "diagnosis",
+                "reason",
+                "patient_name",
+                "sex",
+                "birth_date",
+                "address",
+                "phone",
+                "findings",
+                "consciousness",
+                "blood_pressure",
+                "pulse",
+                "temperature",
+                "respiration",
+                "pain",
+                "general_condition",
+                "allergy",
+                "laboratory",
+                "radiology",
+                "treatment"
+              ],
+              "properties": {
+                "address": {
+                  "type": "string"
+                },
+                "allergy": {
+                  "type": "string"
+                },
+                "birth_date": {
+                  "type": "string"
+                },
+                "blood_pressure": {
+                  "type": "string"
+                },
+                "card_number": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "consciousness": {
+                  "type": "string"
+                },
+                "diagnosis": {
+                  "type": "string"
+                },
+                "findings": {
+                  "type": "string"
+                },
+                "from_facility": {
+                  "type": "string"
+                },
+                "general_condition": {
+                  "type": "string"
+                },
+                "kind": {
+                  "type": "string"
+                },
+                "laboratory": {
+                  "type": "string"
+                },
+                "mrn": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "nik": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "number": {
+                  "type": "string"
+                },
+                "pain": {
+                  "type": "string"
+                },
+                "patient_id": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "format": "uuid",
+                  "description": "The patient here with the same NIK."
+                },
+                "patient_name": {
+                  "type": "string"
+                },
+                "phone": {
+                  "type": "string"
+                },
+                "pulse": {
+                  "type": "string"
+                },
+                "radiology": {
+                  "type": "string"
+                },
+                "reason": {
+                  "type": "string"
+                },
+                "respiration": {
+                  "type": "string"
+                },
+                "sent_at": {
+                  "type": "string"
+                },
+                "sex": {
+                  "type": "string"
+                },
+                "status": {
+                  "type": "string"
+                },
+                "temperature": {
+                  "type": "string"
+                },
+                "treatment": {
                   "type": "string"
                 }
               }
@@ -81750,6 +82984,663 @@
           "finish": {
             "type": "boolean",
             "description": "Also finish the examination: the visit leaves the queue and the\nprescription goes to the pharmacy. Needs a primary diagnosis."
+          }
+        }
+      },
+      "SirsRoom": {
+        "type": "object",
+        "required": [
+          "room_id",
+          "code",
+          "name",
+          "unit_name",
+          "care_class",
+          "is_active",
+          "beds",
+          "occupied"
+        ],
+        "properties": {
+          "bed_type": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/CodedName"
+              }
+            ]
+          },
+          "beds": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "care_class": {
+            "$ref": "#/components/schemas/CareClass"
+          },
+          "code": {
+            "type": "string"
+          },
+          "is_active": {
+            "type": "boolean"
+          },
+          "last_error": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "name": {
+            "type": "string"
+          },
+          "occupied": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Taken, being cleaned or out of use."
+          },
+          "room_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "sent_at": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
+          "sent_beds": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int32"
+          },
+          "sent_occupied": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int32"
+          },
+          "status": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/SirsRoomStatus"
+              }
+            ]
+          },
+          "unit_name": {
+            "type": "string"
+          }
+        }
+      },
+      "SirsRoomInput": {
+        "type": "object",
+        "properties": {
+          "bed_type": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/CodedName",
+                "description": "Null: the room is not reported."
+              }
+            ]
+          }
+        }
+      },
+      "SirsRoomStatus": {
+        "type": "string",
+        "description": "What SIRS Online was last told of a room.",
+        "enum": [
+          "pending",
+          "sent",
+          "failed",
+          "deleted"
+        ]
+      },
+      "SisruteAnswerInput": {
+        "type": "object",
+        "required": [
+          "number",
+          "accepted",
+          "officer_name",
+          "officer_nik"
+        ],
+        "properties": {
+          "accepted": {
+            "type": "boolean"
+          },
+          "note": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "number": {
+            "type": "string"
+          },
+          "officer_name": {
+            "type": "string"
+          },
+          "officer_nik": {
+            "type": "string"
+          }
+        }
+      },
+      "SisruteCriteria": {
+        "type": "object",
+        "description": "Why this facility: codes of Sisrute's criteria, all optional.",
+        "properties": {
+          "care_class": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "default": null
+          },
+          "care_kind": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "default": null
+          },
+          "criterion": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "default": null
+          },
+          "equipment": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "default": null
+          },
+          "infrastructure": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "default": null
+          },
+          "service_category": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "default": null
+          },
+          "special_criterion": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "default": null
+          },
+          "staff": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "default": null
+          }
+        }
+      },
+      "SisruteDraft": {
+        "type": "object",
+        "description": "What the form of an outgoing referral starts with.",
+        "required": [
+          "referral_id",
+          "mrn",
+          "patient_name",
+          "other_facility",
+          "diagnosis",
+          "officer_name",
+          "findings"
+        ],
+        "properties": {
+          "allergy": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "blood_pressure": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "card_number": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "diagnosis": {
+            "type": "string"
+          },
+          "doctor_name": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "doctor_nik": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "findings": {
+            "type": "string"
+          },
+          "mrn": {
+            "type": "string"
+          },
+          "nik": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "officer_name": {
+            "type": "string"
+          },
+          "officer_nik": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "other_facility": {
+            "type": "string"
+          },
+          "patient_name": {
+            "type": "string"
+          },
+          "pulse": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "reason": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "referral_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "respiration": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "temperature": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "treatment": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        }
+      },
+      "SisruteIncoming": {
+        "type": "object",
+        "description": "A referral that comes to the facility, as Sisrute shows it.",
+        "required": [
+          "number",
+          "sent_at",
+          "status",
+          "kind",
+          "from_facility",
+          "diagnosis",
+          "reason",
+          "patient_name",
+          "sex",
+          "birth_date",
+          "address",
+          "phone",
+          "findings",
+          "consciousness",
+          "blood_pressure",
+          "pulse",
+          "temperature",
+          "respiration",
+          "pain",
+          "general_condition",
+          "allergy",
+          "laboratory",
+          "radiology",
+          "treatment"
+        ],
+        "properties": {
+          "address": {
+            "type": "string"
+          },
+          "allergy": {
+            "type": "string"
+          },
+          "birth_date": {
+            "type": "string"
+          },
+          "blood_pressure": {
+            "type": "string"
+          },
+          "card_number": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "consciousness": {
+            "type": "string"
+          },
+          "diagnosis": {
+            "type": "string"
+          },
+          "findings": {
+            "type": "string"
+          },
+          "from_facility": {
+            "type": "string"
+          },
+          "general_condition": {
+            "type": "string"
+          },
+          "kind": {
+            "type": "string"
+          },
+          "laboratory": {
+            "type": "string"
+          },
+          "mrn": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "nik": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "number": {
+            "type": "string"
+          },
+          "pain": {
+            "type": "string"
+          },
+          "patient_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid",
+            "description": "The patient here with the same NIK."
+          },
+          "patient_name": {
+            "type": "string"
+          },
+          "phone": {
+            "type": "string"
+          },
+          "pulse": {
+            "type": "string"
+          },
+          "radiology": {
+            "type": "string"
+          },
+          "reason": {
+            "type": "string"
+          },
+          "respiration": {
+            "type": "string"
+          },
+          "sent_at": {
+            "type": "string"
+          },
+          "sex": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          },
+          "temperature": {
+            "type": "string"
+          },
+          "treatment": {
+            "type": "string"
+          }
+        }
+      },
+      "SisruteKind": {
+        "type": "string",
+        "description": "Why Sisrute is asked for a patient.",
+        "enum": [
+          "outpatient",
+          "emergency",
+          "partial"
+        ]
+      },
+      "SisruteList": {
+        "type": "string",
+        "description": "A code list of Sisrute.",
+        "enum": [
+          "facility",
+          "reason",
+          "diagnosis",
+          "service",
+          "criterion",
+          "special_criterion",
+          "staff",
+          "service_category",
+          "care_class",
+          "care_kind",
+          "equipment",
+          "infrastructure"
+        ]
+      },
+      "SisruteOfficerInput": {
+        "type": "object",
+        "required": [
+          "officer_name",
+          "officer_nik"
+        ],
+        "properties": {
+          "officer_name": {
+            "type": "string"
+          },
+          "officer_nik": {
+            "type": "string"
+          }
+        }
+      },
+      "SisruteReferralInput": {
+        "type": "object",
+        "required": [
+          "kind",
+          "facility",
+          "reason",
+          "diagnosis",
+          "doctor_name",
+          "doctor_nik",
+          "officer_name",
+          "officer_nik",
+          "findings",
+          "conscious",
+          "blood_pressure",
+          "pulse",
+          "temperature",
+          "respiration",
+          "general_condition",
+          "pain"
+        ],
+        "properties": {
+          "allergy": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "blood_pressure": {
+            "type": "string"
+          },
+          "bpjs_referral_number": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "conscious": {
+            "type": "boolean"
+          },
+          "criteria": {
+            "$ref": "#/components/schemas/SisruteCriteria"
+          },
+          "diagnosis": {
+            "$ref": "#/components/schemas/CodedName"
+          },
+          "doctor_name": {
+            "type": "string"
+          },
+          "doctor_nik": {
+            "type": "string"
+          },
+          "facility": {
+            "$ref": "#/components/schemas/CodedName"
+          },
+          "findings": {
+            "type": "string",
+            "description": "History and physical examination."
+          },
+          "general_condition": {
+            "type": "string"
+          },
+          "kind": {
+            "$ref": "#/components/schemas/SisruteKind"
+          },
+          "laboratory": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "officer_name": {
+            "type": "string"
+          },
+          "officer_nik": {
+            "type": "string"
+          },
+          "other_reason": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "pain": {
+            "type": "integer",
+            "format": "int32",
+            "description": "0 none, 1 mild, 2 moderate, 3 severe.",
+            "minimum": 0
+          },
+          "pulse": {
+            "type": "string"
+          },
+          "radiology": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "reason": {
+            "$ref": "#/components/schemas/CodedName"
+          },
+          "respiration": {
+            "type": "string"
+          },
+          "service": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Code of the service asked for."
+          },
+          "temperature": {
+            "type": "string"
+          },
+          "treatment": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        }
+      },
+      "SisruteSent": {
+        "type": "object",
+        "description": "An outgoing referral that Sisrute knows.",
+        "required": [
+          "referral_id",
+          "number",
+          "sent_at"
+        ],
+        "properties": {
+          "cancelled_at": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
+          "number": {
+            "type": "string"
+          },
+          "referral_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "sent_at": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "SisruteSentList": {
+        "type": "object",
+        "description": "Whether Sisrute is on, and which referrals of the days it knows.",
+        "required": [
+          "enabled",
+          "items"
+        ],
+        "properties": {
+          "enabled": {
+            "type": "boolean"
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SisruteSent"
+            }
           }
         }
       },

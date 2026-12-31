@@ -376,6 +376,12 @@
 					perm: 'integration.bpjs.manage'
 				},
 				{
+					href: '/(app)/kemkes',
+					label: t('nav.kemkes'),
+					icon: 'satusehat',
+					perm: 'integration.kemkes.manage'
+				},
+				{
 					href: '/(app)/statistics',
 					label: t('nav.statistics'),
 					icon: 'statistics',

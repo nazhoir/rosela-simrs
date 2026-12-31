@@ -6,6 +6,7 @@
 use crate::error::{ErrorBody, ErrorDetail};
 use crate::routes;
 use rosela_domain::facility::{FacilityKind, PractitionerKind, UnitKind};
+use rosela_domain::kemkes::SisruteList;
 use utoipa::OpenApi;
 use utoipa::openapi::security::{ApiKey, ApiKeyValue, HttpAuthScheme, HttpBuilder, SecurityScheme};
 
@@ -653,8 +654,28 @@ use utoipa::openapi::security::{ApiKey, ApiKeyValue, HttpAuthScheme, HttpBuilder
         routes::checkup::one,
         routes::checkup::add_people,
         routes::checkup::set_ready,
+        routes::kemkes::settings,
+        routes::kemkes::save_settings,
+        routes::kemkes::sirs_rooms,
+        routes::kemkes::save_sirs_room,
+        routes::kemkes::sirs_bed_types,
+        routes::kemkes::sirs_send_all,
+        routes::kemkes::sisrute_list,
+        routes::kemkes::sisrute_sent,
+        routes::kemkes::sisrute_incoming,
+        routes::kemkes::sisrute_answer,
+        routes::kemkes::sisrute_draft,
+        routes::kemkes::sisrute_send,
+        routes::kemkes::sisrute_cancel,
     ),
-    components(schemas(ErrorBody, ErrorDetail, FacilityKind, UnitKind, PractitionerKind)),
+    components(schemas(
+        ErrorBody,
+        ErrorDetail,
+        FacilityKind,
+        UnitKind,
+        PractitionerKind,
+        SisruteList,
+    )),
     modifiers(&SecurityAddon),
     security(("session_cookie" = []), ("bearer" = []))
 )]

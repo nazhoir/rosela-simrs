@@ -10,7 +10,7 @@
 //! written, and a system that is slow or down holds up no other.
 
 use rosela_app::usecase::outbox::{self, OutboxRow, Outcome, Waker};
-use rosela_app::usecase::{aplicares, finance, jkn, payments, satusehat};
+use rosela_app::usecase::{aplicares, finance, jkn, kemkes, payments, satusehat};
 use rosela_app::{App, AppResult};
 use std::collections::{BTreeMap, HashMap};
 use std::future::Future;
@@ -118,6 +118,18 @@ impl Handler for BpjsAplicares {
     }
 }
 
+/// Beds of one room for SIRS Online.
+pub struct SirsRoom;
+
+impl Handler for SirsRoom {
+    fn send<'a>(&'a self, app: &'a App, message: &'a OutboxRow) -> HandlerFuture<'a> {
+        Box::pin(async move {
+            let facility = facility_of(message)?;
+            settled(kemkes::send_room(app, facility, &message.payload).await)
+        })
+    }
+}
+
 /// Confirms a bank payment after the bank's notification.
 pub struct PaymentConfirm;
 
@@ -154,6 +166,7 @@ impl Handlers {
         h.add(satusehat::REPORT_KIND, SatusehatReport);
         h.add(jkn::KIND, BpjsAntrean);
         h.add(aplicares::KIND, BpjsAplicares);
+        h.add(kemkes::KIND, SirsRoom);
         h.add(payments::KIND, PaymentConfirm);
         h.add(finance::KIND, FinancePost);
         h

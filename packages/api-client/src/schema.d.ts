@@ -4250,6 +4250,108 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/facilities/{facility_id}/kemkes/services": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The connections of Sisrute and SIRS Online */
+        get: operations["listKemkesServices"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/facilities/{facility_id}/kemkes/services/{service}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Connects one of them, or turns it off */
+        put: operations["saveKemkesService"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/facilities/{facility_id}/kemkes/sirs/bed-types": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The kinds of bed the ministry counts */
+        get: operations["listSirsBedTypes"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/facilities/{facility_id}/kemkes/sirs/rooms": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Rooms and what SIRS Online was last told of them */
+        get: operations["listSirsRooms"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/facilities/{facility_id}/kemkes/sirs/rooms/{room_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Says which kind of bed a room has there */
+        put: operations["saveSirsRoom"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/facilities/{facility_id}/kemkes/sirs/send": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Reports every room again */
+        post: operations["sendSirsRooms"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/facilities/{facility_id}/lab/antibiogram": {
         parameters: {
             query?: never;
@@ -6707,6 +6809,41 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/facilities/{facility_id}/referrals/{referral_id}/sisrute": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** What is known of the patient of an outgoing referral */
+        get: operations["getSisruteDraft"];
+        put?: never;
+        /** Sends an outgoing referral through Sisrute */
+        post: operations["sendSisruteReferral"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/facilities/{facility_id}/referrals/{referral_id}/sisrute/cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Takes a referral back at Sisrute */
+        post: operations["cancelSisruteReferral"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/facilities/{facility_id}/referrals/{referral_id}/void": {
         parameters: {
             query?: never;
@@ -7305,6 +7442,74 @@ export interface paths {
         put?: never;
         /** Takes goods back */
         post: operations["returnShopSale"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/facilities/{facility_id}/sisrute/answers": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Answers a referral that came in */
+        post: operations["answerSisruteReferral"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/facilities/{facility_id}/sisrute/incoming": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Referrals that other facilities send here on a day */
+        get: operations["listSisruteIncoming"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/facilities/{facility_id}/sisrute/lists": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** A code list of Sisrute */
+        get: operations["listSisruteCodes"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/facilities/{facility_id}/sisrute/sent": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Whether Sisrute is on, and the referrals it knows */
+        get: operations["listSisruteSent"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -11166,6 +11371,11 @@ export interface components {
          * @enum {string}
          */
         ClubKind: "diabetes" | "hypertension";
+        /** @description An entry of a code list, there and in what is sent. */
+        CodedName: {
+            code: string;
+            name: string;
+        };
         /** @description A bill to a guarantor or BPJS for several receivables. */
         Collection: {
             /** @example 150000.00 */
@@ -13829,6 +14039,23 @@ export interface components {
         };
         /** @enum {string} */
         JournalSource: "manual" | "invoice" | "invoice_void" | "reversal" | "deposit" | "receivable" | "receivable_payment" | "payable" | "payable_change" | "payable_payment" | "drug_sale" | "drug_sale_return" | "shop_sale" | "shop_sale_return" | "library_fine" | "cash_entry" | "cash_entry_void" | "fee" | "fee_void" | "fee_payment" | "fee_payment_void" | "payroll" | "payroll_void" | "env_test" | "env_test_void";
+        /** @enum {string} */
+        KemkesService: "sisrute" | "sirs_online";
+        KemkesSettings: {
+            base_url: string;
+            configured: boolean;
+            enabled: boolean;
+            has_password: boolean;
+            service: components["schemas"]["KemkesService"];
+            user_code: string;
+        };
+        KemkesSettingsInput: {
+            base_url: string;
+            enabled: boolean;
+            /** @description Blank keeps the stored one. */
+            password?: string | null;
+            user_code: string;
+        };
         /**
          * @description A returning patient identifies with their record number or NIK and
          *     their birth date; both must match.
@@ -15140,6 +15367,13 @@ export interface components {
             }[];
         };
         /** @description Wrapper for list responses, leaving room for a cursor later. */
+        List_CodedName: {
+            items: {
+                code: string;
+                name: string;
+            }[];
+        };
+        /** @description Wrapper for list responses, leaving room for a cursor later. */
         List_Collection: {
             items: {
                 /** @example 150000.00 */
@@ -15986,6 +16220,17 @@ export interface components {
                  */
                 source_id?: string | null;
                 total: string;
+            }[];
+        };
+        /** @description Wrapper for list responses, leaving room for a cursor later. */
+        List_KemkesSettings: {
+            items: {
+                base_url: string;
+                configured: boolean;
+                enabled: boolean;
+                has_password: boolean;
+                service: components["schemas"]["KemkesService"];
+                user_code: string;
             }[];
         };
         /** @description Wrapper for list responses, leaving room for a cursor later. */
@@ -17349,6 +17594,71 @@ export interface components {
                 /** Format: date */
                 sold_on: string;
                 total: string;
+            }[];
+        };
+        /** @description Wrapper for list responses, leaving room for a cursor later. */
+        List_SirsRoom: {
+            items: {
+                bed_type?: null | components["schemas"]["CodedName"];
+                /** Format: int64 */
+                beds: number;
+                care_class: components["schemas"]["CareClass"];
+                code: string;
+                is_active: boolean;
+                last_error?: string | null;
+                name: string;
+                /**
+                 * Format: int64
+                 * @description Taken, being cleaned or out of use.
+                 */
+                occupied: number;
+                /** Format: uuid */
+                room_id: string;
+                /** Format: date-time */
+                sent_at?: string | null;
+                /** Format: int32 */
+                sent_beds?: number | null;
+                /** Format: int32 */
+                sent_occupied?: number | null;
+                status?: null | components["schemas"]["SirsRoomStatus"];
+                unit_name: string;
+            }[];
+        };
+        /** @description Wrapper for list responses, leaving room for a cursor later. */
+        List_SisruteIncoming: {
+            items: {
+                address: string;
+                allergy: string;
+                birth_date: string;
+                blood_pressure: string;
+                card_number?: string | null;
+                consciousness: string;
+                diagnosis: string;
+                findings: string;
+                from_facility: string;
+                general_condition: string;
+                kind: string;
+                laboratory: string;
+                mrn?: string | null;
+                nik?: string | null;
+                number: string;
+                pain: string;
+                /**
+                 * Format: uuid
+                 * @description The patient here with the same NIK.
+                 */
+                patient_id?: string | null;
+                patient_name: string;
+                phone: string;
+                pulse: string;
+                radiology: string;
+                reason: string;
+                respiration: string;
+                sent_at: string;
+                sex: string;
+                status: string;
+                temperature: string;
+                treatment: string;
             }[];
         };
         /** @description Wrapper for list responses, leaving room for a cursor later. */
@@ -21017,6 +21327,184 @@ export interface components {
              *     prescription goes to the pharmacy. Needs a primary diagnosis.
              */
             finish?: boolean;
+        };
+        SirsRoom: {
+            bed_type?: null | components["schemas"]["CodedName"];
+            /** Format: int64 */
+            beds: number;
+            care_class: components["schemas"]["CareClass"];
+            code: string;
+            is_active: boolean;
+            last_error?: string | null;
+            name: string;
+            /**
+             * Format: int64
+             * @description Taken, being cleaned or out of use.
+             */
+            occupied: number;
+            /** Format: uuid */
+            room_id: string;
+            /** Format: date-time */
+            sent_at?: string | null;
+            /** Format: int32 */
+            sent_beds?: number | null;
+            /** Format: int32 */
+            sent_occupied?: number | null;
+            status?: null | components["schemas"]["SirsRoomStatus"];
+            unit_name: string;
+        };
+        SirsRoomInput: {
+            bed_type?: null | components["schemas"]["CodedName"];
+        };
+        /**
+         * @description What SIRS Online was last told of a room.
+         * @enum {string}
+         */
+        SirsRoomStatus: "pending" | "sent" | "failed" | "deleted";
+        SisruteAnswerInput: {
+            accepted: boolean;
+            note?: string | null;
+            number: string;
+            officer_name: string;
+            officer_nik: string;
+        };
+        /** @description Why this facility: codes of Sisrute's criteria, all optional. */
+        SisruteCriteria: {
+            /** @default null */
+            care_class: string | null;
+            /** @default null */
+            care_kind: string | null;
+            /** @default null */
+            criterion: string | null;
+            /** @default null */
+            equipment: string | null;
+            /** @default null */
+            infrastructure: string | null;
+            /** @default null */
+            service_category: string | null;
+            /** @default null */
+            special_criterion: string | null;
+            /** @default null */
+            staff: string | null;
+        };
+        /** @description What the form of an outgoing referral starts with. */
+        SisruteDraft: {
+            allergy?: string | null;
+            blood_pressure?: string | null;
+            card_number?: string | null;
+            diagnosis: string;
+            doctor_name?: string | null;
+            doctor_nik?: string | null;
+            findings: string;
+            mrn: string;
+            nik?: string | null;
+            officer_name: string;
+            officer_nik?: string | null;
+            other_facility: string;
+            patient_name: string;
+            pulse?: string | null;
+            reason?: string | null;
+            /** Format: uuid */
+            referral_id: string;
+            respiration?: string | null;
+            temperature?: string | null;
+            treatment?: string | null;
+        };
+        /** @description A referral that comes to the facility, as Sisrute shows it. */
+        SisruteIncoming: {
+            address: string;
+            allergy: string;
+            birth_date: string;
+            blood_pressure: string;
+            card_number?: string | null;
+            consciousness: string;
+            diagnosis: string;
+            findings: string;
+            from_facility: string;
+            general_condition: string;
+            kind: string;
+            laboratory: string;
+            mrn?: string | null;
+            nik?: string | null;
+            number: string;
+            pain: string;
+            /**
+             * Format: uuid
+             * @description The patient here with the same NIK.
+             */
+            patient_id?: string | null;
+            patient_name: string;
+            phone: string;
+            pulse: string;
+            radiology: string;
+            reason: string;
+            respiration: string;
+            sent_at: string;
+            sex: string;
+            status: string;
+            temperature: string;
+            treatment: string;
+        };
+        /**
+         * @description Why Sisrute is asked for a patient.
+         * @enum {string}
+         */
+        SisruteKind: "outpatient" | "emergency" | "partial";
+        /**
+         * @description A code list of Sisrute.
+         * @enum {string}
+         */
+        SisruteList: "facility" | "reason" | "diagnosis" | "service" | "criterion" | "special_criterion" | "staff" | "service_category" | "care_class" | "care_kind" | "equipment" | "infrastructure";
+        SisruteOfficerInput: {
+            officer_name: string;
+            officer_nik: string;
+        };
+        SisruteReferralInput: {
+            allergy?: string | null;
+            blood_pressure: string;
+            bpjs_referral_number?: string | null;
+            conscious: boolean;
+            criteria?: components["schemas"]["SisruteCriteria"];
+            diagnosis: components["schemas"]["CodedName"];
+            doctor_name: string;
+            doctor_nik: string;
+            facility: components["schemas"]["CodedName"];
+            /** @description History and physical examination. */
+            findings: string;
+            general_condition: string;
+            kind: components["schemas"]["SisruteKind"];
+            laboratory?: string | null;
+            officer_name: string;
+            officer_nik: string;
+            other_reason?: string | null;
+            /**
+             * Format: int32
+             * @description 0 none, 1 mild, 2 moderate, 3 severe.
+             */
+            pain: number;
+            pulse: string;
+            radiology?: string | null;
+            reason: components["schemas"]["CodedName"];
+            respiration: string;
+            /** @description Code of the service asked for. */
+            service?: string | null;
+            temperature: string;
+            treatment?: string | null;
+        };
+        /** @description An outgoing referral that Sisrute knows. */
+        SisruteSent: {
+            /** Format: date-time */
+            cancelled_at?: string | null;
+            number: string;
+            /** Format: uuid */
+            referral_id: string;
+            /** Format: date-time */
+            sent_at: string;
+        };
+        /** @description Whether Sisrute is on, and which referrals of the days it knows. */
+        SisruteSentList: {
+            enabled: boolean;
+            items: components["schemas"]["SisruteSent"][];
         };
         SpecialReferralInput: {
             /** @description ICD-10 codes, the primary diagnosis first. */
@@ -34709,6 +35197,254 @@ export interface operations {
             };
         };
     };
+    listKemkesServices: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                facility_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["List_KemkesSettings"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    saveKemkesService: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                facility_id: string;
+                service: components["schemas"]["KemkesService"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["KemkesSettingsInput"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["List_KemkesSettings"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    listSirsBedTypes: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                facility_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["List_CodedName"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    listSirsRooms: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                facility_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["List_SirsRoom"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    saveSirsRoom: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                facility_id: string;
+                room_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SirsRoomInput"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["List_SirsRoom"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    sendSirsRooms: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                facility_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["List_SirsRoom"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
     getAntibiogram: {
         parameters: {
             query?: {
@@ -42482,6 +43218,159 @@ export interface operations {
             };
         };
     };
+    getSisruteDraft: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                facility_id: string;
+                referral_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SisruteDraft"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    sendSisruteReferral: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                facility_id: string;
+                referral_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SisruteReferralInput"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SisruteSent"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    cancelSisruteReferral: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                facility_id: string;
+                referral_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SisruteOfficerInput"];
+            };
+        };
+        responses: {
+            /** @description Done */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
     voidReferral: {
         parameters: {
             query?: never;
@@ -44110,6 +44999,151 @@ export interface operations {
                 };
             };
             422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    answerSisruteReferral: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                facility_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SisruteAnswerInput"];
+            };
+        };
+        responses: {
+            /** @description Done */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    listSisruteIncoming: {
+        parameters: {
+            query?: {
+                /** @description Today when left out. */
+                day?: string;
+            };
+            header?: never;
+            path: {
+                facility_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["List_SisruteIncoming"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    listSisruteCodes: {
+        parameters: {
+            query: {
+                list: components["schemas"]["SisruteList"];
+                /** @description Words to look for; for `criterion`, the code of the diagnosis. */
+                q?: string;
+            };
+            header?: never;
+            path: {
+                facility_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["List_CodedName"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    listSisruteSent: {
+        parameters: {
+            query: {
+                from: string;
+                to: string;
+            };
+            header?: never;
+            path: {
+                facility_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SisruteSentList"];
+                };
+            };
+            403: {
                 headers: {
                     [name: string]: unknown;
                 };

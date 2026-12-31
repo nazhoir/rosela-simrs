@@ -33,7 +33,7 @@ should name fitness and restrictions, not a diagnosis.
 
 `visit.referral` holds the letter a patient came with (one a visit) and the facilities a patient was sent
 to, which get a number of ours (`RJ`). The letter itself is the clinical form _Surat rujukan_. BPJS
-referrals stay in the BPJS module. A mistake is voided with a reason, never changed.
+referrals stay in the BPJS module, and one can go out through [Sisrute](kemkes.md). A mistake is voided with a reason, never changed.
 
 ## Consultations
 

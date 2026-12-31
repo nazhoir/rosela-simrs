@@ -26,6 +26,7 @@ pub mod health;
 pub mod hr;
 pub mod inpatient;
 pub mod jkn;
+pub mod kemkes;
 pub mod lab;
 pub mod lab_study;
 pub mod library;
@@ -76,6 +77,7 @@ pub fn v1() -> Router<App> {
         auth::routes(),
         billing::routes(),
         checkup::routes(),
+        kemkes::routes(),
         office::routes(),
         envlab::routes(),
         blood::routes(),

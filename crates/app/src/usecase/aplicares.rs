@@ -212,12 +212,13 @@ pub async fn send_all(
     rooms(app, p, facility).await
 }
 
-/// A bed of the room changed; BPJS hears about it when Aplicares is on.
+/// A bed of the room changed; BPJS and SIRS Online hear about it when they
+/// are on.
 pub(crate) async fn room_changed(tx: &mut Tx, facility: Uuid, room_id: Uuid) -> AppResult<()> {
     if repo::is_enabled(tx, facility).await? {
         queue(tx, facility, room_id).await?;
     }
-    Ok(())
+    super::kemkes::room_changed(tx, facility, room_id).await
 }
 
 async fn connect(app: &App, facility: Uuid) -> AppResult<(Client, String)> {

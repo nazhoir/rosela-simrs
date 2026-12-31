@@ -24,6 +24,7 @@ pub mod ids;
 pub mod inpatient;
 pub mod integration;
 pub mod jkn;
+pub mod kemkes;
 pub mod lab;
 pub mod lab_study;
 pub mod library;
