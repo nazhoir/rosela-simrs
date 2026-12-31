@@ -1,0 +1,157 @@
+{
+	"code": "aldrette",
+	"title": "Skor Aldrette pasca anestesi",
+	"category": "perioperative",
+	"group": "Anestesi",
+	"series": true,
+	"sources": [
+		{
+			"citation": "Aldrete JA. The post-anesthesia recovery score revisited. J Clin Anesth 1995;7:89-91",
+			"url": "https://pubmed.ncbi.nlm.nih.gov/7772368/"
+		}
+	],
+	"sections": [
+		{
+			"title": "Penilaian",
+			"items": [
+				{
+					"id": "activity",
+					"label": "Aktivitas",
+					"kind": "choice",
+					"options": [
+						{
+							"value": "2",
+							"label": "Menggerakkan 4 ekstremitas",
+							"score": 2
+						},
+						{
+							"value": "1",
+							"label": "Menggerakkan 2 ekstremitas",
+							"score": 1
+						},
+						{
+							"value": "0",
+							"label": "Tidak bergerak",
+							"score": 0
+						}
+					]
+				},
+				{
+					"id": "respiration",
+					"label": "Pernapasan",
+					"kind": "choice",
+					"options": [
+						{
+							"value": "2",
+							"label": "Napas dalam dan batuk",
+							"score": 2
+						},
+						{
+							"value": "1",
+							"label": "Sesak atau napas dangkal",
+							"score": 1
+						},
+						{
+							"value": "0",
+							"label": "Apnea",
+							"score": 0
+						}
+					]
+				},
+				{
+					"id": "circulation",
+					"label": "Tekanan darah dibanding sebelum anestesi",
+					"kind": "choice",
+					"options": [
+						{
+							"value": "2",
+							"label": "Berubah sampai 20%",
+							"score": 2
+						},
+						{
+							"value": "1",
+							"label": "Berubah lebih dari 20 sampai 49%",
+							"score": 1
+						},
+						{
+							"value": "0",
+							"label": "Berubah 50% atau lebih",
+							"score": 0
+						}
+					]
+				},
+				{
+					"id": "consciousness",
+					"label": "Kesadaran",
+					"kind": "choice",
+					"options": [
+						{
+							"value": "2",
+							"label": "Sadar penuh",
+							"score": 2
+						},
+						{
+							"value": "1",
+							"label": "Bangun bila dipanggil",
+							"score": 1
+						},
+						{
+							"value": "0",
+							"label": "Tidak merespons",
+							"score": 0
+						}
+					]
+				},
+				{
+					"id": "oxygen",
+					"label": "Saturasi oksigen",
+					"kind": "choice",
+					"options": [
+						{
+							"value": "2",
+							"label": "Di atas 92% dengan udara ruang",
+							"score": 2
+						},
+						{
+							"value": "1",
+							"label": "Perlu oksigen untuk di atas 90%",
+							"score": 1
+						},
+						{
+							"value": "0",
+							"label": "Di bawah 90% dengan oksigen",
+							"score": 0
+						}
+					]
+				},
+				{
+					"id": "note",
+					"label": "Keterangan",
+					"kind": "long_text",
+					"optional": true
+				}
+			]
+		}
+	],
+	"scores": [
+		{
+			"id": "total",
+			"label": "Skor Aldrette",
+			"bands": [
+				{
+					"min": 0,
+					"max": 8,
+					"label": "Belum bisa pindah dari ruang pulih",
+					"level": "high",
+					"advice": "Lanjutkan pemantauan di ruang pulih."
+				},
+				{
+					"min": 9,
+					"max": 10,
+					"label": "Bisa pindah dari ruang pulih",
+					"level": "normal"
+				}
+			]
+		}
+	]
+}

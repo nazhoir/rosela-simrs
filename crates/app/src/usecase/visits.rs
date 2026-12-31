@@ -29,6 +29,13 @@ pub fn age_on(birth: Date, day: Date) -> i32 {
     years.max(0)
 }
 
+/// Whole months between a birth date and a day.
+pub fn months_on(birth: Date, day: Date) -> i32 {
+    let months = (day.year() - birth.year()) * 12 + i32::from(day.month() as u8)
+        - i32::from(birth.month() as u8);
+    (months - i32::from(day.day() < birth.day())).max(0)
+}
+
 pub(crate) fn visit_dto(v: VisitView) -> Visit {
     Visit {
         id: v.id,

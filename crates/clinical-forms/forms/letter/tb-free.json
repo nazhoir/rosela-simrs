@@ -1,0 +1,82 @@
+{
+	"code": "tb_free",
+	"title": "Surat keterangan pemeriksaan TBC",
+	"category": "letter",
+	"group": "Surat keterangan",
+	"author": "doctor",
+	"sources": [
+		{
+			"citation": "Permenkes No. 24 Tahun 2022 tentang Rekam Medis"
+		}
+	],
+	"sections": [
+		{
+			"title": "Pemeriksaan",
+			"items": [
+				{
+					"id": "symptoms",
+					"label": "Ada gejala TBC",
+					"kind": "yes_no"
+				},
+				{
+					"id": "xray",
+					"label": "Hasil foto toraks",
+					"kind": "text"
+				},
+				{
+					"id": "sputum",
+					"label": "Hasil dahak atau TCM",
+					"kind": "text",
+					"optional": true
+				},
+				{
+					"id": "result",
+					"label": "Kesimpulan",
+					"kind": "choice",
+					"options": [
+						{
+							"value": "none",
+							"label": "tidak ditemukan tanda TBC paru aktif"
+						},
+						{
+							"value": "suspect",
+							"label": "perlu pemeriksaan lebih lanjut"
+						}
+					]
+				},
+				{
+					"id": "purpose",
+					"label": "Keperluan",
+					"kind": "text",
+					"optional": true
+				}
+			]
+		}
+	],
+	"letter": {
+		"number_code": "SKBT",
+		"paragraphs": [
+			{
+				"text": "Yang bertanda tangan di bawah ini menerangkan bahwa:"
+			},
+			{
+				"text": "Nama: {patient.name}\nNo. RM: {patient.mrn}\nTempat, tanggal lahir: {patient.birth_place}, {patient.birth_date}\nJenis kelamin: {patient.sex}\nUmur: {patient.age}\nPekerjaan: {patient.occupation}\nAlamat: {patient.address}"
+			},
+			{
+				"text": "Berdasarkan pemeriksaan pada tanggal {visit.date}:\nFoto toraks: {xray}"
+			},
+			{
+				"text": "Pemeriksaan dahak: {sputum}."
+			},
+			{
+				"text": "Pada saat pemeriksaan {result}."
+			},
+			{
+				"text": "Keperluan: {purpose}."
+			},
+			{
+				"text": "Surat ini dibuat dengan sebenarnya untuk dipergunakan sebagaimana mestinya."
+			}
+		]
+	}
+}

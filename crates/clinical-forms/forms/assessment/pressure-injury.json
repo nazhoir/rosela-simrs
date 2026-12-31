@@ -1,0 +1,118 @@
+{
+	"code": "pressure_injury",
+	"title": "Risiko luka tekan (Braden)",
+	"category": "assessment",
+	"group": "Kulit",
+	"description": "Braden Scale milik Barbara Braden dan Nancy Bergstrom. Fasilitas perlu izin pemiliknya untuk memakai lembarnya; di sini hanya skornya yang dicatat.",
+	"licensed": true,
+	"sources": [
+		{
+			"citation": "Bergstrom N, dkk. The Braden Scale for Predicting Pressure Sore Risk. Nurs Res 1987;36:205-210",
+			"url": "https://pubmed.ncbi.nlm.nih.gov/3299278/"
+		}
+	],
+	"sections": [
+		{
+			"title": "Skor subskala",
+			"hint": "Isi skor dari lembar Braden resmi milik fasilitas.",
+			"items": [
+				{
+					"id": "sensory",
+					"label": "Persepsi sensori",
+					"kind": "number",
+					"unit": "poin",
+					"min": 1,
+					"max": 4
+				},
+				{
+					"id": "moisture",
+					"label": "Kelembapan",
+					"kind": "number",
+					"unit": "poin",
+					"min": 1,
+					"max": 4
+				},
+				{
+					"id": "activity",
+					"label": "Aktivitas",
+					"kind": "number",
+					"unit": "poin",
+					"min": 1,
+					"max": 4
+				},
+				{
+					"id": "mobility",
+					"label": "Mobilitas",
+					"kind": "number",
+					"unit": "poin",
+					"min": 1,
+					"max": 4
+				},
+				{
+					"id": "nutrition",
+					"label": "Nutrisi",
+					"kind": "number",
+					"unit": "poin",
+					"min": 1,
+					"max": 4
+				},
+				{
+					"id": "friction",
+					"label": "Gesekan dan robekan",
+					"kind": "number",
+					"unit": "poin",
+					"min": 1,
+					"max": 3
+				},
+				{
+					"id": "skin",
+					"label": "Keadaan kulit sekarang",
+					"kind": "long_text",
+					"optional": true
+				}
+			]
+		}
+	],
+	"scores": [
+		{
+			"id": "total",
+			"label": "Skor Braden",
+			"items": ["skin"],
+			"sum": ["sensory", "moisture", "activity", "mobility", "nutrition", "friction"],
+			"bands": [
+				{
+					"max": 9,
+					"label": "Risiko luka tekan sangat tinggi",
+					"level": "critical",
+					"advice": "Ubah posisi tiap 2 jam, pakai kasur khusus dan konsultasikan ke perawat luka."
+				},
+				{
+					"min": 10,
+					"max": 12,
+					"label": "Risiko luka tekan tinggi",
+					"level": "high",
+					"advice": "Ubah posisi tiap 2 jam dan pakai kasur khusus."
+				},
+				{
+					"min": 13,
+					"max": 14,
+					"label": "Risiko luka tekan sedang",
+					"level": "moderate",
+					"advice": "Ubah posisi terjadwal dan lindungi tumit."
+				},
+				{
+					"min": 15,
+					"max": 18,
+					"label": "Berisiko luka tekan",
+					"level": "low",
+					"advice": "Ubah posisi teratur dan jaga kulit tetap kering."
+				},
+				{
+					"min": 19,
+					"label": "Tidak berisiko",
+					"level": "normal"
+				}
+			]
+		}
+	]
+}

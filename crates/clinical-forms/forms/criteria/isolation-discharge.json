@@ -1,0 +1,73 @@
+{
+	"code": "isolation_discharge",
+	"title": "Kriteria keluar ruang isolasi",
+	"category": "criteria",
+	"group": "ruang isolasi",
+	"description": "Rumah sakit menetapkan kriterianya sendiri. Cocokkan daftar ini dengan kebijakan yang berlaku.",
+	"sources": [
+		{
+			"citation": "Permenkes No. 27 Tahun 2017 tentang Pedoman Pencegahan dan Pengendalian Infeksi di Fasilitas Pelayanan Kesehatan"
+		}
+	],
+	"sections": [
+		{
+			"title": "Semua harus terpenuhi",
+			"items": [
+				{
+					"id": "not_infectious",
+					"label": "Masa menular sudah lewat atau pemeriksaan ulang negatif",
+					"kind": "yes_no"
+				},
+				{
+					"id": "improved",
+					"label": "Gejala membaik",
+					"kind": "yes_no"
+				},
+				{
+					"id": "ppi",
+					"label": "Tim PPI setuju",
+					"kind": "yes_no"
+				},
+				{
+					"id": "educated",
+					"label": "Pasien dan keluarga sudah diberi edukasi",
+					"kind": "yes_no"
+				}
+			]
+		},
+		{
+			"title": "Rencana",
+			"items": [
+				{
+					"id": "destination",
+					"label": "Ruang tujuan",
+					"kind": "text"
+				},
+				{
+					"id": "note",
+					"label": "Keterangan",
+					"kind": "long_text",
+					"optional": true
+				}
+			]
+		}
+	],
+	"conclusions": [
+		{
+			"when": {
+				"yes_count": ["not_infectious", "improved", "ppi", "educated"],
+				"gte": 4
+			},
+			"label": "Memenuhi kriteria keluar ruang isolasi",
+			"level": "normal"
+		},
+		{
+			"when": {
+				"otherwise": true
+			},
+			"label": "Belum memenuhi kriteria keluar ruang isolasi",
+			"level": "moderate",
+			"advice": "Lanjutkan perawatan, kecuali keputusan dokter penanggung jawab."
+		}
+	]
+}

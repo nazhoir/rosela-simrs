@@ -1,0 +1,115 @@
+{
+	"code": "tolac_screening",
+	"title": "Skrining TOLAC",
+	"category": "perioperative",
+	"group": "TOLAC",
+	"author": "doctor",
+	"applies": {
+		"sex": "female"
+	},
+	"sources": [
+		{
+			"citation": "ACOG Practice Bulletin No. 205: Vaginal Birth After Cesarean Delivery. Obstet Gynecol 2019;133:e110-e127",
+			"url": "https://pubmed.ncbi.nlm.nih.gov/30681543/"
+		}
+	],
+	"sections": [
+		{
+			"title": "Syarat",
+			"items": [
+				{
+					"id": "previous_cs",
+					"label": "Jumlah seksio sebelumnya",
+					"kind": "number",
+					"unit": "kali",
+					"min": 1,
+					"max": 10
+				},
+				{
+					"id": "classical",
+					"label": "Bekas sayatan klasik, T, atau operasi rahim luas",
+					"kind": "yes_no"
+				},
+				{
+					"id": "rupture",
+					"label": "Pernah ruptur uteri",
+					"kind": "yes_no"
+				},
+				{
+					"id": "vaginal_contra",
+					"label": "Ada kontraindikasi persalinan pervaginam, misalnya plasenta previa",
+					"kind": "yes_no"
+				},
+				{
+					"id": "no_surgery",
+					"label": "Fasilitas tidak bisa melakukan seksio darurat",
+					"kind": "yes_no"
+				},
+				{
+					"id": "informed",
+					"label": "Pasien memahami manfaat dan risiko dan memilih TOLAC",
+					"kind": "yes_no"
+				},
+				{
+					"id": "interval",
+					"label": "Jarak dari persalinan terakhir",
+					"kind": "text",
+					"optional": true
+				},
+				{
+					"id": "note",
+					"label": "Keterangan",
+					"kind": "long_text",
+					"optional": true
+				}
+			]
+		}
+	],
+	"conclusions": [
+		{
+			"when": {
+				"any": [
+					{
+						"item": "classical",
+						"is": true
+					},
+					{
+						"item": "rupture",
+						"is": true
+					},
+					{
+						"item": "vaginal_contra",
+						"is": true
+					},
+					{
+						"item": "no_surgery",
+						"is": true
+					},
+					{
+						"item": "previous_cs",
+						"gte": 3
+					}
+				]
+			},
+			"label": "Bukan calon TOLAC",
+			"level": "high",
+			"advice": "Rencanakan seksio atau rujuk."
+		},
+		{
+			"when": {
+				"item": "informed",
+				"is": false
+			},
+			"label": "Belum ada persetujuan",
+			"level": "moderate",
+			"advice": "Lengkapi penjelasan dan persetujuan."
+		},
+		{
+			"when": {
+				"otherwise": true
+			},
+			"label": "Calon TOLAC",
+			"level": "normal"
+		}
+	]
+}

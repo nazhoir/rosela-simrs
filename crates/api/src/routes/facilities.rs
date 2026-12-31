@@ -7,9 +7,7 @@ use axum::{Json, Router};
 use http::StatusCode;
 use rosela_app::App;
 use rosela_app::dto::{
-    Employee, EmployeeUpdate, Facility, FacilityTimeZoneInput, List, NewEmployee, NewFacility,
-    NewSchedule, NewTariff, NewUnit, Schedule, ScheduleActive, ScheduleQuery, ServiceLead,
-    ServiceLeadInput, SupportService, Tariff, Unit, UnitCallVoice,
+    Employee, EmployeeUpdate, Facility, FacilityIdentity, FacilityTimeZoneInput, List, NewEmployee, NewFacility, NewSchedule, NewTariff, NewUnit, Schedule, ScheduleActive, ScheduleQuery, ServiceLead, ServiceLeadInput, SupportService, Tariff, Unit, UnitCallVoice,
 };
 use rosela_app::usecase::facilities as uc;
 use serde::Deserialize;
@@ -20,6 +18,7 @@ pub fn routes() -> Router<App> {
     Router::new()
         .route("/facilities", get(list).post(create))
         .route("/facilities/{facility_id}/time-zone", put(set_time_zone))
+        .route("/facilities/{facility_id}/identity", put(set_identity))
         .route(
             "/facilities/{facility_id}/units",
             get(list_units).post(create_unit),
@@ -93,6 +92,22 @@ pub async fn set_time_zone(
 ) -> ApiResult<Json<Facility>> {
     Ok(Json(
         uc::set_time_zone(&app, &meta, &a.principal, facility_id, req.time_zone).await?,
+    ))
+}
+
+/// Changes the facility's name and letterhead
+#[utoipa::path(put, path = "/api/v1/facilities/{facility_id}/identity", operation_id = "setFacilityIdentity", tag = "facilities",
+    params(("facility_id" = Uuid, Path)), request_body = FacilityIdentity,
+    responses((status = 200, body = Facility), (status = 403, body = ErrorBody), (status = 404, body = ErrorBody), (status = 422, body = ErrorBody)))]
+pub async fn set_identity(
+    State(app): State<App>,
+    Meta(meta): Meta,
+    a: Auth,
+    Path(facility_id): Path<Uuid>,
+    Json(req): Json<FacilityIdentity>,
+) -> ApiResult<Json<Facility>> {
+    Ok(Json(
+        uc::set_identity(&app, &meta, &a.principal, facility_id, &req).await?,
     ))
 }
 

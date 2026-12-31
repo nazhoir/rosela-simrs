@@ -1,0 +1,114 @@
+{
+	"code": "endoscopy_nose",
+	"title": "Hasil endoskopi hidung",
+	"category": "examination",
+	"group": "Endoskopi THT",
+	"author": "doctor",
+	"sources": [
+		{
+			"citation": "Standar Akreditasi Rumah Sakit, KMK No. HK.01.07/MENKES/1128/2022, bab Pengkajian Pasien"
+		},
+		{
+			"citation": "Permenkes No. 24 Tahun 2022 tentang Rekam Medis"
+		}
+	],
+	"sections": [
+		{
+			"title": "Pemeriksaan",
+			"items": [
+				{
+					"id": "indication",
+					"label": "Indikasi atau diagnosis klinis",
+					"kind": "text"
+				},
+				{
+					"id": "device",
+					"label": "Alat",
+					"kind": "text",
+					"optional": true
+				}
+			]
+		},
+		{
+			"title": "Temuan",
+			"items": [
+				{
+					"id": "mucosa_right",
+					"label": "Mukosa kanan",
+					"kind": "text",
+					"optional": true
+				},
+				{
+					"id": "mucosa_left",
+					"label": "Mukosa kiri",
+					"kind": "text",
+					"optional": true
+				},
+				{
+					"id": "turbinates_right",
+					"label": "Konka kanan",
+					"kind": "text",
+					"optional": true
+				},
+				{
+					"id": "turbinates_left",
+					"label": "Konka kiri",
+					"kind": "text",
+					"optional": true
+				},
+				{
+					"id": "meatus_right",
+					"label": "Meatus medius kanan",
+					"kind": "text",
+					"optional": true
+				},
+				{
+					"id": "meatus_left",
+					"label": "Meatus medius kiri",
+					"kind": "text",
+					"optional": true
+				},
+				{
+					"id": "mass_right",
+					"label": "Sekret, polip atau massa kanan",
+					"kind": "text",
+					"optional": true
+				},
+				{
+					"id": "mass_left",
+					"label": "Sekret, polip atau massa kiri",
+					"kind": "text",
+					"optional": true
+				},
+				{
+					"id": "septum",
+					"label": "Septum",
+					"kind": "text",
+					"optional": true
+				},
+				{
+					"id": "nasopharynx",
+					"label": "Nasofaring",
+					"kind": "text",
+					"optional": true
+				}
+			]
+		},
+		{
+			"title": "Kesimpulan",
+			"items": [
+				{
+					"id": "conclusion",
+					"label": "Kesan",
+					"kind": "long_text"
+				},
+				{
+					"id": "recommendation",
+					"label": "Saran",
+					"kind": "long_text",
+					"optional": true
+				}
+			]
+		}
+	]
+}

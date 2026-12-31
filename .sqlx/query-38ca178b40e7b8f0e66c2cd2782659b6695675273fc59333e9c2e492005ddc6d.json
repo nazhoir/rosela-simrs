@@ -1,6 +1,6 @@
 {
   "db_name": "PostgreSQL",
-  "query": "SELECT id, code, name, kind, regency, province, time_zone, is_active, created_at\n         FROM core.facility WHERE id = $1",
+  "query": "SELECT id, facility_id, list, parent_id, title, body, is_active FROM emr.phrase\n         WHERE facility_id = $1 AND list = $2 AND (is_active OR NOT $3)\n         ORDER BY lower(title), id",
   "describe": {
     "columns": [
       {
@@ -10,61 +10,51 @@
       },
       {
         "ordinal": 1,
-        "name": "code",
-        "type_info": "Text"
+        "name": "facility_id",
+        "type_info": "Uuid"
       },
       {
         "ordinal": 2,
-        "name": "name",
+        "name": "list",
         "type_info": "Text"
       },
       {
         "ordinal": 3,
-        "name": "kind",
-        "type_info": "Text"
+        "name": "parent_id",
+        "type_info": "Uuid"
       },
       {
         "ordinal": 4,
-        "name": "regency",
+        "name": "title",
         "type_info": "Text"
       },
       {
         "ordinal": 5,
-        "name": "province",
+        "name": "body",
         "type_info": "Text"
       },
       {
         "ordinal": 6,
-        "name": "time_zone",
-        "type_info": "Text"
-      },
-      {
-        "ordinal": 7,
         "name": "is_active",
         "type_info": "Bool"
-      },
-      {
-        "ordinal": 8,
-        "name": "created_at",
-        "type_info": "Timestamptz"
       }
     ],
     "parameters": {
       "Left": [
-        "Uuid"
+        "Uuid",
+        "Text",
+        "Bool"
       ]
     },
     "nullable": [
       false,
       false,
       false,
-      false,
-      true,
       true,
       false,
-      false,
+      true,
       false
     ]
   },
-  "hash": "dda7d7705ce95c8b5b15c4cfc3368b4c9b163a503bcef2149fd335051a6312c1"
+  "hash": "38ca178b40e7b8f0e66c2cd2782659b6695675273fc59333e9c2e492005ddc6d"
 }

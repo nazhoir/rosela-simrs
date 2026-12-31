@@ -1,0 +1,115 @@
+{
+	"code": "infectious_patient",
+	"title": "Pengkajian pasien penyakit menular",
+	"category": "assessment",
+	"group": "Kebutuhan khusus",
+	"sources": [
+		{
+			"citation": "Standar Akreditasi Rumah Sakit, KMK No. HK.01.07/MENKES/1128/2022, bab Pengkajian Pasien"
+		},
+		{
+			"citation": "Permenkes No. 24 Tahun 2022 tentang Rekam Medis"
+		},
+		{
+			"citation": "Permenkes No. 27 Tahun 2017 tentang Pedoman Pencegahan dan Pengendalian Infeksi di Fasilitas Pelayanan Kesehatan"
+		}
+	],
+	"sections": [
+		{
+			"title": "Penularan",
+			"items": [
+				{
+					"id": "disease",
+					"label": "Penyakit atau dugaan",
+					"kind": "text"
+				},
+				{
+					"id": "transmission",
+					"label": "Cara penularan",
+					"kind": "multi",
+					"options": [
+						{
+							"value": "contact",
+							"label": "Kontak"
+						},
+						{
+							"value": "droplet",
+							"label": "Droplet"
+						},
+						{
+							"value": "airborne",
+							"label": "Udara"
+						},
+						{
+							"value": "blood",
+							"label": "Darah"
+						},
+						{
+							"value": "vector",
+							"label": "Vektor"
+						}
+					]
+				},
+				{
+					"id": "room",
+					"label": "Penempatan",
+					"kind": "choice",
+					"options": [
+						{
+							"value": "single",
+							"label": "Kamar sendiri"
+						},
+						{
+							"value": "cohort",
+							"label": "Kohort"
+						},
+						{
+							"value": "negative",
+							"label": "Tekanan negatif"
+						},
+						{
+							"value": "standard",
+							"label": "Ruang biasa"
+						}
+					]
+				},
+				{
+					"id": "ppe_explained",
+					"label": "Keluarga paham pemakaian APD",
+					"kind": "yes_no"
+				},
+				{
+					"id": "contact_tracing",
+					"label": "Kontak erat perlu ditelusuri",
+					"kind": "yes_no"
+				},
+				{
+					"id": "plan",
+					"label": "Rencana",
+					"kind": "long_text"
+				}
+			]
+		}
+	],
+	"alerts": [
+		{
+			"when": {
+				"all": [
+					{
+						"item": "transmission",
+						"is": "airborne"
+					},
+					{
+						"not": {
+							"item": "room",
+							"any_of": ["negative"]
+						}
+					}
+				]
+			},
+			"label": "Penularan udara, belum di ruang tekanan negatif",
+			"level": "high",
+			"advice": "Pindahkan ke ruang tekanan negatif, atau kamar sendiri dengan ventilasi baik."
+		}
+	]
+}

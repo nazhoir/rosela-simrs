@@ -15,6 +15,9 @@ pub struct FacilityRow {
     pub kind: String,
     pub regency: Option<String>,
     pub province: Option<String>,
+    pub address: Option<String>,
+    pub phone: Option<String>,
+    pub email: Option<String>,
     pub time_zone: String,
     pub is_active: bool,
     pub created_at: OffsetDateTime,
@@ -50,7 +53,8 @@ pub async fn insert_facility(c: &mut PgConnection, f: &NewFacility<'_>) -> sqlx:
 pub async fn get_facility(c: &mut PgConnection, id: Uuid) -> sqlx::Result<Option<FacilityRow>> {
     sqlx::query_as!(
         FacilityRow,
-        "SELECT id, code, name, kind, regency, province, time_zone, is_active, created_at
+        "SELECT id, code, name, kind, regency, province, address, phone, email,
+                time_zone, is_active, created_at
          FROM core.facility WHERE id = $1",
         id
     )
@@ -65,7 +69,8 @@ pub async fn list_facilities_for_user(
 ) -> sqlx::Result<Vec<FacilityRow>> {
     sqlx::query_as!(
         FacilityRow,
-        "SELECT DISTINCT f.id, f.code, f.name, f.kind, f.regency, f.province, f.time_zone,
+        "SELECT DISTINCT f.id, f.code, f.name, f.kind, f.regency, f.province, f.address, f.phone, f.email,
+                f.time_zone,
                 f.is_active, f.created_at
          FROM core.facility f
          JOIN iam.user_role ur ON ur.facility_id = f.id
@@ -75,6 +80,25 @@ pub async fn list_facilities_for_user(
     )
     .fetch_all(c)
     .await
+}
+
+/// Changes the name and the letterhead of a facility.
+pub async fn set_identity(c: &mut PgConnection, f: &FacilityRow) -> sqlx::Result<bool> {
+    let done = sqlx::query!(
+        "UPDATE core.facility
+         SET name = $2, regency = $3, province = $4, address = $5, phone = $6, email = $7
+         WHERE id = $1",
+        f.id,
+        f.name,
+        f.regency,
+        f.province,
+        f.address,
+        f.phone,
+        f.email
+    )
+    .execute(c)
+    .await?;
+    Ok(done.rows_affected() == 1)
 }
 
 pub async fn set_time_zone(c: &mut PgConnection, id: Uuid, zone: &str) -> sqlx::Result<bool> {

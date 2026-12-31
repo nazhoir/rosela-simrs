@@ -1,0 +1,102 @@
+{
+	"code": "terminal_patient",
+	"title": "Pengkajian pasien terminal",
+	"category": "assessment",
+	"group": "Kebutuhan khusus",
+	"sources": [
+		{
+			"citation": "Standar Akreditasi Rumah Sakit, KMK No. HK.01.07/MENKES/1128/2022, bab Pengkajian Pasien"
+		},
+		{
+			"citation": "Permenkes No. 24 Tahun 2022 tentang Rekam Medis"
+		},
+		{
+			"citation": "KMK No. 812/MENKES/SK/VII/2007 tentang Kebijakan Perawatan Paliatif"
+		}
+	],
+	"sections": [
+		{
+			"title": "Gejala",
+			"items": [
+				{
+					"id": "symptoms",
+					"label": "Gejala",
+					"kind": "multi",
+					"options": [
+						{
+							"value": "pain",
+							"label": "Nyeri"
+						},
+						{
+							"value": "breathless",
+							"label": "Sesak"
+						},
+						{
+							"value": "nausea",
+							"label": "Mual atau muntah"
+						},
+						{
+							"value": "agitation",
+							"label": "Gelisah"
+						},
+						{
+							"value": "weakness",
+							"label": "Lemah"
+						},
+						{
+							"value": "secretions",
+							"label": "Lendir berlebih"
+						},
+						{
+							"value": "other",
+							"label": "Lainnya"
+						}
+					]
+				},
+				{
+					"id": "symptom_control",
+					"label": "Yang memperberat dan meringankan gejala",
+					"kind": "long_text",
+					"optional": true
+				}
+			]
+		},
+		{
+			"title": "Kebutuhan pasien dan keluarga",
+			"items": [
+				{
+					"id": "spiritual",
+					"label": "Kebutuhan spiritual",
+					"kind": "long_text"
+				},
+				{
+					"id": "psychological",
+					"label": "Keadaan emosi pasien",
+					"kind": "long_text",
+					"optional": true
+				},
+				{
+					"id": "family",
+					"label": "Keadaan dan kebutuhan keluarga",
+					"kind": "long_text"
+				},
+				{
+					"id": "decision_made",
+					"label": "Keputusan tentang resusitasi sudah dibicarakan",
+					"kind": "yes_no"
+				},
+				{
+					"id": "care_place",
+					"label": "Tempat perawatan yang diinginkan",
+					"kind": "text",
+					"optional": true
+				},
+				{
+					"id": "plan",
+					"label": "Rencana asuhan",
+					"kind": "long_text"
+				}
+			]
+		}
+	]
+}

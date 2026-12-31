@@ -1,0 +1,120 @@
+{
+	"code": "nutrition_must",
+	"title": "Skrining gizi lanjut (MUST)",
+	"category": "screening",
+	"group": "Gizi",
+	"description": "Lembar MUST milik BAPEN. Fasilitas perlu izin BAPEN untuk memakainya; di sini hanya skornya yang dicatat.",
+	"licensed": true,
+	"applies": {
+		"min_age_months": 216
+	},
+	"sources": [
+		{
+			"citation": "BAPEN. Malnutrition Universal Screening Tool",
+			"url": "https://www.bapen.org.uk/must-and-self-screening/introducing-must/"
+		}
+	],
+	"sections": [
+		{
+			"title": "Skor per langkah",
+			"hint": "Isi skor dari lembar MUST resmi milik fasilitas.",
+			"items": [
+				{
+					"id": "bmi_step",
+					"label": "Langkah 1, skor IMT",
+					"kind": "choice",
+					"options": [
+						{
+							"value": "0",
+							"label": "0",
+							"score": 0
+						},
+						{
+							"value": "1",
+							"label": "1",
+							"score": 1
+						},
+						{
+							"value": "2",
+							"label": "2",
+							"score": 2
+						}
+					]
+				},
+				{
+					"id": "weight_step",
+					"label": "Langkah 2, skor penurunan berat badan",
+					"kind": "choice",
+					"options": [
+						{
+							"value": "0",
+							"label": "0",
+							"score": 0
+						},
+						{
+							"value": "1",
+							"label": "1",
+							"score": 1
+						},
+						{
+							"value": "2",
+							"label": "2",
+							"score": 2
+						}
+					]
+				},
+				{
+					"id": "disease_step",
+					"label": "Langkah 3, skor efek penyakit akut",
+					"kind": "choice",
+					"options": [
+						{
+							"value": "0",
+							"label": "0",
+							"score": 0
+						},
+						{
+							"value": "2",
+							"label": "2",
+							"score": 2
+						}
+					]
+				},
+				{
+					"id": "note",
+					"label": "Keterangan",
+					"kind": "long_text",
+					"optional": true
+				}
+			]
+		}
+	],
+	"scores": [
+		{
+			"id": "total",
+			"label": "Skor MUST",
+			"bands": [
+				{
+					"min": 0,
+					"max": 0,
+					"label": "Risiko malnutrisi rendah",
+					"level": "normal",
+					"advice": "Skrining ulang berkala."
+				},
+				{
+					"min": 1,
+					"max": 1,
+					"label": "Risiko malnutrisi sedang",
+					"level": "moderate",
+					"advice": "Pantau asupan makan."
+				},
+				{
+					"min": 2,
+					"label": "Risiko malnutrisi tinggi",
+					"level": "high",
+					"advice": "Rujuk ke ahli gizi atau tim terapi gizi."
+				}
+			]
+		}
+	]
+}

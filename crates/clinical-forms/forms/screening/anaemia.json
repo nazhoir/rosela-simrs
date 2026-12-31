@@ -1,0 +1,696 @@
+{
+	"code": "anaemia",
+	"title": "Skrining anemia",
+	"category": "screening",
+	"group": "Penyakit tidak menular",
+	"applies": {
+		"min_age_months": 6
+	},
+	"sources": [
+		{
+			"citation": "WHO. Guideline on haemoglobin cutoffs to define anaemia in individuals and populations, 2024",
+			"url": "https://www.who.int/publications/i/item/9789240088542"
+		}
+	],
+	"sections": [
+		{
+			"title": "Riwayat",
+			"items": [
+				{
+					"id": "tired",
+					"label": "Mudah lelah, lesu atau pusing",
+					"kind": "yes_no"
+				},
+				{
+					"id": "low_protein",
+					"label": "Jarang makan lauk hewani",
+					"kind": "yes_no"
+				},
+				{
+					"id": "low_fruit",
+					"label": "Jarang makan buah dan sayur",
+					"kind": "yes_no"
+				},
+				{
+					"id": "pregnancy",
+					"label": "Kehamilan",
+					"kind": "choice",
+					"options": [
+						{
+							"value": "none",
+							"label": "Tidak hamil"
+						},
+						{
+							"value": "t1",
+							"label": "Trimester 1"
+						},
+						{
+							"value": "t2",
+							"label": "Trimester 2"
+						},
+						{
+							"value": "t3",
+							"label": "Trimester 3"
+						}
+					],
+					"show_if": {
+						"all": [
+							{
+								"sex": "female"
+							},
+							{
+								"age_months": true,
+								"gte": 120
+							}
+						]
+					}
+				},
+				{
+					"id": "heavy_menstruation",
+					"label": "Haid banyak atau lebih dari 7 hari",
+					"kind": "yes_no",
+					"show_if": {
+						"all": [
+							{
+								"sex": "female"
+							},
+							{
+								"age_months": true,
+								"gte": 108
+							}
+						]
+					}
+				},
+				{
+					"id": "iron_tablets",
+					"label": "Rutin minum tablet tambah darah",
+					"kind": "yes_no",
+					"show_if": {
+						"all": [
+							{
+								"sex": "female"
+							},
+							{
+								"age_months": true,
+								"gte": 108
+							}
+						]
+					}
+				},
+				{
+					"id": "blood_disorder",
+					"label": "Ada keluarga dengan talasemia atau kelainan darah",
+					"kind": "yes_no"
+				}
+			]
+		},
+		{
+			"title": "Pemeriksaan",
+			"items": [
+				{
+					"id": "pallor",
+					"label": "Konjungtiva, bibir, lidah atau telapak tangan pucat",
+					"kind": "yes_no"
+				},
+				{
+					"id": "haemoglobin",
+					"label": "Hemoglobin",
+					"kind": "number",
+					"unit": "g/dL",
+					"min": 2,
+					"max": 25,
+					"decimals": 1
+				},
+				{
+					"id": "high_altitude_or_smoker",
+					"label": "Tinggal di ketinggian lebih dari 500 m atau perokok",
+					"kind": "yes_no",
+					"hint": "Batas hemoglobin untuk kelompok ini perlu disesuaikan menurut tabel WHO."
+				},
+				{
+					"id": "note",
+					"label": "Keterangan",
+					"kind": "long_text",
+					"optional": true
+				}
+			]
+		}
+	],
+	"conclusions": [
+		{
+			"when": {
+				"all": [
+					{
+						"item": "pregnancy",
+						"is": "t1"
+					},
+					{
+						"item": "haemoglobin",
+						"lt": 7
+					}
+				]
+			},
+			"label": "Anemia berat",
+			"level": "critical",
+			"advice": "Rujuk ke dokter hari ini, pertimbangkan transfusi."
+		},
+		{
+			"when": {
+				"all": [
+					{
+						"item": "pregnancy",
+						"is": "t1"
+					},
+					{
+						"item": "haemoglobin",
+						"lt": 10
+					}
+				]
+			},
+			"label": "Anemia sedang",
+			"level": "high",
+			"advice": "Rujuk ke dokter untuk mencari penyebab dan pengobatan."
+		},
+		{
+			"when": {
+				"all": [
+					{
+						"item": "pregnancy",
+						"is": "t1"
+					},
+					{
+						"item": "haemoglobin",
+						"lt": 11
+					}
+				]
+			},
+			"label": "Anemia ringan",
+			"level": "moderate",
+			"advice": "Beri suplemen besi sesuai anjuran, konseling gizi, dan periksa ulang."
+		},
+		{
+			"when": {
+				"all": [
+					{
+						"item": "pregnancy",
+						"is": "t2"
+					},
+					{
+						"item": "haemoglobin",
+						"lt": 7
+					}
+				]
+			},
+			"label": "Anemia berat",
+			"level": "critical",
+			"advice": "Rujuk ke dokter hari ini, pertimbangkan transfusi."
+		},
+		{
+			"when": {
+				"all": [
+					{
+						"item": "pregnancy",
+						"is": "t2"
+					},
+					{
+						"item": "haemoglobin",
+						"lt": 9.5
+					}
+				]
+			},
+			"label": "Anemia sedang",
+			"level": "high",
+			"advice": "Rujuk ke dokter untuk mencari penyebab dan pengobatan."
+		},
+		{
+			"when": {
+				"all": [
+					{
+						"item": "pregnancy",
+						"is": "t2"
+					},
+					{
+						"item": "haemoglobin",
+						"lt": 10.5
+					}
+				]
+			},
+			"label": "Anemia ringan",
+			"level": "moderate",
+			"advice": "Beri suplemen besi sesuai anjuran, konseling gizi, dan periksa ulang."
+		},
+		{
+			"when": {
+				"all": [
+					{
+						"item": "pregnancy",
+						"is": "t3"
+					},
+					{
+						"item": "haemoglobin",
+						"lt": 7
+					}
+				]
+			},
+			"label": "Anemia berat",
+			"level": "critical",
+			"advice": "Rujuk ke dokter hari ini, pertimbangkan transfusi."
+		},
+		{
+			"when": {
+				"all": [
+					{
+						"item": "pregnancy",
+						"is": "t3"
+					},
+					{
+						"item": "haemoglobin",
+						"lt": 10
+					}
+				]
+			},
+			"label": "Anemia sedang",
+			"level": "high",
+			"advice": "Rujuk ke dokter untuk mencari penyebab dan pengobatan."
+		},
+		{
+			"when": {
+				"all": [
+					{
+						"item": "pregnancy",
+						"is": "t3"
+					},
+					{
+						"item": "haemoglobin",
+						"lt": 11
+					}
+				]
+			},
+			"label": "Anemia ringan",
+			"level": "moderate",
+			"advice": "Beri suplemen besi sesuai anjuran, konseling gizi, dan periksa ulang."
+		},
+		{
+			"when": {
+				"all": [
+					{
+						"age_months": true,
+						"lt": 24
+					},
+					{
+						"item": "haemoglobin",
+						"lt": 7
+					}
+				]
+			},
+			"label": "Anemia berat",
+			"level": "critical",
+			"advice": "Rujuk ke dokter hari ini, pertimbangkan transfusi."
+		},
+		{
+			"when": {
+				"all": [
+					{
+						"age_months": true,
+						"lt": 24
+					},
+					{
+						"item": "haemoglobin",
+						"lt": 9.5
+					}
+				]
+			},
+			"label": "Anemia sedang",
+			"level": "high",
+			"advice": "Rujuk ke dokter untuk mencari penyebab dan pengobatan."
+		},
+		{
+			"when": {
+				"all": [
+					{
+						"age_months": true,
+						"lt": 24
+					},
+					{
+						"item": "haemoglobin",
+						"lt": 10.5
+					}
+				]
+			},
+			"label": "Anemia ringan",
+			"level": "moderate",
+			"advice": "Beri suplemen besi sesuai anjuran, konseling gizi, dan periksa ulang."
+		},
+		{
+			"when": {
+				"all": [
+					{
+						"age_months": true,
+						"gte": 24,
+						"lt": 60
+					},
+					{
+						"item": "haemoglobin",
+						"lt": 7
+					}
+				]
+			},
+			"label": "Anemia berat",
+			"level": "critical",
+			"advice": "Rujuk ke dokter hari ini, pertimbangkan transfusi."
+		},
+		{
+			"when": {
+				"all": [
+					{
+						"age_months": true,
+						"gte": 24,
+						"lt": 60
+					},
+					{
+						"item": "haemoglobin",
+						"lt": 10
+					}
+				]
+			},
+			"label": "Anemia sedang",
+			"level": "high",
+			"advice": "Rujuk ke dokter untuk mencari penyebab dan pengobatan."
+		},
+		{
+			"when": {
+				"all": [
+					{
+						"age_months": true,
+						"gte": 24,
+						"lt": 60
+					},
+					{
+						"item": "haemoglobin",
+						"lt": 11
+					}
+				]
+			},
+			"label": "Anemia ringan",
+			"level": "moderate",
+			"advice": "Beri suplemen besi sesuai anjuran, konseling gizi, dan periksa ulang."
+		},
+		{
+			"when": {
+				"all": [
+					{
+						"age_months": true,
+						"gte": 60,
+						"lt": 144
+					},
+					{
+						"item": "haemoglobin",
+						"lt": 8
+					}
+				]
+			},
+			"label": "Anemia berat",
+			"level": "critical",
+			"advice": "Rujuk ke dokter hari ini, pertimbangkan transfusi."
+		},
+		{
+			"when": {
+				"all": [
+					{
+						"age_months": true,
+						"gte": 60,
+						"lt": 144
+					},
+					{
+						"item": "haemoglobin",
+						"lt": 11
+					}
+				]
+			},
+			"label": "Anemia sedang",
+			"level": "high",
+			"advice": "Rujuk ke dokter untuk mencari penyebab dan pengobatan."
+		},
+		{
+			"when": {
+				"all": [
+					{
+						"age_months": true,
+						"gte": 60,
+						"lt": 144
+					},
+					{
+						"item": "haemoglobin",
+						"lt": 11.5
+					}
+				]
+			},
+			"label": "Anemia ringan",
+			"level": "moderate",
+			"advice": "Beri suplemen besi sesuai anjuran, konseling gizi, dan periksa ulang."
+		},
+		{
+			"when": {
+				"all": [
+					{
+						"age_months": true,
+						"gte": 144,
+						"lt": 180
+					},
+					{
+						"not": {
+							"item": "pregnancy",
+							"any_of": ["t1", "t2", "t3"]
+						}
+					},
+					{
+						"item": "haemoglobin",
+						"lt": 8
+					}
+				]
+			},
+			"label": "Anemia berat",
+			"level": "critical",
+			"advice": "Rujuk ke dokter hari ini, pertimbangkan transfusi."
+		},
+		{
+			"when": {
+				"all": [
+					{
+						"age_months": true,
+						"gte": 144,
+						"lt": 180
+					},
+					{
+						"not": {
+							"item": "pregnancy",
+							"any_of": ["t1", "t2", "t3"]
+						}
+					},
+					{
+						"item": "haemoglobin",
+						"lt": 11
+					}
+				]
+			},
+			"label": "Anemia sedang",
+			"level": "high",
+			"advice": "Rujuk ke dokter untuk mencari penyebab dan pengobatan."
+		},
+		{
+			"when": {
+				"all": [
+					{
+						"age_months": true,
+						"gte": 144,
+						"lt": 180
+					},
+					{
+						"not": {
+							"item": "pregnancy",
+							"any_of": ["t1", "t2", "t3"]
+						}
+					},
+					{
+						"item": "haemoglobin",
+						"lt": 12
+					}
+				]
+			},
+			"label": "Anemia ringan",
+			"level": "moderate",
+			"advice": "Beri suplemen besi sesuai anjuran, konseling gizi, dan periksa ulang."
+		},
+		{
+			"when": {
+				"all": [
+					{
+						"age_months": true,
+						"gte": 180
+					},
+					{
+						"sex": "female"
+					},
+					{
+						"not": {
+							"item": "pregnancy",
+							"any_of": ["t1", "t2", "t3"]
+						}
+					},
+					{
+						"item": "haemoglobin",
+						"lt": 8
+					}
+				]
+			},
+			"label": "Anemia berat",
+			"level": "critical",
+			"advice": "Rujuk ke dokter hari ini, pertimbangkan transfusi."
+		},
+		{
+			"when": {
+				"all": [
+					{
+						"age_months": true,
+						"gte": 180
+					},
+					{
+						"sex": "female"
+					},
+					{
+						"not": {
+							"item": "pregnancy",
+							"any_of": ["t1", "t2", "t3"]
+						}
+					},
+					{
+						"item": "haemoglobin",
+						"lt": 11
+					}
+				]
+			},
+			"label": "Anemia sedang",
+			"level": "high",
+			"advice": "Rujuk ke dokter untuk mencari penyebab dan pengobatan."
+		},
+		{
+			"when": {
+				"all": [
+					{
+						"age_months": true,
+						"gte": 180
+					},
+					{
+						"sex": "female"
+					},
+					{
+						"not": {
+							"item": "pregnancy",
+							"any_of": ["t1", "t2", "t3"]
+						}
+					},
+					{
+						"item": "haemoglobin",
+						"lt": 12
+					}
+				]
+			},
+			"label": "Anemia ringan",
+			"level": "moderate",
+			"advice": "Beri suplemen besi sesuai anjuran, konseling gizi, dan periksa ulang."
+		},
+		{
+			"when": {
+				"all": [
+					{
+						"age_months": true,
+						"gte": 180
+					},
+					{
+						"not": {
+							"sex": "female"
+						}
+					},
+					{
+						"item": "haemoglobin",
+						"lt": 8
+					}
+				]
+			},
+			"label": "Anemia berat",
+			"level": "critical",
+			"advice": "Rujuk ke dokter hari ini, pertimbangkan transfusi."
+		},
+		{
+			"when": {
+				"all": [
+					{
+						"age_months": true,
+						"gte": 180
+					},
+					{
+						"not": {
+							"sex": "female"
+						}
+					},
+					{
+						"item": "haemoglobin",
+						"lt": 11
+					}
+				]
+			},
+			"label": "Anemia sedang",
+			"level": "high",
+			"advice": "Rujuk ke dokter untuk mencari penyebab dan pengobatan."
+		},
+		{
+			"when": {
+				"all": [
+					{
+						"age_months": true,
+						"gte": 180
+					},
+					{
+						"not": {
+							"sex": "female"
+						}
+					},
+					{
+						"item": "haemoglobin",
+						"lt": 13
+					}
+				]
+			},
+			"label": "Anemia ringan",
+			"level": "moderate",
+			"advice": "Beri suplemen besi sesuai anjuran, konseling gizi, dan periksa ulang."
+		},
+		{
+			"when": {
+				"otherwise": true
+			},
+			"label": "Tidak anemia",
+			"level": "normal"
+		}
+	],
+	"alerts": [
+		{
+			"when": {
+				"item": "blood_disorder",
+				"is": true
+			},
+			"label": "Riwayat keluarga kelainan darah",
+			"level": "moderate",
+			"advice": "Lanjutkan dengan skrining talasemia."
+		},
+		{
+			"when": {
+				"item": "high_altitude_or_smoker",
+				"is": true
+			},
+			"label": "Batas hemoglobin perlu disesuaikan",
+			"level": "low",
+			"advice": "Ketinggian dan rokok menaikkan hemoglobin, sehingga anemia bisa tersamar."
+		}
+	]
+}

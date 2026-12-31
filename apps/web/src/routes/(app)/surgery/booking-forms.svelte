@@ -20,6 +20,7 @@
 	import FormActions from '#lib/components/form-actions.svelte';
 	import { readNumber } from '#lib/format.js';
 	import { given } from '#lib/forms.js';
+	import TemplatePicker from '#lib/components/template-picker.svelte';
 	import { session } from '#lib/session.svelte.js';
 
 	type Booking = Schemas['SurgeryBooking'];
@@ -205,6 +206,11 @@
 			</Field>
 			<div class="sm:col-span-2">
 				<Field label="Tindakan yang dikerjakan" id="r-proc">
+					<TemplatePicker
+						list="operation_report"
+						text={report.procedure_performed}
+						onpick={(v) => (report.procedure_performed = v)}
+					/>
 					<Textarea id="r-proc" bind:value={report.procedure_performed} rows={3} />
 				</Field>
 			</div>

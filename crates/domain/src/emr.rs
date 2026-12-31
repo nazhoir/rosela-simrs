@@ -35,6 +35,15 @@ code_enum! {
 }
 
 code_enum! {
+    /// A clinical form record. A voided one was entered in error.
+    pub enum FormStatus {
+        Draft => "draft",
+        Signed => "signed",
+        Voided => "voided",
+    }
+}
+
+code_enum! {
     pub enum DrugForm {
         Tablet => "tablet",
         Capsule => "capsule",

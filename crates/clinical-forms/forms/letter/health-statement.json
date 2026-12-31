@@ -1,0 +1,163 @@
+{
+	"code": "health_statement",
+	"title": "Surat keterangan sehat",
+	"category": "letter",
+	"group": "Surat keterangan",
+	"author": "doctor",
+	"sources": [
+		{
+			"citation": "Permenkes No. 24 Tahun 2022 tentang Rekam Medis"
+		}
+	],
+	"sections": [
+		{
+			"title": "Pemeriksaan",
+			"items": [
+				{
+					"id": "height",
+					"label": "Tinggi badan",
+					"kind": "number",
+					"unit": "cm",
+					"min": 30,
+					"max": 250,
+					"vital": "height",
+					"decimals": 1
+				},
+				{
+					"id": "weight",
+					"label": "Berat badan",
+					"kind": "number",
+					"unit": "kg",
+					"min": 1,
+					"max": 350,
+					"vital": "weight",
+					"decimals": 1
+				},
+				{
+					"id": "systolic",
+					"label": "Tekanan darah sistolik",
+					"kind": "number",
+					"unit": "mmHg",
+					"min": 30,
+					"max": 300,
+					"vital": "systolic"
+				},
+				{
+					"id": "diastolic",
+					"label": "Tekanan darah diastolik",
+					"kind": "number",
+					"unit": "mmHg",
+					"min": 10,
+					"max": 200,
+					"vital": "diastolic"
+				},
+				{
+					"id": "colour_vision",
+					"label": "Penglihatan warna",
+					"kind": "choice",
+					"options": [
+						{
+							"value": "normal",
+							"label": "normal"
+						},
+						{
+							"value": "partial",
+							"label": "buta warna sebagian"
+						},
+						{
+							"value": "total",
+							"label": "buta warna total"
+						},
+						{
+							"value": "not_tested",
+							"label": "tidak diperiksa"
+						}
+					]
+				},
+				{
+					"id": "blood_group",
+					"label": "Golongan darah",
+					"kind": "choice",
+					"options": [
+						{
+							"value": "A",
+							"label": "A"
+						},
+						{
+							"value": "B",
+							"label": "B"
+						},
+						{
+							"value": "AB",
+							"label": "AB"
+						},
+						{
+							"value": "O",
+							"label": "O"
+						},
+						{
+							"value": "unknown",
+							"label": "tidak diperiksa"
+						}
+					]
+				},
+				{
+					"id": "result",
+					"label": "Kesimpulan",
+					"kind": "choice",
+					"options": [
+						{
+							"value": "healthy",
+							"label": "sehat"
+						},
+						{
+							"value": "with_note",
+							"label": "sehat dengan catatan"
+						},
+						{
+							"value": "not_fit",
+							"label": "belum memenuhi syarat sehat"
+						}
+					]
+				},
+				{
+					"id": "note",
+					"label": "Catatan",
+					"kind": "text",
+					"optional": true
+				},
+				{
+					"id": "purpose",
+					"label": "Keperluan",
+					"kind": "text"
+				}
+			]
+		}
+	],
+	"letter": {
+		"number_code": "SKSH",
+		"paragraphs": [
+			{
+				"text": "Yang bertanda tangan di bawah ini menerangkan bahwa:"
+			},
+			{
+				"text": "Nama: {patient.name}\nNo. RM: {patient.mrn}\nTempat, tanggal lahir: {patient.birth_place}, {patient.birth_date}\nJenis kelamin: {patient.sex}\nUmur: {patient.age}\nPekerjaan: {patient.occupation}\nAlamat: {patient.address}"
+			},
+			{
+				"text": "Berdasarkan pemeriksaan pada tanggal {visit.date}:\nTinggi badan: {height}\nBerat badan: {weight}\nTekanan darah: {systolic}, {diastolic}\nPenglihatan warna: {colour_vision}\nGolongan darah: {blood_group}"
+			},
+			{
+				"text": "Yang bersangkutan dinyatakan {result}."
+			},
+			{
+				"text": "Catatan: {note}."
+			},
+			{
+				"text": "Keperluan: {purpose}."
+			},
+			{
+				"text": "Surat ini dibuat dengan sebenarnya untuk dipergunakan sebagaimana mestinya."
+			}
+		]
+	}
+}

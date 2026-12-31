@@ -1,0 +1,93 @@
+{
+	"code": "us_gynaecology",
+	"title": "Hasil USG ginekologi",
+	"category": "examination",
+	"group": "Ultrasonografi",
+	"author": "doctor",
+	"applies": {
+		"sex": "female"
+	},
+	"sources": [
+		{
+			"citation": "Standar Akreditasi Rumah Sakit, KMK No. HK.01.07/MENKES/1128/2022, bab Pengkajian Pasien"
+		},
+		{
+			"citation": "Permenkes No. 24 Tahun 2022 tentang Rekam Medis"
+		}
+	],
+	"sections": [
+		{
+			"title": "Pemeriksaan",
+			"items": [
+				{
+					"id": "indication",
+					"label": "Indikasi atau diagnosis klinis",
+					"kind": "text"
+				},
+				{
+					"id": "device",
+					"label": "Alat",
+					"kind": "text",
+					"optional": true
+				}
+			]
+		},
+		{
+			"title": "Temuan",
+			"items": [
+				{
+					"id": "uterus",
+					"label": "Uterus dan ukuran",
+					"kind": "long_text",
+					"optional": true
+				},
+				{
+					"id": "endometrium",
+					"label": "Endometrium",
+					"kind": "long_text",
+					"optional": true
+				},
+				{
+					"id": "right_ovary",
+					"label": "Ovarium kanan",
+					"kind": "long_text",
+					"optional": true
+				},
+				{
+					"id": "left_ovary",
+					"label": "Ovarium kiri",
+					"kind": "long_text",
+					"optional": true
+				},
+				{
+					"id": "adnexa",
+					"label": "Adneksa",
+					"kind": "long_text",
+					"optional": true
+				},
+				{
+					"id": "pouch",
+					"label": "Kavum Douglas",
+					"kind": "long_text",
+					"optional": true
+				}
+			]
+		},
+		{
+			"title": "Kesimpulan",
+			"items": [
+				{
+					"id": "conclusion",
+					"label": "Kesan",
+					"kind": "long_text"
+				},
+				{
+					"id": "recommendation",
+					"label": "Saran",
+					"kind": "long_text",
+					"optional": true
+				}
+			]
+		}
+	]
+}

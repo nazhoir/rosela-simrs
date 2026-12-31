@@ -1,0 +1,204 @@
+{
+	"code": "hais_daily",
+	"title": "Surveilans HAIs harian per ruang",
+	"category": "surveillance",
+	"group": "HAIs",
+	"sources": [
+		{
+			"citation": "Permenkes No. 27 Tahun 2017 tentang Pedoman Pencegahan dan Pengendalian Infeksi di Fasilitas Pelayanan Kesehatan"
+		},
+		{
+			"citation": "CDC National Healthcare Safety Network. Patient Safety Component Manual",
+			"url": "https://www.cdc.gov/nhsn/pdfs/pscmanual/pcsmanual_current.pdf"
+		}
+	],
+	"sections": [
+		{
+			"title": "Pasien pada hari ini",
+			"items": [
+				{
+					"id": "patient_days",
+					"label": "Pasien dirawat",
+					"kind": "number",
+					"unit": "pasien",
+					"min": 0,
+					"max": 2000
+				},
+				{
+					"id": "ventilator_days",
+					"label": "Terpasang ventilator",
+					"kind": "number",
+					"unit": "pasien",
+					"min": 0,
+					"max": 2000
+				},
+				{
+					"id": "central_line_days",
+					"label": "Terpasang kateter vena sentral",
+					"kind": "number",
+					"unit": "pasien",
+					"min": 0,
+					"max": 2000
+				},
+				{
+					"id": "catheter_days",
+					"label": "Terpasang kateter urine",
+					"kind": "number",
+					"unit": "pasien",
+					"min": 0,
+					"max": 2000
+				},
+				{
+					"id": "infusion_days",
+					"label": "Terpasang infus perifer",
+					"kind": "number",
+					"unit": "pasien",
+					"min": 0,
+					"max": 2000
+				},
+				{
+					"id": "bedridden_days",
+					"label": "Tirah baring total",
+					"kind": "number",
+					"unit": "pasien",
+					"min": 0,
+					"max": 2000
+				},
+				{
+					"id": "operations",
+					"label": "Operasi",
+					"kind": "number",
+					"unit": "pasien",
+					"min": 0,
+					"max": 500
+				}
+			]
+		},
+		{
+			"title": "Infeksi baru hari ini",
+			"items": [
+				{
+					"id": "vap",
+					"label": "VAP",
+					"kind": "number",
+					"unit": "kasus",
+					"min": 0,
+					"max": 200
+				},
+				{
+					"id": "iad",
+					"label": "IADP",
+					"kind": "number",
+					"unit": "kasus",
+					"min": 0,
+					"max": 200
+				},
+				{
+					"id": "isk",
+					"label": "ISK",
+					"kind": "number",
+					"unit": "kasus",
+					"min": 0,
+					"max": 200
+				},
+				{
+					"id": "plebitis",
+					"label": "Plebitis",
+					"kind": "number",
+					"unit": "kasus",
+					"min": 0,
+					"max": 200
+				},
+				{
+					"id": "hap",
+					"label": "HAP",
+					"kind": "number",
+					"unit": "kasus",
+					"min": 0,
+					"max": 200
+				},
+				{
+					"id": "ido",
+					"label": "IDO",
+					"kind": "number",
+					"unit": "kasus",
+					"min": 0,
+					"max": 200
+				},
+				{
+					"id": "pressure_injury",
+					"label": "Dekubitus",
+					"kind": "number",
+					"unit": "kasus",
+					"min": 0,
+					"max": 200
+				},
+				{
+					"id": "note",
+					"label": "Keterangan",
+					"kind": "long_text",
+					"optional": true
+				}
+			]
+		}
+	],
+	"scope": "facility",
+	"measures": [
+		{
+			"id": "vap_rate",
+			"label": "Laju VAP",
+			"count": ["vap"],
+			"of": ["ventilator_days"],
+			"per": 1000,
+			"unit": "per 1.000 hari alat"
+		},
+		{
+			"id": "iad_rate",
+			"label": "Laju IADP",
+			"count": ["iad"],
+			"of": ["central_line_days"],
+			"per": 1000,
+			"unit": "per 1.000 hari alat"
+		},
+		{
+			"id": "isk_rate",
+			"label": "Laju ISK",
+			"count": ["isk"],
+			"of": ["catheter_days"],
+			"per": 1000,
+			"unit": "per 1.000 hari alat"
+		},
+		{
+			"id": "plebitis_rate",
+			"label": "Laju Plebitis",
+			"count": ["plebitis"],
+			"of": ["infusion_days"],
+			"per": 1000,
+			"unit": "per 1.000 hari alat"
+		},
+		{
+			"id": "hap_rate",
+			"label": "Laju HAP",
+			"count": ["hap"],
+			"of": ["patient_days"],
+			"per": 1000,
+			"unit": "per 1.000 hari rawat"
+		},
+		{
+			"id": "pressure_rate",
+			"label": "Laju dekubitus",
+			"count": ["pressure_injury"],
+			"of": ["bedridden_days"],
+			"per": 1000,
+			"unit": "per 1.000 hari tirah baring"
+		},
+		{
+			"id": "ido_rate",
+			"label": "IDO",
+			"count": ["ido"],
+			"of": ["operations"],
+			"per": 100,
+			"unit": "%"
+		}
+	]
+}

@@ -12,6 +12,7 @@ pub mod events;
 pub mod facilities;
 pub mod fhir_api;
 pub mod finance;
+pub mod forms;
 pub mod health;
 pub mod hr;
 pub mod inpatient;
@@ -22,6 +23,7 @@ pub mod patients;
 pub mod payments;
 pub mod pharmacy;
 pub mod portal;
+pub mod quality;
 pub mod queue;
 pub mod radiology;
 pub mod report;
@@ -58,6 +60,7 @@ pub fn v1() -> Router<App> {
         facilities::routes(),
         fhir_api::routes(),
         finance::routes(),
+        forms::routes(),
         health::routes(),
         hr::routes(),
         inpatient::routes(),
@@ -69,6 +72,7 @@ pub fn v1() -> Router<App> {
         pharmacy::routes(),
         portal::routes(),
         queue::routes(),
+        quality::routes(),
         radiology::routes(),
         report::routes(),
         rounds::routes(),

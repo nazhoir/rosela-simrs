@@ -1,0 +1,120 @@
+{
+	"code": "fall_geriatric",
+	"title": "Risiko jatuh geriatri rawat inap (STRATIFY)",
+	"category": "assessment",
+	"group": "Risiko jatuh",
+	"applies": {
+		"min_age_months": 720
+	},
+	"sources": [
+		{
+			"citation": "Oliver D, dkk. Development and evaluation of evidence based risk assessment tool (STRATIFY). BMJ 1997;315:1049-1053",
+			"url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC2127684"
+		}
+	],
+	"sections": [
+		{
+			"title": "Faktor risiko",
+			"items": [
+				{
+					"id": "fall_admission",
+					"label": "Dirawat karena jatuh, atau jatuh sejak dirawat",
+					"kind": "yes_no",
+					"points": [
+						{
+							"when": {
+								"item": "fall_admission",
+								"is": true
+							},
+							"score": 1
+						}
+					]
+				},
+				{
+					"id": "agitated",
+					"label": "Gelisah",
+					"kind": "yes_no",
+					"points": [
+						{
+							"when": {
+								"item": "agitated",
+								"is": true
+							},
+							"score": 1
+						}
+					]
+				},
+				{
+					"id": "vision",
+					"label": "Gangguan penglihatan yang mengganggu aktivitas",
+					"kind": "yes_no",
+					"points": [
+						{
+							"when": {
+								"item": "vision",
+								"is": true
+							},
+							"score": 1
+						}
+					]
+				},
+				{
+					"id": "toileting",
+					"label": "Sering perlu ke toilet",
+					"kind": "yes_no",
+					"points": [
+						{
+							"when": {
+								"item": "toileting",
+								"is": true
+							},
+							"score": 1
+						}
+					]
+				},
+				{
+					"id": "transfer",
+					"label": "Bisa pindah dan berjalan tetapi perlu bantuan atau alat (skor pindah dan mobilitas Barthel 3 atau 4)",
+					"kind": "yes_no",
+					"points": [
+						{
+							"when": {
+								"item": "transfer",
+								"is": true
+							},
+							"score": 1
+						}
+					]
+				},
+				{
+					"id": "note",
+					"label": "Keterangan",
+					"kind": "long_text",
+					"optional": true
+				}
+			]
+		}
+	],
+	"scores": [
+		{
+			"id": "total",
+			"label": "Skor STRATIFY",
+			"bands": [
+				{
+					"min": 0,
+					"max": 2,
+					"label": "Risiko jatuh rendah",
+					"level": "low",
+					"advice": "Terapkan pencegahan jatuh standar."
+				},
+				{
+					"min": 3,
+					"max": 5,
+					"label": "Risiko jatuh tinggi",
+					"level": "high",
+					"advice": "Pasang penanda risiko jatuh, dampingi pasien dan terapkan pencegahan jatuh risiko tinggi."
+				}
+			]
+		}
+	]
+}

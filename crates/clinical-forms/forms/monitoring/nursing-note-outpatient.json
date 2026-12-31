@@ -1,0 +1,27 @@
+{
+	"code": "nursing_note_outpatient",
+	"title": "Catatan keperawatan rawat jalan",
+	"category": "monitoring",
+	"group": "Catatan keperawatan",
+	"series": true,
+	"sources": [
+		{
+			"citation": "Standar Akreditasi Rumah Sakit, KMK No. HK.01.07/MENKES/1128/2022, bab Pengkajian Pasien"
+		},
+		{
+			"citation": "Permenkes No. 24 Tahun 2022 tentang Rekam Medis"
+		}
+	],
+	"sections": [
+		{
+			"title": "Catatan",
+			"items": [
+				{
+					"id": "note",
+					"label": "Catatan",
+					"kind": "long_text"
+				}
+			]
+		}
+	]
+}

@@ -1,0 +1,254 @@
+{
+	"code": "delivery_note",
+	"title": "Catatan persalinan",
+	"category": "care",
+	"group": "Kebidanan",
+	"applies": {
+		"sex": "female"
+	},
+	"sources": [
+		{
+			"citation": "Standar Akreditasi Rumah Sakit, KMK No. HK.01.07/MENKES/1128/2022, bab Pengkajian Pasien"
+		},
+		{
+			"citation": "Permenkes No. 24 Tahun 2022 tentang Rekam Medis"
+		},
+		{
+			"citation": "Kementerian Kesehatan RI, WHO. Buku Saku Pelayanan Kesehatan Ibu di Fasilitas Kesehatan Dasar dan Rujukan. Jakarta, 2013"
+		}
+	],
+	"sections": [
+		{
+			"title": "Kala I dan II",
+			"items": [
+				{
+					"id": "stage_one",
+					"label": "Kala I",
+					"kind": "long_text"
+				},
+				{
+					"id": "birth_time",
+					"label": "Tanggal dan jam lahir",
+					"kind": "text"
+				},
+				{
+					"id": "delivery",
+					"label": "Cara lahir",
+					"kind": "choice",
+					"options": [
+						{
+							"value": "spontaneous",
+							"label": "Spontan"
+						},
+						{
+							"value": "vacuum",
+							"label": "Vakum"
+						},
+						{
+							"value": "forceps",
+							"label": "Forsep"
+						},
+						{
+							"value": "breech",
+							"label": "Sungsang pervaginam"
+						},
+						{
+							"value": "section",
+							"label": "Seksio sesarea"
+						}
+					]
+				},
+				{
+					"id": "episiotomy",
+					"label": "Episiotomi",
+					"kind": "yes_no"
+				},
+				{
+					"id": "second_stage",
+					"label": "Lama kala II",
+					"kind": "number",
+					"unit": "menit",
+					"min": 0,
+					"max": 600,
+					"optional": true
+				},
+				{
+					"id": "shoulder_dystocia",
+					"label": "Distosia bahu",
+					"kind": "yes_no"
+				}
+			]
+		},
+		{
+			"title": "Bayi",
+			"items": [
+				{
+					"id": "sex",
+					"label": "Jenis kelamin",
+					"kind": "choice",
+					"options": [
+						{
+							"value": "male",
+							"label": "Laki-laki"
+						},
+						{
+							"value": "female",
+							"label": "Perempuan"
+						},
+						{
+							"value": "unclear",
+							"label": "Belum jelas"
+						}
+					]
+				},
+				{
+					"id": "birth_weight",
+					"label": "Berat lahir",
+					"kind": "number",
+					"unit": "gram",
+					"min": 300,
+					"max": 7000
+				},
+				{
+					"id": "birth_length",
+					"label": "Panjang lahir",
+					"kind": "number",
+					"unit": "cm",
+					"min": 20,
+					"max": 65,
+					"optional": true,
+					"decimals": 1
+				},
+				{
+					"id": "apgar_1",
+					"label": "Apgar menit 1",
+					"kind": "number",
+					"unit": "poin",
+					"min": 0,
+					"max": 10
+				},
+				{
+					"id": "apgar_5",
+					"label": "Apgar menit 5",
+					"kind": "number",
+					"unit": "poin",
+					"min": 0,
+					"max": 10
+				},
+				{
+					"id": "condition",
+					"label": "Keadaan",
+					"kind": "choice",
+					"options": [
+						{
+							"value": "alive",
+							"label": "Lahir hidup"
+						},
+						{
+							"value": "stillbirth",
+							"label": "Lahir mati"
+						}
+					]
+				}
+			]
+		},
+		{
+			"title": "Kala III dan IV",
+			"items": [
+				{
+					"id": "oxytocin",
+					"label": "Oksitosin 10 IU dalam 1 menit",
+					"kind": "yes_no"
+				},
+				{
+					"id": "placenta_complete",
+					"label": "Plasenta lahir lengkap",
+					"kind": "yes_no"
+				},
+				{
+					"id": "third_stage",
+					"label": "Lama kala III",
+					"kind": "number",
+					"unit": "menit",
+					"min": 0,
+					"max": 300
+				},
+				{
+					"id": "tear",
+					"label": "Laserasi",
+					"kind": "choice",
+					"options": [
+						{
+							"value": "none",
+							"label": "Tidak ada"
+						},
+						{
+							"value": "1",
+							"label": "Derajat 1"
+						},
+						{
+							"value": "2",
+							"label": "Derajat 2"
+						},
+						{
+							"value": "3",
+							"label": "Derajat 3"
+						},
+						{
+							"value": "4",
+							"label": "Derajat 4"
+						}
+					]
+				},
+				{
+					"id": "blood_loss",
+					"label": "Perdarahan",
+					"kind": "number",
+					"unit": "mL",
+					"min": 0,
+					"max": 10000
+				},
+				{
+					"id": "fourth_stage",
+					"label": "Kala IV",
+					"kind": "long_text"
+				},
+				{
+					"id": "problems",
+					"label": "Masalah dan penatalaksanaan",
+					"kind": "long_text",
+					"optional": true
+				}
+			]
+		}
+	],
+	"alerts": [
+		{
+			"when": {
+				"item": "blood_loss",
+				"gte": 500
+			},
+			"label": "Perdarahan 500 mL atau lebih",
+			"level": "critical",
+			"advice": "Tangani sebagai perdarahan pascasalin."
+		},
+		{
+			"when": {
+				"item": "placenta_complete",
+				"is": false
+			},
+			"label": "Plasenta belum lahir lengkap",
+			"level": "critical",
+			"advice": "Panggil dokter kebidanan sekarang."
+		},
+		{
+			"when": {
+				"item": "apgar_5",
+				"lt": 7
+			},
+			"label": "Apgar menit 5 di bawah 7",
+			"level": "high",
+			"advice": "Lanjutkan resusitasi bayi."
+		}
+	]
+}

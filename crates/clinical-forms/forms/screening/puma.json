@@ -1,0 +1,211 @@
+{
+	"code": "puma",
+	"title": "Skrining PPOK (PUMA)",
+	"category": "screening",
+	"group": "Paru",
+	"applies": {
+		"min_age_months": 480
+	},
+	"sources": [
+		{
+			"citation": "López Varela MV, dkk. Targeting primary care patients for the diagnosis of COPD: PUMA questionnaire. Respirology 2016;21:1227-1234"
+		},
+		{
+			"citation": "López Varela MV, dkk. External validation of the PUMA COPD diagnostic questionnaire. Int J COPD 2019;14:1901-1911",
+			"url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6717054"
+		}
+	],
+	"sections": [
+		{
+			"title": "Merokok",
+			"items": [
+				{
+					"id": "smoking",
+					"label": "Merokok",
+					"kind": "choice",
+					"options": [
+						{
+							"value": "never",
+							"label": "Tidak pernah"
+						},
+						{
+							"value": "former",
+							"label": "Pernah, sudah berhenti"
+						},
+						{
+							"value": "current",
+							"label": "Ya, masih merokok"
+						}
+					]
+				},
+				{
+					"id": "cigarettes",
+					"label": "Rata-rata batang per hari",
+					"kind": "number",
+					"unit": "batang",
+					"min": 1,
+					"max": 100,
+					"show_if": {
+						"item": "smoking",
+						"any_of": ["former", "current"]
+					}
+				},
+				{
+					"id": "smoking_years",
+					"label": "Lama merokok",
+					"kind": "number",
+					"unit": "tahun",
+					"min": 1,
+					"max": 90,
+					"show_if": {
+						"item": "smoking",
+						"any_of": ["former", "current"]
+					}
+				},
+				{
+					"id": "pack_years",
+					"label": "Beban merokok",
+					"kind": "calculated",
+					"formula": "pack_years",
+					"from": ["cigarettes", "smoking_years"],
+					"unit": "bungkus-tahun",
+					"decimals": 1,
+					"points": [
+						{
+							"when": {
+								"item": "pack_years",
+								"lt": 20
+							},
+							"score": 0
+						},
+						{
+							"when": {
+								"item": "pack_years",
+								"gte": 20,
+								"lt": 30.05
+							},
+							"score": 1
+						},
+						{
+							"when": {
+								"item": "pack_years",
+								"gte": 30.05
+							},
+							"score": 2
+						}
+					]
+				}
+			]
+		},
+		{
+			"title": "Gejala dan riwayat",
+			"items": [
+				{
+					"id": "dyspnoea",
+					"label": "Napas pendek saat berjalan cepat di jalan datar atau di jalan sedikit menanjak",
+					"kind": "yes_no",
+					"points": [
+						{
+							"when": {
+								"item": "dyspnoea",
+								"is": true
+							},
+							"score": 1
+						}
+					]
+				},
+				{
+					"id": "phlegm",
+					"label": "Biasa berdahak dari paru atau sulit mengeluarkan dahak saat tidak sedang pilek",
+					"kind": "yes_no",
+					"points": [
+						{
+							"when": {
+								"item": "phlegm",
+								"is": true
+							},
+							"score": 1
+						}
+					]
+				},
+				{
+					"id": "cough",
+					"label": "Biasa batuk saat tidak sedang pilek",
+					"kind": "yes_no",
+					"points": [
+						{
+							"when": {
+								"item": "cough",
+								"is": true
+							},
+							"score": 1
+						}
+					]
+				},
+				{
+					"id": "spirometry",
+					"label": "Pernah diminta tenaga kesehatan untuk tes spirometri atau arus puncak napas",
+					"kind": "yes_no",
+					"points": [
+						{
+							"when": {
+								"item": "spirometry",
+								"is": true
+							},
+							"score": 1
+						}
+					]
+				},
+				{
+					"id": "note",
+					"label": "Keterangan",
+					"kind": "long_text",
+					"optional": true
+				}
+			]
+		}
+	],
+	"scores": [
+		{
+			"id": "total",
+			"label": "Skor PUMA",
+			"extra": [
+				{
+					"when": {
+						"sex": "male"
+					},
+					"score": 1
+				},
+				{
+					"when": {
+						"age_months": true,
+						"gte": 600,
+						"lt": 720
+					},
+					"score": 1
+				},
+				{
+					"when": {
+						"age_months": true,
+						"gte": 720
+					},
+					"score": 2
+				}
+			],
+			"bands": [
+				{
+					"max": 4,
+					"label": "Risiko PPOK rendah",
+					"level": "normal",
+					"advice": "Beri edukasi berhenti merokok."
+				},
+				{
+					"min": 5,
+					"label": "Berisiko PPOK",
+					"level": "high",
+					"advice": "Lakukan spirometri."
+				}
+			]
+		}
+	]
+}

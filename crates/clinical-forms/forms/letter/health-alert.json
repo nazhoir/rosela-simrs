@@ -1,0 +1,59 @@
+{
+	"code": "health_alert",
+	"title": "Surat kewaspadaan kesehatan",
+	"category": "letter",
+	"group": "Surat keterangan",
+	"author": "doctor",
+	"sources": [
+		{
+			"citation": "Permenkes No. 24 Tahun 2022 tentang Rekam Medis"
+		}
+	],
+	"sections": [
+		{
+			"title": "Kewaspadaan",
+			"items": [
+				{
+					"id": "exposure",
+					"label": "Pajanan atau penyakit yang diwaspadai",
+					"kind": "text"
+				},
+				{
+					"id": "until",
+					"label": "Dipantau sampai",
+					"kind": "date"
+				},
+				{
+					"id": "symptoms",
+					"label": "Gejala yang harus diwaspadai",
+					"kind": "long_text"
+				},
+				{
+					"id": "contact",
+					"label": "Hubungi bila bergejala",
+					"kind": "text"
+				}
+			]
+		}
+	],
+	"letter": {
+		"number_code": "SKKK",
+		"paragraphs": [
+			{
+				"text": "Yang bertanda tangan di bawah ini menerangkan bahwa:"
+			},
+			{
+				"text": "Nama: {patient.name}\nNo. RM: {patient.mrn}\nTempat, tanggal lahir: {patient.birth_place}, {patient.birth_date}\nJenis kelamin: {patient.sex}\nUmur: {patient.age}\nPekerjaan: {patient.occupation}\nAlamat: {patient.address}"
+			},
+			{
+				"text": "Yang bersangkutan dalam pemantauan kesehatan karena {exposure} sampai tanggal {until}."
+			},
+			{
+				"text": "Segera hubungi {contact} bila mengalami: {symptoms}."
+			},
+			{
+				"text": "Surat ini dibuat dengan sebenarnya untuk dipergunakan sebagaimana mestinya."
+			}
+		]
+	}
+}

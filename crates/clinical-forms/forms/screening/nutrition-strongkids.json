@@ -1,0 +1,129 @@
+{
+	"code": "nutrition_strongkids",
+	"title": "Skrining gizi anak (STRONGkids)",
+	"category": "screening",
+	"group": "Gizi",
+	"applies": {
+		"min_age_months": 1,
+		"below_age_months": 216
+	},
+	"sources": [
+		{
+			"citation": "Hulst JM, dkk. Dutch national survey to test the STRONGkids nutritional risk screening tool in hospitalized children. Clin Nutr 2010;29:106-111",
+			"url": "https://pubmed.ncbi.nlm.nih.gov/19682776/"
+		},
+		{
+			"citation": "Spagnuolo MI, dkk. Ital J Pediatr 2013;39:81",
+			"url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC3901031/"
+		}
+	],
+	"sections": [
+		{
+			"title": "Penilaian",
+			"items": [
+				{
+					"id": "poor_status",
+					"label": "Anak tampak kurang gizi menurut penilaian klinis (lemak atau otot berkurang, wajah cekung)",
+					"kind": "yes_no",
+					"points": [
+						{
+							"when": {
+								"item": "poor_status",
+								"is": true
+							},
+							"score": 1
+						}
+					]
+				},
+				{
+					"id": "high_risk_disease",
+					"label": "Ada penyakit yang berisiko malnutrisi atau rencana operasi besar",
+					"kind": "yes_no",
+					"points": [
+						{
+							"when": {
+								"item": "high_risk_disease",
+								"is": true
+							},
+							"score": 2
+						}
+					],
+					"hint": "Contoh: anoreksia nervosa, kelainan jantung bawaan, penyakit seliak, rencana operasi besar, prematur, displasia bronkopulmoner, fibrosis kistik, fistula saluran cerna, radang usus kronik, penyakit infeksi berat, penyakit metabolik, kanker, pankreatitis, penyakit hati kronik, penyakit otot, penyakit ginjal kronik, disabilitas intelektual, sepsis, sindrom usus pendek, trauma, luka bakar."
+				},
+				{
+					"id": "intake_or_losses",
+					"label": "Ada salah satu: diare 5 kali atau lebih sehari, muntah lebih dari 3 kali sehari, makan berkurang beberapa hari terakhir, sudah mendapat intervensi gizi, atau sulit makan karena nyeri",
+					"kind": "yes_no",
+					"points": [
+						{
+							"when": {
+								"item": "intake_or_losses",
+								"is": true
+							},
+							"score": 1
+						}
+					]
+				},
+				{
+					"id": "weight_loss",
+					"label": "Berat badan turun, atau tidak naik pada bayi di bawah 1 tahun, dalam beberapa minggu atau bulan terakhir",
+					"kind": "yes_no",
+					"points": [
+						{
+							"when": {
+								"item": "weight_loss",
+								"is": true
+							},
+							"score": 1
+						}
+					]
+				},
+				{
+					"id": "disease",
+					"label": "Penyakit yang mendasari",
+					"kind": "text",
+					"show_if": {
+						"item": "high_risk_disease",
+						"is": true
+					},
+					"optional": true
+				},
+				{
+					"id": "note",
+					"label": "Keterangan",
+					"kind": "long_text",
+					"optional": true
+				}
+			]
+		}
+	],
+	"scores": [
+		{
+			"id": "total",
+			"label": "Skor STRONGkids",
+			"bands": [
+				{
+					"min": 0,
+					"max": 0,
+					"label": "Risiko malnutrisi rendah",
+					"level": "normal",
+					"advice": "Timbang berkala dan skrining ulang setiap minggu."
+				},
+				{
+					"min": 1,
+					"max": 3,
+					"label": "Risiko malnutrisi sedang",
+					"level": "moderate",
+					"advice": "Konsultasikan dengan dokter dan ahli gizi, pantau berat badan dua kali seminggu."
+				},
+				{
+					"min": 4,
+					"max": 5,
+					"label": "Risiko malnutrisi tinggi",
+					"level": "high",
+					"advice": "Rujuk ke dokter dan ahli gizi untuk diagnosis dan terapi gizi."
+				}
+			]
+		}
+	]
+}

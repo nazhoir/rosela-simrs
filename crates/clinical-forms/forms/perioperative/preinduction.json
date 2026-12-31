@@ -1,0 +1,155 @@
+{
+	"code": "preinduction",
+	"title": "Pengkajian pra induksi",
+	"category": "perioperative",
+	"group": "Anestesi",
+	"author": "doctor",
+	"sources": [
+		{
+			"citation": "Standar Akreditasi Rumah Sakit, KMK No. HK.01.07/MENKES/1128/2022, bab Pengkajian Pasien"
+		},
+		{
+			"citation": "Permenkes No. 24 Tahun 2022 tentang Rekam Medis"
+		},
+		{
+			"citation": "Standar Akreditasi Rumah Sakit, KMK No. HK.01.07/MENKES/1128/2022, bab Pelayanan Anestesi dan Bedah"
+		}
+	],
+	"sections": [
+		{
+			"title": "Sesaat sebelum induksi",
+			"items": [
+				{
+					"id": "systolic",
+					"label": "Tekanan darah sistolik",
+					"kind": "number",
+					"unit": "mmHg",
+					"min": 30,
+					"max": 300,
+					"vital": "systolic"
+				},
+				{
+					"id": "diastolic",
+					"label": "Tekanan darah diastolik",
+					"kind": "number",
+					"unit": "mmHg",
+					"min": 10,
+					"max": 200,
+					"vital": "diastolic"
+				},
+				{
+					"id": "pulse",
+					"label": "Nadi",
+					"kind": "number",
+					"unit": "x/menit",
+					"min": 0,
+					"max": 300,
+					"vital": "pulse"
+				},
+				{
+					"id": "respiratory_rate",
+					"label": "Pernapasan",
+					"kind": "number",
+					"unit": "x/menit",
+					"min": 0,
+					"max": 150,
+					"vital": "respiratory_rate"
+				},
+				{
+					"id": "temperature",
+					"label": "Suhu",
+					"kind": "number",
+					"unit": "°C",
+					"min": 25,
+					"max": 45,
+					"vital": "temperature",
+					"optional": true,
+					"decimals": 1
+				},
+				{
+					"id": "spo2",
+					"label": "Saturasi oksigen",
+					"kind": "number",
+					"unit": "%",
+					"min": 30,
+					"max": 100,
+					"vital": "spo2"
+				},
+				{
+					"id": "fasting_hours",
+					"label": "Lama puasa",
+					"kind": "number",
+					"unit": "jam",
+					"min": 0,
+					"max": 72
+				},
+				{
+					"id": "identity",
+					"label": "Identitas dan tindakan dipastikan",
+					"kind": "yes_no"
+				},
+				{
+					"id": "machine",
+					"label": "Mesin anestesi dan monitor diperiksa",
+					"kind": "yes_no"
+				},
+				{
+					"id": "drugs",
+					"label": "Obat dan alat jalan napas siap",
+					"kind": "yes_no"
+				},
+				{
+					"id": "change",
+					"label": "Ada perubahan sejak pengkajian pra anestesi",
+					"kind": "yes_no"
+				},
+				{
+					"id": "change_note",
+					"label": "Perubahan",
+					"kind": "long_text",
+					"show_if": {
+						"item": "change",
+						"is": true
+					}
+				},
+				{
+					"id": "plan",
+					"label": "Teknik anestesi",
+					"kind": "text"
+				}
+			]
+		}
+	],
+	"alerts": [
+		{
+			"when": {
+				"item": "fasting_hours",
+				"lt": 6
+			},
+			"label": "Puasa kurang dari 6 jam",
+			"level": "high",
+			"advice": "Nilai risiko aspirasi menurut jenis makanan dan minuman terakhir."
+		},
+		{
+			"when": {
+				"any": [
+					{
+						"item": "machine",
+						"is": false
+					},
+					{
+						"item": "drugs",
+						"is": false
+					},
+					{
+						"item": "identity",
+						"is": false
+					}
+				]
+			},
+			"label": "Persiapan belum lengkap",
+			"level": "critical",
+			"advice": "Jangan mulai induksi."
+		}
+	]
+}

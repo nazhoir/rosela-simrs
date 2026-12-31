@@ -1,0 +1,74 @@
+{
+	"code": "isolation_admission",
+	"title": "Kriteria masuk ruang isolasi",
+	"category": "criteria",
+	"group": "ruang isolasi",
+	"description": "Rumah sakit menetapkan kriterianya sendiri. Cocokkan daftar ini dengan kebijakan yang berlaku.",
+	"sources": [
+		{
+			"citation": "Permenkes No. 27 Tahun 2017 tentang Pedoman Pencegahan dan Pengendalian Infeksi di Fasilitas Pelayanan Kesehatan"
+		}
+	],
+	"sections": [
+		{
+			"title": "Kriteria",
+			"items": [
+				{
+					"id": "airborne",
+					"label": "Penyakit yang menular lewat udara, misalnya TBC paru, campak atau cacar air",
+					"kind": "yes_no"
+				},
+				{
+					"id": "droplet",
+					"label": "Penyakit yang menular lewat droplet, misalnya difteri atau pertusis",
+					"kind": "yes_no"
+				},
+				{
+					"id": "contact",
+					"label": "Penularan kontak, misalnya kuman multiresisten atau diare infeksius",
+					"kind": "yes_no"
+				},
+				{
+					"id": "emerging",
+					"label": "Dugaan penyakit infeksi emerging",
+					"kind": "yes_no"
+				},
+				{
+					"id": "immunocompromised",
+					"label": "Imunitas sangat rendah, perlu isolasi protektif",
+					"kind": "yes_no"
+				},
+				{
+					"id": "other",
+					"label": "Alasan lain",
+					"kind": "text",
+					"optional": true
+				},
+				{
+					"id": "note",
+					"label": "Keterangan",
+					"kind": "long_text",
+					"optional": true
+				}
+			]
+		}
+	],
+	"conclusions": [
+		{
+			"when": {
+				"yes_count": ["airborne", "droplet", "contact", "emerging", "immunocompromised"],
+				"gte": 1
+			},
+			"label": "Memenuhi kriteria masuk ruang isolasi",
+			"level": "high",
+			"advice": "Hubungi dokter penanggung jawab ruang isolasi."
+		},
+		{
+			"when": {
+				"otherwise": true
+			},
+			"label": "Tidak memenuhi kriteria pada daftar",
+			"level": "normal"
+		}
+	]
+}

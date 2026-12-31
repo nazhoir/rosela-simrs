@@ -1,0 +1,80 @@
+{
+	"code": "covid",
+	"title": "Surat keterangan pemeriksaan Covid-19",
+	"category": "letter",
+	"group": "Surat keterangan",
+	"author": "doctor",
+	"sources": [
+		{
+			"citation": "Permenkes No. 24 Tahun 2022 tentang Rekam Medis"
+		}
+	],
+	"sections": [
+		{
+			"title": "Pemeriksaan",
+			"items": [
+				{
+					"id": "test_date",
+					"label": "Tanggal pemeriksaan",
+					"kind": "date"
+				},
+				{
+					"id": "method",
+					"label": "Metode",
+					"kind": "choice",
+					"options": [
+						{
+							"value": "pcr",
+							"label": "RT-PCR"
+						},
+						{
+							"value": "antigen",
+							"label": "antigen"
+						}
+					]
+				},
+				{
+					"id": "result",
+					"label": "Hasil",
+					"kind": "choice",
+					"options": [
+						{
+							"value": "negative",
+							"label": "negatif"
+						},
+						{
+							"value": "positive",
+							"label": "positif"
+						}
+					]
+				},
+				{
+					"id": "purpose",
+					"label": "Keperluan",
+					"kind": "text",
+					"optional": true
+				}
+			]
+		}
+	],
+	"letter": {
+		"number_code": "SKCV",
+		"paragraphs": [
+			{
+				"text": "Yang bertanda tangan di bawah ini menerangkan bahwa:"
+			},
+			{
+				"text": "Nama: {patient.name}\nNo. RM: {patient.mrn}\nTempat, tanggal lahir: {patient.birth_place}, {patient.birth_date}\nJenis kelamin: {patient.sex}\nUmur: {patient.age}\nPekerjaan: {patient.occupation}\nAlamat: {patient.address}"
+			},
+			{
+				"text": "Telah dilakukan pemeriksaan Covid-19 dengan metode {method} pada tanggal {test_date} dengan hasil {result}."
+			},
+			{
+				"text": "Keperluan: {purpose}."
+			},
+			{
+				"text": "Surat ini dibuat dengan sebenarnya untuk dipergunakan sebagaimana mestinya."
+			}
+		]
+	}
+}

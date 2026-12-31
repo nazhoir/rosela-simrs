@@ -1,0 +1,232 @@
+{
+	"code": "hearing",
+	"title": "Skrining pendengaran",
+	"category": "screening",
+	"group": "Indra",
+	"sources": [
+		{
+			"citation": "WHO. Basic ear and hearing care resource, 2020"
+		}
+	],
+	"sections": [
+		{
+			"title": "Keluhan",
+			"items": [
+				{
+					"id": "hearing_loss",
+					"label": "Pendengaran berkurang",
+					"kind": "choice",
+					"options": [
+						{
+							"value": "none",
+							"label": "Tidak"
+						},
+						{
+							"value": "right",
+							"label": "Kanan"
+						},
+						{
+							"value": "left",
+							"label": "Kiri"
+						},
+						{
+							"value": "both",
+							"label": "Keduanya"
+						}
+					]
+				},
+				{
+					"id": "speech_delay",
+					"label": "Anak terlambat bicara atau tidak menoleh saat dipanggil",
+					"kind": "yes_no",
+					"show_if": {
+						"age_months": true,
+						"lt": 60
+					}
+				},
+				{
+					"id": "discharge",
+					"label": "Keluar cairan dari telinga",
+					"kind": "choice",
+					"options": [
+						{
+							"value": "none",
+							"label": "Tidak"
+						},
+						{
+							"value": "right",
+							"label": "Kanan"
+						},
+						{
+							"value": "left",
+							"label": "Kiri"
+						},
+						{
+							"value": "both",
+							"label": "Keduanya"
+						}
+					]
+				}
+			]
+		},
+		{
+			"title": "Pemeriksaan",
+			"items": [
+				{
+					"id": "whisper_right",
+					"label": "Tes bisik telinga kanan",
+					"kind": "choice",
+					"options": [
+						{
+							"value": "not_done",
+							"label": "Tidak dilakukan"
+						},
+						{
+							"value": "normal",
+							"label": "Normal"
+						},
+						{
+							"value": "impaired",
+							"label": "Terganggu"
+						}
+					]
+				},
+				{
+					"id": "whisper_left",
+					"label": "Tes bisik telinga kiri",
+					"kind": "choice",
+					"options": [
+						{
+							"value": "not_done",
+							"label": "Tidak dilakukan"
+						},
+						{
+							"value": "normal",
+							"label": "Normal"
+						},
+						{
+							"value": "impaired",
+							"label": "Terganggu"
+						}
+					]
+				},
+				{
+					"id": "ear_wax",
+					"label": "Serumen menyumbat",
+					"kind": "choice",
+					"options": [
+						{
+							"value": "none",
+							"label": "Tidak"
+						},
+						{
+							"value": "right",
+							"label": "Kanan"
+						},
+						{
+							"value": "left",
+							"label": "Kiri"
+						},
+						{
+							"value": "both",
+							"label": "Keduanya"
+						}
+					]
+				},
+				{
+					"id": "perforation",
+					"label": "Gendang telinga berlubang",
+					"kind": "choice",
+					"options": [
+						{
+							"value": "none",
+							"label": "Tidak"
+						},
+						{
+							"value": "right",
+							"label": "Kanan"
+						},
+						{
+							"value": "left",
+							"label": "Kiri"
+						},
+						{
+							"value": "both",
+							"label": "Keduanya"
+						}
+					]
+				},
+				{
+					"id": "note",
+					"label": "Keterangan",
+					"kind": "long_text",
+					"optional": true
+				}
+			]
+		}
+	],
+	"conclusions": [
+		{
+			"when": {
+				"any": [
+					{
+						"item": "speech_delay",
+						"is": true
+					},
+					{
+						"item": "discharge",
+						"any_of": ["right", "left", "both"]
+					},
+					{
+						"item": "perforation",
+						"any_of": ["right", "left", "both"]
+					}
+				]
+			},
+			"label": "Perlu dokter THT",
+			"level": "high",
+			"advice": "Rujuk ke dokter spesialis THT."
+		},
+		{
+			"when": {
+				"all": [
+					{
+						"item": "ear_wax",
+						"any_of": ["right", "left", "both"]
+					}
+				]
+			},
+			"label": "Serumen menyumbat",
+			"level": "moderate",
+			"advice": "Bersihkan serumen lalu ulangi tes bisik."
+		},
+		{
+			"when": {
+				"any": [
+					{
+						"item": "hearing_loss",
+						"any_of": ["right", "left", "both"]
+					},
+					{
+						"item": "whisper_right",
+						"is": "impaired"
+					},
+					{
+						"item": "whisper_left",
+						"is": "impaired"
+					}
+				]
+			},
+			"label": "Curiga gangguan pendengaran",
+			"level": "high",
+			"advice": "Rujuk untuk audiometri."
+		},
+		{
+			"when": {
+				"otherwise": true
+			},
+			"label": "Pendengaran baik",
+			"level": "normal"
+		}
+	]
+}

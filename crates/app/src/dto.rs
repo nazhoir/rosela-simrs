@@ -290,10 +290,30 @@ pub struct Facility {
     pub kind: FacilityKind,
     pub regency: Option<String>,
     pub province: Option<String>,
+    /// The letterhead of what the facility gives out.
+    pub address: Option<String>,
+    pub phone: Option<String>,
+    pub email: Option<String>,
     pub time_zone: FacilityTimeZone,
     pub is_active: bool,
     #[serde(with = "time::serde::rfc3339")]
     pub created_at: OffsetDateTime,
+}
+
+/// Name and letterhead of a facility.
+#[derive(Debug, Deserialize, ToSchema)]
+pub struct FacilityIdentity {
+    pub name: String,
+    #[serde(default)]
+    pub address: Option<String>,
+    #[serde(default)]
+    pub regency: Option<String>,
+    #[serde(default)]
+    pub province: Option<String>,
+    #[serde(default)]
+    pub phone: Option<String>,
+    #[serde(default)]
+    pub email: Option<String>,
 }
 
 #[derive(Debug, Clone, Deserialize, ToSchema)]
@@ -798,6 +818,7 @@ mod clinical;
 mod emergency;
 mod fhir_api;
 mod finance;
+mod forms;
 mod hr;
 mod inpatient;
 mod jkn;
@@ -807,6 +828,7 @@ mod outpatient;
 mod payments;
 mod pharmacy;
 mod portal;
+mod quality;
 mod radiology;
 mod report;
 mod rounds;
@@ -823,6 +845,7 @@ pub use clinical::*;
 pub use emergency::*;
 pub use fhir_api::*;
 pub use finance::*;
+pub use forms::*;
 pub use hr::*;
 pub use inpatient::*;
 pub use jkn::*;
@@ -832,6 +855,7 @@ pub use outpatient::*;
 pub use payments::*;
 pub use pharmacy::*;
 pub use portal::*;
+pub use quality::*;
 pub use radiology::*;
 pub use report::*;
 pub use rounds::*;

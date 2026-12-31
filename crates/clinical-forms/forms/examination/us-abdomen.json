@@ -1,0 +1,108 @@
+{
+	"code": "us_abdomen",
+	"title": "Hasil USG abdomen",
+	"category": "examination",
+	"group": "Ultrasonografi",
+	"author": "doctor",
+	"sources": [
+		{
+			"citation": "Standar Akreditasi Rumah Sakit, KMK No. HK.01.07/MENKES/1128/2022, bab Pengkajian Pasien"
+		},
+		{
+			"citation": "Permenkes No. 24 Tahun 2022 tentang Rekam Medis"
+		}
+	],
+	"sections": [
+		{
+			"title": "Pemeriksaan",
+			"items": [
+				{
+					"id": "indication",
+					"label": "Indikasi atau diagnosis klinis",
+					"kind": "text"
+				},
+				{
+					"id": "device",
+					"label": "Alat",
+					"kind": "text",
+					"optional": true
+				}
+			]
+		},
+		{
+			"title": "Temuan",
+			"items": [
+				{
+					"id": "liver",
+					"label": "Hati",
+					"kind": "long_text",
+					"optional": true
+				},
+				{
+					"id": "gallbladder",
+					"label": "Kandung empedu dan saluran empedu",
+					"kind": "long_text",
+					"optional": true
+				},
+				{
+					"id": "pancreas",
+					"label": "Pankreas",
+					"kind": "long_text",
+					"optional": true
+				},
+				{
+					"id": "spleen",
+					"label": "Limpa",
+					"kind": "long_text",
+					"optional": true
+				},
+				{
+					"id": "right_kidney",
+					"label": "Ginjal kanan",
+					"kind": "long_text",
+					"optional": true
+				},
+				{
+					"id": "left_kidney",
+					"label": "Ginjal kiri",
+					"kind": "long_text",
+					"optional": true
+				},
+				{
+					"id": "bladder",
+					"label": "Kandung kemih",
+					"kind": "long_text",
+					"optional": true
+				},
+				{
+					"id": "pelvis",
+					"label": "Uterus dan adneksa, atau prostat",
+					"kind": "long_text",
+					"optional": true
+				},
+				{
+					"id": "free_fluid",
+					"label": "Cairan bebas dan usus",
+					"kind": "long_text",
+					"optional": true
+				}
+			]
+		},
+		{
+			"title": "Kesimpulan",
+			"items": [
+				{
+					"id": "conclusion",
+					"label": "Kesan",
+					"kind": "long_text"
+				},
+				{
+					"id": "recommendation",
+					"label": "Saran",
+					"kind": "long_text",
+					"optional": true
+				}
+			]
+		}
+	]
+}

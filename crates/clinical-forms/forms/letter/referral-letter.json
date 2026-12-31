@@ -1,0 +1,101 @@
+{
+	"code": "referral_letter",
+	"title": "Surat rujukan",
+	"category": "letter",
+	"group": "Surat keterangan",
+	"author": "doctor",
+	"sources": [
+		{
+			"citation": "Permenkes No. 24 Tahun 2022 tentang Rekam Medis"
+		},
+		{
+			"citation": "Permenkes No. 16 Tahun 2024 tentang Sistem Rujukan Pelayanan Kesehatan Perseorangan"
+		}
+	],
+	"sections": [
+		{
+			"title": "Rujukan",
+			"items": [
+				{
+					"id": "to_facility",
+					"label": "Fasilitas tujuan",
+					"kind": "text"
+				},
+				{
+					"id": "to_unit",
+					"label": "Poliklinik atau dokter tujuan",
+					"kind": "text",
+					"optional": true
+				},
+				{
+					"id": "urgency",
+					"label": "Sifat",
+					"kind": "choice",
+					"options": [
+						{
+							"value": "elective",
+							"label": "tidak gawat"
+						},
+						{
+							"value": "emergency",
+							"label": "gawat darurat"
+						}
+					]
+				},
+				{
+					"id": "reason",
+					"label": "Alasan merujuk",
+					"kind": "long_text"
+				},
+				{
+					"id": "findings",
+					"label": "Anamnesis dan pemeriksaan",
+					"kind": "long_text"
+				},
+				{
+					"id": "diagnosis",
+					"label": "Diagnosis",
+					"kind": "text"
+				},
+				{
+					"id": "treatment",
+					"label": "Terapi yang sudah diberikan",
+					"kind": "long_text",
+					"optional": true
+				}
+			]
+		}
+	],
+	"letter": {
+		"number_code": "SRJ",
+		"paragraphs": [
+			{
+				"text": "Yang bertanda tangan di bawah ini menerangkan bahwa:"
+			},
+			{
+				"text": "Nama: {patient.name}\nNo. RM: {patient.mrn}\nTempat, tanggal lahir: {patient.birth_place}, {patient.birth_date}\nJenis kelamin: {patient.sex}\nUmur: {patient.age}\nPekerjaan: {patient.occupation}\nAlamat: {patient.address}"
+			},
+			{
+				"text": "Mohon pemeriksaan dan penanganan lebih lanjut di {to_facility}. Sifat rujukan: {urgency}."
+			},
+			{
+				"text": "Ditujukan kepada: {to_unit}."
+			},
+			{
+				"text": "Anamnesis dan pemeriksaan: {findings}"
+			},
+			{
+				"text": "Diagnosis: {diagnosis}"
+			},
+			{
+				"text": "Terapi yang sudah diberikan: {treatment}"
+			},
+			{
+				"text": "Alasan merujuk: {reason}"
+			},
+			{
+				"text": "Surat ini dibuat dengan sebenarnya untuk dipergunakan sebagaimana mestinya."
+			}
+		]
+	}
+}
