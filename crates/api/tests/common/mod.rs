@@ -2,6 +2,9 @@
 //! Test helpers. Tests need PostgreSQL (`DATABASE_URL`, used by
 //! `#[sqlx::test]` to create a fresh database per test) and Redis
 //! (`REDIS_URL`, default `redis://127.0.0.1:6379`; keys get a random prefix).
+//! On a new PostgreSQL server, migrate `DATABASE_URL` once before the tests
+//! (`just test` does): the migrations create cluster-wide roles, and the
+//! tests' parallel migrations would race on them.
 #![allow(dead_code, clippy::unwrap_used)]
 
 pub mod bpjs_gateway;
