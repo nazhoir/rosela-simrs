@@ -4296,6 +4296,93 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/facilities/{facility_id}/letters": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Letters of a period, or found by a word */
+        get: operations["listLetters"];
+        put?: never;
+        /** Registers a letter */
+        post: operations["createLetter"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/facilities/{facility_id}/letters/{letter_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Changes a letter */
+        put: operations["updateLetter"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/facilities/{facility_id}/letters/{letter_id}/remove": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Takes a letter out of the archive */
+        post: operations["removeLetter"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/facilities/{facility_id}/letters/{letter_id}/scan": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Opens the scan of a letter */
+        get: operations["openLetterScan"];
+        /** Keeps the scan of a letter */
+        put: operations["saveLetterScan"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/facilities/{facility_id}/letters/words": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Words used before to file letters */
+        get: operations["listLetterWords"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/facilities/{facility_id}/notes/{note_id}/correct": {
         parameters: {
             query?: never;
@@ -4356,6 +4443,111 @@ export interface paths {
         get: operations["mealList"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/facilities/{facility_id}/parking/cards": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Cards with a barcode */
+        get: operations["listParkingCards"];
+        put?: never;
+        /** Adds a card */
+        post: operations["createParkingCard"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/facilities/{facility_id}/parking/cards/{card_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Changes a card */
+        put: operations["updateParkingCard"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/facilities/{facility_id}/parking/rates": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** What parking costs */
+        get: operations["listParkingRates"];
+        put?: never;
+        /** Adds a rate */
+        post: operations["createParkingRate"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/facilities/{facility_id}/parking/rates/{rate_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Changes a rate */
+        put: operations["updateParkingRate"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/facilities/{facility_id}/parking/stays": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Vehicles inside, or that left in a period */
+        get: operations["listParkingStays"];
+        put?: never;
+        /** Lets a vehicle in */
+        post: operations["createParkingStay"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/facilities/{facility_id}/parking/stays/{stay_id}/leave": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Lets a vehicle out */
+        post: operations["leaveParking"];
         delete?: never;
         options?: never;
         head?: never;
@@ -12686,6 +12878,107 @@ export interface components {
             reference_no: string;
             user_name: string;
         };
+        Letter: {
+            attachments?: string | null;
+            cabinet?: string | null;
+            classification?: string | null;
+            copies_to?: string | null;
+            created_by_name: string;
+            direction: components["schemas"]["LetterDirection"];
+            folder?: string | null;
+            /**
+             * Format: date
+             * @description When it came in or was sent.
+             */
+            handled_on: string;
+            /** Format: uuid */
+            id: string;
+            /** @description The number on the letter itself. */
+            letter_no: string;
+            /** Format: date */
+            letter_on: string;
+            /** @description Of the scan; none without one. */
+            media_type?: string | null;
+            note?: string | null;
+            /** @description In the register of the facility. */
+            number: string;
+            recipient: string;
+            /** Format: date */
+            replied_on?: string | null;
+            /** Format: date */
+            reply_by?: string | null;
+            /**
+             * Format: uuid
+             * @description The letter in the archive that answers this one.
+             */
+            reply_id?: string | null;
+            reply_number?: string | null;
+            room?: string | null;
+            secrecy: components["schemas"]["LetterSecrecy"];
+            sender: string;
+            shelf?: string | null;
+            status: components["schemas"]["LetterStatus"];
+            subject: string;
+            urgency: components["schemas"]["LetterUrgency"];
+        };
+        /** @enum {string} */
+        LetterDirection: "incoming" | "outgoing";
+        LetterInput: {
+            attachments?: string | null;
+            cabinet?: string | null;
+            classification?: string | null;
+            copies_to?: string | null;
+            direction: components["schemas"]["LetterDirection"];
+            folder?: string | null;
+            /**
+             * Format: date
+             * @description When it came in or was sent.
+             */
+            handled_on: string;
+            /** @description The number on the letter itself. */
+            letter_no: string;
+            /** Format: date */
+            letter_on: string;
+            note?: string | null;
+            recipient: string;
+            /** Format: date */
+            replied_on?: string | null;
+            /** Format: date */
+            reply_by?: string | null;
+            /**
+             * Format: uuid
+             * @description The letter in the archive that answers this one.
+             */
+            reply_id?: string | null;
+            room?: string | null;
+            secrecy: components["schemas"]["LetterSecrecy"];
+            sender: string;
+            shelf?: string | null;
+            status: components["schemas"]["LetterStatus"];
+            subject: string;
+            urgency: components["schemas"]["LetterUrgency"];
+        };
+        LetterRemoval: {
+            reason: string;
+        };
+        LetterScan: {
+            /** @description A PDF or a picture in Base64. */
+            content: string;
+        };
+        /** @enum {string} */
+        LetterSecrecy: "ordinary" | "restricted" | "confidential";
+        /** @enum {string} */
+        LetterStatus: "new" | "in_progress" | "done";
+        /** @enum {string} */
+        LetterUrgency: "normal" | "soon" | "immediate";
+        /** @description Words used before for how letters are filed and where they are kept. */
+        LetterWords: {
+            cabinet: string[];
+            classification: string[];
+            folder: string[];
+            room: string[];
+            shelf: string[];
+        };
         /** @enum {string} */
         LineKind: "registration" | "consultation" | "procedure" | "drug" | "laboratory" | "radiology" | "room" | "doctor_visit" | "surgery" | "extra" | "discount";
         /** @description Wrapper for list responses, leaving room for a cursor later. */
@@ -14237,6 +14530,52 @@ export interface components {
             }[];
         };
         /** @description Wrapper for list responses, leaving room for a cursor later. */
+        List_Letter: {
+            items: {
+                attachments?: string | null;
+                cabinet?: string | null;
+                classification?: string | null;
+                copies_to?: string | null;
+                created_by_name: string;
+                direction: components["schemas"]["LetterDirection"];
+                folder?: string | null;
+                /**
+                 * Format: date
+                 * @description When it came in or was sent.
+                 */
+                handled_on: string;
+                /** Format: uuid */
+                id: string;
+                /** @description The number on the letter itself. */
+                letter_no: string;
+                /** Format: date */
+                letter_on: string;
+                /** @description Of the scan; none without one. */
+                media_type?: string | null;
+                note?: string | null;
+                /** @description In the register of the facility. */
+                number: string;
+                recipient: string;
+                /** Format: date */
+                replied_on?: string | null;
+                /** Format: date */
+                reply_by?: string | null;
+                /**
+                 * Format: uuid
+                 * @description The letter in the archive that answers this one.
+                 */
+                reply_id?: string | null;
+                reply_number?: string | null;
+                room?: string | null;
+                secrecy: components["schemas"]["LetterSecrecy"];
+                sender: string;
+                shelf?: string | null;
+                status: components["schemas"]["LetterStatus"];
+                subject: string;
+                urgency: components["schemas"]["LetterUrgency"];
+            }[];
+        };
+        /** @description Wrapper for list responses, leaving room for a cursor later. */
         List_MealListEntry: {
             items: {
                 /** Format: int32 */
@@ -14264,6 +14603,60 @@ export interface components {
                 /** Format: uuid */
                 visit_id: string;
                 ward_name: string;
+            }[];
+        };
+        /** @description Wrapper for list responses, leaving room for a cursor later. */
+        List_ParkingCard: {
+            items: {
+                barcode: string;
+                /** Format: uuid */
+                id: string;
+                in_use: boolean;
+                is_active: boolean;
+                number: string;
+            }[];
+        };
+        /** @description Wrapper for list responses, leaving room for a cursor later. */
+        List_ParkingRate: {
+            items: {
+                /** Format: uuid */
+                id: string;
+                is_active: boolean;
+                name: string;
+                /**
+                 * @description For each hour or day that began.
+                 * @example 150000.00
+                 */
+                price: string;
+                unit: components["schemas"]["ParkingUnit"];
+            }[];
+        };
+        /** @description Wrapper for list responses, leaving room for a cursor later. */
+        List_ParkingStay: {
+            items: {
+                /** @example 150000.00 */
+                amount: string;
+                card_number?: string | null;
+                /** Format: date-time */
+                entered_at: string;
+                entered_by_name: string;
+                /** Format: uuid */
+                id: string;
+                /** Format: date-time */
+                left_at?: string | null;
+                left_by_name?: string | null;
+                note?: string | null;
+                number: string;
+                plate: string;
+                /** @example 150000.00 */
+                price: string;
+                rate: string;
+                unit: components["schemas"]["ParkingUnit"];
+                /**
+                 * Format: int64
+                 * @description Hours or days that count, up to now for a vehicle inside.
+                 */
+                units: number;
             }[];
         };
         /** @description Wrapper for list responses, leaving room for a cursor later. */
@@ -16063,6 +16456,77 @@ export interface components {
         PairRequest: {
             pairing_code: string;
         };
+        ParkingCard: {
+            barcode: string;
+            /** Format: uuid */
+            id: string;
+            in_use: boolean;
+            is_active: boolean;
+            number: string;
+        };
+        ParkingCardInput: {
+            /** @description The number, unless the card says something else. */
+            barcode?: string | null;
+            is_active?: boolean;
+            number: string;
+        };
+        ParkingEntry: {
+            /** @description Number or barcode of the card handed out. */
+            card?: string | null;
+            note?: string | null;
+            plate: string;
+            /** Format: uuid */
+            rate_id: string;
+        };
+        ParkingRate: {
+            /** Format: uuid */
+            id: string;
+            is_active: boolean;
+            name: string;
+            /**
+             * @description For each hour or day that began.
+             * @example 150000.00
+             */
+            price: string;
+            unit: components["schemas"]["ParkingUnit"];
+        };
+        ParkingRateInput: {
+            is_active?: boolean;
+            name: string;
+            /**
+             * @description For each hour or day that began.
+             * @example 150000.00
+             */
+            price: string;
+            unit: components["schemas"]["ParkingUnit"];
+        };
+        ParkingStay: {
+            /** @example 150000.00 */
+            amount: string;
+            card_number?: string | null;
+            /** Format: date-time */
+            entered_at: string;
+            entered_by_name: string;
+            /** Format: uuid */
+            id: string;
+            /** Format: date-time */
+            left_at?: string | null;
+            left_by_name?: string | null;
+            note?: string | null;
+            number: string;
+            plate: string;
+            /** @example 150000.00 */
+            price: string;
+            rate: string;
+            unit: components["schemas"]["ParkingUnit"];
+            /**
+             * Format: int64
+             * @description Hours or days that count, up to now for a vehicle inside.
+             */
+            units: number;
+        };
+        /** @enum {string} */
+        ParkingUnit: "hour" | "day";
         Participant: {
             active: boolean;
             birth_date?: string | null;
@@ -32047,6 +32511,332 @@ export interface operations {
             };
         };
     };
+    listLetters: {
+        parameters: {
+            query?: {
+                direction?: components["schemas"]["LetterDirection"];
+                from?: string;
+                /** @description In numbers, names, subject or classification, over all years. */
+                q?: string;
+                to?: string;
+                /** @description An answer is owed. */
+                unanswered?: boolean;
+            };
+            header?: never;
+            path: {
+                facility_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["List_Letter"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    createLetter: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                facility_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LetterInput"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Letter"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    updateLetter: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                facility_id: string;
+                letter_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LetterInput"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Letter"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    removeLetter: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                facility_id: string;
+                letter_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LetterRemoval"];
+            };
+        };
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    openLetterScan: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                facility_id: string;
+                letter_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The scan */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/octet-stream": unknown;
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    saveLetterScan: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                facility_id: string;
+                letter_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LetterScan"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Letter"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    listLetterWords: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                facility_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LetterWords"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
     correctNote: {
         parameters: {
             query?: never;
@@ -32225,6 +33015,417 @@ export interface operations {
                 };
             };
             403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    listParkingCards: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                facility_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["List_ParkingCard"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    createParkingCard: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                facility_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ParkingCardInput"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ParkingCard"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    updateParkingCard: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                card_id: string;
+                facility_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ParkingCardInput"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ParkingCard"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    listParkingRates: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                facility_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["List_ParkingRate"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    createParkingRate: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                facility_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ParkingRateInput"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ParkingRate"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    updateParkingRate: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                facility_id: string;
+                rate_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ParkingRateInput"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ParkingRate"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    listParkingStays: {
+        parameters: {
+            query?: {
+                /** @description Ticket, card, barcode or plate. */
+                code?: string;
+                from?: string;
+                /** @description Vehicles that are still there; the period is then left out. */
+                inside?: boolean;
+                to?: string;
+            };
+            header?: never;
+            path: {
+                facility_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["List_ParkingStay"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    createParkingStay: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                facility_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ParkingEntry"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ParkingStay"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    leaveParking: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                facility_id: string;
+                stay_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ParkingStay"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            422: {
                 headers: {
                     [name: string]: unknown;
                 };

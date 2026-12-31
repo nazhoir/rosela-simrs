@@ -1,0 +1,19 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO office.parking_rate (id, facility_id, name, unit, price, is_active)\n         SELECT $1, $2, $3, $4, $5, $6\n         WHERE NOT EXISTS (SELECT FROM office.parking_rate\n                           WHERE facility_id = $2 AND lower(name) = lower($3) AND id <> $1)\n         ON CONFLICT (id) DO UPDATE SET name = EXCLUDED.name, unit = EXCLUDED.unit,\n             price = EXCLUDED.price, is_active = EXCLUDED.is_active",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid",
+        "Text",
+        "Text",
+        "Numeric",
+        "Bool"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "52b55ab2cae859c31f7475a34aa9de48def8dbcb773f3f233b376b8082514361"
+}

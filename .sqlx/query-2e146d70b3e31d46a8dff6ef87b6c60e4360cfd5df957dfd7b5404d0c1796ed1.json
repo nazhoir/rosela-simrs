@@ -1,0 +1,46 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT k.id, k.number, k.barcode, k.is_active,\n                  EXISTS (SELECT FROM office.parking_stay s\n                          WHERE s.card_id = k.id AND s.left_at IS NULL) AS \"in_use!\"\n           FROM office.parking_card k WHERE k.facility_id = $1\n           ORDER BY k.is_active DESC, k.number",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 1,
+        "name": "number",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 2,
+        "name": "barcode",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 3,
+        "name": "is_active",
+        "type_info": "Bool"
+      },
+      {
+        "ordinal": 4,
+        "name": "in_use!",
+        "type_info": "Bool"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false,
+      null
+    ]
+  },
+  "hash": "2e146d70b3e31d46a8dff6ef87b6c60e4360cfd5df957dfd7b5404d0c1796ed1"
+}

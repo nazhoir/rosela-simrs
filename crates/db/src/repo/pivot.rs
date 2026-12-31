@@ -64,6 +64,7 @@ pub enum Audience {
     Supplies,
     Assets,
     Blood,
+    Parking,
     EnvironmentLab,
     Receivables,
     Payables,
@@ -2415,6 +2416,26 @@ pub const DATASETS: &[Dataset] = &[
         ]],
         measures: &[measure("samples", "count(*)", Unit::Count), measure("value", "sum(p.amount)", Unit::Money)],
         audience: Audience::EnvironmentLab,
+        clinical: false,
+    },
+    Dataset {
+        code: "parking",
+        from: "office.parking_stay s JOIN core.facility f ON f.id = s.facility_id
+               JOIN office.parking_rate r ON r.id = s.rate_id
+               JOIN iam.user_account u ON u.id = s.left_by",
+        facility: "s.facility_id",
+        day: "(s.left_at AT TIME ZONE f.time_zone)::date",
+        at: Some("s.left_at"),
+        only: "true",
+        dimensions: &[&[
+            text("parking_rate", "r.name"),
+            text("officer", "u.display_name"),
+        ]],
+        measures: &[
+            measure("vehicles", "count(*)", Unit::Count),
+            measure("value", "sum(s.amount)", Unit::Money),
+        ],
+        audience: Audience::Parking,
         clinical: false,
     },
     Dataset {

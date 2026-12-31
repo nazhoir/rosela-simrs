@@ -26,6 +26,7 @@ pub mod lab_study;
 pub mod life_event;
 pub mod medication;
 pub mod nutrition;
+pub mod office;
 pub mod outbox;
 pub mod patient;
 pub mod payable;

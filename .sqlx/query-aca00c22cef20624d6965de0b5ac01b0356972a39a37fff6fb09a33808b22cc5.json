@@ -1,0 +1,19 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE office.parking_stay SET left_at = greatest($3, entered_at), units = $4,\n                amount = $5, left_by = $6\n         WHERE facility_id = $1 AND id = $2 AND left_at IS NULL",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid",
+        "Timestamptz",
+        "Int4",
+        "Numeric",
+        "Uuid"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "aca00c22cef20624d6965de0b5ac01b0356972a39a37fff6fb09a33808b22cc5"
+}

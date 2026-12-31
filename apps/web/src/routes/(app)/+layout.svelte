@@ -282,6 +282,18 @@
 					icon: 'bank',
 					perm: 'billing.statement.reconcile'
 				},
+				{
+					href: '/(app)/letters',
+					label: t('nav.letters'),
+					icon: 'letters',
+					perm: ['office.letter.read', 'office.letter.manage']
+				},
+				{
+					href: '/(app)/parking',
+					label: t('nav.parking'),
+					icon: 'parking',
+					perm: 'office.parking.manage'
+				},
 				{ href: '/(app)/units', label: t('nav.units'), icon: 'units', perm: 'core.unit.read' },
 				{
 					href: '/(app)/employees',
