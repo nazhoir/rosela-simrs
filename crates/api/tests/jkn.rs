@@ -217,6 +217,37 @@ async fn the_online_queue_both_ways(pool: PgPool) {
         .await;
     assert_eq!(res.body["metadata"]["code"], 201);
 
+    // Guessing the password locks the address, also for the right one.
+    // The token given before keeps working: the bookings below use it.
+    for _ in 0..5 {
+        let res = mobile
+            .send_with(
+                "GET",
+                &ws("token"),
+                None,
+                false,
+                &[("x-username", "tebakan"), ("x-password", "salah")],
+            )
+            .await;
+        assert_eq!(
+            res.body["metadata"]["message"],
+            "Username atau password tidak sesuai"
+        );
+    }
+    let res = mobile
+        .send_with(
+            "GET",
+            &ws("token"),
+            None,
+            false,
+            &[
+                ("x-username", "mobilejkn"),
+                ("x-password", "kata-sandi-contoh-panjang"),
+            ],
+        )
+        .await;
+    assert_eq!(res.body["metadata"]["code"], 201, "{}", res.body);
+
     // A booking a week ahead, on the same weekday.
     let today: time::Date = sqlx::query_scalar(
         "SELECT (now() AT TIME ZONE time_zone)::date FROM core.facility WHERE id = $1::uuid",
