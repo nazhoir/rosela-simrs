@@ -1,0 +1,162 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT d.id, d.facility_id, d.domain, d.kind, d.number, d.status, d.document_date,\n                  d.unit_id, u.name AS \"unit_name?\", d.supplier_id, s.name AS \"supplier_name?\",\n                  d.source_id, o.number AS \"source_number?\", d.reference_no, d.urgent, d.note,\n                  d.created_by, d.created_by_name, d.created_at, d.decided_by_name, d.decided_at,\n                  d.decision_note,\n                  (SELECT round(coalesce(sum(coalesce(l.approved, l.quantity) * l.unit_cost), 0), 2)\n                   FROM supply.line l WHERE l.document_id = d.id) AS \"total!\"\n           FROM supply.document d\n           LEFT JOIN core.unit u ON u.id = d.unit_id\n           LEFT JOIN pharmacy.supplier s ON s.id = d.supplier_id\n           LEFT JOIN supply.document o ON o.id = d.source_id\n           WHERE d.facility_id = $1\n             AND ($2::uuid IS NULL OR d.id = $2)\n             AND ($3::text IS NULL OR d.domain = $3)\n             AND ($4::text IS NULL OR d.kind = $4)\n             AND ($5::text IS NULL OR d.status = $5)\n             AND ($6::date IS NULL OR d.document_date >= $6)\n             AND ($7::date IS NULL OR d.document_date <= $7)\n             AND ($8::uuid IS NULL OR d.created_by = $8)\n           ORDER BY d.document_date DESC, d.id DESC LIMIT $9",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 1,
+        "name": "facility_id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 2,
+        "name": "domain",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 3,
+        "name": "kind",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 4,
+        "name": "number",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 5,
+        "name": "status",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 6,
+        "name": "document_date",
+        "type_info": "Date"
+      },
+      {
+        "ordinal": 7,
+        "name": "unit_id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 8,
+        "name": "unit_name?",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 9,
+        "name": "supplier_id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 10,
+        "name": "supplier_name?",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 11,
+        "name": "source_id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 12,
+        "name": "source_number?",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 13,
+        "name": "reference_no",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 14,
+        "name": "urgent",
+        "type_info": "Bool"
+      },
+      {
+        "ordinal": 15,
+        "name": "note",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 16,
+        "name": "created_by",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 17,
+        "name": "created_by_name",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 18,
+        "name": "created_at",
+        "type_info": "Timestamptz"
+      },
+      {
+        "ordinal": 19,
+        "name": "decided_by_name",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 20,
+        "name": "decided_at",
+        "type_info": "Timestamptz"
+      },
+      {
+        "ordinal": 21,
+        "name": "decision_note",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 22,
+        "name": "total!",
+        "type_info": "Numeric"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid",
+        "Text",
+        "Text",
+        "Text",
+        "Date",
+        "Date",
+        "Uuid",
+        "Int8"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      true,
+      false,
+      true,
+      false,
+      true,
+      false,
+      true,
+      false,
+      true,
+      false,
+      false,
+      false,
+      true,
+      true,
+      true,
+      null
+    ]
+  },
+  "hash": "49ad659392e0a5f66ee42837682d02b297cc0bff450d0a2b82d75c29353b2d23"
+}

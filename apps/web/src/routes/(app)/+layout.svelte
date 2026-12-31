@@ -141,6 +141,12 @@
 					perm: 'pharmacy.stock.read'
 				},
 				{
+					href: '/(app)/supplies',
+					label: t('nav.supplies'),
+					icon: 'stock',
+					perm: 'supply.request.create'
+				},
+				{
 					href: '/(app)/icd10',
 					label: t('nav.icd10'),
 					icon: 'icd10',

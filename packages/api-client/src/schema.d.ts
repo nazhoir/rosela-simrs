@@ -3886,6 +3886,127 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/facilities/{facility_id}/supplies/documents": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Requests, orders and stock documents; without the right to read all, one's own */
+        get: operations["listSupplyDocuments"];
+        put?: never;
+        /** Makes a document; one that moves stock does so at once */
+        post: operations["createSupplyDocument"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/facilities/{facility_id}/supplies/documents/{document_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** One document with its lines */
+        get: operations["getSupplyDocument"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/facilities/{facility_id}/supplies/documents/{document_id}/close": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Ends a request, proposal or order that is not followed any further */
+        post: operations["closeSupplyDocument"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/facilities/{facility_id}/supplies/documents/{document_id}/decide": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Grants or refuses a request or purchase proposal */
+        post: operations["decideSupplyDocument"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/facilities/{facility_id}/supplies/items": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The items of the store with their stock */
+        get: operations["listSupplyItems"];
+        put?: never;
+        /** Adds an item */
+        post: operations["createSupplyItem"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/facilities/{facility_id}/supplies/items/{item_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Changes an item; its stock changes through documents */
+        put: operations["updateSupplyItem"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/facilities/{facility_id}/supplies/items/{item_id}/movements": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The stock card of an item, newest first */
+        get: operations["listSupplyMovements"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/facilities/{facility_id}/surgery/bookings": {
         parameters: {
             query?: never;
@@ -9094,6 +9215,58 @@ export interface components {
             }[];
         };
         /** @description Wrapper for list responses, leaving room for a cursor later. */
+        List_SupplyDocumentEntry: {
+            items: {
+                created_by_name: string;
+                /** Format: date */
+                document_date: string;
+                domain: components["schemas"]["SupplyDomain"];
+                /** Format: uuid */
+                id: string;
+                kind: components["schemas"]["SupplyDocumentKind"];
+                number: string;
+                reference_no?: string | null;
+                status: components["schemas"]["SupplyStatus"];
+                supplier_name?: string | null;
+                total: string;
+                unit_name?: string | null;
+                urgent: boolean;
+            }[];
+        };
+        /** @description Wrapper for list responses, leaving room for a cursor later. */
+        List_SupplyItem: {
+            items: {
+                code: string;
+                domain: components["schemas"]["SupplyDomain"];
+                /** Format: uuid */
+                id: string;
+                is_active: boolean;
+                kind?: string | null;
+                min_stock: string;
+                name: string;
+                quantity: string;
+                unit: string;
+                /** @description Average purchase price of the stock. */
+                unit_cost: string;
+            }[];
+        };
+        /** @description Wrapper for list responses, leaving room for a cursor later. */
+        List_SupplyMovement: {
+            items: {
+                balance_after: string;
+                /** Format: date-time */
+                created_at: string;
+                /** Format: uuid */
+                document_id: string;
+                document_kind: components["schemas"]["SupplyDocumentKind"];
+                number: string;
+                quantity: string;
+                supplier_name?: string | null;
+                unit_cost: string;
+                unit_name?: string | null;
+            }[];
+        };
+        /** @description Wrapper for list responses, leaving room for a cursor later. */
         List_SurgeryBooking: {
             items: {
                 /** Format: int32 */
@@ -11441,6 +11614,162 @@ export interface components {
             name: string;
             phone?: string | null;
         };
+        SupplyClose: {
+            /** @description Cancels it instead of marking it complete. */
+            cancel: boolean;
+        };
+        SupplyDecision: {
+            approve: boolean;
+            /** @description Quantities other than asked for; the rest is granted in full. */
+            lines?: components["schemas"]["SupplyLineDecision"][];
+            /** @description Needed when it is refused. */
+            note?: string | null;
+        };
+        SupplyDocument: components["schemas"]["SupplyDocumentEntry"] & {
+            /** Format: date-time */
+            created_at: string;
+            /** Format: date-time */
+            decided_at?: string | null;
+            decided_by_name?: string | null;
+            decision_note?: string | null;
+            lines: components["schemas"]["SupplyLine"][];
+            note?: string | null;
+            /** Format: uuid */
+            source_id?: string | null;
+            source_number?: string | null;
+            /** Format: uuid */
+            supplier_id?: string | null;
+            /** Format: uuid */
+            unit_id?: string | null;
+        };
+        SupplyDocumentEntry: {
+            created_by_name: string;
+            /** Format: date */
+            document_date: string;
+            domain: components["schemas"]["SupplyDomain"];
+            /** Format: uuid */
+            id: string;
+            kind: components["schemas"]["SupplyDocumentKind"];
+            number: string;
+            reference_no?: string | null;
+            status: components["schemas"]["SupplyStatus"];
+            supplier_name?: string | null;
+            total: string;
+            unit_name?: string | null;
+            urgent: boolean;
+        };
+        SupplyDocumentInput: {
+            domain: components["schemas"]["SupplyDomain"];
+            kind: components["schemas"]["SupplyDocumentKind"];
+            lines: components["schemas"]["SupplyLineInput"][];
+            note?: string | null;
+            /** @description The invoice of the supplier, or the letter of a grant. */
+            reference_no?: string | null;
+            /**
+             * Format: uuid
+             * @description The request, proposal or order this one follows.
+             */
+            source_id?: string | null;
+            /**
+             * Format: uuid
+             * @description Needed for an order, a receipt and a return to the supplier.
+             */
+            supplier_id?: string | null;
+            /**
+             * Format: uuid
+             * @description The unit that asks for or gets the goods. Needed for a request and
+             *     an issue.
+             */
+            unit_id?: string | null;
+            urgent?: boolean;
+        };
+        /**
+         * @description What a document asks for or did.
+         * @enum {string}
+         */
+        SupplyDocumentKind: "request" | "proposal" | "order" | "receipt" | "grant" | "issue" | "supplier_return" | "disposal" | "count";
+        /**
+         * @description What the supplies are for.
+         * @enum {string}
+         */
+        SupplyDomain: "general" | "kitchen" | "asset" | "pharmacy";
+        SupplyItem: {
+            code: string;
+            domain: components["schemas"]["SupplyDomain"];
+            /** Format: uuid */
+            id: string;
+            is_active: boolean;
+            kind?: string | null;
+            min_stock: string;
+            name: string;
+            quantity: string;
+            unit: string;
+            /** @description Average purchase price of the stock. */
+            unit_cost: string;
+        };
+        /** @description The body to add or change an item. */
+        SupplyItemInput: {
+            code: string;
+            domain: components["schemas"]["SupplyDomain"];
+            is_active: boolean;
+            /** @description The facility's own grouping. */
+            kind?: string | null;
+            min_stock: string;
+            name: string;
+            unit: string;
+        };
+        SupplyLine: {
+            approved?: string | null;
+            /** @description In stock before a count. */
+            before?: string | null;
+            code: string;
+            /** @description What later documents took of it. */
+            fulfilled: string;
+            /** Format: uuid */
+            id: string;
+            /**
+             * Format: uuid
+             * @description The item, or the drug when the domain is `pharmacy`.
+             */
+            item_id: string;
+            name: string;
+            quantity: string;
+            unit: string;
+            unit_cost: string;
+        };
+        SupplyLineDecision: {
+            approved: string;
+            /** Format: uuid */
+            line_id: string;
+        };
+        SupplyLineInput: {
+            /**
+             * Format: uuid
+             * @description An item, or a drug when the domain is `pharmacy`.
+             */
+            item_id: string;
+            quantity: string;
+            /** @description For a proposal, order, receipt or grant. */
+            unit_cost?: string | null;
+        };
+        SupplyMovement: {
+            balance_after: string;
+            /** Format: date-time */
+            created_at: string;
+            /** Format: uuid */
+            document_id: string;
+            document_kind: components["schemas"]["SupplyDocumentKind"];
+            number: string;
+            quantity: string;
+            supplier_name?: string | null;
+            unit_cost: string;
+            unit_name?: string | null;
+        };
+        /**
+         * @description Where a document stands.
+         * @enum {string}
+         */
+        SupplyStatus: "submitted" | "approved" | "rejected" | "open" | "done" | "cancelled";
         /**
          * @description Services with a responsible doctor whose name is on their reports.
          * @enum {string}
@@ -21878,6 +22207,365 @@ export interface operations {
                 };
             };
             422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    listSupplyDocuments: {
+        parameters: {
+            query?: {
+                domain?: components["schemas"]["SupplyDomain"];
+                /** @description First day (`YYYY-MM-DD`); all days when left out. */
+                from?: string;
+                kind?: components["schemas"]["SupplyDocumentKind"];
+                status?: components["schemas"]["SupplyStatus"];
+                to?: string;
+            };
+            header?: never;
+            path: {
+                facility_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["List_SupplyDocumentEntry"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    createSupplyDocument: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                facility_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SupplyDocumentInput"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SupplyDocument"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    getSupplyDocument: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                document_id: string;
+                facility_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SupplyDocument"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    closeSupplyDocument: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                document_id: string;
+                facility_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SupplyClose"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SupplyDocument"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    decideSupplyDocument: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                document_id: string;
+                facility_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SupplyDecision"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SupplyDocument"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    listSupplyItems: {
+        parameters: {
+            query: {
+                domain: components["schemas"]["SupplyDomain"];
+            };
+            header?: never;
+            path: {
+                facility_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["List_SupplyItem"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    createSupplyItem: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                facility_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SupplyItemInput"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SupplyItem"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    updateSupplyItem: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                facility_id: string;
+                item_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SupplyItemInput"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SupplyItem"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    listSupplyMovements: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                facility_id: string;
+                item_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["List_SupplyMovement"];
+                };
+            };
+            403: {
                 headers: {
                     [name: string]: unknown;
                 };

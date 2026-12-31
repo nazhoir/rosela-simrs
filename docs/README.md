@@ -10,6 +10,7 @@
 - [Bank payments: virtual accounts, QRIS and reconciliation over SNAP BI](payments.md)
 - [Desktop counter, kiosk and their devices](devices.md)
 - [Reports: counting records by anything, ready-made reports](reports.md)
+- [Supplies and purchasing: requests, orders, receipts, stock](supplies.md)
 - [Laboratory: ranges by sex and age, panels and the report](laboratory.md)
 - [Clinical forms: screenings as data, scoring and records](clinical-forms.md)
 - [Quality and safety: incidents, audits, infection surveillance, sanitation](quality.md)

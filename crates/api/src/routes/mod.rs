@@ -35,6 +35,7 @@ pub mod sso;
 pub mod sso_provider;
 pub mod statistics;
 pub mod stock;
+pub mod supply;
 pub mod surgery;
 pub mod telemetry;
 pub mod terminology;
@@ -84,6 +85,7 @@ pub fn v1() -> Router<App> {
         sso_provider::routes(),
         statistics::routes(),
         stock::routes(),
+        supply::routes(),
         surgery::routes(),
         telemetry::routes(),
         terminology::routes(),

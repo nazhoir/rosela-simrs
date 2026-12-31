@@ -15436,6 +15436,606 @@
         }
       }
     },
+    "/api/v1/facilities/{facility_id}/supplies/documents": {
+      "get": {
+        "tags": [
+          "supplies"
+        ],
+        "summary": "Requests, orders and stock documents; without the right to read all, one's own",
+        "operationId": "listSupplyDocuments",
+        "parameters": [
+          {
+            "name": "facility_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "domain",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "$ref": "#/components/schemas/SupplyDomain"
+            }
+          },
+          {
+            "name": "kind",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "$ref": "#/components/schemas/SupplyDocumentKind"
+            }
+          },
+          {
+            "name": "status",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "$ref": "#/components/schemas/SupplyStatus"
+            }
+          },
+          {
+            "name": "from",
+            "in": "query",
+            "description": "First day (`YYYY-MM-DD`); all days when left out.",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          },
+          {
+            "name": "to",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/List_SupplyDocumentEntry"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "supplies"
+        ],
+        "summary": "Makes a document; one that moves stock does so at once",
+        "operationId": "createSupplyDocument",
+        "parameters": [
+          {
+            "name": "facility_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SupplyDocumentInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SupplyDocument"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/facilities/{facility_id}/supplies/documents/{document_id}": {
+      "get": {
+        "tags": [
+          "supplies"
+        ],
+        "summary": "One document with its lines",
+        "operationId": "getSupplyDocument",
+        "parameters": [
+          {
+            "name": "facility_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "document_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SupplyDocument"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/facilities/{facility_id}/supplies/documents/{document_id}/close": {
+      "post": {
+        "tags": [
+          "supplies"
+        ],
+        "summary": "Ends a request, proposal or order that is not followed any further",
+        "operationId": "closeSupplyDocument",
+        "parameters": [
+          {
+            "name": "facility_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "document_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SupplyClose"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SupplyDocument"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/facilities/{facility_id}/supplies/documents/{document_id}/decide": {
+      "post": {
+        "tags": [
+          "supplies"
+        ],
+        "summary": "Grants or refuses a request or purchase proposal",
+        "operationId": "decideSupplyDocument",
+        "parameters": [
+          {
+            "name": "facility_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "document_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SupplyDecision"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SupplyDocument"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/facilities/{facility_id}/supplies/items": {
+      "get": {
+        "tags": [
+          "supplies"
+        ],
+        "summary": "The items of the store with their stock",
+        "operationId": "listSupplyItems",
+        "parameters": [
+          {
+            "name": "facility_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "domain",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/SupplyDomain"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/List_SupplyItem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "supplies"
+        ],
+        "summary": "Adds an item",
+        "operationId": "createSupplyItem",
+        "parameters": [
+          {
+            "name": "facility_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SupplyItemInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SupplyItem"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/facilities/{facility_id}/supplies/items/{item_id}": {
+      "put": {
+        "tags": [
+          "supplies"
+        ],
+        "summary": "Changes an item; its stock changes through documents",
+        "operationId": "updateSupplyItem",
+        "parameters": [
+          {
+            "name": "facility_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "item_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SupplyItemInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SupplyItem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/facilities/{facility_id}/supplies/items/{item_id}/movements": {
+      "get": {
+        "tags": [
+          "supplies"
+        ],
+        "summary": "The stock card of an item, newest first",
+        "operationId": "listSupplyMovements",
+        "parameters": [
+          {
+            "name": "facility_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "item_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/List_SupplyMovement"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/facilities/{facility_id}/surgery/bookings": {
       "get": {
         "tags": [
@@ -33452,6 +34052,205 @@
           }
         }
       },
+      "List_SupplyDocumentEntry": {
+        "type": "object",
+        "description": "Wrapper for list responses, leaving room for a cursor later.",
+        "required": [
+          "items"
+        ],
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "id",
+                "domain",
+                "kind",
+                "number",
+                "status",
+                "document_date",
+                "urgent",
+                "created_by_name",
+                "total"
+              ],
+              "properties": {
+                "created_by_name": {
+                  "type": "string"
+                },
+                "document_date": {
+                  "type": "string",
+                  "format": "date"
+                },
+                "domain": {
+                  "$ref": "#/components/schemas/SupplyDomain"
+                },
+                "id": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "kind": {
+                  "$ref": "#/components/schemas/SupplyDocumentKind"
+                },
+                "number": {
+                  "type": "string"
+                },
+                "reference_no": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "status": {
+                  "$ref": "#/components/schemas/SupplyStatus"
+                },
+                "supplier_name": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "total": {
+                  "type": "string"
+                },
+                "unit_name": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "urgent": {
+                  "type": "boolean"
+                }
+              }
+            }
+          }
+        }
+      },
+      "List_SupplyItem": {
+        "type": "object",
+        "description": "Wrapper for list responses, leaving room for a cursor later.",
+        "required": [
+          "items"
+        ],
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "id",
+                "domain",
+                "code",
+                "name",
+                "unit",
+                "min_stock",
+                "is_active",
+                "quantity",
+                "unit_cost"
+              ],
+              "properties": {
+                "code": {
+                  "type": "string"
+                },
+                "domain": {
+                  "$ref": "#/components/schemas/SupplyDomain"
+                },
+                "id": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "is_active": {
+                  "type": "boolean"
+                },
+                "kind": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "min_stock": {
+                  "type": "string"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "quantity": {
+                  "type": "string"
+                },
+                "unit": {
+                  "type": "string"
+                },
+                "unit_cost": {
+                  "type": "string",
+                  "description": "Average purchase price of the stock."
+                }
+              }
+            }
+          }
+        }
+      },
+      "List_SupplyMovement": {
+        "type": "object",
+        "description": "Wrapper for list responses, leaving room for a cursor later.",
+        "required": [
+          "items"
+        ],
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "document_id",
+                "document_kind",
+                "number",
+                "quantity",
+                "balance_after",
+                "unit_cost",
+                "created_at"
+              ],
+              "properties": {
+                "balance_after": {
+                  "type": "string"
+                },
+                "created_at": {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                "document_id": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "document_kind": {
+                  "$ref": "#/components/schemas/SupplyDocumentKind"
+                },
+                "number": {
+                  "type": "string"
+                },
+                "quantity": {
+                  "type": "string"
+                },
+                "supplier_name": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "unit_cost": {
+                  "type": "string"
+                },
+                "unit_name": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      },
       "List_SurgeryBooking": {
         "type": "object",
         "description": "Wrapper for list responses, leaving room for a cursor later.",
@@ -41130,6 +41929,518 @@
             ]
           }
         }
+      },
+      "SupplyClose": {
+        "type": "object",
+        "required": [
+          "cancel"
+        ],
+        "properties": {
+          "cancel": {
+            "type": "boolean",
+            "description": "Cancels it instead of marking it complete."
+          }
+        }
+      },
+      "SupplyDecision": {
+        "type": "object",
+        "required": [
+          "approve"
+        ],
+        "properties": {
+          "approve": {
+            "type": "boolean"
+          },
+          "lines": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SupplyLineDecision"
+            },
+            "description": "Quantities other than asked for; the rest is granted in full."
+          },
+          "note": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Needed when it is refused."
+          }
+        }
+      },
+      "SupplyDocument": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/SupplyDocumentEntry"
+          },
+          {
+            "type": "object",
+            "required": [
+              "created_at",
+              "lines"
+            ],
+            "properties": {
+              "created_at": {
+                "type": "string",
+                "format": "date-time"
+              },
+              "decided_at": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "format": "date-time"
+              },
+              "decided_by_name": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "decision_note": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "lines": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/SupplyLine"
+                }
+              },
+              "note": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "source_id": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "format": "uuid"
+              },
+              "source_number": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "supplier_id": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "format": "uuid"
+              },
+              "unit_id": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "format": "uuid"
+              }
+            }
+          }
+        ]
+      },
+      "SupplyDocumentEntry": {
+        "type": "object",
+        "required": [
+          "id",
+          "domain",
+          "kind",
+          "number",
+          "status",
+          "document_date",
+          "urgent",
+          "created_by_name",
+          "total"
+        ],
+        "properties": {
+          "created_by_name": {
+            "type": "string"
+          },
+          "document_date": {
+            "type": "string",
+            "format": "date"
+          },
+          "domain": {
+            "$ref": "#/components/schemas/SupplyDomain"
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "kind": {
+            "$ref": "#/components/schemas/SupplyDocumentKind"
+          },
+          "number": {
+            "type": "string"
+          },
+          "reference_no": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "status": {
+            "$ref": "#/components/schemas/SupplyStatus"
+          },
+          "supplier_name": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "total": {
+            "type": "string"
+          },
+          "unit_name": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "urgent": {
+            "type": "boolean"
+          }
+        }
+      },
+      "SupplyDocumentInput": {
+        "type": "object",
+        "required": [
+          "domain",
+          "kind",
+          "lines"
+        ],
+        "properties": {
+          "domain": {
+            "$ref": "#/components/schemas/SupplyDomain"
+          },
+          "kind": {
+            "$ref": "#/components/schemas/SupplyDocumentKind"
+          },
+          "lines": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SupplyLineInput"
+            }
+          },
+          "note": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "reference_no": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "The invoice of the supplier, or the letter of a grant."
+          },
+          "source_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid",
+            "description": "The request, proposal or order this one follows."
+          },
+          "supplier_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid",
+            "description": "Needed for an order, a receipt and a return to the supplier."
+          },
+          "unit_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid",
+            "description": "The unit that asks for or gets the goods. Needed for a request and\nan issue."
+          },
+          "urgent": {
+            "type": "boolean"
+          }
+        }
+      },
+      "SupplyDocumentKind": {
+        "type": "string",
+        "description": "What a document asks for or did.",
+        "enum": [
+          "request",
+          "proposal",
+          "order",
+          "receipt",
+          "grant",
+          "issue",
+          "supplier_return",
+          "disposal",
+          "count"
+        ]
+      },
+      "SupplyDomain": {
+        "type": "string",
+        "description": "What the supplies are for.",
+        "enum": [
+          "general",
+          "kitchen",
+          "asset",
+          "pharmacy"
+        ]
+      },
+      "SupplyItem": {
+        "type": "object",
+        "required": [
+          "id",
+          "domain",
+          "code",
+          "name",
+          "unit",
+          "min_stock",
+          "is_active",
+          "quantity",
+          "unit_cost"
+        ],
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "domain": {
+            "$ref": "#/components/schemas/SupplyDomain"
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "is_active": {
+            "type": "boolean"
+          },
+          "kind": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "min_stock": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "quantity": {
+            "type": "string"
+          },
+          "unit": {
+            "type": "string"
+          },
+          "unit_cost": {
+            "type": "string",
+            "description": "Average purchase price of the stock."
+          }
+        }
+      },
+      "SupplyItemInput": {
+        "type": "object",
+        "description": "The body to add or change an item.",
+        "required": [
+          "domain",
+          "code",
+          "name",
+          "unit",
+          "min_stock",
+          "is_active"
+        ],
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "domain": {
+            "$ref": "#/components/schemas/SupplyDomain"
+          },
+          "is_active": {
+            "type": "boolean"
+          },
+          "kind": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "The facility's own grouping."
+          },
+          "min_stock": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "unit": {
+            "type": "string"
+          }
+        }
+      },
+      "SupplyLine": {
+        "type": "object",
+        "required": [
+          "id",
+          "item_id",
+          "code",
+          "name",
+          "unit",
+          "quantity",
+          "unit_cost",
+          "fulfilled"
+        ],
+        "properties": {
+          "approved": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "before": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "In stock before a count."
+          },
+          "code": {
+            "type": "string"
+          },
+          "fulfilled": {
+            "type": "string",
+            "description": "What later documents took of it."
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "item_id": {
+            "type": "string",
+            "format": "uuid",
+            "description": "The item, or the drug when the domain is `pharmacy`."
+          },
+          "name": {
+            "type": "string"
+          },
+          "quantity": {
+            "type": "string"
+          },
+          "unit": {
+            "type": "string"
+          },
+          "unit_cost": {
+            "type": "string"
+          }
+        }
+      },
+      "SupplyLineDecision": {
+        "type": "object",
+        "required": [
+          "line_id",
+          "approved"
+        ],
+        "properties": {
+          "approved": {
+            "type": "string"
+          },
+          "line_id": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      },
+      "SupplyLineInput": {
+        "type": "object",
+        "required": [
+          "item_id",
+          "quantity"
+        ],
+        "properties": {
+          "item_id": {
+            "type": "string",
+            "format": "uuid",
+            "description": "An item, or a drug when the domain is `pharmacy`."
+          },
+          "quantity": {
+            "type": "string"
+          },
+          "unit_cost": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "For a proposal, order, receipt or grant."
+          }
+        }
+      },
+      "SupplyMovement": {
+        "type": "object",
+        "required": [
+          "document_id",
+          "document_kind",
+          "number",
+          "quantity",
+          "balance_after",
+          "unit_cost",
+          "created_at"
+        ],
+        "properties": {
+          "balance_after": {
+            "type": "string"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "document_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "document_kind": {
+            "$ref": "#/components/schemas/SupplyDocumentKind"
+          },
+          "number": {
+            "type": "string"
+          },
+          "quantity": {
+            "type": "string"
+          },
+          "supplier_name": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "unit_cost": {
+            "type": "string"
+          },
+          "unit_name": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        }
+      },
+      "SupplyStatus": {
+        "type": "string",
+        "description": "Where a document stands.",
+        "enum": [
+          "submitted",
+          "approved",
+          "rejected",
+          "open",
+          "done",
+          "cancelled"
+        ]
       },
       "SupportService": {
         "type": "string",

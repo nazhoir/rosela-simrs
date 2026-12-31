@@ -61,6 +61,7 @@ pub enum Audience {
     Statistics,
     Pharmacy,
     Finance,
+    Supplies,
 }
 
 #[derive(Debug, Clone, Copy)]
@@ -1071,6 +1072,123 @@ pub const DATASETS: &[Dataset] = &[
             PATIENTS,
         ],
         audience: Audience::Finance,
+        clinical: false,
+    },
+    Dataset {
+        code: "supplies",
+        from: "supply.movement m JOIN supply.document d ON d.id = m.document_id
+               JOIN core.facility f ON f.id = m.facility_id
+               JOIN supply.item i ON i.id = m.item_id
+               LEFT JOIN pharmacy.drug g ON false
+               LEFT JOIN core.unit u ON u.id = d.unit_id
+               LEFT JOIN pharmacy.supplier su ON su.id = d.supplier_id",
+        facility: "m.facility_id",
+        day: "(m.created_at AT TIME ZONE f.time_zone)::date",
+        at: Some("m.created_at"),
+        only: "true",
+        dimensions: &[&[coded(
+                "logistics",
+                "d.domain",
+                "supply.domain",
+                &["general", "kitchen", "asset", "pharmacy"],
+            ),
+            coded("document_kind", "d.kind", "supply.kind", &[
+                    "request",
+                    "proposal",
+                    "order",
+                    "receipt",
+                    "grant",
+                    "issue",
+                    "supplier_return",
+                    "disposal",
+                    "count",
+                ]),
+            text("item", "coalesce(i.name, g.name)"),
+            text("item_kind", "i.kind"),
+            text("unit", "u.name"),
+            text("supplier", "su.name"),
+            text("document", "d.number"),]],
+        measures: &[
+            measure(
+                "quantity_in",
+                "coalesce(sum(m.quantity) FILTER (WHERE m.quantity > 0), 0)",
+                Unit::Quantity,
+            ),
+            measure(
+                "quantity_out",
+                "coalesce(-sum(m.quantity) FILTER (WHERE m.quantity < 0), 0)",
+                Unit::Quantity,
+            ),
+            measure("quantity_net", "sum(m.quantity)", Unit::Quantity),
+            measure("value", "sum(abs(m.quantity) * m.unit_cost)", Unit::Money),
+            measure("documents", "count(DISTINCT d.id)", Unit::Count),
+        ],
+        audience: Audience::Supplies,
+        clinical: false,
+    },
+    Dataset {
+        code: "supply_documents",
+        from: "supply.line l JOIN supply.document d ON d.id = l.document_id
+               JOIN core.facility f ON f.id = l.facility_id
+               LEFT JOIN supply.item i ON i.id = l.item_id
+               LEFT JOIN pharmacy.drug g ON g.id = l.drug_id
+               LEFT JOIN core.unit u ON u.id = d.unit_id
+               LEFT JOIN pharmacy.supplier su ON su.id = d.supplier_id",
+        facility: "l.facility_id",
+        day: "d.document_date",
+        at: Some("d.created_at"),
+        only: "true",
+        dimensions: &[&[coded(
+                "logistics",
+                "d.domain",
+                "supply.domain",
+                &["general", "kitchen", "asset", "pharmacy"],
+            ),
+            coded("document_kind", "d.kind", "supply.kind", &[
+                    "request",
+                    "proposal",
+                    "order",
+                    "receipt",
+                    "grant",
+                    "issue",
+                    "supplier_return",
+                    "disposal",
+                    "count",
+                ]),
+            text("item", "coalesce(i.name, g.name)"),
+            text("item_kind", "i.kind"),
+            text("unit", "u.name"),
+            text("supplier", "su.name"),
+            text("document", "d.number"),
+            coded(
+                "document_status",
+                "d.status",
+                "supply.status",
+                &["submitted", "approved", "open", "done", "rejected", "cancelled"],
+            ),
+            coded(
+                "urgent",
+                "CASE WHEN d.urgent THEN 'yes' ELSE 'no' END",
+                "report.yes_no",
+                YES_NO,
+            ),
+            text("recorded_by", "d.created_by_name"),
+        ]],
+        measures: &[
+            measure("quantity", "sum(l.quantity)", Unit::Quantity),
+            measure(
+                "quantity_approved",
+                "sum(coalesce(l.approved, l.quantity))",
+                Unit::Quantity,
+            ),
+            measure(
+                "value",
+                "sum(coalesce(l.approved, l.quantity) * l.unit_cost)",
+                Unit::Money,
+            ),
+            measure("documents", "count(DISTINCT d.id)", Unit::Count),
+        ],
+        audience: Audience::Supplies,
         clinical: false,
     },
     Dataset {
