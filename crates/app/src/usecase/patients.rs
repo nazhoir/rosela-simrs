@@ -7,6 +7,7 @@ use super::{audit, audit_for, validate};
 use crate::dto::{Patient, PatientInput, PatientSummary};
 use crate::{App, AppError, AppResult, RequestMeta};
 use rosela_auth::authz::Principal;
+use rosela_db::repo::core;
 use rosela_db::repo::patient::{self as repo, PatientRow};
 use rosela_domain::ids::FacilityId;
 use rosela_domain::nik::Nik;
@@ -80,7 +81,7 @@ fn phone(field: &'static str, value: Option<&str>) -> AppResult<Option<String>> 
 
 /// Checks the input and fills the fields of a row (ID and MRN are set by
 /// the caller).
-fn fill(row: &mut PatientRow, input: &PatientInput) -> AppResult<()> {
+fn fill(row: &mut PatientRow, input: &PatientInput, today: time::Date) -> AppResult<()> {
     let nik = match input
         .nik
         .as_deref()
@@ -110,7 +111,6 @@ fn fill(row: &mut PatientRow, input: &PatientInput) -> AppResult<()> {
             "patient.passport_required",
         ));
     }
-    let today = OffsetDateTime::now_utc().date();
     if input.birth_date > today || input.birth_date.year() < 1900 {
         return Err(AppError::invalid(
             "birth_date",
@@ -183,9 +183,10 @@ pub async fn create(
     input: &PatientInput,
 ) -> AppResult<Patient> {
     p.require(FacilityId(facility), codes::PATIENT_MANAGE)?;
-    let mut row = empty_row(facility);
-    fill(&mut row, input)?;
     let mut tx = app.facility_tx(facility).await?;
+    let (today, _) = core::facility_today(&mut tx, facility).await?;
+    let mut row = empty_row(facility);
+    fill(&mut row, input, today)?;
     if let Some(nik) = &row.nik
         && repo::find_by_identifier(&mut tx, facility, None, Some(nik))
             .await?
@@ -228,7 +229,8 @@ pub async fn update(
         .await?
         .ok_or(AppError::NotFound("patient.not_found"))?;
     let before_nik = row.nik.clone();
-    fill(&mut row, input)?;
+    let (today, _) = core::facility_today(&mut tx, facility).await?;
+    fill(&mut row, input, today)?;
     if row.nik != before_nik
         && let Some(nik) = &row.nik
         && repo::find_by_identifier(&mut tx, facility, None, Some(nik))

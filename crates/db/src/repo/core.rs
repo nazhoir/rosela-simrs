@@ -280,6 +280,22 @@ pub async fn facility_today(
     Ok((row.day, row.weekday))
 }
 
+/// The day of an instant in the facility's time zone.
+pub async fn facility_date(
+    c: &mut PgConnection,
+    facility_id: Uuid,
+    at: time::OffsetDateTime,
+) -> sqlx::Result<time::Date> {
+    sqlx::query_scalar!(
+        r#"SELECT ($2::timestamptz AT TIME ZONE time_zone)::date AS "day!"
+           FROM core.facility WHERE id = $1"#,
+        facility_id,
+        at
+    )
+    .fetch_one(c)
+    .await
+}
+
 // ----- practice schedules ----------------------------------------------------
 
 #[derive(Debug, Clone)]

@@ -181,6 +181,32 @@ pub async fn list_day(
     .await
 }
 
+/// Locks the next visit to call: the first that is ready for the doctor,
+/// otherwise the first that is waiting. Visits another call holds are passed
+/// over.
+pub async fn lock_next(
+    c: &mut PgConnection,
+    facility_id: Uuid,
+    unit_id: Uuid,
+    day: Date,
+    practitioner_id: Option<Uuid>,
+) -> sqlx::Result<Option<Uuid>> {
+    sqlx::query_scalar!(
+        "SELECT id FROM visit.visit
+         WHERE facility_id = $1 AND unit_id = $2 AND visit_date = $3
+           AND ($4::uuid IS NULL OR practitioner_id = $4)
+           AND status IN ('ready', 'waiting')
+         ORDER BY status = 'ready' DESC, queue_number LIMIT 1
+         FOR UPDATE SKIP LOCKED",
+        facility_id,
+        unit_id,
+        day,
+        practitioner_id
+    )
+    .fetch_optional(c)
+    .await
+}
+
 /// The latest visits of a patient, newest first.
 pub async fn list_for_patient(
     c: &mut PgConnection,

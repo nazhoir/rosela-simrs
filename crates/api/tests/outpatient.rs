@@ -359,3 +359,35 @@ async fn quota_time_zone_and_inactive_practitioners(pool: PgPool) {
         .await;
     assert_eq!(res.status, StatusCode::FORBIDDEN);
 }
+
+#[sqlx::test(migrator = "rosela_db::MIGRATOR")]
+async fn a_newborn_is_registered_on_the_facilitys_own_day(pool: PgPool) {
+    let (_app, router) = app(pool.clone()).await;
+    let mut admin = Client::new(router);
+    let f = setup_and_login(&mut admin).await;
+    // The time zone furthest ahead of UTC: for nine hours of the day its
+    // date is already the next one.
+    let today: time::Date = sqlx::query_scalar(
+        "UPDATE core.facility SET time_zone = 'Asia/Jayapura'
+         RETURNING (now() AT TIME ZONE time_zone)::date",
+    )
+    .fetch_one(&pool)
+    .await
+    .unwrap();
+    let path = format!("/api/v1/facilities/{f}/patients");
+    let born = |day: time::Date| {
+        let mut b = patient_body("", "Bayi Ny. Contoh");
+        b["nik"] = serde_json::Value::Null;
+        b["nik_absent_reason"] = json!("newborn");
+        b["birth_date"] = json!(day.to_string());
+        b
+    };
+    let res = admin.post(&path, born(today)).await;
+    assert_eq!(res.status, StatusCode::CREATED, "{}", res.body);
+    let res = admin.post(&path, born(today.next_day().unwrap())).await;
+    assert_eq!(
+        res.body["error"]["code"], "patient.birth_date_invalid",
+        "{}",
+        res.body
+    );
+}

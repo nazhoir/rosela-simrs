@@ -342,9 +342,10 @@ async fn add_body(tx: &mut Tx, facility: Uuid, row: &QueueRow) -> AppResult<Valu
     }
     .ok_or(AppError::Conflict("jkn.schedule_missing"))?;
     let n = numbers(tx, facility, &schedule, v.visit_date, v.queue_number).await?;
-    let new_patient = patient::get(tx, facility, v.patient_id)
-        .await?
-        .is_some_and(|p| p.created_at.date() == v.visit_date);
+    let new_patient = match patient::get(tx, facility, v.patient_id).await? {
+        Some(p) => core::facility_date(tx, facility, p.created_at).await? == v.visit_date,
+        None => false,
+    };
     Ok(json!({
         "kodebooking": row.booking_code,
         "jenispasien": "JKN",
@@ -745,8 +746,18 @@ async fn check_day(tx: &mut Tx, facility: Uuid, day: Date) -> Result<(), WsReply
     Ok(())
 }
 
-/// One number per patient, unit and day, while the schedule has room.
-async fn check_free(tx: &mut Tx, t: &Target, patient_id: Uuid) -> Result<(), WsReply> {
+/// One number per patient, unit and day, while the schedule has room. The
+/// schedule stays locked until the booking is stored, as at the desk, so two
+/// bookings cannot both take the last place.
+async fn check_free(
+    tx: &mut Tx,
+    facility: Uuid,
+    t: &Target,
+    patient_id: Uuid,
+) -> Result<(), WsReply> {
+    core::lock_schedule(tx, facility, t.slot.id)
+        .await
+        .map_err(internal)?;
     if visits::has_open_visit(tx, patient_id, t.unit.id, t.day)
         .await
         .map_err(internal)?
@@ -838,7 +849,7 @@ async fn book(app: &App, facility: Uuid, req: &JknBookRequest) -> Result<WsReply
             response: None,
         });
     };
-    check_free(&mut tx, &t, person.id).await?;
+    check_free(&mut tx, facility, &t, person.id).await?;
     let (visit_id, number, code) = insert_visit(&mut tx, facility, &t, person.id).await?;
     let booking = booking_code(t.day, &code);
     repo::insert(
