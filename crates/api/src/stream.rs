@@ -10,11 +10,35 @@ use rosela_app::dto::DeviceSelf;
 use rosela_app::events::Subscription;
 use rosela_app::usecase::devices;
 use std::convert::Infallible;
+use std::future::Future;
 use std::time::Duration;
+use tokio::time::Instant;
 use uuid::Uuid;
 
 /// How often a stream checks that its session or device is still valid.
 pub(crate) const CHECK_EVERY: Duration = Duration::from_secs(60);
+
+pub(crate) enum Wait {
+    Event(rosela_app::events::Event),
+    /// The subscription's connection closed.
+    Closed,
+    /// It is time to check the session or device.
+    Check,
+}
+
+/// The next event, or the check once `check_at` has passed. The check goes
+/// first and its time does not move when an event arrives, so a stream that
+/// is always busy is checked too.
+pub(crate) async fn next_or_check(
+    next: impl Future<Output = Option<rosela_app::events::Event>>,
+    check_at: Instant,
+) -> Wait {
+    tokio::select! {
+        biased;
+        () = tokio::time::sleep_until(check_at) => Wait::Check,
+        event = next => event.map_or(Wait::Closed, Wait::Event),
+    }
+}
 
 /// What keeps a stream open: a staff session, or a device token with the
 /// device as it was last read (its units decide which events it hears).
@@ -27,6 +51,7 @@ struct StreamState {
     app: App,
     holder: Holder,
     subscription: Subscription,
+    check_at: Instant,
 }
 
 async fn still_valid(app: &App, holder: &Holder) -> bool {
@@ -69,36 +94,37 @@ fn event_stream(state: StreamState) -> impl Stream<Item = Result<Event, Infallib
     futures_util::stream::unfold(Some(state), |st| async move {
         let mut st = st?;
         loop {
-            tokio::select! {
-                next = st.subscription.next() => {
-                    let event = next?;
+            match next_or_check(st.subscription.next(), st.check_at).await {
+                Wait::Closed => return None,
+                Wait::Check => {
+                    if !still_valid(&st.app, &st.holder).await {
+                        return Some((Ok(stream_ended()), None));
+                    }
+                    st.check_at = Instant::now() + CHECK_EVERY;
+                }
+                Wait::Event(event) => {
                     if let Holder::Device(token, device) = &mut st.holder {
                         match pass_for_device(device, &event) {
                             Pass::Send => {}
                             Pass::Skip => continue,
-                            Pass::Reload => {
-                                match devices::authenticate(&st.app, token).await {
-                                    Ok(fresh) => **device = fresh,
-                                    Err(_) => {
-                                        let end = Event::default().event("stream.ended").data("{}");
-                                        return Some((Ok(end), None));
-                                    }
-                                }
-                            }
+                            Pass::Reload => match devices::authenticate(&st.app, token).await {
+                                Ok(fresh) => **device = fresh,
+                                Err(_) => return Some((Ok(stream_ended()), None)),
+                            },
                         }
                     }
-                    let sse = Event::default().event(event.name).data(event.data.to_string());
+                    let sse = Event::default()
+                        .event(event.name)
+                        .data(event.data.to_string());
                     return Some((Ok(sse), Some(st)));
-                }
-                () = tokio::time::sleep(CHECK_EVERY) => {
-                    if !still_valid(&st.app, &st.holder).await {
-                        let end = Event::default().event("stream.ended").data("{}");
-                        return Some((Ok(end), None));
-                    }
                 }
             }
         }
     })
+}
+
+fn stream_ended() -> Event {
+    Event::default().event("stream.ended").data("{}")
 }
 
 /// Comments between events, so proxies do not close a quiet stream.
@@ -119,6 +145,7 @@ pub(crate) fn staff_events(
         app,
         holder: Holder::Session(a.session.id),
         subscription,
+        check_at: Instant::now() + CHECK_EVERY,
     }))
 }
 
@@ -133,6 +160,7 @@ pub(crate) fn device_events(
         app,
         holder: Holder::Device(token, Box::new(device)),
         subscription,
+        check_at: Instant::now() + CHECK_EVERY,
     }))
 }
 
@@ -152,6 +180,18 @@ mod tests {
             facility_id: Uuid::now_v7(),
             facility_name: "RS Contoh".into(),
         }
+    }
+
+    #[tokio::test(start_paused = true)]
+    async fn a_busy_stream_is_still_checked() {
+        let check_at = Instant::now() + CHECK_EVERY;
+        let event = || async { Some(AppEvent::device_changed(Uuid::now_v7())) };
+        let mut events = 0;
+        while let Wait::Event(_) = next_or_check(event(), check_at).await {
+            events += 1;
+            tokio::time::advance(Duration::from_secs(1)).await;
+        }
+        assert_eq!(events, CHECK_EVERY.as_secs());
     }
 
     #[test]

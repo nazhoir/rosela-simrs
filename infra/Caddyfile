@@ -4,8 +4,9 @@
 # ROSELA_API and ROSELA_WEB point elsewhere on a server without Docker
 # (infra/native/install.sh sets them to 127.0.0.1).
 {$ROSELA_DOMAIN} {
-	# The live event stream must not be compressed (that buffers it).
-	@compress not path /api/v1/events
+	# Live event streams must not be compressed (that holds events back).
+	# Every stream's path ends in /events.
+	@compress not path */events
 	encode @compress zstd gzip
 
 	header {
