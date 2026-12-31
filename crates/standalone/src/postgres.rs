@@ -30,6 +30,14 @@ pub fn free_port() -> std::io::Result<u16> {
     Ok(listener.local_addr()?.port())
 }
 
+/// The path without the Windows `\\?\` (verbatim) prefix where it is not
+/// needed. Tauri's resource folder comes with it, and PostgreSQL cannot use
+/// such paths: initdb then does not find `postgres.exe` next to itself.
+/// Other systems' paths are returned unchanged.
+fn plain_path(path: PathBuf) -> PathBuf {
+    dunce::simplified(&path).to_path_buf()
+}
+
 fn exe(dir: &Path, name: &str) -> PathBuf {
     if cfg!(windows) {
         dir.join(format!("{name}.exe"))
@@ -63,9 +71,9 @@ fn describe(output: &Output) -> String {
 impl Postgres {
     pub fn new(bin_dir: PathBuf, data_dir: PathBuf, log_file: PathBuf) -> Self {
         Self {
-            bin_dir,
-            data_dir,
-            log_file,
+            bin_dir: plain_path(bin_dir),
+            data_dir: plain_path(data_dir),
+            log_file: plain_path(log_file),
         }
     }
 

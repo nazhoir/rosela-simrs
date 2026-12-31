@@ -4638,6 +4638,7 @@ dependencies = [
  "anyhow",
  "axum",
  "clap",
+ "dunce",
  "flate2",
  "rosela-api",
  "rosela-app",

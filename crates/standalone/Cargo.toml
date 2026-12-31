@@ -26,6 +26,8 @@ rosela-worker.workspace = true
 anyhow.workspace = true
 axum.workspace = true
 clap.workspace = true
+# Strips the Windows verbatim path prefix before paths reach PostgreSQL.
+dunce = "1"
 flate2 = "1"
 serde.workspace = true
 serde_json.workspace = true

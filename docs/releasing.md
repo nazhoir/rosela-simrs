@@ -59,6 +59,8 @@ publish it. The images are already tagged `:v0.4.0` and `:latest` by then.
 - The desktop app has no auto-updater yet. When one is added, its update feed must be read from
   the latest stable release (`releases/latest/download/latest.json`), which never includes a
   pre-release, so stable users are not offered beta builds.
+- A beta that turns out broken: fix it on `main` and make the next beta (`v0.4.0-beta.2`) rather than
+  reusing the tag, so testers can tell the builds apart.
 - A tag that has to be redone: delete the release and the tag on GitHub, then tag again. Image
   tags in GHCR are overwritten by the new run. Re-running a failed run uses the workflow as it was
   at the tagged commit, so after a fix to this workflow, tag a commit that has the fix.
