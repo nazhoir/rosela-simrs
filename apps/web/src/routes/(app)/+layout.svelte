@@ -147,6 +147,12 @@
 					perm: 'pharmacy.prescription.read'
 				},
 				{
+					href: '/(app)/drug-claims',
+					label: t('nav.drug_claims'),
+					icon: 'bpjs',
+					perm: 'pharmacy.prescription.dispense'
+				},
+				{
 					href: '/(app)/sales',
 					label: t('nav.sales'),
 					icon: 'cashier',

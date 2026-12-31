@@ -1,0 +1,22 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT lpad(((COALESCE(\n             (SELECT receipt_number::integer FROM integration.drug_claim\n              WHERE facility_id = $1 AND receipt_number ~ '^[0-9]{5}$'\n              ORDER BY created_at DESC LIMIT 1), 0) % 99999) + 1)::text, 5, '0') AS \"next!\"",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "next!",
+        "type_info": "Text"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      null
+    ]
+  },
+  "hash": "e8c428ae85c37ef494819f8183f5badbda48373daff9e71aa9976bd0ab5b0182"
+}

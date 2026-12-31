@@ -1472,6 +1472,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/facilities/{facility_id}/bpjs/drug-claims": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Claims by the day of the handover, with when the medicines run out */
+        get: operations["listDrugClaims"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/facilities/{facility_id}/bpjs/letters/{letter_id}/delete": {
         parameters: {
             query?: never;
@@ -5309,6 +5326,41 @@ export interface paths {
         get: operations["getPharmacyPrescription"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/facilities/{facility_id}/pharmacy/prescriptions/{prescription_id}/bpjs-claim": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The prescription at Apotek Online */
+        get: operations["getDrugClaim"];
+        put?: never;
+        /** Claims the medicines handed over, or sends again what is missing */
+        post: operations["sendDrugClaim"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/facilities/{facility_id}/pharmacy/prescriptions/{prescription_id}/bpjs-claim/delete": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Deletes the claim at Apotek Online and here */
+        post: operations["deleteDrugClaim"];
         delete?: never;
         options?: never;
         head?: never;
@@ -10001,7 +10053,7 @@ export interface components {
             programme_name: string;
         };
         /** @enum {string} */
-        BpjsLookup: "sep" | "sep_internal" | "service_history" | "visits" | "claims" | "accident_claims" | "accident_supplement" | "accidents" | "fingerprints" | "fingerprint" | "primary_referral" | "hospital_referral" | "primary_referrals_of_card" | "hospital_referrals_of_card" | "primary_referrals_of_day" | "hospital_referrals_of_day" | "outgoing_referrals" | "special_referrals" | "control_letter" | "control_letters" | "back_referrals" | "back_referral_candidates" | "back_referral_diagnoses" | "back_referral_drugs" | "diagnoses" | "procedures" | "polyclinics" | "facilities" | "doctors" | "dpjp" | "specialties" | "care_classes" | "wards" | "discharge_ways" | "after_discharge" | "provinces" | "regencies" | "districts" | "queue_polyclinics" | "queue_doctors" | "queue_schedules" | "bookings" | "pcare_participant" | "pcare_referral" | "pcare_visits_of_card" | "pcare_registrations" | "pcare_visit_drugs" | "pcare_visit_procedures" | "pcare_activities" | "pcare_activity_participants" | "pcare_diagnoses" | "pcare_drugs" | "pcare_procedures" | "pcare_doctors" | "pcare_polyclinics" | "pcare_consciousness" | "pcare_discharges" | "pcare_prognoses" | "pcare_allergies" | "pcare_providers" | "pcare_specialists" | "pcare_subspecialists" | "pcare_facility_types" | "pcare_special_cases" | "pcare_referral_facilities" | "pcare_special_facilities" | "pcare_blood_facilities" | "pcare_clubs" | "primary_queue_polyclinics" | "primary_queue_doctors";
+        BpjsLookup: "sep" | "sep_internal" | "service_history" | "visits" | "claims" | "accident_claims" | "accident_supplement" | "accidents" | "fingerprints" | "fingerprint" | "primary_referral" | "hospital_referral" | "primary_referrals_of_card" | "hospital_referrals_of_card" | "primary_referrals_of_day" | "hospital_referrals_of_day" | "outgoing_referrals" | "special_referrals" | "control_letter" | "control_letters" | "back_referrals" | "back_referral_candidates" | "back_referral_diagnoses" | "back_referral_drugs" | "diagnoses" | "procedures" | "polyclinics" | "facilities" | "doctors" | "dpjp" | "specialties" | "care_classes" | "wards" | "discharge_ways" | "after_discharge" | "provinces" | "regencies" | "districts" | "queue_polyclinics" | "queue_doctors" | "queue_schedules" | "bookings" | "pcare_participant" | "pcare_referral" | "pcare_visits_of_card" | "pcare_registrations" | "pcare_visit_drugs" | "pcare_visit_procedures" | "pcare_activities" | "pcare_activity_participants" | "pcare_diagnoses" | "pcare_drugs" | "pcare_procedures" | "pcare_doctors" | "pcare_polyclinics" | "pcare_consciousness" | "pcare_discharges" | "pcare_prognoses" | "pcare_allergies" | "pcare_providers" | "pcare_specialists" | "pcare_subspecialists" | "pcare_facility_types" | "pcare_special_cases" | "pcare_referral_facilities" | "pcare_special_facilities" | "pcare_blood_facilities" | "pcare_clubs" | "primary_queue_polyclinics" | "primary_queue_doctors" | "pharmacy_dpho" | "pharmacy_drugs" | "pharmacy_polyclinics" | "pharmacy_facilities" | "pharmacy_specialties" | "pharmacy_settings" | "pharmacy_sep" | "pharmacy_claims" | "pharmacy_services" | "pharmacy_history" | "pharmacy_back_referrals" | "pharmacy_prescriptions";
         BpjsLookupInfo: {
             group: components["schemas"]["LookupGroup"];
             lookup: components["schemas"]["BpjsLookup"];
@@ -10428,6 +10480,30 @@ export interface components {
             total: string;
             /** Format: uuid */
             visit_id: string;
+        };
+        /** @description A medicine handed over that could be claimed. */
+        ClaimableMedicine: {
+            /**
+             * @description How many a day, read from the prescription.
+             * @example 3
+             */
+            a_day: string;
+            /**
+             * Format: int32
+             * @description How many to claim as chronic medicine; the package pays the first
+             *     week.
+             */
+            chronic_quantity: number;
+            /** @description Its code at Apotek Online. */
+            code?: string | null;
+            /**
+             * Format: uuid
+             * @description The item handed over.
+             */
+            id: string;
+            name: string;
+            /** Format: int32 */
+            quantity: number;
         };
         ClaimCandidate: {
             /**
@@ -11469,6 +11545,75 @@ export interface components {
             strength?: string | null;
             unit: string;
         };
+        DrugClaim: {
+            claim_number: string;
+            items: components["schemas"]["DrugClaimItem"][];
+            kind: components["schemas"]["DrugClaimKind"];
+            receipt_number: string;
+            repeatable: boolean;
+        };
+        /** @description A claim in the list. */
+        DrugClaimEntry: {
+            /**
+             * @description At the pharmacy's own prices.
+             * @example 150000.00
+             */
+            amount: string;
+            claim_number: string;
+            /** Format: date */
+            handed_on: string;
+            /** Format: int64 */
+            items: number;
+            kind: components["schemas"]["DrugClaimKind"];
+            mrn: string;
+            patient_name: string;
+            phone?: string | null;
+            /** Format: uuid */
+            prescription_id: string;
+            repeatable: boolean;
+            /** @description The patient has a later claim of the same kind. */
+            repeated: boolean;
+            /** Format: date */
+            runs_out_on?: string | null;
+            sep_number: string;
+            /**
+             * Format: int64
+             * @description Items BPJS does not have yet.
+             */
+            unsent: number;
+        };
+        DrugClaimInput: {
+            items: components["schemas"]["DrugClaimItemInput"][];
+            kind: components["schemas"]["DrugClaimKind"];
+            /** @description May be handed over again without a new prescription (iterasi). */
+            repeatable: boolean;
+        };
+        DrugClaimItem: {
+            /**
+             * Format: int32
+             * @description How many days it lasts.
+             */
+            days: number;
+            /** Format: uuid */
+            id: string;
+            /** @description What BPJS said when it refused. */
+            message?: string | null;
+            name: string;
+            /** Format: int32 */
+            quantity: number;
+            state: components["schemas"]["SentState"];
+        };
+        DrugClaimItemInput: {
+            /** Format: uuid */
+            id: string;
+            /** Format: int32 */
+            quantity: number;
+        };
+        /**
+         * @description Why Apotek Online pays for a medicine besides the visit's package.
+         * @enum {string}
+         */
+        DrugClaimKind: "back_referral" | "chronic" | "chemotherapy";
         /**
          * @description Who may get a drug and how (golongan obat).
          * @enum {string}
@@ -14524,6 +14669,38 @@ export interface components {
             }[];
         };
         /** @description Wrapper for list responses, leaving room for a cursor later. */
+        List_DrugClaimEntry: {
+            items: {
+                /**
+                 * @description At the pharmacy's own prices.
+                 * @example 150000.00
+                 */
+                amount: string;
+                claim_number: string;
+                /** Format: date */
+                handed_on: string;
+                /** Format: int64 */
+                items: number;
+                kind: components["schemas"]["DrugClaimKind"];
+                mrn: string;
+                patient_name: string;
+                phone?: string | null;
+                /** Format: uuid */
+                prescription_id: string;
+                repeatable: boolean;
+                /** @description The patient has a later claim of the same kind. */
+                repeated: boolean;
+                /** Format: date */
+                runs_out_on?: string | null;
+                sep_number: string;
+                /**
+                 * Format: int64
+                 * @description Items BPJS does not have yet.
+                 */
+                unsent: number;
+            }[];
+        };
+        /** @description Wrapper for list responses, leaving room for a cursor later. */
         List_EmergencyVisit: {
             items: {
                 arrival_mode: components["schemas"]["ArrivalMode"];
@@ -16729,12 +16906,12 @@ export interface components {
         /** @enum {string} */
         LoginStatus: "ok" | "mfa_required";
         /** @enum {string} */
-        LookupGroup: "claims" | "referrals" | "prb" | "references" | "queue" | "primary" | "primary_references";
+        LookupGroup: "claims" | "referrals" | "prb" | "references" | "queue" | "primary" | "primary_references" | "pharmacy";
         /**
          * @description What a question needs to be told.
          * @enum {string}
          */
-        LookupParam: "keyword" | "number" | "card" | "date" | "from" | "to" | "month" | "year" | "service" | "claim_status" | "level" | "polyclinic" | "area" | "care" | "inpatient" | "allergy" | "specialty" | "subspecialty" | "facility_type" | "special" | "club";
+        LookupParam: "keyword" | "number" | "card" | "date" | "from" | "to" | "month" | "year" | "service" | "claim_status" | "level" | "polyclinic" | "area" | "care" | "inpatient" | "allergy" | "specialty" | "subspecialty" | "facility_type" | "special" | "club" | "drug_kind" | "drug_claim_status";
         /**
          * @description What has a code at a BPJS service.
          * @enum {string}
@@ -17870,10 +18047,8 @@ export interface components {
             /** @description What BPJS said when it refused. */
             message?: string | null;
             name: string;
-            state: components["schemas"]["PcareItemState"];
+            state: components["schemas"]["SentState"];
         };
-        /** @enum {string} */
-        PcareItemState: "sent" | "refused" | "unmapped";
         PcareParticipant: {
             card_number: string;
             full_name: string;
@@ -18352,6 +18527,16 @@ export interface components {
             submitted_at?: string | null;
             /** Format: uuid */
             visit_id: string;
+        };
+        /** @description A prescription at Apotek Online. */
+        PrescriptionClaim: {
+            /**
+             * @description The facility uses Apotek Online and the medicines of this visit with
+             *     a SEP were handed over.
+             */
+            available: boolean;
+            claim?: null | components["schemas"]["DrugClaim"];
+            medicines: components["schemas"]["ClaimableMedicine"][];
         };
         /** @description The whole draft prescription; items replace the earlier list. */
         PrescriptionInput: {
@@ -19519,6 +19704,11 @@ export interface components {
             /** Format: date-time */
             read_at?: string | null;
         };
+        /**
+         * @description Something sent to a BPJS service after the visit it belongs to.
+         * @enum {string}
+         */
+        SentState: "sent" | "refused" | "unmapped";
         Sep: {
             basis: components["schemas"]["SepBasis"];
             card_number: string;
@@ -24649,6 +24839,48 @@ export interface operations {
             };
         };
     };
+    listDrugClaims: {
+        parameters: {
+            query?: {
+                /** @description First day (`YYYY-MM-DD`); the first of this month by default. */
+                from?: string;
+                /** @description Last day (`YYYY-MM-DD`); today by default. */
+                to?: string;
+            };
+            header?: never;
+            path: {
+                facility_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["List_DrugClaimEntry"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
     deleteBpjsLetter: {
         parameters: {
             query?: never;
@@ -24749,6 +24981,13 @@ export interface operations {
                 /** @description PCare: 01 diabetes, 02 hypertension. */
                 club?: string;
                 date?: string;
+                /** @description Apotek Online: 0 not verified, 1 verified. */
+                drug_claim_status?: string;
+                /**
+                 * @description Apotek Online: 1 back-referral programme, 2 chronic, 3 chemotherapy;
+                 *     0 for all where BPJS allows it.
+                 */
+                drug_kind?: string;
                 facility_type?: string;
                 from?: string;
                 /** @description PCare: `true` or `false`. */
@@ -36711,6 +36950,144 @@ export interface operations {
                 };
             };
             404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    getDrugClaim: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                facility_id: string;
+                prescription_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PrescriptionClaim"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    sendDrugClaim: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                facility_id: string;
+                prescription_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DrugClaimInput"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PrescriptionClaim"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    deleteDrugClaim: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                facility_id: string;
+                prescription_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SepDeleteInput"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PrescriptionClaim"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            422: {
                 headers: {
                     [name: string]: unknown;
                 };

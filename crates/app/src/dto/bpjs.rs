@@ -345,6 +345,13 @@ pub struct BpjsLookupQuery {
     pub facility_type: Option<String>,
     #[serde(default)]
     pub special: Option<String>,
+    /// Apotek Online: 1 back-referral programme, 2 chronic, 3 chemotherapy;
+    /// 0 for all where BPJS allows it.
+    #[serde(default)]
+    pub drug_kind: Option<String>,
+    /// Apotek Online: 0 not verified, 1 verified.
+    #[serde(default)]
+    pub drug_claim_status: Option<String>,
     /// PCare: 01 diabetes, 02 hypertension.
     #[serde(default)]
     pub club: Option<String>,

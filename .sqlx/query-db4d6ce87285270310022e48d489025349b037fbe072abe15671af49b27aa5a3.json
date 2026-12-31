@@ -1,0 +1,15 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "DELETE FROM integration.drug_claim WHERE facility_id = $1 AND prescription_id = $2",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "db4d6ce87285270310022e48d489025349b037fbe072abe15671af49b27aa5a3"
+}

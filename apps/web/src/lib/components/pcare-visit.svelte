@@ -223,7 +223,7 @@
 						<li class="flex flex-wrap items-center gap-2">
 							{i.name}
 							<Badge tone={i.state === 'sent' ? 'success' : 'danger'}>
-								{t(`bpjs.pcare_item.${i.state}`)}
+								{t(`bpjs.sent_state.${i.state}`)}
 							</Badge>
 							{#if i.message}<span class="text-muted-foreground">{i.message}</span>{/if}
 						</li>
