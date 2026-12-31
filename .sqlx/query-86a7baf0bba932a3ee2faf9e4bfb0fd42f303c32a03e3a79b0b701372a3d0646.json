@@ -1,0 +1,95 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "WITH due AS (\n               SELECT v.id FROM visit.visit v\n               WHERE v.facility_id = $1 AND v.visit_date = $2\n                 AND NOT EXISTS (SELECT FROM inpatient.admission a WHERE a.visit_id = v.id)\n               UNION ALL\n               -- An inpatient stay is billed on the day of discharge.\n               SELECT a.visit_id FROM inpatient.admission a\n               WHERE a.facility_id = $1\n                 AND a.discharged_at >= core.day_start($1, $2)\n                 AND a.discharged_at < core.day_start($1, $2::date + 1))\n           SELECT v.id AS visit_id, v.patient_id, p.mrn, p.full_name AS patient_name, v.payer,\n                  u.name AS unit_name, v.queue_code, v.status AS visit_status,\n                  rx.status AS \"prescription_status?\", i.id AS \"invoice_id?\",\n                  i.number AS \"invoice_number?\", i.status AS \"invoice_status?\",\n                  i.total AS \"total?\"\n           FROM due\n           JOIN visit.visit v ON v.id = due.id\n           JOIN patient.patient p ON p.id = v.patient_id\n           JOIN core.unit u ON u.id = v.unit_id\n           LEFT JOIN LATERAL (\n               SELECT status FROM emr.prescription\n               WHERE visit_id = v.id\n               ORDER BY status IN ('submitted', 'reviewed') DESC, created_at DESC LIMIT 1\n           ) rx ON true\n           LEFT JOIN billing.invoice i ON i.visit_id = v.id AND i.status <> 'void'\n           WHERE v.status NOT IN ('cancelled', 'skipped')\n           ORDER BY v.registered_at",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "visit_id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 1,
+        "name": "patient_id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 2,
+        "name": "mrn",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 3,
+        "name": "patient_name",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 4,
+        "name": "payer",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 5,
+        "name": "unit_name",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 6,
+        "name": "queue_code",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 7,
+        "name": "visit_status",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 8,
+        "name": "prescription_status?",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 9,
+        "name": "invoice_id?",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 10,
+        "name": "invoice_number?",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 11,
+        "name": "invoice_status?",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 12,
+        "name": "total?",
+        "type_info": "Numeric"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Date"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false
+    ]
+  },
+  "hash": "86a7baf0bba932a3ee2faf9e4bfb0fd42f303c32a03e3a79b0b701372a3d0646"
+}

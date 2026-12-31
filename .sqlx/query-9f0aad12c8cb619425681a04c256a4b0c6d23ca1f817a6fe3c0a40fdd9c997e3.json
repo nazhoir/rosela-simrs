@@ -1,0 +1,30 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT count(*) AS \"seen!\",\n                  count(*) FILTER (WHERE NOT EXISTS (\n                      SELECT FROM visit.visit e\n                      WHERE e.patient_id = seen.patient_id AND e.facility_id = $1\n                        AND e.status <> 'cancelled' AND e.visit_date < $2)) AS \"new!\"\n           FROM (SELECT DISTINCT patient_id FROM visit.visit\n                 WHERE facility_id = $1 AND status <> 'cancelled'\n                   AND visit_date BETWEEN $2 AND $3) seen",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "seen!",
+        "type_info": "Int8"
+      },
+      {
+        "ordinal": 1,
+        "name": "new!",
+        "type_info": "Int8"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Date",
+        "Date"
+      ]
+    },
+    "nullable": [
+      null,
+      null
+    ]
+  },
+  "hash": "9f0aad12c8cb619425681a04c256a4b0c6d23ca1f817a6fe3c0a40fdd9c997e3"
+}

@@ -92,14 +92,14 @@ pub async fn patients(
     to: Date,
 ) -> sqlx::Result<(i64, i64)> {
     let r = sqlx::query!(
-        r#"WITH firsts AS (
-               SELECT patient_id, min(visit_date) AS first, bool_or(visit_date BETWEEN $2 AND $3) AS seen
-               FROM visit.visit
-               WHERE facility_id = $1 AND status <> 'cancelled' AND visit_date <= $3
-               GROUP BY patient_id)
-           SELECT count(*) FILTER (WHERE seen) AS "seen!",
-                  count(*) FILTER (WHERE first BETWEEN $2 AND $3) AS "new!"
-           FROM firsts"#,
+        r#"SELECT count(*) AS "seen!",
+                  count(*) FILTER (WHERE NOT EXISTS (
+                      SELECT FROM visit.visit e
+                      WHERE e.patient_id = seen.patient_id AND e.facility_id = $1
+                        AND e.status <> 'cancelled' AND e.visit_date < $2)) AS "new!"
+           FROM (SELECT DISTINCT patient_id FROM visit.visit
+                 WHERE facility_id = $1 AND status <> 'cancelled'
+                   AND visit_date BETWEEN $2 AND $3) seen"#,
         facility_id,
         from,
         to
@@ -184,14 +184,16 @@ pub async fn services(
 ) -> sqlx::Result<Services> {
     sqlx::query_as!(
         Services,
-        r#"WITH f AS (SELECT time_zone FROM core.facility WHERE id = $1)
-           SELECT
-             (SELECT count(*) FROM lab.order o, f WHERE o.facility_id = $1 AND o.status <> 'cancelled'
-                AND (o.ordered_at AT TIME ZONE f.time_zone)::date BETWEEN $2 AND $3) AS "lab_orders!",
-             (SELECT count(*) FROM radiology.order o, f WHERE o.facility_id = $1 AND o.status <> 'cancelled'
-                AND (o.ordered_at AT TIME ZONE f.time_zone)::date BETWEEN $2 AND $3) AS "radiology_orders!",
-             (SELECT count(*) FROM pharmacy.dispense d, f WHERE d.facility_id = $1
-                AND (d.dispensed_at AT TIME ZONE f.time_zone)::date BETWEEN $2 AND $3) AS "dispenses!""#,
+        r#"SELECT
+             (SELECT count(*) FROM lab.order o WHERE o.facility_id = $1 AND o.status <> 'cancelled'
+                AND o.ordered_at >= core.day_start($1, $2)
+                AND o.ordered_at < core.day_start($1, $3::date + 1)) AS "lab_orders!",
+             (SELECT count(*) FROM radiology.order o WHERE o.facility_id = $1 AND o.status <> 'cancelled'
+                AND o.ordered_at >= core.day_start($1, $2)
+                AND o.ordered_at < core.day_start($1, $3::date + 1)) AS "radiology_orders!",
+             (SELECT count(*) FROM pharmacy.dispense d WHERE d.facility_id = $1
+                AND d.dispensed_at >= core.day_start($1, $2)
+                AND d.dispensed_at < core.day_start($1, $3::date + 1)) AS "dispenses!""#,
         facility_id,
         from,
         to
@@ -209,9 +211,10 @@ pub async fn receipts(
 ) -> sqlx::Result<(i64, Decimal)> {
     let r = sqlx::query!(
         r#"SELECT count(*) AS "count!", coalesce(sum(i.total), 0) AS "total!"
-           FROM billing.invoice i JOIN core.facility f ON f.id = i.facility_id
+           FROM billing.invoice i
            WHERE i.facility_id = $1 AND i.status = 'paid'
-             AND (i.paid_at AT TIME ZONE f.time_zone)::date BETWEEN $2 AND $3"#,
+             AND i.paid_at >= core.day_start($1, $2)
+             AND i.paid_at < core.day_start($1, $3::date + 1)"#,
         facility_id,
         from,
         to

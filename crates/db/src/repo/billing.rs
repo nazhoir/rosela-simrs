@@ -508,27 +508,32 @@ pub async fn cashier_day(
 ) -> sqlx::Result<Vec<CashierRow>> {
     sqlx::query_as!(
         CashierRow,
-        r#"SELECT v.id AS visit_id, v.patient_id, p.mrn, p.full_name AS patient_name, v.payer,
+        r#"WITH due AS (
+               SELECT v.id FROM visit.visit v
+               WHERE v.facility_id = $1 AND v.visit_date = $2
+                 AND NOT EXISTS (SELECT FROM inpatient.admission a WHERE a.visit_id = v.id)
+               UNION ALL
+               -- An inpatient stay is billed on the day of discharge.
+               SELECT a.visit_id FROM inpatient.admission a
+               WHERE a.facility_id = $1
+                 AND a.discharged_at >= core.day_start($1, $2)
+                 AND a.discharged_at < core.day_start($1, $2::date + 1))
+           SELECT v.id AS visit_id, v.patient_id, p.mrn, p.full_name AS patient_name, v.payer,
                   u.name AS unit_name, v.queue_code, v.status AS visit_status,
                   rx.status AS "prescription_status?", i.id AS "invoice_id?",
                   i.number AS "invoice_number?", i.status AS "invoice_status?",
                   i.total AS "total?"
-           FROM visit.visit v
+           FROM due
+           JOIN visit.visit v ON v.id = due.id
            JOIN patient.patient p ON p.id = v.patient_id
            JOIN core.unit u ON u.id = v.unit_id
-           JOIN core.facility f ON f.id = v.facility_id
            LEFT JOIN LATERAL (
                SELECT status FROM emr.prescription
                WHERE visit_id = v.id
                ORDER BY status IN ('submitted', 'reviewed') DESC, created_at DESC LIMIT 1
            ) rx ON true
-           LEFT JOIN inpatient.admission a ON a.visit_id = v.id
            LEFT JOIN billing.invoice i ON i.visit_id = v.id AND i.status <> 'void'
-           WHERE v.facility_id = $1
-             AND v.status NOT IN ('cancelled', 'skipped')
-             -- An inpatient stay is billed on the day of discharge.
-             AND CASE WHEN a.visit_id IS NULL THEN v.visit_date = $2
-                      ELSE (a.discharged_at AT TIME ZONE f.time_zone)::date = $2 END
+           WHERE v.status NOT IN ('cancelled', 'skipped')
            ORDER BY v.registered_at"#,
         facility_id,
         day
@@ -547,9 +552,9 @@ pub async fn received_on(
         r#"SELECT pm.method, count(*) AS "count!", coalesce(sum(pm.amount), 0) AS "amount!"
            FROM billing.payment pm
            JOIN billing.invoice i ON i.id = pm.invoice_id
-           JOIN core.facility f ON f.id = pm.facility_id
            WHERE pm.facility_id = $1 AND i.status = 'paid'
-             AND (pm.received_at AT TIME ZONE f.time_zone)::date = $2
+             AND pm.received_at >= core.day_start($1, $2)
+             AND pm.received_at < core.day_start($1, $2::date + 1)
            GROUP BY pm.method ORDER BY pm.method"#,
         facility_id,
         day

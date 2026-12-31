@@ -216,6 +216,96 @@ async fn row_level_security_keeps_facilities_apart(pool: PgPool) {
     assert!(res.is_err());
 }
 
+/// The look-up by name runs as the owner, so it must check the facility
+/// itself; and every query depends on the policy function being inlined.
+#[sqlx::test(migrations = "../../migrations")]
+async fn patient_names_are_found_with_an_index_and_only_in_the_own_facility(pool: PgPool) {
+    let (_app, router) = app(pool.clone()).await;
+    let mut c = Client::new(router);
+    let facility_a = setup_and_login(&mut c).await;
+    let res = c
+        .post(
+            "/api/v1/facilities",
+            json!({ "code": "RS-B", "name": "RS B", "kind": "hospital_c" }),
+        )
+        .await;
+    let facility_b = res.body["id"].as_str().unwrap().to_owned();
+    for f in [&facility_a, &facility_b] {
+        sqlx::query(
+            "INSERT INTO patient.patient (id, facility_id, mrn, nik_absent_reason, full_name,
+                                          birth_date, sex)
+             VALUES (gen_random_uuid(), $1::uuid, '00-00-00-01', 'unidentified', 'Siti Rahayu', '1990-01-01', 'female')",
+        )
+        .bind(f)
+        .execute(&pool)
+        .await
+        .unwrap();
+    }
+
+    let runtime = runtime_pool(&pool).await;
+    let found = |scope: Option<String>, facility: String| {
+        let runtime = runtime.clone();
+        async move {
+            let mut tx = runtime.begin().await.unwrap();
+            if let Some(f) = scope {
+                rosela_db::scope_to_facility(&mut tx, f.parse().unwrap())
+                    .await
+                    .unwrap();
+            }
+            sqlx::query_scalar::<_, i64>(
+                "SELECT count(*) FROM patient.ids_by_name($1::uuid, 'rahayu')",
+            )
+            .bind(facility)
+            .fetch_one(&mut *tx)
+            .await
+            .unwrap()
+        }
+    };
+    let (a, b) = (facility_a, facility_b);
+    assert_eq!(found(Some(a.clone()), a.clone()).await, 1);
+    assert_eq!(found(Some(a.clone()), b.clone()).await, 0);
+    assert_eq!(found(None, a.clone()).await, 0);
+
+    // A SET clause or a sub-select in the policy function would make it a
+    // call per row again. When it is inlined the plan does not name it.
+    let mut tx = runtime.begin().await.unwrap();
+    let plan: Vec<String> = sqlx::query_scalar("EXPLAIN SELECT * FROM patient.patient")
+        .fetch_all(&mut *tx)
+        .await
+        .unwrap();
+    let plan = plan.join("\n");
+    assert!(plan.contains("current_setting"), "{plan}");
+    assert!(!plan.contains("in_facility_scope"), "{plan}");
+}
+
+/// With a generic plan, a list with optional filters reads whole tables.
+#[sqlx::test(migrations = "../../migrations")]
+async fn queries_are_planned_for_their_values(pool: PgPool) {
+    use sqlx::ConnectOptions;
+    let url = pool.connect_options().to_url_lossy();
+    let db = rosela_db::connect(url.as_str(), 1).await.unwrap();
+    let mode: String = sqlx::query_scalar("SHOW plan_cache_mode")
+        .fetch_one(&db)
+        .await
+        .unwrap();
+    assert_eq!(mode, "force_custom_plan");
+}
+
+/// A day of the facility, as an instant range.
+#[sqlx::test(migrations = "../../migrations")]
+async fn a_day_starts_at_midnight_in_the_facility(pool: PgPool) {
+    let (_app, router) = app(pool.clone()).await;
+    let mut c = Client::new(router);
+    let facility = setup_and_login(&mut c).await;
+    let start: time::OffsetDateTime =
+        sqlx::query_scalar("SELECT core.day_start($1::uuid, '2026-12-31')")
+            .bind(&facility)
+            .fetch_one(&pool)
+            .await
+            .unwrap();
+    assert_eq!(start, datetime!(2026-12-30 17:00 UTC));
+}
+
 #[sqlx::test(migrator = "rosela_db::MIGRATOR")]
 async fn migrate_prepares_a_runtime_login_role(pool: PgPool) {
     let role = "rosela_api_test";
