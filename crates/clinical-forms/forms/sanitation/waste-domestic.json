@@ -1,0 +1,57 @@
+{
+	"code": "waste_domestic",
+	"title": "Limbah padat domestik",
+	"category": "sanitation",
+	"group": "Kesehatan lingkungan",
+	"sources": [
+		{
+			"citation": "Permenkes No. 2 Tahun 2023 tentang Peraturan Pelaksanaan Peraturan Pemerintah No. 66 Tahun 2014 tentang Kesehatan Lingkungan"
+		}
+	],
+	"sections": [
+		{
+			"title": "Limbah",
+			"items": [
+				{
+					"id": "weight",
+					"label": "Berat",
+					"kind": "number",
+					"unit": "kg",
+					"min": 0,
+					"max": 100000,
+					"decimals": 2
+				},
+				{
+					"id": "kind",
+					"label": "Jenis",
+					"kind": "choice",
+					"options": [
+						{
+							"value": "organic",
+							"label": "Organik"
+						},
+						{
+							"value": "inorganic",
+							"label": "Anorganik"
+						},
+						{
+							"value": "recycled",
+							"label": "Daur ulang"
+						},
+						{
+							"value": "residual",
+							"label": "Residu"
+						}
+					]
+				},
+				{
+					"id": "note",
+					"label": "Keterangan",
+					"kind": "long_text",
+					"optional": true
+				}
+			]
+		}
+	],
+	"scope": "facility"
+}

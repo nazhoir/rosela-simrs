@@ -1,0 +1,58 @@
+{
+	"code": "waste_medical_liquid",
+	"title": "Limbah cair B3 medis",
+	"category": "sanitation",
+	"group": "Kesehatan lingkungan",
+	"sources": [
+		{
+			"citation": "Permenkes No. 18 Tahun 2020 tentang Pengelolaan Limbah Medis Fasilitas Pelayanan Kesehatan Berbasis Wilayah"
+		}
+	],
+	"sections": [
+		{
+			"title": "Limbah",
+			"items": [
+				{
+					"id": "volume",
+					"label": "Volume",
+					"kind": "number",
+					"unit": "L",
+					"min": 0,
+					"max": 1000000,
+					"decimals": 2
+				},
+				{
+					"id": "kind",
+					"label": "Jenis",
+					"kind": "text"
+				},
+				{
+					"id": "handling",
+					"label": "Penanganan",
+					"kind": "choice",
+					"options": [
+						{
+							"value": "ipal",
+							"label": "Diolah di IPAL"
+						},
+						{
+							"value": "third_party",
+							"label": "Diangkut pihak ketiga"
+						},
+						{
+							"value": "stored",
+							"label": "Disimpan di TPS"
+						}
+					]
+				},
+				{
+					"id": "note",
+					"label": "Keterangan",
+					"kind": "long_text",
+					"optional": true
+				}
+			]
+		}
+	],
+	"scope": "facility"
+}

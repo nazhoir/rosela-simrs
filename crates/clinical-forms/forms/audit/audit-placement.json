@@ -1,0 +1,149 @@
+{
+	"code": "audit_placement",
+	"title": "Audit penempatan pasien",
+	"category": "audit",
+	"group": "Audit PPI",
+	"sources": [
+		{
+			"citation": "Permenkes No. 27 Tahun 2017 tentang Pedoman Pencegahan dan Pengendalian Infeksi di Fasilitas Pelayanan Kesehatan"
+		}
+	],
+	"sections": [
+		{
+			"title": "Kriteria",
+			"items": [
+				{
+					"id": "assessed",
+					"label": "Risiko penularan dikaji saat masuk",
+					"kind": "choice",
+					"options": [
+						{
+							"value": "yes",
+							"label": "Ya"
+						},
+						{
+							"value": "no",
+							"label": "Tidak"
+						},
+						{
+							"value": "na",
+							"label": "Tidak berlaku"
+						}
+					]
+				},
+				{
+					"id": "isolated",
+					"label": "Pasien menular ditempatkan sesuai cara penularan",
+					"kind": "choice",
+					"options": [
+						{
+							"value": "yes",
+							"label": "Ya"
+						},
+						{
+							"value": "no",
+							"label": "Tidak"
+						},
+						{
+							"value": "na",
+							"label": "Tidak berlaku"
+						}
+					]
+				},
+				{
+					"id": "sign",
+					"label": "Tanda kewaspadaan terpasang",
+					"kind": "choice",
+					"options": [
+						{
+							"value": "yes",
+							"label": "Ya"
+						},
+						{
+							"value": "no",
+							"label": "Tidak"
+						},
+						{
+							"value": "na",
+							"label": "Tidak berlaku"
+						}
+					]
+				},
+				{
+					"id": "distance",
+					"label": "Jarak antar tempat tidur paling sedikit 1 meter",
+					"kind": "choice",
+					"options": [
+						{
+							"value": "yes",
+							"label": "Ya"
+						},
+						{
+							"value": "no",
+							"label": "Tidak"
+						},
+						{
+							"value": "na",
+							"label": "Tidak berlaku"
+						}
+					]
+				},
+				{
+					"id": "equipment",
+					"label": "Alat khusus untuk pasien isolasi",
+					"kind": "choice",
+					"options": [
+						{
+							"value": "yes",
+							"label": "Ya"
+						},
+						{
+							"value": "no",
+							"label": "Tidak"
+						},
+						{
+							"value": "na",
+							"label": "Tidak berlaku"
+						}
+					]
+				},
+				{
+					"id": "education",
+					"label": "Pasien dan pengunjung diberi edukasi",
+					"kind": "choice",
+					"options": [
+						{
+							"value": "yes",
+							"label": "Ya"
+						},
+						{
+							"value": "no",
+							"label": "Tidak"
+						},
+						{
+							"value": "na",
+							"label": "Tidak berlaku"
+						}
+					]
+				},
+				{
+					"id": "note",
+					"label": "Keterangan",
+					"kind": "long_text",
+					"optional": true
+				}
+			]
+		}
+	],
+	"scope": "facility",
+	"measures": [
+		{
+			"id": "compliance",
+			"label": "Kepatuhan",
+			"count": ["assessed", "isolated", "sign", "distance", "equipment", "education"],
+			"of": ["assessed", "isolated", "sign", "distance", "equipment", "education"],
+			"per": 100,
+			"unit": "%"
+		}
+	]
+}

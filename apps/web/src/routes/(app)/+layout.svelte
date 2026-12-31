@@ -98,6 +98,12 @@
 					icon: 'report',
 					perm: 'emr.phrase.manage'
 				},
+				{
+					href: '/(app)/quality',
+					label: t('nav.quality'),
+					icon: 'report',
+					perm: 'quality.record.create'
+				},
 				{ href: '/(app)/visits', label: t('nav.visits'), icon: 'visits', perm: 'visit.visit.read' }
 			]
 		},

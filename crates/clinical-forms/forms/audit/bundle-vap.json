@@ -1,0 +1,180 @@
+{
+	"code": "bundle_vap",
+	"title": "Audit bundle VAP (ventilator)",
+	"category": "audit",
+	"group": "Audit bundle",
+	"sources": [
+		{
+			"citation": "Permenkes No. 27 Tahun 2017 tentang Pedoman Pencegahan dan Pengendalian Infeksi di Fasilitas Pelayanan Kesehatan"
+		},
+		{
+			"citation": "Klompas M, dkk. Strategies to prevent ventilator-associated pneumonia: 2022 update. Infect Control Hosp Epidemiol 2022;43:687-713",
+			"url": "https://pubmed.ncbi.nlm.nih.gov/35589091/"
+		}
+	],
+	"sections": [
+		{
+			"title": "Kriteria",
+			"items": [
+				{
+					"id": "head_up",
+					"label": "Kepala tempat tidur 30 sampai 45 derajat",
+					"kind": "choice",
+					"options": [
+						{
+							"value": "yes",
+							"label": "Ya"
+						},
+						{
+							"value": "no",
+							"label": "Tidak"
+						},
+						{
+							"value": "na",
+							"label": "Tidak berlaku"
+						}
+					]
+				},
+				{
+					"id": "sedation",
+					"label": "Sedasi dan kesiapan ekstubasi dinilai tiap hari",
+					"kind": "choice",
+					"options": [
+						{
+							"value": "yes",
+							"label": "Ya"
+						},
+						{
+							"value": "no",
+							"label": "Tidak"
+						},
+						{
+							"value": "na",
+							"label": "Tidak berlaku"
+						}
+					]
+				},
+				{
+					"id": "oral_care",
+					"label": "Kebersihan mulut tiap hari",
+					"kind": "choice",
+					"options": [
+						{
+							"value": "yes",
+							"label": "Ya"
+						},
+						{
+							"value": "no",
+							"label": "Tidak"
+						},
+						{
+							"value": "na",
+							"label": "Tidak berlaku"
+						}
+					]
+				},
+				{
+					"id": "mobilisation",
+					"label": "Mobilisasi dini",
+					"kind": "choice",
+					"options": [
+						{
+							"value": "yes",
+							"label": "Ya"
+						},
+						{
+							"value": "no",
+							"label": "Tidak"
+						},
+						{
+							"value": "na",
+							"label": "Tidak berlaku"
+						}
+					]
+				},
+				{
+					"id": "circuit",
+					"label": "Sirkuit diganti hanya bila kotor atau rusak",
+					"kind": "choice",
+					"options": [
+						{
+							"value": "yes",
+							"label": "Ya"
+						},
+						{
+							"value": "no",
+							"label": "Tidak"
+						},
+						{
+							"value": "na",
+							"label": "Tidak berlaku"
+						}
+					]
+				},
+				{
+					"id": "cuff",
+					"label": "Tekanan cuff 20 sampai 30 cmH2O",
+					"kind": "choice",
+					"options": [
+						{
+							"value": "yes",
+							"label": "Ya"
+						},
+						{
+							"value": "no",
+							"label": "Tidak"
+						},
+						{
+							"value": "na",
+							"label": "Tidak berlaku"
+						}
+					]
+				},
+				{
+					"id": "hand_hygiene",
+					"label": "Kebersihan tangan",
+					"kind": "choice",
+					"options": [
+						{
+							"value": "yes",
+							"label": "Ya"
+						},
+						{
+							"value": "no",
+							"label": "Tidak"
+						},
+						{
+							"value": "na",
+							"label": "Tidak berlaku"
+						}
+					]
+				},
+				{
+					"id": "note",
+					"label": "Keterangan",
+					"kind": "long_text",
+					"optional": true
+				}
+			]
+		}
+	],
+	"scope": "facility",
+	"measures": [
+		{
+			"id": "compliance",
+			"label": "Kepatuhan",
+			"count": [
+				"head_up",
+				"sedation",
+				"oral_care",
+				"mobilisation",
+				"circuit",
+				"cuff",
+				"hand_hygiene"
+			],
+			"of": ["head_up", "sedation", "oral_care", "mobilisation", "circuit", "cuff", "hand_hygiene"],
+			"per": 100,
+			"unit": "%"
+		}
+	]
+}

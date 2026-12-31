@@ -17,6 +17,7 @@
 mod catalogue;
 mod evaluate;
 mod letter;
+mod measure;
 mod model;
 
 pub use catalogue::{all, digest, find, paths};
@@ -24,7 +25,8 @@ pub use evaluate::{
     Answers, Checked, Evaluation, Invalid, Outcome, ScoreResult, Subject, evaluate,
 };
 pub use letter::{FACTS, Facts, day, render};
+pub use measure::{Rate, Tally, label_of, tally};
 pub use model::{
     Applies, Author, Band, Category, Condition, Definition, Formula, Item, ItemKind, Letter, Level,
-    Opt, PHRASE_LISTS, Paragraph, Points, Rule, Score, Section, Signer, Source,
+    Measure, Opt, PHRASE_LISTS, Paragraph, Points, Rule, Scope, Score, Section, Signer, Source,
 };

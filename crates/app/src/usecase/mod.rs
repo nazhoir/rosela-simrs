@@ -26,6 +26,7 @@ pub mod payments;
 pub mod pharmacy;
 pub mod phrases;
 pub mod portal;
+pub mod quality;
 pub mod queue;
 pub mod radiology;
 pub mod report;

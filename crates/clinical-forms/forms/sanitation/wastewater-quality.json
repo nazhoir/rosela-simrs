@@ -1,0 +1,161 @@
+{
+	"code": "wastewater_quality",
+	"title": "Mutu air limbah",
+	"category": "sanitation",
+	"group": "Kesehatan lingkungan",
+	"sources": [
+		{
+			"citation": "Permen LHK No. P.68/MENLHK/SETJEN/KUM.1/8/2016 tentang Baku Mutu Air Limbah Domestik"
+		},
+		{
+			"citation": "Permenkes No. 2 Tahun 2023 tentang Peraturan Pelaksanaan Peraturan Pemerintah No. 66 Tahun 2014 tentang Kesehatan Lingkungan"
+		}
+	],
+	"sections": [
+		{
+			"title": "Hasil uji",
+			"items": [
+				{
+					"id": "sampling_point",
+					"label": "Titik sampel",
+					"kind": "text"
+				},
+				{
+					"id": "ph",
+					"label": "pH",
+					"kind": "number",
+					"unit": "pH",
+					"min": 0,
+					"max": 14,
+					"decimals": 2
+				},
+				{
+					"id": "bod",
+					"label": "BOD",
+					"kind": "number",
+					"unit": "mg/L",
+					"min": 0,
+					"max": 10000,
+					"decimals": 2
+				},
+				{
+					"id": "cod",
+					"label": "COD",
+					"kind": "number",
+					"unit": "mg/L",
+					"min": 0,
+					"max": 10000,
+					"decimals": 2
+				},
+				{
+					"id": "tss",
+					"label": "TSS",
+					"kind": "number",
+					"unit": "mg/L",
+					"min": 0,
+					"max": 10000,
+					"decimals": 2
+				},
+				{
+					"id": "oil",
+					"label": "Minyak dan lemak",
+					"kind": "number",
+					"unit": "mg/L",
+					"min": 0,
+					"max": 10000,
+					"decimals": 2
+				},
+				{
+					"id": "ammonia",
+					"label": "Amonia",
+					"kind": "number",
+					"unit": "mg/L",
+					"min": 0,
+					"max": 10000,
+					"decimals": 2
+				},
+				{
+					"id": "coliform",
+					"label": "Total coliform",
+					"kind": "number",
+					"unit": "jumlah/100 mL",
+					"min": 0,
+					"max": 100000000
+				},
+				{
+					"id": "discharge",
+					"label": "Debit",
+					"kind": "number",
+					"unit": "m³/hari",
+					"min": 0,
+					"max": 100000,
+					"optional": true,
+					"decimals": 2
+				},
+				{
+					"id": "laboratory",
+					"label": "Laboratorium penguji",
+					"kind": "text",
+					"optional": true
+				},
+				{
+					"id": "note",
+					"label": "Keterangan",
+					"kind": "long_text",
+					"optional": true
+				}
+			]
+		}
+	],
+	"conclusions": [
+		{
+			"when": {
+				"any": [
+					{
+						"item": "ph",
+						"lt": 6
+					},
+					{
+						"item": "ph",
+						"gte": 9.01
+					},
+					{
+						"item": "bod",
+						"gte": 30.01
+					},
+					{
+						"item": "cod",
+						"gte": 100.01
+					},
+					{
+						"item": "tss",
+						"gte": 30.01
+					},
+					{
+						"item": "oil",
+						"gte": 5.01
+					},
+					{
+						"item": "ammonia",
+						"gte": 10.01
+					},
+					{
+						"item": "coliform",
+						"gte": 3001
+					}
+				]
+			},
+			"label": "Melebihi baku mutu",
+			"level": "high",
+			"advice": "Periksa IPAL dan ulangi uji."
+		},
+		{
+			"when": {
+				"otherwise": true
+			},
+			"label": "Memenuhi baku mutu",
+			"level": "normal"
+		}
+	],
+	"scope": "facility"
+}

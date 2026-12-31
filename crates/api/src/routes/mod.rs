@@ -23,6 +23,7 @@ pub mod patients;
 pub mod payments;
 pub mod pharmacy;
 pub mod portal;
+pub mod quality;
 pub mod queue;
 pub mod radiology;
 pub mod report;
@@ -71,6 +72,7 @@ pub fn v1() -> Router<App> {
         pharmacy::routes(),
         portal::routes(),
         queue::routes(),
+        quality::routes(),
         radiology::routes(),
         report::routes(),
         rounds::routes(),

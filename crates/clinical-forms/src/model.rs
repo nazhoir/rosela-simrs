@@ -26,10 +26,30 @@ pub enum Category {
     Consent,
     /// Statements that a doctor or the facility gives out.
     Letter,
+    /// Patient safety incidents and accidents at work.
+    Incident,
+    /// Whether a unit or a member of staff works as agreed.
+    Audit,
+    /// Healthcare associated infections.
+    Surveillance,
+    /// Water, waste and pests.
+    Sanitation,
+}
+
+/// What a record of the form belongs to.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default, Serialize, Deserialize, ToSchema)]
+#[serde(rename_all = "snake_case")]
+#[schema(as = FormScope)]
+pub enum Scope {
+    /// A visit of a patient, in the medical record.
+    #[default]
+    Visit,
+    /// A day in the facility, for quality and safety.
+    Facility,
 }
 
 impl Category {
-    pub const ALL: [Category; 9] = [
+    pub const ALL: [Category; 13] = [
         Category::Screening,
         Category::Assessment,
         Category::Monitoring,
@@ -39,6 +59,10 @@ impl Category {
         Category::Care,
         Category::Consent,
         Category::Letter,
+        Category::Incident,
+        Category::Audit,
+        Category::Surveillance,
+        Category::Sanitation,
     ];
 
     pub fn as_str(self) -> &'static str {
@@ -52,6 +76,10 @@ impl Category {
             Category::Care => "care",
             Category::Consent => "consent",
             Category::Letter => "letter",
+            Category::Incident => "incident",
+            Category::Audit => "audit",
+            Category::Surveillance => "surveillance",
+            Category::Sanitation => "sanitation",
         }
     }
 
@@ -169,6 +197,8 @@ pub struct Definition {
     pub group: String,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub description: Option<String>,
+    #[serde(default, skip_serializing_if = "is_visit")]
+    pub scope: Scope,
     #[serde(default)]
     pub author: Author,
     /// The wording belongs to someone else, so the form takes scores only.
@@ -194,9 +224,32 @@ pub struct Definition {
     /// The text that is printed instead of the questions and answers.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub letter: Option<Letter>,
+    /// Rates over many records, such as compliance or infections per 1,000
+    /// device days.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub measures: Vec<Measure>,
     /// Who signs besides the author.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub signers: Vec<Signer>,
+}
+
+fn is_visit(scope: &Scope) -> bool {
+    *scope == Scope::Visit
+}
+
+/// `count` over `of`, times `per`. A number counts as it is. A question
+/// answered yes counts one; in `of` so does one answered no, and one that
+/// does not apply counts nowhere.
+#[derive(Debug, Clone, Serialize, Deserialize, ToSchema)]
+#[serde(deny_unknown_fields)]
+#[schema(as = FormMeasure)]
+pub struct Measure {
+    pub id: String,
+    pub label: String,
+    pub count: Vec<String>,
+    pub of: Vec<String>,
+    pub per: u32,
+    pub unit: String,
 }
 
 /// A letter or a form to agree to, as people read it.
