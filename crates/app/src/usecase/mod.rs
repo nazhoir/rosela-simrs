@@ -35,6 +35,7 @@ pub mod sso;
 pub mod sso_provider;
 pub mod statistics;
 pub mod stock;
+pub mod supply;
 pub mod surgery;
 pub mod telemetry;
 pub mod terminology;

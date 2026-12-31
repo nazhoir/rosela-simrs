@@ -294,7 +294,16 @@ async fn who_may_count_what(pool: PgPool) {
         DATASETS.len()
     );
     let seen = pharmacist.get(&datasets).await;
-    assert_eq!(codes(&seen.body), ["drugs", "stock", "purchases"]);
+    assert_eq!(
+        codes(&seen.body),
+        [
+            "drugs",
+            "stock",
+            "purchases",
+            "supplies",
+            "supply_documents"
+        ]
+    );
     // What the facility pays for its drugs is for finance.
     assert!(!seen.body.to_string().contains("\"margin\""));
     let res = pharmacist
@@ -303,7 +312,7 @@ async fn who_may_count_what(pool: PgPool) {
     assert_eq!(res.status, StatusCode::FORBIDDEN);
     assert_eq!(
         codes(&accountant.get(&datasets).await.body),
-        ["income", "payments"]
+        ["income", "payments", "supplies", "supply_documents"]
     );
     assert_eq!(cashier.get(&datasets).await.status, StatusCode::FORBIDDEN);
     let res = accountant

@@ -3,7 +3,7 @@
 There are two kinds:
 
 - **Laporan RS**: the fixed forms of the ministry (RL 3.1, 4a, 4b, 5), see [phase 3](phase-3.md).
-- **Susun laporan** (`/reports/pivot`): records counted by whatever the user picks, with 144
+- **Susun laporan** (`/reports/pivot`): records counted by whatever the user picks, with 171
   ready-made reports to start from. This page is about these.
 
 ## How a report is made
@@ -21,6 +21,7 @@ period, up to five dimensions for the rows, one across, up to eight measures, an
 | `drugs` | a line of a prescription handed out, with what it cost |
 | `stock`, `purchases` | a stock movement, a line of a receipt |
 | `income`, `payments` | a line of an invoice that is not void, a payment |
+| `supplies`, `supply_documents` | a movement of supplies, a line of a request, order or other document |
 | `meals` | a meal of an inpatient |
 
 Datasets, dimensions and measures are constants in `crates/db/src/repo/pivot.rs`. A request names
@@ -37,8 +38,9 @@ To add a ready-made report, add it to `apps/web/src/lib/report-presets.json`. Th
 
 | Needs | Datasets |
 | --- | --- |
-| `report.statistics.read` | everything but `income` and `payments` |
+| `report.statistics.read` | everything but money and supplies |
 | `pharmacy.stock.read` | `drugs`, `stock`, `purchases` |
+| `supply.stock.read` | `supplies`, `supply_documents` |
 | `finance.report.read` | `income`, `payments`, and what drugs cost |
 
 Patients are only named to those who may read patients and, for clinical datasets, medical records.

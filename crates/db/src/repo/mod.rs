@@ -27,6 +27,7 @@ pub mod satusehat;
 pub mod sso_provider;
 pub mod stats;
 pub mod stock;
+pub mod supply;
 pub mod surgery;
 pub mod telemetry;
 pub mod terminology;

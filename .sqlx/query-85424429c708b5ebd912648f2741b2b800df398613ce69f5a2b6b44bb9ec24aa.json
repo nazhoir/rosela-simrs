@@ -1,0 +1,17 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE supply.document SET status = $2, decided_by_name = $3, decided_at = now(),\n                decision_note = $4\n         WHERE id = $1",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Text",
+        "Text",
+        "Text"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "85424429c708b5ebd912648f2741b2b800df398613ce69f5a2b6b44bb9ec24aa"
+}

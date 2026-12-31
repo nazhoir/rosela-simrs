@@ -1,0 +1,83 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT l.id, l.item_id, l.drug_id, coalesce(i.code, g.code) AS \"code!\",\n                  coalesce(i.name, g.name) AS \"name!\", coalesce(i.unit, g.unit) AS \"unit!\",\n                  l.quantity, l.approved, l.before, l.unit_cost,\n                  (SELECT coalesce(sum(n.quantity), 0) FROM supply.line n\n                   JOIN supply.document d ON d.id = n.document_id\n                   WHERE d.source_id = l.document_id AND d.status <> 'cancelled'\n                     AND (n.item_id = l.item_id OR n.drug_id = l.drug_id)) AS \"fulfilled!\"\n           FROM supply.line l\n           LEFT JOIN supply.item i ON i.id = l.item_id\n           LEFT JOIN pharmacy.drug g ON g.id = l.drug_id\n           WHERE l.facility_id = $1 AND l.document_id = $2 ORDER BY l.position",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 1,
+        "name": "item_id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 2,
+        "name": "drug_id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 3,
+        "name": "code!",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 4,
+        "name": "name!",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 5,
+        "name": "unit!",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 6,
+        "name": "quantity",
+        "type_info": "Numeric"
+      },
+      {
+        "ordinal": 7,
+        "name": "approved",
+        "type_info": "Numeric"
+      },
+      {
+        "ordinal": 8,
+        "name": "before",
+        "type_info": "Numeric"
+      },
+      {
+        "ordinal": 9,
+        "name": "unit_cost",
+        "type_info": "Numeric"
+      },
+      {
+        "ordinal": 10,
+        "name": "fulfilled!",
+        "type_info": "Numeric"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false,
+      true,
+      true,
+      null,
+      null,
+      null,
+      false,
+      true,
+      true,
+      false,
+      null
+    ]
+  },
+  "hash": "0f70d8bd4d707e19fbdccec61a594b7676901df3f89a835ceda52e0388f5ff2c"
+}

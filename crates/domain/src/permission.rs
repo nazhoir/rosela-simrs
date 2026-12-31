@@ -69,6 +69,10 @@ pub mod codes {
     pub const BPJS_PARTICIPANT_READ: &str = "bpjs.participant.read";
     pub const BPJS_SEP_MANAGE: &str = "bpjs.sep.manage";
     pub const BPJS_CONTROL_CREATE: &str = "bpjs.control.create";
+    pub const SUPPLY_READ: &str = "supply.stock.read";
+    pub const SUPPLY_MANAGE: &str = "supply.stock.manage";
+    pub const SUPPLY_REQUEST: &str = "supply.request.create";
+    pub const SUPPLY_APPROVE: &str = "supply.document.approve";
     pub const REPORT_STATISTICS: &str = "report.statistics.read";
     pub const WARD_MANAGE: &str = "inpatient.ward.manage";
     pub const ADMISSION_MANAGE: &str = "inpatient.admission.manage";
@@ -159,6 +163,10 @@ pub mod codes {
         BPJS_PARTICIPANT_READ,
         BPJS_SEP_MANAGE,
         BPJS_CONTROL_CREATE,
+        SUPPLY_READ,
+        SUPPLY_MANAGE,
+        SUPPLY_REQUEST,
+        SUPPLY_APPROVE,
         REPORT_STATISTICS,
         WARD_MANAGE,
         ADMISSION_MANAGE,

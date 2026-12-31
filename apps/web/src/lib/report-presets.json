@@ -1895,5 +1895,460 @@
 		"rows": ["ward"],
 		"measures": ["meals"],
 		"column": "meal_status"
+	},
+	{
+		"group": "Logistik",
+		"title": "Sirkulasi barang nonmedis",
+		"dataset": "supplies",
+		"rows": ["item"],
+		"measures": ["quantity_in", "quantity_out", "quantity_net"],
+		"filters": [
+			{
+				"dimension": "logistics",
+				"values": ["general"]
+			}
+		]
+	},
+	{
+		"group": "Logistik",
+		"title": "Penerimaan barang nonmedis per pemasok per bulan",
+		"dataset": "supplies",
+		"rows": ["supplier"],
+		"column": "month",
+		"measures": ["value"],
+		"filters": [
+			{
+				"dimension": "logistics",
+				"values": ["general"]
+			},
+			{
+				"dimension": "document_kind",
+				"values": ["receipt"]
+			}
+		]
+	},
+	{
+		"group": "Logistik",
+		"title": "Pengeluaran barang nonmedis per unit",
+		"dataset": "supplies",
+		"rows": ["unit", "item"],
+		"measures": ["quantity_out", "value"],
+		"filters": [
+			{
+				"dimension": "logistics",
+				"values": ["general"]
+			},
+			{
+				"dimension": "document_kind",
+				"values": ["issue"]
+			}
+		]
+	},
+	{
+		"group": "Logistik",
+		"title": "Pengeluaran barang nonmedis per hari",
+		"dataset": "supplies",
+		"rows": ["item"],
+		"column": "day",
+		"measures": ["quantity_out"],
+		"filters": [
+			{
+				"dimension": "logistics",
+				"values": ["general"]
+			},
+			{
+				"dimension": "document_kind",
+				"values": ["issue"]
+			}
+		]
+	},
+	{
+		"group": "Logistik",
+		"title": "Biaya pengadaan barang nonmedis per bulan",
+		"dataset": "supplies",
+		"rows": ["item_kind", "item"],
+		"column": "month",
+		"measures": ["value"],
+		"filters": [
+			{
+				"dimension": "logistics",
+				"values": ["general"]
+			},
+			{
+				"dimension": "document_kind",
+				"values": ["receipt"]
+			}
+		]
+	},
+	{
+		"group": "Logistik",
+		"title": "Ringkasan pengajuan barang nonmedis",
+		"dataset": "supply_documents",
+		"rows": ["item"],
+		"measures": ["quantity", "quantity_approved", "value", "documents"],
+		"filters": [
+			{
+				"dimension": "logistics",
+				"values": ["general"]
+			},
+			{
+				"dimension": "document_kind",
+				"values": ["proposal"]
+			}
+		]
+	},
+	{
+		"group": "Logistik",
+		"title": "Ringkasan pesanan barang nonmedis",
+		"dataset": "supply_documents",
+		"rows": ["supplier", "item"],
+		"measures": ["quantity", "value"],
+		"filters": [
+			{
+				"dimension": "logistics",
+				"values": ["general"]
+			},
+			{
+				"dimension": "document_kind",
+				"values": ["order"]
+			}
+		]
+	},
+	{
+		"group": "Logistik",
+		"title": "Ringkasan permintaan barang nonmedis per unit",
+		"dataset": "supply_documents",
+		"rows": ["unit", "item"],
+		"measures": ["quantity", "quantity_approved"],
+		"filters": [
+			{
+				"dimension": "logistics",
+				"values": ["general"]
+			},
+			{
+				"dimension": "document_kind",
+				"values": ["request"]
+			}
+		]
+	},
+	{
+		"group": "Logistik",
+		"title": "Ringkasan hibah barang nonmedis",
+		"dataset": "supply_documents",
+		"rows": ["item"],
+		"measures": ["quantity", "value"],
+		"filters": [
+			{
+				"dimension": "logistics",
+				"values": ["general"]
+			},
+			{
+				"dimension": "document_kind",
+				"values": ["grant"]
+			}
+		]
+	},
+	{
+		"group": "Logistik",
+		"title": "Ringkasan retur barang nonmedis ke pemasok",
+		"dataset": "supply_documents",
+		"rows": ["supplier", "item"],
+		"measures": ["quantity", "value"],
+		"filters": [
+			{
+				"dimension": "logistics",
+				"values": ["general"]
+			},
+			{
+				"dimension": "document_kind",
+				"values": ["supplier_return"]
+			}
+		]
+	},
+	{
+		"group": "Logistik",
+		"title": "Sirkulasi barang dapur",
+		"dataset": "supplies",
+		"rows": ["item"],
+		"measures": ["quantity_in", "quantity_out", "quantity_net"],
+		"filters": [
+			{
+				"dimension": "logistics",
+				"values": ["kitchen"]
+			}
+		]
+	},
+	{
+		"group": "Logistik",
+		"title": "Penerimaan barang dapur per pemasok per bulan",
+		"dataset": "supplies",
+		"rows": ["supplier"],
+		"column": "month",
+		"measures": ["value"],
+		"filters": [
+			{
+				"dimension": "logistics",
+				"values": ["kitchen"]
+			},
+			{
+				"dimension": "document_kind",
+				"values": ["receipt"]
+			}
+		]
+	},
+	{
+		"group": "Logistik",
+		"title": "Pengeluaran barang dapur per unit",
+		"dataset": "supplies",
+		"rows": ["unit", "item"],
+		"measures": ["quantity_out", "value"],
+		"filters": [
+			{
+				"dimension": "logistics",
+				"values": ["kitchen"]
+			},
+			{
+				"dimension": "document_kind",
+				"values": ["issue"]
+			}
+		]
+	},
+	{
+		"group": "Logistik",
+		"title": "Pengeluaran barang dapur per hari",
+		"dataset": "supplies",
+		"rows": ["item"],
+		"column": "day",
+		"measures": ["quantity_out"],
+		"filters": [
+			{
+				"dimension": "logistics",
+				"values": ["kitchen"]
+			},
+			{
+				"dimension": "document_kind",
+				"values": ["issue"]
+			}
+		]
+	},
+	{
+		"group": "Logistik",
+		"title": "Biaya pengadaan barang dapur per bulan",
+		"dataset": "supplies",
+		"rows": ["item_kind", "item"],
+		"column": "month",
+		"measures": ["value"],
+		"filters": [
+			{
+				"dimension": "logistics",
+				"values": ["kitchen"]
+			},
+			{
+				"dimension": "document_kind",
+				"values": ["receipt"]
+			}
+		]
+	},
+	{
+		"group": "Logistik",
+		"title": "Ringkasan pengajuan barang dapur",
+		"dataset": "supply_documents",
+		"rows": ["item"],
+		"measures": ["quantity", "quantity_approved", "value", "documents"],
+		"filters": [
+			{
+				"dimension": "logistics",
+				"values": ["kitchen"]
+			},
+			{
+				"dimension": "document_kind",
+				"values": ["proposal"]
+			}
+		]
+	},
+	{
+		"group": "Logistik",
+		"title": "Ringkasan pesanan barang dapur",
+		"dataset": "supply_documents",
+		"rows": ["supplier", "item"],
+		"measures": ["quantity", "value"],
+		"filters": [
+			{
+				"dimension": "logistics",
+				"values": ["kitchen"]
+			},
+			{
+				"dimension": "document_kind",
+				"values": ["order"]
+			}
+		]
+	},
+	{
+		"group": "Logistik",
+		"title": "Ringkasan permintaan barang dapur per unit",
+		"dataset": "supply_documents",
+		"rows": ["unit", "item"],
+		"measures": ["quantity", "quantity_approved"],
+		"filters": [
+			{
+				"dimension": "logistics",
+				"values": ["kitchen"]
+			},
+			{
+				"dimension": "document_kind",
+				"values": ["request"]
+			}
+		]
+	},
+	{
+		"group": "Logistik",
+		"title": "Ringkasan hibah barang dapur",
+		"dataset": "supply_documents",
+		"rows": ["item"],
+		"measures": ["quantity", "value"],
+		"filters": [
+			{
+				"dimension": "logistics",
+				"values": ["kitchen"]
+			},
+			{
+				"dimension": "document_kind",
+				"values": ["grant"]
+			}
+		]
+	},
+	{
+		"group": "Logistik",
+		"title": "Ringkasan retur barang dapur ke pemasok",
+		"dataset": "supply_documents",
+		"rows": ["supplier", "item"],
+		"measures": ["quantity", "value"],
+		"filters": [
+			{
+				"dimension": "logistics",
+				"values": ["kitchen"]
+			},
+			{
+				"dimension": "document_kind",
+				"values": ["supplier_return"]
+			}
+		]
+	},
+	{
+		"group": "Logistik",
+		"title": "Ringkasan pengajuan obat dan alkes",
+		"dataset": "supply_documents",
+		"rows": ["item"],
+		"measures": ["quantity", "quantity_approved", "value", "documents"],
+		"filters": [
+			{
+				"dimension": "logistics",
+				"values": ["pharmacy"]
+			},
+			{
+				"dimension": "document_kind",
+				"values": ["proposal"]
+			}
+		]
+	},
+	{
+		"group": "Logistik",
+		"title": "Ringkasan pesanan obat dan alkes",
+		"dataset": "supply_documents",
+		"rows": ["supplier", "item"],
+		"measures": ["quantity", "value"],
+		"filters": [
+			{
+				"dimension": "logistics",
+				"values": ["pharmacy"]
+			},
+			{
+				"dimension": "document_kind",
+				"values": ["order"]
+			}
+		]
+	},
+	{
+		"group": "Logistik",
+		"title": "Pengajuan menurut status",
+		"dataset": "supply_documents",
+		"rows": ["logistics", "unit"],
+		"column": "document_status",
+		"measures": ["documents"],
+		"filters": [
+			{
+				"dimension": "document_kind",
+				"values": ["proposal"]
+			}
+		]
+	},
+	{
+		"group": "Logistik",
+		"title": "Penerimaan aset per pemasok per bulan",
+		"dataset": "supplies",
+		"rows": ["supplier"],
+		"column": "month",
+		"measures": ["value"],
+		"filters": [
+			{
+				"dimension": "logistics",
+				"values": ["asset"]
+			},
+			{
+				"dimension": "document_kind",
+				"values": ["receipt"]
+			}
+		]
+	},
+	{
+		"group": "Logistik",
+		"title": "Ringkasan pengajuan aset",
+		"dataset": "supply_documents",
+		"rows": ["item"],
+		"measures": ["quantity", "quantity_approved", "value", "documents"],
+		"filters": [
+			{
+				"dimension": "logistics",
+				"values": ["asset"]
+			},
+			{
+				"dimension": "document_kind",
+				"values": ["proposal"]
+			}
+		]
+	},
+	{
+		"group": "Logistik",
+		"title": "Ringkasan pesanan aset",
+		"dataset": "supply_documents",
+		"rows": ["supplier", "item"],
+		"measures": ["quantity", "value"],
+		"filters": [
+			{
+				"dimension": "logistics",
+				"values": ["asset"]
+			},
+			{
+				"dimension": "document_kind",
+				"values": ["order"]
+			}
+		]
+	},
+	{
+		"group": "Logistik",
+		"title": "Ringkasan hibah aset",
+		"dataset": "supply_documents",
+		"rows": ["item"],
+		"measures": ["quantity", "value"],
+		"filters": [
+			{
+				"dimension": "logistics",
+				"values": ["asset"]
+			},
+			{
+				"dimension": "document_kind",
+				"values": ["grant"]
+			}
+		]
 	}
 ]
