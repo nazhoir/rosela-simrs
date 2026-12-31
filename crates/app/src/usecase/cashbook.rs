@@ -476,7 +476,7 @@ pub async fn create_request(
     if let Some(unit) = input.unit_id {
         core::get_unit(&mut tx, facility, unit)
             .await?
-            .ok_or(AppError::NotFound("facility.unit_not_found"))?;
+            .ok_or(AppError::NotFound("core.unit_not_found"))?;
     }
     let id = Uuid::now_v7();
     let no = number(&mut tx, facility, "PG").await?;
