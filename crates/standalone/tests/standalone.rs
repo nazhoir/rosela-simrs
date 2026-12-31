@@ -95,3 +95,51 @@ async fn server_starts_migrates_and_backs_up() {
     assert!(again.needs_setup().await);
     again.stop().await.unwrap();
 }
+
+fn copy_dir(from: &std::path::Path, to: &std::path::Path) {
+    std::fs::create_dir_all(to).unwrap();
+    for entry in std::fs::read_dir(from).unwrap() {
+        let entry = entry.unwrap();
+        let target = to.join(entry.file_name());
+        if entry.path().is_dir() {
+            copy_dir(&entry.path(), &target);
+        } else {
+            std::fs::copy(entry.path(), &target).unwrap();
+        }
+    }
+}
+
+/// As installed on Windows: PostgreSQL under a folder with spaces, given as
+/// a canonical path, which on Windows carries the `\\?\` prefix the way
+/// Tauri's resource folder does, and a data folder with spaces too.
+#[tokio::test]
+async fn server_starts_from_folders_with_spaces() {
+    let Ok(bin) = std::env::var("ROSELA_TEST_POSTGRES_BIN") else {
+        eprintln!("ROSELA_TEST_POSTGRES_BIN not set: skipped");
+        return;
+    };
+    let dir = tempfile::tempdir().unwrap();
+    let bundle = PathBuf::from(&bin).parent().unwrap().to_path_buf();
+    let installed = dir
+        .path()
+        .join("Program Files")
+        .join("Rosela-SIMRS")
+        .join("postgres");
+    copy_dir(&bundle, &installed);
+    let postgres_bin = std::fs::canonicalize(installed.join("bin")).unwrap();
+    let data_dir = dir.path().join("App Data").join("Rosela SIMRS");
+    std::fs::create_dir_all(&data_dir).unwrap();
+    let data_dir = std::fs::canonicalize(data_dir).unwrap();
+
+    let server = Server::start(Options {
+        data_dir,
+        postgres_bin,
+        allowed_origins: vec!["tauri://localhost".into()],
+        api_listener: None,
+    })
+    .await
+    .unwrap();
+    assert!(server.needs_setup().await);
+    let installation: Installation = server.stop().await.unwrap();
+    assert!(!installation.postgres.running());
+}
