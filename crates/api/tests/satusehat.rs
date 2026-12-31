@@ -16,6 +16,8 @@ use std::sync::{Arc, Mutex};
 
 #[derive(Default)]
 struct Mock {
+    /// Access tokens given out.
+    tokens: usize,
     bundles: Vec<Value>,
     down: bool,
 }
@@ -23,10 +25,14 @@ struct Mock {
 async fn mock_satusehat() -> (String, Arc<Mutex<Mock>>) {
     let state = Arc::new(Mutex::new(Mock::default()));
     let b = state.clone();
+    let t = state.clone();
     let app = Router::new()
         .route(
             "/oauth2/v1/accesstoken",
-            post(|| async { Json(json!({ "access_token": "tok", "expires_in": "3599" })) }),
+            post(move || async move {
+                t.lock().unwrap().tokens += 1;
+                Json(json!({ "access_token": "tok", "expires_in": "3599" }))
+            }),
         )
         .route(
             "/fhir-r4/v1/Patient",
@@ -338,4 +344,7 @@ async fn finished_visits_reach_satusehat(pool: PgPool) {
         .await
         .unwrap();
     assert_eq!(before, after);
+
+    // One token for the check of the settings and one for every message.
+    assert_eq!(state.lock().unwrap().tokens, 2);
 }
