@@ -621,6 +621,200 @@ impl PaymentProvider for SnapClient {
     }
 }
 
+// ----- money going out -----------------------------------------------------------------
+
+/// How a transfer travels.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum TransferService {
+    /// Within the same bank.
+    Internal,
+    /// To another bank, at once.
+    Online,
+    /// To another bank by the national clearing (SKNBI).
+    Clearing,
+    Rtgs,
+}
+
+impl TransferService {
+    fn path(self) -> &'static str {
+        match self {
+            TransferService::Internal => "/snap/v1.0/transfer-intrabank",
+            TransferService::Online => "/snap/v1.0/transfer-interbank",
+            TransferService::Clearing => "/snap/v1.0/transfer-skn",
+            TransferService::Rtgs => "/snap/v1.0/transfer-rtgs",
+        }
+    }
+
+    /// The number of the service in the standard, asked for by the inquiry.
+    fn code(self) -> &'static str {
+        match self {
+            TransferService::Internal => "17",
+            TransferService::Online => "18",
+            TransferService::Rtgs => "22",
+            TransferService::Clearing => "23",
+        }
+    }
+}
+
+#[derive(Debug, Clone)]
+pub struct Transfer<'a> {
+    pub service: TransferService,
+    /// Ours, digits only, new for every transfer.
+    pub reference: &'a str,
+    pub amount: Rupiah,
+    pub bank_code: &'a str,
+    pub bank_name: &'a str,
+    pub account_no: &'a str,
+    pub holder_name: &'a str,
+    pub holder_is_business: bool,
+    pub remark: &'a str,
+    /// Why the money goes, in the codes of BI-FAST, for an online transfer.
+    pub purpose_code: Option<&'a str>,
+    pub at: time::OffsetDateTime,
+}
+
+/// What became of a transfer.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum TransferState {
+    Done {
+        bank_reference: Option<String>,
+    },
+    InProgress {
+        bank_reference: Option<String>,
+    },
+    Failed {
+        message: String,
+    },
+    /// The bank knows nothing of it.
+    Unknown,
+}
+
+fn text_of(v: &Value, key: &str) -> Option<String> {
+    v.get(key)
+        .and_then(Value::as_str)
+        .map(str::trim)
+        .filter(|s| !s.is_empty())
+        .map(str::to_owned)
+}
+
+impl SnapClient {
+    /// The name of an account, as its bank has it.
+    pub async fn account_holder(
+        &self,
+        same_bank: bool,
+        bank_code: &str,
+        account_no: &str,
+        reference: &str,
+    ) -> Result<String, Error> {
+        let (path, body) = if same_bank {
+            (
+                "/snap/v1.0/account-inquiry-internal",
+                json!({ "partnerReferenceNo": reference, "beneficiaryAccountNo": account_no }),
+            )
+        } else {
+            (
+                "/snap/v1.0/account-inquiry-external",
+                json!({ "partnerReferenceNo": reference, "beneficiaryBankCode": bank_code,
+                        "beneficiaryAccountNo": account_no }),
+            )
+        };
+        let answer = self.call(path, &body).await?;
+        text_of(&answer, "beneficiaryAccountName")
+            .ok_or_else(|| Error::Decode("no beneficiaryAccountName".into()))
+    }
+
+    /// Sends money. After an error that is not a clear refusal the money may
+    /// have gone all the same: ask with [`SnapClient::transfer_state`] and
+    /// never send it again.
+    pub async fn transfer(&self, t: &Transfer<'_>) -> Result<TransferState, Error> {
+        let mut body = json!({
+            "partnerReferenceNo": t.reference,
+            "amount": Self::amount(t.amount),
+            "beneficiaryAccountName": t.holder_name,
+            "beneficiaryAccountNo": t.account_no,
+            "currency": "IDR",
+            "customerReference": t.reference,
+            "feeType": "OUR",
+            "remark": t.remark,
+            "sourceAccountNo": self.config.account_no,
+            "transactionDate": timestamp(t.at),
+        });
+        if let Some(o) = body.as_object_mut() {
+            if t.service != TransferService::Internal {
+                o.insert("beneficiaryBankCode".into(), t.bank_code.into());
+                o.insert("beneficiaryBankName".into(), t.bank_name.into());
+            }
+            if matches!(t.service, TransferService::Clearing | TransferService::Rtgs) {
+                let kind = if t.holder_is_business { "2" } else { "1" };
+                o.insert("beneficiaryCustomerResidence".into(), "1".into());
+                o.insert("beneficiaryCustomerType".into(), kind.into());
+                o.insert("senderCustomerResidence".into(), "1".into());
+                o.insert("senderCustomerType".into(), "2".into());
+            }
+            if let Some(code) = t.purpose_code {
+                o.insert("additionalInfo".into(), json!({ "purposeCode": code }));
+            }
+        }
+        let answer = self.call(t.service.path(), &body).await?;
+        let bank_reference = text_of(&answer, "referenceNo");
+        // 202: taken in, and not finished yet.
+        let accepted = text_of(&answer, "responseCode").is_some_and(|c| c.starts_with("202"));
+        Ok(if accepted {
+            TransferState::InProgress { bank_reference }
+        } else {
+            TransferState::Done { bank_reference }
+        })
+    }
+
+    /// Asks what became of a transfer.
+    pub async fn transfer_state(
+        &self,
+        service: TransferService,
+        reference: &str,
+        bank_reference: Option<&str>,
+        amount: Rupiah,
+        sent_at: time::OffsetDateTime,
+    ) -> Result<TransferState, Error> {
+        let mut body = json!({
+            "originalPartnerReferenceNo": reference,
+            "serviceCode": service.code(),
+            "transactionDate": timestamp(sent_at),
+            "amount": Self::amount(amount),
+        });
+        if let (Some(o), Some(r)) = (body.as_object_mut(), bank_reference) {
+            o.insert("originalReferenceNo".into(), r.into());
+        }
+        let answer = match self.call("/snap/v1.0/transfer/status", &body).await {
+            Ok(v) => v,
+            // 404 with case 01: transaction not found.
+            Err(Error::Refused { code, .. }) if code.starts_with("404") && code.ends_with("01") => {
+                return Ok(TransferState::Unknown);
+            }
+            Err(e) => return Err(e),
+        };
+        let bank_reference = text_of(&answer, "originalReferenceNo")
+            .or_else(|| text_of(&answer, "referenceNo"))
+            .or_else(|| bank_reference.map(str::to_owned));
+        let message = text_of(&answer, "transactionStatusDesc").unwrap_or_default();
+        Ok(
+            match text_of(&answer, "latestTransactionStatus").as_deref() {
+                Some("00") => TransferState::Done { bank_reference },
+                Some("04") => TransferState::Failed {
+                    message: format!("refunded {message}").trim().to_owned(),
+                },
+                Some("05") => TransferState::Failed {
+                    message: format!("cancelled {message}").trim().to_owned(),
+                },
+                Some("06") => TransferState::Failed {
+                    message: format!("failed {message}").trim().to_owned(),
+                },
+                Some("07") => TransferState::Unknown,
+                _ => TransferState::InProgress { bank_reference },
+            },
+        )
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

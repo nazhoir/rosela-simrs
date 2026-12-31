@@ -24,6 +24,7 @@ pub struct GatewayRow {
     pub va_enabled: bool,
     pub qris_enabled: bool,
     pub valid_minutes: i32,
+    pub transfer_enabled: bool,
     pub updated_at: OffsetDateTime,
 }
 
@@ -35,7 +36,7 @@ pub async fn get_gateway(
         GatewayRow,
         "SELECT facility_id, enabled, bank_name, base_url, client_key, client_secret, private_key,
                 notify_secret, channel_id, partner_service_id, merchant_id, account_no,
-                va_enabled, qris_enabled, valid_minutes, updated_at
+                va_enabled, qris_enabled, valid_minutes, transfer_enabled, updated_at
          FROM billing.payment_gateway WHERE facility_id = $1",
         facility_id
     )
@@ -48,8 +49,8 @@ pub async fn save_gateway(c: &mut PgConnection, g: &GatewayRow, by: Uuid) -> sql
         "INSERT INTO billing.payment_gateway (facility_id, enabled, bank_name, base_url,
                 client_key, client_secret, private_key, notify_secret, channel_id,
                 partner_service_id, merchant_id, account_no, va_enabled, qris_enabled,
-                valid_minutes, updated_at, updated_by)
-         VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, now(), $16)
+                valid_minutes, updated_at, updated_by, transfer_enabled)
+         VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, now(), $16, $17)
          ON CONFLICT (facility_id) DO UPDATE SET
              enabled = EXCLUDED.enabled, bank_name = EXCLUDED.bank_name,
              base_url = EXCLUDED.base_url, client_key = EXCLUDED.client_key,
@@ -59,7 +60,8 @@ pub async fn save_gateway(c: &mut PgConnection, g: &GatewayRow, by: Uuid) -> sql
              merchant_id = EXCLUDED.merchant_id, account_no = EXCLUDED.account_no,
              va_enabled = EXCLUDED.va_enabled, qris_enabled = EXCLUDED.qris_enabled,
              valid_minutes = EXCLUDED.valid_minutes, updated_at = now(),
-             updated_by = EXCLUDED.updated_by",
+             updated_by = EXCLUDED.updated_by,
+             transfer_enabled = EXCLUDED.transfer_enabled",
         g.facility_id,
         g.enabled,
         g.bank_name,
@@ -75,7 +77,8 @@ pub async fn save_gateway(c: &mut PgConnection, g: &GatewayRow, by: Uuid) -> sql
         g.va_enabled,
         g.qris_enabled,
         g.valid_minutes,
-        by
+        by,
+        g.transfer_enabled
     )
     .execute(c)
     .await?;

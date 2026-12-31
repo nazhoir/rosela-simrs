@@ -22,7 +22,7 @@ use rosela_db::repo::payable::{
     self as repo, CreditorRow, LodgingRow, NewLodging, NewPayable, NewPayablePayment,
     PayableChange, PayableFilter, PayablePaymentRow, PayableRow,
 };
-use rosela_db::repo::{audit, core, stock};
+use rosela_db::repo::{audit, bank_transfer, core, stock};
 use rosela_domain::finance::{
     AccountKind, JournalSource, LodgingStatus, OTHER_DEBT, PAYABLE_DIFFERENCE, PayMethod,
     PayableKind, PayableStatus, PurchaseDomain, SUPPLIER_DEBT, payment_key, purchase_key,
@@ -482,6 +482,7 @@ async fn changeable(tx: &mut Tx, facility: Uuid, id: Uuid) -> AppResult<PayableR
     if row.lodging_status.as_deref() == Some(LodgingStatus::Validated.as_str()) {
         return Err(AppError::Conflict("finance.invoice_validated"));
     }
+    not_on_the_way(tx, facility, &[id]).await?;
     Ok(row)
 }
 
@@ -500,7 +501,9 @@ pub(crate) async fn returned(
     };
     repo::lock_payables(tx, facility, &[id]).await?;
     let row = one(tx, facility, id).await?;
-    let off = value.round_dp(2).min(row.amount - row.settled);
+    // What a transfer is about to pay stays owed.
+    let going = bank_transfer::on_the_way(tx, facility, &[id]).await?;
+    let off = value.round_dp(2).min(row.amount - row.settled - going);
     if row.status != PayableStatus::Open.as_str() || off <= Decimal::ZERO {
         return Ok(Decimal::ZERO);
     }
@@ -691,10 +694,72 @@ pub async fn pay(
     let note = validate::optional("note", input.note.as_deref(), 300)?;
     let mut tx = app.facility_tx(facility).await?;
     let paid_on = money_day(&mut tx, facility, "paid_on", input.paid_on).await?;
-    let from = money_through(&mut tx, facility, input.method, input.account_id).await?;
     repo::lock_payables(&mut tx, facility, &ids).await?;
+    not_on_the_way(&mut tx, facility, &ids).await?;
+    let mut lines = Vec::with_capacity(input.lines.len());
+    for l in &input.lines {
+        let deduction = amount("deduction", l.deduction.unwrap_or_default())?;
+        lines.push((l.payable_id, amount("amount", l.amount)?, deduction));
+    }
+    let settlement = Settlement {
+        method: input.method,
+        account_id: input.account_id,
+        paid_on,
+        reference: reference.as_deref(),
+        note: note.as_deref(),
+        by: p.user_id.0,
+    };
+    let no = settle_debts(&mut tx, facility, &settlement, &lines).await?;
+    for (id, money, deduction) in &lines {
+        let mut r = audit_for(meta, p, facility, "finance.payable.pay", "payable", *id);
+        r.details = json!({
+            "number": no,
+            "amount": money.to_string(),
+            "deduction": deduction.to_string(),
+        });
+        audit::append(&mut tx, &r).await?;
+    }
+    let out = repo::payments(&mut tx, facility, None, Some((paid_on, paid_on)))
+        .await?
+        .into_iter()
+        .filter(|r| r.number == no)
+        .map(payment_dto)
+        .collect();
+    tx.commit().await?;
+    Ok(out)
+}
+
+/// A debt that a transfer is about to pay can't be paid or changed.
+async fn not_on_the_way(tx: &mut Tx, facility: Uuid, ids: &[Uuid]) -> AppResult<()> {
+    if bank_transfer::on_the_way(tx, facility, ids).await? > Decimal::ZERO {
+        return Err(AppError::Conflict("finance.transfer_pending"));
+    }
+    Ok(())
+}
+
+/// How a payment of debts was made.
+pub(crate) struct Settlement<'a> {
+    pub method: PayMethod,
+    pub account_id: Option<Uuid>,
+    pub paid_on: Date,
+    pub reference: Option<&'a str>,
+    pub note: Option<&'a str>,
+    pub by: Uuid,
+}
+
+/// Records one payment of several debts to the same supplier or creditor:
+/// the debt, what was paid and what was let off. Returns its number.
+pub(crate) async fn settle_debts(
+    tx: &mut Tx,
+    facility: Uuid,
+    s: &Settlement<'_>,
+    lines: &[(Uuid, Decimal, Decimal)],
+) -> AppResult<String> {
+    let ids: Vec<Uuid> = lines.iter().map(|l| l.0).collect();
+    let from = money_through(tx, facility, s.method, s.account_id).await?;
+    repo::lock_payables(tx, facility, &ids).await?;
     let rows = repo::payables(
-        &mut tx,
+        tx,
         facility,
         &PayableFilter {
             ids: Some(&ids),
@@ -711,14 +776,12 @@ pub async fn pay(
     {
         return Err(AppError::invalid("lines", "finance.one_creditor"));
     }
-    let no = number(&mut tx, facility, "BK").await?;
-    for l in &input.lines {
+    let no = number(tx, facility, "BK").await?;
+    for &(payable, money, deduction) in lines {
         let row = rows
             .iter()
-            .find(|r| r.id == l.payable_id)
+            .find(|r| r.id == payable)
             .ok_or(AppError::NotFound("finance.payable_not_found"))?;
-        let money = amount("amount", l.amount)?;
-        let deduction = amount("deduction", l.deduction.unwrap_or_default())?;
         let settles = money + deduction;
         if row.status != PayableStatus::Open.as_str() {
             return Err(AppError::Conflict("finance.payable_closed"));
@@ -731,60 +794,46 @@ pub async fn pay(
         }
         let id = Uuid::now_v7();
         repo::insert_payment(
-            &mut tx,
+            tx,
             &NewPayablePayment {
                 id,
                 facility_id: facility,
                 payable_id: row.id,
                 number: &no,
-                paid_on,
-                method: input.method.as_str(),
-                account_id: input.account_id,
+                paid_on: s.paid_on,
+                method: s.method.as_str(),
+                account_id: s.account_id,
                 amount: money,
                 deduction,
-                reference: reference.as_deref(),
-                note: note.as_deref(),
-                paid_by: p.user_id.0,
+                reference: s.reference,
+                note: s.note,
+                paid_by: s.by,
             },
         )
         .await?;
-        if !repo::settle_payable(&mut tx, facility, row.id, settles).await? {
+        if !repo::settle_payable(tx, facility, row.id, settles).await? {
             return Err(AppError::Conflict("finance.payable_closed"));
         }
         let kind = PayableKind::parse(&row.kind).unwrap_or(PayableKind::Expense);
         record(
-            &mut tx,
+            tx,
             facility,
             Record {
                 source: JournalSource::PayablePayment,
                 source_id: id,
-                date: paid_on,
+                date: s.paid_on,
                 description: &format!("Pembayaran utang {} ({no}, {})", row.number, row.owed_to),
                 lines: vec![
                     (debt_key(kind), settles),
                     (from.clone(), -money),
                     (PAYABLE_DIFFERENCE.into(), -deduction),
                 ],
-                by: Some(p.user_id.0),
+                by: Some(s.by),
             },
         )
         .await?;
-        let mut r = audit_for(meta, p, facility, "finance.payable.pay", "payable", row.id);
-        r.details = json!({
-            "number": no,
-            "amount": money.to_string(),
-            "deduction": deduction.to_string(),
-        });
-        audit::append(&mut tx, &r).await?;
     }
-    let out = repo::payments(&mut tx, facility, None, Some((paid_on, paid_on)))
-        .await?
-        .into_iter()
-        .filter(|r| r.number == no)
-        .map(payment_dto)
-        .collect();
-    tx.commit().await?;
-    Ok(out)
+    Ok(no)
 }
 
 // ----- invoices handed in -----------------------------------------------------------------

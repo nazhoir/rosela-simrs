@@ -45,6 +45,28 @@ from the bank. Lines already read are not stored twice. Money in that names a pa
 or virtual account number and has its amount is matched automatically; other lines can be
 matched by hand, and paid requests not yet on the statement are listed.
 
+## Paying suppliers
+
+With _Transfer keluar_ on, debts to a supplier or creditor can be paid from the facility's account
+at the same bank:
+
+1. Someone with `finance.payable.manage` writes down the account of the payee on _Rekening penerima_.
+   _Periksa_ asks the bank whose account it is and keeps the answer beside the name that was typed.
+2. The same person picks debts on _Utang_ and asks for a transfer: within the bank, online, by SKNBI or
+   by RTGS. From then on those debts can't be paid or changed another way.
+3. Someone else with `finance.transfer.approve` sees the account, the name the bank gave, when and by
+   whom the account was last changed, and approves. Nobody approves their own request; the database
+   refuses it too.
+4. The approval is written down first and then sent to the bank, once. When the bank confirms, the
+   debts are paid and journalised with the bank's reference. When it refuses, the debts are free again.
+
+Without a clear answer (a timeout, an error of the bank) the transfer waits as _Menunggu jawaban
+bank_. The money may have gone, so it is never sent again. _Periksa status_ asks the bank, and the
+worker does so every hour. Only when the bank says it failed, or still knows nothing of it 15 minutes
+after the approval, does it count as failed.
+
+What the bank charges for a transfer is not booked by itself; it shows on the account statement.
+
 ## Signatures
 
 - Access token (`/snap/v1.0/access-token/b2b`): `X-SIGNATURE` is SHA256withRSA over

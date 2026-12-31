@@ -1,0 +1,18 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE finance.bank_transfer\n         SET status = $3, decision_note = $4, decided_by = $5, decided_at = now()\n         WHERE facility_id = $1 AND id = $2 AND status = 'requested'",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid",
+        "Text",
+        "Text",
+        "Uuid"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "7235da43eaf45eab3ab2f5d5a1879459688da57ed5ec0180ba9e7de9de7d1bf8"
+}

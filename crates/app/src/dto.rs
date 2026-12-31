@@ -823,6 +823,7 @@ pub struct MfaMethods {
 }
 
 mod asset;
+mod bank_transfer;
 mod billing;
 mod blood;
 mod bpjs;
@@ -878,6 +879,7 @@ mod surgery;
 mod tariff;
 mod ticket;
 pub use asset::*;
+pub use bank_transfer::*;
 pub use billing::*;
 pub use blood::*;
 pub use bpjs::*;

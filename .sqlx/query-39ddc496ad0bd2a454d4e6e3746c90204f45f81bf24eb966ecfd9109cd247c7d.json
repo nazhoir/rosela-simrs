@@ -1,0 +1,24 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT (EXISTS (SELECT 1 FROM pharmacy.supplier WHERE facility_id = $1 AND id = $2)\n                OR EXISTS (SELECT 1 FROM finance.creditor WHERE facility_id = $1 AND id = $3)) AS \"yes!\"",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "yes!",
+        "type_info": "Bool"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid",
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      null
+    ]
+  },
+  "hash": "39ddc496ad0bd2a454d4e6e3746c90204f45f81bf24eb966ecfd9109cd247c7d"
+}

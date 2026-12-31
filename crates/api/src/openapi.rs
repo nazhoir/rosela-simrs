@@ -680,6 +680,13 @@ use utoipa::openapi::security::{ApiKey, ApiKeyValue, HttpAuthScheme, HttpBuilder
         routes::inhealth::change,
         routes::inhealth::delete,
         routes::inhealth::bill,
+        routes::bank_transfer::accounts,
+        routes::bank_transfer::save_account,
+        routes::bank_transfer::check_account,
+        routes::bank_transfer::list,
+        routes::bank_transfer::request,
+        routes::bank_transfer::decide,
+        routes::bank_transfer::check,
     ),
     components(schemas(
         ErrorBody,

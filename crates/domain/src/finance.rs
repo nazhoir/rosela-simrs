@@ -126,6 +126,61 @@ code_enum! {
     }
 }
 
+code_enum! {
+    /// How a payment travels through the bank.
+    pub enum BankTransferService {
+        /// Within the facility's own bank.
+        Internal => "internal",
+        /// To another bank, at once.
+        Online => "online",
+        /// The national clearing, SKNBI.
+        Clearing => "clearing",
+        Rtgs => "rtgs",
+    }
+}
+
+code_enum! {
+    /// Why money is sent, as BI-FAST asks.
+    pub enum BankTransferPurpose {
+        Investment => "investment",
+        Wealth => "wealth",
+        Purchase => "purchase",
+        Other => "other",
+    }
+}
+
+impl BankTransferPurpose {
+    pub fn code(self) -> &'static str {
+        match self {
+            BankTransferPurpose::Investment => "01",
+            BankTransferPurpose::Wealth => "02",
+            BankTransferPurpose::Purchase => "03",
+            BankTransferPurpose::Other => "99",
+        }
+    }
+}
+
+code_enum! {
+    /// Where a payment through the bank stands.
+    pub enum BankTransferStatus {
+        /// Waiting for a second person.
+        Requested => "requested",
+        Rejected => "rejected",
+        /// Handed to the bank, which has not said yet what became of it.
+        Sending => "sending",
+        Paid => "paid",
+        Failed => "failed",
+    }
+}
+
+code_enum! {
+    /// Whose bank account it is.
+    pub enum AccountHolderKind {
+        Person => "person",
+        Business => "business",
+    }
+}
+
 impl PayMethod {
     pub fn payment_method(self) -> PaymentMethod {
         match self {

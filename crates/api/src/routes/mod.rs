@@ -3,6 +3,7 @@ pub mod aplicares;
 pub mod asset;
 pub mod audit;
 pub mod auth;
+pub mod bank_transfer;
 pub mod billing;
 pub mod blood;
 pub mod bpjs;
@@ -76,6 +77,7 @@ pub fn v1() -> Router<App> {
         aplicares::routes(),
         audit::routes(),
         auth::routes(),
+        bank_transfer::routes(),
         billing::routes(),
         checkup::routes(),
         inhealth::routes(),

@@ -1,0 +1,18 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE finance.bank_transfer\n         SET status = $3, bank_reference = coalesce($4, bank_reference), error = $5,\n             finished_at = now()\n         WHERE facility_id = $1 AND id = $2 AND status = 'sending'",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid",
+        "Text",
+        "Text",
+        "Text"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "27c6e2fdecf12fc0b146cb7acc1c6878de3c8b69d22f7de47c5771e14a3e9f19"
+}

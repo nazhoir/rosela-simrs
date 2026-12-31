@@ -1,6 +1,6 @@
 {
   "db_name": "PostgreSQL",
-  "query": "SELECT facility_id, enabled, bank_name, base_url, client_key, client_secret, private_key,\n                notify_secret, channel_id, partner_service_id, merchant_id, account_no,\n                va_enabled, qris_enabled, valid_minutes, updated_at\n         FROM billing.payment_gateway WHERE facility_id = $1",
+  "query": "SELECT facility_id, enabled, bank_name, base_url, client_key, client_secret, private_key,\n                notify_secret, channel_id, partner_service_id, merchant_id, account_no,\n                va_enabled, qris_enabled, valid_minutes, transfer_enabled, updated_at\n         FROM billing.payment_gateway WHERE facility_id = $1",
   "describe": {
     "columns": [
       {
@@ -80,6 +80,11 @@
       },
       {
         "ordinal": 15,
+        "name": "transfer_enabled",
+        "type_info": "Bool"
+      },
+      {
+        "ordinal": 16,
         "name": "updated_at",
         "type_info": "Timestamptz"
       }
@@ -105,8 +110,9 @@
       false,
       false,
       false,
+      false,
       false
     ]
   },
-  "hash": "81df68558b85fd17272a14796e39cd2420adacf72e83e8cf5e9d1b7bf1b5778e"
+  "hash": "12ac5b1e94b7cc6c90a1a6acba17dd7fa2439f572c31c379c91b5e9b494ed14d"
 }

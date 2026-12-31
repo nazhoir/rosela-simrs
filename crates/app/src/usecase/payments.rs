@@ -68,6 +68,7 @@ pub async fn settings(
             va_enabled: g.va_enabled,
             qris_enabled: g.qris_enabled,
             valid_minutes: g.valid_minutes,
+            transfer_enabled: g.transfer_enabled,
             has_client_secret: !g.client_secret.is_empty(),
             has_private_key: !g.private_key.is_empty(),
             has_notify_secret: !g.notify_secret.is_empty(),
@@ -87,6 +88,7 @@ pub async fn settings(
             va_enabled: true,
             qris_enabled: true,
             valid_minutes: 60,
+            transfer_enabled: false,
             has_client_secret: false,
             has_private_key: false,
             has_notify_secret: false,
@@ -142,6 +144,9 @@ fn check_settings(input: &PaymentGatewayInput) -> AppResult<GatewayTexts> {
         validate::optional("account_no", Some(&input.account_no), 40)?.unwrap_or_default();
     if input.qris_enabled && merchant_id.is_empty() {
         return Err(AppError::invalid("merchant_id", "common.required"));
+    }
+    if input.transfer_enabled && account_no.is_empty() {
+        return Err(AppError::invalid("account_no", "common.required"));
     }
     if !(5..=10_080).contains(&input.valid_minutes) {
         return Err(AppError::invalid(
@@ -213,6 +218,7 @@ pub async fn save_settings(
         va_enabled: input.va_enabled,
         qris_enabled: input.qris_enabled,
         valid_minutes: input.valid_minutes,
+        transfer_enabled: input.transfer_enabled,
         updated_at: OffsetDateTime::now_utc(),
     };
     repo::save_gateway(&mut tx, &row, p.user_id.0).await?;
@@ -227,6 +233,7 @@ pub async fn save_settings(
     r.details = json!({
         "enabled": input.enabled,
         "bank_name": row.bank_name,
+        "transfers": input.transfer_enabled,
         "client_secret_changed": secrets::given(input.client_secret.as_deref()),
         "private_key_changed": secrets::given(input.private_key.as_deref()),
         "notify_secret_changed": secrets::given(input.notify_secret.as_deref()),
@@ -241,8 +248,9 @@ fn ring_check(der: &[u8]) -> bool {
     snap::token_signature(der, "check", "check").is_ok()
 }
 
-struct Gateway {
-    client: SnapClient,
+pub(crate) struct Gateway {
+    pub(crate) client: SnapClient,
+    pub(crate) transfer_enabled: bool,
     va_enabled: bool,
     qris_enabled: bool,
     valid_minutes: i32,
@@ -250,7 +258,7 @@ struct Gateway {
     notify_secret: String,
 }
 
-async fn connect(app: &App, facility: Uuid) -> AppResult<Gateway> {
+pub(crate) async fn connect(app: &App, facility: Uuid) -> AppResult<Gateway> {
     let mut tx = app.facility_tx(facility).await?;
     let g = repo::get_gateway(&mut tx, facility)
         .await?
@@ -279,6 +287,7 @@ async fn connect(app: &App, facility: Uuid) -> AppResult<Gateway> {
         SnapClient::new(config).map_err(|_| AppError::Conflict("payments.not_configured"))?;
     Ok(Gateway {
         client,
+        transfer_enabled: g.transfer_enabled,
         va_enabled: g.va_enabled,
         qris_enabled: g.qris_enabled,
         valid_minutes: g.valid_minutes,
@@ -302,7 +311,7 @@ fn upstream(e: rosela_payments_core::PaymentError) -> AppError {
     }
 }
 
-fn to_rupiah(amount: Decimal) -> AppResult<Rupiah> {
+pub(crate) fn to_rupiah(amount: Decimal) -> AppResult<Rupiah> {
     let cents = (amount.round_dp(2) * Decimal::from(100)).trunc();
     i64::try_from(cents)
         .map(Rupiah)
