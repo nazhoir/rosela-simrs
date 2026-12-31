@@ -1,6 +1,6 @@
 {
   "db_name": "PostgreSQL",
-  "query": "SELECT id, facility_id, code, name, section, specimen, value_type, unit, reference_low,\n                reference_high, reference_text, critical_low, critical_high, loinc_code, tariff_id,\n                position, is_active\n         FROM lab.test WHERE facility_id = $1 AND (NOT $2 OR is_active)\n         ORDER BY section, position, name",
+  "query": "SELECT id, facility_id, code, name, section, specimen, value_type, unit, reference_low,\n                reference_high, reference_text, critical_low, critical_high, ranges, loinc_code,\n                tariff_id, position, is_active\n         FROM lab.test WHERE facility_id = $1 AND id = $2",
   "describe": {
     "columns": [
       {
@@ -70,21 +70,26 @@
       },
       {
         "ordinal": 13,
+        "name": "ranges",
+        "type_info": "Jsonb"
+      },
+      {
+        "ordinal": 14,
         "name": "loinc_code",
         "type_info": "Text"
       },
       {
-        "ordinal": 14,
+        "ordinal": 15,
         "name": "tariff_id",
         "type_info": "Uuid"
       },
       {
-        "ordinal": 15,
+        "ordinal": 16,
         "name": "position",
         "type_info": "Int4"
       },
       {
-        "ordinal": 16,
+        "ordinal": 17,
         "name": "is_active",
         "type_info": "Bool"
       }
@@ -92,7 +97,7 @@
     "parameters": {
       "Left": [
         "Uuid",
-        "Bool"
+        "Uuid"
       ]
     },
     "nullable": [
@@ -109,11 +114,12 @@
       true,
       true,
       true,
+      false,
       true,
       true,
       false,
       false
     ]
   },
-  "hash": "2a66fd14460475fa89c4030e88c514bd139e83eb9e8065f6ca178bb5d1a48c57"
+  "hash": "6d379f01830092ba0134627369d6369b5a8d6fdd61aa38a4cd276b3961c3a2ab"
 }

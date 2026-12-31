@@ -2,6 +2,7 @@
 //! Request and response shapes shared with the API's OpenAPI schema. Field
 //! names are English; user-facing text lives in `@rosela/i18n`.
 
+pub use rosela_domain::facility::SupportService;
 use rosela_domain::facility::{FacilityKind, FacilityTimeZone, PractitionerKind, UnitKind};
 use rust_decimal::Decimal;
 use serde::{Deserialize, Serialize};
@@ -497,6 +498,21 @@ pub struct ReleaseInfo {
     pub newer: bool,
     #[serde(with = "time::serde::rfc3339")]
     pub checked_at: OffsetDateTime,
+}
+
+/// The doctor responsible for a supporting service, named on its reports.
+#[derive(Debug, Serialize, ToSchema)]
+pub struct ServiceLead {
+    pub service: SupportService,
+    pub employee_id: Uuid,
+    pub employee_name: String,
+}
+
+#[derive(Debug, Deserialize, ToSchema)]
+pub struct ServiceLeadInput {
+    /// A doctor of the facility; none when left out.
+    #[serde(default)]
+    pub employee_id: Option<Uuid>,
 }
 
 /// Wrapper for list responses, leaving room for a cursor later.

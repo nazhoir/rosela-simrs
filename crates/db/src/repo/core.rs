@@ -467,3 +467,60 @@ pub async fn list_tariffs(c: &mut PgConnection, facility_id: Uuid) -> sqlx::Resu
     .fetch_all(c)
     .await
 }
+
+// ----- responsible doctors ------------------------------------------------------
+
+#[derive(Debug, Clone)]
+pub struct ServiceLeadRow {
+    pub service: String,
+    pub employee_id: Uuid,
+    pub employee_name: String,
+}
+
+pub async fn service_leads(
+    c: &mut PgConnection,
+    facility_id: Uuid,
+) -> sqlx::Result<Vec<ServiceLeadRow>> {
+    sqlx::query_as!(
+        ServiceLeadRow,
+        "SELECT l.service, l.employee_id, e.full_name AS employee_name
+         FROM core.service_lead l JOIN core.employee e ON e.id = l.employee_id
+         WHERE l.facility_id = $1 ORDER BY l.service",
+        facility_id
+    )
+    .fetch_all(c)
+    .await
+}
+
+/// Sets the doctor responsible for a service, or none.
+pub async fn set_service_lead(
+    c: &mut PgConnection,
+    facility_id: Uuid,
+    service: &str,
+    employee_id: Option<Uuid>,
+) -> sqlx::Result<()> {
+    match employee_id {
+        Some(e) => {
+            sqlx::query!(
+            "INSERT INTO core.service_lead (facility_id, service, employee_id) VALUES ($1, $2, $3)
+             ON CONFLICT (facility_id, service)
+             DO UPDATE SET employee_id = excluded.employee_id, updated_at = now()",
+            facility_id,
+            service,
+            e
+        )
+            .execute(c)
+            .await?
+        }
+        None => {
+            sqlx::query!(
+                "DELETE FROM core.service_lead WHERE facility_id = $1 AND service = $2",
+                facility_id,
+                service
+            )
+            .execute(c)
+            .await?
+        }
+    };
+    Ok(())
+}

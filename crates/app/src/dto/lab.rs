@@ -2,7 +2,7 @@
 //! Shapes of the laboratory: the test list, orders and results.
 
 use super::iso_date;
-use rosela_domain::lab::{LabOrderStatus, Priority, ResultFlag, Specimen, ValueType};
+use rosela_domain::lab::{LabOrderStatus, PatientRange, Priority, ResultFlag, Specimen, ValueType};
 use rosela_domain::patient::Sex;
 use rust_decimal::Decimal;
 use serde::{Deserialize, Serialize};
@@ -33,6 +33,9 @@ pub struct LabTest {
     #[schema(value_type = Option<String>, example = "20")]
     #[serde(with = "rust_decimal::serde::str_option")]
     pub critical_high: Option<Decimal>,
+    /// Ranges by sex and age; the first that fits the patient is used, else
+    /// the range above.
+    pub ranges: Vec<PatientRange>,
     pub loinc_code: Option<String>,
     pub tariff_id: Option<Uuid>,
     pub position: i32,
@@ -64,6 +67,8 @@ pub struct LabTestInput {
     #[serde(default, with = "rust_decimal::serde::str_option")]
     pub critical_high: Option<Decimal>,
     #[serde(default)]
+    pub ranges: Vec<PatientRange>,
+    #[serde(default)]
     pub loinc_code: Option<String>,
     #[serde(default)]
     pub tariff_id: Option<Uuid>,
@@ -81,10 +86,42 @@ pub struct LabTestQuery {
     pub all: bool,
 }
 
+/// Tests ordered as one, for example Darah lengkap.
+#[derive(Debug, Serialize, ToSchema)]
+pub struct LabPanel {
+    pub id: Uuid,
+    pub code: String,
+    pub name: String,
+    pub tariff_id: Option<Uuid>,
+    /// In the order they are reported.
+    pub test_ids: Vec<Uuid>,
+    pub position: i32,
+    pub is_active: bool,
+}
+
+#[derive(Debug, Deserialize, ToSchema)]
+pub struct LabPanelInput {
+    /// Ignored when changing a panel.
+    pub code: String,
+    pub name: String,
+    /// Charged once for the panel; without one each test is charged.
+    #[serde(default)]
+    pub tariff_id: Option<Uuid>,
+    pub test_ids: Vec<Uuid>,
+    #[serde(default)]
+    pub position: i32,
+    #[serde(default = "crate::dto::yes")]
+    pub is_active: bool,
+}
+
 /// Tests ordered for a visit, during its examination.
 #[derive(Debug, Deserialize, ToSchema)]
 pub struct LabOrderInput {
+    #[serde(default)]
     pub test_ids: Vec<Uuid>,
+    /// Panels, whose tests are added. A test ordered twice is done once.
+    #[serde(default)]
+    pub panel_ids: Vec<Uuid>,
     pub priority: Priority,
     /// Clinical information for the laboratory: suspected diagnosis, drugs.
     #[serde(default)]
@@ -143,6 +180,8 @@ pub struct LabOrderItem {
     pub test_id: Uuid,
     pub test_name: String,
     pub section: String,
+    /// The panel it was ordered in.
+    pub panel_name: Option<String>,
     pub specimen: Specimen,
     pub value_type: ValueType,
     pub unit: Option<String>,
@@ -165,6 +204,9 @@ pub struct LabOrder {
     pub validated_at: Option<OffsetDateTime>,
     pub validated_by_name: Option<String>,
     pub conclusion: Option<String>,
+    pub suggestion: Option<String>,
+    /// The doctor responsible for the laboratory when it was released.
+    pub responsible_name: Option<String>,
     pub cancelled_reason: Option<String>,
     /// A released result is critical: the ordering doctor must be told.
     pub has_critical: bool,
@@ -197,6 +239,9 @@ pub struct ValidateInput {
     /// The validator's interpretation, printed on the report.
     #[serde(default)]
     pub conclusion: Option<String>,
+    /// What the validator suggests: a repeat, a further test.
+    #[serde(default)]
+    pub suggestion: Option<String>,
 }
 
 #[derive(Debug, Deserialize, ToSchema)]

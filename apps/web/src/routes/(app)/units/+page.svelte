@@ -11,6 +11,7 @@
 	import FormError from '#lib/components/form-error.svelte';
 	import { validate } from '#lib/forms.js';
 	import { session } from '#lib/session.svelte.js';
+	import ServiceLeads from './service-leads.svelte';
 
 	const facility_id = session.facilityId!;
 	let items = $state<Schemas['Unit'][]>([]);
@@ -153,3 +154,5 @@
 		{/snippet}
 	</DataTable>
 </Card>
+
+<ServiceLeads />

@@ -21,6 +21,8 @@ pub struct TestRow {
     pub reference_text: Option<String>,
     pub critical_low: Option<Decimal>,
     pub critical_high: Option<Decimal>,
+    /// Ranges by sex and age, as JSON.
+    pub ranges: serde_json::Value,
     pub loinc_code: Option<String>,
     pub tariff_id: Option<Uuid>,
     pub position: i32,
@@ -31,8 +33,8 @@ pub async fn insert_test(c: &mut PgConnection, t: &TestRow) -> sqlx::Result<()> 
     sqlx::query!(
         "INSERT INTO lab.test (id, facility_id, code, name, section, specimen, value_type, unit,
                 reference_low, reference_high, reference_text, critical_low, critical_high,
-                loinc_code, tariff_id, position, is_active)
-         VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17)",
+                loinc_code, tariff_id, position, is_active, ranges)
+         VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18)",
         t.id,
         t.facility_id,
         t.code,
@@ -49,7 +51,8 @@ pub async fn insert_test(c: &mut PgConnection, t: &TestRow) -> sqlx::Result<()> 
         t.loinc_code,
         t.tariff_id,
         t.position,
-        t.is_active
+        t.is_active,
+        t.ranges
     )
     .execute(c)
     .await?;
@@ -61,7 +64,7 @@ pub async fn update_test(c: &mut PgConnection, t: &TestRow) -> sqlx::Result<bool
         "UPDATE lab.test SET name = $3, section = $4, specimen = $5, value_type = $6, unit = $7,
                 reference_low = $8, reference_high = $9, reference_text = $10, critical_low = $11,
                 critical_high = $12, loinc_code = $13, tariff_id = $14, position = $15,
-                is_active = $16
+                is_active = $16, ranges = $17
          WHERE facility_id = $1 AND id = $2",
         t.facility_id,
         t.id,
@@ -78,7 +81,8 @@ pub async fn update_test(c: &mut PgConnection, t: &TestRow) -> sqlx::Result<bool
         t.loinc_code,
         t.tariff_id,
         t.position,
-        t.is_active
+        t.is_active,
+        t.ranges
     )
     .execute(c)
     .await?;
@@ -92,8 +96,8 @@ macro_rules! select_test {
         sqlx::query_as!(
             TestRow,
             "SELECT id, facility_id, code, name, section, specimen, value_type, unit, reference_low,
-                reference_high, reference_text, critical_low, critical_high, loinc_code, tariff_id,
-                position, is_active" + $rest,
+                reference_high, reference_text, critical_low, critical_high, ranges, loinc_code,
+                tariff_id, position, is_active" + $rest,
             $($arg),+
         )
     };
@@ -128,6 +132,115 @@ pub async fn list_tests(
     )
     .fetch_all(c)
     .await
+}
+
+// ----- panels ---------------------------------------------------------------------
+
+#[derive(Debug, Clone)]
+pub struct PanelRow {
+    pub id: Uuid,
+    pub facility_id: Uuid,
+    pub code: String,
+    pub name: String,
+    pub tariff_id: Option<Uuid>,
+    pub test_ids: Vec<Uuid>,
+    pub position: i32,
+    pub is_active: bool,
+}
+
+pub async fn list_panels(
+    c: &mut PgConnection,
+    facility_id: Uuid,
+    active_only: bool,
+) -> sqlx::Result<Vec<PanelRow>> {
+    sqlx::query_as!(
+        PanelRow,
+        "SELECT id, facility_id, code, name, tariff_id, test_ids, position, is_active
+         FROM lab.panel WHERE facility_id = $1 AND (NOT $2 OR is_active)
+         ORDER BY position, name",
+        facility_id,
+        active_only
+    )
+    .fetch_all(c)
+    .await
+}
+
+pub async fn insert_panel(c: &mut PgConnection, p: &PanelRow) -> sqlx::Result<()> {
+    sqlx::query!(
+        "INSERT INTO lab.panel (id, facility_id, code, name, tariff_id, test_ids, position, is_active)
+         VALUES ($1, $2, $3, $4, $5, $6, $7, $8)",
+        p.id,
+        p.facility_id,
+        p.code,
+        p.name,
+        p.tariff_id,
+        &p.test_ids,
+        p.position,
+        p.is_active
+    )
+    .execute(c)
+    .await?;
+    Ok(())
+}
+
+pub async fn update_panel(c: &mut PgConnection, p: &PanelRow) -> sqlx::Result<bool> {
+    let done = sqlx::query!(
+        "UPDATE lab.panel SET name = $3, tariff_id = $4, test_ids = $5, position = $6, is_active = $7
+         WHERE facility_id = $1 AND id = $2",
+        p.facility_id,
+        p.id,
+        p.name,
+        p.tariff_id,
+        &p.test_ids,
+        p.position,
+        p.is_active
+    )
+    .execute(c)
+    .await?;
+    Ok(done.rows_affected() == 1)
+}
+
+/// Copies a panel into an order as it is now.
+pub async fn insert_order_panel(
+    c: &mut PgConnection,
+    id: Uuid,
+    order_id: Uuid,
+    p: &PanelRow,
+    position: i16,
+) -> sqlx::Result<()> {
+    sqlx::query!(
+        "INSERT INTO lab.order_panel (id, facility_id, order_id, panel_id, panel_name, tariff_id, position)
+         VALUES ($1, $2, $3, $4, $5, $6, $7)",
+        id,
+        p.facility_id,
+        order_id,
+        p.id,
+        p.name,
+        p.tariff_id,
+        position
+    )
+    .execute(c)
+    .await?;
+    Ok(())
+}
+
+/// The names of an order's panels by their id in the order.
+pub async fn panels_of(
+    c: &mut PgConnection,
+    facility_id: Uuid,
+    order_id: Uuid,
+) -> sqlx::Result<Vec<(Uuid, String)>> {
+    Ok(sqlx::query!(
+        "SELECT id, panel_name FROM lab.order_panel WHERE facility_id = $1 AND order_id = $2
+         ORDER BY position",
+        facility_id,
+        order_id
+    )
+    .fetch_all(c)
+    .await?
+    .into_iter()
+    .map(|r| (r.id, r.panel_name))
+    .collect())
 }
 
 pub async fn next_number(c: &mut PgConnection, facility_id: Uuid, year: i32) -> sqlx::Result<i32> {
@@ -179,13 +292,15 @@ pub async fn insert_item(
     facility_id: Uuid,
     order_id: Uuid,
     test: &TestRow,
+    order_panel_id: Option<Uuid>,
     position: i16,
 ) -> sqlx::Result<()> {
     sqlx::query!(
         "INSERT INTO lab.order_item (id, facility_id, order_id, test_id, test_name, section,
                 specimen, value_type, unit, reference_low, reference_high, reference_text,
-                critical_low, critical_high, loinc_code, tariff_id, position)
-         VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17)",
+                critical_low, critical_high, loinc_code, tariff_id, position,
+                order_panel_id)
+         VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18)",
         Uuid::now_v7(),
         facility_id,
         order_id,
@@ -202,7 +317,8 @@ pub async fn insert_item(
         test.critical_high,
         test.loinc_code,
         test.tariff_id,
-        position
+        position,
+        order_panel_id
     )
     .execute(c)
     .await?;
@@ -233,6 +349,8 @@ pub struct OrderRow {
     pub validated_at: Option<OffsetDateTime>,
     pub validated_by_name: Option<String>,
     pub conclusion: Option<String>,
+    pub suggestion: Option<String>,
+    pub responsible_name: Option<String>,
     pub cancelled_reason: Option<String>,
     pub item_count: i64,
 }
@@ -254,7 +372,8 @@ pub async fn orders(
                 o.ordered_by, a.display_name AS ordered_by_name, o.ordered_at, o.priority,
                 o.clinical_note, o.status, o.collected_at,
                 ca.display_name AS \"collected_by_name?\", o.validated_at,
-                va.display_name AS \"validated_by_name?\", o.conclusion, o.cancelled_reason,
+                va.display_name AS \"validated_by_name?\", o.conclusion, o.suggestion,
+                o.responsible_name, o.cancelled_reason,
                 (SELECT count(*) FROM lab.order_item i WHERE i.order_id = o.id) AS \"item_count!\"
          FROM lab.order o
          JOIN visit.visit v ON v.id = o.visit_id
@@ -336,15 +455,19 @@ pub async fn set_validated(
     id: Uuid,
     user: Uuid,
     conclusion: Option<&str>,
+    suggestion: Option<&str>,
+    responsible_name: Option<&str>,
 ) -> sqlx::Result<()> {
     sqlx::query!(
         "UPDATE lab.order SET status = 'validated', validated_at = now(), validated_by = $3,
-                conclusion = $4
+                conclusion = $4, suggestion = $5, responsible_name = $6
          WHERE facility_id = $1 AND id = $2",
         facility_id,
         id,
         user,
-        conclusion
+        conclusion,
+        suggestion,
+        responsible_name
     )
     .execute(c)
     .await?;
@@ -390,6 +513,7 @@ pub struct ItemRow {
     pub loinc_code: Option<String>,
     pub tariff_id: Option<Uuid>,
     pub position: i16,
+    pub order_panel_id: Option<Uuid>,
 }
 
 pub async fn items_of(
@@ -401,7 +525,7 @@ pub async fn items_of(
         ItemRow,
         "SELECT id, order_id, test_id, test_name, section, specimen, value_type, unit,
                 reference_low, reference_high, reference_text, critical_low, critical_high,
-                loinc_code, tariff_id, position
+                loinc_code, tariff_id, position, order_panel_id
          FROM lab.order_item WHERE facility_id = $1 AND order_id = $2
          ORDER BY position",
         facility_id,

@@ -1,0 +1,34 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT l.service, l.employee_id, e.full_name AS employee_name\n         FROM core.service_lead l JOIN core.employee e ON e.id = l.employee_id\n         WHERE l.facility_id = $1 ORDER BY l.service",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "service",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 1,
+        "name": "employee_id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 2,
+        "name": "employee_name",
+        "type_info": "Text"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false
+    ]
+  },
+  "hash": "e37db72cfe687e72083db62e4e3913077e65b5935d24929f3a990ffba17f3a93"
+}

@@ -1,6 +1,6 @@
 {
   "db_name": "PostgreSQL",
-  "query": "SELECT o.id, o.number, o.visit_id, o.patient_id, p.mrn, p.full_name AS patient_name,\n                p.sex, p.birth_date, v.visit_date, u.name AS unit_name, v.queue_code,\n                o.ordered_by, a.display_name AS ordered_by_name, o.ordered_at, o.priority,\n                o.clinical_note, o.status, o.collected_at,\n                ca.display_name AS \"collected_by_name?\", o.validated_at,\n                va.display_name AS \"validated_by_name?\", o.conclusion, o.cancelled_reason,\n                (SELECT count(*) FROM lab.order_item i WHERE i.order_id = o.id) AS \"item_count!\"\n         FROM lab.order o\n         JOIN visit.visit v ON v.id = o.visit_id\n         JOIN patient.patient p ON p.id = o.patient_id\n         JOIN core.unit u ON u.id = v.unit_id\n         JOIN iam.user_account a ON a.id = o.ordered_by\n         LEFT JOIN iam.user_account ca ON ca.id = o.collected_by\n         LEFT JOIN iam.user_account va ON va.id = o.validated_by\n         WHERE o.facility_id = $1\n           AND ($2::date IS NULL OR v.visit_date = $2)\n           AND ($3::uuid IS NULL OR o.visit_id = $3)\n           AND ($4::uuid IS NULL OR o.id = $4)\n           AND ($5::text IS NULL OR o.status = $5)\n         ORDER BY o.ordered_at DESC\n         LIMIT 500",
+  "query": "SELECT o.id, o.number, o.visit_id, o.patient_id, p.mrn, p.full_name AS patient_name,\n                p.sex, p.birth_date, v.visit_date, u.name AS unit_name, v.queue_code,\n                o.ordered_by, a.display_name AS ordered_by_name, o.ordered_at, o.priority,\n                o.clinical_note, o.status, o.collected_at,\n                ca.display_name AS \"collected_by_name?\", o.validated_at,\n                va.display_name AS \"validated_by_name?\", o.conclusion, o.suggestion,\n                o.responsible_name, o.cancelled_reason,\n                (SELECT count(*) FROM lab.order_item i WHERE i.order_id = o.id) AS \"item_count!\"\n         FROM lab.order o\n         JOIN visit.visit v ON v.id = o.visit_id\n         JOIN patient.patient p ON p.id = o.patient_id\n         JOIN core.unit u ON u.id = v.unit_id\n         JOIN iam.user_account a ON a.id = o.ordered_by\n         LEFT JOIN iam.user_account ca ON ca.id = o.collected_by\n         LEFT JOIN iam.user_account va ON va.id = o.validated_by\n         WHERE o.facility_id = $1\n           AND ($2::date IS NULL OR v.visit_date = $2)\n           AND ($3::uuid IS NULL OR o.visit_id = $3)\n           AND ($4::uuid IS NULL OR o.id = $4)\n           AND ($5::text IS NULL OR o.status = $5)\n         ORDER BY o.ordered_at DESC\n         LIMIT 500",
   "describe": {
     "columns": [
       {
@@ -115,11 +115,21 @@
       },
       {
         "ordinal": 22,
-        "name": "cancelled_reason",
+        "name": "suggestion",
         "type_info": "Text"
       },
       {
         "ordinal": 23,
+        "name": "responsible_name",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 24,
+        "name": "cancelled_reason",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 25,
         "name": "item_count!",
         "type_info": "Int8"
       }
@@ -157,8 +167,10 @@
       false,
       true,
       true,
+      true,
+      true,
       null
     ]
   },
-  "hash": "3b87aa6f31346bae075e1256a1ae653275fa11e71b07705f64bcdde1b61ec259"
+  "hash": "5f5f8e93f17c4290d88bba8c5bad97b7d135b165417bcbca296513c729829dd6"
 }
