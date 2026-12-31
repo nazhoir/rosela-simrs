@@ -3,6 +3,7 @@ pub mod aplicares;
 pub mod asset;
 pub mod audit;
 pub mod billing;
+pub mod blood;
 pub mod bpjs;
 pub mod cashbook;
 pub mod cashier;

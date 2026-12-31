@@ -1,0 +1,17 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE blood.issue SET voided_at = now(), voided_by = $4, void_reason = $3\n         WHERE facility_id = $1 AND id = $2 AND voided_at IS NULL",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid",
+        "Text",
+        "Uuid"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "f150bc2abef4ee65860c52006bb3b0d26447cc1c6edb430f1525b9ca2307e7ee"
+}

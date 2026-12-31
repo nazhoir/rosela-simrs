@@ -3090,6 +3090,1397 @@
         }
       }
     },
+    "/api/v1/facilities/{facility_id}/blood/bags": {
+      "get": {
+        "tags": [
+          "blood"
+        ],
+        "summary": "The blood in stock, or what left it",
+        "operationId": "listBloodBags",
+        "parameters": [
+          {
+            "name": "facility_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "status",
+            "in": "query",
+            "description": "In stock by default.",
+            "required": false,
+            "schema": {
+              "$ref": "#/components/schemas/BagStatus"
+            }
+          },
+          {
+            "name": "from",
+            "in": "query",
+            "description": "For bags that are no longer in stock: when they were collected.",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          },
+          {
+            "name": "to",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/List_BloodBag"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "blood"
+        ],
+        "summary": "Takes in bags from another blood centre",
+        "operationId": "receiveBloodBags",
+        "parameters": [
+          {
+            "name": "facility_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PurchasedBags"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/List_BloodBag"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/facilities/{facility_id}/blood/bags/{bag_id}/discard": {
+      "post": {
+        "tags": [
+          "blood"
+        ],
+        "summary": "Discards a bag",
+        "operationId": "discardBloodBag",
+        "parameters": [
+          {
+            "name": "facility_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "bag_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BloodReason"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": ""
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/facilities/{facility_id}/blood/components": {
+      "get": {
+        "tags": [
+          "blood"
+        ],
+        "summary": "Blood components, with how long they keep and what they cost",
+        "operationId": "listBloodComponents",
+        "parameters": [
+          {
+            "name": "facility_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/List_BloodComponent"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "blood"
+        ],
+        "summary": "Adds a component",
+        "operationId": "createBloodComponent",
+        "parameters": [
+          {
+            "name": "facility_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BloodComponentInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BloodComponent"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/facilities/{facility_id}/blood/components/{component_id}": {
+      "put": {
+        "tags": [
+          "blood"
+        ],
+        "summary": "Changes a component",
+        "operationId": "updateBloodComponent",
+        "parameters": [
+          {
+            "name": "facility_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "component_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BloodComponentInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BloodComponent"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/facilities/{facility_id}/blood/donations": {
+      "get": {
+        "tags": [
+          "blood"
+        ],
+        "summary": "Donations of a period or of one donor",
+        "operationId": "listDonations",
+        "parameters": [
+          {
+            "name": "facility_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "donor_id",
+            "in": "query",
+            "description": "The whole history of one donor; the period is then left out.",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "status",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "$ref": "#/components/schemas/DonationStatus"
+            }
+          },
+          {
+            "name": "from",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          },
+          {
+            "name": "to",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/List_Donation"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "blood"
+        ],
+        "summary": "Records a donation",
+        "operationId": "createDonation",
+        "parameters": [
+          {
+            "name": "facility_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DonationInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Donation"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/facilities/{facility_id}/blood/donations/{donation_id}/bags": {
+      "post": {
+        "tags": [
+          "blood"
+        ],
+        "summary": "Makes a cleared donation into bags",
+        "operationId": "separateDonation",
+        "parameters": [
+          {
+            "name": "facility_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "donation_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Separation"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/List_BloodBag"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/facilities/{facility_id}/blood/donations/{donation_id}/reject": {
+      "post": {
+        "tags": [
+          "blood"
+        ],
+        "summary": "Rejects a donation",
+        "operationId": "rejectDonation",
+        "parameters": [
+          {
+            "name": "facility_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "donation_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BloodReason"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Donation"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/facilities/{facility_id}/blood/donations/{donation_id}/tests": {
+      "put": {
+        "tags": [
+          "blood"
+        ],
+        "summary": "Enters the tests of a donation",
+        "operationId": "saveDonationTests",
+        "parameters": [
+          {
+            "name": "facility_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "donation_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DonationTests"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Donation"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/facilities/{facility_id}/blood/donors": {
+      "get": {
+        "tags": [
+          "blood"
+        ],
+        "summary": "Donors by name, number, NIK or phone",
+        "operationId": "listDonors",
+        "parameters": [
+          {
+            "name": "facility_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "q",
+            "in": "query",
+            "description": "Name, number, NIK or phone.",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "deferred",
+            "in": "query",
+            "description": "Only donors who may not give now.",
+            "required": false,
+            "schema": {
+              "type": "boolean"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/List_Donor"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "blood"
+        ],
+        "summary": "Adds a donor",
+        "operationId": "createDonor",
+        "parameters": [
+          {
+            "name": "facility_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DonorInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Donor"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/facilities/{facility_id}/blood/donors/{donor_id}": {
+      "put": {
+        "tags": [
+          "blood"
+        ],
+        "summary": "Changes a donor",
+        "operationId": "updateDonor",
+        "parameters": [
+          {
+            "name": "facility_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "donor_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DonorInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Donor"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/facilities/{facility_id}/blood/donors/{donor_id}/deferral": {
+      "post": {
+        "tags": [
+          "blood"
+        ],
+        "summary": "Bars a donor from giving blood, or lifts that",
+        "operationId": "deferDonor",
+        "parameters": [
+          {
+            "name": "facility_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "donor_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DonorDeferral"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Donor"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/facilities/{facility_id}/blood/issues": {
+      "get": {
+        "tags": [
+          "blood"
+        ],
+        "summary": "Blood handed out in a period or for a visit",
+        "operationId": "listBloodIssues",
+        "parameters": [
+          {
+            "name": "facility_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "visit_id",
+            "in": "query",
+            "description": "Everything for one visit; the period is then left out.",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "from",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          },
+          {
+            "name": "to",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/List_BloodIssue"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "blood"
+        ],
+        "summary": "Hands out bags",
+        "operationId": "issueBlood",
+        "parameters": [
+          {
+            "name": "facility_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BloodIssueInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BloodIssue"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/facilities/{facility_id}/blood/issues/{issue_id}/void": {
+      "post": {
+        "tags": [
+          "blood"
+        ],
+        "summary": "Takes back what was handed out",
+        "operationId": "voidBloodIssue",
+        "parameters": [
+          {
+            "name": "facility_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "issue_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BloodIssueVoid"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BloodIssue"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/facilities/{facility_id}/bpjs/antrean": {
       "get": {
         "tags": [
@@ -35629,6 +37020,23 @@
           }
         }
       },
+      "BagKind": {
+        "type": "string",
+        "enum": [
+          "single",
+          "double",
+          "triple",
+          "quadruple"
+        ]
+      },
+      "BagStatus": {
+        "type": "string",
+        "enum": [
+          "available",
+          "issued",
+          "discarded"
+        ]
+      },
       "BalanceRow": {
         "type": "object",
         "required": [
@@ -36504,6 +37912,355 @@
         "enum": [
           "live",
           "stillborn"
+        ]
+      },
+      "BloodBag": {
+        "type": "object",
+        "required": [
+          "id",
+          "number",
+          "component_id",
+          "component",
+          "kind",
+          "blood_group",
+          "rhesus",
+          "collected_on",
+          "expires_on",
+          "expired",
+          "status",
+          "price"
+        ],
+        "properties": {
+          "blood_group": {
+            "$ref": "#/components/schemas/BloodGroup"
+          },
+          "collected_on": {
+            "type": "string",
+            "format": "date"
+          },
+          "component": {
+            "type": "string"
+          },
+          "component_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "discard_reason": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "expired": {
+            "type": "boolean"
+          },
+          "expires_on": {
+            "type": "string",
+            "format": "date"
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "kind": {
+            "$ref": "#/components/schemas/ComponentKind"
+          },
+          "number": {
+            "type": "string"
+          },
+          "price": {
+            "type": "string",
+            "example": "150000.00"
+          },
+          "rhesus": {
+            "$ref": "#/components/schemas/Rhesus"
+          },
+          "source": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "The blood centre it came from; none when collected here."
+          },
+          "status": {
+            "$ref": "#/components/schemas/BagStatus"
+          }
+        }
+      },
+      "BloodComponent": {
+        "type": "object",
+        "required": [
+          "id",
+          "code",
+          "name",
+          "kind",
+          "shelf_days",
+          "price",
+          "is_active"
+        ],
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "is_active": {
+            "type": "boolean"
+          },
+          "kind": {
+            "$ref": "#/components/schemas/ComponentKind"
+          },
+          "name": {
+            "type": "string"
+          },
+          "price": {
+            "type": "string",
+            "example": "150000.00"
+          },
+          "shelf_days": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Days it keeps after it was collected."
+          }
+        }
+      },
+      "BloodComponentInput": {
+        "type": "object",
+        "required": [
+          "code",
+          "name",
+          "kind",
+          "shelf_days",
+          "price"
+        ],
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "is_active": {
+            "type": "boolean"
+          },
+          "kind": {
+            "$ref": "#/components/schemas/ComponentKind"
+          },
+          "name": {
+            "type": "string"
+          },
+          "price": {
+            "type": "string",
+            "example": "150000.00"
+          },
+          "shelf_days": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Days it keeps after it was collected."
+          }
+        }
+      },
+      "BloodGroup": {
+        "type": "string",
+        "enum": [
+          "a",
+          "b",
+          "ab",
+          "o"
+        ]
+      },
+      "BloodIssue": {
+        "type": "object",
+        "required": [
+          "id",
+          "number",
+          "recipient",
+          "blood_group",
+          "rhesus",
+          "crossmatch",
+          "received_by",
+          "total",
+          "issued_at",
+          "issued_by_name",
+          "bags"
+        ],
+        "properties": {
+          "bags": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/BloodBag"
+            }
+          },
+          "blood_group": {
+            "$ref": "#/components/schemas/BloodGroup"
+          },
+          "crossmatch": {
+            "type": "string"
+          },
+          "destination": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "exception": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "issued_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "issued_by_name": {
+            "type": "string"
+          },
+          "mrn": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "note": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "number": {
+            "type": "string"
+          },
+          "received_by": {
+            "type": "string"
+          },
+          "recipient": {
+            "type": "string"
+          },
+          "rhesus": {
+            "$ref": "#/components/schemas/Rhesus"
+          },
+          "total": {
+            "type": "string",
+            "example": "150000.00"
+          },
+          "visit_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
+          },
+          "void_reason": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        }
+      },
+      "BloodIssueInput": {
+        "type": "object",
+        "required": [
+          "blood_group",
+          "rhesus",
+          "crossmatch",
+          "received_by"
+        ],
+        "properties": {
+          "bag_ids": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          "blood_group": {
+            "$ref": "#/components/schemas/BloodGroup",
+            "description": "Of the recipient."
+          },
+          "crossmatch": {
+            "type": "string",
+            "description": "What the cross-match showed, and who did it."
+          },
+          "destination": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "exception": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Whose order it is to give blood of another group."
+          },
+          "note": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "received_by": {
+            "type": "string"
+          },
+          "recipient": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "The name of someone elsewhere."
+          },
+          "rhesus": {
+            "$ref": "#/components/schemas/Rhesus"
+          },
+          "visit_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid",
+            "description": "The visit of a patient here."
+          }
+        }
+      },
+      "BloodIssueVoid": {
+        "type": "object",
+        "required": [
+          "reason"
+        ],
+        "properties": {
+          "discard": {
+            "type": "boolean",
+            "description": "The bags cannot go back into the stock."
+          },
+          "reason": {
+            "type": "string"
+          }
+        }
+      },
+      "BloodReason": {
+        "type": "object",
+        "required": [
+          "reason"
+        ],
+        "properties": {
+          "reason": {
+            "type": "string"
+          }
+        }
+      },
+      "BloodTest": {
+        "type": "string",
+        "description": "The result of a test for an infection that blood can carry.",
+        "enum": [
+          "pending",
+          "negative",
+          "reactive"
         ]
       },
       "BoardBed": {
@@ -38494,6 +40251,15 @@
           "draft",
           "approved",
           "cancelled"
+        ]
+      },
+      "ComponentKind": {
+        "type": "string",
+        "enum": [
+          "whole",
+          "red_cells",
+          "plasma",
+          "platelets"
         ]
       },
       "Compound": {
@@ -40729,6 +42495,381 @@
           },
           "name": {
             "type": "string"
+          }
+        }
+      },
+      "Donation": {
+        "type": "object",
+        "required": [
+          "id",
+          "number",
+          "donor_number",
+          "donor_name",
+          "blood_group",
+          "rhesus",
+          "donor_id",
+          "donated_on",
+          "kind",
+          "bag_kind",
+          "volume_ml",
+          "weight_kg",
+          "haemoglobin",
+          "systolic",
+          "diastolic",
+          "tests",
+          "status",
+          "created_by_name"
+        ],
+        "properties": {
+          "bag_kind": {
+            "$ref": "#/components/schemas/BagKind"
+          },
+          "blood_group": {
+            "$ref": "#/components/schemas/BloodGroup"
+          },
+          "created_by_name": {
+            "type": "string"
+          },
+          "diastolic": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "donated_on": {
+            "type": "string",
+            "format": "date"
+          },
+          "donor_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "donor_name": {
+            "type": "string"
+          },
+          "donor_number": {
+            "type": "string"
+          },
+          "exception": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Why a doctor lets someone give who does not meet every criterion."
+          },
+          "haemoglobin": {
+            "type": "string",
+            "description": "In g/dL.",
+            "example": "60.5"
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "kind": {
+            "$ref": "#/components/schemas/DonationKind"
+          },
+          "number": {
+            "type": "string"
+          },
+          "place": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "reject_reason": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "rhesus": {
+            "$ref": "#/components/schemas/Rhesus"
+          },
+          "status": {
+            "$ref": "#/components/schemas/DonationStatus"
+          },
+          "systolic": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "tested_by_name": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "tests": {
+            "$ref": "#/components/schemas/DonationTests"
+          },
+          "volume_ml": {
+            "type": "integer",
+            "format": "int32",
+            "description": "350 or 450."
+          },
+          "weight_kg": {
+            "type": "string",
+            "example": "60.5"
+          }
+        }
+      },
+      "DonationInput": {
+        "type": "object",
+        "required": [
+          "donor_id",
+          "donated_on",
+          "kind",
+          "bag_kind",
+          "volume_ml",
+          "weight_kg",
+          "haemoglobin",
+          "systolic",
+          "diastolic"
+        ],
+        "properties": {
+          "bag_kind": {
+            "$ref": "#/components/schemas/BagKind"
+          },
+          "diastolic": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "donated_on": {
+            "type": "string",
+            "format": "date"
+          },
+          "donor_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "exception": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Why a doctor lets someone give who does not meet every criterion."
+          },
+          "haemoglobin": {
+            "type": "string",
+            "description": "In g/dL.",
+            "example": "60.5"
+          },
+          "kind": {
+            "$ref": "#/components/schemas/DonationKind"
+          },
+          "place": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "systolic": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "volume_ml": {
+            "type": "integer",
+            "format": "int32",
+            "description": "350 or 450."
+          },
+          "weight_kg": {
+            "type": "string",
+            "example": "60.5"
+          }
+        }
+      },
+      "DonationKind": {
+        "type": "string",
+        "enum": [
+          "voluntary",
+          "replacement",
+          "autologous"
+        ]
+      },
+      "DonationStatus": {
+        "type": "string",
+        "enum": [
+          "collected",
+          "cleared",
+          "separated",
+          "rejected"
+        ]
+      },
+      "DonationTests": {
+        "type": "object",
+        "description": "Tests for infections that blood can carry. All but malaria are required.",
+        "required": [
+          "hiv",
+          "hbsag",
+          "hcv",
+          "syphilis",
+          "malaria"
+        ],
+        "properties": {
+          "hbsag": {
+            "$ref": "#/components/schemas/BloodTest"
+          },
+          "hcv": {
+            "$ref": "#/components/schemas/BloodTest"
+          },
+          "hiv": {
+            "$ref": "#/components/schemas/BloodTest"
+          },
+          "malaria": {
+            "$ref": "#/components/schemas/BloodTest"
+          },
+          "syphilis": {
+            "$ref": "#/components/schemas/BloodTest"
+          }
+        }
+      },
+      "Donor": {
+        "type": "object",
+        "required": [
+          "id",
+          "number",
+          "full_name",
+          "sex",
+          "birth_date",
+          "blood_group",
+          "rhesus",
+          "deferred",
+          "donations"
+        ],
+        "properties": {
+          "address": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "birth_date": {
+            "type": "string",
+            "format": "date"
+          },
+          "blood_group": {
+            "$ref": "#/components/schemas/BloodGroup"
+          },
+          "defer_reason": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "deferred": {
+            "type": "boolean",
+            "description": "May not give blood now."
+          },
+          "deferred_until": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date"
+          },
+          "donations": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "full_name": {
+            "type": "string"
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "last_donation": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date"
+          },
+          "nik": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "number": {
+            "type": "string"
+          },
+          "phone": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "rhesus": {
+            "$ref": "#/components/schemas/Rhesus"
+          },
+          "sex": {
+            "$ref": "#/components/schemas/Sex"
+          }
+        }
+      },
+      "DonorDeferral": {
+        "type": "object",
+        "description": "Bars a donor from giving, or lifts that when there is no reason.",
+        "properties": {
+          "reason": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "until": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date",
+            "description": "The last day; without one, until someone lifts it."
+          }
+        }
+      },
+      "DonorInput": {
+        "type": "object",
+        "required": [
+          "full_name",
+          "sex",
+          "birth_date",
+          "blood_group",
+          "rhesus"
+        ],
+        "properties": {
+          "address": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "birth_date": {
+            "type": "string",
+            "format": "date"
+          },
+          "blood_group": {
+            "$ref": "#/components/schemas/BloodGroup"
+          },
+          "full_name": {
+            "type": "string"
+          },
+          "nik": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "phone": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "rhesus": {
+            "$ref": "#/components/schemas/Rhesus"
+          },
+          "sex": {
+            "$ref": "#/components/schemas/Sex"
           }
         }
       },
@@ -48062,6 +50203,248 @@
           }
         }
       },
+      "List_BloodBag": {
+        "type": "object",
+        "description": "Wrapper for list responses, leaving room for a cursor later.",
+        "required": [
+          "items"
+        ],
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "id",
+                "number",
+                "component_id",
+                "component",
+                "kind",
+                "blood_group",
+                "rhesus",
+                "collected_on",
+                "expires_on",
+                "expired",
+                "status",
+                "price"
+              ],
+              "properties": {
+                "blood_group": {
+                  "$ref": "#/components/schemas/BloodGroup"
+                },
+                "collected_on": {
+                  "type": "string",
+                  "format": "date"
+                },
+                "component": {
+                  "type": "string"
+                },
+                "component_id": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "discard_reason": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "expired": {
+                  "type": "boolean"
+                },
+                "expires_on": {
+                  "type": "string",
+                  "format": "date"
+                },
+                "id": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "kind": {
+                  "$ref": "#/components/schemas/ComponentKind"
+                },
+                "number": {
+                  "type": "string"
+                },
+                "price": {
+                  "type": "string",
+                  "example": "150000.00"
+                },
+                "rhesus": {
+                  "$ref": "#/components/schemas/Rhesus"
+                },
+                "source": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "description": "The blood centre it came from; none when collected here."
+                },
+                "status": {
+                  "$ref": "#/components/schemas/BagStatus"
+                }
+              }
+            }
+          }
+        }
+      },
+      "List_BloodComponent": {
+        "type": "object",
+        "description": "Wrapper for list responses, leaving room for a cursor later.",
+        "required": [
+          "items"
+        ],
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "id",
+                "code",
+                "name",
+                "kind",
+                "shelf_days",
+                "price",
+                "is_active"
+              ],
+              "properties": {
+                "code": {
+                  "type": "string"
+                },
+                "id": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "is_active": {
+                  "type": "boolean"
+                },
+                "kind": {
+                  "$ref": "#/components/schemas/ComponentKind"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "price": {
+                  "type": "string",
+                  "example": "150000.00"
+                },
+                "shelf_days": {
+                  "type": "integer",
+                  "format": "int32",
+                  "description": "Days it keeps after it was collected."
+                }
+              }
+            }
+          }
+        }
+      },
+      "List_BloodIssue": {
+        "type": "object",
+        "description": "Wrapper for list responses, leaving room for a cursor later.",
+        "required": [
+          "items"
+        ],
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "id",
+                "number",
+                "recipient",
+                "blood_group",
+                "rhesus",
+                "crossmatch",
+                "received_by",
+                "total",
+                "issued_at",
+                "issued_by_name",
+                "bags"
+              ],
+              "properties": {
+                "bags": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/BloodBag"
+                  }
+                },
+                "blood_group": {
+                  "$ref": "#/components/schemas/BloodGroup"
+                },
+                "crossmatch": {
+                  "type": "string"
+                },
+                "destination": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "exception": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "id": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "issued_at": {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                "issued_by_name": {
+                  "type": "string"
+                },
+                "mrn": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "note": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "number": {
+                  "type": "string"
+                },
+                "received_by": {
+                  "type": "string"
+                },
+                "recipient": {
+                  "type": "string"
+                },
+                "rhesus": {
+                  "$ref": "#/components/schemas/Rhesus"
+                },
+                "total": {
+                  "type": "string",
+                  "example": "150000.00"
+                },
+                "visit_id": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "format": "uuid"
+                },
+                "void_reason": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      },
       "List_BoardBed": {
         "type": "object",
         "description": "Wrapper for list responses, leaving room for a cursor later.",
@@ -49380,6 +51763,229 @@
                 },
                 "name": {
                   "type": "string"
+                }
+              }
+            }
+          }
+        }
+      },
+      "List_Donation": {
+        "type": "object",
+        "description": "Wrapper for list responses, leaving room for a cursor later.",
+        "required": [
+          "items"
+        ],
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "id",
+                "number",
+                "donor_number",
+                "donor_name",
+                "blood_group",
+                "rhesus",
+                "donor_id",
+                "donated_on",
+                "kind",
+                "bag_kind",
+                "volume_ml",
+                "weight_kg",
+                "haemoglobin",
+                "systolic",
+                "diastolic",
+                "tests",
+                "status",
+                "created_by_name"
+              ],
+              "properties": {
+                "bag_kind": {
+                  "$ref": "#/components/schemas/BagKind"
+                },
+                "blood_group": {
+                  "$ref": "#/components/schemas/BloodGroup"
+                },
+                "created_by_name": {
+                  "type": "string"
+                },
+                "diastolic": {
+                  "type": "integer",
+                  "format": "int32"
+                },
+                "donated_on": {
+                  "type": "string",
+                  "format": "date"
+                },
+                "donor_id": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "donor_name": {
+                  "type": "string"
+                },
+                "donor_number": {
+                  "type": "string"
+                },
+                "exception": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "description": "Why a doctor lets someone give who does not meet every criterion."
+                },
+                "haemoglobin": {
+                  "type": "string",
+                  "description": "In g/dL.",
+                  "example": "60.5"
+                },
+                "id": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "kind": {
+                  "$ref": "#/components/schemas/DonationKind"
+                },
+                "number": {
+                  "type": "string"
+                },
+                "place": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "reject_reason": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "rhesus": {
+                  "$ref": "#/components/schemas/Rhesus"
+                },
+                "status": {
+                  "$ref": "#/components/schemas/DonationStatus"
+                },
+                "systolic": {
+                  "type": "integer",
+                  "format": "int32"
+                },
+                "tested_by_name": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "tests": {
+                  "$ref": "#/components/schemas/DonationTests"
+                },
+                "volume_ml": {
+                  "type": "integer",
+                  "format": "int32",
+                  "description": "350 or 450."
+                },
+                "weight_kg": {
+                  "type": "string",
+                  "example": "60.5"
+                }
+              }
+            }
+          }
+        }
+      },
+      "List_Donor": {
+        "type": "object",
+        "description": "Wrapper for list responses, leaving room for a cursor later.",
+        "required": [
+          "items"
+        ],
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "id",
+                "number",
+                "full_name",
+                "sex",
+                "birth_date",
+                "blood_group",
+                "rhesus",
+                "deferred",
+                "donations"
+              ],
+              "properties": {
+                "address": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "birth_date": {
+                  "type": "string",
+                  "format": "date"
+                },
+                "blood_group": {
+                  "$ref": "#/components/schemas/BloodGroup"
+                },
+                "defer_reason": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "deferred": {
+                  "type": "boolean",
+                  "description": "May not give blood now."
+                },
+                "deferred_until": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "format": "date"
+                },
+                "donations": {
+                  "type": "integer",
+                  "format": "int64"
+                },
+                "full_name": {
+                  "type": "string"
+                },
+                "id": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "last_donation": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "format": "date"
+                },
+                "nik": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "number": {
+                  "type": "string"
+                },
+                "phone": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "rhesus": {
+                  "$ref": "#/components/schemas/Rhesus"
+                },
+                "sex": {
+                  "$ref": "#/components/schemas/Sex"
                 }
               }
             }
@@ -61455,6 +64061,58 @@
           "asset"
         ]
       },
+      "PurchasedBag": {
+        "type": "object",
+        "required": [
+          "number",
+          "component_id",
+          "blood_group",
+          "rhesus",
+          "collected_on",
+          "expires_on"
+        ],
+        "properties": {
+          "blood_group": {
+            "$ref": "#/components/schemas/BloodGroup"
+          },
+          "collected_on": {
+            "type": "string",
+            "format": "date"
+          },
+          "component_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "expires_on": {
+            "type": "string",
+            "format": "date"
+          },
+          "number": {
+            "type": "string"
+          },
+          "rhesus": {
+            "$ref": "#/components/schemas/Rhesus"
+          }
+        }
+      },
+      "PurchasedBags": {
+        "type": "object",
+        "required": [
+          "source"
+        ],
+        "properties": {
+          "bags": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PurchasedBag"
+            }
+          },
+          "source": {
+            "type": "string",
+            "description": "The blood centre they came from."
+          }
+        }
+      },
       "QualityEntry": {
         "type": "object",
         "required": [
@@ -63113,6 +65771,13 @@
           }
         }
       },
+      "Rhesus": {
+        "type": "string",
+        "enum": [
+          "positive",
+          "negative"
+        ]
+      },
       "Role": {
         "type": "object",
         "required": [
@@ -64485,6 +67150,19 @@
           "emergency",
           "inpatient"
         ]
+      },
+      "Separation": {
+        "type": "object",
+        "description": "Which components a donation is made into.",
+        "properties": {
+          "component_ids": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        }
       },
       "ServeInput": {
         "type": "object",

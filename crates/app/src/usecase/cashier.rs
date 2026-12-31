@@ -113,7 +113,7 @@ pub async fn adjustments(
 }
 
 /// A visit whose invoice was not paid yet.
-async fn unpaid_visit(tx: &mut Tx, facility: Uuid, visit_id: Uuid) -> AppResult<()> {
+pub(crate) async fn unpaid_visit(tx: &mut Tx, facility: Uuid, visit_id: Uuid) -> AppResult<()> {
     visit::get(tx, facility, visit_id)
         .await?
         .ok_or(AppError::NotFound("visit.not_found"))?;

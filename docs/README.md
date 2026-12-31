@@ -19,6 +19,7 @@
 - [Drugs sold without a visit](drug-sales.md)
 - [Patient details: ethnic group, disability, force, note](patient-details.md)
 - [Around a visit: appointments, referrals, consultations, scanned documents](visit-planning.md)
+- [Blood bank](blood-bank.md)
 - [Births, deaths, immunisations and the medical résumé](life-events.md)
 - [Patient portal](patient-portal.md)
 - [Supplies and purchasing: requests, orders, receipts, stock](supplies.md)

@@ -4,6 +4,7 @@ pub mod asset;
 pub mod audit_log;
 pub mod auth;
 pub mod billing;
+pub mod blood;
 pub mod bpjs;
 pub mod cashbook;
 pub mod cashier;

@@ -1,0 +1,118 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT b.id, b.number, b.component_id, k.name AS component, k.kind,\n                k.price AS list_price, b.blood_group, b.rhesus, b.donation_id, b.source,\n                b.collected_on, b.expires_on, b.status, b.issue_id, b.price, b.discard_reason\n         FROM blood.bag b JOIN blood.component k ON k.id = b.component_id\n         WHERE b.facility_id = $1 AND ($2::uuid[] IS NULL OR b.id = ANY($2))\n           AND ($3::uuid IS NULL OR b.issue_id = $3) AND ($4::uuid IS NULL OR b.donation_id = $4)\n           AND ($5::text IS NULL OR b.status = $5)\n           AND ($6::date IS NULL OR b.collected_on BETWEEN $6 AND $7)\n         ORDER BY b.expires_on, b.number LIMIT 2000",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 1,
+        "name": "number",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 2,
+        "name": "component_id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 3,
+        "name": "component",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 4,
+        "name": "kind",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 5,
+        "name": "list_price",
+        "type_info": "Numeric"
+      },
+      {
+        "ordinal": 6,
+        "name": "blood_group",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 7,
+        "name": "rhesus",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 8,
+        "name": "donation_id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 9,
+        "name": "source",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 10,
+        "name": "collected_on",
+        "type_info": "Date"
+      },
+      {
+        "ordinal": 11,
+        "name": "expires_on",
+        "type_info": "Date"
+      },
+      {
+        "ordinal": 12,
+        "name": "status",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 13,
+        "name": "issue_id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 14,
+        "name": "price",
+        "type_info": "Numeric"
+      },
+      {
+        "ordinal": 15,
+        "name": "discard_reason",
+        "type_info": "Text"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "UuidArray",
+        "Uuid",
+        "Uuid",
+        "Text",
+        "Date",
+        "Date"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      true,
+      true,
+      false,
+      false,
+      false,
+      true,
+      true,
+      true
+    ]
+  },
+  "hash": "35b259c81e73c19af96d4a99f828b9c41575a1d83fb533b236798845623d0c5f"
+}

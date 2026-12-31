@@ -1059,6 +1059,232 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/facilities/{facility_id}/blood/bags": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The blood in stock, or what left it */
+        get: operations["listBloodBags"];
+        put?: never;
+        /** Takes in bags from another blood centre */
+        post: operations["receiveBloodBags"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/facilities/{facility_id}/blood/bags/{bag_id}/discard": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Discards a bag */
+        post: operations["discardBloodBag"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/facilities/{facility_id}/blood/components": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Blood components, with how long they keep and what they cost */
+        get: operations["listBloodComponents"];
+        put?: never;
+        /** Adds a component */
+        post: operations["createBloodComponent"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/facilities/{facility_id}/blood/components/{component_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Changes a component */
+        put: operations["updateBloodComponent"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/facilities/{facility_id}/blood/donations": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Donations of a period or of one donor */
+        get: operations["listDonations"];
+        put?: never;
+        /** Records a donation */
+        post: operations["createDonation"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/facilities/{facility_id}/blood/donations/{donation_id}/bags": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Makes a cleared donation into bags */
+        post: operations["separateDonation"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/facilities/{facility_id}/blood/donations/{donation_id}/reject": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Rejects a donation */
+        post: operations["rejectDonation"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/facilities/{facility_id}/blood/donations/{donation_id}/tests": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Enters the tests of a donation */
+        put: operations["saveDonationTests"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/facilities/{facility_id}/blood/donors": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Donors by name, number, NIK or phone */
+        get: operations["listDonors"];
+        put?: never;
+        /** Adds a donor */
+        post: operations["createDonor"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/facilities/{facility_id}/blood/donors/{donor_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Changes a donor */
+        put: operations["updateDonor"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/facilities/{facility_id}/blood/donors/{donor_id}/deferral": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Bars a donor from giving blood, or lifts that */
+        post: operations["deferDonor"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/facilities/{facility_id}/blood/issues": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Blood handed out in a period or for a visit */
+        get: operations["listBloodIssues"];
+        put?: never;
+        /** Hands out bags */
+        post: operations["issueBlood"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/facilities/{facility_id}/blood/issues/{issue_id}/void": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Takes back what was handed out */
+        post: operations["voidBloodIssue"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/facilities/{facility_id}/bpjs/antrean": {
         parameters: {
             query?: never;
@@ -8339,6 +8565,10 @@ export interface components {
             scope?: string | null;
             state?: string | null;
         };
+        /** @enum {string} */
+        BagKind: "single" | "double" | "triple" | "quadruple";
+        /** @enum {string} */
+        BagStatus: "available" | "issued" | "discarded";
         BalanceRow: {
             /** Format: uuid */
             account_id: string;
@@ -8629,6 +8859,114 @@ export interface components {
         };
         /** @enum {string} */
         BirthOutcome: "live" | "stillborn";
+        BloodBag: {
+            blood_group: components["schemas"]["BloodGroup"];
+            /** Format: date */
+            collected_on: string;
+            component: string;
+            /** Format: uuid */
+            component_id: string;
+            discard_reason?: string | null;
+            expired: boolean;
+            /** Format: date */
+            expires_on: string;
+            /** Format: uuid */
+            id: string;
+            kind: components["schemas"]["ComponentKind"];
+            number: string;
+            /** @example 150000.00 */
+            price: string;
+            rhesus: components["schemas"]["Rhesus"];
+            /** @description The blood centre it came from; none when collected here. */
+            source?: string | null;
+            status: components["schemas"]["BagStatus"];
+        };
+        BloodComponent: {
+            code: string;
+            /** Format: uuid */
+            id: string;
+            is_active: boolean;
+            kind: components["schemas"]["ComponentKind"];
+            name: string;
+            /** @example 150000.00 */
+            price: string;
+            /**
+             * Format: int32
+             * @description Days it keeps after it was collected.
+             */
+            shelf_days: number;
+        };
+        BloodComponentInput: {
+            code: string;
+            is_active?: boolean;
+            kind: components["schemas"]["ComponentKind"];
+            name: string;
+            /** @example 150000.00 */
+            price: string;
+            /**
+             * Format: int32
+             * @description Days it keeps after it was collected.
+             */
+            shelf_days: number;
+        };
+        /** @enum {string} */
+        BloodGroup: "a" | "b" | "ab" | "o";
+        BloodIssue: {
+            bags: components["schemas"]["BloodBag"][];
+            blood_group: components["schemas"]["BloodGroup"];
+            crossmatch: string;
+            destination?: string | null;
+            exception?: string | null;
+            /** Format: uuid */
+            id: string;
+            /** Format: date-time */
+            issued_at: string;
+            issued_by_name: string;
+            mrn?: string | null;
+            note?: string | null;
+            number: string;
+            received_by: string;
+            recipient: string;
+            rhesus: components["schemas"]["Rhesus"];
+            /** @example 150000.00 */
+            total: string;
+            /** Format: uuid */
+            visit_id?: string | null;
+            void_reason?: string | null;
+        };
+        BloodIssueInput: {
+            bag_ids?: string[];
+            /** @description Of the recipient. */
+            blood_group: components["schemas"]["BloodGroup"];
+            /** @description What the cross-match showed, and who did it. */
+            crossmatch: string;
+            destination?: string | null;
+            /** @description Whose order it is to give blood of another group. */
+            exception?: string | null;
+            note?: string | null;
+            received_by: string;
+            /** @description The name of someone elsewhere. */
+            recipient?: string | null;
+            rhesus: components["schemas"]["Rhesus"];
+            /**
+             * Format: uuid
+             * @description The visit of a patient here.
+             */
+            visit_id?: string | null;
+        };
+        BloodIssueVoid: {
+            /** @description The bags cannot go back into the stock. */
+            discard?: boolean;
+            reason: string;
+        };
+        BloodReason: {
+            reason: string;
+        };
+        /**
+         * @description The result of a test for an infection that blood can carry.
+         * @enum {string}
+         */
+        BloodTest: "pending" | "negative" | "reactive";
         /** @description One bed on the board. */
         BoardBed: {
             bed_code: string;
@@ -9237,6 +9575,8 @@ export interface components {
         };
         /** @enum {string} */
         CollectionStatus: "draft" | "approved" | "cancelled";
+        /** @enum {string} */
+        ComponentKind: "whole" | "red_cells" | "plasma" | "platelets";
         /** @description Several drugs mixed into capsules, powders or a pot (racikan). */
         Compound: {
             dose: string;
@@ -9888,6 +10228,127 @@ export interface components {
             is_active?: boolean;
             is_required?: boolean;
             name: string;
+        };
+        Donation: {
+            bag_kind: components["schemas"]["BagKind"];
+            blood_group: components["schemas"]["BloodGroup"];
+            created_by_name: string;
+            /** Format: int32 */
+            diastolic: number;
+            /** Format: date */
+            donated_on: string;
+            /** Format: uuid */
+            donor_id: string;
+            donor_name: string;
+            donor_number: string;
+            /** @description Why a doctor lets someone give who does not meet every criterion. */
+            exception?: string | null;
+            /**
+             * @description In g/dL.
+             * @example 60.5
+             */
+            haemoglobin: string;
+            /** Format: uuid */
+            id: string;
+            kind: components["schemas"]["DonationKind"];
+            number: string;
+            place?: string | null;
+            reject_reason?: string | null;
+            rhesus: components["schemas"]["Rhesus"];
+            status: components["schemas"]["DonationStatus"];
+            /** Format: int32 */
+            systolic: number;
+            tested_by_name?: string | null;
+            tests: components["schemas"]["DonationTests"];
+            /**
+             * Format: int32
+             * @description 350 or 450.
+             */
+            volume_ml: number;
+            /** @example 60.5 */
+            weight_kg: string;
+        };
+        DonationInput: {
+            bag_kind: components["schemas"]["BagKind"];
+            /** Format: int32 */
+            diastolic: number;
+            /** Format: date */
+            donated_on: string;
+            /** Format: uuid */
+            donor_id: string;
+            /** @description Why a doctor lets someone give who does not meet every criterion. */
+            exception?: string | null;
+            /**
+             * @description In g/dL.
+             * @example 60.5
+             */
+            haemoglobin: string;
+            kind: components["schemas"]["DonationKind"];
+            place?: string | null;
+            /** Format: int32 */
+            systolic: number;
+            /**
+             * Format: int32
+             * @description 350 or 450.
+             */
+            volume_ml: number;
+            /** @example 60.5 */
+            weight_kg: string;
+        };
+        /** @enum {string} */
+        DonationKind: "voluntary" | "replacement" | "autologous";
+        /** @enum {string} */
+        DonationStatus: "collected" | "cleared" | "separated" | "rejected";
+        /** @description Tests for infections that blood can carry. All but malaria are required. */
+        DonationTests: {
+            hbsag: components["schemas"]["BloodTest"];
+            hcv: components["schemas"]["BloodTest"];
+            hiv: components["schemas"]["BloodTest"];
+            malaria: components["schemas"]["BloodTest"];
+            syphilis: components["schemas"]["BloodTest"];
+        };
+        Donor: {
+            address?: string | null;
+            /** Format: date */
+            birth_date: string;
+            blood_group: components["schemas"]["BloodGroup"];
+            defer_reason?: string | null;
+            /** @description May not give blood now. */
+            deferred: boolean;
+            /** Format: date */
+            deferred_until?: string | null;
+            /** Format: int64 */
+            donations: number;
+            full_name: string;
+            /** Format: uuid */
+            id: string;
+            /** Format: date */
+            last_donation?: string | null;
+            nik?: string | null;
+            number: string;
+            phone?: string | null;
+            rhesus: components["schemas"]["Rhesus"];
+            sex: components["schemas"]["Sex"];
+        };
+        /** @description Bars a donor from giving, or lifts that when there is no reason. */
+        DonorDeferral: {
+            reason?: string | null;
+            /**
+             * Format: date
+             * @description The last day; without one, until someone lifts it.
+             */
+            until?: string | null;
+        };
+        DonorInput: {
+            address?: string | null;
+            /** Format: date */
+            birth_date: string;
+            blood_group: components["schemas"]["BloodGroup"];
+            full_name: string;
+            nik?: string | null;
+            phone?: string | null;
+            rhesus: components["schemas"]["Rhesus"];
+            sex: components["schemas"]["Sex"];
         };
         Dose: {
             cancel_reason?: string | null;
@@ -12125,6 +12586,75 @@ export interface components {
             }[];
         };
         /** @description Wrapper for list responses, leaving room for a cursor later. */
+        List_BloodBag: {
+            items: {
+                blood_group: components["schemas"]["BloodGroup"];
+                /** Format: date */
+                collected_on: string;
+                component: string;
+                /** Format: uuid */
+                component_id: string;
+                discard_reason?: string | null;
+                expired: boolean;
+                /** Format: date */
+                expires_on: string;
+                /** Format: uuid */
+                id: string;
+                kind: components["schemas"]["ComponentKind"];
+                number: string;
+                /** @example 150000.00 */
+                price: string;
+                rhesus: components["schemas"]["Rhesus"];
+                /** @description The blood centre it came from; none when collected here. */
+                source?: string | null;
+                status: components["schemas"]["BagStatus"];
+            }[];
+        };
+        /** @description Wrapper for list responses, leaving room for a cursor later. */
+        List_BloodComponent: {
+            items: {
+                code: string;
+                /** Format: uuid */
+                id: string;
+                is_active: boolean;
+                kind: components["schemas"]["ComponentKind"];
+                name: string;
+                /** @example 150000.00 */
+                price: string;
+                /**
+                 * Format: int32
+                 * @description Days it keeps after it was collected.
+                 */
+                shelf_days: number;
+            }[];
+        };
+        /** @description Wrapper for list responses, leaving room for a cursor later. */
+        List_BloodIssue: {
+            items: {
+                bags: components["schemas"]["BloodBag"][];
+                blood_group: components["schemas"]["BloodGroup"];
+                crossmatch: string;
+                destination?: string | null;
+                exception?: string | null;
+                /** Format: uuid */
+                id: string;
+                /** Format: date-time */
+                issued_at: string;
+                issued_by_name: string;
+                mrn?: string | null;
+                note?: string | null;
+                number: string;
+                received_by: string;
+                recipient: string;
+                rhesus: components["schemas"]["Rhesus"];
+                /** @example 150000.00 */
+                total: string;
+                /** Format: uuid */
+                visit_id?: string | null;
+                void_reason?: string | null;
+            }[];
+        };
+        /** @description Wrapper for list responses, leaving room for a cursor later. */
         List_BoardBed: {
             items: {
                 bed_code: string;
@@ -12486,6 +13016,74 @@ export interface components {
                 is_active: boolean;
                 is_required: boolean;
                 name: string;
+            }[];
+        };
+        /** @description Wrapper for list responses, leaving room for a cursor later. */
+        List_Donation: {
+            items: {
+                bag_kind: components["schemas"]["BagKind"];
+                blood_group: components["schemas"]["BloodGroup"];
+                created_by_name: string;
+                /** Format: int32 */
+                diastolic: number;
+                /** Format: date */
+                donated_on: string;
+                /** Format: uuid */
+                donor_id: string;
+                donor_name: string;
+                donor_number: string;
+                /** @description Why a doctor lets someone give who does not meet every criterion. */
+                exception?: string | null;
+                /**
+                 * @description In g/dL.
+                 * @example 60.5
+                 */
+                haemoglobin: string;
+                /** Format: uuid */
+                id: string;
+                kind: components["schemas"]["DonationKind"];
+                number: string;
+                place?: string | null;
+                reject_reason?: string | null;
+                rhesus: components["schemas"]["Rhesus"];
+                status: components["schemas"]["DonationStatus"];
+                /** Format: int32 */
+                systolic: number;
+                tested_by_name?: string | null;
+                tests: components["schemas"]["DonationTests"];
+                /**
+                 * Format: int32
+                 * @description 350 or 450.
+                 */
+                volume_ml: number;
+                /** @example 60.5 */
+                weight_kg: string;
+            }[];
+        };
+        /** @description Wrapper for list responses, leaving room for a cursor later. */
+        List_Donor: {
+            items: {
+                address?: string | null;
+                /** Format: date */
+                birth_date: string;
+                blood_group: components["schemas"]["BloodGroup"];
+                defer_reason?: string | null;
+                /** @description May not give blood now. */
+                deferred: boolean;
+                /** Format: date */
+                deferred_until?: string | null;
+                /** Format: int64 */
+                donations: number;
+                full_name: string;
+                /** Format: uuid */
+                id: string;
+                /** Format: date */
+                last_donation?: string | null;
+                nik?: string | null;
+                number: string;
+                phone?: string | null;
+                rhesus: components["schemas"]["Rhesus"];
+                sex: components["schemas"]["Sex"];
             }[];
         };
         /** @description Wrapper for list responses, leaving room for a cursor later. */
@@ -16099,6 +16697,22 @@ export interface components {
         };
         /** @enum {string} */
         ProjectStatus: "planned" | "running" | "stopped" | "finished";
+        PurchasedBag: {
+            blood_group: components["schemas"]["BloodGroup"];
+            /** Format: date */
+            collected_on: string;
+            /** Format: uuid */
+            component_id: string;
+            /** Format: date */
+            expires_on: string;
+            number: string;
+            rhesus: components["schemas"]["Rhesus"];
+        };
+        PurchasedBags: {
+            bags?: components["schemas"]["PurchasedBag"][];
+            /** @description The blood centre they came from. */
+            source: string;
+        };
         /**
          * @description The goods a purchase was for.
          * @enum {string}
@@ -16603,6 +17217,8 @@ export interface components {
             /** Format: int32 */
             ended: number;
         };
+        /** @enum {string} */
+        Rhesus: "positive" | "negative";
         Role: {
             /**
              * @description Stable code of a system role (`system_admin`, `facility_admin`,
@@ -17004,6 +17620,10 @@ export interface components {
             service: components["schemas"]["SepService"];
             /** Format: uuid */
             visit_id: string;
+        };
+        /** @description Which components a donation is made into. */
+        Separation: {
+            component_ids?: string[];
         };
         /**
          * @description What a visit's SEP rests on.
@@ -20610,6 +21230,880 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    listBloodBags: {
+        parameters: {
+            query?: {
+                /** @description For bags that are no longer in stock: when they were collected. */
+                from?: string;
+                /** @description In stock by default. */
+                status?: components["schemas"]["BagStatus"];
+                to?: string;
+            };
+            header?: never;
+            path: {
+                facility_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["List_BloodBag"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    receiveBloodBags: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                facility_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PurchasedBags"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["List_BloodBag"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    discardBloodBag: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                bag_id: string;
+                facility_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["BloodReason"];
+            };
+        };
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    listBloodComponents: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                facility_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["List_BloodComponent"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    createBloodComponent: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                facility_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["BloodComponentInput"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BloodComponent"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    updateBloodComponent: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                component_id: string;
+                facility_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["BloodComponentInput"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BloodComponent"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    listDonations: {
+        parameters: {
+            query?: {
+                /** @description The whole history of one donor; the period is then left out. */
+                donor_id?: string;
+                from?: string;
+                status?: components["schemas"]["DonationStatus"];
+                to?: string;
+            };
+            header?: never;
+            path: {
+                facility_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["List_Donation"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    createDonation: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                facility_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DonationInput"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Donation"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    separateDonation: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                donation_id: string;
+                facility_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Separation"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["List_BloodBag"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    rejectDonation: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                donation_id: string;
+                facility_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["BloodReason"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Donation"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    saveDonationTests: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                donation_id: string;
+                facility_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DonationTests"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Donation"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    listDonors: {
+        parameters: {
+            query?: {
+                /** @description Only donors who may not give now. */
+                deferred?: boolean;
+                /** @description Name, number, NIK or phone. */
+                q?: string;
+            };
+            header?: never;
+            path: {
+                facility_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["List_Donor"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    createDonor: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                facility_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DonorInput"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Donor"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    updateDonor: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                donor_id: string;
+                facility_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DonorInput"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Donor"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    deferDonor: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                donor_id: string;
+                facility_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DonorDeferral"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Donor"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    listBloodIssues: {
+        parameters: {
+            query?: {
+                from?: string;
+                to?: string;
+                /** @description Everything for one visit; the period is then left out. */
+                visit_id?: string;
+            };
+            header?: never;
+            path: {
+                facility_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["List_BloodIssue"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    issueBlood: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                facility_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["BloodIssueInput"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BloodIssue"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    voidBloodIssue: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                facility_id: string;
+                issue_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["BloodIssueVoid"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BloodIssue"];
+                };
             };
             403: {
                 headers: {

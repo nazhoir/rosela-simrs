@@ -1,0 +1,25 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO blood.donor (id, facility_id, number, full_name, nik, sex, birth_date,\n                blood_group, rhesus, phone, address, created_by)\n         VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12)\n         ON CONFLICT (id) DO UPDATE SET full_name = EXCLUDED.full_name, nik = EXCLUDED.nik,\n             sex = EXCLUDED.sex, birth_date = EXCLUDED.birth_date,\n             blood_group = EXCLUDED.blood_group, rhesus = EXCLUDED.rhesus,\n             phone = EXCLUDED.phone, address = EXCLUDED.address",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid",
+        "Text",
+        "Text",
+        "Text",
+        "Text",
+        "Date",
+        "Text",
+        "Text",
+        "Text",
+        "Text",
+        "Uuid"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "4606a901bd210074dbd8434ebb36a137b95d303d39237ab01a86f80f0bbd3dd2"
+}

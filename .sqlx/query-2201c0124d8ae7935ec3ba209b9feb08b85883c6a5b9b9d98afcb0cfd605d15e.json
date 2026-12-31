@@ -1,0 +1,16 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE blood.bag SET status = 'discarded', discard_reason = $3\n         WHERE facility_id = $1 AND id = $2 AND status = 'available'",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid",
+        "Text"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "2201c0124d8ae7935ec3ba209b9feb08b85883c6a5b9b9d98afcb0cfd605d15e"
+}

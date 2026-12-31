@@ -4421,5 +4421,74 @@
 		"rows": ["age_group"],
 		"measures": ["deaths"],
 		"column": "sex"
+	},
+	{
+		"group": "Bank darah",
+		"title": "Donasi darah per hari",
+		"dataset": "blood_donations",
+		"rows": ["day"],
+		"measures": ["donations", "donors", "volume_ml"]
+	},
+	{
+		"group": "Bank darah",
+		"title": "Donasi per golongan darah",
+		"dataset": "blood_donations",
+		"rows": ["blood_group", "rhesus"],
+		"measures": ["donations", "volume_ml"]
+	},
+	{
+		"group": "Bank darah",
+		"title": "Donasi per jenis dan status",
+		"dataset": "blood_donations",
+		"rows": ["donation_kind", "donation_status"],
+		"measures": ["donations"]
+	},
+	{
+		"group": "Bank darah",
+		"title": "Pengambilan darah per tempat",
+		"dataset": "blood_donations",
+		"rows": ["place"],
+		"measures": ["donations", "volume_ml"]
+	},
+	{
+		"group": "Bank darah",
+		"title": "Kantong darah per komponen dan status",
+		"dataset": "blood_bags",
+		"rows": ["blood_component", "bag_status"],
+		"measures": ["bags"]
+	},
+	{
+		"group": "Bank darah",
+		"title": "Darah diterima dari luar",
+		"dataset": "blood_bags",
+		"rows": ["blood_source", "blood_component"],
+		"measures": ["bags"]
+	},
+	{
+		"group": "Bank darah",
+		"title": "Darah dimusnahkan",
+		"dataset": "blood_bags",
+		"rows": ["blood_component", "discard_reason"],
+		"measures": ["bags"],
+		"filters": [
+			{
+				"dimension": "bag_status",
+				"values": ["discarded"]
+			}
+		]
+	},
+	{
+		"group": "Bank darah",
+		"title": "Penyerahan darah per hari",
+		"dataset": "blood_issues",
+		"rows": ["day", "blood_component"],
+		"measures": ["bags", "value"]
+	},
+	{
+		"group": "Bank darah",
+		"title": "Penyerahan darah per unit",
+		"dataset": "blood_issues",
+		"rows": ["unit", "blood_component"],
+		"measures": ["bags", "value"]
 	}
 ]
