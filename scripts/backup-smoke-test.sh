@@ -22,6 +22,10 @@ docker exec -u postgres rosela-smoke rosela-pgbackrest stanza-create
 docker exec -u postgres rosela-smoke rosela-pgbackrest check
 sql "CREATE TABLE smoke (n int); INSERT INTO smoke SELECT generate_series(1, 100);"
 docker exec -u postgres rosela-smoke rosela-pgbackrest backup --type=full
+# pgBackRest keeps the backup's stop time in whole seconds, and a time
+# restore only uses a backup that stopped before the target. A target taken
+# in the same second as the stop finds no backup, so let that second pass.
+sleep 2
 sql "INSERT INTO smoke SELECT generate_series(101, 150);"
 target="$(sql "SELECT now()")"
 sleep 1
