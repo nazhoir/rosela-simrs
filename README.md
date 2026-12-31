@@ -11,8 +11,9 @@ An open source hospital management information system (SIMRS) for every kind of 
 (fasyankes) in Indonesia, from clinics to type A hospitals. Self-host it with a single Docker
 Compose file, or use it as a managed service.
 
-> Status: **phase 1, outpatient MVP** (in progress). See [docs/phase-1.md](docs/phase-1.md) and
-> [docs/phase-0.md](docs/phase-0.md).
+> Status: **beta**. Phases [0](docs/phase-0.md), [1](docs/phase-1.md), [2](docs/phase-2.md) and
+> [3](docs/phase-3.md) are built. SATUSEHAT, BPJS, E-Klaim and the banks have been tested against
+> mock servers only, not against the real services.
 
 ## Repository layout
 
