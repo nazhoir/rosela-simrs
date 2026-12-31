@@ -1,0 +1,90 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT m.id, m.code, m.kind, m.name, m.identity_no, m.phone, m.email, m.address,\n                  m.joined_on, m.valid_until,\n                  (SELECT count(*) FROM library.loan l\n                   WHERE l.member_id = m.id AND l.returned_on IS NULL) AS \"loans!\",\n                  (SELECT coalesce(sum(f.amount), 0) FROM library.fine f\n                   JOIN library.loan l ON l.id = f.loan_id\n                   WHERE l.member_id = m.id AND f.paid_at IS NULL AND f.waived_at IS NULL)\n                      AS \"fines_due!\"\n           FROM library.member m\n           WHERE m.facility_id = $1 AND ($2::uuid IS NULL OR m.id = $2)\n             AND ($3::text IS NULL OR m.name ILIKE $3 OR m.code ILIKE $3\n                  OR m.identity_no ILIKE $3)\n           ORDER BY m.name LIMIT 500",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 1,
+        "name": "code",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 2,
+        "name": "kind",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 3,
+        "name": "name",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 4,
+        "name": "identity_no",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 5,
+        "name": "phone",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 6,
+        "name": "email",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 7,
+        "name": "address",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 8,
+        "name": "joined_on",
+        "type_info": "Date"
+      },
+      {
+        "ordinal": 9,
+        "name": "valid_until",
+        "type_info": "Date"
+      },
+      {
+        "ordinal": 10,
+        "name": "loans!",
+        "type_info": "Int8"
+      },
+      {
+        "ordinal": 11,
+        "name": "fines_due!",
+        "type_info": "Numeric"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid",
+        "Text"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false,
+      true,
+      true,
+      true,
+      true,
+      false,
+      true,
+      null,
+      null
+    ]
+  },
+  "hash": "79a9705872e70b38879133c276882e50baa1c8f44828c840341d6910cd9f58d9"
+}

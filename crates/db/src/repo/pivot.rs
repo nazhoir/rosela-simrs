@@ -66,6 +66,7 @@ pub enum Audience {
     Blood,
     Parking,
     Shop,
+    Library,
     EnvironmentLab,
     Receivables,
     Payables,
@@ -2494,6 +2495,57 @@ pub const DATASETS: &[Dataset] = &[
             measure("value", "sum(s.amount)", Unit::Money),
         ],
         audience: Audience::Parking,
+        clinical: false,
+    },
+    Dataset {
+        code: "library_loans",
+        from: "library.loan l
+               JOIN core.facility f ON f.id = l.facility_id
+               JOIN library.copy k ON k.id = l.copy_id
+               JOIN library.title t ON t.id = k.title_id
+               JOIN library.member m ON m.id = l.member_id
+               LEFT JOIN LATERAL (
+                   SELECT sum(x.amount) AS fined,
+                          sum(x.amount) FILTER (WHERE x.paid_at IS NOT NULL) AS paid
+                   FROM library.fine x WHERE x.loan_id = l.id) n ON true",
+        facility: "l.facility_id",
+        day: "l.lent_on",
+        at: None,
+        only: "true",
+        dimensions: &[&[
+            text("library_title", "t.name"),
+            text("library_category", "t.category"),
+            coded(
+                "library_kind",
+                "t.kind",
+                "library.kind",
+                &["book", "journal", "disc", "video", "research", "ebook", "other"],
+            ),
+            coded(
+                "library_member_kind",
+                "m.kind",
+                "library.member",
+                &["employee", "patient", "public"],
+            ),
+            text("library_member", "m.name"),
+        ]],
+        measures: &[
+            measure("loans", "count(*)", Unit::Count),
+            measure(
+                "not_returned",
+                "count(*) FILTER (WHERE l.returned_on IS NULL)",
+                Unit::Count,
+            ),
+            measure(
+                "returned_late",
+                "count(*) FILTER (WHERE coalesce(l.returned_on,
+                     (now() AT TIME ZONE f.time_zone)::date) > l.due_on)",
+                Unit::Count,
+            ),
+            measure("fined", "sum(n.fined)", Unit::Money),
+            measure("fines_paid", "sum(n.paid)", Unit::Money),
+        ],
+        audience: Audience::Library,
         clinical: false,
     },
     Dataset {

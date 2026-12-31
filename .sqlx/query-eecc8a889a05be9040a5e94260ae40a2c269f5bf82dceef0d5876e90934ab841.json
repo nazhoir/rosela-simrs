@@ -1,0 +1,34 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT loan_days, max_loans, daily_fine FROM library.setting WHERE facility_id = $1",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "loan_days",
+        "type_info": "Int4"
+      },
+      {
+        "ordinal": 1,
+        "name": "max_loans",
+        "type_info": "Int4"
+      },
+      {
+        "ordinal": 2,
+        "name": "daily_fine",
+        "type_info": "Numeric"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false
+    ]
+  },
+  "hash": "eecc8a889a05be9040a5e94260ae40a2c269f5bf82dceef0d5876e90934ab841"
+}

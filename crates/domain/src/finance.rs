@@ -57,6 +57,7 @@ code_enum! {
         DrugSaleReturn => "drug_sale_return",
         ShopSale => "shop_sale",
         ShopSaleReturn => "shop_sale_return",
+        LibraryFine => "library_fine",
         /// A line of the daily cash book.
         CashEntry => "cash_entry",
         CashEntryVoid => "cash_entry_void",

@@ -24,6 +24,7 @@ pub mod inpatient;
 pub mod jkn;
 pub mod lab;
 pub mod lab_study;
+pub mod library;
 pub mod life_event;
 pub mod medication;
 pub mod nutrition;

@@ -1,0 +1,18 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE library.fine SET paid_at = now(), paid_by = $5, method = $3, reference = $4\n         WHERE facility_id = $1 AND id = $2 AND paid_at IS NULL AND waived_at IS NULL",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid",
+        "Text",
+        "Text",
+        "Uuid"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "f13da9968748a250fe8cfafc35144017afa2e1c8f5aa7f98a69bd05a384cfbcc"
+}

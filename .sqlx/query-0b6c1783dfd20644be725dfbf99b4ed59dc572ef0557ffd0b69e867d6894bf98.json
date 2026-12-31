@@ -1,0 +1,18 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "WITH back AS (\n             UPDATE library.loan SET returned_on = $3, return_condition = $4, returned_by = $5\n             WHERE facility_id = $1 AND id = $2 AND returned_on IS NULL\n             RETURNING copy_id)\n         UPDATE library.copy k SET condition = $4 FROM back WHERE k.id = back.copy_id",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid",
+        "Date",
+        "Text",
+        "Uuid"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "0b6c1783dfd20644be725dfbf99b4ed59dc572ef0557ffd0b69e867d6894bf98"
+}

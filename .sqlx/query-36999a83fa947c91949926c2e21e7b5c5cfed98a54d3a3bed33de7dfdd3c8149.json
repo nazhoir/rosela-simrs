@@ -1,0 +1,24 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO library.copy (id, facility_id, title_id, number, source, acquired_on, price,\n                                   condition, room, shelf, box)\n         VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11)\n         ON CONFLICT (id) DO UPDATE SET number = EXCLUDED.number, source = EXCLUDED.source,\n             acquired_on = EXCLUDED.acquired_on, price = EXCLUDED.price,\n             condition = EXCLUDED.condition, room = EXCLUDED.room, shelf = EXCLUDED.shelf,\n             box = EXCLUDED.box",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid",
+        "Uuid",
+        "Text",
+        "Text",
+        "Date",
+        "Numeric",
+        "Text",
+        "Text",
+        "Text",
+        "Text"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "36999a83fa947c91949926c2e21e7b5c5cfed98a54d3a3bed33de7dfdd3c8149"
+}

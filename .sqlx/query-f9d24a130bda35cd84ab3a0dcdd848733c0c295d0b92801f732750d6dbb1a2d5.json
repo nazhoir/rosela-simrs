@@ -1,0 +1,99 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT l.id, l.copy_id, k.number AS copy_number, k.price AS copy_price,\n                t.name AS title_name, l.member_id, m.code AS member_code, m.name AS member_name,\n                l.lent_on, l.due_on, l.daily_fine, l.returned_on, l.return_condition\n         FROM library.loan l\n         JOIN library.copy k ON k.id = l.copy_id\n         JOIN library.title t ON t.id = k.title_id\n         JOIN library.member m ON m.id = l.member_id\n         WHERE l.facility_id = $1 AND ($2::uuid IS NULL OR l.id = $2)\n           AND (NOT $3 OR l.returned_on IS NULL)\n           AND ($4::uuid IS NULL OR l.member_id = $4)\n           AND ($5::date IS NULL OR l.lent_on BETWEEN $5 AND $6)\n         ORDER BY l.returned_on IS NOT NULL, l.due_on, m.name LIMIT 1000",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 1,
+        "name": "copy_id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 2,
+        "name": "copy_number",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 3,
+        "name": "copy_price",
+        "type_info": "Numeric"
+      },
+      {
+        "ordinal": 4,
+        "name": "title_name",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 5,
+        "name": "member_id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 6,
+        "name": "member_code",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 7,
+        "name": "member_name",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 8,
+        "name": "lent_on",
+        "type_info": "Date"
+      },
+      {
+        "ordinal": 9,
+        "name": "due_on",
+        "type_info": "Date"
+      },
+      {
+        "ordinal": 10,
+        "name": "daily_fine",
+        "type_info": "Numeric"
+      },
+      {
+        "ordinal": 11,
+        "name": "returned_on",
+        "type_info": "Date"
+      },
+      {
+        "ordinal": 12,
+        "name": "return_condition",
+        "type_info": "Text"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid",
+        "Bool",
+        "Uuid",
+        "Date",
+        "Date"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      true,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      true,
+      true
+    ]
+  },
+  "hash": "f9d24a130bda35cd84ab3a0dcdd848733c0c295d0b92801f732750d6dbb1a2d5"
+}

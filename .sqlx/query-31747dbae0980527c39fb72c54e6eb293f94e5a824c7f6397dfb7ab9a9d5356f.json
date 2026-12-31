@@ -1,0 +1,16 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE library.loan SET due_on = $3\n         WHERE facility_id = $1 AND id = $2 AND returned_on IS NULL",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid",
+        "Date"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "31747dbae0980527c39fb72c54e6eb293f94e5a824c7f6397dfb7ab9a9d5356f"
+}

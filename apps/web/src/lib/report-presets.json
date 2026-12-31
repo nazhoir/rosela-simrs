@@ -4601,5 +4601,33 @@
 				"values": ["shop_sale"]
 			}
 		]
+	},
+	{
+		"group": "Perpustakaan",
+		"title": "Peminjaman per bulan",
+		"dataset": "library_loans",
+		"rows": ["month"],
+		"measures": ["loans", "returned_late", "not_returned"]
+	},
+	{
+		"group": "Perpustakaan",
+		"title": "Judul yang paling sering dipinjam",
+		"dataset": "library_loans",
+		"rows": ["library_title"],
+		"measures": ["loans"]
+	},
+	{
+		"group": "Perpustakaan",
+		"title": "Peminjaman per anggota",
+		"dataset": "library_loans",
+		"rows": ["library_member_kind", "library_member"],
+		"measures": ["loans", "returned_late", "not_returned"]
+	},
+	{
+		"group": "Perpustakaan",
+		"title": "Denda perpustakaan per bulan",
+		"dataset": "library_loans",
+		"rows": ["month"],
+		"measures": ["fined", "fines_paid"]
 	}
 ]
