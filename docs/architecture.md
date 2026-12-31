@@ -48,10 +48,12 @@ that spans facilities (setup, registry counts, audit verification) uses `App::sy
 sets `rosela.scope = 'system'`. A transaction that sets neither sees no facility rows. Superusers
 and the schema owner bypass row level security, which is why the API must not run as either.
 
-Two things keep queries fast under these policies. The policy function `core.in_facility_scope`
+Three things keep queries fast under these policies. The policy function `core.in_facility_scope`
 has no `SET` clause and no sub-select, so PostgreSQL inlines it instead of calling it for every
 row; a test guards that. And a query for a day or a period compares the timestamp itself with
 `core.day_start(facility, day)`, because converting each row to a local date cannot use an index.
+And connections plan each query for its actual values (`plan_cache_mode`), because the generic
+plan of a query with optional filters reads the whole table.
 
 `audit.event` is partitioned by month (`audit.event_YYYY_MM`). A partition is created before the
 first event of a month, and the worker creates next month's partition ahead of time. Every

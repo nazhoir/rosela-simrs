@@ -278,6 +278,19 @@ async fn patient_names_are_found_with_an_index_and_only_in_the_own_facility(pool
     assert!(!plan.contains("in_facility_scope"), "{plan}");
 }
 
+/// With a generic plan, a list with optional filters reads whole tables.
+#[sqlx::test(migrations = "../../migrations")]
+async fn queries_are_planned_for_their_values(pool: PgPool) {
+    use sqlx::ConnectOptions;
+    let url = pool.connect_options().to_url_lossy();
+    let db = rosela_db::connect(url.as_str(), 1).await.unwrap();
+    let mode: String = sqlx::query_scalar("SHOW plan_cache_mode")
+        .fetch_one(&db)
+        .await
+        .unwrap();
+    assert_eq!(mode, "force_custom_plan");
+}
+
 /// A day of the facility, as an instant range.
 #[sqlx::test(migrations = "../../migrations")]
 async fn a_day_starts_at_midnight_in_the_facility(pool: PgPool) {

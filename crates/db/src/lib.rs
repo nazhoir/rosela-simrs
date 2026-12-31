@@ -9,7 +9,7 @@
 
 pub mod repo;
 
-use sqlx::postgres::{PgPool, PgPoolOptions};
+use sqlx::postgres::{PgConnectOptions, PgPool, PgPoolOptions};
 use std::time::Duration;
 
 pub use sqlx::{self, PgConnection, Postgres, Transaction};
@@ -17,11 +17,20 @@ pub use sqlx::{self, PgConnection, Postgres, Transaction};
 /// Migrations in `/migrations`, embedded into the binary.
 pub static MIGRATOR: sqlx::migrate::Migrator = sqlx::migrate!("../../migrations");
 
+/// Connects with a pool of up to `max_connections`.
+///
+/// Many queries have optional filters (`$2 IS NULL OR day = $2`). Planned for
+/// the given values they use an index; the generic plan PostgreSQL may switch
+/// to after five runs reads the whole table. So each run is planned anew,
+/// which costs a fraction of a millisecond.
 pub async fn connect(url: &str, max_connections: u32) -> Result<PgPool, sqlx::Error> {
+    let options = url
+        .parse::<PgConnectOptions>()?
+        .options([("plan_cache_mode", "force_custom_plan")]);
     PgPoolOptions::new()
         .max_connections(max_connections)
         .acquire_timeout(Duration::from_secs(5))
-        .connect(url)
+        .connect_with(options)
         .await
 }
 
