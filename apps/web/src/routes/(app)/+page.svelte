@@ -8,6 +8,7 @@
 	import { api } from '#lib/api.js';
 	import { openExternal } from '#lib/browser.js';
 	import FacilityTimeZone from '#lib/components/facility-time-zone.svelte';
+	import GuideCard from '#lib/components/guide-card.svelte';
 	import { session } from '#lib/session.svelte.js';
 
 	const f = $derived(session.facility?.facility);
@@ -53,6 +54,8 @@
 		</a>.
 	</Alert>
 {/if}
+
+<GuideCard />
 
 {#if f}
 	<Card title={f.name} description="Fasyankes aktif">
