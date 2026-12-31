@@ -1,0 +1,226 @@
+{
+	"code": "dengue",
+	"title": "Pemantauan demam berdarah dengue",
+	"category": "monitoring",
+	"group": "Observasi",
+	"series": true,
+	"sources": [
+		{
+			"citation": "WHO. Dengue guidelines for diagnosis, treatment, prevention and control. Geneva: WHO, 2009",
+			"url": "https://www.who.int/publications/i/item/9789241547871"
+		},
+		{
+			"citation": "KMK No. HK.01.07/MENKES/9845/2020 tentang Pedoman Nasional Pelayanan Kedokteran Tata Laksana Infeksi Dengue pada Dewasa"
+		}
+	],
+	"sections": [
+		{
+			"title": "Pemantauan",
+			"items": [
+				{
+					"id": "fever_day",
+					"label": "Hari demam ke",
+					"kind": "number",
+					"unit": "hari",
+					"min": 1,
+					"max": 30
+				},
+				{
+					"id": "systolic",
+					"label": "Tekanan darah sistolik",
+					"kind": "number",
+					"unit": "mmHg",
+					"min": 30,
+					"max": 300,
+					"vital": "systolic",
+					"optional": true
+				},
+				{
+					"id": "diastolic",
+					"label": "Tekanan darah diastolik",
+					"kind": "number",
+					"unit": "mmHg",
+					"min": 10,
+					"max": 200,
+					"vital": "diastolic",
+					"optional": true
+				},
+				{
+					"id": "pulse",
+					"label": "Nadi",
+					"kind": "number",
+					"unit": "x/menit",
+					"min": 0,
+					"max": 300,
+					"vital": "pulse",
+					"optional": true
+				},
+				{
+					"id": "respiratory_rate",
+					"label": "Pernapasan",
+					"kind": "number",
+					"unit": "x/menit",
+					"min": 0,
+					"max": 150,
+					"vital": "respiratory_rate",
+					"optional": true
+				},
+				{
+					"id": "temperature",
+					"label": "Suhu",
+					"kind": "number",
+					"unit": "°C",
+					"min": 25,
+					"max": 45,
+					"vital": "temperature",
+					"optional": true,
+					"decimals": 1
+				},
+				{
+					"id": "spo2",
+					"label": "Saturasi oksigen",
+					"kind": "number",
+					"unit": "%",
+					"min": 30,
+					"max": 100,
+					"vital": "spo2",
+					"optional": true
+				},
+				{
+					"id": "haemoglobin",
+					"label": "Hemoglobin",
+					"kind": "number",
+					"unit": "g/dL",
+					"min": 2,
+					"max": 25,
+					"optional": true,
+					"decimals": 1
+				},
+				{
+					"id": "haematocrit",
+					"label": "Hematokrit",
+					"kind": "number",
+					"unit": "%",
+					"min": 10,
+					"max": 80,
+					"optional": true,
+					"decimals": 1
+				},
+				{
+					"id": "platelets",
+					"label": "Trombosit",
+					"kind": "number",
+					"unit": "/µL",
+					"min": 0,
+					"max": 1000000,
+					"optional": true
+				},
+				{
+					"id": "leukocytes",
+					"label": "Leukosit",
+					"kind": "number",
+					"unit": "/µL",
+					"min": 0,
+					"max": 200000,
+					"optional": true
+				},
+				{
+					"id": "fluid",
+					"label": "Cairan yang diberikan",
+					"kind": "text",
+					"optional": true
+				}
+			]
+		},
+		{
+			"title": "Tanda bahaya",
+			"items": [
+				{
+					"id": "warning_signs",
+					"label": "Yang ditemukan",
+					"kind": "multi",
+					"options": [
+						{
+							"value": "none",
+							"label": "Tidak ada"
+						},
+						{
+							"value": "abdominal_pain",
+							"label": "Nyeri perut"
+						},
+						{
+							"value": "vomiting",
+							"label": "Muntah terus"
+						},
+						{
+							"value": "fluid",
+							"label": "Penumpukan cairan"
+						},
+						{
+							"value": "bleeding",
+							"label": "Perdarahan mukosa"
+						},
+						{
+							"value": "lethargy",
+							"label": "Lesu atau gelisah"
+						},
+						{
+							"value": "liver",
+							"label": "Hati membesar lebih dari 2 cm"
+						},
+						{
+							"value": "haematocrit",
+							"label": "Hematokrit naik dengan trombosit turun cepat"
+						}
+					]
+				},
+				{
+					"id": "shock",
+					"label": "Tanda syok (akral dingin, nadi lemah)",
+					"kind": "yes_no"
+				},
+				{
+					"id": "note",
+					"label": "Keterangan",
+					"kind": "long_text",
+					"optional": true
+				}
+			]
+		}
+	],
+	"conclusions": [
+		{
+			"when": {
+				"item": "shock",
+				"is": true
+			},
+			"label": "Dengue berat",
+			"level": "critical",
+			"advice": "Resusitasi cairan sekarang dan panggil dokter."
+		},
+		{
+			"when": {
+				"item": "warning_signs",
+				"any_of": [
+					"abdominal_pain",
+					"vomiting",
+					"fluid",
+					"bleeding",
+					"lethargy",
+					"liver",
+					"haematocrit"
+				]
+			},
+			"label": "Dengue dengan tanda bahaya",
+			"level": "high",
+			"advice": "Lapor dokter, nilai cairan dan ulangi hematokrit."
+		},
+		{
+			"when": {
+				"otherwise": true
+			},
+			"label": "Tanpa tanda bahaya",
+			"level": "normal"
+		}
+	]
+}

@@ -1,0 +1,122 @@
+{
+	"code": "ward_transfer",
+	"title": "Serah terima transfer antar ruang (SBAR)",
+	"category": "care",
+	"group": "Serah terima dan pulang",
+	"sources": [
+		{
+			"citation": "Standar Akreditasi Rumah Sakit, KMK No. HK.01.07/MENKES/1128/2022, bab Pengkajian Pasien"
+		},
+		{
+			"citation": "Permenkes No. 24 Tahun 2022 tentang Rekam Medis"
+		}
+	],
+	"sections": [
+		{
+			"title": "Transfer",
+			"items": [
+				{
+					"id": "from_unit",
+					"label": "Dari ruang",
+					"kind": "text"
+				},
+				{
+					"id": "to_unit",
+					"label": "Ke ruang",
+					"kind": "text"
+				},
+				{
+					"id": "reason",
+					"label": "Alasan",
+					"kind": "text"
+				},
+				{
+					"id": "escort",
+					"label": "Didampingi",
+					"kind": "choice",
+					"options": [
+						{
+							"value": "nurse",
+							"label": "Perawat"
+						},
+						{
+							"value": "doctor_nurse",
+							"label": "Dokter dan perawat"
+						},
+						{
+							"value": "porter",
+							"label": "Petugas transportasi"
+						}
+					]
+				},
+				{
+					"id": "equipment",
+					"label": "Alat yang menyertai",
+					"kind": "text",
+					"optional": true
+				}
+			]
+		},
+		{
+			"title": "SBAR",
+			"items": [
+				{
+					"id": "situation",
+					"label": "Situation, keadaan sekarang",
+					"kind": "long_text"
+				},
+				{
+					"id": "background",
+					"label": "Background, riwayat dan tindakan",
+					"kind": "long_text"
+				},
+				{
+					"id": "assessment",
+					"label": "Assessment, penilaian dan tanda vital",
+					"kind": "long_text"
+				},
+				{
+					"id": "recommendation",
+					"label": "Recommendation, yang perlu dilanjutkan",
+					"kind": "long_text"
+				}
+			]
+		},
+		{
+			"title": "Serah terima",
+			"items": [
+				{
+					"id": "condition",
+					"label": "Kondisi saat tiba",
+					"kind": "choice",
+					"options": [
+						{
+							"value": "stable",
+							"label": "Stabil"
+						},
+						{
+							"value": "worse",
+							"label": "Memburuk"
+						}
+					]
+				},
+				{
+					"id": "received_by",
+					"label": "Diterima oleh",
+					"kind": "text"
+				}
+			]
+		}
+	],
+	"alerts": [
+		{
+			"when": {
+				"item": "condition",
+				"is": "worse"
+			},
+			"label": "Memburuk selama transfer",
+			"level": "critical",
+			"advice": "Panggil dokter penanggung jawab sekarang."
+		}
+	]
+}

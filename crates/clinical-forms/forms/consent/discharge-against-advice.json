@@ -1,0 +1,124 @@
+{
+	"code": "discharge_against_advice",
+	"title": "Pernyataan pulang atas permintaan sendiri",
+	"category": "consent",
+	"group": "Persetujuan dan pernyataan",
+	"sources": [
+		{
+			"citation": "Permenkes No. 290/MENKES/PER/III/2008 tentang Persetujuan Tindakan Kedokteran"
+		},
+		{
+			"citation": "Standar Akreditasi Rumah Sakit, KMK No. HK.01.07/MENKES/1128/2022, bab Hak Pasien dan Keterlibatan Keluarga"
+		}
+	],
+	"sections": [
+		{
+			"title": "Yang menyatakan",
+			"items": [
+				{
+					"id": "signer",
+					"label": "Yang menyatakan",
+					"kind": "choice",
+					"options": [
+						{
+							"value": "self",
+							"label": "pasien sendiri"
+						},
+						{
+							"value": "spouse",
+							"label": "suami atau istri"
+						},
+						{
+							"value": "parent",
+							"label": "orang tua"
+						},
+						{
+							"value": "child",
+							"label": "anak"
+						},
+						{
+							"value": "guardian",
+							"label": "wali"
+						},
+						{
+							"value": "other",
+							"label": "keluarga lain"
+						}
+					]
+				},
+				{
+					"id": "signer_name",
+					"label": "Nama",
+					"kind": "text"
+				},
+				{
+					"id": "signer_address",
+					"label": "Alamat dan nomor telepon",
+					"kind": "text",
+					"optional": true
+				}
+			]
+		},
+		{
+			"title": "Keputusan",
+			"items": [
+				{
+					"id": "reason",
+					"label": "Alasan pulang",
+					"kind": "text"
+				},
+				{
+					"id": "risks",
+					"label": "Risiko yang dijelaskan dokter",
+					"kind": "long_text",
+					"phrases": "consent"
+				},
+				{
+					"id": "advice",
+					"label": "Anjuran setelah pulang",
+					"kind": "long_text",
+					"optional": true
+				}
+			]
+		}
+	],
+	"conclusions": [
+		{
+			"when": {
+				"otherwise": true
+			},
+			"label": "Pulang atas permintaan sendiri",
+			"level": "moderate"
+		}
+	],
+	"letter": {
+		"paragraphs": [
+			{
+				"text": "Yang menyatakan: {signer_name}, {signer} dari pasien {patient.name}, No. RM {patient.mrn}, lahir {patient.birth_date}."
+			},
+			{
+				"text": "Saya meminta pulang atas kehendak sendiri dengan alasan {reason}, walaupun dokter menganjurkan perawatan dilanjutkan."
+			},
+			{
+				"text": "Risiko yang sudah dijelaskan kepada saya: {risks}"
+			},
+			{
+				"text": "Anjuran setelah pulang: {advice}"
+			},
+			{
+				"text": "Saya memahami risikonya dan bertanggung jawab atas keputusan ini."
+			}
+		]
+	},
+	"signers": [
+		{
+			"id": "declarant",
+			"label": "Yang menyatakan"
+		},
+		{
+			"id": "witness",
+			"label": "Saksi",
+			"optional": true
+		}
+	]
+}

@@ -1,0 +1,256 @@
+{
+	"code": "smoking_youth",
+	"title": "Skrining merokok usia sekolah dan remaja",
+	"category": "screening",
+	"group": "Kebiasaan merokok",
+	"applies": {
+		"min_age_months": 72,
+		"below_age_months": 252
+	},
+	"sources": [
+		{
+			"citation": "WHO, CDC. Global Youth Tobacco Survey (GYTS) core questionnaire"
+		}
+	],
+	"sections": [
+		{
+			"title": "Sekolah",
+			"items": [
+				{
+					"id": "school",
+					"label": "Nama sekolah",
+					"kind": "text",
+					"optional": true
+				},
+				{
+					"id": "grade",
+					"label": "Kelas",
+					"kind": "number",
+					"unit": "",
+					"min": 1,
+					"max": 12,
+					"optional": true
+				}
+			]
+		},
+		{
+			"title": "Kebiasaan",
+			"items": [
+				{
+					"id": "status",
+					"label": "Apakah kamu merokok, termasuk rokok elektronik?",
+					"kind": "choice",
+					"options": [
+						{
+							"value": "never",
+							"label": "Tidak pernah, sekali pun"
+						},
+						{
+							"value": "tried",
+							"label": "Pernah mencoba walau hanya satu isapan"
+						},
+						{
+							"value": "sometimes",
+							"label": "Ya, kadang-kadang"
+						},
+						{
+							"value": "daily",
+							"label": "Ya, setiap hari"
+						}
+					]
+				},
+				{
+					"id": "start_age",
+					"label": "Umur saat pertama kali mencoba",
+					"kind": "number",
+					"unit": "tahun",
+					"min": 3,
+					"max": 20,
+					"show_if": {
+						"item": "status",
+						"any_of": ["tried", "sometimes", "daily"]
+					}
+				},
+				{
+					"id": "per_week",
+					"label": "Rata-rata batang per minggu",
+					"kind": "number",
+					"unit": "batang",
+					"min": 0,
+					"max": 1000,
+					"show_if": {
+						"item": "status",
+						"any_of": ["sometimes", "daily"]
+					}
+				},
+				{
+					"id": "products",
+					"label": "Jenis yang dipakai",
+					"kind": "multi",
+					"options": [
+						{
+							"value": "cigarette",
+							"label": "Rokok batangan"
+						},
+						{
+							"value": "kretek",
+							"label": "Kretek"
+						},
+						{
+							"value": "hand_rolled",
+							"label": "Tingwe"
+						},
+						{
+							"value": "vape",
+							"label": "Rokok elektronik atau vape"
+						},
+						{
+							"value": "heated",
+							"label": "Tembakau yang dipanaskan"
+						},
+						{
+							"value": "other",
+							"label": "Lainnya"
+						}
+					],
+					"show_if": {
+						"item": "status",
+						"any_of": ["sometimes", "daily"]
+					}
+				},
+				{
+					"id": "reasons",
+					"label": "Alasan mulai",
+					"kind": "multi",
+					"options": [
+						{
+							"value": "friends",
+							"label": "Ikut teman"
+						},
+						{
+							"value": "family",
+							"label": "Keluarga merokok"
+						},
+						{
+							"value": "curious",
+							"label": "Ingin tahu"
+						},
+						{
+							"value": "forced",
+							"label": "Dipaksa"
+						},
+						{
+							"value": "stress",
+							"label": "Menghilangkan stres"
+						},
+						{
+							"value": "style",
+							"label": "Supaya terlihat keren"
+						},
+						{
+							"value": "other",
+							"label": "Lainnya"
+						}
+					],
+					"show_if": {
+						"item": "status",
+						"any_of": ["tried", "sometimes", "daily"]
+					}
+				},
+				{
+					"id": "want_to_quit",
+					"label": "Ingin berhenti",
+					"kind": "yes_no",
+					"show_if": {
+						"item": "status",
+						"any_of": ["sometimes", "daily"]
+					}
+				}
+			]
+		},
+		{
+			"title": "Lingkungan",
+			"items": [
+				{
+					"id": "family_smokes",
+					"label": "Ada yang merokok di rumah",
+					"kind": "yes_no"
+				},
+				{
+					"id": "friends_smoke",
+					"label": "Teman dekat merokok",
+					"kind": "yes_no"
+				},
+				{
+					"id": "co_level",
+					"label": "Kadar CO napas",
+					"kind": "number",
+					"unit": "ppm",
+					"min": 0,
+					"max": 200,
+					"optional": true
+				},
+				{
+					"id": "note",
+					"label": "Keterangan",
+					"kind": "long_text",
+					"optional": true
+				}
+			]
+		}
+	],
+	"conclusions": [
+		{
+			"when": {
+				"item": "status",
+				"is": "daily"
+			},
+			"label": "Perokok setiap hari",
+			"level": "high",
+			"advice": "Beri konseling berhenti merokok dan libatkan orang tua."
+		},
+		{
+			"when": {
+				"item": "status",
+				"is": "sometimes"
+			},
+			"label": "Perokok kadang-kadang",
+			"level": "high",
+			"advice": "Beri konseling berhenti merokok."
+		},
+		{
+			"when": {
+				"item": "status",
+				"is": "tried"
+			},
+			"label": "Pernah mencoba",
+			"level": "moderate",
+			"advice": "Beri konseling singkat agar tidak berlanjut."
+		},
+		{
+			"when": {
+				"any": [
+					{
+						"item": "family_smokes",
+						"is": true
+					},
+					{
+						"item": "friends_smoke",
+						"is": true
+					}
+				]
+			},
+			"label": "Tidak merokok, terpapar lingkungan",
+			"level": "low",
+			"advice": "Beri edukasi menolak ajakan merokok dan bahaya asap rokok."
+		},
+		{
+			"when": {
+				"otherwise": true
+			},
+			"label": "Tidak merokok",
+			"level": "normal",
+			"advice": "Beri pujian dan edukasi."
+		}
+	]
+}

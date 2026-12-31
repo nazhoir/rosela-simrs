@@ -1,0 +1,149 @@
+{
+	"code": "audit_linen",
+	"title": "Audit pengelolaan linen kotor",
+	"category": "audit",
+	"group": "Audit PPI",
+	"sources": [
+		{
+			"citation": "Permenkes No. 27 Tahun 2017 tentang Pedoman Pencegahan dan Pengendalian Infeksi di Fasilitas Pelayanan Kesehatan"
+		}
+	],
+	"sections": [
+		{
+			"title": "Kriteria",
+			"items": [
+				{
+					"id": "separated",
+					"label": "Linen infeksius dipisah",
+					"kind": "choice",
+					"options": [
+						{
+							"value": "yes",
+							"label": "Ya"
+						},
+						{
+							"value": "no",
+							"label": "Tidak"
+						},
+						{
+							"value": "na",
+							"label": "Tidak berlaku"
+						}
+					]
+				},
+				{
+					"id": "bag",
+					"label": "Kantong linen sesuai warna",
+					"kind": "choice",
+					"options": [
+						{
+							"value": "yes",
+							"label": "Ya"
+						},
+						{
+							"value": "no",
+							"label": "Tidak"
+						},
+						{
+							"value": "na",
+							"label": "Tidak berlaku"
+						}
+					]
+				},
+				{
+					"id": "not_on_floor",
+					"label": "Linen tidak diletakkan di lantai",
+					"kind": "choice",
+					"options": [
+						{
+							"value": "yes",
+							"label": "Ya"
+						},
+						{
+							"value": "no",
+							"label": "Tidak"
+						},
+						{
+							"value": "na",
+							"label": "Tidak berlaku"
+						}
+					]
+				},
+				{
+					"id": "no_shaking",
+					"label": "Linen tidak dikibaskan",
+					"kind": "choice",
+					"options": [
+						{
+							"value": "yes",
+							"label": "Ya"
+						},
+						{
+							"value": "no",
+							"label": "Tidak"
+						},
+						{
+							"value": "na",
+							"label": "Tidak berlaku"
+						}
+					]
+				},
+				{
+					"id": "ppe",
+					"label": "Petugas memakai APD",
+					"kind": "choice",
+					"options": [
+						{
+							"value": "yes",
+							"label": "Ya"
+						},
+						{
+							"value": "no",
+							"label": "Tidak"
+						},
+						{
+							"value": "na",
+							"label": "Tidak berlaku"
+						}
+					]
+				},
+				{
+					"id": "trolley",
+					"label": "Troli kotor dan bersih terpisah",
+					"kind": "choice",
+					"options": [
+						{
+							"value": "yes",
+							"label": "Ya"
+						},
+						{
+							"value": "no",
+							"label": "Tidak"
+						},
+						{
+							"value": "na",
+							"label": "Tidak berlaku"
+						}
+					]
+				},
+				{
+					"id": "note",
+					"label": "Keterangan",
+					"kind": "long_text",
+					"optional": true
+				}
+			]
+		}
+	],
+	"scope": "facility",
+	"measures": [
+		{
+			"id": "compliance",
+			"label": "Kepatuhan",
+			"count": ["separated", "bag", "not_on_floor", "no_shaking", "ppe", "trolley"],
+			"of": ["separated", "bag", "not_on_floor", "no_shaking", "ppe", "trolley"],
+			"per": 100,
+			"unit": "%"
+		}
+	]
+}

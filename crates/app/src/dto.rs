@@ -2,6 +2,7 @@
 //! Request and response shapes shared with the API's OpenAPI schema. Field
 //! names are English; user-facing text lives in `@rosela/i18n`.
 
+pub use rosela_domain::facility::SupportService;
 use rosela_domain::facility::{FacilityKind, FacilityTimeZone, PractitionerKind, UnitKind};
 use rust_decimal::Decimal;
 use serde::{Deserialize, Serialize};
@@ -289,10 +290,30 @@ pub struct Facility {
     pub kind: FacilityKind,
     pub regency: Option<String>,
     pub province: Option<String>,
+    /// The letterhead of what the facility gives out.
+    pub address: Option<String>,
+    pub phone: Option<String>,
+    pub email: Option<String>,
     pub time_zone: FacilityTimeZone,
     pub is_active: bool,
     #[serde(with = "time::serde::rfc3339")]
     pub created_at: OffsetDateTime,
+}
+
+/// Name and letterhead of a facility.
+#[derive(Debug, Deserialize, ToSchema)]
+pub struct FacilityIdentity {
+    pub name: String,
+    #[serde(default)]
+    pub address: Option<String>,
+    #[serde(default)]
+    pub regency: Option<String>,
+    #[serde(default)]
+    pub province: Option<String>,
+    #[serde(default)]
+    pub phone: Option<String>,
+    #[serde(default)]
+    pub email: Option<String>,
 }
 
 #[derive(Debug, Clone, Deserialize, ToSchema)]
@@ -497,6 +518,21 @@ pub struct ReleaseInfo {
     pub newer: bool,
     #[serde(with = "time::serde::rfc3339")]
     pub checked_at: OffsetDateTime,
+}
+
+/// The doctor responsible for a supporting service, named on its reports.
+#[derive(Debug, Serialize, ToSchema)]
+pub struct ServiceLead {
+    pub service: SupportService,
+    pub employee_id: Uuid,
+    pub employee_name: String,
+}
+
+#[derive(Debug, Deserialize, ToSchema)]
+pub struct ServiceLeadInput {
+    /// A doctor of the facility; none when left out.
+    #[serde(default)]
+    pub employee_id: Option<Uuid>,
 }
 
 /// Wrapper for list responses, leaving room for a cursor later.
@@ -782,6 +818,7 @@ mod clinical;
 mod emergency;
 mod fhir_api;
 mod finance;
+mod forms;
 mod hr;
 mod inpatient;
 mod jkn;
@@ -792,6 +829,7 @@ mod outpatient;
 mod payments;
 mod pharmacy;
 mod portal;
+mod quality;
 mod radiology;
 mod report;
 mod rounds;
@@ -808,6 +846,7 @@ pub use clinical::*;
 pub use emergency::*;
 pub use fhir_api::*;
 pub use finance::*;
+pub use forms::*;
 pub use hr::*;
 pub use inpatient::*;
 pub use jkn::*;
@@ -818,6 +857,7 @@ pub use outpatient::*;
 pub use payments::*;
 pub use pharmacy::*;
 pub use portal::*;
+pub use quality::*;
 pub use radiology::*;
 pub use report::*;
 pub use rounds::*;

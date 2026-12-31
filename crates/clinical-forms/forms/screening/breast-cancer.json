@@ -1,0 +1,308 @@
+{
+	"code": "breast_cancer",
+	"title": "Skrining kanker payudara (SADANIS)",
+	"category": "screening",
+	"group": "Kanker",
+	"applies": {
+		"sex": "female",
+		"min_age_months": 240
+	},
+	"sources": [
+		{
+			"citation": "Permenkes No. 34 Tahun 2015 tentang Penanggulangan Kanker Payudara dan Kanker Leher Rahim, diubah dengan Permenkes No. 29 Tahun 2017"
+		}
+	],
+	"sections": [
+		{
+			"title": "Faktor risiko",
+			"items": [
+				{
+					"id": "own_history",
+					"label": "Pernah sakit kanker payudara, ovarium atau endometrium",
+					"kind": "yes_no"
+				},
+				{
+					"id": "family_history",
+					"label": "Ibu, saudara atau anak perempuan sakit kanker payudara atau ovarium",
+					"kind": "yes_no"
+				},
+				{
+					"id": "biopsy",
+					"label": "Pernah punya tumor atau operasi payudara",
+					"kind": "yes_no"
+				},
+				{
+					"id": "early_menarche",
+					"label": "Haid pertama sebelum usia 12 tahun",
+					"kind": "yes_no"
+				},
+				{
+					"id": "late_menopause",
+					"label": "Menopause setelah usia 50 tahun",
+					"kind": "yes_no"
+				},
+				{
+					"id": "nulliparous",
+					"label": "Belum pernah melahirkan, atau anak pertama setelah usia 30 tahun",
+					"kind": "yes_no"
+				},
+				{
+					"id": "no_breastfeeding",
+					"label": "Tidak pernah menyusui",
+					"kind": "yes_no"
+				},
+				{
+					"id": "hormones",
+					"label": "Memakai kontrasepsi hormonal atau terapi hormon lebih dari 5 tahun",
+					"kind": "yes_no"
+				},
+				{
+					"id": "obesity",
+					"label": "Obesitas",
+					"kind": "yes_no"
+				},
+				{
+					"id": "alcohol_or_smoking",
+					"label": "Merokok atau minum alkohol",
+					"kind": "yes_no"
+				}
+			]
+		},
+		{
+			"title": "Pemeriksaan payudara klinis",
+			"items": [
+				{
+					"id": "lump",
+					"label": "Benjolan",
+					"kind": "choice",
+					"options": [
+						{
+							"value": "none",
+							"label": "Tidak ada"
+						},
+						{
+							"value": "right",
+							"label": "Kanan"
+						},
+						{
+							"value": "left",
+							"label": "Kiri"
+						},
+						{
+							"value": "both",
+							"label": "Keduanya"
+						}
+					]
+				},
+				{
+					"id": "hard_or_fixed",
+					"label": "Benjolan keras, tidak rata atau melekat",
+					"kind": "yes_no",
+					"show_if": {
+						"item": "lump",
+						"any_of": ["right", "left", "both"]
+					}
+				},
+				{
+					"id": "skin_change",
+					"label": "Kulit seperti kulit jeruk, tertarik, atau luka yang tidak sembuh",
+					"kind": "choice",
+					"options": [
+						{
+							"value": "none",
+							"label": "Tidak ada"
+						},
+						{
+							"value": "right",
+							"label": "Kanan"
+						},
+						{
+							"value": "left",
+							"label": "Kiri"
+						},
+						{
+							"value": "both",
+							"label": "Keduanya"
+						}
+					]
+				},
+				{
+					"id": "nipple_retraction",
+					"label": "Puting tertarik ke dalam (baru terjadi)",
+					"kind": "choice",
+					"options": [
+						{
+							"value": "none",
+							"label": "Tidak ada"
+						},
+						{
+							"value": "right",
+							"label": "Kanan"
+						},
+						{
+							"value": "left",
+							"label": "Kiri"
+						},
+						{
+							"value": "both",
+							"label": "Keduanya"
+						}
+					]
+				},
+				{
+					"id": "discharge",
+					"label": "Cairan dari puting, terutama berdarah",
+					"kind": "choice",
+					"options": [
+						{
+							"value": "none",
+							"label": "Tidak ada"
+						},
+						{
+							"value": "right",
+							"label": "Kanan"
+						},
+						{
+							"value": "left",
+							"label": "Kiri"
+						},
+						{
+							"value": "both",
+							"label": "Keduanya"
+						}
+					]
+				},
+				{
+					"id": "axillary_node",
+					"label": "Benjolan di ketiak",
+					"kind": "choice",
+					"options": [
+						{
+							"value": "none",
+							"label": "Tidak ada"
+						},
+						{
+							"value": "right",
+							"label": "Kanan"
+						},
+						{
+							"value": "left",
+							"label": "Kiri"
+						},
+						{
+							"value": "both",
+							"label": "Keduanya"
+						}
+					]
+				}
+			]
+		},
+		{
+			"title": "Tindak lanjut",
+			"items": [
+				{
+					"id": "imaging",
+					"label": "USG atau mamografi",
+					"kind": "choice",
+					"options": [
+						{
+							"value": "not_done",
+							"label": "Belum dilakukan"
+						},
+						{
+							"value": "normal",
+							"label": "Normal atau jinak"
+						},
+						{
+							"value": "suspicious",
+							"label": "Curiga ganas"
+						}
+					]
+				},
+				{
+					"id": "note",
+					"label": "Keterangan",
+					"kind": "long_text",
+					"optional": true
+				}
+			]
+		}
+	],
+	"conclusions": [
+		{
+			"when": {
+				"any": [
+					{
+						"item": "imaging",
+						"is": "suspicious"
+					},
+					{
+						"item": "hard_or_fixed",
+						"is": true
+					},
+					{
+						"item": "skin_change",
+						"any_of": ["right", "left", "both"]
+					},
+					{
+						"item": "axillary_node",
+						"any_of": ["right", "left", "both"]
+					}
+				]
+			},
+			"label": "Curiga kanker payudara",
+			"level": "critical",
+			"advice": "Rujuk segera ke dokter bedah onkologi untuk USG, mamografi dan biopsi."
+		},
+		{
+			"when": {
+				"any": [
+					{
+						"item": "lump",
+						"any_of": ["right", "left", "both"]
+					},
+					{
+						"item": "nipple_retraction",
+						"any_of": ["right", "left", "both"]
+					},
+					{
+						"item": "discharge",
+						"any_of": ["right", "left", "both"]
+					}
+				]
+			},
+			"label": "Ada kelainan payudara",
+			"level": "high",
+			"advice": "Rujuk untuk USG atau mamografi."
+		},
+		{
+			"when": {
+				"any": [
+					{
+						"item": "own_history",
+						"is": true
+					},
+					{
+						"item": "family_history",
+						"is": true
+					},
+					{
+						"item": "biopsy",
+						"is": true
+					}
+				]
+			},
+			"label": "Tidak ada kelainan, risiko tinggi",
+			"level": "moderate",
+			"advice": "Periksa klinis dan pencitraan setiap tahun."
+		},
+		{
+			"when": {
+				"otherwise": true
+			},
+			"label": "Tidak ada kelainan",
+			"level": "normal",
+			"advice": "Ajarkan SADARI setiap bulan. Ulangi SADANIS setiap 3 tahun, atau setiap tahun mulai usia 40 tahun."
+		}
+	]
+}

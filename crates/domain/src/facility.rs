@@ -91,6 +91,19 @@ impl UnitKind {
 }
 
 crate::code_enum! {
+    /// Services with a responsible doctor whose name is on their reports.
+    pub enum SupportService {
+        Laboratory => "laboratory",
+        /// Anatomical pathology.
+        Pathology => "pathology",
+        Microbiology => "microbiology",
+        Radiology => "radiology",
+        Dialysis => "dialysis",
+        BloodBank => "blood_bank",
+    }
+}
+
+crate::code_enum! {
     /// Clinical role of an employee who serves patients, if any.
     pub enum PractitionerKind {
         Doctor => "doctor",

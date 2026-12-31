@@ -1,0 +1,334 @@
+{
+	"code": "nursing_nicu",
+	"title": "Pengkajian awal keperawatan intensif neonatus",
+	"category": "assessment",
+	"group": "Pengkajian keperawatan",
+	"applies": {
+		"below_age_months": 2
+	},
+	"sources": [
+		{
+			"citation": "Standar Akreditasi Rumah Sakit, KMK No. HK.01.07/MENKES/1128/2022, bab Pengkajian Pasien"
+		},
+		{
+			"citation": "Permenkes No. 24 Tahun 2022 tentang Rekam Medis"
+		}
+	],
+	"sections": [
+		{
+			"title": "Anamnesis keperawatan",
+			"items": [
+				{
+					"id": "informant",
+					"label": "Sumber data",
+					"kind": "choice",
+					"options": [
+						{
+							"value": "patient",
+							"label": "Pasien"
+						},
+						{
+							"value": "family",
+							"label": "Keluarga"
+						},
+						{
+							"value": "other",
+							"label": "Orang lain"
+						}
+					]
+				},
+				{
+					"id": "chief_complaint",
+					"label": "Keluhan utama",
+					"kind": "long_text"
+				},
+				{
+					"id": "history",
+					"label": "Riwayat penyakit",
+					"kind": "long_text",
+					"optional": true
+				},
+				{
+					"id": "medication",
+					"label": "Obat yang sedang dipakai",
+					"kind": "long_text",
+					"optional": true
+				},
+				{
+					"id": "allergy",
+					"label": "Riwayat alergi",
+					"kind": "text",
+					"optional": true
+				}
+			]
+		},
+		{
+			"title": "Tanda vital dan keadaan umum",
+			"items": [
+				{
+					"id": "general_state",
+					"label": "Keadaan umum",
+					"kind": "choice",
+					"options": [
+						{
+							"value": "good",
+							"label": "Baik"
+						},
+						{
+							"value": "moderate",
+							"label": "Tampak sakit sedang"
+						},
+						{
+							"value": "poor",
+							"label": "Tampak sakit berat"
+						}
+					]
+				},
+				{
+					"id": "consciousness",
+					"label": "Kesadaran",
+					"kind": "choice",
+					"options": [
+						{
+							"value": "alert",
+							"label": "Sadar penuh"
+						},
+						{
+							"value": "apathetic",
+							"label": "Apatis"
+						},
+						{
+							"value": "somnolent",
+							"label": "Somnolen"
+						},
+						{
+							"value": "stupor",
+							"label": "Sopor"
+						},
+						{
+							"value": "coma",
+							"label": "Koma"
+						}
+					]
+				},
+				{
+					"id": "pulse",
+					"label": "Nadi",
+					"kind": "number",
+					"unit": "x/menit",
+					"min": 10,
+					"max": 300,
+					"vital": "pulse",
+					"optional": true
+				},
+				{
+					"id": "respiratory_rate",
+					"label": "Pernapasan",
+					"kind": "number",
+					"unit": "x/menit",
+					"min": 2,
+					"max": 150,
+					"vital": "respiratory_rate",
+					"optional": true
+				},
+				{
+					"id": "temperature",
+					"label": "Suhu",
+					"kind": "number",
+					"unit": "°C",
+					"min": 25,
+					"max": 45,
+					"vital": "temperature",
+					"optional": true,
+					"decimals": 1
+				},
+				{
+					"id": "spo2",
+					"label": "Saturasi oksigen",
+					"kind": "number",
+					"unit": "%",
+					"min": 30,
+					"max": 100,
+					"vital": "spo2",
+					"optional": true
+				},
+				{
+					"id": "weight",
+					"label": "Berat badan",
+					"kind": "number",
+					"unit": "kg",
+					"min": 1,
+					"max": 350,
+					"vital": "weight",
+					"optional": true,
+					"decimals": 1
+				},
+				{
+					"id": "height",
+					"label": "Tinggi badan",
+					"kind": "number",
+					"unit": "cm",
+					"min": 30,
+					"max": 250,
+					"vital": "height",
+					"optional": true,
+					"decimals": 1
+				}
+			]
+		},
+		{
+			"title": "Nyeri",
+			"items": [
+				{
+					"id": "pain",
+					"label": "Ada nyeri",
+					"kind": "yes_no"
+				},
+				{
+					"id": "pain_score",
+					"label": "Skala nyeri",
+					"kind": "number",
+					"unit": "dari 10",
+					"min": 0,
+					"max": 10,
+					"show_if": {
+						"item": "pain",
+						"is": true
+					}
+				},
+				{
+					"id": "pain_detail",
+					"label": "Lokasi, sifat, pencetus dan lamanya",
+					"kind": "long_text",
+					"show_if": {
+						"item": "pain",
+						"is": true
+					},
+					"optional": true
+				}
+			]
+		},
+		{
+			"title": "Kelahiran",
+			"items": [
+				{
+					"id": "gestation",
+					"label": "Umur kehamilan",
+					"kind": "number",
+					"unit": "minggu",
+					"min": 20,
+					"max": 45
+				},
+				{
+					"id": "birth_weight",
+					"label": "Berat lahir",
+					"kind": "number",
+					"unit": "gram",
+					"min": 300,
+					"max": 7000
+				}
+			]
+		},
+		{
+			"title": "Pengkajian per sistem",
+			"items": [
+				{
+					"id": "neuro",
+					"label": "Persarafan dan sedasi",
+					"kind": "long_text"
+				},
+				{
+					"id": "airway_support",
+					"label": "Bantuan napas",
+					"kind": "choice",
+					"options": [
+						{
+							"value": "room",
+							"label": "Udara ruang"
+						},
+						{
+							"value": "oxygen",
+							"label": "Oksigen"
+						},
+						{
+							"value": "niv",
+							"label": "CPAP"
+						},
+						{
+							"value": "ventilator",
+							"label": "Ventilator"
+						}
+					]
+				},
+				{
+					"id": "respiratory",
+					"label": "Pernapasan dan setelan alat",
+					"kind": "long_text"
+				},
+				{
+					"id": "cardiovascular",
+					"label": "Kardiovaskular dan obat vasoaktif",
+					"kind": "long_text"
+				},
+				{
+					"id": "gastrointestinal",
+					"label": "Pencernaan dan nutrisi",
+					"kind": "long_text",
+					"optional": true
+				},
+				{
+					"id": "renal",
+					"label": "Perkemihan dan cairan",
+					"kind": "long_text",
+					"optional": true
+				},
+				{
+					"id": "skin",
+					"label": "Kulit dan luka",
+					"kind": "long_text",
+					"optional": true
+				},
+				{
+					"id": "devices",
+					"label": "Selang, kateter dan akses vaskular",
+					"kind": "long_text"
+				}
+			]
+		},
+		{
+			"title": "Masalah dan rencana keperawatan",
+			"items": [
+				{
+					"id": "nursing_problems",
+					"label": "Masalah keperawatan",
+					"kind": "phrases",
+					"phrases": "nursing_nicu"
+				},
+				{
+					"id": "nursing_plans",
+					"label": "Rencana keperawatan",
+					"kind": "phrases",
+					"phrases": "nursing_nicu.plan"
+				},
+				{
+					"id": "plan_note",
+					"label": "Rencana lain",
+					"kind": "long_text",
+					"phrases": "education",
+					"optional": true
+				}
+			]
+		}
+	],
+	"alerts": [
+		{
+			"when": {
+				"item": "pain_score",
+				"gte": 7
+			},
+			"label": "Nyeri berat",
+			"level": "high",
+			"advice": "Laporkan ke dokter dan nilai ulang setelah penanganan."
+		}
+	]
+}

@@ -20,6 +20,7 @@
 	import ResultsDialog from './results-dialog.svelte';
 	import Studies from './studies.svelte';
 	import StudyExams from './study-exams.svelte';
+	import Panels from './panels.svelte';
 	import Tests from './tests.svelte';
 
 	const facility_id = session.facilityId!;
@@ -38,6 +39,7 @@
 		['microbiology', 'Mikrobiologi'],
 		['antibiogram', 'Antibiogram'],
 		['tests', 'Daftar pemeriksaan'],
+		['panels', 'Paket'],
 		['study-exams', 'Daftar PA dan mikrobiologi']
 	] as const;
 	let view = $state<(typeof views)[number][0]>('orders');
@@ -45,6 +47,7 @@
 	let orders = $state<Schemas['LabOrderEntry'][]>([]);
 	let current = $state<Schemas['LabOrder'] | null>(null);
 	let conclusion = $state('');
+	let suggestion = $state('');
 	let cancelReason = $state('');
 	let failure = $state<string | null>(null);
 	let busy = $state(false);
@@ -67,6 +70,7 @@
 	function take(o: Schemas['LabOrder']) {
 		current = o;
 		conclusion = o.conclusion ?? '';
+		suggestion = o.suggestion ?? '';
 		cancelReason = '';
 	}
 
@@ -104,7 +108,7 @@
 		await after(
 			await api.POST('/api/v1/facilities/{facility_id}/lab/orders/{order_id}/validate', {
 				params: { path: { facility_id, order_id: current!.entry.id } },
-				body: { conclusion: conclusion || undefined }
+				body: { conclusion: conclusion || undefined, suggestion: suggestion || undefined }
 			})
 		);
 	}
@@ -152,6 +156,7 @@
 					{current}
 					{busy}
 					bind:conclusion
+					bind:suggestion
 					bind:cancelReason
 					oncollect={collect}
 					onresults={() => {
@@ -176,6 +181,8 @@
 	<Antibiogram />
 {:else if view === 'tests'}
 	<Tests />
+{:else if view === 'panels'}
+	<Panels />
 {:else}
 	<StudyExams />
 {/if}

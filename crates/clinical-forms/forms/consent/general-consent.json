@@ -1,0 +1,191 @@
+{
+	"code": "general_consent",
+	"title": "Persetujuan umum",
+	"category": "consent",
+	"group": "Persetujuan dan pernyataan",
+	"sources": [
+		{
+			"citation": "Permenkes No. 290/MENKES/PER/III/2008 tentang Persetujuan Tindakan Kedokteran"
+		},
+		{
+			"citation": "Standar Akreditasi Rumah Sakit, KMK No. HK.01.07/MENKES/1128/2022, bab Hak Pasien dan Keterlibatan Keluarga"
+		},
+		{
+			"citation": "Permenkes No. 4 Tahun 2018 tentang Kewajiban Rumah Sakit dan Kewajiban Pasien"
+		}
+	],
+	"sections": [
+		{
+			"title": "Yang menyatakan",
+			"items": [
+				{
+					"id": "signer",
+					"label": "Yang menyatakan",
+					"kind": "choice",
+					"options": [
+						{
+							"value": "self",
+							"label": "pasien sendiri"
+						},
+						{
+							"value": "spouse",
+							"label": "suami atau istri"
+						},
+						{
+							"value": "parent",
+							"label": "orang tua"
+						},
+						{
+							"value": "child",
+							"label": "anak"
+						},
+						{
+							"value": "guardian",
+							"label": "wali"
+						},
+						{
+							"value": "other",
+							"label": "keluarga lain"
+						}
+					]
+				},
+				{
+					"id": "signer_name",
+					"label": "Nama",
+					"kind": "text"
+				},
+				{
+					"id": "signer_address",
+					"label": "Alamat dan nomor telepon",
+					"kind": "text",
+					"optional": true
+				}
+			]
+		},
+		{
+			"title": "Persetujuan",
+			"items": [
+				{
+					"id": "treatment",
+					"label": "Setuju menerima pemeriksaan dan pengobatan umum",
+					"kind": "yes_no"
+				},
+				{
+					"id": "rights",
+					"label": "Sudah menerima penjelasan hak dan kewajiban pasien",
+					"kind": "yes_no"
+				},
+				{
+					"id": "payment",
+					"label": "Bersedia menanggung biaya sesuai ketentuan",
+					"kind": "yes_no"
+				},
+				{
+					"id": "data_insurer",
+					"label": "Setuju data medis dibuka untuk penjamin",
+					"kind": "yes_no"
+				},
+				{
+					"id": "students",
+					"label": "Setuju peserta didik ikut dalam pelayanan",
+					"kind": "yes_no"
+				},
+				{
+					"id": "informed_people",
+					"label": "Orang yang boleh menerima informasi kesehatan",
+					"kind": "text",
+					"optional": true
+				},
+				{
+					"id": "privacy",
+					"label": "Permintaan khusus tentang privasi atau kepercayaan",
+					"kind": "text",
+					"optional": true
+				}
+			]
+		}
+	],
+	"alerts": [
+		{
+			"when": {
+				"item": "treatment",
+				"is": false
+			},
+			"label": "Belum setuju menerima pelayanan",
+			"level": "high"
+		}
+	],
+	"letter": {
+		"paragraphs": [
+			{
+				"text": "Yang menyatakan: {signer_name}, {signer} dari pasien {patient.name}, No. RM {patient.mrn}, lahir {patient.birth_date}."
+			},
+			{
+				"text": "Saya menyetujui pemeriksaan dan pengobatan umum di {facility.name}.",
+				"when": {
+					"item": "treatment",
+					"is": true
+				}
+			},
+			{
+				"text": "Saya sudah menerima penjelasan tentang hak dan kewajiban pasien.",
+				"when": {
+					"item": "rights",
+					"is": true
+				}
+			},
+			{
+				"text": "Saya bersedia menanggung biaya pelayanan sesuai ketentuan yang berlaku.",
+				"when": {
+					"item": "payment",
+					"is": true
+				}
+			},
+			{
+				"text": "Saya mengizinkan data medis dibuka kepada penjamin biaya.",
+				"when": {
+					"item": "data_insurer",
+					"is": true
+				}
+			},
+			{
+				"text": "Saya tidak mengizinkan data medis dibuka kepada penjamin biaya.",
+				"when": {
+					"item": "data_insurer",
+					"is": false
+				}
+			},
+			{
+				"text": "Saya mengizinkan peserta didik ikut dalam pelayanan saya.",
+				"when": {
+					"item": "students",
+					"is": true
+				}
+			},
+			{
+				"text": "Saya tidak mengizinkan peserta didik ikut dalam pelayanan saya.",
+				"when": {
+					"item": "students",
+					"is": false
+				}
+			},
+			{
+				"text": "Informasi kesehatan saya boleh diberikan kepada: {informed_people}."
+			},
+			{
+				"text": "Permintaan khusus: {privacy}."
+			}
+		]
+	},
+	"signers": [
+		{
+			"id": "declarant",
+			"label": "Yang menyatakan"
+		},
+		{
+			"id": "witness",
+			"label": "Saksi",
+			"optional": true
+		}
+	]
+}

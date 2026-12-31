@@ -7,6 +7,7 @@
 	import { onMount } from 'svelte';
 	import { api } from '#lib/api.js';
 	import { openExternal } from '#lib/browser.js';
+	import FacilityIdentity from '#lib/components/facility-identity.svelte';
 	import FacilityTimeZone from '#lib/components/facility-time-zone.svelte';
 	import GuideCard from '#lib/components/guide-card.svelte';
 	import { session } from '#lib/session.svelte.js';
@@ -72,11 +73,16 @@
 				<dt class="text-muted-foreground">Wilayah</dt>
 				<dd>{[f.regency, f.province].filter(Boolean).join(', ') || '-'}</dd>
 			</div>
+			<div class="sm:col-span-2">
+				<dt class="text-muted-foreground">Alamat dan kontak</dt>
+				<dd>{[f.address, f.phone, f.email].filter(Boolean).join(' · ') || '-'}</dd>
+			</div>
 			<div>
 				<dt class="text-muted-foreground">Zona waktu</dt>
 				<dd><FacilityTimeZone facility={f} /></dd>
 			</div>
 		</dl>
+		<FacilityIdentity facility={f} />
 	</Card>
 {/if}
 

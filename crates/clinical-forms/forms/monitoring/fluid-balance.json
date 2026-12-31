@@ -1,0 +1,167 @@
+{
+	"code": "fluid_balance",
+	"title": "Keseimbangan cairan",
+	"category": "monitoring",
+	"group": "Cairan",
+	"series": true,
+	"sources": [
+		{
+			"citation": "Standar Akreditasi Rumah Sakit, KMK No. HK.01.07/MENKES/1128/2022, bab Pengkajian Pasien"
+		},
+		{
+			"citation": "Permenkes No. 24 Tahun 2022 tentang Rekam Medis"
+		}
+	],
+	"sections": [
+		{
+			"title": "Masuk",
+			"items": [
+				{
+					"id": "oral",
+					"label": "Minum",
+					"kind": "number",
+					"unit": "mL",
+					"min": 0,
+					"max": 20000,
+					"optional": true
+				},
+				{
+					"id": "infusion",
+					"label": "Infus",
+					"kind": "number",
+					"unit": "mL",
+					"min": 0,
+					"max": 20000,
+					"optional": true
+				},
+				{
+					"id": "blood",
+					"label": "Transfusi",
+					"kind": "number",
+					"unit": "mL",
+					"min": 0,
+					"max": 20000,
+					"optional": true
+				},
+				{
+					"id": "drugs",
+					"label": "Obat dan pelarut",
+					"kind": "number",
+					"unit": "mL",
+					"min": 0,
+					"max": 20000,
+					"optional": true
+				},
+				{
+					"id": "enteral",
+					"label": "Nutrisi lewat selang",
+					"kind": "number",
+					"unit": "mL",
+					"min": 0,
+					"max": 20000,
+					"optional": true
+				},
+				{
+					"id": "intake",
+					"label": "Total masuk",
+					"kind": "calculated",
+					"formula": "sum",
+					"from": ["oral", "infusion", "blood", "drugs", "enteral"],
+					"unit": "mL",
+					"decimals": 0,
+					"daily_total": true
+				}
+			]
+		},
+		{
+			"title": "Keluar",
+			"items": [
+				{
+					"id": "urine",
+					"label": "Urine",
+					"kind": "number",
+					"unit": "mL",
+					"min": 0,
+					"max": 20000,
+					"optional": true
+				},
+				{
+					"id": "vomit",
+					"label": "Muntah atau cairan lambung",
+					"kind": "number",
+					"unit": "mL",
+					"min": 0,
+					"max": 20000,
+					"optional": true
+				},
+				{
+					"id": "drain",
+					"label": "Drain",
+					"kind": "number",
+					"unit": "mL",
+					"min": 0,
+					"max": 20000,
+					"optional": true
+				},
+				{
+					"id": "stool",
+					"label": "Feses",
+					"kind": "number",
+					"unit": "mL",
+					"min": 0,
+					"max": 20000,
+					"optional": true
+				},
+				{
+					"id": "bleeding",
+					"label": "Perdarahan",
+					"kind": "number",
+					"unit": "mL",
+					"min": 0,
+					"max": 20000,
+					"optional": true
+				},
+				{
+					"id": "insensible",
+					"label": "IWL",
+					"kind": "number",
+					"unit": "mL",
+					"min": 0,
+					"max": 20000,
+					"optional": true
+				},
+				{
+					"id": "output",
+					"label": "Total keluar",
+					"kind": "calculated",
+					"formula": "sum",
+					"from": ["urine", "vomit", "drain", "stool", "bleeding", "insensible"],
+					"unit": "mL",
+					"decimals": 0,
+					"daily_total": true
+				}
+			]
+		},
+		{
+			"title": "Selisih",
+			"items": [
+				{
+					"id": "balance",
+					"label": "Selisih cairan",
+					"kind": "calculated",
+					"formula": "difference",
+					"from": ["intake", "output"],
+					"unit": "mL",
+					"decimals": 0,
+					"daily_total": true
+				},
+				{
+					"id": "note",
+					"label": "Keterangan",
+					"kind": "long_text",
+					"optional": true
+				}
+			]
+		}
+	]
+}

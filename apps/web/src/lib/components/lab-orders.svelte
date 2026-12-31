@@ -16,6 +16,8 @@
 	const facility_id = session.facilityId!;
 	const canOrder = session.can('lab.order.create');
 	let tests = $state<Schemas['LabTest'][]>([]);
+	let panels = $state<Schemas['LabPanel'][]>([]);
+	let chosenPanels = $state<string[]>([]);
 	let orders = $state<Schemas['LabOrder'][]>([]);
 	let draft = $state(emptyOrder());
 	let failure = $state<string | null>(null);
@@ -24,6 +26,7 @@
 	function start() {
 		failure = null;
 		draft = emptyOrder();
+		chosenPanels = [];
 		ordering = true;
 	}
 	const sections = $derived([...new Set(tests.map((x) => x.section))]);
@@ -37,10 +40,14 @@
 	$effect(() => {
 		void visitId;
 		load();
-		if (canOrder)
-			api
-				.GET('/api/v1/facilities/{facility_id}/lab/tests', { params: { path: { facility_id } } })
-				.then(({ data }) => (tests = data?.items ?? []));
+		if (!canOrder) return;
+		const params = { path: { facility_id } };
+		api
+			.GET('/api/v1/facilities/{facility_id}/lab/tests', { params })
+			.then(({ data }) => (tests = data?.items ?? []));
+		api
+			.GET('/api/v1/facilities/{facility_id}/lab/panels', { params })
+			.then(({ data }) => (panels = data?.items ?? []));
 	});
 
 	async function order(e: SubmitEvent) {
@@ -52,6 +59,7 @@
 				params: { path: { facility_id, visit_id: visitId } },
 				body: {
 					test_ids: draft.chosen,
+					panel_ids: chosenPanels,
 					priority: draft.priority,
 					clinical_note: draft.note || undefined
 				}
@@ -108,7 +116,8 @@
 						{/each}
 					</Table.Body>
 				</Table.Root>
-				{#if o.conclusion}<p class="text-xs">Kesimpulan: {o.conclusion}</p>{/if}
+				{#if o.conclusion}<p class="text-xs">Kesan: {o.conclusion}</p>{/if}
+				{#if o.suggestion}<p class="text-xs">Saran: {o.suggestion}</p>{/if}
 				{#if o.validated_at}
 					<p class="text-xs text-muted-foreground">
 						Divalidasi {o.validated_by_name} · {formatDateTime(o.validated_at)}
@@ -129,9 +138,24 @@
 	size="lg"
 	error={failure}
 	{busy}
+	ready={chosenPanels.length > 0}
 	onsubmit={order}
 	onclose={() => (failure = null)}
 >
+	{#if panels.length > 0}
+		<FieldSet class="grid gap-1 sm:grid-cols-2">
+			<FieldLegend class="mb-1 text-xs font-semibold text-muted-foreground">Paket</FieldLegend>
+			{#each panels as panel (panel.id)}
+				<label class="flex items-center gap-2 text-sm">
+					<Checkbox
+						checked={chosenPanels.includes(panel.id)}
+						onCheckedChange={(c) => (chosenPanels = toggle(chosenPanels, panel.id, c))}
+					/>
+					{panel.name}
+				</label>
+			{/each}
+		</FieldSet>
+	{/if}
 	{#each sections as section (section)}
 		<FieldSet class="grid gap-1 sm:grid-cols-2">
 			<FieldLegend class="mb-1 text-xs font-semibold text-muted-foreground">{section}</FieldLegend>

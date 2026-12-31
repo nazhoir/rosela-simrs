@@ -1,18 +1,17 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 //! Facilities and their master data: units, employees and tariffs.
 
-use super::{audit_for, validate};
+use super::{audit_for, lookup, validate};
 use crate::dto::CallVoice;
 use crate::dto::{
-    Employee, EmployeeUpdate, Facility, NewEmployee, NewFacility, NewSchedule, NewTariff, NewUnit,
-    Schedule, Tariff, Unit, UnitCallVoice,
+    Employee, EmployeeUpdate, Facility, FacilityIdentity, NewEmployee, NewFacility, NewSchedule, NewTariff, NewUnit, Schedule, ServiceLead, ServiceLeadInput, Tariff, Unit, UnitCallVoice,
 };
 use crate::{App, AppError, AppResult, RequestMeta};
 use rosela_auth::authz::Principal;
 use rosela_db::PgConnection;
 use rosela_db::repo::core::{self, EmployeeRow, FacilityRow, ScheduleRow, TariffRow, UnitRow};
 use rosela_domain::facility::{
-    FacilityKind, FacilityTimeZone, PractitionerKind, UnitKind, validate_code,
+    FacilityKind, FacilityTimeZone, PractitionerKind, SupportService, UnitKind, validate_code,
 };
 use rosela_domain::ids::FacilityId;
 use rosela_domain::nik::Nik;
@@ -27,6 +26,9 @@ pub(crate) fn facility_dto(f: FacilityRow) -> Facility {
         kind: FacilityKind::parse(&f.kind).unwrap_or(FacilityKind::Other),
         regency: f.regency,
         province: f.province,
+        address: f.address,
+        phone: f.phone,
+        email: f.email,
         time_zone: FacilityTimeZone::from_db(&f.time_zone),
         is_active: f.is_active,
         created_at: f.created_at,
@@ -84,6 +86,40 @@ pub async fn set_time_zone(
     let f = core::get_facility(&mut tx, facility)
         .await?
         .ok_or(AppError::NotFound("core.facility_not_found"))?;
+    tx.commit().await?;
+    Ok(facility_dto(f))
+}
+
+/// Changes the name and letterhead that printed documents carry.
+pub async fn set_identity(
+    app: &App,
+    meta: &RequestMeta,
+    p: &Principal,
+    facility: Uuid,
+    input: &FacilityIdentity,
+) -> AppResult<Facility> {
+    p.require_anywhere(codes::FACILITY_CREATE)?;
+    p.require(FacilityId(facility), codes::FACILITY_READ)?;
+    let mut tx = app.db.begin().await.map_err(AppError::from)?;
+    let mut f = core::get_facility(&mut tx, facility)
+        .await?
+        .ok_or(AppError::NotFound("core.facility_not_found"))?;
+    f.name = validate::required("name", &input.name, 200)?;
+    f.address = validate::optional("address", input.address.as_deref(), 300)?;
+    f.regency = validate::optional("regency", input.regency.as_deref(), 100)?;
+    f.province = validate::optional("province", input.province.as_deref(), 100)?;
+    f.phone = validate::optional("phone", input.phone.as_deref(), 60)?;
+    f.email = validate::optional("email", input.email.as_deref(), 200)?;
+    core::set_identity(&mut tx, &f).await?;
+    let r = audit_for(
+        meta,
+        p,
+        facility,
+        "core.facility.identity",
+        "facility",
+        facility,
+    );
+    rosela_db::repo::audit::append(&mut tx, &r).await?;
     tx.commit().await?;
     Ok(facility_dto(f))
 }
@@ -507,4 +543,63 @@ pub async fn create_tariff(
     rosela_db::repo::audit::append(&mut tx, &r).await?;
     tx.commit().await?;
     Ok(tariff_dto(row))
+}
+
+// ----- responsible doctors ----------------------------------------------------
+
+/// The doctor responsible for each supporting service that has one.
+pub async fn service_leads(
+    app: &App,
+    p: &Principal,
+    facility: Uuid,
+) -> AppResult<Vec<ServiceLead>> {
+    p.require(FacilityId(facility), codes::FACILITY_READ)?;
+    let mut tx = app.facility_tx(facility).await?;
+    Ok(core::service_leads(&mut tx, facility)
+        .await?
+        .into_iter()
+        .filter_map(|l| {
+            Some(ServiceLead {
+                service: SupportService::parse(&l.service)?,
+                employee_id: l.employee_id,
+                employee_name: l.employee_name,
+            })
+        })
+        .collect())
+}
+
+pub async fn set_service_lead(
+    app: &App,
+    meta: &RequestMeta,
+    p: &Principal,
+    facility: Uuid,
+    service: SupportService,
+    input: &ServiceLeadInput,
+) -> AppResult<Vec<ServiceLead>> {
+    p.require(FacilityId(facility), codes::UNIT_MANAGE)?;
+    let mut tx = app.facility_tx(facility).await?;
+    if let Some(id) = input.employee_id {
+        lookup::check_doctor(
+            &mut tx,
+            facility,
+            id,
+            "employee_id",
+            "facility.lead_not_doctor",
+        )
+        .await?;
+    }
+    core::set_service_lead(&mut tx, facility, service.as_str(), input.employee_id).await?;
+    let mut r = audit_for(
+        meta,
+        p,
+        facility,
+        "core.service_lead.set",
+        "facility",
+        facility,
+    );
+    r.details =
+        serde_json::json!({ "service": service.as_str(), "employee_id": input.employee_id });
+    rosela_db::repo::audit::append(&mut tx, &r).await?;
+    tx.commit().await?;
+    service_leads(app, p, facility).await
 }

@@ -1,0 +1,215 @@
+{
+	"code": "dehydration",
+	"title": "Derajat dehidrasi anak",
+	"category": "assessment",
+	"group": "Anak",
+	"applies": {
+		"below_age_months": 216
+	},
+	"sources": [
+		{
+			"citation": "WHO. The treatment of diarrhoea: a manual for physicians and other senior health workers, 4th rev. 2005",
+			"url": "https://www.who.int/publications/i/item/9241593180"
+		},
+		{
+			"citation": "WHO. Pocket book of hospital care for children, 2nd ed. 2013",
+			"url": "https://www.who.int/publications/i/item/978-92-4-154837-3"
+		}
+	],
+	"sections": [
+		{
+			"title": "Tanda",
+			"items": [
+				{
+					"id": "state",
+					"label": "Keadaan umum",
+					"kind": "choice",
+					"options": [
+						{
+							"value": "well",
+							"label": "Baik, sadar"
+						},
+						{
+							"value": "irritable",
+							"label": "Gelisah atau rewel"
+						},
+						{
+							"value": "lethargic",
+							"label": "Lesu atau tidak sadar"
+						}
+					]
+				},
+				{
+					"id": "eyes",
+					"label": "Mata",
+					"kind": "choice",
+					"options": [
+						{
+							"value": "normal",
+							"label": "Normal"
+						},
+						{
+							"value": "sunken",
+							"label": "Cekung"
+						}
+					]
+				},
+				{
+					"id": "thirst",
+					"label": "Minum",
+					"kind": "choice",
+					"options": [
+						{
+							"value": "normal",
+							"label": "Minum biasa, tidak haus"
+						},
+						{
+							"value": "eager",
+							"label": "Haus, minum dengan lahap"
+						},
+						{
+							"value": "poor",
+							"label": "Malas minum atau tidak bisa minum"
+						}
+					]
+				},
+				{
+					"id": "skin_pinch",
+					"label": "Cubitan kulit perut kembali",
+					"kind": "choice",
+					"options": [
+						{
+							"value": "quick",
+							"label": "Cepat"
+						},
+						{
+							"value": "slow",
+							"label": "Lambat"
+						},
+						{
+							"value": "very_slow",
+							"label": "Sangat lambat, 2 detik atau lebih"
+						}
+					]
+				},
+				{
+					"id": "weight",
+					"label": "Berat badan",
+					"kind": "number",
+					"unit": "kg",
+					"min": 1,
+					"max": 350,
+					"vital": "weight",
+					"optional": true,
+					"decimals": 1
+				},
+				{
+					"id": "note",
+					"label": "Keterangan",
+					"kind": "long_text",
+					"optional": true
+				}
+			]
+		}
+	],
+	"scores": [
+		{
+			"id": "severe",
+			"label": "Tanda dehidrasi berat",
+			"items": ["note"],
+			"extra": [
+				{
+					"when": {
+						"item": "state",
+						"is": "lethargic"
+					},
+					"score": 1
+				},
+				{
+					"when": {
+						"item": "eyes",
+						"is": "sunken"
+					},
+					"score": 1
+				},
+				{
+					"when": {
+						"item": "thirst",
+						"is": "poor"
+					},
+					"score": 1
+				},
+				{
+					"when": {
+						"item": "skin_pinch",
+						"is": "very_slow"
+					},
+					"score": 1
+				}
+			]
+		},
+		{
+			"id": "some",
+			"label": "Tanda dehidrasi ringan sampai sedang",
+			"items": ["note"],
+			"extra": [
+				{
+					"when": {
+						"item": "state",
+						"any_of": ["irritable", "lethargic"]
+					},
+					"score": 1
+				},
+				{
+					"when": {
+						"item": "eyes",
+						"is": "sunken"
+					},
+					"score": 1
+				},
+				{
+					"when": {
+						"item": "thirst",
+						"any_of": ["eager", "poor"]
+					},
+					"score": 1
+				},
+				{
+					"when": {
+						"item": "skin_pinch",
+						"any_of": ["slow", "very_slow"]
+					},
+					"score": 1
+				}
+			]
+		}
+	],
+	"conclusions": [
+		{
+			"when": {
+				"score": "severe",
+				"gte": 2
+			},
+			"label": "Dehidrasi berat",
+			"level": "critical",
+			"advice": "Rencana terapi C: cairan intravena sekarang."
+		},
+		{
+			"when": {
+				"score": "some",
+				"gte": 2
+			},
+			"label": "Dehidrasi ringan sampai sedang",
+			"level": "high",
+			"advice": "Rencana terapi B: oralit di fasilitas, nilai ulang setelah 4 jam."
+		},
+		{
+			"when": {
+				"otherwise": true
+			},
+			"label": "Tanpa dehidrasi",
+			"level": "normal",
+			"advice": "Rencana terapi A: cairan tambahan di rumah dan zinc."
+		}
+	]
+}

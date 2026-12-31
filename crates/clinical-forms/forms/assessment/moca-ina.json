@@ -1,0 +1,57 @@
+{
+	"code": "moca_ina",
+	"title": "Fungsi kognitif (MoCA-INA)",
+	"category": "assessment",
+	"group": "Fungsi",
+	"description": "MoCA milik MoCA Cognition. Fasilitas perlu izin pemiliknya untuk memakai lembarnya; di sini hanya skornya yang dicatat.",
+	"licensed": true,
+	"applies": {
+		"min_age_months": 216
+	},
+	"sources": [
+		{
+			"citation": "Nasreddine ZS, dkk. The Montreal Cognitive Assessment, MoCA. J Am Geriatr Soc 2005;53:695-699",
+			"url": "https://pubmed.ncbi.nlm.nih.gov/15817019/"
+		}
+	],
+	"sections": [
+		{
+			"title": "Hasil",
+			"hint": "Isi skor dari lembar resmi. Pemeriksa perlu sertifikasi MoCA.",
+			"items": [
+				{
+					"id": "total_score",
+					"label": "Skor akhir lembar MoCA-INA, sudah disesuaikan dengan pendidikan",
+					"kind": "number",
+					"unit": "poin",
+					"min": 0,
+					"max": 30
+				},
+				{
+					"id": "note",
+					"label": "Keterangan",
+					"kind": "long_text",
+					"optional": true
+				}
+			]
+		}
+	],
+	"conclusions": [
+		{
+			"when": {
+				"item": "total_score",
+				"gte": 26
+			},
+			"label": "Normal",
+			"level": "normal"
+		},
+		{
+			"when": {
+				"otherwise": true
+			},
+			"label": "Ada gangguan fungsi kognitif",
+			"level": "high",
+			"advice": "Rujuk untuk evaluasi demensia dan gangguan kognitif."
+		}
+	]
+}

@@ -1,0 +1,63 @@
+{
+	"code": "sick_leave",
+	"title": "Surat keterangan sakit",
+	"category": "letter",
+	"group": "Surat keterangan",
+	"author": "doctor",
+	"sources": [
+		{
+			"citation": "Permenkes No. 24 Tahun 2022 tentang Rekam Medis"
+		}
+	],
+	"sections": [
+		{
+			"title": "Istirahat",
+			"items": [
+				{
+					"id": "days",
+					"label": "Lama istirahat",
+					"kind": "number",
+					"unit": "hari",
+					"min": 1,
+					"max": 90
+				},
+				{
+					"id": "start",
+					"label": "Mulai tanggal",
+					"kind": "date"
+				},
+				{
+					"id": "end",
+					"label": "Sampai tanggal",
+					"kind": "date"
+				},
+				{
+					"id": "purpose",
+					"label": "Keperluan",
+					"kind": "text",
+					"optional": true
+				}
+			]
+		}
+	],
+	"letter": {
+		"number_code": "SKS",
+		"paragraphs": [
+			{
+				"text": "Yang bertanda tangan di bawah ini menerangkan bahwa:"
+			},
+			{
+				"text": "Nama: {patient.name}\nNo. RM: {patient.mrn}\nTempat, tanggal lahir: {patient.birth_place}, {patient.birth_date}\nJenis kelamin: {patient.sex}\nUmur: {patient.age}\nPekerjaan: {patient.occupation}\nAlamat: {patient.address}"
+			},
+			{
+				"text": "Berdasarkan pemeriksaan pada tanggal {visit.date}, yang bersangkutan sakit dan perlu istirahat selama {days}, terhitung mulai {start} sampai {end}."
+			},
+			{
+				"text": "Keperluan: {purpose}."
+			},
+			{
+				"text": "Surat ini dibuat dengan sebenarnya untuk dipergunakan sebagaimana mestinya."
+			}
+		]
+	}
+}

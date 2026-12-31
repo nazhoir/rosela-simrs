@@ -1,0 +1,112 @@
+{
+	"code": "psychology",
+	"title": "Pengkajian psikologi",
+	"category": "assessment",
+	"group": "Jiwa dan perilaku",
+	"sources": [
+		{
+			"citation": "Standar Akreditasi Rumah Sakit, KMK No. HK.01.07/MENKES/1128/2022, bab Pengkajian Pasien"
+		},
+		{
+			"citation": "Permenkes No. 24 Tahun 2022 tentang Rekam Medis"
+		}
+	],
+	"sections": [
+		{
+			"title": "Wawancara",
+			"items": [
+				{
+					"id": "referral",
+					"label": "Asal rujukan",
+					"kind": "choice",
+					"options": [
+						{
+							"value": "self",
+							"label": "Datang sendiri"
+						},
+						{
+							"value": "doctor",
+							"label": "Dokter"
+						},
+						{
+							"value": "school",
+							"label": "Sekolah"
+						},
+						{
+							"value": "work",
+							"label": "Tempat kerja"
+						},
+						{
+							"value": "court",
+							"label": "Pengadilan"
+						},
+						{
+							"value": "other",
+							"label": "Lainnya"
+						}
+					]
+				},
+				{
+					"id": "complaint",
+					"label": "Keluhan",
+					"kind": "long_text"
+				},
+				{
+					"id": "history",
+					"label": "Riwayat keluhan",
+					"kind": "long_text"
+				},
+				{
+					"id": "family",
+					"label": "Riwayat keluarga",
+					"kind": "long_text",
+					"optional": true
+				},
+				{
+					"id": "education_work",
+					"label": "Riwayat pendidikan dan pekerjaan",
+					"kind": "long_text",
+					"optional": true
+				},
+				{
+					"id": "social",
+					"label": "Hubungan sosial",
+					"kind": "long_text",
+					"optional": true
+				}
+			]
+		},
+		{
+			"title": "Pengamatan dan hasil",
+			"items": [
+				{
+					"id": "observation",
+					"label": "Hasil observasi",
+					"kind": "long_text"
+				},
+				{
+					"id": "tests",
+					"label": "Tes psikologi dan hasilnya",
+					"kind": "long_text",
+					"optional": true
+				},
+				{
+					"id": "dynamics",
+					"label": "Dinamika psikologis",
+					"kind": "long_text",
+					"optional": true
+				},
+				{
+					"id": "conclusion",
+					"label": "Kesimpulan",
+					"kind": "long_text"
+				},
+				{
+					"id": "recommendation",
+					"label": "Rekomendasi",
+					"kind": "long_text"
+				}
+			]
+		}
+	]
+}

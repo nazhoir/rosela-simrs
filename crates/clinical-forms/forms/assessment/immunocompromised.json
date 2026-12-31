@@ -1,0 +1,126 @@
+{
+	"code": "immunocompromised",
+	"title": "Pengkajian pasien imunitas rendah",
+	"category": "assessment",
+	"group": "Kebutuhan khusus",
+	"sources": [
+		{
+			"citation": "Standar Akreditasi Rumah Sakit, KMK No. HK.01.07/MENKES/1128/2022, bab Pengkajian Pasien"
+		},
+		{
+			"citation": "Permenkes No. 24 Tahun 2022 tentang Rekam Medis"
+		},
+		{
+			"citation": "Permenkes No. 27 Tahun 2017 tentang Pedoman Pencegahan dan Pengendalian Infeksi di Fasilitas Pelayanan Kesehatan"
+		}
+	],
+	"sections": [
+		{
+			"title": "Keadaan imunitas",
+			"items": [
+				{
+					"id": "cause",
+					"label": "Penyebab",
+					"kind": "multi",
+					"options": [
+						{
+							"value": "chemo",
+							"label": "Kemoterapi"
+						},
+						{
+							"value": "transplant",
+							"label": "Transplantasi"
+						},
+						{
+							"value": "hiv",
+							"label": "HIV"
+						},
+						{
+							"value": "steroid",
+							"label": "Steroid jangka panjang"
+						},
+						{
+							"value": "congenital",
+							"label": "Bawaan"
+						},
+						{
+							"value": "other",
+							"label": "Lainnya"
+						}
+					]
+				},
+				{
+					"id": "neutrophils",
+					"label": "Neutrofil absolut",
+					"kind": "number",
+					"unit": "sel/µL",
+					"min": 0,
+					"max": 100000,
+					"optional": true
+				},
+				{
+					"id": "temperature",
+					"label": "Suhu",
+					"kind": "number",
+					"unit": "°C",
+					"min": 25,
+					"max": 45,
+					"vital": "temperature",
+					"decimals": 1
+				},
+				{
+					"id": "room",
+					"label": "Penempatan",
+					"kind": "choice",
+					"options": [
+						{
+							"value": "protective",
+							"label": "Ruang protektif"
+						},
+						{
+							"value": "single",
+							"label": "Kamar sendiri"
+						},
+						{
+							"value": "standard",
+							"label": "Ruang biasa"
+						}
+					]
+				},
+				{
+					"id": "plan",
+					"label": "Rencana pencegahan infeksi",
+					"kind": "long_text"
+				}
+			]
+		}
+	],
+	"alerts": [
+		{
+			"when": {
+				"all": [
+					{
+						"item": "neutrophils",
+						"lt": 500
+					},
+					{
+						"item": "temperature",
+						"gte": 38
+					}
+				]
+			},
+			"label": "Demam neutropenia",
+			"level": "critical",
+			"advice": "Laporkan ke dokter sekarang. Antibiotik diberikan dalam 1 jam."
+		},
+		{
+			"when": {
+				"item": "neutrophils",
+				"lt": 500
+			},
+			"label": "Neutropenia berat",
+			"level": "high",
+			"advice": "Tempatkan di ruang protektif."
+		}
+	]
+}

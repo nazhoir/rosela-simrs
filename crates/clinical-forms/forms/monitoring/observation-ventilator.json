@@ -1,0 +1,229 @@
+{
+	"code": "observation_ventilator",
+	"title": "Catatan observasi ventilator",
+	"category": "monitoring",
+	"group": "Observasi",
+	"series": true,
+	"sources": [
+		{
+			"citation": "Standar Akreditasi Rumah Sakit, KMK No. HK.01.07/MENKES/1128/2022, bab Pengkajian Pasien"
+		},
+		{
+			"citation": "Permenkes No. 24 Tahun 2022 tentang Rekam Medis"
+		},
+		{
+			"citation": "Acute Respiratory Distress Syndrome Network. Ventilation with lower tidal volumes. N Engl J Med 2000;342:1301-1308",
+			"url": "https://pubmed.ncbi.nlm.nih.gov/10793162/"
+		}
+	],
+	"sections": [
+		{
+			"title": "Observasi",
+			"items": [
+				{
+					"id": "gcs",
+					"label": "GCS",
+					"kind": "number",
+					"unit": "dari 15",
+					"min": 3,
+					"max": 15,
+					"optional": true
+				},
+				{
+					"id": "systolic",
+					"label": "Tekanan darah sistolik",
+					"kind": "number",
+					"unit": "mmHg",
+					"min": 30,
+					"max": 300,
+					"vital": "systolic",
+					"optional": true
+				},
+				{
+					"id": "diastolic",
+					"label": "Tekanan darah diastolik",
+					"kind": "number",
+					"unit": "mmHg",
+					"min": 10,
+					"max": 200,
+					"vital": "diastolic",
+					"optional": true
+				},
+				{
+					"id": "pulse",
+					"label": "Nadi",
+					"kind": "number",
+					"unit": "x/menit",
+					"min": 0,
+					"max": 300,
+					"vital": "pulse",
+					"optional": true
+				},
+				{
+					"id": "respiratory_rate",
+					"label": "Pernapasan",
+					"kind": "number",
+					"unit": "x/menit",
+					"min": 0,
+					"max": 150,
+					"vital": "respiratory_rate",
+					"optional": true
+				},
+				{
+					"id": "temperature",
+					"label": "Suhu",
+					"kind": "number",
+					"unit": "°C",
+					"min": 25,
+					"max": 45,
+					"vital": "temperature",
+					"optional": true,
+					"decimals": 1
+				},
+				{
+					"id": "spo2",
+					"label": "Saturasi oksigen",
+					"kind": "number",
+					"unit": "%",
+					"min": 30,
+					"max": 100,
+					"vital": "spo2",
+					"optional": true
+				},
+				{
+					"id": "mode",
+					"label": "Mode",
+					"kind": "text"
+				},
+				{
+					"id": "fio2",
+					"label": "FiO2",
+					"kind": "number",
+					"unit": "%",
+					"min": 21,
+					"max": 100
+				},
+				{
+					"id": "peep",
+					"label": "PEEP",
+					"kind": "number",
+					"unit": "cmH2O",
+					"min": 0,
+					"max": 40
+				},
+				{
+					"id": "tidal_volume",
+					"label": "Volume tidal",
+					"kind": "number",
+					"unit": "mL",
+					"min": 0,
+					"max": 2000,
+					"optional": true
+				},
+				{
+					"id": "minute_volume",
+					"label": "Volume semenit",
+					"kind": "number",
+					"unit": "L/menit",
+					"min": 0,
+					"max": 40,
+					"optional": true,
+					"decimals": 1
+				},
+				{
+					"id": "peak_pressure",
+					"label": "Tekanan puncak",
+					"kind": "number",
+					"unit": "cmH2O",
+					"min": 0,
+					"max": 100,
+					"optional": true
+				},
+				{
+					"id": "plateau_pressure",
+					"label": "Tekanan plateau",
+					"kind": "number",
+					"unit": "cmH2O",
+					"min": 0,
+					"max": 100,
+					"optional": true
+				},
+				{
+					"id": "set_rate",
+					"label": "Laju napas mesin",
+					"kind": "number",
+					"unit": "x/menit",
+					"min": 0,
+					"max": 80,
+					"optional": true
+				},
+				{
+					"id": "etco2",
+					"label": "EtCO2",
+					"kind": "number",
+					"unit": "mmHg",
+					"min": 0,
+					"max": 150,
+					"optional": true
+				},
+				{
+					"id": "tube_depth",
+					"label": "Batas ETT di bibir",
+					"kind": "number",
+					"unit": "cm",
+					"min": 0,
+					"max": 40,
+					"optional": true,
+					"decimals": 1
+				},
+				{
+					"id": "cuff_pressure",
+					"label": "Tekanan cuff",
+					"kind": "number",
+					"unit": "cmH2O",
+					"min": 0,
+					"max": 100,
+					"optional": true
+				},
+				{
+					"id": "secretions",
+					"label": "Sekret",
+					"kind": "text",
+					"optional": true
+				},
+				{
+					"id": "blood_gas",
+					"label": "Analisis gas darah",
+					"kind": "long_text",
+					"optional": true
+				},
+				{
+					"id": "note",
+					"label": "Keterangan",
+					"kind": "long_text",
+					"optional": true
+				}
+			]
+		}
+	],
+	"alerts": [
+		{
+			"when": {
+				"item": "plateau_pressure",
+				"gte": 31
+			},
+			"label": "Tekanan plateau di atas 30 cmH2O",
+			"level": "high",
+			"advice": "Nilai volume tidal dan komplians paru."
+		},
+		{
+			"when": {
+				"item": "cuff_pressure",
+				"gte": 31
+			},
+			"label": "Tekanan cuff di atas 30 cmH2O",
+			"level": "moderate",
+			"advice": "Turunkan ke 20 sampai 30 cmH2O."
+		}
+	]
+}

@@ -4,7 +4,7 @@
 <script lang="ts">
 	import type { Schemas } from '@rosela/api-client';
 	import { formatDateTime, t } from '@rosela/i18n';
-	import { Badge, Button, Card, Table, Textarea } from '@rosela/ui';
+	import { Badge, Button, Card, Field, Table, Textarea } from '@rosela/ui';
 	import OrderFooter from '#lib/components/order-footer.svelte';
 	import { sexShort } from '#lib/format.js';
 	import { flagTone } from '#lib/orders.js';
@@ -14,6 +14,7 @@
 		current,
 		busy,
 		conclusion = $bindable(),
+		suggestion = $bindable(),
 		cancelReason = $bindable(),
 		oncollect,
 		onresults,
@@ -23,6 +24,7 @@
 		current: Schemas['LabOrder'];
 		busy: boolean;
 		conclusion: string;
+		suggestion: string;
 		cancelReason: string;
 		oncollect: () => void;
 		onresults: () => void;
@@ -93,7 +95,9 @@
 					<Table.Row class="align-top">
 						<Table.Cell class="px-2 py-2">
 							<span class="font-medium">{i.test_name}</span>
-							<span class="block text-xs text-muted-foreground">{i.section}</span>
+							<span class="block text-xs text-muted-foreground">
+								{i.panel_name ? `${i.panel_name} · ` : ''}{i.section}
+							</span>
 						</Table.Cell>
 						<Table.Cell class="grid gap-1 px-2 py-2">
 							{#if i.result}
@@ -134,10 +138,14 @@
 					: 'Isi hasil'}
 		</Button>
 	{/if}
-	{#if current.conclusion}<p class="mt-3 text-sm">Kesimpulan: {current.conclusion}</p>{/if}
+	{#if current.conclusion}<p class="mt-3 text-sm">Kesan: {current.conclusion}</p>{/if}
+	{#if current.suggestion}<p class="text-sm">Saran: {current.suggestion}</p>{/if}
 	{#if current.validated_at}
 		<p class="mt-2 text-sm text-muted-foreground">
 			Divalidasi {current.validated_by_name}, {formatDateTime(current.validated_at)}
+			{#if current.responsible_name}
+				<span class="block">Penanggung jawab: {current.responsible_name}</span>
+			{/if}
 		</p>
 	{/if}
 </Card>
@@ -145,7 +153,12 @@
 {#if current.entry.status === 'resulted' && can.validate}
 	<Card title="Validasi" class="print:hidden">
 		<div class="grid gap-3">
-			<Textarea bind:value={conclusion} rows={2} placeholder="Kesimpulan atau saran (opsional)" />
+			<Field label="Kesan (opsional)" id="lab-conclusion">
+				<Textarea id="lab-conclusion" bind:value={conclusion} rows={2} />
+			</Field>
+			<Field label="Saran (opsional)" id="lab-suggestion">
+				<Textarea id="lab-suggestion" bind:value={suggestion} rows={2} />
+			</Field>
 			<div><Button loading={busy} onclick={onvalidate}>Validasi dan rilis hasil</Button></div>
 		</div>
 	</Card>

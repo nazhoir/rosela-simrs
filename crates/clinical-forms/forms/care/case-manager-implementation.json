@@ -1,0 +1,60 @@
+{
+	"code": "case_manager_implementation",
+	"title": "Catatan implementasi manajer pelayanan pasien",
+	"category": "care",
+	"group": "Manajer pelayanan pasien",
+	"series": true,
+	"sources": [
+		{
+			"citation": "Standar Akreditasi Rumah Sakit, KMK No. HK.01.07/MENKES/1128/2022, bab Pengkajian Pasien"
+		},
+		{
+			"citation": "Permenkes No. 24 Tahun 2022 tentang Rekam Medis"
+		},
+		{
+			"citation": "Kementerian Kesehatan RI dan Komisi Akreditasi Rumah Sakit. Panduan Praktik Manajer Pelayanan Pasien (MPP). Jakarta: KARS, 2016"
+		}
+	],
+	"sections": [
+		{
+			"title": "Pelaksanaan",
+			"items": [
+				{
+					"id": "implementation",
+					"label": "Pelaksanaan rencana",
+					"kind": "long_text",
+					"optional": true
+				},
+				{
+					"id": "monitoring",
+					"label": "Monitoring",
+					"kind": "long_text",
+					"optional": true
+				},
+				{
+					"id": "facilitation",
+					"label": "Fasilitasi, koordinasi, komunikasi dan kolaborasi",
+					"kind": "long_text"
+				},
+				{
+					"id": "advocacy",
+					"label": "Advokasi",
+					"kind": "long_text",
+					"optional": true
+				},
+				{
+					"id": "result",
+					"label": "Hasil pelayanan",
+					"kind": "long_text",
+					"optional": true
+				},
+				{
+					"id": "termination",
+					"label": "Terminasi",
+					"kind": "long_text",
+					"optional": true
+				}
+			]
+		}
+	]
+}

@@ -1,0 +1,347 @@
+{
+	"code": "grace",
+	"title": "Skor GRACE saat masuk",
+	"category": "assessment",
+	"group": "Jantung",
+	"author": "doctor",
+	"applies": {
+		"min_age_months": 216
+	},
+	"sources": [
+		{
+			"citation": "Fox KAA, dkk. Prediction of risk of death and myocardial infarction in the six months after presentation with acute coronary syndrome (GRACE). BMJ 2006;333:1091",
+			"url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC1661748"
+		},
+		{
+			"citation": "Tabel poin skor GRACE saat masuk (0 sampai 372)",
+			"url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC2722456/table/t3-ecc14e025"
+		},
+		{
+			"citation": "Hamm CW, dkk. ESC Guidelines for the management of acute coronary syndromes in patients presenting without persistent ST-segment elevation. Eur Heart J 2011;32:2999-3054",
+			"url": "https://pubmed.ncbi.nlm.nih.gov/21873419/"
+		}
+	],
+	"sections": [
+		{
+			"title": "Penilaian",
+			"items": [
+				{
+					"id": "pulse",
+					"label": "Nadi",
+					"kind": "number",
+					"unit": "x/menit",
+					"min": 10,
+					"max": 300,
+					"points": [
+						{
+							"when": {
+								"item": "pulse",
+								"lt": 70
+							},
+							"score": 0
+						},
+						{
+							"when": {
+								"item": "pulse",
+								"gte": 70,
+								"lt": 90
+							},
+							"score": 7
+						},
+						{
+							"when": {
+								"item": "pulse",
+								"gte": 90,
+								"lt": 110
+							},
+							"score": 13
+						},
+						{
+							"when": {
+								"item": "pulse",
+								"gte": 110,
+								"lt": 150
+							},
+							"score": 23
+						},
+						{
+							"when": {
+								"item": "pulse",
+								"gte": 150,
+								"lt": 200
+							},
+							"score": 36
+						},
+						{
+							"when": {
+								"item": "pulse",
+								"gte": 200
+							},
+							"score": 46
+						}
+					],
+					"vital": "pulse"
+				},
+				{
+					"id": "systolic",
+					"label": "Tekanan darah sistolik",
+					"kind": "number",
+					"unit": "mmHg",
+					"min": 30,
+					"max": 300,
+					"points": [
+						{
+							"when": {
+								"item": "systolic",
+								"lt": 80
+							},
+							"score": 63
+						},
+						{
+							"when": {
+								"item": "systolic",
+								"gte": 80,
+								"lt": 100
+							},
+							"score": 58
+						},
+						{
+							"when": {
+								"item": "systolic",
+								"gte": 100,
+								"lt": 120
+							},
+							"score": 47
+						},
+						{
+							"when": {
+								"item": "systolic",
+								"gte": 120,
+								"lt": 140
+							},
+							"score": 37
+						},
+						{
+							"when": {
+								"item": "systolic",
+								"gte": 140,
+								"lt": 160
+							},
+							"score": 26
+						},
+						{
+							"when": {
+								"item": "systolic",
+								"gte": 160,
+								"lt": 200
+							},
+							"score": 11
+						}
+					],
+					"vital": "systolic"
+				},
+				{
+					"id": "creatinine",
+					"label": "Kreatinin",
+					"kind": "number",
+					"unit": "mg/dL",
+					"min": 0,
+					"max": 30,
+					"points": [
+						{
+							"when": {
+								"item": "creatinine",
+								"lt": 0.4
+							},
+							"score": 2
+						},
+						{
+							"when": {
+								"item": "creatinine",
+								"gte": 0.4,
+								"lt": 0.8
+							},
+							"score": 5
+						},
+						{
+							"when": {
+								"item": "creatinine",
+								"gte": 0.8,
+								"lt": 1.2
+							},
+							"score": 8
+						},
+						{
+							"when": {
+								"item": "creatinine",
+								"gte": 1.2,
+								"lt": 1.6
+							},
+							"score": 11
+						},
+						{
+							"when": {
+								"item": "creatinine",
+								"gte": 1.6,
+								"lt": 2
+							},
+							"score": 14
+						},
+						{
+							"when": {
+								"item": "creatinine",
+								"gte": 2,
+								"lt": 4
+							},
+							"score": 23
+						},
+						{
+							"when": {
+								"item": "creatinine",
+								"gte": 4
+							},
+							"score": 31
+						}
+					],
+					"decimals": 2
+				},
+				{
+					"id": "killip",
+					"label": "Kelas Killip",
+					"kind": "choice",
+					"options": [
+						{
+							"value": "1",
+							"label": "I, tanpa gagal jantung",
+							"score": 0
+						},
+						{
+							"value": "2",
+							"label": "II, ronki basah atau JVP naik",
+							"score": 21
+						},
+						{
+							"value": "3",
+							"label": "III, edema paru",
+							"score": 43
+						},
+						{
+							"value": "4",
+							"label": "IV, syok kardiogenik",
+							"score": 64
+						}
+					]
+				},
+				{
+					"id": "arrest",
+					"label": "Henti jantung saat masuk",
+					"kind": "yes_no",
+					"points": [
+						{
+							"when": {
+								"item": "arrest",
+								"is": true
+							},
+							"score": 43
+						}
+					]
+				},
+				{
+					"id": "st_deviation",
+					"label": "Deviasi segmen ST",
+					"kind": "yes_no",
+					"points": [
+						{
+							"when": {
+								"item": "st_deviation",
+								"is": true
+							},
+							"score": 30
+						}
+					]
+				},
+				{
+					"id": "markers",
+					"label": "Penanda jantung meningkat",
+					"kind": "yes_no",
+					"points": [
+						{
+							"when": {
+								"item": "markers",
+								"is": true
+							},
+							"score": 15
+						}
+					]
+				}
+			]
+		}
+	],
+	"scores": [
+		{
+			"id": "total",
+			"label": "Skor GRACE",
+			"extra": [
+				{
+					"when": {
+						"age_months": true,
+						"gte": 480,
+						"lt": 600
+					},
+					"score": 18
+				},
+				{
+					"when": {
+						"age_months": true,
+						"gte": 600,
+						"lt": 720
+					},
+					"score": 36
+				},
+				{
+					"when": {
+						"age_months": true,
+						"gte": 720,
+						"lt": 840
+					},
+					"score": 55
+				},
+				{
+					"when": {
+						"age_months": true,
+						"gte": 840,
+						"lt": 960
+					},
+					"score": 73
+				},
+				{
+					"when": {
+						"age_months": true,
+						"gte": 960
+					},
+					"score": 91
+				}
+			],
+			"bands": [
+				{
+					"max": 108,
+					"label": "Risiko kematian di rumah sakit rendah, di bawah 1%",
+					"level": "low"
+				},
+				{
+					"min": 109,
+					"max": 140,
+					"label": "Risiko kematian di rumah sakit sedang, 1 sampai 3%",
+					"level": "moderate",
+					"advice": "Rencanakan strategi invasif sesuai pedoman."
+				},
+				{
+					"min": 141,
+					"label": "Risiko kematian di rumah sakit tinggi, di atas 3%",
+					"level": "high",
+					"advice": "Pertimbangkan strategi invasif dini."
+				}
+			]
+		}
+	]
+}

@@ -1,0 +1,16 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO emr.form_definition (digest, code, definition) VALUES ($1, $2, $3)\n         ON CONFLICT (digest) DO NOTHING",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Text",
+        "Text",
+        "Jsonb"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "d30eb52ad04cd6b9949a878998f54f312ab07bd3c29bfb714a28d55d12e62ca3"
+}

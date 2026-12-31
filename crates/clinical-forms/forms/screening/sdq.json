@@ -1,0 +1,209 @@
+{
+	"code": "sdq",
+	"title": "Skrining kekuatan dan kesulitan anak (SDQ)",
+	"category": "screening",
+	"group": "Anak",
+	"description": "SDQ adalah hak cipta Robert Goodman (youthinmind). Lembar resminya harus dipakai apa adanya; di sini hanya skornya yang dicatat.",
+	"licensed": true,
+	"applies": {
+		"min_age_months": 24,
+		"below_age_months": 216
+	},
+	"sources": [
+		{
+			"citation": "Goodman R. The Strengths and Difficulties Questionnaire: a research note. J Child Psychol Psychiatry 1997;38:581-586",
+			"url": "https://sdqinfo.org/"
+		}
+	],
+	"sections": [
+		{
+			"title": "Skor per skala",
+			"hint": "Isi skor dari lembar SDQ resmi milik fasilitas.",
+			"items": [
+				{
+					"id": "version",
+					"label": "Lembar yang dipakai",
+					"kind": "choice",
+					"options": [
+						{
+							"value": "parent",
+							"label": "Diisi orang tua"
+						},
+						{
+							"value": "teacher",
+							"label": "Diisi guru"
+						},
+						{
+							"value": "self",
+							"label": "Diisi sendiri (11 tahun ke atas)"
+						}
+					]
+				},
+				{
+					"id": "emotional",
+					"label": "Gejala emosional",
+					"kind": "number",
+					"unit": "poin",
+					"min": 0,
+					"max": 10
+				},
+				{
+					"id": "conduct",
+					"label": "Masalah perilaku",
+					"kind": "number",
+					"unit": "poin",
+					"min": 0,
+					"max": 10
+				},
+				{
+					"id": "hyperactivity",
+					"label": "Hiperaktivitas",
+					"kind": "number",
+					"unit": "poin",
+					"min": 0,
+					"max": 10
+				},
+				{
+					"id": "peer",
+					"label": "Masalah dengan teman sebaya",
+					"kind": "number",
+					"unit": "poin",
+					"min": 0,
+					"max": 10
+				},
+				{
+					"id": "prosocial",
+					"label": "Prososial (kekuatan)",
+					"kind": "number",
+					"unit": "poin",
+					"min": 0,
+					"max": 10
+				},
+				{
+					"id": "note",
+					"label": "Keterangan",
+					"kind": "long_text",
+					"optional": true
+				}
+			]
+		}
+	],
+	"scores": [
+		{
+			"id": "total",
+			"label": "Total kesulitan",
+			"sum": ["emotional", "conduct", "hyperactivity", "peer"]
+		}
+	],
+	"conclusions": [
+		{
+			"when": {
+				"all": [
+					{
+						"item": "version",
+						"is": "parent"
+					},
+					{
+						"score": "total",
+						"gte": 17
+					}
+				]
+			},
+			"label": "Abnormal",
+			"level": "high",
+			"advice": "Rujuk ke psikolog atau dokter spesialis kedokteran jiwa anak."
+		},
+		{
+			"when": {
+				"all": [
+					{
+						"item": "version",
+						"is": "parent"
+					},
+					{
+						"score": "total",
+						"gte": 14
+					}
+				]
+			},
+			"label": "Ambang (borderline)",
+			"level": "moderate",
+			"advice": "Beri konseling dan nilai ulang."
+		},
+		{
+			"when": {
+				"all": [
+					{
+						"item": "version",
+						"is": "teacher"
+					},
+					{
+						"score": "total",
+						"gte": 16
+					}
+				]
+			},
+			"label": "Abnormal",
+			"level": "high",
+			"advice": "Rujuk ke psikolog atau dokter spesialis kedokteran jiwa anak."
+		},
+		{
+			"when": {
+				"all": [
+					{
+						"item": "version",
+						"is": "teacher"
+					},
+					{
+						"score": "total",
+						"gte": 12
+					}
+				]
+			},
+			"label": "Ambang (borderline)",
+			"level": "moderate",
+			"advice": "Beri konseling dan nilai ulang."
+		},
+		{
+			"when": {
+				"all": [
+					{
+						"item": "version",
+						"is": "self"
+					},
+					{
+						"score": "total",
+						"gte": 20
+					}
+				]
+			},
+			"label": "Abnormal",
+			"level": "high",
+			"advice": "Rujuk ke psikolog atau dokter spesialis kedokteran jiwa anak."
+		},
+		{
+			"when": {
+				"all": [
+					{
+						"item": "version",
+						"is": "self"
+					},
+					{
+						"score": "total",
+						"gte": 16
+					}
+				]
+			},
+			"label": "Ambang (borderline)",
+			"level": "moderate",
+			"advice": "Beri konseling dan nilai ulang."
+		},
+		{
+			"when": {
+				"otherwise": true
+			},
+			"label": "Normal",
+			"level": "normal"
+		}
+	]
+}

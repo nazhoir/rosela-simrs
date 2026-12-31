@@ -1,0 +1,104 @@
+{
+	"code": "nutrition_mst",
+	"title": "Skrining gizi dewasa (MST)",
+	"category": "screening",
+	"group": "Gizi",
+	"applies": {
+		"min_age_months": 216
+	},
+	"sources": [
+		{
+			"citation": "Ferguson M, dkk. Development of a valid and reliable malnutrition screening tool for adult acute hospital patients. Nutrition 1999;15:458-464",
+			"url": "https://pubmed.ncbi.nlm.nih.gov/10378201/"
+		}
+	],
+	"sections": [
+		{
+			"title": "Pertanyaan",
+			"items": [
+				{
+					"id": "weight_loss",
+					"label": "Apakah berat badan turun belakangan ini tanpa direncanakan?",
+					"kind": "choice",
+					"options": [
+						{
+							"value": "no",
+							"label": "Tidak",
+							"score": 0
+						},
+						{
+							"value": "unsure",
+							"label": "Tidak yakin",
+							"score": 2
+						},
+						{
+							"value": "kg_1_5",
+							"label": "Ya, 1 sampai 5 kg",
+							"score": 1
+						},
+						{
+							"value": "kg_6_10",
+							"label": "Ya, 6 sampai 10 kg",
+							"score": 2
+						},
+						{
+							"value": "kg_11_15",
+							"label": "Ya, 11 sampai 15 kg",
+							"score": 3
+						},
+						{
+							"value": "kg_over_15",
+							"label": "Ya, lebih dari 15 kg",
+							"score": 4
+						},
+						{
+							"value": "amount_unsure",
+							"label": "Ya, tidak tahu berapa",
+							"score": 2
+						}
+					]
+				},
+				{
+					"id": "poor_appetite",
+					"label": "Apakah makan berkurang karena nafsu makan turun?",
+					"kind": "yes_no",
+					"points": [
+						{
+							"when": {
+								"item": "poor_appetite",
+								"is": true
+							},
+							"score": 1
+						}
+					]
+				},
+				{
+					"id": "note",
+					"label": "Keterangan",
+					"kind": "long_text",
+					"optional": true
+				}
+			]
+		}
+	],
+	"scores": [
+		{
+			"id": "total",
+			"label": "Skor MST",
+			"bands": [
+				{
+					"max": 1,
+					"label": "Tidak berisiko malnutrisi",
+					"level": "normal",
+					"advice": "Skrining ulang setiap 7 hari selama dirawat."
+				},
+				{
+					"min": 2,
+					"label": "Berisiko malnutrisi",
+					"level": "high",
+					"advice": "Rujuk ke ahli gizi untuk asesmen gizi."
+				}
+			]
+		}
+	]
+}

@@ -1,0 +1,94 @@
+{
+	"code": "fall_neonate",
+	"title": "Risiko jatuh neonatus",
+	"category": "assessment",
+	"group": "Risiko jatuh",
+	"applies": {
+		"below_age_months": 2
+	},
+	"sources": [
+		{
+			"citation": "Standar Akreditasi Rumah Sakit, KMK No. HK.01.07/MENKES/1128/2022, bab Pengkajian Pasien"
+		},
+		{
+			"citation": "Permenkes No. 24 Tahun 2022 tentang Rekam Medis"
+		}
+	],
+	"sections": [
+		{
+			"title": "Pencegahan jatuh",
+			"hint": "Semua bayi baru lahir dianggap berisiko jatuh.",
+			"items": [
+				{
+					"id": "crib",
+					"label": "Bayi tidur di boks dengan pengaman terpasang",
+					"kind": "yes_no"
+				},
+				{
+					"id": "wheels",
+					"label": "Roda boks terkunci",
+					"kind": "yes_no"
+				},
+				{
+					"id": "carry",
+					"label": "Bayi dipindahkan dengan boks, tidak digendong berjalan jauh",
+					"kind": "yes_no"
+				},
+				{
+					"id": "no_bed_sharing",
+					"label": "Bayi tidak ditidurkan di ranjang dewasa",
+					"kind": "yes_no"
+				},
+				{
+					"id": "educated",
+					"label": "Ibu dan keluarga sudah diberi edukasi",
+					"kind": "yes_no"
+				},
+				{
+					"id": "note",
+					"label": "Keterangan",
+					"kind": "long_text",
+					"optional": true
+				}
+			]
+		}
+	],
+	"conclusions": [
+		{
+			"when": {
+				"all": [
+					{
+						"item": "crib",
+						"is": true
+					},
+					{
+						"item": "wheels",
+						"is": true
+					},
+					{
+						"item": "carry",
+						"is": true
+					},
+					{
+						"item": "no_bed_sharing",
+						"is": true
+					},
+					{
+						"item": "educated",
+						"is": true
+					}
+				]
+			},
+			"label": "Pencegahan jatuh lengkap",
+			"level": "low"
+		},
+		{
+			"when": {
+				"otherwise": true
+			},
+			"label": "Pencegahan jatuh belum lengkap",
+			"level": "high",
+			"advice": "Lengkapi yang belum dilakukan sekarang."
+		}
+	]
+}

@@ -1,0 +1,74 @@
+{
+	"code": "maternity_leave",
+	"title": "Surat keterangan cuti melahirkan",
+	"category": "letter",
+	"group": "Surat keterangan",
+	"author": "doctor",
+	"applies": {
+		"sex": "female"
+	},
+	"sources": [
+		{
+			"citation": "Permenkes No. 24 Tahun 2022 tentang Rekam Medis"
+		},
+		{
+			"citation": "Undang-Undang No. 4 Tahun 2024 tentang Kesejahteraan Ibu dan Anak pada Fase Seribu Hari Pertama Kehidupan"
+		}
+	],
+	"sections": [
+		{
+			"title": "Cuti",
+			"items": [
+				{
+					"id": "gestation",
+					"label": "Umur kehamilan",
+					"kind": "number",
+					"unit": "minggu",
+					"min": 1,
+					"max": 45
+				},
+				{
+					"id": "due_date",
+					"label": "Taksiran persalinan",
+					"kind": "date"
+				},
+				{
+					"id": "start",
+					"label": "Cuti mulai",
+					"kind": "date"
+				},
+				{
+					"id": "end",
+					"label": "Cuti sampai",
+					"kind": "date"
+				},
+				{
+					"id": "employer",
+					"label": "Instansi",
+					"kind": "text",
+					"optional": true
+				}
+			]
+		}
+	],
+	"letter": {
+		"number_code": "SKCH",
+		"paragraphs": [
+			{
+				"text": "Yang bertanda tangan di bawah ini menerangkan bahwa:"
+			},
+			{
+				"text": "Nama: {patient.name}\nNo. RM: {patient.mrn}\nTempat, tanggal lahir: {patient.birth_place}, {patient.birth_date}\nJenis kelamin: {patient.sex}\nUmur: {patient.age}\nPekerjaan: {patient.occupation}\nAlamat: {patient.address}"
+			},
+			{
+				"text": "Yang bersangkutan hamil dengan umur kehamilan {gestation} dan taksiran persalinan {due_date}. Disarankan cuti melahirkan mulai {start} sampai {end}."
+			},
+			{
+				"text": "Surat ini ditujukan kepada {employer}."
+			},
+			{
+				"text": "Surat ini dibuat dengan sebenarnya untuk dipergunakan sebagaimana mestinya."
+			}
+		]
+	}
+}

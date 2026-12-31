@@ -1,0 +1,585 @@
+{
+	"code": "medical_cardiology_inpatient",
+	"title": "Pengkajian awal medis rawat inap jantung",
+	"category": "assessment",
+	"group": "Pengkajian medis",
+	"author": "doctor",
+	"sources": [
+		{
+			"citation": "Standar Akreditasi Rumah Sakit, KMK No. HK.01.07/MENKES/1128/2022, bab Pengkajian Pasien"
+		},
+		{
+			"citation": "Permenkes No. 24 Tahun 2022 tentang Rekam Medis"
+		},
+		{
+			"citation": "The Criteria Committee of the New York Heart Association. Nomenclature and Criteria for Diagnosis of Diseases of the Heart and Great Vessels, 9th ed. 1994"
+		}
+	],
+	"sections": [
+		{
+			"title": "Anamnesis",
+			"items": [
+				{
+					"id": "informant",
+					"label": "Sumber anamnesis",
+					"kind": "choice",
+					"options": [
+						{
+							"value": "patient",
+							"label": "Pasien"
+						},
+						{
+							"value": "family",
+							"label": "Keluarga"
+						},
+						{
+							"value": "other",
+							"label": "Orang lain"
+						}
+					]
+				},
+				{
+					"id": "informant_name",
+					"label": "Nama dan hubungan dengan pasien",
+					"kind": "text",
+					"show_if": {
+						"item": "informant",
+						"any_of": ["family", "other"]
+					}
+				},
+				{
+					"id": "chief_complaint",
+					"label": "Keluhan utama",
+					"kind": "long_text"
+				},
+				{
+					"id": "present_illness",
+					"label": "Riwayat penyakit sekarang",
+					"kind": "long_text"
+				},
+				{
+					"id": "past_illness",
+					"label": "Riwayat penyakit dahulu dan operasi",
+					"kind": "long_text",
+					"optional": true
+				},
+				{
+					"id": "family_illness",
+					"label": "Riwayat penyakit keluarga",
+					"kind": "long_text",
+					"optional": true
+				},
+				{
+					"id": "medication",
+					"label": "Obat yang sedang dipakai",
+					"kind": "long_text",
+					"optional": true
+				},
+				{
+					"id": "allergy",
+					"label": "Riwayat alergi",
+					"kind": "text",
+					"optional": true
+				}
+			]
+		},
+		{
+			"title": "Tanda vital dan keadaan umum",
+			"items": [
+				{
+					"id": "general_state",
+					"label": "Keadaan umum",
+					"kind": "choice",
+					"options": [
+						{
+							"value": "good",
+							"label": "Baik"
+						},
+						{
+							"value": "moderate",
+							"label": "Tampak sakit sedang"
+						},
+						{
+							"value": "poor",
+							"label": "Tampak sakit berat"
+						}
+					]
+				},
+				{
+					"id": "consciousness",
+					"label": "Kesadaran",
+					"kind": "choice",
+					"options": [
+						{
+							"value": "alert",
+							"label": "Sadar penuh"
+						},
+						{
+							"value": "apathetic",
+							"label": "Apatis"
+						},
+						{
+							"value": "somnolent",
+							"label": "Somnolen"
+						},
+						{
+							"value": "stupor",
+							"label": "Sopor"
+						},
+						{
+							"value": "coma",
+							"label": "Koma"
+						}
+					]
+				},
+				{
+					"id": "systolic",
+					"label": "Tekanan darah sistolik",
+					"kind": "number",
+					"unit": "mmHg",
+					"min": 30,
+					"max": 300,
+					"vital": "systolic",
+					"optional": true
+				},
+				{
+					"id": "diastolic",
+					"label": "Tekanan darah diastolik",
+					"kind": "number",
+					"unit": "mmHg",
+					"min": 10,
+					"max": 200,
+					"vital": "diastolic",
+					"optional": true
+				},
+				{
+					"id": "pulse",
+					"label": "Nadi",
+					"kind": "number",
+					"unit": "x/menit",
+					"min": 10,
+					"max": 300,
+					"vital": "pulse",
+					"optional": true
+				},
+				{
+					"id": "respiratory_rate",
+					"label": "Pernapasan",
+					"kind": "number",
+					"unit": "x/menit",
+					"min": 2,
+					"max": 150,
+					"vital": "respiratory_rate",
+					"optional": true
+				},
+				{
+					"id": "temperature",
+					"label": "Suhu",
+					"kind": "number",
+					"unit": "°C",
+					"min": 25,
+					"max": 45,
+					"vital": "temperature",
+					"optional": true,
+					"decimals": 1
+				},
+				{
+					"id": "spo2",
+					"label": "Saturasi oksigen",
+					"kind": "number",
+					"unit": "%",
+					"min": 30,
+					"max": 100,
+					"vital": "spo2",
+					"optional": true
+				},
+				{
+					"id": "weight",
+					"label": "Berat badan",
+					"kind": "number",
+					"unit": "kg",
+					"min": 1,
+					"max": 350,
+					"vital": "weight",
+					"optional": true,
+					"decimals": 1
+				},
+				{
+					"id": "height",
+					"label": "Tinggi badan",
+					"kind": "number",
+					"unit": "cm",
+					"min": 30,
+					"max": 250,
+					"vital": "height",
+					"optional": true,
+					"decimals": 1
+				},
+				{
+					"id": "bmi",
+					"label": "IMT",
+					"kind": "calculated",
+					"formula": "bmi",
+					"from": ["weight", "height"],
+					"unit": "kg/m²",
+					"decimals": 1
+				}
+			]
+		},
+		{
+			"title": "Pemeriksaan fisik",
+			"items": [
+				{
+					"id": "ex_head",
+					"label": "Kepala",
+					"kind": "choice",
+					"options": [
+						{
+							"value": "normal",
+							"label": "Normal"
+						},
+						{
+							"value": "abnormal",
+							"label": "Tidak normal"
+						},
+						{
+							"value": "skipped",
+							"label": "Tidak diperiksa"
+						}
+					]
+				},
+				{
+					"id": "ex_eyes",
+					"label": "Mata",
+					"kind": "choice",
+					"options": [
+						{
+							"value": "normal",
+							"label": "Normal"
+						},
+						{
+							"value": "abnormal",
+							"label": "Tidak normal"
+						},
+						{
+							"value": "skipped",
+							"label": "Tidak diperiksa"
+						}
+					]
+				},
+				{
+					"id": "ex_ent",
+					"label": "THT",
+					"kind": "choice",
+					"options": [
+						{
+							"value": "normal",
+							"label": "Normal"
+						},
+						{
+							"value": "abnormal",
+							"label": "Tidak normal"
+						},
+						{
+							"value": "skipped",
+							"label": "Tidak diperiksa"
+						}
+					]
+				},
+				{
+					"id": "ex_mouth",
+					"label": "Gigi dan mulut",
+					"kind": "choice",
+					"options": [
+						{
+							"value": "normal",
+							"label": "Normal"
+						},
+						{
+							"value": "abnormal",
+							"label": "Tidak normal"
+						},
+						{
+							"value": "skipped",
+							"label": "Tidak diperiksa"
+						}
+					]
+				},
+				{
+					"id": "ex_neck",
+					"label": "Leher",
+					"kind": "choice",
+					"options": [
+						{
+							"value": "normal",
+							"label": "Normal"
+						},
+						{
+							"value": "abnormal",
+							"label": "Tidak normal"
+						},
+						{
+							"value": "skipped",
+							"label": "Tidak diperiksa"
+						}
+					]
+				},
+				{
+					"id": "ex_heart",
+					"label": "Jantung",
+					"kind": "choice",
+					"options": [
+						{
+							"value": "normal",
+							"label": "Normal"
+						},
+						{
+							"value": "abnormal",
+							"label": "Tidak normal"
+						},
+						{
+							"value": "skipped",
+							"label": "Tidak diperiksa"
+						}
+					]
+				},
+				{
+					"id": "ex_lungs",
+					"label": "Paru",
+					"kind": "choice",
+					"options": [
+						{
+							"value": "normal",
+							"label": "Normal"
+						},
+						{
+							"value": "abnormal",
+							"label": "Tidak normal"
+						},
+						{
+							"value": "skipped",
+							"label": "Tidak diperiksa"
+						}
+					]
+				},
+				{
+					"id": "ex_abdomen",
+					"label": "Abdomen",
+					"kind": "choice",
+					"options": [
+						{
+							"value": "normal",
+							"label": "Normal"
+						},
+						{
+							"value": "abnormal",
+							"label": "Tidak normal"
+						},
+						{
+							"value": "skipped",
+							"label": "Tidak diperiksa"
+						}
+					]
+				},
+				{
+					"id": "ex_genital",
+					"label": "Genital dan anus",
+					"kind": "choice",
+					"options": [
+						{
+							"value": "normal",
+							"label": "Normal"
+						},
+						{
+							"value": "abnormal",
+							"label": "Tidak normal"
+						},
+						{
+							"value": "skipped",
+							"label": "Tidak diperiksa"
+						}
+					]
+				},
+				{
+					"id": "ex_limbs",
+					"label": "Ekstremitas",
+					"kind": "choice",
+					"options": [
+						{
+							"value": "normal",
+							"label": "Normal"
+						},
+						{
+							"value": "abnormal",
+							"label": "Tidak normal"
+						},
+						{
+							"value": "skipped",
+							"label": "Tidak diperiksa"
+						}
+					]
+				},
+				{
+					"id": "ex_skin",
+					"label": "Kulit",
+					"kind": "choice",
+					"options": [
+						{
+							"value": "normal",
+							"label": "Normal"
+						},
+						{
+							"value": "abnormal",
+							"label": "Tidak normal"
+						},
+						{
+							"value": "skipped",
+							"label": "Tidak diperiksa"
+						}
+					]
+				},
+				{
+					"id": "ex_note",
+					"label": "Penjelasan temuan yang tidak normal",
+					"kind": "long_text",
+					"phrases": "examination",
+					"optional": true
+				}
+			]
+		},
+		{
+			"title": "Pemeriksaan jantung",
+			"items": [
+				{
+					"id": "jvp",
+					"label": "Tekanan vena jugularis",
+					"kind": "text",
+					"optional": true
+				},
+				{
+					"id": "heart_sounds",
+					"label": "Bunyi jantung dan bising",
+					"kind": "long_text"
+				},
+				{
+					"id": "nyha",
+					"label": "Kelas fungsional NYHA",
+					"kind": "choice",
+					"options": [
+						{
+							"value": "na",
+							"label": "Tidak berlaku"
+						},
+						{
+							"value": "1",
+							"label": "I, tanpa keterbatasan"
+						},
+						{
+							"value": "2",
+							"label": "II, keterbatasan ringan"
+						},
+						{
+							"value": "3",
+							"label": "III, keterbatasan nyata"
+						},
+						{
+							"value": "4",
+							"label": "IV, keluhan saat istirahat"
+						}
+					]
+				},
+				{
+					"id": "cv_risk",
+					"label": "Faktor risiko",
+					"kind": "multi",
+					"options": [
+						{
+							"value": "hypertension",
+							"label": "Hipertensi"
+						},
+						{
+							"value": "diabetes",
+							"label": "Diabetes"
+						},
+						{
+							"value": "lipids",
+							"label": "Dislipidemia"
+						},
+						{
+							"value": "smoking",
+							"label": "Merokok"
+						},
+						{
+							"value": "obesity",
+							"label": "Obesitas"
+						},
+						{
+							"value": "family",
+							"label": "Riwayat keluarga"
+						}
+					]
+				},
+				{
+					"id": "ecg",
+					"label": "EKG",
+					"kind": "long_text",
+					"optional": true
+				},
+				{
+					"id": "echo",
+					"label": "Ekokardiografi",
+					"kind": "long_text",
+					"optional": true
+				}
+			]
+		},
+		{
+			"title": "Rencana rawat",
+			"items": [
+				{
+					"id": "expected_days",
+					"label": "Perkiraan lama rawat",
+					"kind": "number",
+					"unit": "hari",
+					"min": 0,
+					"max": 365,
+					"optional": true
+				}
+			]
+		},
+		{
+			"title": "Kesimpulan dan rencana",
+			"items": [
+				{
+					"id": "supporting",
+					"label": "Hasil pemeriksaan penunjang",
+					"kind": "long_text",
+					"optional": true
+				},
+				{
+					"id": "working_diagnosis",
+					"label": "Diagnosis kerja",
+					"kind": "long_text"
+				},
+				{
+					"id": "differential",
+					"label": "Diagnosis banding",
+					"kind": "long_text",
+					"optional": true
+				},
+				{
+					"id": "plan",
+					"label": "Rencana tata laksana",
+					"kind": "long_text"
+				},
+				{
+					"id": "education",
+					"label": "Edukasi untuk pasien dan keluarga",
+					"kind": "long_text",
+					"phrases": "education",
+					"optional": true
+				}
+			]
+		}
+	]
+}

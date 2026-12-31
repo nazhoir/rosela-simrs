@@ -1,0 +1,128 @@
+{
+	"code": "observation_midwifery",
+	"title": "Catatan observasi kebidanan",
+	"category": "monitoring",
+	"group": "Observasi",
+	"series": true,
+	"applies": {
+		"sex": "female"
+	},
+	"sources": [
+		{
+			"citation": "Standar Akreditasi Rumah Sakit, KMK No. HK.01.07/MENKES/1128/2022, bab Pengkajian Pasien"
+		},
+		{
+			"citation": "Permenkes No. 24 Tahun 2022 tentang Rekam Medis"
+		}
+	],
+	"sections": [
+		{
+			"title": "Observasi",
+			"items": [
+				{
+					"id": "gcs",
+					"label": "GCS",
+					"kind": "number",
+					"unit": "dari 15",
+					"min": 3,
+					"max": 15,
+					"optional": true
+				},
+				{
+					"id": "systolic",
+					"label": "Tekanan darah sistolik",
+					"kind": "number",
+					"unit": "mmHg",
+					"min": 30,
+					"max": 300,
+					"vital": "systolic",
+					"optional": true
+				},
+				{
+					"id": "diastolic",
+					"label": "Tekanan darah diastolik",
+					"kind": "number",
+					"unit": "mmHg",
+					"min": 10,
+					"max": 200,
+					"vital": "diastolic",
+					"optional": true
+				},
+				{
+					"id": "pulse",
+					"label": "Nadi",
+					"kind": "number",
+					"unit": "x/menit",
+					"min": 0,
+					"max": 300,
+					"vital": "pulse",
+					"optional": true
+				},
+				{
+					"id": "respiratory_rate",
+					"label": "Pernapasan",
+					"kind": "number",
+					"unit": "x/menit",
+					"min": 0,
+					"max": 150,
+					"vital": "respiratory_rate",
+					"optional": true
+				},
+				{
+					"id": "temperature",
+					"label": "Suhu",
+					"kind": "number",
+					"unit": "°C",
+					"min": 25,
+					"max": 45,
+					"vital": "temperature",
+					"optional": true,
+					"decimals": 1
+				},
+				{
+					"id": "spo2",
+					"label": "Saturasi oksigen",
+					"kind": "number",
+					"unit": "%",
+					"min": 30,
+					"max": 100,
+					"vital": "spo2",
+					"optional": true
+				},
+				{
+					"id": "fetal_heart",
+					"label": "Denyut jantung janin",
+					"kind": "number",
+					"unit": "x/menit",
+					"min": 0,
+					"max": 250,
+					"optional": true
+				},
+				{
+					"id": "contractions",
+					"label": "Kontraksi",
+					"kind": "text",
+					"optional": true
+				},
+				{
+					"id": "bleeding",
+					"label": "Perdarahan",
+					"kind": "text",
+					"optional": true
+				},
+				{
+					"id": "action",
+					"label": "Tindakan dan obat",
+					"kind": "long_text",
+					"optional": true
+				},
+				{
+					"id": "note",
+					"label": "Keterangan",
+					"kind": "long_text",
+					"optional": true
+				}
+			]
+		}
+	]
+}

@@ -1,0 +1,45 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT form_code, level, count(*) AS \"records!\",\n                  count(DISTINCT patient_id) AS \"patients!\"\n           FROM emr.form_record\n           WHERE facility_id = $1 AND status = 'signed' AND replaced_by IS NULL\n             AND signed_at >= core.day_start($1, $2) AND signed_at < core.day_start($1, $3::date + 1)\n             AND category = $4\n             AND ($5::text IS NULL OR form_code = $5) AND ($6::text IS NULL OR level = $6)\n           GROUP BY form_code, level ORDER BY form_code, level",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "form_code",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 1,
+        "name": "level",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 2,
+        "name": "records!",
+        "type_info": "Int8"
+      },
+      {
+        "ordinal": 3,
+        "name": "patients!",
+        "type_info": "Int8"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Date",
+        "Date",
+        "Text",
+        "Text",
+        "Text"
+      ]
+    },
+    "nullable": [
+      false,
+      true,
+      null,
+      null
+    ]
+  },
+  "hash": "2ce72fb043de6b5547dbbc372cc466d615a846986e938d30068f47182695c7e7"
+}
