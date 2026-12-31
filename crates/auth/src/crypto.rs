@@ -3,10 +3,12 @@
 //! secrets now; BPJS, SATUSEHAT and bank credentials later). The key lives
 //! outside the database, in configuration (`ROSELA__SECURITY__DATA_KEY`).
 
-use aes_gcm::aead::{Aead, KeyInit, OsRng, rand_core::RngCore};
+use aes_gcm::aead::consts::U12;
+use aes_gcm::aead::{Aead, KeyInit};
 use aes_gcm::{Aes256Gcm, Nonce};
 use base64::Engine;
 use base64::engine::general_purpose::STANDARD;
+use rand::RngCore;
 use thiserror::Error;
 
 #[derive(Debug, Error)]
@@ -38,20 +40,20 @@ impl DataCipher {
     /// Generates a new random key, base64 encoded, for `.env` files.
     pub fn generate_key() -> String {
         let mut key = [0u8; 32];
-        OsRng.fill_bytes(&mut key);
+        rand::rng().fill_bytes(&mut key);
         STANDARD.encode(key)
     }
 
     pub fn encrypt(&self, plaintext: &[u8], associated: &[u8]) -> Vec<u8> {
         let mut nonce = [0u8; 12];
-        OsRng.fill_bytes(&mut nonce);
+        rand::rng().fill_bytes(&mut nonce);
         let payload = aes_gcm::aead::Payload {
             msg: plaintext,
             aad: associated,
         };
         let mut out = nonce.to_vec();
         // Encryption with a valid key and nonce cannot fail.
-        if let Ok(ct) = self.cipher.encrypt(Nonce::from_slice(&nonce), payload) {
+        if let Ok(ct) = self.cipher.encrypt(&Nonce::from(nonce), payload) {
             out.extend(ct);
         }
         out
@@ -62,12 +64,13 @@ impl DataCipher {
             return Err(CryptoError::Decrypt);
         }
         let (nonce, ct) = data.split_at(12);
+        let nonce = <&Nonce<U12>>::try_from(nonce).map_err(|_| CryptoError::Decrypt)?;
         let payload = aes_gcm::aead::Payload {
             msg: ct,
             aad: associated,
         };
         self.cipher
-            .decrypt(Nonce::from_slice(nonce), payload)
+            .decrypt(nonce, payload)
             .map_err(|_| CryptoError::Decrypt)
     }
 }
