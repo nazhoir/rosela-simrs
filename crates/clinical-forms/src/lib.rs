@@ -16,13 +16,15 @@
 
 mod catalogue;
 mod evaluate;
+mod letter;
 mod model;
 
 pub use catalogue::{all, digest, find, paths};
 pub use evaluate::{
     Answers, Checked, Evaluation, Invalid, Outcome, ScoreResult, Subject, evaluate,
 };
+pub use letter::{FACTS, Facts, day, render};
 pub use model::{
-    Applies, Author, Band, Category, Condition, Definition, Formula, Item, ItemKind, Level, Opt,
-    PHRASE_LISTS, Points, Rule, Score, Section, Source,
+    Applies, Author, Band, Category, Condition, Definition, Formula, Item, ItemKind, Letter, Level,
+    Opt, PHRASE_LISTS, Paragraph, Points, Rule, Score, Section, Signer, Source,
 };

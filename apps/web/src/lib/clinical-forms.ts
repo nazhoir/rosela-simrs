@@ -115,7 +115,9 @@ export const categories = [
 	'examination',
 	'perioperative',
 	'criteria',
-	'care'
+	'care',
+	'consent',
+	'letter'
 ] as const;
 
 /** A moment as a `datetime-local` input holds it, in the time of this device. */

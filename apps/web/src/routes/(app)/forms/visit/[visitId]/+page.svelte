@@ -2,31 +2,24 @@
 <!-- The clinical forms of one visit, for those who screen patients without
      opening the whole examination. -->
 <script lang="ts">
-	import type { Schemas } from '@rosela/api-client';
-	import { errorText } from '@rosela/i18n';
 	import { Button } from '@rosela/ui';
 	import { resolve } from '$app/paths';
 	import { page } from '$app/state';
-	import { api } from '#lib/api.js';
 	import FormError from '#lib/components/form-error.svelte';
 	import VisitForms from '#lib/components/visit-forms.svelte';
 	import { formatDate, sexShort } from '#lib/format.js';
 	import { session } from '#lib/session.svelte.js';
+	import { visitFacts, type VisitFacts } from '#lib/visit-facts.js';
 
-	const facility_id = session.facilityId!;
 	const visitId = $derived(page.params.visitId!);
-	let record = $state<Schemas['ClinicalRecord'] | null>(null);
+	let record = $state<VisitFacts | null>(null);
 	let failure = $state<string | null>(null);
 
 	$effect(() => {
-		api
-			.GET('/api/v1/facilities/{facility_id}/visits/{visit_id}/record', {
-				params: { path: { facility_id, visit_id: visitId } }
-			})
-			.then(({ data, error }) => {
-				record = data ?? null;
-				failure = data ? null : errorText(error);
-			});
+		void visitFacts(visitId).then((r) => {
+			record = r.facts;
+			failure = r.failure;
+		});
 	});
 </script>
 
@@ -40,9 +33,11 @@
 				{record.visit.unit_name}, {formatDate(record.visit.visit_date)}
 			</p>
 		</div>
-		<Button variant="outline" href={resolve('/(app)/exam/[visitId]', { visitId })}>
-			Buka rekam medis
-		</Button>
+		{#if session.can('emr.record.read')}
+			<Button variant="outline" href={resolve('/(app)/exam/[visitId]', { visitId })}>
+				Buka rekam medis
+			</Button>
+		{/if}
 	</div>
 	<VisitForms
 		{visitId}

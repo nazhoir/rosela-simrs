@@ -1,0 +1,129 @@
+{
+	"code": "care_leave",
+	"title": "Permohonan cuti perawatan",
+	"category": "consent",
+	"group": "Persetujuan dan pernyataan",
+	"sources": [
+		{
+			"citation": "Permenkes No. 290/MENKES/PER/III/2008 tentang Persetujuan Tindakan Kedokteran"
+		},
+		{
+			"citation": "Standar Akreditasi Rumah Sakit, KMK No. HK.01.07/MENKES/1128/2022, bab Hak Pasien dan Keterlibatan Keluarga"
+		}
+	],
+	"sections": [
+		{
+			"title": "Yang menyatakan",
+			"items": [
+				{
+					"id": "signer",
+					"label": "Yang menyatakan",
+					"kind": "choice",
+					"options": [
+						{
+							"value": "self",
+							"label": "pasien sendiri"
+						},
+						{
+							"value": "spouse",
+							"label": "suami atau istri"
+						},
+						{
+							"value": "parent",
+							"label": "orang tua"
+						},
+						{
+							"value": "child",
+							"label": "anak"
+						},
+						{
+							"value": "guardian",
+							"label": "wali"
+						},
+						{
+							"value": "other",
+							"label": "keluarga lain"
+						}
+					]
+				},
+				{
+					"id": "signer_name",
+					"label": "Nama",
+					"kind": "text"
+				},
+				{
+					"id": "signer_address",
+					"label": "Alamat dan nomor telepon",
+					"kind": "text",
+					"optional": true
+				}
+			]
+		},
+		{
+			"title": "Cuti",
+			"items": [
+				{
+					"id": "from",
+					"label": "Mulai tanggal dan jam",
+					"kind": "text"
+				},
+				{
+					"id": "until",
+					"label": "Kembali tanggal dan jam",
+					"kind": "text"
+				},
+				{
+					"id": "reason",
+					"label": "Alasan",
+					"kind": "text"
+				},
+				{
+					"id": "doctor_agrees",
+					"label": "Dokter penanggung jawab mengizinkan",
+					"kind": "yes_no"
+				}
+			]
+		}
+	],
+	"alerts": [
+		{
+			"when": {
+				"item": "doctor_agrees",
+				"is": false
+			},
+			"label": "Dokter belum mengizinkan",
+			"level": "high"
+		}
+	],
+	"letter": {
+		"paragraphs": [
+			{
+				"text": "Yang menyatakan: {signer_name}, {signer} dari pasien {patient.name}, No. RM {patient.mrn}, lahir {patient.birth_date}."
+			},
+			{
+				"text": "Saya meminta izin meninggalkan ruang perawatan mulai {from} sampai {until} karena {reason}."
+			},
+			{
+				"text": "Dokter penanggung jawab mengizinkan.",
+				"when": {
+					"item": "doctor_agrees",
+					"is": true
+				}
+			},
+			{
+				"text": "Risiko selama di luar fasilitas menjadi tanggung jawab saya."
+			}
+		]
+	},
+	"signers": [
+		{
+			"id": "declarant",
+			"label": "Yang menyatakan"
+		},
+		{
+			"id": "witness",
+			"label": "Saksi",
+			"optional": true
+		}
+	]
+}

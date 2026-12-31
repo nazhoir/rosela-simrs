@@ -1,0 +1,53 @@
+{
+	"code": "attendance",
+	"title": "Surat keterangan berobat",
+	"category": "letter",
+	"group": "Surat keterangan",
+	"sources": [
+		{
+			"citation": "Permenkes No. 24 Tahun 2022 tentang Rekam Medis"
+		}
+	],
+	"sections": [
+		{
+			"title": "Kunjungan",
+			"items": [
+				{
+					"id": "purpose",
+					"label": "Keperluan",
+					"kind": "text",
+					"optional": true
+				},
+				{
+					"id": "note",
+					"label": "Keterangan",
+					"kind": "text",
+					"optional": true
+				}
+			]
+		}
+	],
+	"letter": {
+		"number_code": "SKB",
+		"paragraphs": [
+			{
+				"text": "Yang bertanda tangan di bawah ini menerangkan bahwa:"
+			},
+			{
+				"text": "Nama: {patient.name}\nNo. RM: {patient.mrn}\nTempat, tanggal lahir: {patient.birth_place}, {patient.birth_date}\nJenis kelamin: {patient.sex}\nUmur: {patient.age}\nPekerjaan: {patient.occupation}\nAlamat: {patient.address}"
+			},
+			{
+				"text": "Yang bersangkutan benar telah berobat di {visit.unit}, {facility.name}, pada tanggal {visit.date}."
+			},
+			{
+				"text": "Keterangan: {note}."
+			},
+			{
+				"text": "Keperluan: {purpose}."
+			},
+			{
+				"text": "Surat ini dibuat dengan sebenarnya untuk dipergunakan sebagaimana mestinya."
+			}
+		]
+	}
+}

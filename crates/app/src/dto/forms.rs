@@ -67,6 +67,9 @@ pub struct FormInput {
     /// When it was observed; now by default.
     #[serde(default, with = "time::serde::rfc3339::option")]
     pub observed_at: Option<OffsetDateTime>,
+    /// Who signed besides the author, for forms with `signers`.
+    #[serde(default)]
+    pub signatures: Vec<FormSignature>,
     /// Signs at once; otherwise the record stays a draft.
     #[serde(default)]
     pub sign: bool,
@@ -79,6 +82,9 @@ pub struct FormUpdate {
     /// When it was observed; unchanged by default.
     #[serde(default, with = "time::serde::rfc3339::option")]
     pub observed_at: Option<OffsetDateTime>,
+    /// Who signed besides the author, for forms with `signers`.
+    #[serde(default)]
+    pub signatures: Vec<FormSignature>,
     #[serde(default)]
     pub sign: bool,
 }
@@ -90,7 +96,22 @@ pub struct FormCorrection {
     /// When it was observed; unchanged by default.
     #[serde(default, with = "time::serde::rfc3339::option")]
     pub observed_at: Option<OffsetDateTime>,
+    /// Who signed besides the author, for forms with `signers`.
+    #[serde(default)]
+    pub signatures: Vec<FormSignature>,
     pub reason: String,
+}
+
+/// The signature of a patient, a relative or a witness.
+#[derive(Debug, Clone, Serialize, Deserialize, ToSchema)]
+pub struct FormSignature {
+    /// The `id` of one of the form's `signers`.
+    pub role: String,
+    pub name: String,
+    /// What was drawn, as an SVG path in a box of 400 by 160. Without it
+    /// the printed paper is signed by hand.
+    #[serde(default)]
+    pub drawing: Option<String>,
 }
 
 #[derive(Debug, Deserialize, ToSchema)]
@@ -150,6 +171,11 @@ pub struct FormRecord {
     pub voided_at: Option<OffsetDateTime>,
     pub voided_by_name: Option<String>,
     pub void_reason: Option<String>,
+    /// Number of a letter, given when it is signed.
+    pub number: Option<String>,
+    /// The text of a letter or consent, filled in; empty for other forms.
+    pub letter: Vec<String>,
+    pub signatures: Vec<FormSignature>,
     /// The viewer may still change, correct or void it.
     pub editable: bool,
 }

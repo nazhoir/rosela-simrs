@@ -289,10 +289,30 @@ pub struct Facility {
     pub kind: FacilityKind,
     pub regency: Option<String>,
     pub province: Option<String>,
+    /// The letterhead of what the facility gives out.
+    pub address: Option<String>,
+    pub phone: Option<String>,
+    pub email: Option<String>,
     pub time_zone: FacilityTimeZone,
     pub is_active: bool,
     #[serde(with = "time::serde::rfc3339")]
     pub created_at: OffsetDateTime,
+}
+
+/// Name and letterhead of a facility.
+#[derive(Debug, Deserialize, ToSchema)]
+pub struct FacilityIdentity {
+    pub name: String,
+    #[serde(default)]
+    pub address: Option<String>,
+    #[serde(default)]
+    pub regency: Option<String>,
+    #[serde(default)]
+    pub province: Option<String>,
+    #[serde(default)]
+    pub phone: Option<String>,
+    #[serde(default)]
+    pub email: Option<String>,
 }
 
 #[derive(Debug, Clone, Deserialize, ToSchema)]

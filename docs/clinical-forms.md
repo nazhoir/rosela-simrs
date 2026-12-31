@@ -53,6 +53,8 @@ published cut-off.
 | `examination` | ECG, echocardiography, treadmill, spirometry, ultrasound, slit lamp, OCT, ENT endoscopy |
 | `perioperative` | Before, during and after surgery and anaesthesia, recovery scores, TOLAC, Bishop score, procedure reports |
 | `criteria` | Entry to and discharge from ICU, HCU, PICU, NICU and isolation; fibrinolysis check list |
+| `consent` | General, inpatient and procedure consent, refusal of advice, discharge against advice, privacy, second opinion, no resuscitation and others, 18 in all |
+| `letter` | Sick leave, health, pregnancy, drug and TB test, fit to fly, referral, birth, death and others, 17 in all |
 | `care` | Education, case management, discharge planning, hand-over, delivery note |
 
 The entry and discharge criteria are a starting point: each hospital sets its own. The scores of
@@ -62,6 +64,24 @@ instruments (`licensed`). The absconding risk form is not a validated scale and 
 A form without a score or rule has no conclusion; its most serious alert then stands in the lists.
 `observed_at` says when an observation was made, which may be before it was entered, but not before
 the visit nor in the future.
+
+## Letters and consents
+
+A form with a `letter` reads and prints as a text. `{places}` in a paragraph are filled with
+answers (`{days}`) and with facts (`{patient.name}`, see `FACTS` in `src/letter.rs`). A paragraph
+whose answers are all open is left out, and so is one whose `when` does not hold.
+
+- `number_code` gives the letter a number when it is signed: `0012/SKS/XII/2026`. The series starts
+  again each year for each facility and code. A correction keeps the number.
+- `signers` lists who signs besides the author. Their names are required at signing, the drawn
+  signature is not: without it the printed paper is signed by hand. A drawn signature is a picture
+  of a signature, not a certified electronic signature (UU ITE, PP 71/2019).
+- `emr.consent.record` lets the front office fill and read consents and administrative letters
+  without access to the rest of the medical record.
+- The letterhead comes from the facility's name, address and contact, which a system admin sets on
+  the home page.
+
+The texts are written for Rosela. Let the facility's legal and medical staff read them before use.
 
 ## Records
 

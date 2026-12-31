@@ -22,10 +22,14 @@ pub enum Category {
     Criteria,
     /// Notes, education, case management and reports of a procedure.
     Care,
+    /// Agreements and refusals that the patient or family signs.
+    Consent,
+    /// Statements that a doctor or the facility gives out.
+    Letter,
 }
 
 impl Category {
-    pub const ALL: [Category; 7] = [
+    pub const ALL: [Category; 9] = [
         Category::Screening,
         Category::Assessment,
         Category::Monitoring,
@@ -33,6 +37,8 @@ impl Category {
         Category::Perioperative,
         Category::Criteria,
         Category::Care,
+        Category::Consent,
+        Category::Letter,
     ];
 
     pub fn as_str(self) -> &'static str {
@@ -44,6 +50,8 @@ impl Category {
             Category::Perioperative => "perioperative",
             Category::Criteria => "criteria",
             Category::Care => "care",
+            Category::Consent => "consent",
+            Category::Letter => "letter",
         }
     }
 
@@ -54,7 +62,7 @@ impl Category {
 
 /// The lists of phrases and templates that a facility keeps for itself.
 /// Nursing problems have the plans that belong to them.
-pub const PHRASE_LISTS: [&str; 17] = [
+pub const PHRASE_LISTS: [&str; 18] = [
     "nursing_adult",
     "nursing_dental",
     "nursing_child",
@@ -72,6 +80,7 @@ pub const PHRASE_LISTS: [&str; 17] = [
     "education",
     "checkup_conclusion",
     "checkup_advice",
+    "consent",
 ];
 
 /// Who may fill a form.
@@ -182,6 +191,48 @@ pub struct Definition {
     /// Every rule that holds is shown.
     #[serde(default)]
     pub alerts: Vec<Rule>,
+    /// The text that is printed instead of the questions and answers.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub letter: Option<Letter>,
+    /// Who signs besides the author.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub signers: Vec<Signer>,
+}
+
+/// A letter or a form to agree to, as people read it.
+#[derive(Debug, Clone, Serialize, Deserialize, ToSchema)]
+#[serde(deny_unknown_fields)]
+#[schema(as = FormLetter)]
+pub struct Letter {
+    /// The code in the number of a letter (`0012/SKS/XII/2026`). Without
+    /// one the text has no number.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub number_code: Option<String>,
+    pub paragraphs: Vec<Paragraph>,
+}
+
+/// Text with `{places}` for answers and for facts such as `{patient.name}`.
+#[derive(Debug, Clone, Serialize, Deserialize, ToSchema)]
+#[serde(deny_unknown_fields)]
+#[schema(as = FormParagraph)]
+pub struct Paragraph {
+    pub text: String,
+    /// Left out unless this holds. A paragraph whose answers are all open is
+    /// left out as well.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[schema(value_type = Option<Object>)]
+    pub when: Option<Condition>,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize, ToSchema)]
+#[serde(deny_unknown_fields)]
+#[schema(as = FormSigner)]
+pub struct Signer {
+    pub id: String,
+    /// "Pasien atau keluarga", "Saksi".
+    pub label: String,
+    #[serde(default)]
+    pub optional: bool,
 }
 
 impl Definition {

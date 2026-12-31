@@ -7116,6 +7116,78 @@
         }
       }
     },
+    "/api/v1/facilities/{facility_id}/identity": {
+      "put": {
+        "tags": [
+          "facilities"
+        ],
+        "summary": "Changes the facility's name and letterhead",
+        "operationId": "setFacilityIdentity",
+        "parameters": [
+          {
+            "name": "facility_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FacilityIdentity"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Facility"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/facilities/{facility_id}/inpatient/admissions": {
       "get": {
         "tags": [
@@ -23349,12 +23421,25 @@
           "created_at"
         ],
         "properties": {
+          "address": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "The letterhead of what the facility gives out."
+          },
           "code": {
             "type": "string"
           },
           "created_at": {
             "type": "string",
             "format": "date-time"
+          },
+          "email": {
+            "type": [
+              "string",
+              "null"
+            ]
           },
           "id": {
             "type": "string",
@@ -23368,6 +23453,12 @@
           },
           "name": {
             "type": "string"
+          },
+          "phone": {
+            "type": [
+              "string",
+              "null"
+            ]
           },
           "province": {
             "type": [
@@ -23383,6 +23474,48 @@
           },
           "time_zone": {
             "$ref": "#/components/schemas/FacilityTimeZone"
+          }
+        }
+      },
+      "FacilityIdentity": {
+        "type": "object",
+        "description": "Name and letterhead of a facility.",
+        "required": [
+          "name"
+        ],
+        "properties": {
+          "address": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "email": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "name": {
+            "type": "string"
+          },
+          "phone": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "province": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "regency": {
+            "type": [
+              "string",
+              "null"
+            ]
           }
         }
       },
@@ -23854,7 +23987,9 @@
           "examination",
           "perioperative",
           "criteria",
-          "care"
+          "care",
+          "consent",
+          "letter"
         ]
       },
       "FormCheck": {
@@ -23932,6 +24067,13 @@
           },
           "reason": {
             "type": "string"
+          },
+          "signatures": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/FormSignature"
+            },
+            "description": "Who signed besides the author, for forms with `signers`."
           }
         }
       },
@@ -23989,6 +24131,17 @@
             "type": "string",
             "description": "Groups the form in lists: \"Gizi\", \"Kanker\"."
           },
+          "letter": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/FormLetter",
+                "description": "The text that is printed instead of the questions and answers."
+              }
+            ]
+          },
           "licensed": {
             "type": "boolean",
             "description": "The wording belongs to someone else, so the form takes scores only."
@@ -24008,6 +24161,13 @@
           "series": {
             "type": "boolean",
             "description": "Filled again and again during a visit; the visit shows the records\nas one table over time."
+          },
+          "signers": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/FormSigner"
+            },
+            "description": "Who signs besides the author."
           },
           "sources": {
             "type": "array",
@@ -24155,6 +24315,13 @@
           "sign": {
             "type": "boolean",
             "description": "Signs at once; otherwise the record stays a draft."
+          },
+          "signatures": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/FormSignature"
+            },
+            "description": "Who signed besides the author, for forms with `signers`."
           }
         }
       },
@@ -24283,6 +24450,29 @@
           "calculated"
         ]
       },
+      "FormLetter": {
+        "type": "object",
+        "description": "A letter or a form to agree to, as people read it.",
+        "required": [
+          "paragraphs"
+        ],
+        "properties": {
+          "number_code": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "The code in the number of a letter (`0012/SKS/XII/2026`). Without\none the text has no number."
+          },
+          "paragraphs": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/FormParagraph"
+            }
+          }
+        },
+        "additionalProperties": false
+      },
       "FormLevel": {
         "type": "string",
         "description": "How much attention a result needs.",
@@ -24337,6 +24527,26 @@
             "$ref": "#/components/schemas/FormLevel"
           }
         }
+      },
+      "FormParagraph": {
+        "type": "object",
+        "description": "Text with `{places}` for answers and for facts such as `{patient.name}`.",
+        "required": [
+          "text"
+        ],
+        "properties": {
+          "text": {
+            "type": "string"
+          },
+          "when": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "description": "Left out unless this holds. A paragraph whose answers are all open is\nleft out as well."
+          }
+        },
+        "additionalProperties": false
       },
       "FormPoints": {
         "type": "object",
@@ -24408,6 +24618,8 @@
               "asked",
               "answers",
               "result",
+              "letter",
+              "signatures",
               "editable"
             ],
             "properties": {
@@ -24443,6 +24655,20 @@
                 "type": "boolean",
                 "description": "The viewer may still change, correct or void it."
               },
+              "letter": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                },
+                "description": "The text of a letter or consent, filled in; empty for other forms."
+              },
+              "number": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "description": "Number of a letter, given when it is signed."
+              },
               "patient": {
                 "$ref": "#/components/schemas/PatientSummary"
               },
@@ -24455,6 +24681,12 @@
               },
               "result": {
                 "$ref": "#/components/schemas/FormResult"
+              },
+              "signatures": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/FormSignature"
+                }
               },
               "unit_name": {
                 "type": "string"
@@ -24829,6 +25061,50 @@
           }
         }
       },
+      "FormSignature": {
+        "type": "object",
+        "description": "The signature of a patient, a relative or a witness.",
+        "required": [
+          "role",
+          "name"
+        ],
+        "properties": {
+          "drawing": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "What was drawn, as an SVG path in a box of 400 by 160. Without it\nthe printed paper is signed by hand."
+          },
+          "name": {
+            "type": "string"
+          },
+          "role": {
+            "type": "string",
+            "description": "The `id` of one of the form's `signers`."
+          }
+        }
+      },
+      "FormSigner": {
+        "type": "object",
+        "required": [
+          "id",
+          "label"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "label": {
+            "type": "string",
+            "description": "\"Pasien atau keluarga\", \"Saksi\"."
+          },
+          "optional": {
+            "type": "boolean"
+          }
+        },
+        "additionalProperties": false
+      },
       "FormSource": {
         "type": "object",
         "description": "Where the questions, points and cut-offs come from.",
@@ -24934,6 +25210,13 @@
           },
           "sign": {
             "type": "boolean"
+          },
+          "signatures": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/FormSignature"
+            },
+            "description": "Who signed besides the author, for forms with `signers`."
           }
         }
       },
@@ -27658,12 +27941,25 @@
                 "created_at"
               ],
               "properties": {
+                "address": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "description": "The letterhead of what the facility gives out."
+                },
                 "code": {
                   "type": "string"
                 },
                 "created_at": {
                   "type": "string",
                   "format": "date-time"
+                },
+                "email": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
                 },
                 "id": {
                   "type": "string",
@@ -27677,6 +27973,12 @@
                 },
                 "name": {
                   "type": "string"
+                },
+                "phone": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
                 },
                 "province": {
                   "type": [

@@ -3,8 +3,8 @@
 #![allow(clippy::unwrap_used, clippy::expect_used)]
 
 use rosela_clinical_forms::{
-    Category, Condition, Definition, Formula, Item, ItemKind, Level, PHRASE_LISTS, all, digest,
-    find,
+    Category, Condition, Definition, FACTS, Formula, Item, ItemKind, Level, PHRASE_LISTS, all,
+    digest, find,
 };
 use std::collections::{BTreeSet, HashSet};
 use std::path::Path;
@@ -207,6 +207,33 @@ fn check_form(d: &Definition) {
             r.label
         );
     }
+    if let Some(letter) = &d.letter {
+        assert!(!letter.paragraphs.is_empty(), "{at}: empty letter");
+        for p in &letter.paragraphs {
+            if let Some(c) = &p.when {
+                check(c, &seen, &[], at);
+            }
+            for place in p.text.split('{').skip(1) {
+                let name = place.split_once('}').expect("a closed place").0;
+                assert!(
+                    FACTS.contains(&name) || seen.iter().any(|i| i.id == name),
+                    "{at}: nothing fills {{{name}}}"
+                );
+            }
+        }
+    }
+    let roles: HashSet<_> = d.signers.iter().map(|s| &s.id).collect();
+    assert_eq!(roles.len(), d.signers.len(), "{at}: signers repeat");
+    if d.category == Category::Letter {
+        assert!(
+            d.letter.as_ref().is_some_and(|l| l.number_code.is_some()),
+            "{at}"
+        );
+    }
+    if d.category == Category::Consent {
+        assert!(d.letter.is_some() && !d.signers.is_empty(), "{at}");
+    }
+
     // The rules always reach a conclusion, or leave it to a score. Forms
     // that only record what was found need none.
     let last = d.conclusions.iter().position(|r| r.when.otherwise);

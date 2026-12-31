@@ -13,18 +13,19 @@ use super::{audit_for, lookup, validate};
 use crate::dto::{
     FormAnswerError, FormAnswers, FormCheck, FormCorrection, FormEntry, FormInput, FormRecap,
     FormRecord, FormRegister, FormRegisterEntry, FormRegisterQuery, FormSeries, FormSeriesEntry,
-    FormSummary, FormUpdate, FormVoid,
+    FormSignature, FormSummary, FormUpdate, FormVoid,
 };
 use crate::state::Tx;
 use crate::{App, AppError, AppResult, RequestMeta};
 use anyhow::Context;
 use rosela_auth::authz::Principal;
 use rosela_clinical_forms::{
-    self as catalogue, Answers, Author, Category, Checked, Definition, Evaluation, Level, Subject,
+    self as catalogue, Answers, Author, Category, Checked, Definition, Evaluation, Facts, Level,
+    Subject, day,
 };
 use rosela_db::repo::forms::{self as repo, RecordRow, RegisterFilter};
 use rosela_db::repo::visit::{self as visits, VisitView};
-use rosela_db::repo::{emr, patient};
+use rosela_db::repo::{core, emr, patient};
 use rosela_domain::emr::{CORRECTION_WINDOW_HOURS, FormStatus};
 use rosela_domain::ids::FacilityId;
 use rosela_domain::patient::Sex;
@@ -72,11 +73,132 @@ fn subject(v: &VisitView) -> Subject<'_> {
 /// Doctors' forms take the right to set a diagnosis, which only doctors
 /// have.
 fn may_fill(p: &Principal, facility: Uuid, form: &Definition) -> AppResult<()> {
-    p.require(FacilityId(facility), codes::FORM_RECORD)?;
+    let f = FacilityId(facility);
+    if !(for_front_office(form.category) && p.can(f, codes::CONSENT_RECORD)) {
+        p.require(f, codes::FORM_RECORD)?;
+    }
     if form.author == Author::Doctor {
         p.require(FacilityId(facility), codes::DIAGNOSIS_WRITE)?;
     }
     Ok(())
+}
+
+/// Consents and letters: the front office works with these alone.
+fn for_front_office(category: Category) -> bool {
+    matches!(category, Category::Consent | Category::Letter)
+}
+
+/// Whether the viewer reads every form (true) or only those of the front
+/// office (false).
+fn may_read(p: &Principal, facility: Uuid) -> AppResult<bool> {
+    let f = FacilityId(facility);
+    if p.can(f, codes::EMR_READ) {
+        return Ok(true);
+    }
+    p.require(f, codes::CONSENT_RECORD)?;
+    Ok(false)
+}
+
+/// The signatures given, checked against the form. A signed form has every
+/// signer that is not optional, by name; the drawing may follow on paper.
+fn signatures(
+    form: &Definition,
+    given: &[FormSignature],
+    sign: bool,
+) -> AppResult<serde_json::Value> {
+    let mut out: Vec<FormSignature> = Vec::new();
+    for signer in &form.signers {
+        let found = given.iter().find(|s| s.role == signer.id);
+        let name = found.map_or("", |s| s.name.trim());
+        if name.is_empty() {
+            if sign && !signer.optional {
+                return Err(AppError::invalid("signatures", "form.signer_missing"));
+            }
+            continue;
+        }
+        let drawing = found
+            .and_then(|s| s.drawing.as_deref())
+            .filter(|d| !d.is_empty());
+        // Only move and line commands with numbers, so that a drawing is
+        // never anything but a drawing.
+        if drawing.is_some_and(|d| {
+            d.len() > 40_000
+                || !d.starts_with('M')
+                || !d
+                    .bytes()
+                    .all(|b| b.is_ascii_digit() || matches!(b, b'M' | b'L' | b' ' | b'.'))
+        }) {
+            return Err(AppError::invalid("signatures", "form.signature_invalid"));
+        }
+        out.push(FormSignature {
+            role: signer.id.clone(),
+            name: validate::required("signatures", name, 200)?,
+            drawing: drawing.map(str::to_owned),
+        });
+    }
+    Ok(serde_json::to_value(out).context("signatures")?)
+}
+
+const ROMAN: [&str; 12] = [
+    "I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X", "XI", "XII",
+];
+
+/// Numbers a letter when it is signed: 0012/SKS/XII/2026.
+async fn number(tx: &mut Tx, facility: Uuid, form: &Definition) -> AppResult<Option<String>> {
+    let Some(code) = form.letter.as_ref().and_then(|l| l.number_code.as_deref()) else {
+        return Ok(None);
+    };
+    let today = core::facility_today(tx, facility).await?.0;
+    let n = repo::next_letter(tx, facility, code, today.year()).await?;
+    let month = ROMAN[usize::from(u8::from(today.month())) - 1];
+    Ok(Some(format!("{n:04}/{code}/{month}/{}", today.year())))
+}
+
+/// What the text of a letter can name.
+fn facts(
+    v: &VisitView,
+    pat: &patient::PatientRow,
+    facility: &core::FacilityRow,
+    author: &str,
+    written: time::Date,
+) -> Facts {
+    let months = months_on(v.birth_date, v.visit_date);
+    let place: Vec<&str> = [&pat.address, &pat.village, &pat.district, &pat.regency]
+        .into_iter()
+        .filter_map(|x| x.as_deref())
+        .collect();
+    let sex = match pat.sex.as_str() {
+        "male" => Some("Laki-laki".to_owned()),
+        "female" => Some("Perempuan".to_owned()),
+        _ => None,
+    };
+    let age = if months < 24 {
+        format!("{months} bulan")
+    } else {
+        format!("{} tahun", months / 12)
+    };
+    let date = |d: time::Date| day(&d.to_string());
+    [
+        ("patient.name", Some(pat.full_name.clone())),
+        ("patient.mrn", Some(pat.mrn.clone())),
+        ("patient.sex", sex),
+        ("patient.age", Some(age)),
+        ("patient.birth_place", pat.birth_place.clone()),
+        ("patient.birth_date", Some(date(pat.birth_date))),
+        ("patient.occupation", pat.occupation.clone()),
+        (
+            "patient.address",
+            Some(place.join(", ")).filter(|a| !a.is_empty()),
+        ),
+        ("visit.unit", Some(v.unit_name.clone())),
+        ("visit.date", Some(date(v.visit_date))),
+        ("author.name", Some(author.to_owned())),
+        ("facility.name", Some(facility.name.clone())),
+        ("today", Some(date(written))),
+    ]
+    .into_iter()
+    .filter_map(|(k, v)| Some((k, v?)))
+    .collect()
 }
 
 /// What the answers come to, without saving anything.
@@ -242,6 +364,9 @@ async fn detail(tx: &mut Tx, p: &Principal, facility: Uuid, id: Uuid) -> AppResu
         .await?
         .ok_or(AppError::NotFound("patient.not_found"))?;
     let definition = definition_of(tx, &r).await?;
+    if !may_read(p, facility)? && !for_front_office(definition.category) {
+        return Err(AppError::NotFound("form.record_not_found"));
+    }
     let result: Evaluation =
         serde_json::from_value(r.result.clone()).context("a stored form result")?;
     let answers: Answers =
@@ -249,8 +374,21 @@ async fn detail(tx: &mut Tx, p: &Principal, facility: Uuid, id: Uuid) -> AppResu
     let asked = catalogue::evaluate(&definition, &answers, subject(&v))
         .map(|c| c.asked.into_iter().map(str::to_owned).collect())
         .unwrap_or_default();
+    let letter = if definition.letter.is_some() {
+        let f = core::get_facility(tx, facility)
+            .await?
+            .ok_or(AppError::NotFound("core.facility_not_found"))?;
+        let written = r.signed_at.unwrap_or(r.updated_at).date();
+        let facts = facts(&v, &pat, &f, &r.author_name, written);
+        catalogue::render(&definition, &answers, subject(&v), &facts)
+    } else {
+        Vec::new()
+    };
     Ok(FormRecord {
         asked,
+        number: r.number.clone(),
+        letter,
+        signatures: serde_json::from_value(r.signatures.clone()).context("stored signatures")?,
         entry: entry(&r, definition.title.clone(), me),
         patient: patient_summary(pat),
         age_months: months_on(v.birth_date, v.visit_date),
@@ -330,7 +468,12 @@ pub async fn create(
         voided_at: None,
         voided_by_name: None,
         void_reason: None,
+        number: None,
+        signatures: signatures(form, &input.signatures, input.sign)?,
     };
+    if input.sign {
+        row.number = number(&mut tx, facility, form).await?;
+    }
     fill(&mut row, checked, input.sign)?;
     repo::insert(&mut tx, &row).await?;
     if input.sign {
@@ -350,7 +493,6 @@ pub async fn update(
     id: Uuid,
     input: &FormUpdate,
 ) -> AppResult<FormRecord> {
-    p.require(FacilityId(facility), codes::FORM_RECORD)?;
     let mut tx = app.facility_tx(facility).await?;
     let mut row = own_record(&mut tx, p, facility, id).await?;
     if row.status != "draft" {
@@ -366,6 +508,10 @@ pub async fn update(
     )?;
     if let Some(at) = input.observed_at {
         row.observed_at = observed(at, &v)?;
+    }
+    row.signatures = signatures(&form, &input.signatures, input.sign)?;
+    if input.sign {
+        row.number = number(&mut tx, facility, &form).await?;
     }
     if !repo::update_draft(&mut tx, &row).await? {
         return Err(AppError::Conflict("form.already_signed"));
@@ -398,7 +544,6 @@ pub async fn correct(
     id: Uuid,
     input: &FormCorrection,
 ) -> AppResult<FormRecord> {
-    p.require(FacilityId(facility), codes::FORM_RECORD)?;
     let reason = validate::required("reason", &input.reason, 500)?;
     let mut tx = app.facility_tx(facility).await?;
     let old = own_record(&mut tx, p, facility, id).await?;
@@ -419,6 +564,8 @@ pub async fn correct(
     if let Some(at) = input.observed_at {
         row.observed_at = observed(at, &v)?;
     }
+    // The number stays, but what changed is signed again.
+    row.signatures = signatures(&form, &input.signatures, true)?;
     fill(&mut row, check(&form, &input.answers, &v, true)?, true)?;
     repo::insert(&mut tx, &row).await?;
     if !repo::mark_replaced(&mut tx, facility, old.id, row.id).await? {
@@ -439,10 +586,11 @@ pub async fn void(
     id: Uuid,
     input: &FormVoid,
 ) -> AppResult<FormRecord> {
-    p.require(FacilityId(facility), codes::FORM_RECORD)?;
     let reason = validate::required("reason", &input.reason, 500)?;
     let mut tx = app.facility_tx(facility).await?;
     let row = own_record(&mut tx, p, facility, id).await?;
+    let form = definition_of(&mut tx, &row).await?;
+    may_fill(p, facility, &form)?;
     let (name, _) = emr::author_of(&mut tx, facility, p.user_id.0).await?;
     if !repo::void(&mut tx, facility, id, &name, &reason).await? {
         return Err(AppError::Conflict("form.not_correctable"));
@@ -460,7 +608,7 @@ pub async fn get(
     facility: Uuid,
     id: Uuid,
 ) -> AppResult<FormRecord> {
-    p.require(FacilityId(facility), codes::EMR_READ)?;
+    may_read(p, facility)?;
     let mut tx = app.facility_tx(facility).await?;
     let found = detail(&mut tx, p, facility, id).await?;
     let r = audit_for(meta, p, facility, "emr.form.read", "form_record", id);
@@ -475,7 +623,7 @@ pub async fn of_visit(
     facility: Uuid,
     visit_id: Uuid,
 ) -> AppResult<Vec<FormEntry>> {
-    p.require(FacilityId(facility), codes::EMR_READ)?;
+    let all = may_read(p, facility)?;
     let mut tx = app.facility_tx(facility).await?;
     if visits::get(&mut tx, facility, visit_id).await?.is_none() {
         return Err(AppError::NotFound("visit.not_found"));
@@ -485,6 +633,7 @@ pub async fn of_visit(
         .await?
         .iter()
         .map(|r| entry(r, title_of(&r.form_code), me))
+        .filter(|e| all || for_front_office(e.category))
         .collect())
 }
 

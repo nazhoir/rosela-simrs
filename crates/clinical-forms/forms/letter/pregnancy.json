@@ -1,0 +1,80 @@
+{
+	"code": "pregnancy",
+	"title": "Surat keterangan hamil",
+	"category": "letter",
+	"group": "Surat keterangan",
+	"author": "doctor",
+	"applies": {
+		"sex": "female"
+	},
+	"sources": [
+		{
+			"citation": "Permenkes No. 24 Tahun 2022 tentang Rekam Medis"
+		}
+	],
+	"sections": [
+		{
+			"title": "Kehamilan",
+			"items": [
+				{
+					"id": "gestation",
+					"label": "Umur kehamilan",
+					"kind": "number",
+					"unit": "minggu",
+					"min": 1,
+					"max": 45
+				},
+				{
+					"id": "due_date",
+					"label": "Taksiran persalinan",
+					"kind": "date",
+					"optional": true
+				},
+				{
+					"id": "condition",
+					"label": "Keadaan",
+					"kind": "choice",
+					"options": [
+						{
+							"value": "healthy",
+							"label": "sehat"
+						},
+						{
+							"value": "risk",
+							"label": "memerlukan pengawasan khusus"
+						}
+					]
+				},
+				{
+					"id": "purpose",
+					"label": "Keperluan",
+					"kind": "text",
+					"optional": true
+				}
+			]
+		}
+	],
+	"letter": {
+		"number_code": "SKH",
+		"paragraphs": [
+			{
+				"text": "Yang bertanda tangan di bawah ini menerangkan bahwa:"
+			},
+			{
+				"text": "Nama: {patient.name}\nNo. RM: {patient.mrn}\nTempat, tanggal lahir: {patient.birth_place}, {patient.birth_date}\nJenis kelamin: {patient.sex}\nUmur: {patient.age}\nPekerjaan: {patient.occupation}\nAlamat: {patient.address}"
+			},
+			{
+				"text": "Yang bersangkutan hamil dengan umur kehamilan {gestation} dan dalam keadaan {condition}."
+			},
+			{
+				"text": "Taksiran persalinan: {due_date}."
+			},
+			{
+				"text": "Keperluan: {purpose}."
+			},
+			{
+				"text": "Surat ini dibuat dengan sebenarnya untuk dipergunakan sebagaimana mestinya."
+			}
+		]
+	}
+}
