@@ -194,6 +194,19 @@ pub(crate) async fn charges(
     for c in repo::lab_charges(tx, facility, v.id).await? {
         all.push((LineKind::Laboratory, c));
     }
+    for (source_id, description, unit_price) in
+        rosela_db::repo::lab_study::charges(tx, facility, v.id).await?
+    {
+        all.push((
+            LineKind::Laboratory,
+            Charge {
+                source_id,
+                description,
+                quantity: Decimal::ONE,
+                unit_price,
+            },
+        ));
+    }
     for c in repo::radiology_charges(tx, facility, v.id).await? {
         all.push((LineKind::Radiology, c));
     }

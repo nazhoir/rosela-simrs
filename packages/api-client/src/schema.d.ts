@@ -2147,6 +2147,40 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/facilities/{facility_id}/lab/antibiogram": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Susceptibility per organism over a period */
+        get: operations["getAntibiogram"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/facilities/{facility_id}/lab/microbiology-terms": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Organisms and antibiotics reported before */
+        get: operations["getMicrobiologyTerms"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/facilities/{facility_id}/lab/orders": {
         parameters: {
             query?: never;
@@ -2242,6 +2276,126 @@ export interface paths {
         put?: never;
         /** Validates and releases the results */
         post: operations["validateLabOrder"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/facilities/{facility_id}/lab/studies": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Open studies, or those ordered in a period */
+        get: operations["listStudies"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/facilities/{facility_id}/lab/studies/{study_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** One study with its reports */
+        get: operations["getStudy"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/facilities/{facility_id}/lab/studies/{study_id}/cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Cancels a study that has no released report */
+        post: operations["cancelStudy"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/facilities/{facility_id}/lab/studies/{study_id}/receive": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** The specimen reached the laboratory */
+        post: operations["receiveSpecimen"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/facilities/{facility_id}/lab/studies/{study_id}/report": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Saves the report as a draft, or releases it */
+        put: operations["reportStudy"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/facilities/{facility_id}/lab/study-exams": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The examinations of pathology and microbiology */
+        get: operations["listStudyExams"];
+        put?: never;
+        /** Adds an examination */
+        post: operations["createStudyExam"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/facilities/{facility_id}/lab/study-exams/{exam_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Changes an examination */
+        put: operations["updateStudyExam"];
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -3894,6 +4048,24 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/facilities/{facility_id}/visits/{visit_id}/lab-studies": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The pathology and microbiology studies of a visit */
+        get: operations["listVisitStudies"];
+        put?: never;
+        /** Orders the examination of a specimen */
+        post: operations["orderStudy"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/facilities/{facility_id}/visits/{visit_id}/note": {
         parameters: {
             query?: never;
@@ -4838,6 +5010,44 @@ export interface components {
          * @enum {string}
          */
         Answer: "yes" | "not_applicable";
+        /** @description Susceptibility per organism: the first isolate of each patient. */
+        Antibiogram: {
+            /** Format: date */
+            from: string;
+            /**
+             * Format: int64
+             * @description Fewer isolates than this give no reliable percentage (CLSI M39).
+             */
+            minimum_isolates: number;
+            organisms: components["schemas"]["AntibiogramOrganism"][];
+            /** Format: date */
+            to: string;
+        };
+        AntibiogramEntry: {
+            antibiotic: string;
+            /** Format: int64 */
+            susceptible: number;
+            /** Format: int64 */
+            tested: number;
+        };
+        AntibiogramOrganism: {
+            antibiotics: components["schemas"]["AntibiogramEntry"][];
+            /** Format: int64 */
+            isolates: number;
+            organism: string;
+        };
+        /** @description One antibiotic against one organism. */
+        AntibioticResult: {
+            antibiotic: string;
+            /** @description Minimum inhibitory concentration as reported ("<=0.25"). */
+            mic?: string | null;
+            result: components["schemas"]["Susceptibility"];
+            /**
+             * Format: int32
+             * @description Zone of inhibition in millimetres.
+             */
+            zone_mm?: number | null;
+        };
         AntreanSettings: {
             antrean_url?: string | null;
             /** @description False until the VClaim settings are saved. */
@@ -6148,6 +6358,8 @@ export interface components {
             /** @description Invoices not journalised yet, and why. */
             pending: components["schemas"]["PendingPosting"][];
         };
+        /** @enum {string} */
+        Growth: "pending" | "no_growth" | "growth" | "contaminated";
         Health: {
             status: string;
             version: string;
@@ -6235,6 +6447,14 @@ export interface components {
         };
         /** @enum {string} */
         InvoiceStatus: "open" | "paid" | "void";
+        Isolate: {
+            antibiotics?: components["schemas"]["AntibioticResult"][];
+            organism: string;
+            /** @description Colony count or how much grew ("> 10^5 CFU/mL"). */
+            quantity?: string | null;
+            /** @description Resistance found: ESBL, MRSA, a carbapenemase. */
+            resistance?: string | null;
+        };
         Journal: {
             description: string;
             /** Format: date */
@@ -7693,6 +7913,58 @@ export interface components {
             }[];
         };
         /** @description Wrapper for list responses, leaving room for a cursor later. */
+        List_Study: {
+            items: {
+                /** Format: int32 */
+                age_years: number;
+                cancelled_reason?: string | null;
+                clinical_note?: string | null;
+                draft?: null | components["schemas"]["StudyReport"];
+                /** @description Released reports it replaced, newest first. */
+                earlier_reports: components["schemas"]["StudyReport"][];
+                exam_name: string;
+                /** Format: uuid */
+                id: string;
+                kind: components["schemas"]["StudyKind"];
+                method?: string | null;
+                mrn: string;
+                number: string;
+                /** Format: date-time */
+                ordered_at: string;
+                ordered_by_name: string;
+                /** Format: uuid */
+                patient_id: string;
+                patient_name: string;
+                preparation?: string | null;
+                priority: components["schemas"]["Priority"];
+                /** Format: date-time */
+                received_at?: string | null;
+                received_by_name?: string | null;
+                received_note?: string | null;
+                report?: null | components["schemas"]["StudyReport"];
+                sex: components["schemas"]["Sex"];
+                site?: string | null;
+                specimen: string;
+                status: components["schemas"]["StudyStatus"];
+                unit_name: string;
+                /** Format: uuid */
+                visit_id: string;
+            }[];
+        };
+        /** @description Wrapper for list responses, leaving room for a cursor later. */
+        List_StudyExam: {
+            items: {
+                code: string;
+                /** Format: uuid */
+                id: string;
+                is_active: boolean;
+                kind: components["schemas"]["StudyKind"];
+                name: string;
+                /** Format: uuid */
+                tariff_id?: string | null;
+            }[];
+        };
+        /** @description Wrapper for list responses, leaving room for a cursor later. */
         List_Submission: {
             items: {
                 /** Format: int32 */
@@ -8049,6 +8321,11 @@ export interface components {
         MfaVerifyRequest: {
             /** @description Six-digit TOTP code or a recovery code (`xxxx-xxxx-xxxx`). */
             code: string;
+        };
+        /** @description Names used in earlier reports, to offer while typing. */
+        MicrobiologyTerms: {
+            antibiotics: string[];
+            organisms: string[];
         };
         /**
          * @description DICOM modality codes the facility orders by.
@@ -8958,6 +9235,10 @@ export interface components {
             count: number;
             method: components["schemas"]["PaymentMethod"];
         };
+        ReceiveInput: {
+            /** @description State of the specimen: too little, no fixative, leaking. */
+            note?: string | null;
+        };
         /**
          * @description Who took the drugs at the pharmacy counter.
          * @enum {string}
@@ -9682,6 +9963,120 @@ export interface components {
         };
         /** @enum {string} */
         StoreKind: "warehouse" | "dispensary";
+        Study: {
+            /** Format: int32 */
+            age_years: number;
+            cancelled_reason?: string | null;
+            clinical_note?: string | null;
+            draft?: null | components["schemas"]["StudyReport"];
+            /** @description Released reports it replaced, newest first. */
+            earlier_reports: components["schemas"]["StudyReport"][];
+            exam_name: string;
+            /** Format: uuid */
+            id: string;
+            kind: components["schemas"]["StudyKind"];
+            method?: string | null;
+            mrn: string;
+            number: string;
+            /** Format: date-time */
+            ordered_at: string;
+            ordered_by_name: string;
+            /** Format: uuid */
+            patient_id: string;
+            patient_name: string;
+            preparation?: string | null;
+            priority: components["schemas"]["Priority"];
+            /** Format: date-time */
+            received_at?: string | null;
+            received_by_name?: string | null;
+            received_note?: string | null;
+            report?: null | components["schemas"]["StudyReport"];
+            sex: components["schemas"]["Sex"];
+            site?: string | null;
+            specimen: string;
+            status: components["schemas"]["StudyStatus"];
+            unit_name: string;
+            /** Format: uuid */
+            visit_id: string;
+        };
+        /** @description An examination of the pathology or microbiology laboratory. */
+        StudyExam: {
+            code: string;
+            /** Format: uuid */
+            id: string;
+            is_active: boolean;
+            kind: components["schemas"]["StudyKind"];
+            name: string;
+            /** Format: uuid */
+            tariff_id?: string | null;
+        };
+        StudyExamInput: {
+            code: string;
+            is_active?: boolean;
+            /** @description Kind and code are ignored when changing an examination. */
+            kind: components["schemas"]["StudyKind"];
+            name: string;
+            /** Format: uuid */
+            tariff_id?: string | null;
+        };
+        /** @description What a report says, by kind of study. */
+        StudyFindings: {
+            /** @enum {string} */
+            kind: "pathology";
+            macroscopic: string;
+            microscopic: string;
+            /** @description Immunohistochemistry and special stains. */
+            stains?: string | null;
+        } | {
+            growth: components["schemas"]["Growth"];
+            isolates?: components["schemas"]["Isolate"][];
+            /** @enum {string} */
+            kind: "microbiology";
+            /** @description Gram, Ziehl-Neelsen, KOH and other direct stains. */
+            microscopy?: string | null;
+        };
+        /** @description One specimen to examine. */
+        StudyInput: {
+            /** @description Clinical information: diagnosis, course, earlier findings. */
+            clinical_note?: string | null;
+            /** Format: uuid */
+            exam_id: string;
+            /** @description How it was taken: eksisi, FNAB, aspirasi. */
+            method?: string | null;
+            /** @description Pathology: the fixative. Microbiology: antibiotics given before. */
+            preparation?: string | null;
+            priority: components["schemas"]["Priority"];
+            /** @description Where it was taken. */
+            site?: string | null;
+            /** @description Jaringan payudara, darah, pus. */
+            specimen: string;
+        };
+        /** @enum {string} */
+        StudyKind: "pathology" | "microbiology";
+        StudyReport: {
+            /** @description Diagnosis or summary. */
+            conclusion?: string | null;
+            correction_reason?: string | null;
+            findings: components["schemas"]["StudyFindings"];
+            /** Format: date-time */
+            released_at?: string | null;
+            released_by_name?: string | null;
+            suggestion?: string | null;
+            /** Format: date-time */
+            written_at: string;
+            written_by_name: string;
+        };
+        StudyReportInput: {
+            conclusion?: string | null;
+            /** @description Required when a released report is replaced. */
+            correction_reason?: string | null;
+            findings: components["schemas"]["StudyFindings"];
+            /** @description Releases the report at once; otherwise it is kept as a draft. */
+            release?: boolean;
+            suggestion?: string | null;
+        };
+        /** @enum {string} */
+        StudyStatus: "ordered" | "received" | "reported" | "cancelled";
         Submission: {
             /** Format: int32 */
             attempts: number;
@@ -9780,6 +10175,8 @@ export interface components {
             /** Format: uuid */
             visit_id: string;
         };
+        /** @enum {string} */
+        Susceptibility: "susceptible" | "intermediate" | "resistant";
         Tariff: {
             /**
              * @description Rupiah as a decimal string with two places, for example "150000.00".
@@ -15547,6 +15944,71 @@ export interface operations {
             };
         };
     };
+    getAntibiogram: {
+        parameters: {
+            query?: {
+                /** @description First day (`YYYY-MM-DD`); the first of this month by default. */
+                from?: string;
+                /** @description Only this specimen, as written on the orders. */
+                specimen?: string;
+                /** @description Last day; today by default. At most 366 days after `from`. */
+                to?: string;
+            };
+            header?: never;
+            path: {
+                facility_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Antibiogram"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    getMicrobiologyTerms: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                facility_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MicrobiologyTerms"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
     listLabOrders: {
         parameters: {
             query?: {
@@ -15773,6 +16235,338 @@ export interface operations {
                 };
             };
             409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    listStudies: {
+        parameters: {
+            query?: {
+                /**
+                 * @description Without dates, every study not yet reported, however old. With
+                 *     dates, the studies ordered in the period, in any state.
+                 */
+                from?: string;
+                kind?: components["schemas"]["StudyKind"];
+                to?: string;
+            };
+            header?: never;
+            path: {
+                facility_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["List_Study"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    getStudy: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                facility_id: string;
+                study_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Study"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    cancelStudy: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                facility_id: string;
+                study_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CancelOrderInput"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Study"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    receiveSpecimen: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                facility_id: string;
+                study_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReceiveInput"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Study"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    reportStudy: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                facility_id: string;
+                study_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["StudyReportInput"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Study"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    listStudyExams: {
+        parameters: {
+            query?: {
+                /** @description Include examinations that are no longer offered. */
+                all?: boolean;
+            };
+            header?: never;
+            path: {
+                facility_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["List_StudyExam"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    createStudyExam: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                facility_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["StudyExamInput"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StudyExam"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    updateStudyExam: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                exam_id: string;
+                facility_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["StudyExamInput"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StudyExam"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            422: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -20239,6 +21033,86 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["LabOrder"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    listVisitStudies: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                facility_id: string;
+                visit_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["List_Study"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    orderStudy: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                facility_id: string;
+                visit_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["StudyInput"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Study"];
                 };
             };
             404: {
