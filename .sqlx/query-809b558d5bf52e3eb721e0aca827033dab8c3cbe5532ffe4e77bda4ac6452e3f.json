@@ -1,0 +1,14 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE finance.payable SET lodging_id = NULL WHERE lodging_id = $1",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "809b558d5bf52e3eb721e0aca827033dab8c3cbe5532ffe4e77bda4ac6452e3f"
+}

@@ -16,6 +16,8 @@ pub struct Account {
     pub name: String,
     pub kind: AccountKind,
     pub is_active: bool,
+    /// Cash in hand or at the bank.
+    pub is_cash: bool,
 }
 
 #[derive(Debug, Deserialize, ToSchema)]
@@ -26,6 +28,9 @@ pub struct AccountInput {
     pub kind: AccountKind,
     #[serde(default = "crate::dto::yes")]
     pub is_active: bool,
+    /// Cash in hand or at the bank; unchanged when left out.
+    #[serde(default)]
+    pub is_cash: Option<bool>,
 }
 
 #[derive(Debug, Serialize, Deserialize, ToSchema)]
@@ -239,6 +244,60 @@ pub struct BalanceSheet {
     #[schema(value_type = String)]
     #[serde(with = "rust_decimal::serde::str")]
     pub liabilities_and_equity_total: Decimal,
+}
+
+#[derive(Debug, Serialize, ToSchema)]
+pub struct CashAccountBalance {
+    pub account_id: Uuid,
+    pub code: String,
+    pub name: String,
+    #[schema(value_type = String)]
+    #[serde(with = "rust_decimal::serde::str")]
+    pub opening: Decimal,
+    #[schema(value_type = String)]
+    #[serde(with = "rust_decimal::serde::str")]
+    pub closing: Decimal,
+}
+
+/// What came in from and went out to one account.
+#[derive(Debug, Serialize, ToSchema)]
+pub struct CashFlowLine {
+    pub account_id: Uuid,
+    pub code: String,
+    pub name: String,
+    pub kind: AccountKind,
+    #[schema(value_type = String)]
+    #[serde(with = "rust_decimal::serde::str")]
+    pub money_in: Decimal,
+    #[schema(value_type = String)]
+    #[serde(with = "rust_decimal::serde::str")]
+    pub money_out: Decimal,
+}
+
+/// The movement of cash: the opening plus what came in less what went out is
+/// the closing.
+#[derive(Debug, Serialize, ToSchema)]
+pub struct CashFlow {
+    #[serde(with = "iso_date")]
+    #[schema(value_type = String, format = Date)]
+    pub from: Date,
+    #[serde(with = "iso_date")]
+    #[schema(value_type = String, format = Date)]
+    pub to: Date,
+    pub accounts: Vec<CashAccountBalance>,
+    pub lines: Vec<CashFlowLine>,
+    #[schema(value_type = String)]
+    #[serde(with = "rust_decimal::serde::str")]
+    pub opening: Decimal,
+    #[schema(value_type = String)]
+    #[serde(with = "rust_decimal::serde::str")]
+    pub money_in: Decimal,
+    #[schema(value_type = String)]
+    #[serde(with = "rust_decimal::serde::str")]
+    pub money_out: Decimal,
+    #[schema(value_type = String)]
+    #[serde(with = "rust_decimal::serde::str")]
+    pub closing: Decimal,
 }
 
 #[derive(Debug, Serialize, ToSchema)]

@@ -1,6 +1,6 @@
 {
   "db_name": "PostgreSQL",
-  "query": "SELECT id, facility_id, code, name, kind, is_active\n         FROM finance.account WHERE facility_id = $1 ORDER BY code",
+  "query": "SELECT id, facility_id, code, name, phone, address, is_active, payment_days\n         FROM pharmacy.supplier WHERE facility_id = $1 AND id = $2",
   "describe": {
     "columns": [
       {
@@ -25,17 +25,28 @@
       },
       {
         "ordinal": 4,
-        "name": "kind",
+        "name": "phone",
         "type_info": "Text"
       },
       {
         "ordinal": 5,
+        "name": "address",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 6,
         "name": "is_active",
         "type_info": "Bool"
+      },
+      {
+        "ordinal": 7,
+        "name": "payment_days",
+        "type_info": "Int2"
       }
     ],
     "parameters": {
       "Left": [
+        "Uuid",
         "Uuid"
       ]
     },
@@ -44,9 +55,11 @@
       false,
       false,
       false,
+      true,
+      true,
       false,
       false
     ]
   },
-  "hash": "994fe92fc53d2baaf8a930e69a8ef4bb8974e5be524921aed372bf2b3da8fa02"
+  "hash": "0db14d69afcb55575ef3555ccdb7240adbbcd4a016f57345daaa28206df1a456"
 }

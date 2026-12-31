@@ -9,6 +9,7 @@
 - [BPJS VClaim: connecting a facility, SEP and control letters](bpjs.md)
 - [Bank payments: virtual accounts, QRIS and reconciliation over SNAP BI](payments.md)
 - [Deposits, receivables, bills to guarantors and cashier shifts](receivables.md)
+- [Payables, the cash book and budgets](payables.md)
 - [Desktop counter, kiosk and their devices](devices.md)
 - [Reports: counting records by anything, ready-made reports](reports.md)
 - [Supplies and purchasing: requests, orders, receipts, stock](supplies.md)

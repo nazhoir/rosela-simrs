@@ -1,0 +1,25 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO finance.payable_payment (id, facility_id, payable_id, number, paid_on, method,\n                account_id, amount, deduction, reference, note, paid_by)\n         VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12)",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid",
+        "Uuid",
+        "Text",
+        "Date",
+        "Text",
+        "Uuid",
+        "Numeric",
+        "Numeric",
+        "Text",
+        "Text",
+        "Uuid"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "7823a5fd494040f94046ee7e42387924cee53b3e0e1dafe07bea85be2993d48c"
+}

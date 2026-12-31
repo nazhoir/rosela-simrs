@@ -1,0 +1,48 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT a.id AS account_id, a.code, a.name,\n                  coalesce(sum(m.debit - m.credit) FILTER (WHERE m.entry_date < $2), 0) AS \"opening!\",\n                  coalesce(sum(m.debit - m.credit), 0) AS \"closing!\"\n           FROM finance.account a\n           LEFT JOIN (SELECT l.account_id, l.debit, l.credit, j.entry_date\n                      FROM finance.journal_line l\n                      JOIN finance.journal j ON j.id = l.journal_id\n                      WHERE j.entry_date <= $3) m ON m.account_id = a.id\n           WHERE a.facility_id = $1 AND a.is_cash\n           GROUP BY a.id, a.code, a.name\n           ORDER BY a.code",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "account_id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 1,
+        "name": "code",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 2,
+        "name": "name",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 3,
+        "name": "opening!",
+        "type_info": "Numeric"
+      },
+      {
+        "ordinal": 4,
+        "name": "closing!",
+        "type_info": "Numeric"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Date",
+        "Date"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      null,
+      null
+    ]
+  },
+  "hash": "e010c77594aba7dcdd474710bad9820cc94b6b76af03f1270500ceb778e0e770"
+}

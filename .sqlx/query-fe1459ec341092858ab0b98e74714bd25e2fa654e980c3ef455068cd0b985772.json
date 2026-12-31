@@ -1,0 +1,17 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE finance.cash_entry SET voided_by = $3, voided_at = now(), void_reason = $4\n         WHERE facility_id = $1 AND id = $2 AND voided_at IS NULL",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid",
+        "Uuid",
+        "Text"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "fe1459ec341092858ab0b98e74714bd25e2fa654e980c3ef455068cd0b985772"
+}

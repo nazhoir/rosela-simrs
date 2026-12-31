@@ -9,7 +9,7 @@ use axum::{Json, Router};
 use http::StatusCode;
 use rosela_app::App;
 use rosela_app::dto::{
-    Account, AccountInput, AccountLedgerQuery, BalanceSheet, CloseInput, FinanceStatus,
+    Account, AccountInput, AccountLedgerQuery, BalanceSheet, CashFlow, CloseInput, FinanceStatus,
     IncomeStatement, Journal, JournalInput, Ledger, List, PeriodQuery, PostingRule,
     PostingRulesInput, ReverseInput, TrialBalance,
 };
@@ -60,6 +60,10 @@ pub fn routes() -> Router<App> {
         .route(
             "/facilities/{facility_id}/finance/reports/balance-sheet",
             get(balance_sheet),
+        )
+        .route(
+            "/facilities/{facility_id}/finance/reports/cash-flow",
+            get(cash_flow),
         )
         .route(
             "/facilities/{facility_id}/finance/reports/ledger",
@@ -296,6 +300,21 @@ pub async fn balance_sheet(
 ) -> ApiResult<Json<BalanceSheet>> {
     Ok(Json(
         uc::balance_sheet(&app, &a.principal, facility_id, &q).await?,
+    ))
+}
+
+/// Where cash came from and went to
+#[utoipa::path(get, path = "/api/v1/facilities/{facility_id}/finance/reports/cash-flow", operation_id = "cashFlow", tag = "finance",
+    params(("facility_id" = Uuid, Path), PeriodQuery),
+    responses((status = 200, body = CashFlow), (status = 403, body = ErrorBody), (status = 422, body = ErrorBody)))]
+pub async fn cash_flow(
+    State(app): State<App>,
+    a: Auth,
+    Path(facility_id): Path<Uuid>,
+    Query(q): Query<PeriodQuery>,
+) -> ApiResult<Json<CashFlow>> {
+    Ok(Json(
+        uc::cash_flow(&app, &a.principal, facility_id, &q).await?,
     ))
 }
 

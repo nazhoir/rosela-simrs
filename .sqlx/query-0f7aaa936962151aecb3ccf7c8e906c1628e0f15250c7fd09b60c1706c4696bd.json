@@ -1,0 +1,133 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT e.id, e.number, e.kind, e.category_id, k.name AS category_name, e.entry_date,\n                  e.amount, e.method, e.account_id, a.name AS \"account_name?\", e.party,\n                  e.description, e.reference, e.request_id, q.number AS \"request_number?\",\n                  u.display_name AS created_by_name, e.created_at, e.voided_at, e.void_reason\n           FROM finance.cash_entry e\n           JOIN finance.cash_category k ON k.id = e.category_id\n           JOIN iam.user_account u ON u.id = e.created_by\n           LEFT JOIN finance.account a ON a.id = e.account_id\n           LEFT JOIN finance.cost_request q ON q.id = e.request_id\n           WHERE e.facility_id = $1 AND ($2::uuid IS NULL OR e.id = $2)\n             AND ($3::date IS NULL OR e.entry_date >= $3)\n             AND ($4::date IS NULL OR e.entry_date <= $4)\n           ORDER BY e.entry_date DESC, e.number DESC\n           LIMIT 2000",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 1,
+        "name": "number",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 2,
+        "name": "kind",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 3,
+        "name": "category_id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 4,
+        "name": "category_name",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 5,
+        "name": "entry_date",
+        "type_info": "Date"
+      },
+      {
+        "ordinal": 6,
+        "name": "amount",
+        "type_info": "Numeric"
+      },
+      {
+        "ordinal": 7,
+        "name": "method",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 8,
+        "name": "account_id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 9,
+        "name": "account_name?",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 10,
+        "name": "party",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 11,
+        "name": "description",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 12,
+        "name": "reference",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 13,
+        "name": "request_id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 14,
+        "name": "request_number?",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 15,
+        "name": "created_by_name",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 16,
+        "name": "created_at",
+        "type_info": "Timestamptz"
+      },
+      {
+        "ordinal": 17,
+        "name": "voided_at",
+        "type_info": "Timestamptz"
+      },
+      {
+        "ordinal": 18,
+        "name": "void_reason",
+        "type_info": "Text"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid",
+        "Date",
+        "Date"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      true,
+      false,
+      true,
+      false,
+      true,
+      true,
+      false,
+      false,
+      false,
+      true,
+      true
+    ]
+  },
+  "hash": "0f7aaa936962151aecb3ccf7c8e906c1628e0f15250c7fd09b60c1706c4696bd"
+}

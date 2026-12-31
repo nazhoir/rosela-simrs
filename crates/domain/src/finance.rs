@@ -47,6 +47,109 @@ code_enum! {
         /// Something owed that no invoice explains: a service or a loan.
         Receivable => "receivable",
         ReceivablePayment => "receivable_payment",
+        /// A debt to a supplier or lender.
+        Payable => "payable",
+        /// A correction of a debt's amount, or its cancellation.
+        PayableChange => "payable_change",
+        PayablePayment => "payable_payment",
+        /// A line of the daily cash book.
+        CashEntry => "cash_entry",
+        CashEntryVoid => "cash_entry_void",
+    }
+}
+
+code_enum! {
+    pub enum PayableKind {
+        /// Goods received from a supplier.
+        Purchase => "purchase",
+        /// Money borrowed.
+        Loan => "loan",
+        /// Another cost that is paid later, such as rent.
+        Expense => "expense",
+    }
+}
+
+code_enum! {
+    /// The goods a purchase was for.
+    pub enum PurchaseDomain {
+        Pharmacy => "pharmacy",
+        General => "general",
+        Kitchen => "kitchen",
+        Asset => "asset",
+    }
+}
+
+code_enum! {
+    pub enum PayableStatus {
+        Open => "open",
+        Settled => "settled",
+        Void => "void",
+    }
+}
+
+code_enum! {
+    /// Invoices a supplier handed in at one time.
+    pub enum LodgingStatus {
+        /// Waiting to be checked.
+        Lodged => "lodged",
+        /// Checked; the invoices may be paid.
+        Validated => "validated",
+        Rejected => "rejected",
+    }
+}
+
+code_enum! {
+    /// How the facility pays.
+    pub enum PayMethod {
+        Cash => "cash",
+        Transfer => "transfer",
+    }
+}
+
+impl PayMethod {
+    pub fn payment_method(self) -> PaymentMethod {
+        match self {
+            PayMethod::Cash => PaymentMethod::Cash,
+            PayMethod::Transfer => PaymentMethod::Transfer,
+        }
+    }
+}
+
+code_enum! {
+    pub enum CostUrgency {
+        Normal => "normal",
+        Urgent => "urgent",
+        Emergency => "emergency",
+    }
+}
+
+code_enum! {
+    pub enum CostRequestStatus {
+        Submitted => "submitted",
+        Approved => "approved",
+        Rejected => "rejected",
+        /// The money was paid out.
+        Paid => "paid",
+        Cancelled => "cancelled",
+    }
+}
+
+code_enum! {
+    pub enum CashKind {
+        Income => "income",
+        Expense => "expense",
+    }
+}
+
+impl CashKind {
+    /// The kinds of account a category of the cash book may point to.
+    /// Capital put in and assets bought pass through it too.
+    pub fn accounts(self) -> &'static [AccountKind] {
+        use AccountKind::{Asset, Equity, Expense, Liability, Revenue};
+        match self {
+            CashKind::Income => &[Revenue, Equity, Liability, Asset],
+            CashKind::Expense => &[Expense, Asset, Equity, Liability],
+        }
     }
 }
 
@@ -66,6 +169,17 @@ pub const SERVICE_INCOME: &str = "receivable.service";
 pub const LOANS: &str = "receivable.loan";
 /// What was written off, or paid on top, when a receivable was settled.
 pub const RECEIVABLE_DIFFERENCE: &str = "receivable.difference";
+/// What is owed to suppliers of goods.
+pub const SUPPLIER_DEBT: &str = "payable.supplier";
+/// What is owed to lenders and others.
+pub const OTHER_DEBT: &str = "payable.other";
+/// What a supplier let off when it was paid.
+pub const PAYABLE_DIFFERENCE: &str = "payable.difference";
+
+/// The posting rule key of goods bought, `purchase.pharmacy`.
+pub fn purchase_key(d: PurchaseDomain) -> String {
+    format!("purchase.{}", d.as_str())
+}
 
 /// Every posting rule key, payment methods first.
 pub fn rule_keys() -> Vec<String> {
@@ -74,6 +188,8 @@ pub fn rule_keys() -> Vec<String> {
         .map(|&m| payment_key(m))
         .chain(LineKind::ALL.iter().map(|&k| line_key(k)))
         .chain([SERVICE_INCOME, LOANS, RECEIVABLE_DIFFERENCE].map(String::from))
+        .chain(PurchaseDomain::ALL.iter().map(|&d| purchase_key(d)))
+        .chain([SUPPLIER_DEBT, OTHER_DEBT, PAYABLE_DIFFERENCE].map(String::from))
         .collect()
 }
 
@@ -83,8 +199,11 @@ pub fn rule_accounts(key: &str) -> &'static [AccountKind] {
     match key {
         // What patients paid in advance is still theirs.
         "payment.deposit" => &[Liability],
-        "line.discount" | RECEIVABLE_DIFFERENCE => &[Revenue, Expense],
+        "line.discount" | RECEIVABLE_DIFFERENCE | PAYABLE_DIFFERENCE => &[Revenue, Expense],
         LOANS => &[Asset],
+        SUPPLIER_DEBT | OTHER_DEBT => &[Liability],
+        // Kept as stock, or written off when bought.
+        _ if key.starts_with("purchase.") => &[Asset, Expense],
         _ if key.starts_with("payment.") => &[Asset],
         _ => &[Revenue],
     }
@@ -153,7 +272,7 @@ pub const BASIC_CHART: &[(&str, &str, AccountKind, &[&str])] = &[
         "1.1.05",
         "Persediaan obat dan BMHP",
         AccountKind::Asset,
-        &[],
+        &["purchase.pharmacy"],
     ),
     (
         "1.1.06",
@@ -167,14 +286,30 @@ pub const BASIC_CHART: &[(&str, &str, AccountKind, &[&str])] = &[
         AccountKind::Asset,
         &["receivable.loan"],
     ),
-    ("1.2.01", "Peralatan medis", AccountKind::Asset, &[]),
-    ("2.1.01", "Utang usaha", AccountKind::Liability, &[]),
+    (
+        "1.2.01",
+        "Peralatan medis",
+        AccountKind::Asset,
+        &["purchase.asset"],
+    ),
+    (
+        "2.1.01",
+        "Utang usaha",
+        AccountKind::Liability,
+        &["payable.supplier"],
+    ),
     ("2.1.02", "Utang jasa medis", AccountKind::Liability, &[]),
     (
         "2.1.03",
         "Uang muka pasien",
         AccountKind::Liability,
         &["payment.deposit"],
+    ),
+    (
+        "2.1.04",
+        "Utang lain-lain",
+        AccountKind::Liability,
+        &["payable.other"],
     ),
     ("3.1.01", "Modal", AccountKind::Equity, &[]),
     (
@@ -231,6 +366,12 @@ pub const BASIC_CHART: &[(&str, &str, AccountKind, &[&str])] = &[
         AccountKind::Revenue,
         &["line.discount", "receivable.difference"],
     ),
+    (
+        "4.9.02",
+        "Potongan pembelian",
+        AccountKind::Revenue,
+        &["payable.difference"],
+    ),
     ("5.1.01", "Beban gaji", AccountKind::Expense, &[]),
     ("5.1.02", "Beban obat dan BMHP", AccountKind::Expense, &[]),
     ("5.1.03", "Beban listrik dan air", AccountKind::Expense, &[]),
@@ -240,7 +381,19 @@ pub const BASIC_CHART: &[(&str, &str, AccountKind, &[&str])] = &[
         AccountKind::Expense,
         &[],
     ),
+    (
+        "5.1.05",
+        "Beban barang umum dan dapur",
+        AccountKind::Expense,
+        &["purchase.general", "purchase.kitchen"],
+    ),
 ];
+
+/// Whether an account of the starting chart holds cash.
+pub fn is_cash(keys: &[&str]) -> bool {
+    keys.iter()
+        .any(|k| matches!(*k, "payment.cash" | "payment.transfer"))
+}
 
 #[cfg(test)]
 mod tests {

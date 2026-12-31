@@ -177,6 +177,22 @@
 					perm: ['billing.receivable.read', 'billing.guarantor.manage']
 				},
 				{
+					href: '/(app)/payables',
+					label: t('nav.payables'),
+					icon: 'payable',
+					perm: ['finance.payable.read', 'finance.payable.manage', 'finance.payable.validate']
+				},
+				{
+					href: '/(app)/cashbook',
+					label: t('nav.cashbook'),
+					icon: 'cashbook',
+					perm: [
+						'finance.cash.manage',
+						'finance.cost_request.create',
+						'finance.cost_request.approve'
+					]
+				},
+				{
 					href: '/(app)/claims',
 					label: t('nav.claims'),
 					icon: 'claim',

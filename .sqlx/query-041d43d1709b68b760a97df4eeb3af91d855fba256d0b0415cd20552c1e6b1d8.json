@@ -1,0 +1,109 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT m.id, m.payable_id, y.number AS payable_number, y.invoice_no,\n                  coalesce(s.name, k.name) AS \"owed_to!\", m.number, m.paid_on, m.method,\n                  a.name AS \"account_name?\", m.amount, m.deduction, m.reference, m.note,\n                  u.display_name AS paid_by_name, m.created_at\n           FROM finance.payable_payment m\n           JOIN finance.payable y ON y.id = m.payable_id\n           JOIN iam.user_account u ON u.id = m.paid_by\n           LEFT JOIN pharmacy.supplier s ON s.id = y.supplier_id\n           LEFT JOIN finance.creditor k ON k.id = y.creditor_id\n           LEFT JOIN finance.account a ON a.id = m.account_id\n           WHERE m.facility_id = $1 AND ($2::uuid IS NULL OR m.payable_id = $2)\n             AND ($3::date IS NULL OR m.paid_on >= $3) AND ($4::date IS NULL OR m.paid_on <= $4)\n           ORDER BY m.paid_on DESC, m.number DESC, y.number\n           LIMIT 2000",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 1,
+        "name": "payable_id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 2,
+        "name": "payable_number",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 3,
+        "name": "invoice_no",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 4,
+        "name": "owed_to!",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 5,
+        "name": "number",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 6,
+        "name": "paid_on",
+        "type_info": "Date"
+      },
+      {
+        "ordinal": 7,
+        "name": "method",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 8,
+        "name": "account_name?",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 9,
+        "name": "amount",
+        "type_info": "Numeric"
+      },
+      {
+        "ordinal": 10,
+        "name": "deduction",
+        "type_info": "Numeric"
+      },
+      {
+        "ordinal": 11,
+        "name": "reference",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 12,
+        "name": "note",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 13,
+        "name": "paid_by_name",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 14,
+        "name": "created_at",
+        "type_info": "Timestamptz"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid",
+        "Date",
+        "Date"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      true,
+      null,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      true,
+      true,
+      false,
+      false
+    ]
+  },
+  "hash": "041d43d1709b68b760a97df4eeb3af91d855fba256d0b0415cd20552c1e6b1d8"
+}

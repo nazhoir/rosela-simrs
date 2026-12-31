@@ -125,12 +125,15 @@
 			await Promise.all([loadStatus(), loadRules()]);
 		}
 	}
-	async function toggleAccount(a: Schemas['Account']) {
+	async function changeAccount(
+		a: Schemas['Account'],
+		change: { is_active?: boolean; is_cash?: boolean }
+	) {
 		const { error } = await api.PUT(
 			'/api/v1/facilities/{facility_id}/finance/accounts/{account_id}',
 			{
 				params: { path: { facility_id, account_id: a.id } },
-				body: { code: a.code, name: a.name, kind: a.kind, is_active: !a.is_active }
+				body: { ...a, ...change }
 			}
 		);
 		if (error) failure = errorText(error);
@@ -234,7 +237,7 @@
 			failure = null;
 			accountDialog?.start();
 		}}
-		ontoggle={toggleAccount}
+		onchange={changeAccount}
 		onrules={() => {
 			failure = null;
 			rulesDialog?.start(rules);

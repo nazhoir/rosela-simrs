@@ -12,11 +12,13 @@ use crate::dto::{
     TransferInput,
 };
 use crate::state::Tx;
+use crate::usecase::payable::{Received, received};
 use crate::{App, AppError, AppResult, RequestMeta};
 use rosela_auth::authz::Principal;
 use rosela_db::repo::core;
 use rosela_db::repo::stock::{self as repo, MovementRow, StoreRow, SupplierRow};
 use rosela_domain::facility::validate_code;
+use rosela_domain::finance::PurchaseDomain;
 use rosela_domain::ids::FacilityId;
 use rosela_domain::permission::codes;
 use rosela_domain::stock::{Lot, MovementKind, StockDocument, StoreKind, allocate_fefo};
@@ -45,6 +47,7 @@ fn supplier_dto(s: SupplierRow) -> Supplier {
         phone: s.phone,
         address: s.address,
         is_active: s.is_active,
+        payment_days: s.payment_days,
     }
 }
 
@@ -133,7 +136,9 @@ pub async fn update_store(
 }
 
 pub async fn list_suppliers(app: &App, p: &Principal, facility: Uuid) -> AppResult<Vec<Supplier>> {
-    p.require(FacilityId(facility), codes::STOCK_READ)?;
+    if !p.can(FacilityId(facility), codes::PAYABLE_READ) {
+        p.require(FacilityId(facility), codes::STOCK_READ)?;
+    }
     let mut tx = app.facility_tx(facility).await?;
     Ok(repo::list_suppliers(&mut tx, facility)
         .await?
@@ -147,6 +152,12 @@ fn fill_supplier(row: &mut SupplierRow, input: &SupplierInput) -> AppResult<()> 
     row.phone = validate::optional("phone", input.phone.as_deref(), 40)?;
     row.address = validate::optional("address", input.address.as_deref(), 500)?;
     row.is_active = input.is_active;
+    if let Some(days) = input.payment_days {
+        if !(0..=365).contains(&days) {
+            return Err(AppError::invalid("payment_days", "billing.days_invalid"));
+        }
+        row.payment_days = days;
+    }
     Ok(())
 }
 
@@ -168,6 +179,7 @@ pub async fn create_supplier(
         phone: None,
         address: None,
         is_active: true,
+        payment_days: 30,
     };
     fill_supplier(&mut row, input)?;
     let mut tx = app.facility_tx(facility).await?;
@@ -405,11 +417,13 @@ pub async fn receive(
         p.user_id.0,
     )
     .await?;
+    let mut total = Decimal::ZERO;
     for item in &input.items {
         let q = quantity("quantity", item.quantity, false)?;
         if item.unit_cost.is_sign_negative() || item.unit_cost.scale() > 2 {
             return Err(AppError::invalid("unit_cost", "billing.amount_invalid"));
         }
+        total += (q * item.unit_cost).round_dp(2);
         let batch_no = validate::required("batch_no", &item.batch_no, 40)?.to_uppercase();
         if item.expiry_date <= today {
             return Err(AppError::invalid("expiry_date", "stock.expiry_passed"));
@@ -443,6 +457,24 @@ pub async fn receive(
         )
         .await?;
     }
+    received(
+        &mut tx,
+        facility,
+        Received {
+            domain: PurchaseDomain::Pharmacy,
+            supplier_id: supplier.id,
+            payment_days: supplier.payment_days,
+            receipt_id: Some(id),
+            document_id: None,
+            number: &no,
+            supplier_name: &supplier.name,
+            invoice_no: Some(&invoice_no),
+            day: input.invoice_date,
+            amount: total,
+            by: p.user_id.0,
+        },
+    )
+    .await?;
     let mut r = audit_for(
         meta,
         p,

@@ -9,6 +9,7 @@
 	import ViewSwitch from '#lib/components/view-switch.svelte';
 	import { formatDate } from '#lib/format.js';
 	import { session } from '#lib/session.svelte.js';
+	import CashFlow from './cash-flow.svelte';
 	import type { Report } from './reports.js';
 
 	let {
@@ -32,6 +33,7 @@
 		['income', 'Laba rugi'],
 		['balance', 'Neraca'],
 		['trial', 'Neraca saldo'],
+		['cash', 'Arus kas'],
 		['ledger', 'Buku besar']
 	] as const;
 	const path = { facility_id: session.facilityId! };
@@ -39,6 +41,7 @@
 	let income = $state<Schemas['IncomeStatement'] | null>(null);
 	let balance = $state<Schemas['BalanceSheet'] | null>(null);
 	let ledger = $state<Schemas['Ledger'] | null>(null);
+	let cash = $state<Schemas['CashFlow'] | null>(null);
 	const netOf = (r: Schemas['BalanceRow']) => Number(r.debit) - Number(r.credit);
 	async function loadReport() {
 		const query = { from, to };
@@ -62,6 +65,13 @@
 				{ params: { path, query } }
 			);
 			balance = data ?? null;
+			if (error) onerror(errorText(error));
+		} else if (report === 'cash') {
+			const { data, error } = await api.GET(
+				'/api/v1/facilities/{facility_id}/finance/reports/cash-flow',
+				{ params: { path, query } }
+			);
+			cash = data ?? null;
 			if (error) onerror(errorText(error));
 		} else if (ledgerAccount) {
 			const { data, error } = await api.GET(
@@ -190,6 +200,8 @@
 			</Table.Body>
 		</Table.Root>
 	</Card>
+{:else if report === 'cash' && cash}
+	<CashFlow flow={cash} />
 {:else if report === 'ledger' && ledger}
 	<Card title="Buku besar {ledger.account.code} {ledger.account.name}">
 		<Table.Root class="w-full text-sm">

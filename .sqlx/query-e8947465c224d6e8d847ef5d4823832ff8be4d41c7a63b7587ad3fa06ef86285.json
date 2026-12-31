@@ -1,0 +1,17 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE finance.cost_request SET status = $4\n         WHERE facility_id = $1 AND id = $2 AND status = $3",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid",
+        "Text",
+        "Text"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "e8947465c224d6e8d847ef5d4823832ff8be4d41c7a63b7587ad3fa06ef86285"
+}
