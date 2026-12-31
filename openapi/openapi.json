@@ -6516,6 +6516,539 @@
         }
       }
     },
+    "/api/v1/facilities/{facility_id}/fee-payments": {
+      "get": {
+        "tags": [
+          "finance"
+        ],
+        "summary": "Fees paid out in a period",
+        "operationId": "listFeePayments",
+        "parameters": [
+          {
+            "name": "facility_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "from",
+            "in": "query",
+            "description": "First day (`YYYY-MM-DD`); the first of this month by default.",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          },
+          {
+            "name": "to",
+            "in": "query",
+            "description": "Last day (`YYYY-MM-DD`); today by default.",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/List_FeePayment"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "finance"
+        ],
+        "summary": "Pay a person's fees of a period",
+        "operationId": "payFees",
+        "parameters": [
+          {
+            "name": "facility_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FeePaymentInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FeePaymentDetail"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/facilities/{facility_id}/fee-payments/{payment_id}": {
+      "get": {
+        "tags": [
+          "finance"
+        ],
+        "summary": "A payment and the shares it covers",
+        "operationId": "getFeePayment",
+        "parameters": [
+          {
+            "name": "facility_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "payment_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FeePaymentDetail"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/facilities/{facility_id}/fee-payments/{payment_id}/void": {
+      "post": {
+        "tags": [
+          "finance"
+        ],
+        "summary": "Cancel a payment; its shares are unpaid again",
+        "operationId": "voidFeePayment",
+        "parameters": [
+          {
+            "name": "facility_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "payment_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FeePaymentVoid"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FeePayment"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/facilities/{facility_id}/fees": {
+      "get": {
+        "tags": [
+          "finance"
+        ],
+        "summary": "Shares of paid invoices that belong to a person",
+        "operationId": "listFees",
+        "parameters": [
+          {
+            "name": "facility_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "from",
+            "in": "query",
+            "description": "The first of the month when left out.",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          },
+          {
+            "name": "to",
+            "in": "query",
+            "description": "Today when left out.",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          },
+          {
+            "name": "part",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "$ref": "#/components/schemas/FeePart"
+            }
+          },
+          {
+            "name": "employee_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "nameless",
+            "in": "query",
+            "description": "Only shares that name nobody.",
+            "required": false,
+            "schema": {
+              "type": "boolean"
+            }
+          },
+          {
+            "name": "unpaid",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/List_Fee"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/facilities/{facility_id}/fees/earned": {
+      "get": {
+        "tags": [
+          "finance"
+        ],
+        "summary": "What each person earned in a period",
+        "operationId": "feesEarned",
+        "parameters": [
+          {
+            "name": "facility_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "from",
+            "in": "query",
+            "description": "First day (`YYYY-MM-DD`); the first of this month by default.",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          },
+          {
+            "name": "to",
+            "in": "query",
+            "description": "Last day (`YYYY-MM-DD`); today by default.",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/List_FeeEarned"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/facilities/{facility_id}/fees/{fee_id}/employee": {
+      "put": {
+        "tags": [
+          "finance"
+        ],
+        "summary": "Name who earned a share",
+        "operationId": "assignFee",
+        "parameters": [
+          {
+            "name": "facility_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "fee_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FeeAssignInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Fee"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/facilities/{facility_id}/fhir/clients": {
       "get": {
         "tags": [
@@ -20845,6 +21378,146 @@
         }
       }
     },
+    "/api/v1/facilities/{facility_id}/tariffs/{tariff_id}": {
+      "get": {
+        "tags": [
+          "facilities"
+        ],
+        "summary": "A tariff, how it is shared and its prices per payer and care class",
+        "operationId": "getTariff",
+        "parameters": [
+          {
+            "name": "facility_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "tariff_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TariffDetail"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "facilities"
+        ],
+        "summary": "Change a tariff, its shares and its prices",
+        "operationId": "updateTariff",
+        "parameters": [
+          {
+            "name": "facility_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "tariff_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TariffInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TariffDetail"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/facilities/{facility_id}/telemetry": {
       "get": {
         "tags": [
@@ -32333,6 +33006,365 @@
           }
         }
       },
+      "Fee": {
+        "type": "object",
+        "description": "A share of a paid invoice line that belongs to a person.",
+        "required": [
+          "id",
+          "fee_date",
+          "part",
+          "amount",
+          "invoice_number",
+          "description",
+          "quantity",
+          "line_amount",
+          "unit_name",
+          "mrn",
+          "patient_name",
+          "payer"
+        ],
+        "properties": {
+          "amount": {
+            "type": "string",
+            "description": "Below zero for one taken back after its invoice was voided.",
+            "example": "150000.00"
+          },
+          "description": {
+            "type": "string"
+          },
+          "employee_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid",
+            "description": "None until someone is named."
+          },
+          "employee_name": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "fee_date": {
+            "type": "string",
+            "format": "date",
+            "description": "The day the invoice was paid."
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "invoice_number": {
+            "type": "string"
+          },
+          "line_amount": {
+            "type": "string",
+            "example": "150000.00"
+          },
+          "mrn": {
+            "type": "string"
+          },
+          "part": {
+            "$ref": "#/components/schemas/FeePart"
+          },
+          "patient_name": {
+            "type": "string"
+          },
+          "payer": {
+            "$ref": "#/components/schemas/Payer"
+          },
+          "payment_number": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "quantity": {
+            "type": "string",
+            "example": "150000.00"
+          },
+          "unit_name": {
+            "type": "string"
+          }
+        }
+      },
+      "FeeAssignInput": {
+        "type": "object",
+        "required": [
+          "employee_id"
+        ],
+        "properties": {
+          "employee_id": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      },
+      "FeeEarned": {
+        "type": "object",
+        "description": "What one person earned in a period.",
+        "required": [
+          "doctor",
+          "nurse",
+          "anaesthetist",
+          "referral",
+          "total",
+          "unpaid"
+        ],
+        "properties": {
+          "anaesthetist": {
+            "type": "string",
+            "example": "150000.00"
+          },
+          "doctor": {
+            "type": "string",
+            "example": "150000.00"
+          },
+          "employee_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid",
+            "description": "None for the shares that name nobody."
+          },
+          "employee_name": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "nurse": {
+            "type": "string",
+            "example": "150000.00"
+          },
+          "referral": {
+            "type": "string",
+            "example": "150000.00"
+          },
+          "total": {
+            "type": "string",
+            "example": "150000.00"
+          },
+          "unpaid": {
+            "type": "string",
+            "example": "150000.00"
+          }
+        }
+      },
+      "FeePart": {
+        "type": "string",
+        "description": "Who or what a share of a tariff is for.",
+        "enum": [
+          "facility",
+          "doctor",
+          "nurse",
+          "anaesthetist",
+          "referral",
+          "consumables",
+          "management",
+          "partner"
+        ]
+      },
+      "FeePayment": {
+        "type": "object",
+        "required": [
+          "id",
+          "number",
+          "employee_id",
+          "employee_name",
+          "period_from",
+          "period_to",
+          "paid_on",
+          "gross",
+          "tax",
+          "net",
+          "method",
+          "paid_by_name",
+          "created_at"
+        ],
+        "properties": {
+          "account_name": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "employee_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "employee_name": {
+            "type": "string"
+          },
+          "gross": {
+            "type": "string",
+            "example": "150000.00"
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "method": {
+            "$ref": "#/components/schemas/PayMethod"
+          },
+          "net": {
+            "type": "string",
+            "example": "150000.00"
+          },
+          "note": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "number": {
+            "type": "string"
+          },
+          "paid_by_name": {
+            "type": "string"
+          },
+          "paid_on": {
+            "type": "string",
+            "format": "date"
+          },
+          "period_from": {
+            "type": "string",
+            "format": "date"
+          },
+          "period_to": {
+            "type": "string",
+            "format": "date"
+          },
+          "reference": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "tax": {
+            "type": "string",
+            "example": "150000.00"
+          },
+          "void_reason": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "voided_at": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          }
+        }
+      },
+      "FeePaymentDetail": {
+        "type": "object",
+        "required": [
+          "payment",
+          "fees"
+        ],
+        "properties": {
+          "fees": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Fee"
+            }
+          },
+          "payment": {
+            "$ref": "#/components/schemas/FeePayment"
+          }
+        }
+      },
+      "FeePaymentInput": {
+        "type": "object",
+        "description": "Pays what a person earned in a period and has not been paid yet.",
+        "required": [
+          "employee_id",
+          "period_from",
+          "period_to",
+          "expected_gross",
+          "method"
+        ],
+        "properties": {
+          "account_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid",
+            "description": "The cash account it goes through; that of the method when left out."
+          },
+          "employee_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "expected_gross": {
+            "type": "string",
+            "description": "The unpaid total that was shown; nothing is paid when it changed.",
+            "example": "150000.00"
+          },
+          "method": {
+            "$ref": "#/components/schemas/PayMethod"
+          },
+          "note": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "paid_on": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date",
+            "description": "Today when left out."
+          },
+          "period_from": {
+            "type": "string",
+            "format": "date"
+          },
+          "period_to": {
+            "type": "string",
+            "format": "date"
+          },
+          "reference": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Required for a transfer."
+          },
+          "tax": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Income tax the facility keeps back.",
+            "example": "150000.00"
+          }
+        }
+      },
+      "FeePaymentVoid": {
+        "type": "object",
+        "required": [
+          "reason"
+        ],
+        "properties": {
+          "reason": {
+            "type": "string"
+          }
+        }
+      },
       "FhirClient": {
         "type": "object",
         "required": [
@@ -34807,7 +35839,11 @@
           "payable_change",
           "payable_payment",
           "cash_entry",
-          "cash_entry_void"
+          "cash_entry_void",
+          "fee",
+          "fee_void",
+          "fee_payment",
+          "fee_payment_void"
         ]
       },
       "KioskIdentify": {
@@ -38288,6 +39324,276 @@
                 },
                 "username": {
                   "type": "string"
+                }
+              }
+            }
+          }
+        }
+      },
+      "List_Fee": {
+        "type": "object",
+        "description": "Wrapper for list responses, leaving room for a cursor later.",
+        "required": [
+          "items"
+        ],
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "description": "A share of a paid invoice line that belongs to a person.",
+              "required": [
+                "id",
+                "fee_date",
+                "part",
+                "amount",
+                "invoice_number",
+                "description",
+                "quantity",
+                "line_amount",
+                "unit_name",
+                "mrn",
+                "patient_name",
+                "payer"
+              ],
+              "properties": {
+                "amount": {
+                  "type": "string",
+                  "description": "Below zero for one taken back after its invoice was voided.",
+                  "example": "150000.00"
+                },
+                "description": {
+                  "type": "string"
+                },
+                "employee_id": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "format": "uuid",
+                  "description": "None until someone is named."
+                },
+                "employee_name": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "fee_date": {
+                  "type": "string",
+                  "format": "date",
+                  "description": "The day the invoice was paid."
+                },
+                "id": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "invoice_number": {
+                  "type": "string"
+                },
+                "line_amount": {
+                  "type": "string",
+                  "example": "150000.00"
+                },
+                "mrn": {
+                  "type": "string"
+                },
+                "part": {
+                  "$ref": "#/components/schemas/FeePart"
+                },
+                "patient_name": {
+                  "type": "string"
+                },
+                "payer": {
+                  "$ref": "#/components/schemas/Payer"
+                },
+                "payment_number": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "quantity": {
+                  "type": "string",
+                  "example": "150000.00"
+                },
+                "unit_name": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      },
+      "List_FeeEarned": {
+        "type": "object",
+        "description": "Wrapper for list responses, leaving room for a cursor later.",
+        "required": [
+          "items"
+        ],
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "description": "What one person earned in a period.",
+              "required": [
+                "doctor",
+                "nurse",
+                "anaesthetist",
+                "referral",
+                "total",
+                "unpaid"
+              ],
+              "properties": {
+                "anaesthetist": {
+                  "type": "string",
+                  "example": "150000.00"
+                },
+                "doctor": {
+                  "type": "string",
+                  "example": "150000.00"
+                },
+                "employee_id": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "format": "uuid",
+                  "description": "None for the shares that name nobody."
+                },
+                "employee_name": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "nurse": {
+                  "type": "string",
+                  "example": "150000.00"
+                },
+                "referral": {
+                  "type": "string",
+                  "example": "150000.00"
+                },
+                "total": {
+                  "type": "string",
+                  "example": "150000.00"
+                },
+                "unpaid": {
+                  "type": "string",
+                  "example": "150000.00"
+                }
+              }
+            }
+          }
+        }
+      },
+      "List_FeePayment": {
+        "type": "object",
+        "description": "Wrapper for list responses, leaving room for a cursor later.",
+        "required": [
+          "items"
+        ],
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "id",
+                "number",
+                "employee_id",
+                "employee_name",
+                "period_from",
+                "period_to",
+                "paid_on",
+                "gross",
+                "tax",
+                "net",
+                "method",
+                "paid_by_name",
+                "created_at"
+              ],
+              "properties": {
+                "account_name": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "created_at": {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                "employee_id": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "employee_name": {
+                  "type": "string"
+                },
+                "gross": {
+                  "type": "string",
+                  "example": "150000.00"
+                },
+                "id": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "method": {
+                  "$ref": "#/components/schemas/PayMethod"
+                },
+                "net": {
+                  "type": "string",
+                  "example": "150000.00"
+                },
+                "note": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "number": {
+                  "type": "string"
+                },
+                "paid_by_name": {
+                  "type": "string"
+                },
+                "paid_on": {
+                  "type": "string",
+                  "format": "date"
+                },
+                "period_from": {
+                  "type": "string",
+                  "format": "date"
+                },
+                "period_to": {
+                  "type": "string",
+                  "format": "date"
+                },
+                "reference": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "tax": {
+                  "type": "string",
+                  "example": "150000.00"
+                },
+                "void_reason": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "voided_at": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "format": "date-time"
                 }
               }
             }
@@ -46756,6 +48062,13 @@
           "display": {
             "type": "string"
           },
+          "doctor_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
+          },
           "id": {
             "type": "string",
             "format": "uuid"
@@ -46765,6 +48078,13 @@
               "string",
               "null"
             ]
+          },
+          "nurse_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
           },
           "quantity": {
             "type": "integer",
@@ -46806,11 +48126,27 @@
             "type": "string",
             "description": "An ICD-9-CM code of the active version, for example \"96.04\"."
           },
+          "doctor_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid",
+            "description": "The doctor who did it; whoever records it, when a doctor, or the\ndoctor of the visit when left out."
+          },
           "note": {
             "type": [
               "string",
               "null"
             ]
+          },
+          "nurse_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid",
+            "description": "The nurse or other staff who did it or assisted; whoever records it,\nwhen not a doctor, when left out."
           },
           "quantity": {
             "type": "integer",
@@ -51640,6 +52976,113 @@
           "consumable",
           "equipment_rental"
         ]
+      },
+      "TariffDetail": {
+        "type": "object",
+        "required": [
+          "tariff",
+          "shares",
+          "prices"
+        ],
+        "properties": {
+          "prices": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TariffPrice"
+            }
+          },
+          "shares": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TariffShare"
+            },
+            "description": "The facility keeps the rest."
+          },
+          "tariff": {
+            "$ref": "#/components/schemas/Tariff"
+          }
+        }
+      },
+      "TariffInput": {
+        "type": "object",
+        "required": [
+          "name",
+          "amount"
+        ],
+        "properties": {
+          "amount": {
+            "type": "string",
+            "example": "150000.00"
+          },
+          "is_active": {
+            "type": "boolean"
+          },
+          "name": {
+            "type": "string"
+          },
+          "prices": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TariffPrice"
+            }
+          },
+          "shares": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TariffShare"
+            }
+          }
+        }
+      },
+      "TariffPrice": {
+        "type": "object",
+        "description": "The price of a tariff for a payer, a care class or both.",
+        "required": [
+          "amount"
+        ],
+        "properties": {
+          "amount": {
+            "type": "string",
+            "example": "150000.00"
+          },
+          "care_class": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/CareClass"
+              }
+            ]
+          },
+          "payer": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/Payer"
+              }
+            ]
+          }
+        }
+      },
+      "TariffShare": {
+        "type": "object",
+        "description": "What a part gets of a tariff's amount.",
+        "required": [
+          "part",
+          "amount"
+        ],
+        "properties": {
+          "amount": {
+            "type": "string",
+            "example": "150000.00"
+          },
+          "part": {
+            "$ref": "#/components/schemas/FeePart"
+          }
+        }
       },
       "TelemetryPreview": {
         "type": "object",

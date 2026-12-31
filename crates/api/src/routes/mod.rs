@@ -13,6 +13,7 @@ pub mod devices;
 pub mod emergency;
 pub mod events;
 pub mod facilities;
+pub mod fee;
 pub mod fhir_api;
 pub mod finance;
 pub mod forms;
@@ -57,6 +58,7 @@ pub fn v1() -> Router<App> {
         audit::routes(),
         auth::routes(),
         billing::routes(),
+        fee::routes(),
         cashbook::routes(),
         payable::routes(),
         cashier::routes(),

@@ -1,6 +1,6 @@
 {
   "db_name": "PostgreSQL",
-  "query": "SELECT id, position, kind, source_id, description, quantity, unit_price, amount\n         FROM billing.invoice_line\n         WHERE facility_id = $1 AND invoice_id = $2 AND removed_at IS NULL\n         ORDER BY position",
+  "query": "SELECT id, position, kind, source_id, description, quantity, unit_price, amount,\n                tariff_id, doctor_id, nurse_id, anaesthetist_id, referrer_id\n         FROM billing.invoice_line\n         WHERE facility_id = $1 AND invoice_id = $2 AND removed_at IS NULL\n         ORDER BY position",
   "describe": {
     "columns": [
       {
@@ -42,6 +42,31 @@
         "ordinal": 7,
         "name": "amount",
         "type_info": "Numeric"
+      },
+      {
+        "ordinal": 8,
+        "name": "tariff_id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 9,
+        "name": "doctor_id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 10,
+        "name": "nurse_id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 11,
+        "name": "anaesthetist_id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 12,
+        "name": "referrer_id",
+        "type_info": "Uuid"
       }
     ],
     "parameters": {
@@ -58,8 +83,13 @@
       false,
       false,
       false,
-      false
+      false,
+      true,
+      true,
+      true,
+      true,
+      true
     ]
   },
-  "hash": "f65b04601757ac9807f674c7cf3e50268d75c64d3d73cc2a254d0481f90b2e30"
+  "hash": "44538acad2960f93c43585ee8f49e7cc7b911bbf76883af252b1741bdb805865"
 }

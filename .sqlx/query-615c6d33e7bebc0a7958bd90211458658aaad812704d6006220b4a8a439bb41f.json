@@ -1,0 +1,15 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE billing.fee SET payment_id = NULL WHERE facility_id = $1 AND payment_id = $2",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "615c6d33e7bebc0a7958bd90211458658aaad812704d6006220b4a8a439bb41f"
+}

@@ -13,6 +13,7 @@ pub mod emergency;
 pub mod emr;
 pub mod error;
 pub mod facility;
+pub mod fee;
 pub mod finance;
 pub mod hr;
 pub mod ids;

@@ -1,0 +1,16 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE billing.fee SET employee_id = $3\n         WHERE facility_id = $1 AND id = $2 AND payment_id IS NULL AND voided_at IS NULL\n           AND amount > 0 AND part IN ('doctor', 'nurse', 'anaesthetist', 'referral')",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid",
+        "Uuid"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "5e4f7c4fea91f2ac0c10e835f73095b6b95b6db50b0ac394c60db58e254116e4"
+}

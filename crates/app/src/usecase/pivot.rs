@@ -29,6 +29,7 @@ fn may_count(p: &Principal, f: FacilityId, d: &Dataset) -> bool {
         Audience::Finance => p.can(f, codes::FINANCE_REPORT),
         Audience::Supplies => p.can(f, codes::SUPPLY_READ),
         Audience::Assets => p.can(f, codes::ASSET_READ),
+        Audience::Fees => p.can(f, codes::FEE_READ) || p.can(f, codes::FINANCE_REPORT),
         Audience::Payables => p.can(f, codes::PAYABLE_READ) || p.can(f, codes::FINANCE_REPORT),
         Audience::Receivables => {
             p.can(f, codes::RECEIVABLE_MANAGE) || p.can(f, codes::FINANCE_REPORT)
@@ -124,6 +125,7 @@ pub async fn report(
             Audience::Assets => codes::ASSET_READ,
             Audience::Receivables => codes::RECEIVABLE_MANAGE,
             Audience::Payables => codes::PAYABLE_READ,
+            Audience::Fees => codes::FEE_READ,
             Audience::Statistics | Audience::Pharmacy => codes::REPORT_STATISTICS,
         };
         p.require(f, needed)?;

@@ -1,0 +1,15 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "DELETE FROM core.tariff_share WHERE facility_id = $1 AND tariff_id = $2",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "833d1697fe97d13728ddf8667fa9c9b39612ddcfd1fe411c8aa012feecec4918"
+}

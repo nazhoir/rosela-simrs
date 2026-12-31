@@ -1,6 +1,6 @@
 {
   "db_name": "PostgreSQL",
-  "query": "SELECT id, facility_id, visit_id, patient_id, code_version, code, display, tariff_id,\n                quantity, note, recorded_at, recorded_by, removed_at, removed_reason\n         FROM emr.procedure WHERE facility_id = $1 AND visit_id = $2\n         ORDER BY recorded_at",
+  "query": "SELECT id, facility_id, visit_id, patient_id, code_version, code, display, tariff_id,\n                doctor_id, nurse_id, quantity, note, recorded_at, recorded_by, removed_at, removed_reason\n         FROM emr.procedure WHERE facility_id = $1 AND visit_id = $2\n         ORDER BY recorded_at",
   "describe": {
     "columns": [
       {
@@ -45,31 +45,41 @@
       },
       {
         "ordinal": 8,
+        "name": "doctor_id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 9,
+        "name": "nurse_id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 10,
         "name": "quantity",
         "type_info": "Int4"
       },
       {
-        "ordinal": 9,
+        "ordinal": 11,
         "name": "note",
         "type_info": "Text"
       },
       {
-        "ordinal": 10,
+        "ordinal": 12,
         "name": "recorded_at",
         "type_info": "Timestamptz"
       },
       {
-        "ordinal": 11,
+        "ordinal": 13,
         "name": "recorded_by",
         "type_info": "Uuid"
       },
       {
-        "ordinal": 12,
+        "ordinal": 14,
         "name": "removed_at",
         "type_info": "Timestamptz"
       },
       {
-        "ordinal": 13,
+        "ordinal": 15,
         "name": "removed_reason",
         "type_info": "Text"
       }
@@ -89,6 +99,8 @@
       false,
       false,
       true,
+      true,
+      true,
       false,
       true,
       false,
@@ -97,5 +109,5 @@
       true
     ]
   },
-  "hash": "7e41259d8c3ce9132c856e8e618a8340fa7b4a052971a97beb9f5b1405cf4d81"
+  "hash": "f78b793f5c4ba7d51fcdad976c334517ae13df77a72876c77d172f8ec41f1cce"
 }

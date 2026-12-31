@@ -13,6 +13,8 @@ export function ruleLabel(key: string): string {
 /** The kinds of account a posting rule may point to, as the server checks. */
 export function ruleAccounts(key: string): string[] {
 	if (key === 'payment.deposit') return ['liability'];
+	if (key === 'fee.expense') return ['expense'];
+	if (key.startsWith('fee.')) return ['liability'];
 	if (key === 'payable.supplier' || key === 'payable.other') return ['liability'];
 	if (['line.discount', 'receivable.difference', 'payable.difference'].includes(key))
 		return ['revenue', 'expense'];

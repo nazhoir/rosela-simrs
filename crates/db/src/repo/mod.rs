@@ -10,6 +10,7 @@ pub mod claim;
 pub mod core;
 pub mod emergency;
 pub mod emr;
+pub mod fee;
 pub mod fhir;
 pub mod finance;
 pub mod forms;

@@ -55,6 +55,12 @@ code_enum! {
         /// A line of the daily cash book.
         CashEntry => "cash_entry",
         CashEntryVoid => "cash_entry_void",
+        /// The fees earned on a paid invoice.
+        Fee => "fee",
+        FeeVoid => "fee_void",
+        /// Fees paid to an employee.
+        FeePayment => "fee_payment",
+        FeePaymentVoid => "fee_payment_void",
     }
 }
 
@@ -175,6 +181,14 @@ pub const SUPPLIER_DEBT: &str = "payable.supplier";
 pub const OTHER_DEBT: &str = "payable.other";
 /// What a supplier let off when it was paid.
 pub const PAYABLE_DIFFERENCE: &str = "payable.difference";
+/// What employees earn on services.
+pub const FEE_EXPENSE: &str = "fee.expense";
+/// Fees earned and not paid out yet.
+pub const FEE_PAYABLE: &str = "fee.payable";
+/// What the owners of shared equipment get.
+pub const FEE_PARTNER: &str = "fee.partner";
+/// Income tax kept back from fees.
+pub const FEE_TAX: &str = "fee.tax";
 
 /// The posting rule key of goods bought, `purchase.pharmacy`.
 pub fn purchase_key(d: PurchaseDomain) -> String {
@@ -190,6 +204,7 @@ pub fn rule_keys() -> Vec<String> {
         .chain([SERVICE_INCOME, LOANS, RECEIVABLE_DIFFERENCE].map(String::from))
         .chain(PurchaseDomain::ALL.iter().map(|&d| purchase_key(d)))
         .chain([SUPPLIER_DEBT, OTHER_DEBT, PAYABLE_DIFFERENCE].map(String::from))
+        .chain([FEE_EXPENSE, FEE_PAYABLE, FEE_PARTNER, FEE_TAX].map(String::from))
         .collect()
 }
 
@@ -201,7 +216,8 @@ pub fn rule_accounts(key: &str) -> &'static [AccountKind] {
         "payment.deposit" => &[Liability],
         "line.discount" | RECEIVABLE_DIFFERENCE | PAYABLE_DIFFERENCE => &[Revenue, Expense],
         LOANS => &[Asset],
-        SUPPLIER_DEBT | OTHER_DEBT => &[Liability],
+        SUPPLIER_DEBT | OTHER_DEBT | FEE_PAYABLE | FEE_PARTNER | FEE_TAX => &[Liability],
+        FEE_EXPENSE => &[Expense],
         // Kept as stock, or written off when bought.
         _ if key.starts_with("purchase.") => &[Asset, Expense],
         _ if key.starts_with("payment.") => &[Asset],
@@ -298,7 +314,12 @@ pub const BASIC_CHART: &[(&str, &str, AccountKind, &[&str])] = &[
         AccountKind::Liability,
         &["payable.supplier"],
     ),
-    ("2.1.02", "Utang jasa medis", AccountKind::Liability, &[]),
+    (
+        "2.1.02",
+        "Utang jasa medis",
+        AccountKind::Liability,
+        &["fee.payable"],
+    ),
     (
         "2.1.03",
         "Uang muka pasien",
@@ -310,6 +331,18 @@ pub const BASIC_CHART: &[(&str, &str, AccountKind, &[&str])] = &[
         "Utang lain-lain",
         AccountKind::Liability,
         &["payable.other"],
+    ),
+    (
+        "2.1.05",
+        "Utang bagi hasil KSO",
+        AccountKind::Liability,
+        &["fee.partner"],
+    ),
+    (
+        "2.1.06",
+        "Utang pajak penghasilan",
+        AccountKind::Liability,
+        &["fee.tax"],
     ),
     ("3.1.01", "Modal", AccountKind::Equity, &[]),
     (
@@ -386,6 +419,12 @@ pub const BASIC_CHART: &[(&str, &str, AccountKind, &[&str])] = &[
         "Beban barang umum dan dapur",
         AccountKind::Expense,
         &["purchase.general", "purchase.kitchen"],
+    ),
+    (
+        "5.1.06",
+        "Beban jasa medis",
+        AccountKind::Expense,
+        &["fee.expense"],
     ),
 ];
 

@@ -427,6 +427,8 @@ pub struct ProcedureRow {
     pub code: String,
     pub display: String,
     pub tariff_id: Option<Uuid>,
+    pub doctor_id: Option<Uuid>,
+    pub nurse_id: Option<Uuid>,
     pub quantity: i32,
     pub note: Option<String>,
     pub recorded_at: OffsetDateTime,
@@ -438,8 +440,8 @@ pub struct ProcedureRow {
 pub async fn insert_procedure(c: &mut PgConnection, p: &ProcedureRow) -> sqlx::Result<()> {
     sqlx::query!(
         "INSERT INTO emr.procedure (id, facility_id, visit_id, patient_id, code_version, code,
-                display, tariff_id, quantity, note, recorded_by)
-         VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11)",
+                display, tariff_id, quantity, note, recorded_by, doctor_id, nurse_id)
+         VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13)",
         p.id,
         p.facility_id,
         p.visit_id,
@@ -450,7 +452,9 @@ pub async fn insert_procedure(c: &mut PgConnection, p: &ProcedureRow) -> sqlx::R
         p.tariff_id,
         p.quantity,
         p.note,
-        p.recorded_by
+        p.recorded_by,
+        p.doctor_id,
+        p.nurse_id
     )
     .execute(c)
     .await?;
@@ -487,7 +491,7 @@ pub async fn procedures_of_visit(
     sqlx::query_as!(
         ProcedureRow,
         "SELECT id, facility_id, visit_id, patient_id, code_version, code, display, tariff_id,
-                quantity, note, recorded_at, recorded_by, removed_at, removed_reason
+                doctor_id, nurse_id, quantity, note, recorded_at, recorded_by, removed_at, removed_reason
          FROM emr.procedure WHERE facility_id = $1 AND visit_id = $2
          ORDER BY recorded_at",
         facility_id,

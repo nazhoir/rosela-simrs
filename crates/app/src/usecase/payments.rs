@@ -644,6 +644,9 @@ async fn settle(tx: &mut Tx, facility: Uuid, r: &RequestRow) -> AppResult<()> {
         )
         .await?;
         bill::mark_paid(tx, facility, r.invoice_id).await?;
+        if let Some(inv) = bill::get_invoice(tx, facility, r.invoice_id).await? {
+            super::fee::accrue(tx, facility, &inv).await?;
+        }
         crate::usecase::finance::queue_invoice(tx, facility, r.invoice_id, "paid").await?;
     }
     repo::mark_request_paid(tx, facility, r.id, !fits).await?;

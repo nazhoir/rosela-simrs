@@ -503,22 +503,33 @@ pub async fn terms(
     Ok((organisms, antibiotics))
 }
 
-/// Studies with a tariff, not cancelled, for the cashier: id, name, price.
+/// Studies with a tariff, not cancelled, for the cashier. The doctor is
+/// whoever released the report, the responsible doctor until then.
 pub async fn charges(
     c: &mut PgConnection,
     facility_id: Uuid,
     visit_id: Uuid,
-) -> sqlx::Result<Vec<(Uuid, String, rust_decimal::Decimal)>> {
-    Ok(sqlx::query!(
-        "SELECT s.id, t.name, t.amount FROM lab.study s JOIN core.tariff t ON t.id = s.tariff_id
-         WHERE s.facility_id = $1 AND s.visit_id = $2 AND s.status <> 'cancelled'
-         ORDER BY s.ordered_at",
+) -> sqlx::Result<Vec<super::billing::Charge>> {
+    sqlx::query_as!(
+        super::billing::Charge,
+        r#"SELECT s.id AS source_id, t.name AS description, 1::numeric AS "quantity!",
+                  t.amount AS unit_price, t.id AS "tariff_id?",
+                  coalesce(
+                      (SELECT iam.employee_of(r.facility_id, coalesce(r.released_by, r.written_by))
+                       FROM lab.study_report r WHERE r.study_id = s.id
+                       ORDER BY r.written_at DESC LIMIT 1),
+                      (SELECT l.employee_id FROM core.service_lead l
+                       WHERE l.facility_id = s.facility_id AND l.service = s.kind)
+                  ) AS doctor_id,
+                  iam.employee_of(s.facility_id, s.received_by) AS nurse_id,
+                  NULL::uuid AS anaesthetist_id,
+                  iam.employee_of(s.facility_id, s.ordered_by) AS referrer_id
+           FROM lab.study s JOIN core.tariff t ON t.id = s.tariff_id
+           WHERE s.facility_id = $1 AND s.visit_id = $2 AND s.status <> 'cancelled'
+           ORDER BY s.ordered_at"#,
         facility_id,
         visit_id
     )
     .fetch_all(c)
-    .await?
-    .into_iter()
-    .map(|r| (r.id, r.name, r.amount))
-    .collect())
+    .await
 }

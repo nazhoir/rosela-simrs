@@ -541,6 +541,26 @@ pub async fn admission_state(
     .map(|d| d.is_none()))
 }
 
+/// The doctor in charge of an admission and the one who sent the patient
+/// in from an outpatient or emergency visit.
+pub async fn doctors_of(
+    c: &mut PgConnection,
+    facility_id: Uuid,
+    visit_id: Uuid,
+) -> sqlx::Result<Option<(Uuid, Option<Uuid>)>> {
+    Ok(sqlx::query!(
+        r#"SELECT a.attending_id, o.practitioner_id AS "sender_id?"
+           FROM inpatient.admission a
+           LEFT JOIN visit.visit o ON o.id = a.origin_visit_id
+           WHERE a.facility_id = $1 AND a.visit_id = $2"#,
+        facility_id,
+        visit_id
+    )
+    .fetch_optional(c)
+    .await?
+    .map(|r| (r.attending_id, r.sender_id)))
+}
+
 /// True when another admission already came from this visit.
 pub async fn origin_taken(
     c: &mut PgConnection,
@@ -726,15 +746,16 @@ pub async fn stays_of(
 // ----- charges -----------------------------------------------------------------------
 
 /// Calendar days on which a doctor (doctor, specialist or dentist) signed a
-/// CPPT note for the visit, in the facility's time zone, with the doctor.
+/// CPPT note for the visit, in the facility's time zone, with the doctor's
+/// name and, when their account is linked to one, employee.
 pub async fn doctor_visit_days(
     c: &mut PgConnection,
     facility_id: Uuid,
     visit_id: Uuid,
-) -> sqlx::Result<Vec<(Date, String)>> {
+) -> sqlx::Result<Vec<(Date, String, Option<Uuid>)>> {
     let rows = sqlx::query!(
         r#"SELECT DISTINCT (n.signed_at AT TIME ZONE f.time_zone)::date AS "day!",
-                  n.author_name
+                  n.author_name, iam.employee_of(n.facility_id, n.author_id) AS employee_id
            FROM emr.progress_note n
            JOIN core.facility f ON f.id = n.facility_id
            WHERE n.facility_id = $1 AND n.visit_id = $2 AND n.status = 'signed'
@@ -745,7 +766,10 @@ pub async fn doctor_visit_days(
     )
     .fetch_all(c)
     .await?;
-    Ok(rows.into_iter().map(|r| (r.day, r.author_name)).collect())
+    Ok(rows
+        .into_iter()
+        .map(|r| (r.day, r.author_name, r.employee_id))
+        .collect())
 }
 
 // ----- emergency patients waiting for a bed ------------------------------------------

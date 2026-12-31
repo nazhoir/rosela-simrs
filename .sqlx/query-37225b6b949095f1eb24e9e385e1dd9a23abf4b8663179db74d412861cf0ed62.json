@@ -1,21 +1,21 @@
 {
   "db_name": "PostgreSQL",
-  "query": "SELECT b.id, t.name, b.number, t.amount\n         FROM surgery.booking b JOIN core.tariff t ON t.id = b.tariff_id\n         WHERE b.facility_id = $1 AND b.visit_id = $2 AND b.status = 'completed'\n         ORDER BY b.ended_at",
+  "query": "SELECT tariff_id, payer, care_class, amount FROM core.tariff_price\n         WHERE facility_id = $1 AND ($2::uuid[] IS NULL OR tariff_id = ANY($2))\n         ORDER BY tariff_id, payer NULLS FIRST, care_class NULLS FIRST",
   "describe": {
     "columns": [
       {
         "ordinal": 0,
-        "name": "id",
+        "name": "tariff_id",
         "type_info": "Uuid"
       },
       {
         "ordinal": 1,
-        "name": "name",
+        "name": "payer",
         "type_info": "Text"
       },
       {
         "ordinal": 2,
-        "name": "number",
+        "name": "care_class",
         "type_info": "Text"
       },
       {
@@ -27,15 +27,15 @@
     "parameters": {
       "Left": [
         "Uuid",
-        "Uuid"
+        "UuidArray"
       ]
     },
     "nullable": [
       false,
-      false,
-      false,
+      true,
+      true,
       false
     ]
   },
-  "hash": "de99bf76034949fe3a8fe8217c630b8feee13389253a53e8582ee753c562ed49"
+  "hash": "37225b6b949095f1eb24e9e385e1dd9a23abf4b8663179db74d412861cf0ed62"
 }

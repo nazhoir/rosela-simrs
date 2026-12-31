@@ -13,6 +13,7 @@ pub mod devices;
 pub mod emergency;
 pub mod events;
 pub mod facilities;
+pub mod fee;
 pub mod fhir_api;
 pub mod finance;
 pub mod forms;

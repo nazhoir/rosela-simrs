@@ -1,0 +1,66 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT x.employee_id, e.full_name AS \"employee_name?\",\n                  coalesce(sum(x.amount) FILTER (WHERE x.part = 'doctor'), 0) AS \"doctor!\",\n                  coalesce(sum(x.amount) FILTER (WHERE x.part = 'nurse'), 0) AS \"nurse!\",\n                  coalesce(sum(x.amount) FILTER (WHERE x.part = 'anaesthetist'), 0)\n                      AS \"anaesthetist!\",\n                  coalesce(sum(x.amount) FILTER (WHERE x.part = 'referral'), 0) AS \"referral!\",\n                  sum(x.amount) AS \"total!\",\n                  coalesce(sum(x.amount) FILTER (WHERE x.payment_id IS NULL), 0) AS \"unpaid!\"\n           FROM billing.fee x LEFT JOIN core.employee e ON e.id = x.employee_id\n           WHERE x.facility_id = $1 AND x.voided_at IS NULL AND x.fee_date BETWEEN $2 AND $3\n             AND x.part IN ('doctor', 'nurse', 'anaesthetist', 'referral')\n           GROUP BY x.employee_id, e.full_name\n           ORDER BY e.full_name NULLS FIRST",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "employee_id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 1,
+        "name": "employee_name?",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 2,
+        "name": "doctor!",
+        "type_info": "Numeric"
+      },
+      {
+        "ordinal": 3,
+        "name": "nurse!",
+        "type_info": "Numeric"
+      },
+      {
+        "ordinal": 4,
+        "name": "anaesthetist!",
+        "type_info": "Numeric"
+      },
+      {
+        "ordinal": 5,
+        "name": "referral!",
+        "type_info": "Numeric"
+      },
+      {
+        "ordinal": 6,
+        "name": "total!",
+        "type_info": "Numeric"
+      },
+      {
+        "ordinal": 7,
+        "name": "unpaid!",
+        "type_info": "Numeric"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Date",
+        "Date"
+      ]
+    },
+    "nullable": [
+      true,
+      false,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null
+    ]
+  },
+  "hash": "8d7fe1499a0c328905d9b6ebccf5ea49ef0adf1bbbaf870a0508f742a70534af"
+}

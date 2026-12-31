@@ -1,0 +1,121 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT y.id, y.number, y.employee_id, e.full_name AS employee_name, y.period_from,\n                  y.period_to, y.paid_on, y.gross, y.tax, y.method, a.name AS \"account_name?\",\n                  y.reference, y.note, u.display_name AS paid_by_name, y.created_at, y.voided_at,\n                  y.void_reason\n           FROM finance.fee_payment y\n           JOIN core.employee e ON e.id = y.employee_id\n           JOIN iam.user_account u ON u.id = y.paid_by\n           LEFT JOIN finance.account a ON a.id = y.account_id\n           WHERE y.facility_id = $1 AND ($2::uuid IS NULL OR y.id = $2)\n             AND ($3::date IS NULL OR y.paid_on >= $3) AND ($4::date IS NULL OR y.paid_on <= $4)\n           ORDER BY y.paid_on DESC, y.number DESC\n           LIMIT 2000",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 1,
+        "name": "number",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 2,
+        "name": "employee_id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 3,
+        "name": "employee_name",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 4,
+        "name": "period_from",
+        "type_info": "Date"
+      },
+      {
+        "ordinal": 5,
+        "name": "period_to",
+        "type_info": "Date"
+      },
+      {
+        "ordinal": 6,
+        "name": "paid_on",
+        "type_info": "Date"
+      },
+      {
+        "ordinal": 7,
+        "name": "gross",
+        "type_info": "Numeric"
+      },
+      {
+        "ordinal": 8,
+        "name": "tax",
+        "type_info": "Numeric"
+      },
+      {
+        "ordinal": 9,
+        "name": "method",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 10,
+        "name": "account_name?",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 11,
+        "name": "reference",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 12,
+        "name": "note",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 13,
+        "name": "paid_by_name",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 14,
+        "name": "created_at",
+        "type_info": "Timestamptz"
+      },
+      {
+        "ordinal": 15,
+        "name": "voided_at",
+        "type_info": "Timestamptz"
+      },
+      {
+        "ordinal": 16,
+        "name": "void_reason",
+        "type_info": "Text"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid",
+        "Date",
+        "Date"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      true,
+      true,
+      false,
+      false,
+      true,
+      true
+    ]
+  },
+  "hash": "eca4ce6e5d8ba4b6863a7de374ab6c3915223df69308a13d7a36710af50a9279"
+}
