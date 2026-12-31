@@ -228,9 +228,13 @@ pub async fn search(
         "
          FROM patient.patient
          WHERE facility_id = $1
-           AND (($2::text IS NOT NULL AND mrn = $2)
-             OR ($3::text IS NOT NULL AND nik = $3)
-             OR ($4::text IS NOT NULL AND full_name ILIKE '%' || $4 || '%'))
+           -- One lookup per identifier, each with its own index.
+           AND id = ANY (ARRAY(
+               SELECT x.id FROM patient.patient x WHERE x.facility_id = $1 AND x.mrn = $2
+               UNION ALL
+               SELECT x.id FROM patient.patient x WHERE x.facility_id = $1 AND x.nik = $3
+               UNION ALL
+               SELECT patient.ids_by_name($1, $4)))
            AND ($5::date IS NULL OR birth_date = $5)
          ORDER BY (mrn = $2 OR nik = $3) DESC NULLS LAST, similarity(full_name, coalesce($4, '')) DESC, full_name
          LIMIT $6",
