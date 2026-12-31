@@ -132,7 +132,7 @@
 	<Field label="Barang" id="domain">
 		<Select id="domain" bind:value={domain}>
 			<option value="">Semua</option>
-			{#each ['pharmacy', 'general', 'kitchen', 'asset'] as d (d)}
+			{#each ['pharmacy', 'general', 'kitchen', 'asset', 'shop'] as d (d)}
 				<option value={d}>{t(`supply.domain.${d}`)}</option>
 			{/each}
 		</Select>

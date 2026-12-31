@@ -106,7 +106,7 @@
 				</Field>
 				<Field label="Barang" id="new-domain">
 					<Select id="new-domain" bind:value={form.domain}>
-						{#each ['pharmacy', 'general', 'kitchen', 'asset'] as d (d)}
+						{#each ['pharmacy', 'general', 'kitchen', 'asset', 'shop'] as d (d)}
 							<option value={d}>{t(`supply.domain.${d}`)}</option>
 						{/each}
 					</Select>

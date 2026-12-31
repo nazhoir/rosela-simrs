@@ -149,7 +149,7 @@
 	<Field label="Jenis" id="kind">
 		<Select id="kind" bind:value={kind}>
 			<option value="">Semua</option>
-			{#each ['invoice', 'service', 'loan', 'drug_sale'] as k (k)}
+			{#each ['invoice', 'service', 'loan', 'drug_sale', 'shop_sale'] as k (k)}
 				<option value={k}>{t(`receivable.kind.${k}`)}</option>
 			{/each}
 		</Select>

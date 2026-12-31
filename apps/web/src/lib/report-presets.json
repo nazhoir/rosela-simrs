@@ -4546,5 +4546,60 @@
 		"dataset": "parking",
 		"rows": ["officer", "day"],
 		"measures": ["vehicles", "value"]
+	},
+	{
+		"group": "Toko",
+		"title": "Penjualan toko per tanggal",
+		"dataset": "shop_sales",
+		"rows": ["day"],
+		"measures": ["documents", "quantity", "sales"]
+	},
+	{
+		"group": "Toko",
+		"title": "Pendapatan toko per petugas",
+		"dataset": "shop_sales",
+		"rows": ["recorded_by", "sale_payment"],
+		"measures": ["documents", "sales"]
+	},
+	{
+		"group": "Toko",
+		"title": "Penjualan toko per barang",
+		"dataset": "shop_sales",
+		"rows": ["item_kind", "item"],
+		"measures": ["quantity", "quantity_returned", "sales"]
+	},
+	{
+		"group": "Toko",
+		"title": "Keuntungan toko per bulan",
+		"dataset": "shop_sales",
+		"rows": ["month"],
+		"measures": ["sales", "cost", "margin"]
+	},
+	{
+		"group": "Toko",
+		"title": "Keuntungan toko per barang",
+		"dataset": "shop_sales",
+		"rows": ["item"],
+		"measures": ["quantity", "sales", "cost", "margin"]
+	},
+	{
+		"group": "Toko",
+		"title": "Belanja anggota toko",
+		"dataset": "shop_sales",
+		"rows": ["member"],
+		"measures": ["documents", "sales"]
+	},
+	{
+		"group": "Toko",
+		"title": "Piutang toko",
+		"dataset": "receivables",
+		"rows": ["debtor_name"],
+		"measures": ["receivables", "amount", "outstanding"],
+		"filters": [
+			{
+				"dimension": "receivable_kind",
+				"values": ["shop_sale"]
+			}
+		]
 	}
 ]

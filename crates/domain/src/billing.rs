@@ -104,6 +104,8 @@ code_enum! {
         Loan => "loan",
         /// Drugs sold without a visit.
         DrugSale => "drug_sale",
+        /// Goods of the facility's shop.
+        ShopSale => "shop_sale",
     }
 }
 

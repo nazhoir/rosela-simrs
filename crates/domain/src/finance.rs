@@ -55,6 +55,8 @@ code_enum! {
         /// Drugs sold without a visit.
         DrugSale => "drug_sale",
         DrugSaleReturn => "drug_sale_return",
+        ShopSale => "shop_sale",
+        ShopSaleReturn => "shop_sale_return",
         /// A line of the daily cash book.
         CashEntry => "cash_entry",
         CashEntryVoid => "cash_entry_void",
@@ -91,6 +93,8 @@ code_enum! {
         General => "general",
         Kitchen => "kitchen",
         Asset => "asset",
+        /// Goods for the facility's shop.
+        Shop => "shop",
     }
 }
 
@@ -180,6 +184,8 @@ pub fn line_key(k: LineKind) -> String {
 
 /// Services billed outside a visit.
 pub const SERVICE_INCOME: &str = "receivable.service";
+/// Goods of the facility's shop.
+pub const SHOP_INCOME: &str = "shop.income";
 /// Money lent and not paid back yet.
 pub const LOANS: &str = "receivable.loan";
 /// What was written off, or paid on top, when a receivable was settled.
@@ -215,7 +221,7 @@ pub fn rule_keys() -> Vec<String> {
         .iter()
         .map(|&m| payment_key(m))
         .chain(LineKind::ALL.iter().map(|&k| line_key(k)))
-        .chain([SERVICE_INCOME, LOANS, RECEIVABLE_DIFFERENCE].map(String::from))
+        .chain([SERVICE_INCOME, SHOP_INCOME, LOANS, RECEIVABLE_DIFFERENCE].map(String::from))
         .chain(PurchaseDomain::ALL.iter().map(|&d| purchase_key(d)))
         .chain([SUPPLIER_DEBT, OTHER_DEBT, PAYABLE_DIFFERENCE].map(String::from))
         .chain([FEE_EXPENSE, FEE_PAYABLE, FEE_PARTNER, FEE_TAX].map(String::from))
@@ -414,7 +420,7 @@ pub const BASIC_CHART: &[(&str, &str, AccountKind, &[&str])] = &[
         "4.1.08",
         "Pendapatan layanan lain",
         AccountKind::Revenue,
-        &["line.extra", "receivable.service"],
+        &["line.extra", "receivable.service", "shop.income"],
     ),
     (
         "4.9.01",
@@ -446,7 +452,7 @@ pub const BASIC_CHART: &[(&str, &str, AccountKind, &[&str])] = &[
         "5.1.05",
         "Beban barang umum dan dapur",
         AccountKind::Expense,
-        &["purchase.general", "purchase.kitchen"],
+        &["purchase.general", "purchase.kitchen", "purchase.shop"],
     ),
     (
         "5.1.06",
