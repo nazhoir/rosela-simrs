@@ -1,0 +1,133 @@
+{
+	"code": "audit_liquid_waste",
+	"title": "Audit pembuangan limbah cair infeksius",
+	"category": "audit",
+	"group": "Audit PPI",
+	"sources": [
+		{
+			"citation": "Permenkes No. 27 Tahun 2017 tentang Pedoman Pencegahan dan Pengendalian Infeksi di Fasilitas Pelayanan Kesehatan"
+		},
+		{
+			"citation": "Permenkes No. 18 Tahun 2020 tentang Pengelolaan Limbah Medis Fasilitas Pelayanan Kesehatan Berbasis Wilayah"
+		}
+	],
+	"sections": [
+		{
+			"title": "Kriteria",
+			"items": [
+				{
+					"id": "ppe",
+					"label": "APD dipakai",
+					"kind": "choice",
+					"options": [
+						{
+							"value": "yes",
+							"label": "Ya"
+						},
+						{
+							"value": "no",
+							"label": "Tidak"
+						},
+						{
+							"value": "na",
+							"label": "Tidak berlaku"
+						}
+					]
+				},
+				{
+					"id": "spoelhoek",
+					"label": "Dibuang di spoelhoek atau saluran ke IPAL",
+					"kind": "choice",
+					"options": [
+						{
+							"value": "yes",
+							"label": "Ya"
+						},
+						{
+							"value": "no",
+							"label": "Tidak"
+						},
+						{
+							"value": "na",
+							"label": "Tidak berlaku"
+						}
+					]
+				},
+				{
+					"id": "no_splash",
+					"label": "Tidak menimbulkan percikan",
+					"kind": "choice",
+					"options": [
+						{
+							"value": "yes",
+							"label": "Ya"
+						},
+						{
+							"value": "no",
+							"label": "Tidak"
+						},
+						{
+							"value": "na",
+							"label": "Tidak berlaku"
+						}
+					]
+				},
+				{
+					"id": "container",
+					"label": "Wadah didisinfeksi setelah dipakai",
+					"kind": "choice",
+					"options": [
+						{
+							"value": "yes",
+							"label": "Ya"
+						},
+						{
+							"value": "no",
+							"label": "Tidak"
+						},
+						{
+							"value": "na",
+							"label": "Tidak berlaku"
+						}
+					]
+				},
+				{
+					"id": "hand_hygiene",
+					"label": "Kebersihan tangan setelahnya",
+					"kind": "choice",
+					"options": [
+						{
+							"value": "yes",
+							"label": "Ya"
+						},
+						{
+							"value": "no",
+							"label": "Tidak"
+						},
+						{
+							"value": "na",
+							"label": "Tidak berlaku"
+						}
+					]
+				},
+				{
+					"id": "note",
+					"label": "Keterangan",
+					"kind": "long_text",
+					"optional": true
+				}
+			]
+		}
+	],
+	"scope": "facility",
+	"measures": [
+		{
+			"id": "compliance",
+			"label": "Kepatuhan",
+			"count": ["ppe", "spoelhoek", "no_splash", "container", "hand_hygiene"],
+			"of": ["ppe", "spoelhoek", "no_splash", "container", "hand_hygiene"],
+			"per": 100,
+			"unit": "%"
+		}
+	]
+}

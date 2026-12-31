@@ -1,0 +1,129 @@
+{
+	"code": "poisoning",
+	"title": "Pengkajian pasien keracunan",
+	"category": "assessment",
+	"group": "Kebutuhan khusus",
+	"sources": [
+		{
+			"citation": "Standar Akreditasi Rumah Sakit, KMK No. HK.01.07/MENKES/1128/2022, bab Pengkajian Pasien"
+		},
+		{
+			"citation": "Permenkes No. 24 Tahun 2022 tentang Rekam Medis"
+		}
+	],
+	"sections": [
+		{
+			"title": "Pajanan",
+			"items": [
+				{
+					"id": "substance",
+					"label": "Zat yang dicurigai",
+					"kind": "text"
+				},
+				{
+					"id": "route",
+					"label": "Jalur",
+					"kind": "choice",
+					"options": [
+						{
+							"value": "oral",
+							"label": "Tertelan"
+						},
+						{
+							"value": "inhaled",
+							"label": "Terhirup"
+						},
+						{
+							"value": "skin",
+							"label": "Kulit"
+						},
+						{
+							"value": "eye",
+							"label": "Mata"
+						},
+						{
+							"value": "injected",
+							"label": "Suntikan"
+						},
+						{
+							"value": "bite",
+							"label": "Gigitan atau sengatan"
+						}
+					]
+				},
+				{
+					"id": "intent",
+					"label": "Kejadian",
+					"kind": "choice",
+					"options": [
+						{
+							"value": "accident",
+							"label": "Tidak sengaja"
+						},
+						{
+							"value": "intentional",
+							"label": "Disengaja"
+						},
+						{
+							"value": "unknown",
+							"label": "Tidak diketahui"
+						}
+					]
+				},
+				{
+					"id": "hours",
+					"label": "Waktu sejak pajanan",
+					"kind": "number",
+					"unit": "jam",
+					"min": 0,
+					"max": 720,
+					"optional": true,
+					"decimals": 1
+				},
+				{
+					"id": "symptoms",
+					"label": "Gejala",
+					"kind": "long_text"
+				}
+			]
+		},
+		{
+			"title": "Penanganan",
+			"items": [
+				{
+					"id": "decontamination",
+					"label": "Dekontaminasi",
+					"kind": "long_text",
+					"optional": true
+				},
+				{
+					"id": "antidote",
+					"label": "Antidotum",
+					"kind": "long_text",
+					"optional": true
+				},
+				{
+					"id": "poison_centre",
+					"label": "Sentra informasi keracunan sudah dihubungi",
+					"kind": "yes_no"
+				},
+				{
+					"id": "plan",
+					"label": "Rencana",
+					"kind": "long_text"
+				}
+			]
+		}
+	],
+	"alerts": [
+		{
+			"when": {
+				"item": "intent",
+				"is": "intentional"
+			},
+			"label": "Pajanan disengaja",
+			"level": "critical",
+			"advice": "Jangan tinggalkan pasien sendirian. Lengkapi pengkajian risiko bunuh diri."
+		}
+	]
+}

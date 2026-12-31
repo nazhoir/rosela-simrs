@@ -1,0 +1,127 @@
+{
+	"code": "case_manager_screening",
+	"title": "Skrining manajer pelayanan pasien",
+	"category": "care",
+	"group": "Manajer pelayanan pasien",
+	"sources": [
+		{
+			"citation": "Standar Akreditasi Rumah Sakit, KMK No. HK.01.07/MENKES/1128/2022, bab Pengkajian Pasien"
+		},
+		{
+			"citation": "Permenkes No. 24 Tahun 2022 tentang Rekam Medis"
+		},
+		{
+			"citation": "Kementerian Kesehatan RI dan Komisi Akreditasi Rumah Sakit. Panduan Praktik Manajer Pelayanan Pasien (MPP). Jakarta: KARS, 2016"
+		}
+	],
+	"sections": [
+		{
+			"title": "Kriteria",
+			"items": [
+				{
+					"id": "age_extreme",
+					"label": "Umur risiko tinggi",
+					"kind": "yes_no"
+				},
+				{
+					"id": "cognition",
+					"label": "Fungsi kognitif rendah",
+					"kind": "yes_no"
+				},
+				{
+					"id": "high_risk",
+					"label": "Risiko tinggi",
+					"kind": "yes_no"
+				},
+				{
+					"id": "complaint",
+					"label": "Potensi komplain tinggi",
+					"kind": "yes_no"
+				},
+				{
+					"id": "chronic",
+					"label": "Penyakit kronis, katastropik atau terminal",
+					"kind": "yes_no"
+				},
+				{
+					"id": "low_function",
+					"label": "Status fungsional rendah, bantuan ADL tinggi",
+					"kind": "yes_no"
+				},
+				{
+					"id": "equipment",
+					"label": "Riwayat memakai alat medis",
+					"kind": "yes_no"
+				},
+				{
+					"id": "mental",
+					"label": "Riwayat gangguan mental, upaya bunuh diri, krisis keluarga atau masalah sosial",
+					"kind": "yes_no"
+				},
+				{
+					"id": "readmission",
+					"label": "Sering masuk IGD atau dirawat ulang",
+					"kind": "yes_no"
+				},
+				{
+					"id": "cost",
+					"label": "Perkiraan biaya tinggi",
+					"kind": "yes_no"
+				},
+				{
+					"id": "payment",
+					"label": "Masalah pembiayaan",
+					"kind": "yes_no"
+				},
+				{
+					"id": "long_stay",
+					"label": "Lama rawat melebihi rata-rata",
+					"kind": "yes_no"
+				},
+				{
+					"id": "discharge",
+					"label": "Rencana pulang berisiko atau perlu kontinuitas pelayanan",
+					"kind": "yes_no"
+				},
+				{
+					"id": "note",
+					"label": "Keterangan",
+					"kind": "long_text",
+					"optional": true
+				}
+			]
+		}
+	],
+	"conclusions": [
+		{
+			"when": {
+				"yes_count": [
+					"age_extreme",
+					"cognition",
+					"high_risk",
+					"complaint",
+					"chronic",
+					"low_function",
+					"equipment",
+					"mental",
+					"readmission",
+					"cost",
+					"payment",
+					"long_stay",
+					"discharge"
+				],
+				"gte": 1
+			},
+			"label": "Perlu dikelola MPP",
+			"level": "moderate",
+			"advice": "Lanjutkan ke evaluasi awal MPP."
+		},
+		{
+			"when": {
+				"otherwise": true
+			},
+			"label": "Belum perlu dikelola MPP",
+			"level": "normal"
+		}
+	]
+}

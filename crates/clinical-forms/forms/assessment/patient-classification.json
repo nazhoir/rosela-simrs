@@ -1,0 +1,83 @@
+{
+	"code": "patient_classification",
+	"title": "Klasifikasi pasien rawat inap",
+	"category": "assessment",
+	"group": "Fungsi",
+	"series": true,
+	"sources": [
+		{
+			"citation": "Departemen Kesehatan RI. Standar Tenaga Keperawatan di Rumah Sakit. Jakarta: Direktorat Pelayanan Keperawatan, 2005"
+		}
+	],
+	"sections": [
+		{
+			"title": "Tingkat ketergantungan",
+			"items": [
+				{
+					"id": "category",
+					"label": "Tingkat perawatan",
+					"kind": "choice",
+					"options": [
+						{
+							"value": "minimal",
+							"label": "Minimal, sebagian besar mandiri"
+						},
+						{
+							"value": "partial",
+							"label": "Parsial, sebagian dibantu"
+						},
+						{
+							"value": "total",
+							"label": "Total, semua dibantu"
+						},
+						{
+							"value": "intensive",
+							"label": "Intensif, dipantau terus-menerus"
+						}
+					]
+				},
+				{
+					"id": "note",
+					"label": "Keterangan",
+					"kind": "long_text",
+					"optional": true
+				}
+			]
+		}
+	],
+	"conclusions": [
+		{
+			"when": {
+				"item": "category",
+				"is": "intensive"
+			},
+			"label": "Perawatan intensif",
+			"level": "critical",
+			"advice": "Pastikan ruang dan tenaga sesuai."
+		},
+		{
+			"when": {
+				"item": "category",
+				"is": "total"
+			},
+			"label": "Perawatan total",
+			"level": "high",
+			"advice": "Pastikan tenaga sesuai."
+		},
+		{
+			"when": {
+				"item": "category",
+				"is": "partial"
+			},
+			"label": "Perawatan parsial",
+			"level": "moderate"
+		},
+		{
+			"when": {
+				"otherwise": true
+			},
+			"label": "Perawatan minimal",
+			"level": "normal"
+		}
+	]
+}

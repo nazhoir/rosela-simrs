@@ -1,0 +1,118 @@
+{
+	"code": "fall_older",
+	"title": "Risiko jatuh lansia (Timed Up and Go)",
+	"category": "assessment",
+	"group": "Risiko jatuh",
+	"applies": {
+		"min_age_months": 720
+	},
+	"sources": [
+		{
+			"citation": "CDC STEADI. Assessment: Timed Up & Go (TUG)",
+			"url": "https://www.cdc.gov/steadi/media/pdfs/STEADI-Assessment-TUG-508.pdf"
+		},
+		{
+			"citation": "Podsiadlo D, Richardson S. The timed \"Up & Go\". J Am Geriatr Soc 1991;39:142-148",
+			"url": "https://pubmed.ncbi.nlm.nih.gov/1991946/"
+		}
+	],
+	"sections": [
+		{
+			"title": "Pertanyaan",
+			"items": [
+				{
+					"id": "fallen",
+					"label": "Pernah jatuh dalam setahun terakhir",
+					"kind": "yes_no"
+				},
+				{
+					"id": "unsteady",
+					"label": "Merasa tidak stabil saat berdiri atau berjalan",
+					"kind": "yes_no"
+				},
+				{
+					"id": "afraid",
+					"label": "Takut jatuh",
+					"kind": "yes_no"
+				}
+			]
+		},
+		{
+			"title": "Tes berdiri dan berjalan",
+			"items": [
+				{
+					"id": "able",
+					"label": "Pasien bisa menjalani tes",
+					"kind": "yes_no"
+				},
+				{
+					"id": "seconds",
+					"label": "Waktu berdiri dari kursi, berjalan 3 meter, kembali dan duduk",
+					"kind": "number",
+					"unit": "detik",
+					"min": 1,
+					"max": 300,
+					"show_if": {
+						"item": "able",
+						"is": true
+					},
+					"decimals": 1
+				},
+				{
+					"id": "note",
+					"label": "Keterangan",
+					"kind": "long_text",
+					"optional": true
+				}
+			]
+		}
+	],
+	"conclusions": [
+		{
+			"when": {
+				"any": [
+					{
+						"item": "seconds",
+						"gte": 12
+					},
+					{
+						"item": "able",
+						"is": false
+					}
+				]
+			},
+			"label": "Risiko jatuh tinggi",
+			"level": "high",
+			"advice": "Pasang penanda risiko jatuh, dampingi pasien dan terapkan pencegahan jatuh risiko tinggi."
+		},
+		{
+			"when": {
+				"any": [
+					{
+						"item": "fallen",
+						"is": true
+					},
+					{
+						"item": "unsteady",
+						"is": true
+					},
+					{
+						"item": "afraid",
+						"is": true
+					}
+				]
+			},
+			"label": "Risiko jatuh sedang",
+			"level": "moderate",
+			"advice": "Nilai kekuatan, keseimbangan, obat dan lingkungan."
+		},
+		{
+			"when": {
+				"otherwise": true
+			},
+			"label": "Risiko jatuh rendah",
+			"level": "low",
+			"advice": "Beri edukasi pencegahan jatuh."
+		}
+	]
+}

@@ -1,0 +1,55 @@
+{
+	"code": "fall_psychiatric",
+	"title": "Risiko jatuh psikiatri (Edmonson)",
+	"category": "assessment",
+	"group": "Risiko jatuh",
+	"description": "Edmonson Psychiatric Fall Risk Assessment Tool milik penyusunnya. Fasilitas perlu izin pemiliknya untuk memakai lembarnya; di sini hanya skornya yang dicatat.",
+	"licensed": true,
+	"sources": [
+		{
+			"citation": "Edmonson D, dkk. Development of the Edmonson Psychiatric Fall Risk Assessment Tool. Arch Psychiatr Nurs 2011;25:29-36",
+			"url": "https://pubmed.ncbi.nlm.nih.gov/21251599/"
+		}
+	],
+	"sections": [
+		{
+			"title": "Hasil",
+			"hint": "Isi skor dari lembar resmi milik fasilitas.",
+			"items": [
+				{
+					"id": "total_score",
+					"label": "Skor akhir lembar Edmonson",
+					"kind": "number",
+					"unit": "poin",
+					"min": 0,
+					"max": 200
+				},
+				{
+					"id": "note",
+					"label": "Keterangan",
+					"kind": "long_text",
+					"optional": true
+				}
+			]
+		}
+	],
+	"conclusions": [
+		{
+			"when": {
+				"item": "total_score",
+				"gte": 90
+			},
+			"label": "Berisiko jatuh",
+			"level": "high",
+			"advice": "Pasang penanda risiko jatuh, dampingi pasien dan terapkan pencegahan jatuh risiko tinggi."
+		},
+		{
+			"when": {
+				"otherwise": true
+			},
+			"label": "Risiko jatuh rendah",
+			"level": "low",
+			"advice": "Terapkan pencegahan jatuh standar."
+		}
+	]
+}

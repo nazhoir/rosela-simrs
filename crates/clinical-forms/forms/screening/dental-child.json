@@ -1,0 +1,162 @@
+{
+	"code": "dental_child",
+	"title": "Skrining gigi dan mulut anak dan remaja",
+	"category": "screening",
+	"group": "Gigi dan mulut",
+	"applies": {
+		"min_age_months": 72,
+		"below_age_months": 216
+	},
+	"sources": [
+		{
+			"citation": "WHO. Oral health surveys: basic methods, fifth edition, 2013"
+		},
+		{
+			"citation": "Permenkes No. 89 Tahun 2015 tentang Upaya Kesehatan Gigi dan Mulut"
+		}
+	],
+	"sections": [
+		{
+			"title": "Kebiasaan",
+			"items": [
+				{
+					"id": "seen_dentist",
+					"label": "Pernah periksa ke dokter gigi",
+					"kind": "yes_no"
+				},
+				{
+					"id": "brush_before_bed",
+					"label": "Sikat gigi pagi dan sebelum tidur",
+					"kind": "yes_no"
+				},
+				{
+					"id": "sweet_snacks",
+					"label": "Sering makan atau minum manis",
+					"kind": "yes_no"
+				}
+			]
+		},
+		{
+			"title": "Pemeriksaan",
+			"items": [
+				{
+					"id": "decayed_teeth",
+					"label": "Gigi berlubang",
+					"kind": "number",
+					"unit": "gigi",
+					"min": 0,
+					"max": 32
+				},
+				{
+					"id": "missing_teeth",
+					"label": "Gigi hilang karena berlubang atau goyang",
+					"kind": "number",
+					"unit": "gigi",
+					"min": 0,
+					"max": 32
+				},
+				{
+					"id": "filled_teeth",
+					"label": "Gigi ditambal",
+					"kind": "number",
+					"unit": "gigi",
+					"min": 0,
+					"max": 32
+				},
+				{
+					"id": "calculus",
+					"label": "Karang gigi",
+					"kind": "yes_no"
+				},
+				{
+					"id": "gum_bleeding",
+					"label": "Gusi mudah berdarah",
+					"kind": "yes_no"
+				},
+				{
+					"id": "loose_teeth",
+					"label": "Gigi goyang",
+					"kind": "yes_no"
+				},
+				{
+					"id": "lesion",
+					"label": "Sariawan, bercak putih atau merah, atau benjolan yang tidak sembuh lebih dari 2 minggu",
+					"kind": "yes_no"
+				},
+				{
+					"id": "malocclusion",
+					"label": "Gigi depan tidak teratur sampai mengganggu makan atau penampilan",
+					"kind": "yes_no"
+				},
+				{
+					"id": "note",
+					"label": "Keterangan",
+					"kind": "long_text",
+					"optional": true
+				}
+			]
+		}
+	],
+	"conclusions": [
+		{
+			"when": {
+				"item": "lesion",
+				"is": true
+			},
+			"label": "Kelainan jaringan mulut",
+			"level": "critical",
+			"advice": "Rujuk ke dokter gigi spesialis penyakit mulut untuk menyingkirkan keganasan."
+		},
+		{
+			"when": {
+				"any": [
+					{
+						"item": "decayed_teeth",
+						"gte": 1
+					},
+					{
+						"item": "loose_teeth",
+						"is": true
+					}
+				]
+			},
+			"label": "Perlu perawatan gigi",
+			"level": "high",
+			"advice": "Rujuk ke dokter gigi."
+		},
+		{
+			"when": {
+				"any": [
+					{
+						"item": "calculus",
+						"is": true
+					},
+					{
+						"item": "gum_bleeding",
+						"is": true
+					}
+				]
+			},
+			"label": "Radang gusi atau karang gigi",
+			"level": "moderate",
+			"advice": "Anjurkan pembersihan karang gigi."
+		},
+		{
+			"when": {
+				"item": "malocclusion",
+				"is": true
+			},
+			"label": "Gigi tidak teratur",
+			"level": "moderate",
+			"advice": "Konsultasikan perawatan ortodonti."
+		},
+		{
+			"when": {
+				"otherwise": true
+			},
+			"label": "Gigi dan mulut sehat",
+			"level": "normal",
+			"advice": "Periksa ke dokter gigi setiap 6 bulan."
+		}
+	]
+}

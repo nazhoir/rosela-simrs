@@ -1,0 +1,220 @@
+{
+	"code": "procedure_consent",
+	"title": "Persetujuan atau penolakan tindakan kedokteran",
+	"category": "consent",
+	"group": "Persetujuan dan pernyataan",
+	"author": "doctor",
+	"sources": [
+		{
+			"citation": "Permenkes No. 290/MENKES/PER/III/2008 tentang Persetujuan Tindakan Kedokteran"
+		},
+		{
+			"citation": "Standar Akreditasi Rumah Sakit, KMK No. HK.01.07/MENKES/1128/2022, bab Hak Pasien dan Keterlibatan Keluarga"
+		}
+	],
+	"sections": [
+		{
+			"title": "Yang menyatakan",
+			"items": [
+				{
+					"id": "signer",
+					"label": "Yang menyatakan",
+					"kind": "choice",
+					"options": [
+						{
+							"value": "self",
+							"label": "pasien sendiri"
+						},
+						{
+							"value": "spouse",
+							"label": "suami atau istri"
+						},
+						{
+							"value": "parent",
+							"label": "orang tua"
+						},
+						{
+							"value": "child",
+							"label": "anak"
+						},
+						{
+							"value": "guardian",
+							"label": "wali"
+						},
+						{
+							"value": "other",
+							"label": "keluarga lain"
+						}
+					]
+				},
+				{
+					"id": "signer_name",
+					"label": "Nama",
+					"kind": "text"
+				},
+				{
+					"id": "signer_address",
+					"label": "Alamat dan nomor telepon",
+					"kind": "text",
+					"optional": true
+				}
+			]
+		},
+		{
+			"title": "Penjelasan dokter",
+			"items": [
+				{
+					"id": "procedure",
+					"label": "Tindakan",
+					"kind": "text"
+				},
+				{
+					"id": "diagnosis",
+					"label": "Diagnosis",
+					"kind": "text"
+				},
+				{
+					"id": "basis",
+					"label": "Dasar diagnosis dan indikasi",
+					"kind": "long_text",
+					"phrases": "consent"
+				},
+				{
+					"id": "how",
+					"label": "Tata cara dan tujuan",
+					"kind": "long_text"
+				},
+				{
+					"id": "risks",
+					"label": "Risiko dan komplikasi",
+					"kind": "long_text"
+				},
+				{
+					"id": "alternatives",
+					"label": "Alternatif",
+					"kind": "long_text",
+					"optional": true
+				},
+				{
+					"id": "prognosis",
+					"label": "Prognosis",
+					"kind": "long_text",
+					"optional": true
+				},
+				{
+					"id": "cost",
+					"label": "Perkiraan biaya",
+					"kind": "text",
+					"optional": true
+				}
+			]
+		},
+		{
+			"title": "Keputusan",
+			"items": [
+				{
+					"id": "decision",
+					"label": "Keputusan",
+					"kind": "choice",
+					"options": [
+						{
+							"value": "agree",
+							"label": "menyetujui"
+						},
+						{
+							"value": "refuse",
+							"label": "menolak"
+						}
+					]
+				},
+				{
+					"id": "understood",
+					"label": "Penjelasan sudah dipahami dan pertanyaan sudah dijawab",
+					"kind": "yes_no"
+				},
+				{
+					"id": "refusal_reason",
+					"label": "Alasan menolak",
+					"kind": "text",
+					"show_if": {
+						"item": "decision",
+						"is": "refuse"
+					},
+					"optional": true
+				}
+			]
+		}
+	],
+	"conclusions": [
+		{
+			"when": {
+				"item": "decision",
+				"is": "refuse"
+			},
+			"label": "Menolak",
+			"level": "moderate"
+		},
+		{
+			"when": {
+				"otherwise": true
+			},
+			"label": "Menyetujui",
+			"level": "normal"
+		}
+	],
+	"letter": {
+		"paragraphs": [
+			{
+				"text": "Yang menyatakan: {signer_name}, {signer} dari pasien {patient.name}, No. RM {patient.mrn}, lahir {patient.birth_date}."
+			},
+			{
+				"text": "Penjelasan yang diberikan oleh {author.name} tentang {procedure}:"
+			},
+			{
+				"text": "Diagnosis: {diagnosis}"
+			},
+			{
+				"text": "Dasar diagnosis dan indikasi: {basis}"
+			},
+			{
+				"text": "Tata cara dan tujuan: {how}"
+			},
+			{
+				"text": "Risiko dan komplikasi: {risks}"
+			},
+			{
+				"text": "Alternatif: {alternatives}"
+			},
+			{
+				"text": "Prognosis: {prognosis}"
+			},
+			{
+				"text": "Perkiraan biaya: {cost}"
+			},
+			{
+				"text": "Setelah memahami penjelasan di atas, saya {decision} dilakukannya tindakan {procedure}."
+			},
+			{
+				"text": "Saya memahami akibat dari penolakan ini dan bertanggung jawab atasnya.",
+				"when": {
+					"item": "decision",
+					"is": "refuse"
+				}
+			},
+			{
+				"text": "Alasan menolak: {refusal_reason}."
+			}
+		]
+	},
+	"signers": [
+		{
+			"id": "declarant",
+			"label": "Yang menyatakan"
+		},
+		{
+			"id": "witness",
+			"label": "Saksi",
+			"optional": true
+		}
+	]
+}

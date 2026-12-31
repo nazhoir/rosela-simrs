@@ -1,0 +1,265 @@
+{
+	"code": "diabetes",
+	"title": "Skrining diabetes melitus",
+	"category": "screening",
+	"group": "Penyakit tidak menular",
+	"applies": {
+		"min_age_months": 216
+	},
+	"sources": [
+		{
+			"citation": "PERKENI. Pedoman Pengelolaan dan Pencegahan Diabetes Melitus Tipe 2 Dewasa di Indonesia, 2021"
+		},
+		{
+			"citation": "MSD Manual. Diagnostic criteria for diabetes mellitus and prediabetes",
+			"url": "https://www.msdmanuals.com/professional/multimedia/table/diagnostic-criteria-for-diabetes-mellitus-and-prediabetes"
+		}
+	],
+	"sections": [
+		{
+			"title": "Gejala",
+			"items": [
+				{
+					"id": "polyuria",
+					"label": "Sering buang air kecil",
+					"kind": "yes_no"
+				},
+				{
+					"id": "polydipsia",
+					"label": "Sering haus",
+					"kind": "yes_no"
+				},
+				{
+					"id": "polyphagia",
+					"label": "Sering lapar",
+					"kind": "yes_no"
+				},
+				{
+					"id": "weight_loss",
+					"label": "Berat badan turun tanpa sebab",
+					"kind": "yes_no"
+				}
+			]
+		},
+		{
+			"title": "Faktor risiko",
+			"items": [
+				{
+					"id": "known",
+					"label": "Pernah dinyatakan diabetes",
+					"kind": "yes_no"
+				},
+				{
+					"id": "family_history",
+					"label": "Orang tua atau saudara kandung diabetes",
+					"kind": "yes_no"
+				},
+				{
+					"id": "gestational",
+					"label": "Pernah diabetes saat hamil atau melahirkan bayi lebih dari 4 kg",
+					"kind": "yes_no",
+					"show_if": {
+						"sex": "female"
+					}
+				},
+				{
+					"id": "hypertension",
+					"label": "Hipertensi",
+					"kind": "yes_no"
+				},
+				{
+					"id": "smoker",
+					"label": "Merokok",
+					"kind": "yes_no"
+				},
+				{
+					"id": "sweet_food",
+					"label": "Sering makan atau minum manis",
+					"kind": "yes_no"
+				},
+				{
+					"id": "inactive",
+					"label": "Aktivitas fisik kurang dari 150 menit seminggu",
+					"kind": "yes_no"
+				},
+				{
+					"id": "low_fruit",
+					"label": "Kurang makan buah dan sayur",
+					"kind": "yes_no"
+				}
+			]
+		},
+		{
+			"title": "Pemeriksaan",
+			"items": [
+				{
+					"id": "weight",
+					"label": "Berat badan",
+					"kind": "number",
+					"unit": "kg",
+					"min": 1,
+					"max": 350,
+					"vital": "weight",
+					"decimals": 1
+				},
+				{
+					"id": "height",
+					"label": "Tinggi badan",
+					"kind": "number",
+					"unit": "cm",
+					"min": 30,
+					"max": 250,
+					"vital": "height",
+					"decimals": 1
+				},
+				{
+					"id": "bmi",
+					"label": "IMT",
+					"kind": "calculated",
+					"formula": "bmi",
+					"from": ["weight", "height"],
+					"unit": "kg/m²",
+					"decimals": 1
+				},
+				{
+					"id": "fasting_glucose",
+					"label": "Glukosa darah puasa",
+					"kind": "number",
+					"unit": "mg/dL",
+					"min": 10,
+					"max": 1000,
+					"optional": true
+				},
+				{
+					"id": "random_glucose",
+					"label": "Glukosa darah sewaktu",
+					"kind": "number",
+					"unit": "mg/dL",
+					"min": 10,
+					"max": 1500,
+					"optional": true
+				},
+				{
+					"id": "hba1c",
+					"label": "HbA1c",
+					"kind": "number",
+					"unit": "%",
+					"min": 3,
+					"max": 20,
+					"optional": true,
+					"decimals": 1
+				},
+				{
+					"id": "note",
+					"label": "Keterangan",
+					"kind": "long_text",
+					"optional": true
+				}
+			]
+		}
+	],
+	"conclusions": [
+		{
+			"when": {
+				"any": [
+					{
+						"item": "fasting_glucose",
+						"gte": 126
+					},
+					{
+						"item": "hba1c",
+						"gte": 6.5
+					},
+					{
+						"item": "random_glucose",
+						"gte": 200
+					}
+				]
+			},
+			"label": "Suspek diabetes melitus",
+			"level": "high",
+			"advice": "Rujuk ke dokter. Tanpa gejala khas, pastikan dengan pemeriksaan kedua."
+		},
+		{
+			"when": {
+				"any": [
+					{
+						"item": "fasting_glucose",
+						"gte": 100
+					},
+					{
+						"item": "hba1c",
+						"gte": 5.7
+					}
+				]
+			},
+			"label": "Prediabetes",
+			"level": "moderate",
+			"advice": "Ubah gaya hidup dan periksa ulang setiap tahun."
+		},
+		{
+			"when": {
+				"all": [
+					{
+						"not": {
+							"any": [
+								{
+									"item": "fasting_glucose",
+									"gte": 0
+								},
+								{
+									"item": "random_glucose",
+									"gte": 0
+								},
+								{
+									"item": "hba1c",
+									"gte": 0
+								}
+							]
+						}
+					}
+				]
+			},
+			"label": "Glukosa belum diperiksa",
+			"level": "low",
+			"advice": "Periksa glukosa darah."
+		},
+		{
+			"when": {
+				"otherwise": true
+			},
+			"label": "Glukosa normal",
+			"level": "normal",
+			"advice": "Periksa ulang setiap 3 tahun, atau setiap tahun bila ada faktor risiko."
+		}
+	],
+	"alerts": [
+		{
+			"when": {
+				"item": "random_glucose",
+				"lt": 70
+			},
+			"label": "Hipoglikemia",
+			"level": "critical",
+			"advice": "Beri glukosa sekarang dan periksa ulang 15 menit lagi."
+		},
+		{
+			"when": {
+				"item": "random_glucose",
+				"gte": 300
+			},
+			"label": "Glukosa sangat tinggi",
+			"level": "critical",
+			"advice": "Nilai kemungkinan krisis hiperglikemia."
+		},
+		{
+			"when": {
+				"item": "bmi",
+				"gte": 23
+			},
+			"label": "IMT 23 atau lebih",
+			"level": "moderate",
+			"advice": "Faktor risiko diabetes pada orang Asia."
+		}
+	]
+}

@@ -1,0 +1,121 @@
+{
+	"code": "us_breast",
+	"title": "Hasil USG mammae",
+	"category": "examination",
+	"group": "Ultrasonografi",
+	"author": "doctor",
+	"sources": [
+		{
+			"citation": "Standar Akreditasi Rumah Sakit, KMK No. HK.01.07/MENKES/1128/2022, bab Pengkajian Pasien"
+		},
+		{
+			"citation": "Permenkes No. 24 Tahun 2022 tentang Rekam Medis"
+		},
+		{
+			"citation": "American College of Radiology. ACR BI-RADS Atlas, 5th ed. Reston: ACR, 2013"
+		}
+	],
+	"sections": [
+		{
+			"title": "Pemeriksaan",
+			"items": [
+				{
+					"id": "indication",
+					"label": "Indikasi atau diagnosis klinis",
+					"kind": "text"
+				},
+				{
+					"id": "device",
+					"label": "Alat",
+					"kind": "text",
+					"optional": true
+				}
+			]
+		},
+		{
+			"title": "Temuan",
+			"items": [
+				{
+					"id": "right_breast",
+					"label": "Payudara kanan",
+					"kind": "long_text",
+					"optional": true
+				},
+				{
+					"id": "left_breast",
+					"label": "Payudara kiri",
+					"kind": "long_text",
+					"optional": true
+				},
+				{
+					"id": "axilla",
+					"label": "Aksila",
+					"kind": "long_text",
+					"optional": true
+				},
+				{
+					"id": "birads",
+					"label": "Kategori BI-RADS",
+					"kind": "choice",
+					"options": [
+						{
+							"value": "0",
+							"label": "0, perlu pemeriksaan lain"
+						},
+						{
+							"value": "1",
+							"label": "1, normal"
+						},
+						{
+							"value": "2",
+							"label": "2, jinak"
+						},
+						{
+							"value": "3",
+							"label": "3, kemungkinan jinak"
+						},
+						{
+							"value": "4",
+							"label": "4, mencurigakan"
+						},
+						{
+							"value": "5",
+							"label": "5, sangat mencurigakan"
+						},
+						{
+							"value": "6",
+							"label": "6, sudah terbukti ganas"
+						}
+					]
+				}
+			]
+		},
+		{
+			"title": "Kesimpulan",
+			"items": [
+				{
+					"id": "conclusion",
+					"label": "Kesan",
+					"kind": "long_text"
+				},
+				{
+					"id": "recommendation",
+					"label": "Saran",
+					"kind": "long_text",
+					"optional": true
+				}
+			]
+		}
+	],
+	"alerts": [
+		{
+			"when": {
+				"item": "birads",
+				"any_of": ["4", "5"]
+			},
+			"label": "Mencurigakan keganasan",
+			"level": "high",
+			"advice": "Rencanakan biopsi."
+		}
+	]
+}

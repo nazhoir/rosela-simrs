@@ -1,0 +1,421 @@
+{
+	"code": "nursing_outpatient",
+	"title": "Pengkajian awal keperawatan rawat jalan umum",
+	"category": "assessment",
+	"group": "Pengkajian keperawatan",
+	"sources": [
+		{
+			"citation": "Standar Akreditasi Rumah Sakit, KMK No. HK.01.07/MENKES/1128/2022, bab Pengkajian Pasien"
+		},
+		{
+			"citation": "Permenkes No. 24 Tahun 2022 tentang Rekam Medis"
+		}
+	],
+	"sections": [
+		{
+			"title": "Anamnesis keperawatan",
+			"items": [
+				{
+					"id": "informant",
+					"label": "Sumber data",
+					"kind": "choice",
+					"options": [
+						{
+							"value": "patient",
+							"label": "Pasien"
+						},
+						{
+							"value": "family",
+							"label": "Keluarga"
+						},
+						{
+							"value": "other",
+							"label": "Orang lain"
+						}
+					]
+				},
+				{
+					"id": "chief_complaint",
+					"label": "Keluhan utama",
+					"kind": "long_text"
+				},
+				{
+					"id": "history",
+					"label": "Riwayat penyakit",
+					"kind": "long_text",
+					"optional": true
+				},
+				{
+					"id": "medication",
+					"label": "Obat yang sedang dipakai",
+					"kind": "long_text",
+					"optional": true
+				},
+				{
+					"id": "allergy",
+					"label": "Riwayat alergi",
+					"kind": "text",
+					"optional": true
+				}
+			]
+		},
+		{
+			"title": "Tanda vital dan keadaan umum",
+			"items": [
+				{
+					"id": "general_state",
+					"label": "Keadaan umum",
+					"kind": "choice",
+					"options": [
+						{
+							"value": "good",
+							"label": "Baik"
+						},
+						{
+							"value": "moderate",
+							"label": "Tampak sakit sedang"
+						},
+						{
+							"value": "poor",
+							"label": "Tampak sakit berat"
+						}
+					]
+				},
+				{
+					"id": "consciousness",
+					"label": "Kesadaran",
+					"kind": "choice",
+					"options": [
+						{
+							"value": "alert",
+							"label": "Sadar penuh"
+						},
+						{
+							"value": "apathetic",
+							"label": "Apatis"
+						},
+						{
+							"value": "somnolent",
+							"label": "Somnolen"
+						},
+						{
+							"value": "stupor",
+							"label": "Sopor"
+						},
+						{
+							"value": "coma",
+							"label": "Koma"
+						}
+					]
+				},
+				{
+					"id": "systolic",
+					"label": "Tekanan darah sistolik",
+					"kind": "number",
+					"unit": "mmHg",
+					"min": 30,
+					"max": 300,
+					"vital": "systolic",
+					"optional": true
+				},
+				{
+					"id": "diastolic",
+					"label": "Tekanan darah diastolik",
+					"kind": "number",
+					"unit": "mmHg",
+					"min": 10,
+					"max": 200,
+					"vital": "diastolic",
+					"optional": true
+				},
+				{
+					"id": "pulse",
+					"label": "Nadi",
+					"kind": "number",
+					"unit": "x/menit",
+					"min": 10,
+					"max": 300,
+					"vital": "pulse",
+					"optional": true
+				},
+				{
+					"id": "respiratory_rate",
+					"label": "Pernapasan",
+					"kind": "number",
+					"unit": "x/menit",
+					"min": 2,
+					"max": 150,
+					"vital": "respiratory_rate",
+					"optional": true
+				},
+				{
+					"id": "temperature",
+					"label": "Suhu",
+					"kind": "number",
+					"unit": "°C",
+					"min": 25,
+					"max": 45,
+					"vital": "temperature",
+					"optional": true,
+					"decimals": 1
+				},
+				{
+					"id": "spo2",
+					"label": "Saturasi oksigen",
+					"kind": "number",
+					"unit": "%",
+					"min": 30,
+					"max": 100,
+					"vital": "spo2",
+					"optional": true
+				},
+				{
+					"id": "weight",
+					"label": "Berat badan",
+					"kind": "number",
+					"unit": "kg",
+					"min": 1,
+					"max": 350,
+					"vital": "weight",
+					"optional": true,
+					"decimals": 1
+				},
+				{
+					"id": "height",
+					"label": "Tinggi badan",
+					"kind": "number",
+					"unit": "cm",
+					"min": 30,
+					"max": 250,
+					"vital": "height",
+					"optional": true,
+					"decimals": 1
+				},
+				{
+					"id": "bmi",
+					"label": "IMT",
+					"kind": "calculated",
+					"formula": "bmi",
+					"from": ["weight", "height"],
+					"unit": "kg/m²",
+					"decimals": 1
+				}
+			]
+		},
+		{
+			"title": "Nyeri",
+			"items": [
+				{
+					"id": "pain",
+					"label": "Ada nyeri",
+					"kind": "yes_no"
+				},
+				{
+					"id": "pain_score",
+					"label": "Skala nyeri",
+					"kind": "number",
+					"unit": "dari 10",
+					"min": 0,
+					"max": 10,
+					"show_if": {
+						"item": "pain",
+						"is": true
+					}
+				},
+				{
+					"id": "pain_detail",
+					"label": "Lokasi, sifat, pencetus dan lamanya",
+					"kind": "long_text",
+					"show_if": {
+						"item": "pain",
+						"is": true
+					},
+					"optional": true
+				}
+			]
+		},
+		{
+			"title": "Fungsi dan risiko jatuh",
+			"items": [
+				{
+					"id": "mobility",
+					"label": "Aktivitas sehari-hari",
+					"kind": "choice",
+					"options": [
+						{
+							"value": "independent",
+							"label": "Mandiri"
+						},
+						{
+							"value": "assisted",
+							"label": "Perlu bantuan"
+						},
+						{
+							"value": "dependent",
+							"label": "Tergantung penuh"
+						}
+					]
+				},
+				{
+					"id": "unsteady",
+					"label": "Berjalan tidak seimbang atau memakai alat bantu",
+					"kind": "yes_no"
+				},
+				{
+					"id": "fall_history",
+					"label": "Pernah jatuh dalam 3 bulan terakhir",
+					"kind": "yes_no"
+				}
+			]
+		},
+		{
+			"title": "Psikososial, spiritual dan edukasi",
+			"items": [
+				{
+					"id": "emotion",
+					"label": "Keadaan emosi",
+					"kind": "choice",
+					"options": [
+						{
+							"value": "calm",
+							"label": "Tenang"
+						},
+						{
+							"value": "anxious",
+							"label": "Cemas"
+						},
+						{
+							"value": "sad",
+							"label": "Sedih"
+						},
+						{
+							"value": "angry",
+							"label": "Marah"
+						},
+						{
+							"value": "other",
+							"label": "Lainnya"
+						}
+					]
+				},
+				{
+					"id": "lives_with",
+					"label": "Tinggal bersama",
+					"kind": "choice",
+					"options": [
+						{
+							"value": "family",
+							"label": "Keluarga"
+						},
+						{
+							"value": "alone",
+							"label": "Sendiri"
+						},
+						{
+							"value": "other",
+							"label": "Lainnya"
+						}
+					]
+				},
+				{
+					"id": "culture",
+					"label": "Nilai kepercayaan atau kebutuhan spiritual",
+					"kind": "text",
+					"optional": true
+				},
+				{
+					"id": "barriers",
+					"label": "Hambatan belajar",
+					"kind": "multi",
+					"options": [
+						{
+							"value": "none",
+							"label": "Tidak ada"
+						},
+						{
+							"value": "language",
+							"label": "Bahasa"
+						},
+						{
+							"value": "hearing",
+							"label": "Pendengaran"
+						},
+						{
+							"value": "vision",
+							"label": "Penglihatan"
+						},
+						{
+							"value": "cognitive",
+							"label": "Kognitif"
+						},
+						{
+							"value": "emotional",
+							"label": "Emosi"
+						},
+						{
+							"value": "physical",
+							"label": "Fisik"
+						}
+					]
+				},
+				{
+					"id": "interpreter",
+					"label": "Perlu penerjemah",
+					"kind": "yes_no"
+				}
+			]
+		},
+		{
+			"title": "Masalah dan rencana keperawatan",
+			"items": [
+				{
+					"id": "nursing_problems",
+					"label": "Masalah keperawatan",
+					"kind": "phrases",
+					"phrases": "nursing_adult"
+				},
+				{
+					"id": "nursing_plans",
+					"label": "Rencana keperawatan",
+					"kind": "phrases",
+					"phrases": "nursing_adult.plan"
+				},
+				{
+					"id": "plan_note",
+					"label": "Rencana lain",
+					"kind": "long_text",
+					"phrases": "education",
+					"optional": true
+				}
+			]
+		}
+	],
+	"alerts": [
+		{
+			"when": {
+				"item": "pain_score",
+				"gte": 7
+			},
+			"label": "Nyeri berat",
+			"level": "high",
+			"advice": "Laporkan ke dokter dan nilai ulang setelah penanganan."
+		},
+		{
+			"when": {
+				"any": [
+					{
+						"item": "unsteady",
+						"is": true
+					},
+					{
+						"item": "fall_history",
+						"is": true
+					}
+				]
+			},
+			"label": "Berisiko jatuh",
+			"level": "moderate",
+			"advice": "Lakukan pengkajian risiko jatuh yang sesuai umur."
+		}
+	]
+}

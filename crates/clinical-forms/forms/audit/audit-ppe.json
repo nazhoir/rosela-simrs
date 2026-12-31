@@ -1,0 +1,263 @@
+{
+	"code": "audit_ppe",
+	"title": "Audit kepatuhan APD",
+	"category": "audit",
+	"group": "Audit PPI",
+	"sources": [
+		{
+			"citation": "Permenkes No. 27 Tahun 2017 tentang Pedoman Pencegahan dan Pengendalian Infeksi di Fasilitas Pelayanan Kesehatan"
+		}
+	],
+	"sections": [
+		{
+			"title": "Yang diaudit",
+			"items": [
+				{
+					"id": "staff_name",
+					"label": "Nama petugas",
+					"kind": "text"
+				},
+				{
+					"id": "profession",
+					"label": "Profesi",
+					"kind": "choice",
+					"options": [
+						{
+							"value": "doctor",
+							"label": "Dokter"
+						},
+						{
+							"value": "nurse",
+							"label": "Perawat atau bidan"
+						},
+						{
+							"value": "analyst",
+							"label": "Analis"
+						},
+						{
+							"value": "cleaner",
+							"label": "Petugas kebersihan"
+						},
+						{
+							"value": "other",
+							"label": "Lainnya"
+						}
+					]
+				}
+			]
+		},
+		{
+			"title": "Kriteria",
+			"items": [
+				{
+					"id": "gloves",
+					"label": "Sarung tangan sesuai indikasi",
+					"kind": "choice",
+					"options": [
+						{
+							"value": "yes",
+							"label": "Ya"
+						},
+						{
+							"value": "no",
+							"label": "Tidak"
+						},
+						{
+							"value": "na",
+							"label": "Tidak berlaku"
+						}
+					]
+				},
+				{
+					"id": "mask",
+					"label": "Masker sesuai jenis penularan",
+					"kind": "choice",
+					"options": [
+						{
+							"value": "yes",
+							"label": "Ya"
+						},
+						{
+							"value": "no",
+							"label": "Tidak"
+						},
+						{
+							"value": "na",
+							"label": "Tidak berlaku"
+						}
+					]
+				},
+				{
+					"id": "gown",
+					"label": "Gaun atau apron sesuai indikasi",
+					"kind": "choice",
+					"options": [
+						{
+							"value": "yes",
+							"label": "Ya"
+						},
+						{
+							"value": "no",
+							"label": "Tidak"
+						},
+						{
+							"value": "na",
+							"label": "Tidak berlaku"
+						}
+					]
+				},
+				{
+					"id": "eye",
+					"label": "Pelindung mata atau wajah sesuai indikasi",
+					"kind": "choice",
+					"options": [
+						{
+							"value": "yes",
+							"label": "Ya"
+						},
+						{
+							"value": "no",
+							"label": "Tidak"
+						},
+						{
+							"value": "na",
+							"label": "Tidak berlaku"
+						}
+					]
+				},
+				{
+					"id": "cap",
+					"label": "Penutup kepala sesuai indikasi",
+					"kind": "choice",
+					"options": [
+						{
+							"value": "yes",
+							"label": "Ya"
+						},
+						{
+							"value": "no",
+							"label": "Tidak"
+						},
+						{
+							"value": "na",
+							"label": "Tidak berlaku"
+						}
+					]
+				},
+				{
+					"id": "shoes",
+					"label": "Sepatu pelindung sesuai indikasi",
+					"kind": "choice",
+					"options": [
+						{
+							"value": "yes",
+							"label": "Ya"
+						},
+						{
+							"value": "no",
+							"label": "Tidak"
+						},
+						{
+							"value": "na",
+							"label": "Tidak berlaku"
+						}
+					]
+				},
+				{
+					"id": "removal",
+					"label": "APD dilepas dengan urutan benar",
+					"kind": "choice",
+					"options": [
+						{
+							"value": "yes",
+							"label": "Ya"
+						},
+						{
+							"value": "no",
+							"label": "Tidak"
+						},
+						{
+							"value": "na",
+							"label": "Tidak berlaku"
+						}
+					]
+				},
+				{
+					"id": "disposal",
+					"label": "APD dibuang di tempatnya",
+					"kind": "choice",
+					"options": [
+						{
+							"value": "yes",
+							"label": "Ya"
+						},
+						{
+							"value": "no",
+							"label": "Tidak"
+						},
+						{
+							"value": "na",
+							"label": "Tidak berlaku"
+						}
+					]
+				},
+				{
+					"id": "hand_hygiene",
+					"label": "Kebersihan tangan setelah melepas APD",
+					"kind": "choice",
+					"options": [
+						{
+							"value": "yes",
+							"label": "Ya"
+						},
+						{
+							"value": "no",
+							"label": "Tidak"
+						},
+						{
+							"value": "na",
+							"label": "Tidak berlaku"
+						}
+					]
+				},
+				{
+					"id": "note",
+					"label": "Keterangan",
+					"kind": "long_text",
+					"optional": true
+				}
+			]
+		}
+	],
+	"scope": "facility",
+	"measures": [
+		{
+			"id": "compliance",
+			"label": "Kepatuhan",
+			"count": [
+				"gloves",
+				"mask",
+				"gown",
+				"eye",
+				"cap",
+				"shoes",
+				"removal",
+				"disposal",
+				"hand_hygiene"
+			],
+			"of": [
+				"gloves",
+				"mask",
+				"gown",
+				"eye",
+				"cap",
+				"shoes",
+				"removal",
+				"disposal",
+				"hand_hygiene"
+			],
+			"per": 100,
+			"unit": "%"
+		}
+	]
+}

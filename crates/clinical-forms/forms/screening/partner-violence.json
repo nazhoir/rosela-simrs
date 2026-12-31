@@ -1,0 +1,265 @@
+{
+	"code": "partner_violence",
+	"title": "Skrining kekerasan pada perempuan (WAST)",
+	"category": "screening",
+	"group": "Perempuan",
+	"applies": {
+		"sex": "female",
+		"min_age_months": 180
+	},
+	"sources": [
+		{
+			"citation": "Brown JB, dkk. Application of the Woman Abuse Screening Tool (WAST) and WAST-short in the family practice setting. J Fam Pract 2000;49:896-903",
+			"url": "https://pubmed.ncbi.nlm.nih.gov/11052161/"
+		}
+	],
+	"sections": [
+		{
+			"title": "Pertanyaan",
+			"hint": "Tanyakan tanpa pasangan atau keluarga di ruangan.",
+			"items": [
+				{
+					"id": "tension",
+					"label": "Secara umum, bagaimana hubungan Anda dengan pasangan?",
+					"kind": "choice",
+					"options": [
+						{
+							"value": "none",
+							"label": "Tidak ada ketegangan",
+							"score": 1
+						},
+						{
+							"value": "some",
+							"label": "Ada sedikit ketegangan",
+							"score": 2
+						},
+						{
+							"value": "much",
+							"label": "Banyak ketegangan",
+							"score": 3
+						}
+					]
+				},
+				{
+					"id": "arguments",
+					"label": "Bagaimana Anda dan pasangan menyelesaikan pertengkaran?",
+					"kind": "choice",
+					"options": [
+						{
+							"value": "easy",
+							"label": "Tanpa kesulitan",
+							"score": 1
+						},
+						{
+							"value": "some",
+							"label": "Dengan sedikit kesulitan",
+							"score": 2
+						},
+						{
+							"value": "hard",
+							"label": "Dengan sangat sulit",
+							"score": 3
+						}
+					]
+				},
+				{
+					"id": "feels_bad",
+					"label": "Apakah pertengkaran membuat Anda merasa rendah atau buruk tentang diri sendiri?",
+					"kind": "choice",
+					"options": [
+						{
+							"value": "never",
+							"label": "Tidak pernah",
+							"score": 1
+						},
+						{
+							"value": "sometimes",
+							"label": "Kadang-kadang",
+							"score": 2
+						},
+						{
+							"value": "often",
+							"label": "Sering",
+							"score": 3
+						}
+					]
+				},
+				{
+					"id": "hitting",
+					"label": "Apakah pertengkaran sampai berakhir dengan pukulan, tendangan atau dorongan?",
+					"kind": "choice",
+					"options": [
+						{
+							"value": "never",
+							"label": "Tidak pernah",
+							"score": 1
+						},
+						{
+							"value": "sometimes",
+							"label": "Kadang-kadang",
+							"score": 2
+						},
+						{
+							"value": "often",
+							"label": "Sering",
+							"score": 3
+						}
+					]
+				},
+				{
+					"id": "frightened",
+					"label": "Apakah Anda pernah takut dengan ucapan atau perbuatan pasangan?",
+					"kind": "choice",
+					"options": [
+						{
+							"value": "never",
+							"label": "Tidak pernah",
+							"score": 1
+						},
+						{
+							"value": "sometimes",
+							"label": "Kadang-kadang",
+							"score": 2
+						},
+						{
+							"value": "often",
+							"label": "Sering",
+							"score": 3
+						}
+					]
+				},
+				{
+					"id": "physical",
+					"label": "Apakah pasangan pernah menyakiti Anda secara fisik?",
+					"kind": "choice",
+					"options": [
+						{
+							"value": "never",
+							"label": "Tidak pernah",
+							"score": 1
+						},
+						{
+							"value": "sometimes",
+							"label": "Kadang-kadang",
+							"score": 2
+						},
+						{
+							"value": "often",
+							"label": "Sering",
+							"score": 3
+						}
+					]
+				},
+				{
+					"id": "emotional",
+					"label": "Apakah pasangan pernah menyakiti Anda secara emosional?",
+					"kind": "choice",
+					"options": [
+						{
+							"value": "never",
+							"label": "Tidak pernah",
+							"score": 1
+						},
+						{
+							"value": "sometimes",
+							"label": "Kadang-kadang",
+							"score": 2
+						},
+						{
+							"value": "often",
+							"label": "Sering",
+							"score": 3
+						}
+					]
+				},
+				{
+					"id": "sexual",
+					"label": "Apakah pasangan pernah memaksa atau menyakiti Anda secara seksual?",
+					"kind": "choice",
+					"options": [
+						{
+							"value": "never",
+							"label": "Tidak pernah",
+							"score": 1
+						},
+						{
+							"value": "sometimes",
+							"label": "Kadang-kadang",
+							"score": 2
+						},
+						{
+							"value": "often",
+							"label": "Sering",
+							"score": 3
+						}
+					]
+				}
+			]
+		},
+		{
+			"title": "Catatan",
+			"items": [
+				{
+					"id": "safe_now",
+					"label": "Apakah Anda merasa aman untuk pulang hari ini?",
+					"kind": "yes_no"
+				},
+				{
+					"id": "note",
+					"label": "Keterangan",
+					"kind": "long_text",
+					"optional": true
+				}
+			]
+		}
+	],
+	"scores": [
+		{
+			"id": "total",
+			"label": "Skor WAST",
+			"bands": [
+				{
+					"min": 8,
+					"max": 12,
+					"label": "Tidak ada tanda kekerasan",
+					"level": "normal"
+				},
+				{
+					"min": 13,
+					"max": 24,
+					"label": "Ada tanda kekerasan",
+					"level": "high",
+					"advice": "Tawarkan pendampingan dan rujukan ke layanan kekerasan terhadap perempuan (UPTD PPA, telepon 129)."
+				}
+			]
+		}
+	],
+	"alerts": [
+		{
+			"when": {
+				"item": "safe_now",
+				"is": false
+			},
+			"label": "Pasien tidak merasa aman pulang",
+			"level": "critical",
+			"advice": "Jangan pulangkan sebelum ada rencana keselamatan. Libatkan dokter dan pekerja sosial."
+		},
+		{
+			"when": {
+				"any": [
+					{
+						"item": "physical",
+						"any_of": ["sometimes", "often"]
+					},
+					{
+						"item": "sexual",
+						"any_of": ["sometimes", "often"]
+					}
+				]
+			},
+			"label": "Ada kekerasan fisik atau seksual",
+			"level": "critical",
+			"advice": "Tawarkan pemeriksaan dan pendampingan walau skor rendah."
+		}
+	]
+}

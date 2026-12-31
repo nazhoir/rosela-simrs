@@ -1,0 +1,165 @@
+{
+	"code": "spirometry",
+	"title": "Hasil pemeriksaan spirometri",
+	"category": "examination",
+	"group": "Paru",
+	"author": "doctor",
+	"sources": [
+		{
+			"citation": "Standar Akreditasi Rumah Sakit, KMK No. HK.01.07/MENKES/1128/2022, bab Pengkajian Pasien"
+		},
+		{
+			"citation": "Permenkes No. 24 Tahun 2022 tentang Rekam Medis"
+		},
+		{
+			"citation": "Global Initiative for Chronic Obstructive Lung Disease. Global strategy for prevention, diagnosis and management of COPD, 2024 report",
+			"url": "https://goldcopd.org/2024-gold-report/"
+		}
+	],
+	"sections": [
+		{
+			"title": "Pemeriksaan",
+			"items": [
+				{
+					"id": "indication",
+					"label": "Indikasi atau diagnosis klinis",
+					"kind": "text"
+				},
+				{
+					"id": "device",
+					"label": "Alat",
+					"kind": "text",
+					"optional": true
+				}
+			]
+		},
+		{
+			"title": "Sebelum bronkodilator",
+			"items": [
+				{
+					"id": "fvc",
+					"label": "KVP",
+					"kind": "number",
+					"unit": "L",
+					"min": 0,
+					"max": 10,
+					"decimals": 2
+				},
+				{
+					"id": "fvc_percent",
+					"label": "KVP",
+					"kind": "number",
+					"unit": "% prediksi",
+					"min": 0,
+					"max": 200
+				},
+				{
+					"id": "fev1",
+					"label": "VEP1",
+					"kind": "number",
+					"unit": "L",
+					"min": 0,
+					"max": 10,
+					"decimals": 2
+				},
+				{
+					"id": "fev1_percent",
+					"label": "VEP1",
+					"kind": "number",
+					"unit": "% prediksi",
+					"min": 0,
+					"max": 200
+				},
+				{
+					"id": "ratio",
+					"label": "VEP1/KVP",
+					"kind": "number",
+					"unit": "%",
+					"min": 0,
+					"max": 100,
+					"decimals": 1
+				}
+			]
+		},
+		{
+			"title": "Sesudah bronkodilator",
+			"items": [
+				{
+					"id": "post_fev1",
+					"label": "VEP1",
+					"kind": "number",
+					"unit": "L",
+					"min": 0,
+					"max": 10,
+					"optional": true,
+					"decimals": 2
+				},
+				{
+					"id": "post_ratio",
+					"label": "VEP1/KVP",
+					"kind": "number",
+					"unit": "%",
+					"min": 0,
+					"max": 100,
+					"optional": true,
+					"decimals": 1
+				},
+				{
+					"id": "quality",
+					"label": "Mutu manuver",
+					"kind": "choice",
+					"options": [
+						{
+							"value": "good",
+							"label": "Baik"
+						},
+						{
+							"value": "fair",
+							"label": "Cukup"
+						},
+						{
+							"value": "poor",
+							"label": "Kurang"
+						}
+					]
+				}
+			]
+		},
+		{
+			"title": "Kesimpulan",
+			"items": [
+				{
+					"id": "conclusion",
+					"label": "Kesan",
+					"kind": "long_text"
+				},
+				{
+					"id": "recommendation",
+					"label": "Saran",
+					"kind": "long_text",
+					"optional": true
+				}
+			]
+		}
+	],
+	"alerts": [
+		{
+			"when": {
+				"item": "post_ratio",
+				"lt": 70
+			},
+			"label": "VEP1/KVP sesudah bronkodilator di bawah 70%, sesuai dengan PPOK",
+			"level": "moderate",
+			"advice": "Cocokkan dengan gejala dan riwayat pajanan."
+		},
+		{
+			"when": {
+				"item": "quality",
+				"is": "poor"
+			},
+			"label": "Mutu manuver kurang",
+			"level": "moderate",
+			"advice": "Ulangi pemeriksaan sebelum menyimpulkan."
+		}
+	]
+}

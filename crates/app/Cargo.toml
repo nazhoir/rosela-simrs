@@ -15,6 +15,7 @@ workspace = true
 [dependencies]
 rosela-audit.workspace = true
 rosela-auth.workspace = true
+rosela-clinical-forms.workspace = true
 rosela-db.workspace = true
 rosela-domain.workspace = true
 rosela-integrations.workspace = true

@@ -1,0 +1,176 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT o.id, o.number, o.visit_id, o.patient_id, p.mrn, p.full_name AS patient_name,\n                p.sex, p.birth_date, v.visit_date, u.name AS unit_name, v.queue_code,\n                o.ordered_by, a.display_name AS ordered_by_name, o.ordered_at, o.priority,\n                o.clinical_note, o.status, o.collected_at,\n                ca.display_name AS \"collected_by_name?\", o.validated_at,\n                va.display_name AS \"validated_by_name?\", o.conclusion, o.suggestion,\n                o.responsible_name, o.cancelled_reason,\n                (SELECT count(*) FROM lab.order_item i WHERE i.order_id = o.id) AS \"item_count!\"\n         FROM lab.order o\n         JOIN visit.visit v ON v.id = o.visit_id\n         JOIN patient.patient p ON p.id = o.patient_id\n         JOIN core.unit u ON u.id = v.unit_id\n         JOIN iam.user_account a ON a.id = o.ordered_by\n         LEFT JOIN iam.user_account ca ON ca.id = o.collected_by\n         LEFT JOIN iam.user_account va ON va.id = o.validated_by\n         WHERE o.facility_id = $1\n           AND ($2::date IS NULL OR v.visit_date = $2)\n           AND ($3::uuid IS NULL OR o.visit_id = $3)\n           AND ($4::uuid IS NULL OR o.id = $4)\n           AND ($5::text IS NULL OR o.status = $5)\n         ORDER BY o.ordered_at DESC\n         LIMIT 500",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 1,
+        "name": "number",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 2,
+        "name": "visit_id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 3,
+        "name": "patient_id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 4,
+        "name": "mrn",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 5,
+        "name": "patient_name",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 6,
+        "name": "sex",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 7,
+        "name": "birth_date",
+        "type_info": "Date"
+      },
+      {
+        "ordinal": 8,
+        "name": "visit_date",
+        "type_info": "Date"
+      },
+      {
+        "ordinal": 9,
+        "name": "unit_name",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 10,
+        "name": "queue_code",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 11,
+        "name": "ordered_by",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 12,
+        "name": "ordered_by_name",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 13,
+        "name": "ordered_at",
+        "type_info": "Timestamptz"
+      },
+      {
+        "ordinal": 14,
+        "name": "priority",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 15,
+        "name": "clinical_note",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 16,
+        "name": "status",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 17,
+        "name": "collected_at",
+        "type_info": "Timestamptz"
+      },
+      {
+        "ordinal": 18,
+        "name": "collected_by_name?",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 19,
+        "name": "validated_at",
+        "type_info": "Timestamptz"
+      },
+      {
+        "ordinal": 20,
+        "name": "validated_by_name?",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 21,
+        "name": "conclusion",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 22,
+        "name": "suggestion",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 23,
+        "name": "responsible_name",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 24,
+        "name": "cancelled_reason",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 25,
+        "name": "item_count!",
+        "type_info": "Int8"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Date",
+        "Uuid",
+        "Uuid",
+        "Text"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      true,
+      false,
+      true,
+      false,
+      true,
+      false,
+      true,
+      true,
+      true,
+      true,
+      null
+    ]
+  },
+  "hash": "5f5f8e93f17c4290d88bba8c5bad97b7d135b165417bcbca296513c729829dd6"
+}

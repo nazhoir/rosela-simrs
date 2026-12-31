@@ -1,0 +1,112 @@
+{
+	"code": "glucose",
+	"title": "Catatan cek gula darah",
+	"category": "monitoring",
+	"group": "Observasi",
+	"series": true,
+	"sources": [
+		{
+			"citation": "American Diabetes Association. 6. Glycemic Goals and Hypoglycemia: Standards of Care in Diabetes 2024. Diabetes Care 2024;47(Suppl 1):S111-S125",
+			"url": "https://pubmed.ncbi.nlm.nih.gov/38078586/"
+		}
+	],
+	"sections": [
+		{
+			"title": "Pemeriksaan",
+			"items": [
+				{
+					"id": "glucose",
+					"label": "Gula darah",
+					"kind": "number",
+					"unit": "mg/dL",
+					"min": 10,
+					"max": 1500
+				},
+				{
+					"id": "timing",
+					"label": "Waktu",
+					"kind": "choice",
+					"options": [
+						{
+							"value": "fasting",
+							"label": "Puasa"
+						},
+						{
+							"value": "before_meal",
+							"label": "Sebelum makan"
+						},
+						{
+							"value": "after_meal",
+							"label": "Setelah makan"
+						},
+						{
+							"value": "bedtime",
+							"label": "Sebelum tidur"
+						},
+						{
+							"value": "random",
+							"label": "Sewaktu"
+						}
+					]
+				},
+				{
+					"id": "insulin",
+					"label": "Insulin atau obat yang diberikan",
+					"kind": "text",
+					"optional": true
+				},
+				{
+					"id": "note",
+					"label": "Keterangan",
+					"kind": "long_text",
+					"optional": true
+				}
+			]
+		}
+	],
+	"conclusions": [
+		{
+			"when": {
+				"item": "glucose",
+				"lt": 54
+			},
+			"label": "Hipoglikemia level 2",
+			"level": "critical",
+			"advice": "Beri glukosa sekarang dan ulangi 15 menit lagi."
+		},
+		{
+			"when": {
+				"item": "glucose",
+				"lt": 70
+			},
+			"label": "Hipoglikemia level 1",
+			"level": "high",
+			"advice": "Beri 15 sampai 20 gram karbohidrat dan ulangi 15 menit lagi."
+		},
+		{
+			"when": {
+				"item": "glucose",
+				"gte": 251
+			},
+			"label": "Gula darah di atas 250 mg/dL",
+			"level": "high",
+			"advice": "Lapor dokter dan nilai tanda ketoasidosis."
+		},
+		{
+			"when": {
+				"item": "glucose",
+				"gte": 181
+			},
+			"label": "Gula darah di atas 180 mg/dL",
+			"level": "moderate",
+			"advice": "Sesuaikan dengan target dokter."
+		},
+		{
+			"when": {
+				"otherwise": true
+			},
+			"label": "70 sampai 180 mg/dL",
+			"level": "normal"
+		}
+	]
+}

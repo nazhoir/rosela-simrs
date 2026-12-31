@@ -1,0 +1,183 @@
+{
+	"code": "thalassaemia",
+	"title": "Skrining talasemia",
+	"category": "screening",
+	"group": "Penyakit tidak menular",
+	"sources": [
+		{
+			"citation": "Kementerian Kesehatan RI. Pedoman Nasional Pelayanan Kedokteran Tata Laksana Thalasemia, KMK No. HK.01.07/MENKES/1/2018"
+		},
+		{
+			"citation": "Batas MCV di bawah 80 fL dan MCH di bawah 27 pg untuk curiga pembawa sifat",
+			"url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC9001776"
+		}
+	],
+	"sections": [
+		{
+			"title": "Riwayat",
+			"items": [
+				{
+					"id": "family_history",
+					"label": "Ada keluarga dengan talasemia mayor, pembawa sifat, atau rutin transfusi darah",
+					"kind": "yes_no"
+				},
+				{
+					"id": "own_transfusion",
+					"label": "Pernah transfusi darah berulang",
+					"kind": "yes_no"
+				},
+				{
+					"id": "jaundice_or_spleen",
+					"label": "Pernah kuning, atau perut membesar karena limpa",
+					"kind": "yes_no"
+				}
+			]
+		},
+		{
+			"title": "Darah lengkap",
+			"items": [
+				{
+					"id": "haemoglobin",
+					"label": "Hemoglobin",
+					"kind": "number",
+					"unit": "g/dL",
+					"min": 2,
+					"max": 25,
+					"decimals": 1
+				},
+				{
+					"id": "mcv",
+					"label": "MCV",
+					"kind": "number",
+					"unit": "fL",
+					"min": 40,
+					"max": 150,
+					"decimals": 1
+				},
+				{
+					"id": "mch",
+					"label": "MCH",
+					"kind": "number",
+					"unit": "pg",
+					"min": 10,
+					"max": 50,
+					"decimals": 1
+				},
+				{
+					"id": "hb_analysis",
+					"label": "Analisis hemoglobin (HPLC atau elektroforesis)",
+					"kind": "choice",
+					"options": [
+						{
+							"value": "not_done",
+							"label": "Belum dilakukan"
+						},
+						{
+							"value": "normal",
+							"label": "Normal"
+						},
+						{
+							"value": "carrier",
+							"label": "Pembawa sifat"
+						},
+						{
+							"value": "disease",
+							"label": "Talasemia"
+						}
+					]
+				},
+				{
+					"id": "note",
+					"label": "Keterangan",
+					"kind": "long_text",
+					"optional": true
+				}
+			]
+		}
+	],
+	"conclusions": [
+		{
+			"when": {
+				"item": "hb_analysis",
+				"is": "disease"
+			},
+			"label": "Talasemia",
+			"level": "critical",
+			"advice": "Rujuk ke dokter anak atau penyakit dalam konsultan hematologi."
+		},
+		{
+			"when": {
+				"item": "hb_analysis",
+				"is": "carrier"
+			},
+			"label": "Pembawa sifat talasemia",
+			"level": "high",
+			"advice": "Beri konseling genetik dan periksa pasangan serta keluarga."
+		},
+		{
+			"when": {
+				"all": [
+					{
+						"any": [
+							{
+								"item": "mcv",
+								"lt": 80
+							},
+							{
+								"item": "mch",
+								"lt": 27
+							}
+						]
+					},
+					{
+						"not": {
+							"item": "hb_analysis",
+							"is": "normal"
+						}
+					}
+				]
+			},
+			"label": "Curiga pembawa sifat talasemia",
+			"level": "high",
+			"advice": "Periksa analisis hemoglobin dan status besi."
+		},
+		{
+			"when": {
+				"all": [
+					{
+						"any": [
+							{
+								"item": "family_history",
+								"is": true
+							},
+							{
+								"item": "own_transfusion",
+								"is": true
+							},
+							{
+								"item": "jaundice_or_spleen",
+								"is": true
+							}
+						]
+					},
+					{
+						"not": {
+							"item": "hb_analysis",
+							"is": "normal"
+						}
+					}
+				]
+			},
+			"label": "Berisiko talasemia",
+			"level": "moderate",
+			"advice": "Periksa analisis hemoglobin."
+		},
+		{
+			"when": {
+				"otherwise": true
+			},
+			"label": "Tidak ada tanda talasemia",
+			"level": "normal"
+		}
+	]
+}

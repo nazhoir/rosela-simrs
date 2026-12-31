@@ -1,0 +1,109 @@
+{
+	"code": "anaesthesia_readiness",
+	"title": "Check list kesiapan anestesi",
+	"category": "perioperative",
+	"group": "Anestesi",
+	"sources": [
+		{
+			"citation": "Standar Akreditasi Rumah Sakit, KMK No. HK.01.07/MENKES/1128/2022, bab Pengkajian Pasien"
+		},
+		{
+			"citation": "Permenkes No. 24 Tahun 2022 tentang Rekam Medis"
+		},
+		{
+			"citation": "Standar Akreditasi Rumah Sakit, KMK No. HK.01.07/MENKES/1128/2022, bab Pelayanan Anestesi dan Bedah"
+		}
+	],
+	"sections": [
+		{
+			"title": "Alat dan obat",
+			"items": [
+				{
+					"id": "power",
+					"label": "Listrik dan mesin menyala",
+					"kind": "yes_no"
+				},
+				{
+					"id": "gas",
+					"label": "Oksigen dan gas medis cukup",
+					"kind": "yes_no"
+				},
+				{
+					"id": "leak",
+					"label": "Uji kebocoran sirkuit lulus",
+					"kind": "yes_no"
+				},
+				{
+					"id": "ventilator",
+					"label": "Ventilator berfungsi",
+					"kind": "yes_no"
+				},
+				{
+					"id": "suction",
+					"label": "Alat isap berfungsi",
+					"kind": "yes_no"
+				},
+				{
+					"id": "monitor",
+					"label": "Monitor dan alarm berfungsi",
+					"kind": "yes_no"
+				},
+				{
+					"id": "airway",
+					"label": "Laringoskop, ETT dan alat jalan napas siap",
+					"kind": "yes_no"
+				},
+				{
+					"id": "drugs",
+					"label": "Obat anestesi berlabel",
+					"kind": "yes_no"
+				},
+				{
+					"id": "emergency",
+					"label": "Obat dan alat resusitasi siap",
+					"kind": "yes_no"
+				},
+				{
+					"id": "soda_lime",
+					"label": "Penyerap CO2 masih baik",
+					"kind": "yes_no"
+				},
+				{
+					"id": "note",
+					"label": "Keterangan",
+					"kind": "long_text",
+					"optional": true
+				}
+			]
+		}
+	],
+	"conclusions": [
+		{
+			"when": {
+				"yes_count": [
+					"power",
+					"gas",
+					"leak",
+					"ventilator",
+					"suction",
+					"monitor",
+					"airway",
+					"drugs",
+					"emergency",
+					"soda_lime"
+				],
+				"lt": 10
+			},
+			"label": "Belum siap",
+			"level": "critical",
+			"advice": "Jangan mulai anestesi sebelum lengkap."
+		},
+		{
+			"when": {
+				"otherwise": true
+			},
+			"label": "Siap",
+			"level": "normal"
+		}
+	]
+}

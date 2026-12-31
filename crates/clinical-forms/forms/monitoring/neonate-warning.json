@@ -1,0 +1,170 @@
+{
+	"code": "neonate_warning",
+	"title": "EWS neonatus (tanda bahaya WHO)",
+	"category": "monitoring",
+	"group": "EWS",
+	"description": "Memakai tanda bahaya bayi baru lahir WHO, bukan skor berangka.",
+	"series": true,
+	"applies": {
+		"below_age_months": 2
+	},
+	"sources": [
+		{
+			"citation": "WHO recommendations on maternal and newborn care for a positive postnatal experience. Geneva: WHO, 2022",
+			"url": "https://www.who.int/publications/i/item/9789240045989"
+		}
+	],
+	"sections": [
+		{
+			"title": "Tanda bahaya",
+			"items": [
+				{
+					"id": "not_feeding",
+					"label": "Tidak mau menyusu",
+					"kind": "yes_no"
+				},
+				{
+					"id": "convulsion",
+					"label": "Kejang",
+					"kind": "yes_no"
+				},
+				{
+					"id": "indrawing",
+					"label": "Tarikan dinding dada kuat",
+					"kind": "yes_no"
+				},
+				{
+					"id": "no_movement",
+					"label": "Tidak bergerak spontan",
+					"kind": "yes_no"
+				},
+				{
+					"id": "early_jaundice",
+					"label": "Kuning dalam 24 jam pertama, atau telapak tangan dan kaki kuning",
+					"kind": "yes_no"
+				}
+			]
+		},
+		{
+			"title": "Tanda vital",
+			"items": [
+				{
+					"id": "respiratory_rate",
+					"label": "Pernapasan",
+					"kind": "number",
+					"unit": "x/menit",
+					"min": 0,
+					"max": 150
+				},
+				{
+					"id": "temperature",
+					"label": "Suhu",
+					"kind": "number",
+					"unit": "°C",
+					"min": 25,
+					"max": 45,
+					"decimals": 1
+				},
+				{
+					"id": "pulse",
+					"label": "Denyut jantung",
+					"kind": "number",
+					"unit": "x/menit",
+					"min": 0,
+					"max": 300,
+					"optional": true
+				},
+				{
+					"id": "spo2",
+					"label": "Saturasi oksigen",
+					"kind": "number",
+					"unit": "%",
+					"min": 30,
+					"max": 100,
+					"optional": true
+				},
+				{
+					"id": "note",
+					"label": "Keterangan",
+					"kind": "long_text",
+					"optional": true
+				}
+			]
+		}
+	],
+	"conclusions": [
+		{
+			"when": {
+				"any": [
+					{
+						"item": "not_feeding",
+						"is": true
+					},
+					{
+						"item": "convulsion",
+						"is": true
+					},
+					{
+						"item": "indrawing",
+						"is": true
+					},
+					{
+						"item": "no_movement",
+						"is": true
+					},
+					{
+						"item": "early_jaundice",
+						"is": true
+					},
+					{
+						"item": "respiratory_rate",
+						"gte": 60
+					},
+					{
+						"item": "temperature",
+						"gte": 37.5
+					},
+					{
+						"item": "temperature",
+						"lt": 35.5
+					}
+				]
+			},
+			"label": "Ada tanda bahaya",
+			"level": "critical",
+			"advice": "Panggil dokter anak sekarang."
+		},
+		{
+			"when": {
+				"any": [
+					{
+						"item": "temperature",
+						"lt": 36.5
+					},
+					{
+						"item": "spo2",
+						"lt": 90
+					},
+					{
+						"item": "pulse",
+						"lt": 100
+					},
+					{
+						"item": "pulse",
+						"gte": 161
+					}
+				]
+			},
+			"label": "Perlu diawasi",
+			"level": "high",
+			"advice": "Lapor dokter, hangatkan bayi bila perlu dan nilai ulang dalam 1 jam."
+		},
+		{
+			"when": {
+				"otherwise": true
+			},
+			"label": "Tidak ada tanda bahaya",
+			"level": "normal"
+		}
+	]
+}

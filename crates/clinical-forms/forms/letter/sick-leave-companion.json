@@ -1,0 +1,73 @@
+{
+	"code": "sick_leave_companion",
+	"title": "Surat keterangan sakit untuk pendamping pasien",
+	"category": "letter",
+	"group": "Surat keterangan",
+	"author": "doctor",
+	"sources": [
+		{
+			"citation": "Permenkes No. 24 Tahun 2022 tentang Rekam Medis"
+		}
+	],
+	"sections": [
+		{
+			"title": "Pendamping",
+			"items": [
+				{
+					"id": "companion",
+					"label": "Nama pendamping",
+					"kind": "text"
+				},
+				{
+					"id": "relation",
+					"label": "Hubungan dengan pasien",
+					"kind": "text"
+				},
+				{
+					"id": "employer",
+					"label": "Instansi pendamping",
+					"kind": "text",
+					"optional": true
+				},
+				{
+					"id": "days",
+					"label": "Lama mendampingi",
+					"kind": "number",
+					"unit": "hari",
+					"min": 1,
+					"max": 90
+				},
+				{
+					"id": "start",
+					"label": "Mulai tanggal",
+					"kind": "date"
+				},
+				{
+					"id": "end",
+					"label": "Sampai tanggal",
+					"kind": "date"
+				}
+			]
+		}
+	],
+	"letter": {
+		"number_code": "SKSP",
+		"paragraphs": [
+			{
+				"text": "Yang bertanda tangan di bawah ini menerangkan bahwa:"
+			},
+			{
+				"text": "Nama: {patient.name}\nNo. RM: {patient.mrn}\nTempat, tanggal lahir: {patient.birth_place}, {patient.birth_date}\nJenis kelamin: {patient.sex}\nUmur: {patient.age}\nPekerjaan: {patient.occupation}\nAlamat: {patient.address}"
+			},
+			{
+				"text": "Pasien tersebut sakit dan perlu didampingi oleh {companion}, {relation} pasien, selama {days}, terhitung mulai {start} sampai {end}."
+			},
+			{
+				"text": "Surat ini ditujukan kepada {employer}."
+			},
+			{
+				"text": "Surat ini dibuat dengan sebenarnya untuk dipergunakan sebagaimana mestinya."
+			}
+		]
+	}
+}

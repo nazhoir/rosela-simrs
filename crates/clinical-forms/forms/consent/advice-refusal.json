@@ -1,0 +1,158 @@
+{
+	"code": "advice_refusal",
+	"title": "Penolakan anjuran medis",
+	"category": "consent",
+	"group": "Persetujuan dan pernyataan",
+	"sources": [
+		{
+			"citation": "Permenkes No. 290/MENKES/PER/III/2008 tentang Persetujuan Tindakan Kedokteran"
+		},
+		{
+			"citation": "Standar Akreditasi Rumah Sakit, KMK No. HK.01.07/MENKES/1128/2022, bab Hak Pasien dan Keterlibatan Keluarga"
+		}
+	],
+	"sections": [
+		{
+			"title": "Yang menyatakan",
+			"items": [
+				{
+					"id": "signer",
+					"label": "Yang menyatakan",
+					"kind": "choice",
+					"options": [
+						{
+							"value": "self",
+							"label": "pasien sendiri"
+						},
+						{
+							"value": "spouse",
+							"label": "suami atau istri"
+						},
+						{
+							"value": "parent",
+							"label": "orang tua"
+						},
+						{
+							"value": "child",
+							"label": "anak"
+						},
+						{
+							"value": "guardian",
+							"label": "wali"
+						},
+						{
+							"value": "other",
+							"label": "keluarga lain"
+						}
+					]
+				},
+				{
+					"id": "signer_name",
+					"label": "Nama",
+					"kind": "text"
+				},
+				{
+					"id": "signer_address",
+					"label": "Alamat dan nomor telepon",
+					"kind": "text",
+					"optional": true
+				}
+			]
+		},
+		{
+			"title": "Penolakan",
+			"items": [
+				{
+					"id": "kind",
+					"label": "Yang ditolak",
+					"kind": "multi",
+					"options": [
+						{
+							"value": "admission",
+							"label": "rawat inap"
+						},
+						{
+							"value": "referral",
+							"label": "rujukan"
+						},
+						{
+							"value": "surgery",
+							"label": "operasi"
+						},
+						{
+							"value": "medicine",
+							"label": "obat"
+						},
+						{
+							"value": "blood",
+							"label": "transfusi darah"
+						},
+						{
+							"value": "lab",
+							"label": "pemeriksaan penunjang"
+						},
+						{
+							"value": "other",
+							"label": "lainnya"
+						}
+					]
+				},
+				{
+					"id": "detail",
+					"label": "Rincian",
+					"kind": "text"
+				},
+				{
+					"id": "risks",
+					"label": "Akibat yang dijelaskan",
+					"kind": "long_text",
+					"phrases": "consent"
+				},
+				{
+					"id": "reason",
+					"label": "Alasan menolak",
+					"kind": "text"
+				}
+			]
+		}
+	],
+	"conclusions": [
+		{
+			"when": {
+				"otherwise": true
+			},
+			"label": "Menolak anjuran medis",
+			"level": "moderate"
+		}
+	],
+	"letter": {
+		"paragraphs": [
+			{
+				"text": "Yang menyatakan: {signer_name}, {signer} dari pasien {patient.name}, No. RM {patient.mrn}, lahir {patient.birth_date}."
+			},
+			{
+				"text": "Saya menolak anjuran medis berikut: {kind}. Rincian: {detail}."
+			},
+			{
+				"text": "Akibat yang sudah dijelaskan kepada saya: {risks}"
+			},
+			{
+				"text": "Alasan: {reason}."
+			},
+			{
+				"text": "Saya bertanggung jawab atas keputusan ini."
+			}
+		]
+	},
+	"signers": [
+		{
+			"id": "declarant",
+			"label": "Yang menyatakan"
+		},
+		{
+			"id": "witness",
+			"label": "Saksi",
+			"optional": true
+		}
+	]
+}

@@ -38,7 +38,7 @@ use uuid::Uuid;
 
 /// True while entries of the visit may still be added or corrected: the
 /// visit is open, or finished less than 2 x 24 hours ago.
-fn editable(v: &VisitView) -> bool {
+pub(crate) fn editable(v: &VisitView) -> bool {
     let status = VisitStatus::parse(&v.status).unwrap_or(VisitStatus::Waiting);
     if status.is_open() {
         return true;
@@ -153,6 +153,18 @@ fn item_dto(i: PrescriptionItemRow) -> PrescriptionItem {
     }
 }
 
+pub(crate) fn patient_summary(p: patient::PatientRow) -> PatientSummary {
+    PatientSummary {
+        id: p.id,
+        mrn: p.mrn,
+        nik_masked: p.nik.as_deref().map(mask_nik),
+        full_name: p.full_name,
+        birth_date: p.birth_date,
+        sex: Sex::parse(&p.sex).unwrap_or(Sex::Unknown),
+        address: p.address,
+    }
+}
+
 /// The record of a visit, as the examination screen shows it.
 pub async fn record(
     app: &App,
@@ -190,15 +202,7 @@ pub async fn record(
     tx.commit().await?;
     let can_edit = editable(&v);
     Ok(ClinicalRecord {
-        patient: PatientSummary {
-            id: pat.id,
-            mrn: pat.mrn,
-            nik_masked: pat.nik.as_deref().map(mask_nik),
-            full_name: pat.full_name,
-            birth_date: pat.birth_date,
-            sex: Sex::parse(&pat.sex).unwrap_or(Sex::Unknown),
-            address: pat.address,
-        },
+        patient: patient_summary(pat),
         visit: visit_dto(v),
         allergies: allergies.into_iter().map(allergy_dto).collect(),
         vitals: vitals

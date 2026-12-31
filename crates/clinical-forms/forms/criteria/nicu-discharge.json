@@ -1,0 +1,87 @@
+{
+	"code": "nicu_discharge",
+	"title": "Kriteria keluar NICU",
+	"category": "criteria",
+	"group": "NICU",
+	"description": "Rumah sakit menetapkan kriterianya sendiri. Cocokkan daftar ini dengan kebijakan yang berlaku.",
+	"applies": {
+		"below_age_months": 2
+	},
+	"sources": [
+		{
+			"citation": "American Academy of Pediatrics. Levels of neonatal care. Pediatrics 2012;130:587-597",
+			"url": "https://pubmed.ncbi.nlm.nih.gov/22926177/"
+		}
+	],
+	"sections": [
+		{
+			"title": "Semua harus terpenuhi",
+			"items": [
+				{
+					"id": "breathing",
+					"label": "Napas stabil tanpa CPAP, tanpa apnea",
+					"kind": "yes_no"
+				},
+				{
+					"id": "temperature",
+					"label": "Suhu stabil",
+					"kind": "yes_no"
+				},
+				{
+					"id": "feeding",
+					"label": "Minum atau nutrisi selang cukup",
+					"kind": "yes_no"
+				},
+				{
+					"id": "weight",
+					"label": "Berat badan naik",
+					"kind": "yes_no"
+				},
+				{
+					"id": "no_monitoring",
+					"label": "Tidak perlu pemantauan intensif",
+					"kind": "yes_no"
+				},
+				{
+					"id": "family",
+					"label": "Keluarga siap merawat, atau ruang tujuan siap",
+					"kind": "yes_no"
+				}
+			]
+		},
+		{
+			"title": "Rencana",
+			"items": [
+				{
+					"id": "destination",
+					"label": "Ruang tujuan",
+					"kind": "text"
+				},
+				{
+					"id": "note",
+					"label": "Keterangan",
+					"kind": "long_text",
+					"optional": true
+				}
+			]
+		}
+	],
+	"conclusions": [
+		{
+			"when": {
+				"yes_count": ["breathing", "temperature", "feeding", "weight", "no_monitoring", "family"],
+				"gte": 6
+			},
+			"label": "Memenuhi kriteria keluar NICU",
+			"level": "normal"
+		},
+		{
+			"when": {
+				"otherwise": true
+			},
+			"label": "Belum memenuhi kriteria keluar NICU",
+			"level": "moderate",
+			"advice": "Lanjutkan perawatan, kecuali keputusan dokter penanggung jawab."
+		}
+	]
+}

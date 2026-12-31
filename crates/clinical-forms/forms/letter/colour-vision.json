@@ -1,0 +1,79 @@
+{
+	"code": "colour_vision",
+	"title": "Surat keterangan penglihatan warna",
+	"category": "letter",
+	"group": "Surat keterangan",
+	"author": "doctor",
+	"sources": [
+		{
+			"citation": "Permenkes No. 24 Tahun 2022 tentang Rekam Medis"
+		}
+	],
+	"sections": [
+		{
+			"title": "Pemeriksaan",
+			"items": [
+				{
+					"id": "method",
+					"label": "Metode",
+					"kind": "choice",
+					"options": [
+						{
+							"value": "ishihara",
+							"label": "Ishihara"
+						},
+						{
+							"value": "other",
+							"label": "lainnya"
+						}
+					]
+				},
+				{
+					"id": "result",
+					"label": "Hasil",
+					"kind": "choice",
+					"options": [
+						{
+							"value": "normal",
+							"label": "tidak buta warna"
+						},
+						{
+							"value": "partial",
+							"label": "buta warna sebagian"
+						},
+						{
+							"value": "total",
+							"label": "buta warna total"
+						}
+					]
+				},
+				{
+					"id": "purpose",
+					"label": "Keperluan",
+					"kind": "text",
+					"optional": true
+				}
+			]
+		}
+	],
+	"letter": {
+		"number_code": "SKBW",
+		"paragraphs": [
+			{
+				"text": "Yang bertanda tangan di bawah ini menerangkan bahwa:"
+			},
+			{
+				"text": "Nama: {patient.name}\nNo. RM: {patient.mrn}\nTempat, tanggal lahir: {patient.birth_place}, {patient.birth_date}\nJenis kelamin: {patient.sex}\nUmur: {patient.age}\nPekerjaan: {patient.occupation}\nAlamat: {patient.address}"
+			},
+			{
+				"text": "Berdasarkan pemeriksaan penglihatan warna dengan metode {method} pada tanggal {visit.date}, yang bersangkutan {result}."
+			},
+			{
+				"text": "Keperluan: {purpose}."
+			},
+			{
+				"text": "Surat ini dibuat dengan sebenarnya untuk dipergunakan sebagaimana mestinya."
+			}
+		]
+	}
+}

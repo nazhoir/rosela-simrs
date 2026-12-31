@@ -1,0 +1,17 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE quality.record\n         SET status = 'voided', voided_at = now(), voided_by_name = $3, void_reason = $4\n         WHERE facility_id = $1 AND id = $2 AND status <> 'voided'",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid",
+        "Text",
+        "Text"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "bd316939616f60ced8a1e0dcf1aefe4c02816241e9bbcdfd077f905318b5d61f"
+}

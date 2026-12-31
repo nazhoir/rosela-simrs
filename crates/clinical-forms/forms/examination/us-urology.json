@@ -1,0 +1,103 @@
+{
+	"code": "us_urology",
+	"title": "Hasil USG urologi",
+	"category": "examination",
+	"group": "Ultrasonografi",
+	"author": "doctor",
+	"sources": [
+		{
+			"citation": "Standar Akreditasi Rumah Sakit, KMK No. HK.01.07/MENKES/1128/2022, bab Pengkajian Pasien"
+		},
+		{
+			"citation": "Permenkes No. 24 Tahun 2022 tentang Rekam Medis"
+		}
+	],
+	"sections": [
+		{
+			"title": "Pemeriksaan",
+			"items": [
+				{
+					"id": "indication",
+					"label": "Indikasi atau diagnosis klinis",
+					"kind": "text"
+				},
+				{
+					"id": "device",
+					"label": "Alat",
+					"kind": "text",
+					"optional": true
+				}
+			]
+		},
+		{
+			"title": "Temuan",
+			"items": [
+				{
+					"id": "right_kidney",
+					"label": "Ginjal kanan",
+					"kind": "long_text",
+					"optional": true
+				},
+				{
+					"id": "left_kidney",
+					"label": "Ginjal kiri",
+					"kind": "long_text",
+					"optional": true
+				},
+				{
+					"id": "ureter",
+					"label": "Ureter",
+					"kind": "long_text",
+					"optional": true
+				},
+				{
+					"id": "bladder",
+					"label": "Kandung kemih",
+					"kind": "long_text",
+					"optional": true
+				},
+				{
+					"id": "prostate",
+					"label": "Prostat",
+					"kind": "long_text",
+					"optional": true
+				},
+				{
+					"id": "prostate_volume",
+					"label": "Volume prostat",
+					"kind": "number",
+					"unit": "mL",
+					"min": 0,
+					"max": 500,
+					"optional": true,
+					"decimals": 1
+				},
+				{
+					"id": "residual",
+					"label": "Sisa urine",
+					"kind": "number",
+					"unit": "mL",
+					"min": 0,
+					"max": 2000,
+					"optional": true
+				}
+			]
+		},
+		{
+			"title": "Kesimpulan",
+			"items": [
+				{
+					"id": "conclusion",
+					"label": "Kesan",
+					"kind": "long_text"
+				},
+				{
+					"id": "recommendation",
+					"label": "Saran",
+					"kind": "long_text",
+					"optional": true
+				}
+			]
+		}
+	]
+}

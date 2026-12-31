@@ -1,0 +1,60 @@
+{
+	"code": "acrs",
+	"title": "Skrining GPPH (Conners ringkas)",
+	"category": "screening",
+	"group": "Anak",
+	"description": "Skala Conners adalah hak cipta Multi-Health Systems. Di sini hanya skornya yang dicatat.",
+	"licensed": true,
+	"applies": {
+		"min_age_months": 36,
+		"below_age_months": 216
+	},
+	"sources": [
+		{
+			"citation": "Conners CK. Conners Rating Scales, Multi-Health Systems"
+		},
+		{
+			"citation": "Kementerian Kesehatan RI. Pedoman Pelaksanaan Stimulasi, Deteksi dan Intervensi Dini Tumbuh Kembang Anak"
+		}
+	],
+	"sections": [
+		{
+			"title": "Hasil",
+			"hint": "Isi skor dari lembar resmi milik fasilitas.",
+			"items": [
+				{
+					"id": "total_score",
+					"label": "Jumlah skor 10 pertanyaan",
+					"kind": "number",
+					"unit": "poin",
+					"min": 0,
+					"max": 30
+				},
+				{
+					"id": "note",
+					"label": "Keterangan",
+					"kind": "long_text",
+					"optional": true
+				}
+			]
+		}
+	],
+	"conclusions": [
+		{
+			"when": {
+				"item": "total_score",
+				"gte": 13
+			},
+			"label": "Kemungkinan GPPH",
+			"level": "high",
+			"advice": "Rujuk ke rumah sakit dengan klinik tumbuh kembang atau psikiater anak."
+		},
+		{
+			"when": {
+				"otherwise": true
+			},
+			"label": "Tidak ada tanda GPPH",
+			"level": "normal"
+		}
+	]
+}

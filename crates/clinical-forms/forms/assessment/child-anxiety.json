@@ -1,0 +1,116 @@
+{
+	"code": "child_anxiety",
+	"title": "Tingkat kecemasan anak saat dirawat",
+	"category": "assessment",
+	"group": "Anak",
+	"applies": {
+		"below_age_months": 216
+	},
+	"sources": [
+		{
+			"citation": "Peplau HE. Interpersonal Relations in Nursing. New York: Putnam, 1952"
+		}
+	],
+	"sections": [
+		{
+			"title": "Penilaian",
+			"items": [
+				{
+					"id": "anxiety",
+					"label": "Tingkat kecemasan",
+					"kind": "choice",
+					"options": [
+						{
+							"value": "none",
+							"label": "Tidak cemas"
+						},
+						{
+							"value": "mild",
+							"label": "Ringan, waspada tetapi bisa diajak bicara"
+						},
+						{
+							"value": "moderate",
+							"label": "Sedang, sulit fokus dan perlu diarahkan"
+						},
+						{
+							"value": "severe",
+							"label": "Berat, hanya memikirkan rasa takutnya"
+						},
+						{
+							"value": "panic",
+							"label": "Panik, tidak bisa diarahkan"
+						}
+					]
+				},
+				{
+					"id": "signs",
+					"label": "Tanda",
+					"kind": "multi",
+					"options": [
+						{
+							"value": "crying",
+							"label": "Menangis"
+						},
+						{
+							"value": "clinging",
+							"label": "Menempel pada orang tua"
+						},
+						{
+							"value": "refusing",
+							"label": "Menolak tindakan"
+						},
+						{
+							"value": "sleep",
+							"label": "Sulit tidur"
+						},
+						{
+							"value": "eating",
+							"label": "Tidak mau makan"
+						}
+					]
+				},
+				{
+					"id": "actions",
+					"label": "Tindakan",
+					"kind": "long_text",
+					"optional": true
+				}
+			]
+		}
+	],
+	"conclusions": [
+		{
+			"when": {
+				"item": "anxiety",
+				"any_of": ["severe", "panic"]
+			},
+			"label": "Kecemasan berat",
+			"level": "high",
+			"advice": "Tunda tindakan yang bisa menunggu dan libatkan orang tua."
+		},
+		{
+			"when": {
+				"item": "anxiety",
+				"is": "moderate"
+			},
+			"label": "Kecemasan sedang",
+			"level": "moderate",
+			"advice": "Lakukan terapi bermain atau distraksi."
+		},
+		{
+			"when": {
+				"item": "anxiety",
+				"is": "mild"
+			},
+			"label": "Kecemasan ringan",
+			"level": "low"
+		},
+		{
+			"when": {
+				"otherwise": true
+			},
+			"label": "Tidak cemas",
+			"level": "normal"
+		}
+	]
+}

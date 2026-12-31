@@ -1,0 +1,87 @@
+{
+	"code": "us_head",
+	"title": "Hasil USG kepala",
+	"category": "examination",
+	"group": "Ultrasonografi",
+	"author": "doctor",
+	"applies": {
+		"below_age_months": 24
+	},
+	"sources": [
+		{
+			"citation": "Standar Akreditasi Rumah Sakit, KMK No. HK.01.07/MENKES/1128/2022, bab Pengkajian Pasien"
+		},
+		{
+			"citation": "Permenkes No. 24 Tahun 2022 tentang Rekam Medis"
+		}
+	],
+	"sections": [
+		{
+			"title": "Pemeriksaan",
+			"items": [
+				{
+					"id": "indication",
+					"label": "Indikasi atau diagnosis klinis",
+					"kind": "text"
+				},
+				{
+					"id": "device",
+					"label": "Alat",
+					"kind": "text",
+					"optional": true
+				}
+			]
+		},
+		{
+			"title": "Temuan",
+			"items": [
+				{
+					"id": "ventricles",
+					"label": "Ventrikel",
+					"kind": "long_text",
+					"optional": true
+				},
+				{
+					"id": "parenchyma",
+					"label": "Parenkim otak",
+					"kind": "long_text",
+					"optional": true
+				},
+				{
+					"id": "haemorrhage",
+					"label": "Perdarahan",
+					"kind": "long_text",
+					"optional": true
+				},
+				{
+					"id": "midline",
+					"label": "Garis tengah",
+					"kind": "long_text",
+					"optional": true
+				},
+				{
+					"id": "fossa",
+					"label": "Fossa posterior",
+					"kind": "long_text",
+					"optional": true
+				}
+			]
+		},
+		{
+			"title": "Kesimpulan",
+			"items": [
+				{
+					"id": "conclusion",
+					"label": "Kesan",
+					"kind": "long_text"
+				},
+				{
+					"id": "recommendation",
+					"label": "Saran",
+					"kind": "long_text",
+					"optional": true
+				}
+			]
+		}
+	]
+}

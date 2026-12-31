@@ -871,6 +871,68 @@
         }
       }
     },
+    "/api/v1/clinical-forms": {
+      "get": {
+        "tags": [
+          "forms"
+        ],
+        "summary": "Every clinical form that can be filled",
+        "operationId": "listClinicalForms",
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/List_FormSummary"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/clinical-forms/{code}": {
+      "get": {
+        "tags": [
+          "forms"
+        ],
+        "summary": "The questions, scoring and sources of a form",
+        "operationId": "getClinicalForm",
+        "parameters": [
+          {
+            "name": "code",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FormDefinition"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/devices/display/beds": {
       "get": {
         "tags": [
@@ -5439,6 +5501,384 @@
         }
       }
     },
+    "/api/v1/facilities/{facility_id}/forms": {
+      "get": {
+        "tags": [
+          "forms"
+        ],
+        "summary": "Signed forms of a period with a recap by level",
+        "operationId": "getFormRegister",
+        "parameters": [
+          {
+            "name": "facility_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "category",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/FormCategory"
+            }
+          },
+          {
+            "name": "form",
+            "in": "query",
+            "description": "Only this form.",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "level",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "$ref": "#/components/schemas/FormLevel"
+            }
+          },
+          {
+            "name": "from",
+            "in": "query",
+            "description": "First day (`YYYY-MM-DD`); the first of this month by default.",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          },
+          {
+            "name": "to",
+            "in": "query",
+            "description": "Last day; today by default. At most 366 days after `from`.",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FormRegister"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/facilities/{facility_id}/forms/{form_id}": {
+      "get": {
+        "tags": [
+          "forms"
+        ],
+        "operationId": "getForm",
+        "parameters": [
+          {
+            "name": "facility_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "form_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FormRecord"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "forms"
+        ],
+        "summary": "Saves the author's draft, and signs it when asked to",
+        "operationId": "updateForm",
+        "parameters": [
+          {
+            "name": "facility_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "form_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FormUpdate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FormRecord"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/facilities/{facility_id}/forms/{form_id}/correct": {
+      "post": {
+        "tags": [
+          "forms"
+        ],
+        "summary": "Corrects a signed form with a new signed one",
+        "operationId": "correctForm",
+        "parameters": [
+          {
+            "name": "facility_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "form_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FormCorrection"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FormRecord"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/facilities/{facility_id}/forms/{form_id}/void": {
+      "post": {
+        "tags": [
+          "forms"
+        ],
+        "summary": "Marks a form as entered in error, or drops a draft",
+        "operationId": "voidForm",
+        "parameters": [
+          {
+            "name": "facility_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "form_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FormVoid"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FormRecord"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/facilities/{facility_id}/hr/attendance": {
       "get": {
         "tags": [
@@ -6654,6 +7094,78 @@
             }
           },
           "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/facilities/{facility_id}/identity": {
+      "put": {
+        "tags": [
+          "facilities"
+        ],
+        "summary": "Changes the facility's name and letterhead",
+        "operationId": "setFacilityIdentity",
+        "parameters": [
+          {
+            "name": "facility_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FacilityIdentity"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Facility"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "404": {
             "description": "",
             "content": {
               "application/json": {
@@ -7942,6 +8454,119 @@
         }
       }
     },
+    "/api/v1/facilities/{facility_id}/lab/antibiogram": {
+      "get": {
+        "tags": [
+          "laboratory"
+        ],
+        "summary": "Susceptibility per organism over a period",
+        "operationId": "getAntibiogram",
+        "parameters": [
+          {
+            "name": "facility_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "from",
+            "in": "query",
+            "description": "First day (`YYYY-MM-DD`); the first of this month by default.",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          },
+          {
+            "name": "to",
+            "in": "query",
+            "description": "Last day; today by default. At most 366 days after `from`.",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          },
+          {
+            "name": "specimen",
+            "in": "query",
+            "description": "Only this specimen, as written on the orders.",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Antibiogram"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/facilities/{facility_id}/lab/microbiology-terms": {
+      "get": {
+        "tags": [
+          "laboratory"
+        ],
+        "summary": "Organisms and antibiotics reported before",
+        "operationId": "getMicrobiologyTerms",
+        "parameters": [
+          {
+            "name": "facility_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MicrobiologyTerms"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/facilities/{facility_id}/lab/orders": {
       "get": {
         "tags": [
@@ -8324,6 +8949,731 @@
             }
           },
           "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/facilities/{facility_id}/lab/panels": {
+      "get": {
+        "tags": [
+          "laboratory"
+        ],
+        "summary": "Tests that are ordered as one",
+        "operationId": "listLabPanels",
+        "parameters": [
+          {
+            "name": "facility_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "all",
+            "in": "query",
+            "description": "Include tests that are no longer offered.",
+            "required": false,
+            "schema": {
+              "type": "boolean"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/List_LabPanel"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "laboratory"
+        ],
+        "operationId": "createLabPanel",
+        "parameters": [
+          {
+            "name": "facility_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LabPanelInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LabPanel"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/facilities/{facility_id}/lab/panels/{panel_id}": {
+      "put": {
+        "tags": [
+          "laboratory"
+        ],
+        "operationId": "updateLabPanel",
+        "parameters": [
+          {
+            "name": "facility_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "panel_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LabPanelInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LabPanel"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/facilities/{facility_id}/lab/studies": {
+      "get": {
+        "tags": [
+          "laboratory"
+        ],
+        "summary": "Open studies, or those ordered in a period",
+        "operationId": "listStudies",
+        "parameters": [
+          {
+            "name": "facility_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "kind",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "$ref": "#/components/schemas/StudyKind"
+            }
+          },
+          {
+            "name": "from",
+            "in": "query",
+            "description": "Without dates, every study not yet reported, however old. With\ndates, the studies ordered in the period, in any state.",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          },
+          {
+            "name": "to",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/List_Study"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/facilities/{facility_id}/lab/studies/{study_id}": {
+      "get": {
+        "tags": [
+          "laboratory"
+        ],
+        "summary": "One study with its reports",
+        "operationId": "getStudy",
+        "parameters": [
+          {
+            "name": "facility_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "study_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Study"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/facilities/{facility_id}/lab/studies/{study_id}/cancel": {
+      "post": {
+        "tags": [
+          "laboratory"
+        ],
+        "summary": "Cancels a study that has no released report",
+        "operationId": "cancelStudy",
+        "parameters": [
+          {
+            "name": "facility_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "study_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CancelOrderInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Study"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/facilities/{facility_id}/lab/studies/{study_id}/receive": {
+      "post": {
+        "tags": [
+          "laboratory"
+        ],
+        "summary": "The specimen reached the laboratory",
+        "operationId": "receiveSpecimen",
+        "parameters": [
+          {
+            "name": "facility_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "study_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReceiveInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Study"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/facilities/{facility_id}/lab/studies/{study_id}/report": {
+      "put": {
+        "tags": [
+          "laboratory"
+        ],
+        "summary": "Saves the report as a draft, or releases it",
+        "operationId": "reportStudy",
+        "parameters": [
+          {
+            "name": "facility_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "study_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/StudyReportInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Study"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/facilities/{facility_id}/lab/study-exams": {
+      "get": {
+        "tags": [
+          "laboratory"
+        ],
+        "summary": "The examinations of pathology and microbiology",
+        "operationId": "listStudyExams",
+        "parameters": [
+          {
+            "name": "facility_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "all",
+            "in": "query",
+            "description": "Include examinations that are no longer offered.",
+            "required": false,
+            "schema": {
+              "type": "boolean"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/List_StudyExam"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "laboratory"
+        ],
+        "summary": "Adds an examination",
+        "operationId": "createStudyExam",
+        "parameters": [
+          {
+            "name": "facility_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/StudyExamInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StudyExam"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/facilities/{facility_id}/lab/study-exams/{exam_id}": {
+      "put": {
+        "tags": [
+          "laboratory"
+        ],
+        "summary": "Changes an examination",
+        "operationId": "updateStudyExam",
+        "parameters": [
+          {
+            "name": "facility_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "exam_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/StudyExamInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StudyExam"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "422": {
             "description": "",
             "content": {
               "application/json": {
@@ -9244,6 +10594,66 @@
         "responses": {
           "204": {
             "description": ""
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/facilities/{facility_id}/patients/{patient_id}/forms": {
+      "get": {
+        "tags": [
+          "forms"
+        ],
+        "summary": "The signed forms of a patient over all visits, newest first",
+        "operationId": "listPatientForms",
+        "parameters": [
+          {
+            "name": "facility_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "patient_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "form",
+            "in": "query",
+            "description": "Only this form.",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/List_FormEntry"
+                }
+              }
+            }
           },
           "404": {
             "description": "",
@@ -10846,6 +12256,756 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/StockDocumentDetail"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/facilities/{facility_id}/phrases": {
+      "get": {
+        "tags": [
+          "forms"
+        ],
+        "summary": "The phrases and templates of a list",
+        "operationId": "listPhrases",
+        "parameters": [
+          {
+            "name": "facility_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "list",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "all",
+            "in": "query",
+            "description": "Include phrases that are no longer used.",
+            "required": false,
+            "schema": {
+              "type": "boolean"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/List_Phrase"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "forms"
+        ],
+        "summary": "Adds a phrase or template",
+        "operationId": "createPhrase",
+        "parameters": [
+          {
+            "name": "facility_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PhraseInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Phrase"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/facilities/{facility_id}/phrases/{phrase_id}": {
+      "put": {
+        "tags": [
+          "forms"
+        ],
+        "summary": "Changes a phrase or template, or stops offering it",
+        "operationId": "updatePhrase",
+        "parameters": [
+          {
+            "name": "facility_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "phrase_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PhraseInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Phrase"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/facilities/{facility_id}/quality/forms/{code}/evaluate": {
+      "post": {
+        "tags": [
+          "quality"
+        ],
+        "summary": "Checks and grades answers without saving them",
+        "operationId": "evaluateQualityForm",
+        "parameters": [
+          {
+            "name": "facility_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "code",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FormAnswers"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FormCheck"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/facilities/{facility_id}/quality/records": {
+      "get": {
+        "tags": [
+          "quality"
+        ],
+        "summary": "The records of a period; without the right to read all, one's own",
+        "operationId": "listQualityRecords",
+        "parameters": [
+          {
+            "name": "facility_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "category",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "$ref": "#/components/schemas/FormCategory"
+            }
+          },
+          {
+            "name": "form",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "unit_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "level",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "$ref": "#/components/schemas/FormLevel"
+            }
+          },
+          {
+            "name": "from",
+            "in": "query",
+            "description": "First day (`YYYY-MM-DD`); the first of this month by default.",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          },
+          {
+            "name": "to",
+            "in": "query",
+            "description": "Last day; today by default. At most 366 days after `from`.",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/List_QualityEntry"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "quality"
+        ],
+        "summary": "Records an incident, audit, surveillance day or sanitation reading",
+        "operationId": "createQualityRecord",
+        "parameters": [
+          {
+            "name": "facility_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/QualityInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/QualityRecord"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/facilities/{facility_id}/quality/records/{record_id}": {
+      "get": {
+        "tags": [
+          "quality"
+        ],
+        "summary": "One record with what was done about it",
+        "operationId": "getQualityRecord",
+        "parameters": [
+          {
+            "name": "facility_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "record_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/QualityRecord"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/facilities/{facility_id}/quality/records/{record_id}/follow-ups": {
+      "post": {
+        "tags": [
+          "quality"
+        ],
+        "summary": "Adds what was found or done about an incident, and closes it if asked",
+        "operationId": "followUpQualityRecord",
+        "parameters": [
+          {
+            "name": "facility_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "record_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FollowUpInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/QualityRecord"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/facilities/{facility_id}/quality/records/{record_id}/void": {
+      "post": {
+        "tags": [
+          "quality"
+        ],
+        "summary": "Marks a record as entered in error",
+        "operationId": "voidQualityRecord",
+        "parameters": [
+          {
+            "name": "facility_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "record_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FormVoid"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/QualityRecord"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/facilities/{facility_id}/quality/summary": {
+      "get": {
+        "tags": [
+          "quality"
+        ],
+        "summary": "Counts, sums and rates of a form over time",
+        "operationId": "getQualitySummary",
+        "parameters": [
+          {
+            "name": "facility_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "form",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "unit_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "from",
+            "in": "query",
+            "description": "First day; the first of this month by default.",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          },
+          {
+            "name": "to",
+            "in": "query",
+            "description": "Last day; today by default. At most five years after `from`.",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          },
+          {
+            "name": "period",
+            "in": "query",
+            "description": "One column for each day, month or year.",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "day",
+                "month",
+                "year"
+              ]
+            }
+          },
+          {
+            "name": "by",
+            "in": "query",
+            "description": "One row for each `unit`, `level`, or answer to this question; one\nrow in all when left out.",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/QualitySummary"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
                 }
               }
             }
@@ -12744,6 +14904,108 @@
             "description": ""
           },
           "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/facilities/{facility_id}/service-leads": {
+      "get": {
+        "tags": [
+          "facilities"
+        ],
+        "summary": "The doctors responsible for the supporting services",
+        "operationId": "listServiceLeads",
+        "parameters": [
+          {
+            "name": "facility_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/List_ServiceLead"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/facilities/{facility_id}/service-leads/{service}": {
+      "put": {
+        "tags": [
+          "facilities"
+        ],
+        "summary": "Sets the doctor responsible for a service; answers all of them",
+        "operationId": "setServiceLead",
+        "parameters": [
+          {
+            "name": "facility_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "service",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/SupportService"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ServiceLeadInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/List_ServiceLead"
+                }
+              }
+            }
+          },
+          "422": {
             "description": "",
             "content": {
               "application/json": {
@@ -16011,6 +18273,263 @@
         }
       }
     },
+    "/api/v1/facilities/{facility_id}/visits/{visit_id}/forms": {
+      "get": {
+        "tags": [
+          "forms"
+        ],
+        "summary": "The forms of a visit; other people's drafts are left out",
+        "operationId": "listVisitForms",
+        "parameters": [
+          {
+            "name": "facility_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "visit_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/List_FormEntry"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "forms"
+        ],
+        "operationId": "createForm",
+        "parameters": [
+          {
+            "name": "facility_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "visit_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FormInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FormRecord"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/facilities/{facility_id}/visits/{visit_id}/forms/{code}/evaluate": {
+      "post": {
+        "tags": [
+          "forms"
+        ],
+        "summary": "Scores answers without saving them",
+        "operationId": "evaluateForm",
+        "parameters": [
+          {
+            "name": "facility_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "visit_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "code",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FormAnswers"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FormCheck"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/facilities/{facility_id}/visits/{visit_id}/forms/{code}/series": {
+      "get": {
+        "tags": [
+          "forms"
+        ],
+        "summary": "The signed records of one form at a visit, side by side",
+        "operationId": "getFormSeries",
+        "parameters": [
+          {
+            "name": "facility_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "visit_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "code",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FormSeries"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/facilities/{facility_id}/visits/{visit_id}/invoice": {
       "post": {
         "tags": [
@@ -16165,6 +18684,136 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/LabOrder"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/facilities/{facility_id}/visits/{visit_id}/lab-studies": {
+      "get": {
+        "tags": [
+          "laboratory"
+        ],
+        "summary": "The pathology and microbiology studies of a visit",
+        "operationId": "listVisitStudies",
+        "parameters": [
+          {
+            "name": "facility_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "visit_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/List_Study"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "laboratory"
+        ],
+        "summary": "Orders the examination of a specimen",
+        "operationId": "orderStudy",
+        "parameters": [
+          {
+            "name": "facility_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "visit_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/StudyInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Study"
                 }
               }
             }
@@ -19107,6 +21756,15 @@
           "y65"
         ]
       },
+      "AgeUnit": {
+        "type": "string",
+        "description": "What the ages of a range are counted in.",
+        "enum": [
+          "day",
+          "month",
+          "year"
+        ]
+      },
       "Allergy": {
         "type": "object",
         "required": [
@@ -19228,6 +21886,112 @@
           "yes",
           "not_applicable"
         ]
+      },
+      "Antibiogram": {
+        "type": "object",
+        "description": "Susceptibility per organism: the first isolate of each patient.",
+        "required": [
+          "from",
+          "to",
+          "minimum_isolates",
+          "organisms"
+        ],
+        "properties": {
+          "from": {
+            "type": "string",
+            "format": "date"
+          },
+          "minimum_isolates": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Fewer isolates than this give no reliable percentage (CLSI M39)."
+          },
+          "organisms": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AntibiogramOrganism"
+            }
+          },
+          "to": {
+            "type": "string",
+            "format": "date"
+          }
+        }
+      },
+      "AntibiogramEntry": {
+        "type": "object",
+        "required": [
+          "antibiotic",
+          "tested",
+          "susceptible"
+        ],
+        "properties": {
+          "antibiotic": {
+            "type": "string"
+          },
+          "susceptible": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "tested": {
+            "type": "integer",
+            "format": "int64"
+          }
+        }
+      },
+      "AntibiogramOrganism": {
+        "type": "object",
+        "required": [
+          "organism",
+          "isolates",
+          "antibiotics"
+        ],
+        "properties": {
+          "antibiotics": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AntibiogramEntry"
+            }
+          },
+          "isolates": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "organism": {
+            "type": "string"
+          }
+        }
+      },
+      "AntibioticResult": {
+        "type": "object",
+        "description": "One antibiotic against one organism.",
+        "required": [
+          "antibiotic",
+          "result"
+        ],
+        "properties": {
+          "antibiotic": {
+            "type": "string"
+          },
+          "mic": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Minimum inhibitory concentration as reported (\"<=0.25\")."
+          },
+          "result": {
+            "$ref": "#/components/schemas/Susceptibility"
+          },
+          "zone_mm": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int32",
+            "description": "Zone of inhibition in millimetres."
+          }
+        }
       },
       "AntreanSettings": {
         "type": "object",
@@ -23116,12 +25880,25 @@
           "created_at"
         ],
         "properties": {
+          "address": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "The letterhead of what the facility gives out."
+          },
           "code": {
             "type": "string"
           },
           "created_at": {
             "type": "string",
             "format": "date-time"
+          },
+          "email": {
+            "type": [
+              "string",
+              "null"
+            ]
           },
           "id": {
             "type": "string",
@@ -23135,6 +25912,12 @@
           },
           "name": {
             "type": "string"
+          },
+          "phone": {
+            "type": [
+              "string",
+              "null"
+            ]
           },
           "province": {
             "type": [
@@ -23150,6 +25933,48 @@
           },
           "time_zone": {
             "$ref": "#/components/schemas/FacilityTimeZone"
+          }
+        }
+      },
+      "FacilityIdentity": {
+        "type": "object",
+        "description": "Name and letterhead of a facility.",
+        "required": [
+          "name"
+        ],
+        "properties": {
+          "address": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "email": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "name": {
+            "type": "string"
+          },
+          "phone": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "province": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "regency": {
+            "type": [
+              "string",
+              "null"
+            ]
           }
         }
       },
@@ -23508,6 +26333,1475 @@
           }
         }
       },
+      "FollowUp": {
+        "type": "object",
+        "required": [
+          "note",
+          "author_name",
+          "created_at"
+        ],
+        "properties": {
+          "author_name": {
+            "type": "string"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "note": {
+            "type": "string"
+          }
+        }
+      },
+      "FollowUpInput": {
+        "type": "object",
+        "required": [
+          "note"
+        ],
+        "properties": {
+          "close": {
+            "type": "boolean",
+            "description": "Closes the incident with this note."
+          },
+          "note": {
+            "type": "string"
+          }
+        }
+      },
+      "FormAnswerError": {
+        "type": "object",
+        "required": [
+          "item",
+          "code"
+        ],
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "item": {
+            "type": "string"
+          }
+        }
+      },
+      "FormAnswers": {
+        "type": "object",
+        "description": "Answers by item: true or false, a value of an option, a list of those,\na number, text or a date (`YYYY-MM-DD`).",
+        "required": [
+          "answers"
+        ],
+        "properties": {
+          "answers": {
+            "type": "object",
+            "additionalProperties": {},
+            "propertyNames": {
+              "type": "string"
+            }
+          }
+        }
+      },
+      "FormApplies": {
+        "type": "object",
+        "description": "Whom the form is meant for. Outside it the form can still be filled;\nthe result says that it was.",
+        "properties": {
+          "below_age_months": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int32",
+            "description": "The first age, in months, that is too old."
+          },
+          "min_age_months": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int32"
+          },
+          "sex": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "additionalProperties": false
+      },
+      "FormAuthor": {
+        "type": "string",
+        "description": "Who may fill a form.",
+        "enum": [
+          "staff",
+          "doctor"
+        ]
+      },
+      "FormBand": {
+        "type": "object",
+        "description": "What a range of a score means; both ends belong to it.",
+        "required": [
+          "label",
+          "level"
+        ],
+        "properties": {
+          "advice": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "label": {
+            "type": "string"
+          },
+          "level": {
+            "$ref": "#/components/schemas/FormLevel"
+          },
+          "max": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int32"
+          },
+          "min": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int32"
+          }
+        },
+        "additionalProperties": false
+      },
+      "FormCategory": {
+        "type": "string",
+        "enum": [
+          "screening",
+          "assessment",
+          "monitoring",
+          "examination",
+          "perioperative",
+          "criteria",
+          "care",
+          "consent",
+          "letter",
+          "incident",
+          "audit",
+          "surveillance",
+          "sanitation"
+        ]
+      },
+      "FormCheck": {
+        "type": "object",
+        "description": "What answers come to, without saving them.",
+        "required": [
+          "asked",
+          "missing",
+          "invalid",
+          "answers"
+        ],
+        "properties": {
+          "answers": {
+            "type": "object",
+            "description": "The answers as they would be saved, with calculated ones.",
+            "additionalProperties": {},
+            "propertyNames": {
+              "type": "string"
+            }
+          },
+          "asked": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "The questions that apply, given the answers so far. Empty when an\nanswer is invalid."
+          },
+          "invalid": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/FormAnswerError"
+            },
+            "description": "Answers that cannot be saved."
+          },
+          "missing": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Required questions still open."
+          },
+          "result": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/FormResult"
+              }
+            ]
+          }
+        }
+      },
+      "FormCorrection": {
+        "type": "object",
+        "required": [
+          "answers",
+          "reason"
+        ],
+        "properties": {
+          "answers": {
+            "type": "object",
+            "additionalProperties": {},
+            "propertyNames": {
+              "type": "string"
+            }
+          },
+          "observed_at": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time",
+            "description": "When it was observed; unchanged by default."
+          },
+          "reason": {
+            "type": "string"
+          },
+          "signatures": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/FormSignature"
+            },
+            "description": "Who signed besides the author, for forms with `signers`."
+          }
+        }
+      },
+      "FormDefinition": {
+        "type": "object",
+        "required": [
+          "code",
+          "title",
+          "category",
+          "group",
+          "sources",
+          "sections"
+        ],
+        "properties": {
+          "alerts": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/FormRule"
+            },
+            "description": "Every rule that holds is shown."
+          },
+          "applies": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/FormApplies"
+              }
+            ]
+          },
+          "author": {
+            "$ref": "#/components/schemas/FormAuthor"
+          },
+          "category": {
+            "$ref": "#/components/schemas/FormCategory"
+          },
+          "code": {
+            "type": "string"
+          },
+          "conclusions": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/FormRule"
+            },
+            "description": "The first rule that holds is the conclusion. Without one, the first\nscore's band is."
+          },
+          "description": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "group": {
+            "type": "string",
+            "description": "Groups the form in lists: \"Gizi\", \"Kanker\"."
+          },
+          "letter": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/FormLetter",
+                "description": "The text that is printed instead of the questions and answers."
+              }
+            ]
+          },
+          "licensed": {
+            "type": "boolean",
+            "description": "The wording belongs to someone else, so the form takes scores only."
+          },
+          "measures": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/FormMeasure"
+            },
+            "description": "Rates over many records, such as compliance or infections per 1,000\ndevice days."
+          },
+          "scope": {
+            "$ref": "#/components/schemas/FormScope"
+          },
+          "scores": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/FormScore"
+            }
+          },
+          "sections": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/FormSection"
+            }
+          },
+          "series": {
+            "type": "boolean",
+            "description": "Filled again and again during a visit; the visit shows the records\nas one table over time."
+          },
+          "signers": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/FormSigner"
+            },
+            "description": "Who signs besides the author."
+          },
+          "sources": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/FormSource"
+            }
+          },
+          "title": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false
+      },
+      "FormEntry": {
+        "type": "object",
+        "description": "A record in a list.",
+        "required": [
+          "id",
+          "visit_id",
+          "form",
+          "title",
+          "category",
+          "status",
+          "author_name",
+          "is_mine",
+          "series",
+          "observed_at",
+          "created_at"
+        ],
+        "properties": {
+          "author_name": {
+            "type": "string"
+          },
+          "author_profession": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "category": {
+            "$ref": "#/components/schemas/FormCategory"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "form": {
+            "type": "string"
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "is_mine": {
+            "type": "boolean"
+          },
+          "level": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/FormLevel"
+              }
+            ]
+          },
+          "observed_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "outcome": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "The conclusion; empty while a draft is incomplete, and for a form\nthat only records what was found."
+          },
+          "replaced_by": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid",
+            "description": "A later record corrects this one."
+          },
+          "series": {
+            "type": "boolean",
+            "description": "Its form is filled again and again during a visit."
+          },
+          "signed_at": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
+          "status": {
+            "$ref": "#/components/schemas/FormStatus"
+          },
+          "title": {
+            "type": "string"
+          },
+          "visit_id": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      },
+      "FormFormula": {
+        "type": "string",
+        "enum": [
+          "bmi",
+          "pack_years",
+          "sum",
+          "difference",
+          "mean_pressure"
+        ]
+      },
+      "FormInput": {
+        "type": "object",
+        "required": [
+          "form",
+          "answers"
+        ],
+        "properties": {
+          "answers": {
+            "type": "object",
+            "additionalProperties": {},
+            "propertyNames": {
+              "type": "string"
+            }
+          },
+          "form": {
+            "type": "string",
+            "description": "Code of the form."
+          },
+          "observed_at": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time",
+            "description": "When it was observed; now by default."
+          },
+          "sign": {
+            "type": "boolean",
+            "description": "Signs at once; otherwise the record stays a draft."
+          },
+          "signatures": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/FormSignature"
+            },
+            "description": "Who signed besides the author, for forms with `signers`."
+          }
+        }
+      },
+      "FormItem": {
+        "type": "object",
+        "required": [
+          "id",
+          "label",
+          "kind"
+        ],
+        "properties": {
+          "daily_total": {
+            "type": "boolean",
+            "description": "In a series: added up for each day."
+          },
+          "decimals": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Digits after the decimal separator; whole numbers by default.",
+            "minimum": 0
+          },
+          "formula": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/FormFormula"
+              }
+            ]
+          },
+          "from": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "The answers a formula works on, in its order."
+          },
+          "hint": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "id": {
+            "type": "string"
+          },
+          "kind": {
+            "$ref": "#/components/schemas/FormItemKind"
+          },
+          "label": {
+            "type": "string"
+          },
+          "max": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "format": "double"
+          },
+          "min": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "format": "double"
+          },
+          "optional": {
+            "type": "boolean",
+            "description": "Questions may be left open."
+          },
+          "options": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/FormOption"
+            }
+          },
+          "phrases": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "The facility's list to pick from: phrases for `phrases`, templates\nfor `long_text`."
+          },
+          "points": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/FormPoints"
+            },
+            "description": "The first that holds gives the points."
+          },
+          "show_if": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "description": "Asked only when this holds."
+          },
+          "unit": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "vital": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "The vital sign that fills the answer at first (`weight`, `systolic`)."
+          }
+        },
+        "additionalProperties": false
+      },
+      "FormItemKind": {
+        "type": "string",
+        "enum": [
+          "yes_no",
+          "choice",
+          "multi",
+          "number",
+          "text",
+          "long_text",
+          "phrases",
+          "date",
+          "calculated"
+        ]
+      },
+      "FormLetter": {
+        "type": "object",
+        "description": "A letter or a form to agree to, as people read it.",
+        "required": [
+          "paragraphs"
+        ],
+        "properties": {
+          "number_code": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "The code in the number of a letter (`0012/SKS/XII/2026`). Without\none the text has no number."
+          },
+          "paragraphs": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/FormParagraph"
+            }
+          }
+        },
+        "additionalProperties": false
+      },
+      "FormLevel": {
+        "type": "string",
+        "description": "How much attention a result needs.",
+        "enum": [
+          "normal",
+          "low",
+          "moderate",
+          "high",
+          "critical"
+        ]
+      },
+      "FormMeasure": {
+        "type": "object",
+        "description": "`count` over `of`, times `per`. A number counts as it is. A question\nanswered yes counts one; in `of` so does one answered no, and one that\ndoes not apply counts nowhere.",
+        "required": [
+          "id",
+          "label",
+          "count",
+          "of",
+          "per",
+          "unit"
+        ],
+        "properties": {
+          "count": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "id": {
+            "type": "string"
+          },
+          "label": {
+            "type": "string"
+          },
+          "of": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "per": {
+            "type": "integer",
+            "format": "int32",
+            "minimum": 0
+          },
+          "unit": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false
+      },
+      "FormOption": {
+        "type": "object",
+        "required": [
+          "value",
+          "label"
+        ],
+        "properties": {
+          "label": {
+            "type": "string"
+          },
+          "score": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int32"
+          },
+          "value": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false
+      },
+      "FormOutcome": {
+        "type": "object",
+        "required": [
+          "label",
+          "level"
+        ],
+        "properties": {
+          "advice": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "label": {
+            "type": "string"
+          },
+          "level": {
+            "$ref": "#/components/schemas/FormLevel"
+          }
+        }
+      },
+      "FormParagraph": {
+        "type": "object",
+        "description": "Text with `{places}` for answers and for facts such as `{patient.name}`.",
+        "required": [
+          "text"
+        ],
+        "properties": {
+          "text": {
+            "type": "string"
+          },
+          "when": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "description": "Left out unless this holds. A paragraph whose answers are all open is\nleft out as well."
+          }
+        },
+        "additionalProperties": false
+      },
+      "FormPoints": {
+        "type": "object",
+        "description": "Points of a number, yes/no answer or anything a condition can test.",
+        "required": [
+          "when",
+          "score"
+        ],
+        "properties": {
+          "score": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "when": {
+            "type": "object"
+          }
+        },
+        "additionalProperties": false
+      },
+      "FormRecap": {
+        "type": "object",
+        "required": [
+          "form",
+          "title",
+          "records",
+          "patients"
+        ],
+        "properties": {
+          "form": {
+            "type": "string"
+          },
+          "level": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/FormLevel",
+                "description": "Empty for a form without a conclusion."
+              }
+            ]
+          },
+          "patients": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "records": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "title": {
+            "type": "string"
+          }
+        }
+      },
+      "FormRecord": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/FormEntry"
+          },
+          {
+            "type": "object",
+            "required": [
+              "patient",
+              "unit_name",
+              "visit_date",
+              "age_months",
+              "definition",
+              "asked",
+              "answers",
+              "result",
+              "letter",
+              "signatures",
+              "editable"
+            ],
+            "properties": {
+              "age_months": {
+                "type": "integer",
+                "format": "int32",
+                "description": "Age in months on the day of the visit, as scoring uses it."
+              },
+              "answers": {
+                "type": "object",
+                "additionalProperties": {},
+                "propertyNames": {
+                  "type": "string"
+                }
+              },
+              "asked": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                },
+                "description": "The questions that applied."
+              },
+              "correction_reason": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "definition": {
+                "$ref": "#/components/schemas/FormDefinition"
+              },
+              "editable": {
+                "type": "boolean",
+                "description": "The viewer may still change, correct or void it."
+              },
+              "letter": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                },
+                "description": "The text of a letter or consent, filled in; empty for other forms."
+              },
+              "number": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "description": "Number of a letter, given when it is signed."
+              },
+              "patient": {
+                "$ref": "#/components/schemas/PatientSummary"
+              },
+              "replaces": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "format": "uuid"
+              },
+              "result": {
+                "$ref": "#/components/schemas/FormResult"
+              },
+              "signatures": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/FormSignature"
+                }
+              },
+              "unit_name": {
+                "type": "string"
+              },
+              "visit_date": {
+                "type": "string",
+                "format": "date"
+              },
+              "void_reason": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "voided_at": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "format": "date-time"
+              },
+              "voided_by_name": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
+            }
+          }
+        ],
+        "description": "A record with the form it was filled with."
+      },
+      "FormRegister": {
+        "type": "object",
+        "description": "Signed forms of a period: how many at each level, and the records.",
+        "required": [
+          "from",
+          "to",
+          "recap",
+          "total",
+          "items"
+        ],
+        "properties": {
+          "from": {
+            "type": "string",
+            "format": "date"
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/FormRegisterEntry"
+            },
+            "description": "The newest records, at most 2000; `total` counts them all."
+          },
+          "recap": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/FormRecap"
+            }
+          },
+          "to": {
+            "type": "string",
+            "format": "date"
+          },
+          "total": {
+            "type": "integer",
+            "format": "int64"
+          }
+        }
+      },
+      "FormRegisterEntry": {
+        "type": "object",
+        "required": [
+          "id",
+          "visit_id",
+          "patient_id",
+          "mrn",
+          "patient_name",
+          "sex",
+          "age_years",
+          "visit_date",
+          "unit_name",
+          "form",
+          "title",
+          "author_name"
+        ],
+        "properties": {
+          "age_years": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "author_name": {
+            "type": "string"
+          },
+          "form": {
+            "type": "string"
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "level": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/FormLevel"
+              }
+            ]
+          },
+          "mrn": {
+            "type": "string"
+          },
+          "outcome": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "patient_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "patient_name": {
+            "type": "string"
+          },
+          "sex": {
+            "$ref": "#/components/schemas/Sex"
+          },
+          "signed_at": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
+          "title": {
+            "type": "string"
+          },
+          "unit_name": {
+            "type": "string"
+          },
+          "visit_date": {
+            "type": "string",
+            "format": "date"
+          },
+          "visit_id": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      },
+      "FormResult": {
+        "type": "object",
+        "required": [
+          "scores",
+          "alerts",
+          "outside_group"
+        ],
+        "properties": {
+          "alerts": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/FormOutcome"
+            }
+          },
+          "conclusion": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/FormOutcome"
+              }
+            ]
+          },
+          "outside_group": {
+            "type": "boolean",
+            "description": "The patient is outside the group the form is meant for."
+          },
+          "scores": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/FormScoreResult"
+            }
+          }
+        }
+      },
+      "FormRule": {
+        "type": "object",
+        "required": [
+          "when",
+          "label",
+          "level"
+        ],
+        "properties": {
+          "advice": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "label": {
+            "type": "string"
+          },
+          "level": {
+            "$ref": "#/components/schemas/FormLevel"
+          },
+          "when": {
+            "type": "object"
+          }
+        },
+        "additionalProperties": false
+      },
+      "FormScope": {
+        "type": "string",
+        "description": "What a record of the form belongs to.",
+        "enum": [
+          "visit",
+          "facility"
+        ]
+      },
+      "FormScore": {
+        "type": "object",
+        "required": [
+          "id",
+          "label"
+        ],
+        "properties": {
+          "add_age_years": {
+            "type": "boolean",
+            "description": "The patient's age in years is added to the score."
+          },
+          "bands": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/FormBand"
+            }
+          },
+          "extra": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/FormPoints"
+            },
+            "description": "Points that do not come from an answer, such as age."
+          },
+          "highest": {
+            "type": "boolean",
+            "description": "The most points of any one item instead of their sum."
+          },
+          "id": {
+            "type": "string"
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "The items it adds up; every item with points when left out."
+          },
+          "label": {
+            "type": "string"
+          },
+          "sum": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Number answers added as they are, such as the scores of scales."
+          }
+        },
+        "additionalProperties": false
+      },
+      "FormScoreResult": {
+        "type": "object",
+        "required": [
+          "id",
+          "label",
+          "value"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "label": {
+            "type": "string"
+          },
+          "outcome": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/FormOutcome",
+                "description": "What the value means, when the form says so."
+              }
+            ]
+          },
+          "value": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
+      },
+      "FormSection": {
+        "type": "object",
+        "required": [
+          "title",
+          "items"
+        ],
+        "properties": {
+          "hint": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/FormItem"
+            }
+          },
+          "title": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false
+      },
+      "FormSeries": {
+        "type": "object",
+        "description": "The signed records of one form at a visit, side by side.",
+        "required": [
+          "definition",
+          "entries"
+        ],
+        "properties": {
+          "definition": {
+            "$ref": "#/components/schemas/FormDefinition"
+          },
+          "entries": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/FormSeriesEntry"
+            }
+          }
+        }
+      },
+      "FormSeriesEntry": {
+        "type": "object",
+        "required": [
+          "id",
+          "observed_at",
+          "author_name",
+          "answers",
+          "result"
+        ],
+        "properties": {
+          "answers": {
+            "type": "object",
+            "additionalProperties": {},
+            "propertyNames": {
+              "type": "string"
+            }
+          },
+          "author_name": {
+            "type": "string"
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "observed_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "result": {
+            "$ref": "#/components/schemas/FormResult"
+          }
+        }
+      },
+      "FormSignature": {
+        "type": "object",
+        "description": "The signature of a patient, a relative or a witness.",
+        "required": [
+          "role",
+          "name"
+        ],
+        "properties": {
+          "drawing": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "What was drawn, as an SVG path in a box of 400 by 160. Without it\nthe printed paper is signed by hand."
+          },
+          "name": {
+            "type": "string"
+          },
+          "role": {
+            "type": "string",
+            "description": "The `id` of one of the form's `signers`."
+          }
+        }
+      },
+      "FormSigner": {
+        "type": "object",
+        "required": [
+          "id",
+          "label"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "label": {
+            "type": "string",
+            "description": "\"Pasien atau keluarga\", \"Saksi\"."
+          },
+          "optional": {
+            "type": "boolean"
+          }
+        },
+        "additionalProperties": false
+      },
+      "FormSource": {
+        "type": "object",
+        "description": "Where the questions, points and cut-offs come from.",
+        "required": [
+          "citation"
+        ],
+        "properties": {
+          "citation": {
+            "type": "string"
+          },
+          "url": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "additionalProperties": false
+      },
+      "FormStatus": {
+        "type": "string",
+        "description": "A clinical form record. A voided one was entered in error.",
+        "enum": [
+          "draft",
+          "signed",
+          "voided"
+        ]
+      },
+      "FormSummary": {
+        "type": "object",
+        "description": "A form in the list of forms to fill.",
+        "required": [
+          "code",
+          "title",
+          "category",
+          "group",
+          "author",
+          "licensed",
+          "series",
+          "scope"
+        ],
+        "properties": {
+          "applies": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/FormApplies"
+              }
+            ]
+          },
+          "author": {
+            "$ref": "#/components/schemas/FormAuthor"
+          },
+          "category": {
+            "$ref": "#/components/schemas/FormCategory"
+          },
+          "code": {
+            "type": "string"
+          },
+          "description": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "group": {
+            "type": "string"
+          },
+          "licensed": {
+            "type": "boolean",
+            "description": "Takes scores only, because the wording belongs to someone else."
+          },
+          "scope": {
+            "$ref": "#/components/schemas/FormScope",
+            "description": "Whether a record belongs to a visit, or to a day in the facility."
+          },
+          "series": {
+            "type": "boolean",
+            "description": "Filled again and again during a visit."
+          },
+          "title": {
+            "type": "string"
+          }
+        }
+      },
+      "FormUpdate": {
+        "type": "object",
+        "required": [
+          "answers"
+        ],
+        "properties": {
+          "answers": {
+            "type": "object",
+            "additionalProperties": {},
+            "propertyNames": {
+              "type": "string"
+            }
+          },
+          "observed_at": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time",
+            "description": "When it was observed; unchanged by default."
+          },
+          "sign": {
+            "type": "boolean"
+          },
+          "signatures": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/FormSignature"
+            },
+            "description": "Who signed besides the author, for forms with `signers`."
+          }
+        }
+      },
+      "FormVoid": {
+        "type": "object",
+        "required": [
+          "reason"
+        ],
+        "properties": {
+          "reason": {
+            "type": "string"
+          }
+        }
+      },
+      "Growth": {
+        "type": "string",
+        "enum": [
+          "pending",
+          "no_growth",
+          "growth",
+          "contaminated"
+        ]
+      },
       "Health": {
         "type": "object",
         "required": [
@@ -23813,6 +28107,37 @@
           "paid",
           "void"
         ]
+      },
+      "Isolate": {
+        "type": "object",
+        "required": [
+          "organism"
+        ],
+        "properties": {
+          "antibiotics": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AntibioticResult"
+            }
+          },
+          "organism": {
+            "type": "string"
+          },
+          "quantity": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Colony count or how much grew (\"> 10^5 CFU/mL\")."
+          },
+          "resistance": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Resistance found: ESBL, MRSA, a carbapenemase."
+          }
+        }
       },
       "Journal": {
         "type": "object",
@@ -24269,6 +28594,19 @@
               "$ref": "#/components/schemas/LabOrderItem"
             }
           },
+          "responsible_name": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "The doctor responsible for the laboratory when it was released."
+          },
+          "suggestion": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
           "validated_at": {
             "type": [
               "string",
@@ -24362,7 +28700,6 @@
         "type": "object",
         "description": "Tests ordered for a visit, during its examination.",
         "required": [
-          "test_ids",
           "priority"
         ],
         "properties": {
@@ -24372,6 +28709,14 @@
               "null"
             ],
             "description": "Clinical information for the laboratory: suspected diagnosis, drugs."
+          },
+          "panel_ids": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "description": "Panels, whose tests are added. A test ordered twice is done once."
           },
           "priority": {
             "$ref": "#/components/schemas/Priority"
@@ -24400,6 +28745,13 @@
           "id": {
             "type": "string",
             "format": "uuid"
+          },
+          "panel_name": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "The panel it was ordered in."
           },
           "reference": {
             "type": [
@@ -24461,6 +28813,91 @@
           "cancelled"
         ]
       },
+      "LabPanel": {
+        "type": "object",
+        "description": "Tests ordered as one, for example Darah lengkap.",
+        "required": [
+          "id",
+          "code",
+          "name",
+          "test_ids",
+          "position",
+          "is_active"
+        ],
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "is_active": {
+            "type": "boolean"
+          },
+          "name": {
+            "type": "string"
+          },
+          "position": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "tariff_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
+          },
+          "test_ids": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "description": "In the order they are reported."
+          }
+        }
+      },
+      "LabPanelInput": {
+        "type": "object",
+        "required": [
+          "code",
+          "name",
+          "test_ids"
+        ],
+        "properties": {
+          "code": {
+            "type": "string",
+            "description": "Ignored when changing a panel."
+          },
+          "is_active": {
+            "type": "boolean"
+          },
+          "name": {
+            "type": "string"
+          },
+          "position": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "tariff_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid",
+            "description": "Charged once for the panel; without one each test is charged."
+          },
+          "test_ids": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        }
+      },
       "LabResult": {
         "type": "object",
         "required": [
@@ -24516,6 +28953,7 @@
           "section",
           "specimen",
           "value_type",
+          "ranges",
           "position",
           "is_active"
         ],
@@ -24556,6 +28994,13 @@
           "position": {
             "type": "integer",
             "format": "int32"
+          },
+          "ranges": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PatientRange"
+            },
+            "description": "Ranges by sex and age; the first that fits the patient is used, else\nthe range above."
           },
           "reference_high": {
             "type": [
@@ -24643,6 +29088,12 @@
           "position": {
             "type": "integer",
             "format": "int32"
+          },
+          "ranges": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PatientRange"
+            }
           },
           "reference_high": {
             "type": [
@@ -26218,12 +30669,25 @@
                 "created_at"
               ],
               "properties": {
+                "address": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "description": "The letterhead of what the facility gives out."
+                },
                 "code": {
                   "type": "string"
                 },
                 "created_at": {
                   "type": "string",
                   "format": "date-time"
+                },
+                "email": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
                 },
                 "id": {
                   "type": "string",
@@ -26237,6 +30701,12 @@
                 },
                 "name": {
                   "type": "string"
+                },
+                "phone": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
                 },
                 "province": {
                   "type": [
@@ -26390,6 +30860,184 @@
                     "type": "string"
                   },
                   "description": "The FHIR resource types the party may read."
+                }
+              }
+            }
+          }
+        }
+      },
+      "List_FormEntry": {
+        "type": "object",
+        "description": "Wrapper for list responses, leaving room for a cursor later.",
+        "required": [
+          "items"
+        ],
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "description": "A record in a list.",
+              "required": [
+                "id",
+                "visit_id",
+                "form",
+                "title",
+                "category",
+                "status",
+                "author_name",
+                "is_mine",
+                "series",
+                "observed_at",
+                "created_at"
+              ],
+              "properties": {
+                "author_name": {
+                  "type": "string"
+                },
+                "author_profession": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "category": {
+                  "$ref": "#/components/schemas/FormCategory"
+                },
+                "created_at": {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                "form": {
+                  "type": "string"
+                },
+                "id": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "is_mine": {
+                  "type": "boolean"
+                },
+                "level": {
+                  "oneOf": [
+                    {
+                      "type": "null"
+                    },
+                    {
+                      "$ref": "#/components/schemas/FormLevel"
+                    }
+                  ]
+                },
+                "observed_at": {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                "outcome": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "description": "The conclusion; empty while a draft is incomplete, and for a form\nthat only records what was found."
+                },
+                "replaced_by": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "format": "uuid",
+                  "description": "A later record corrects this one."
+                },
+                "series": {
+                  "type": "boolean",
+                  "description": "Its form is filled again and again during a visit."
+                },
+                "signed_at": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "format": "date-time"
+                },
+                "status": {
+                  "$ref": "#/components/schemas/FormStatus"
+                },
+                "title": {
+                  "type": "string"
+                },
+                "visit_id": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            }
+          }
+        }
+      },
+      "List_FormSummary": {
+        "type": "object",
+        "description": "Wrapper for list responses, leaving room for a cursor later.",
+        "required": [
+          "items"
+        ],
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "description": "A form in the list of forms to fill.",
+              "required": [
+                "code",
+                "title",
+                "category",
+                "group",
+                "author",
+                "licensed",
+                "series",
+                "scope"
+              ],
+              "properties": {
+                "applies": {
+                  "oneOf": [
+                    {
+                      "type": "null"
+                    },
+                    {
+                      "$ref": "#/components/schemas/FormApplies"
+                    }
+                  ]
+                },
+                "author": {
+                  "$ref": "#/components/schemas/FormAuthor"
+                },
+                "category": {
+                  "$ref": "#/components/schemas/FormCategory"
+                },
+                "code": {
+                  "type": "string"
+                },
+                "description": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "group": {
+                  "type": "string"
+                },
+                "licensed": {
+                  "type": "boolean",
+                  "description": "Takes scores only, because the wording belongs to someone else."
+                },
+                "scope": {
+                  "$ref": "#/components/schemas/FormScope",
+                  "description": "Whether a record belongs to a visit, or to a day in the facility."
+                },
+                "series": {
+                  "type": "boolean",
+                  "description": "Filled again and again during a visit."
+                },
+                "title": {
+                  "type": "string"
                 }
               }
             }
@@ -26600,6 +31248,19 @@
                     "$ref": "#/components/schemas/LabOrderItem"
                   }
                 },
+                "responsible_name": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "description": "The doctor responsible for the laboratory when it was released."
+                },
+                "suggestion": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
                 "validated_at": {
                   "type": [
                     "string",
@@ -26704,6 +31365,64 @@
           }
         }
       },
+      "List_LabPanel": {
+        "type": "object",
+        "description": "Wrapper for list responses, leaving room for a cursor later.",
+        "required": [
+          "items"
+        ],
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "description": "Tests ordered as one, for example Darah lengkap.",
+              "required": [
+                "id",
+                "code",
+                "name",
+                "test_ids",
+                "position",
+                "is_active"
+              ],
+              "properties": {
+                "code": {
+                  "type": "string"
+                },
+                "id": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "is_active": {
+                  "type": "boolean"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "position": {
+                  "type": "integer",
+                  "format": "int32"
+                },
+                "tariff_id": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "format": "uuid"
+                },
+                "test_ids": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "description": "In the order they are reported."
+                }
+              }
+            }
+          }
+        }
+      },
       "List_LabTest": {
         "type": "object",
         "description": "Wrapper for list responses, leaving room for a cursor later.",
@@ -26722,6 +31441,7 @@
                 "section",
                 "specimen",
                 "value_type",
+                "ranges",
                 "position",
                 "is_active"
               ],
@@ -26762,6 +31482,13 @@
                 "position": {
                   "type": "integer",
                   "format": "int32"
+                },
+                "ranges": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/PatientRange"
+                  },
+                  "description": "Ranges by sex and age; the first that fits the patient is used, else\nthe range above."
                 },
                 "reference_high": {
                   "type": [
@@ -27378,6 +32105,59 @@
           }
         }
       },
+      "List_Phrase": {
+        "type": "object",
+        "description": "Wrapper for list responses, leaving room for a cursor later.",
+        "required": [
+          "items"
+        ],
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "description": "A phrase or template that the facility keeps for its forms.",
+              "required": [
+                "id",
+                "list",
+                "title",
+                "is_active"
+              ],
+              "properties": {
+                "body": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "description": "The text of a template; a phrase is its title."
+                },
+                "id": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "is_active": {
+                  "type": "boolean"
+                },
+                "list": {
+                  "type": "string",
+                  "description": "`nursing_adult`, `radiology_report`, `education` and so on."
+                },
+                "parent_id": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "format": "uuid",
+                  "description": "The nursing problem that a plan belongs to."
+                },
+                "title": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      },
       "List_PortalFacility": {
         "type": "object",
         "description": "Wrapper for list responses, leaving room for a cursor later.",
@@ -27624,6 +32404,110 @@
                 "key": {
                   "type": "string",
                   "description": "`payment.cash`, `line.drug`, ..."
+                }
+              }
+            }
+          }
+        }
+      },
+      "List_QualityEntry": {
+        "type": "object",
+        "description": "Wrapper for list responses, leaving room for a cursor later.",
+        "required": [
+          "items"
+        ],
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "id",
+                "form",
+                "title",
+                "category",
+                "occurred_on",
+                "status",
+                "author_name",
+                "created_at",
+                "answers"
+              ],
+              "properties": {
+                "answers": {
+                  "type": "object",
+                  "description": "The answers, to show the main ones in a list.",
+                  "additionalProperties": {},
+                  "propertyNames": {
+                    "type": "string"
+                  }
+                },
+                "author_name": {
+                  "type": "string"
+                },
+                "category": {
+                  "$ref": "#/components/schemas/FormCategory"
+                },
+                "created_at": {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                "form": {
+                  "type": "string"
+                },
+                "id": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "level": {
+                  "oneOf": [
+                    {
+                      "type": "null"
+                    },
+                    {
+                      "$ref": "#/components/schemas/FormLevel"
+                    }
+                  ]
+                },
+                "mrn": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "occurred_on": {
+                  "type": "string",
+                  "format": "date"
+                },
+                "outcome": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "patient_name": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "status": {
+                  "$ref": "#/components/schemas/QualityStatus"
+                },
+                "title": {
+                  "type": "string"
+                },
+                "unit_id": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "format": "uuid"
+                },
+                "unit_name": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
                 }
               }
             }
@@ -28234,6 +33118,39 @@
           }
         }
       },
+      "List_ServiceLead": {
+        "type": "object",
+        "description": "Wrapper for list responses, leaving room for a cursor later.",
+        "required": [
+          "items"
+        ],
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "description": "The doctor responsible for a supporting service, named on its reports.",
+              "required": [
+                "service",
+                "employee_id",
+                "employee_name"
+              ],
+              "properties": {
+                "employee_id": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "employee_name": {
+                  "type": "string"
+                },
+                "service": {
+                  "$ref": "#/components/schemas/SupportService"
+                }
+              }
+            }
+          }
+        }
+      },
       "List_ServiceTicket": {
         "type": "object",
         "description": "Wrapper for list responses, leaving room for a cursor later.",
@@ -28782,6 +33699,221 @@
                 "serves_outpatient": {
                   "type": "boolean",
                   "description": "The outpatient pharmacy dispenses from this store."
+                }
+              }
+            }
+          }
+        }
+      },
+      "List_Study": {
+        "type": "object",
+        "description": "Wrapper for list responses, leaving room for a cursor later.",
+        "required": [
+          "items"
+        ],
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "id",
+                "kind",
+                "number",
+                "visit_id",
+                "patient_id",
+                "mrn",
+                "patient_name",
+                "sex",
+                "age_years",
+                "unit_name",
+                "exam_name",
+                "ordered_by_name",
+                "ordered_at",
+                "priority",
+                "specimen",
+                "status",
+                "earlier_reports"
+              ],
+              "properties": {
+                "age_years": {
+                  "type": "integer",
+                  "format": "int32"
+                },
+                "cancelled_reason": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "clinical_note": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "draft": {
+                  "oneOf": [
+                    {
+                      "type": "null"
+                    },
+                    {
+                      "$ref": "#/components/schemas/StudyReport",
+                      "description": "The report being written; only laboratory staff see it."
+                    }
+                  ]
+                },
+                "earlier_reports": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/StudyReport"
+                  },
+                  "description": "Released reports it replaced, newest first."
+                },
+                "exam_name": {
+                  "type": "string"
+                },
+                "id": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "kind": {
+                  "$ref": "#/components/schemas/StudyKind"
+                },
+                "method": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "mrn": {
+                  "type": "string"
+                },
+                "number": {
+                  "type": "string"
+                },
+                "ordered_at": {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                "ordered_by_name": {
+                  "type": "string"
+                },
+                "patient_id": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "patient_name": {
+                  "type": "string"
+                },
+                "preparation": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "priority": {
+                  "$ref": "#/components/schemas/Priority"
+                },
+                "received_at": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "format": "date-time"
+                },
+                "received_by_name": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "received_note": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "report": {
+                  "oneOf": [
+                    {
+                      "type": "null"
+                    },
+                    {
+                      "$ref": "#/components/schemas/StudyReport",
+                      "description": "The released report in force."
+                    }
+                  ]
+                },
+                "sex": {
+                  "$ref": "#/components/schemas/Sex"
+                },
+                "site": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "specimen": {
+                  "type": "string"
+                },
+                "status": {
+                  "$ref": "#/components/schemas/StudyStatus"
+                },
+                "unit_name": {
+                  "type": "string"
+                },
+                "visit_id": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            }
+          }
+        }
+      },
+      "List_StudyExam": {
+        "type": "object",
+        "description": "Wrapper for list responses, leaving room for a cursor later.",
+        "required": [
+          "items"
+        ],
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "description": "An examination of the pathology or microbiology laboratory.",
+              "required": [
+                "id",
+                "kind",
+                "code",
+                "name",
+                "is_active"
+              ],
+              "properties": {
+                "code": {
+                  "type": "string"
+                },
+                "id": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "is_active": {
+                  "type": "boolean"
+                },
+                "kind": {
+                  "$ref": "#/components/schemas/StudyKind"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "tariff_id": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "format": "uuid"
                 }
               }
             }
@@ -30125,6 +35257,28 @@
           "code": {
             "type": "string",
             "description": "Six-digit TOTP code or a recovery code (`xxxx-xxxx-xxxx`)."
+          }
+        }
+      },
+      "MicrobiologyTerms": {
+        "type": "object",
+        "description": "Names used in earlier reports, to offer while typing.",
+        "required": [
+          "organisms",
+          "antibiotics"
+        ],
+        "properties": {
+          "antibiotics": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "organisms": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
           }
         }
       },
@@ -31511,6 +36665,78 @@
           }
         }
       },
+      "PatientRange": {
+        "type": "object",
+        "description": "The reference for some patients: a sex, an age, or both.",
+        "required": [
+          "age_unit"
+        ],
+        "properties": {
+          "age_unit": {
+            "$ref": "#/components/schemas/AgeUnit"
+          },
+          "below_age": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int32",
+            "description": "The first age that is too old for it."
+          },
+          "critical_high": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "critical_low": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "from_age": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int32",
+            "description": "The youngest age it holds for."
+          },
+          "high": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "example": "16"
+          },
+          "low": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "example": "12"
+          },
+          "sex": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/Sex",
+                "description": "Any sex when left out."
+              }
+            ]
+          },
+          "text": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "The reference of a text result, or a remark on the range."
+          }
+        }
+      },
       "PatientSummary": {
         "type": "object",
         "description": "A search result. The NIK is masked to its last four digits; open the\npatient for the full record (that view is recorded in the audit log).",
@@ -32081,6 +37307,79 @@
                 "$ref": "#/components/schemas/PrescriptionReview"
               }
             ]
+          }
+        }
+      },
+      "Phrase": {
+        "type": "object",
+        "description": "A phrase or template that the facility keeps for its forms.",
+        "required": [
+          "id",
+          "list",
+          "title",
+          "is_active"
+        ],
+        "properties": {
+          "body": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "The text of a template; a phrase is its title."
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "is_active": {
+            "type": "boolean"
+          },
+          "list": {
+            "type": "string",
+            "description": "`nursing_adult`, `radiology_report`, `education` and so on."
+          },
+          "parent_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid",
+            "description": "The nursing problem that a plan belongs to."
+          },
+          "title": {
+            "type": "string"
+          }
+        }
+      },
+      "PhraseInput": {
+        "type": "object",
+        "required": [
+          "list",
+          "title"
+        ],
+        "properties": {
+          "body": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "is_active": {
+            "type": "boolean"
+          },
+          "list": {
+            "type": "string",
+            "description": "List and parent are ignored when changing a phrase."
+          },
+          "parent_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
+          },
+          "title": {
+            "type": "string"
           }
         }
       },
@@ -32947,6 +38246,298 @@
           }
         }
       },
+      "QualityEntry": {
+        "type": "object",
+        "required": [
+          "id",
+          "form",
+          "title",
+          "category",
+          "occurred_on",
+          "status",
+          "author_name",
+          "created_at",
+          "answers"
+        ],
+        "properties": {
+          "answers": {
+            "type": "object",
+            "description": "The answers, to show the main ones in a list.",
+            "additionalProperties": {},
+            "propertyNames": {
+              "type": "string"
+            }
+          },
+          "author_name": {
+            "type": "string"
+          },
+          "category": {
+            "$ref": "#/components/schemas/FormCategory"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "form": {
+            "type": "string"
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "level": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/FormLevel"
+              }
+            ]
+          },
+          "mrn": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "occurred_on": {
+            "type": "string",
+            "format": "date"
+          },
+          "outcome": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "patient_name": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "status": {
+            "$ref": "#/components/schemas/QualityStatus"
+          },
+          "title": {
+            "type": "string"
+          },
+          "unit_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
+          },
+          "unit_name": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        }
+      },
+      "QualityInput": {
+        "type": "object",
+        "required": [
+          "form",
+          "occurred_on",
+          "answers"
+        ],
+        "properties": {
+          "answers": {
+            "type": "object",
+            "additionalProperties": {},
+            "propertyNames": {
+              "type": "string"
+            }
+          },
+          "form": {
+            "type": "string",
+            "description": "Code of a form with the scope `facility`."
+          },
+          "occurred_on": {
+            "type": "string",
+            "format": "date"
+          },
+          "patient_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid",
+            "description": "The patient an incident or an infection is about."
+          },
+          "unit_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
+          }
+        }
+      },
+      "QualityRecord": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/QualityEntry"
+          },
+          {
+            "type": "object",
+            "required": [
+              "definition",
+              "result",
+              "follow_ups",
+              "voidable"
+            ],
+            "properties": {
+              "definition": {
+                "$ref": "#/components/schemas/FormDefinition"
+              },
+              "follow_ups": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/FollowUp"
+                }
+              },
+              "result": {
+                "$ref": "#/components/schemas/FormResult"
+              },
+              "void_reason": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "voidable": {
+                "type": "boolean",
+                "description": "The viewer may mark it as entered in error."
+              },
+              "voided_at": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "format": "date-time"
+              },
+              "voided_by_name": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
+            }
+          }
+        ]
+      },
+      "QualityStatus": {
+        "type": "string",
+        "enum": [
+          "open",
+          "closed",
+          "voided"
+        ]
+      },
+      "QualitySummary": {
+        "type": "object",
+        "description": "Records of a form counted over time.",
+        "required": [
+          "from",
+          "to",
+          "periods",
+          "rows",
+          "total"
+        ],
+        "properties": {
+          "from": {
+            "type": "string",
+            "format": "date"
+          },
+          "periods": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "`2026-12-31`, `2026-12` or `2026`, in order, only those with records."
+          },
+          "rows": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/QualitySummaryRow"
+            }
+          },
+          "to": {
+            "type": "string",
+            "format": "date"
+          },
+          "total": {
+            "$ref": "#/components/schemas/QualityTally"
+          }
+        }
+      },
+      "QualitySummaryRow": {
+        "type": "object",
+        "required": [
+          "cells",
+          "total"
+        ],
+        "properties": {
+          "cells": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/QualityTally"
+            },
+            "description": "One for each period."
+          },
+          "label": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Empty for records without a unit, level or answer."
+          },
+          "total": {
+            "$ref": "#/components/schemas/QualityTally"
+          }
+        }
+      },
+      "QualityTally": {
+        "type": "object",
+        "required": [
+          "records",
+          "totals",
+          "rates"
+        ],
+        "properties": {
+          "rates": {
+            "type": "object",
+            "description": "Rates by measure; left out where there was nothing to count over.",
+            "additionalProperties": {
+              "type": "number",
+              "format": "double"
+            },
+            "propertyNames": {
+              "type": "string"
+            }
+          },
+          "records": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "totals": {
+            "type": "object",
+            "description": "Sums of the numbers, by question.",
+            "additionalProperties": {
+              "type": "number",
+              "format": "double"
+            },
+            "propertyNames": {
+              "type": "string"
+            }
+          }
+        }
+      },
       "QueueEntry": {
         "type": "object",
         "description": "A visit in the polyclinic queue, with its current vital signs.",
@@ -33398,6 +38989,18 @@
             "type": "string",
             "description": "Purchase price per unit.",
             "example": "250.00"
+          }
+        }
+      },
+      "ReceiveInput": {
+        "type": "object",
+        "properties": {
+          "note": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "State of the specimen: too little, no fixative, leaking."
           }
         }
       },
@@ -34698,6 +40301,40 @@
           }
         }
       },
+      "ServiceLead": {
+        "type": "object",
+        "description": "The doctor responsible for a supporting service, named on its reports.",
+        "required": [
+          "service",
+          "employee_id",
+          "employee_name"
+        ],
+        "properties": {
+          "employee_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "employee_name": {
+            "type": "string"
+          },
+          "service": {
+            "$ref": "#/components/schemas/SupportService"
+          }
+        }
+      },
+      "ServiceLeadInput": {
+        "type": "object",
+        "properties": {
+          "employee_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid",
+            "description": "A doctor of the facility; none when left out."
+          }
+        }
+      },
       "ServiceTicket": {
         "type": "object",
         "description": "A queue number of a service unit, as staff see it.",
@@ -35691,6 +41328,444 @@
           "dispensary"
         ]
       },
+      "Study": {
+        "type": "object",
+        "required": [
+          "id",
+          "kind",
+          "number",
+          "visit_id",
+          "patient_id",
+          "mrn",
+          "patient_name",
+          "sex",
+          "age_years",
+          "unit_name",
+          "exam_name",
+          "ordered_by_name",
+          "ordered_at",
+          "priority",
+          "specimen",
+          "status",
+          "earlier_reports"
+        ],
+        "properties": {
+          "age_years": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "cancelled_reason": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "clinical_note": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "draft": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/StudyReport",
+                "description": "The report being written; only laboratory staff see it."
+              }
+            ]
+          },
+          "earlier_reports": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/StudyReport"
+            },
+            "description": "Released reports it replaced, newest first."
+          },
+          "exam_name": {
+            "type": "string"
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "kind": {
+            "$ref": "#/components/schemas/StudyKind"
+          },
+          "method": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "mrn": {
+            "type": "string"
+          },
+          "number": {
+            "type": "string"
+          },
+          "ordered_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "ordered_by_name": {
+            "type": "string"
+          },
+          "patient_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "patient_name": {
+            "type": "string"
+          },
+          "preparation": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "priority": {
+            "$ref": "#/components/schemas/Priority"
+          },
+          "received_at": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
+          "received_by_name": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "received_note": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "report": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/StudyReport",
+                "description": "The released report in force."
+              }
+            ]
+          },
+          "sex": {
+            "$ref": "#/components/schemas/Sex"
+          },
+          "site": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "specimen": {
+            "type": "string"
+          },
+          "status": {
+            "$ref": "#/components/schemas/StudyStatus"
+          },
+          "unit_name": {
+            "type": "string"
+          },
+          "visit_id": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      },
+      "StudyExam": {
+        "type": "object",
+        "description": "An examination of the pathology or microbiology laboratory.",
+        "required": [
+          "id",
+          "kind",
+          "code",
+          "name",
+          "is_active"
+        ],
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "is_active": {
+            "type": "boolean"
+          },
+          "kind": {
+            "$ref": "#/components/schemas/StudyKind"
+          },
+          "name": {
+            "type": "string"
+          },
+          "tariff_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
+          }
+        }
+      },
+      "StudyExamInput": {
+        "type": "object",
+        "required": [
+          "kind",
+          "code",
+          "name"
+        ],
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "is_active": {
+            "type": "boolean"
+          },
+          "kind": {
+            "$ref": "#/components/schemas/StudyKind",
+            "description": "Kind and code are ignored when changing an examination."
+          },
+          "name": {
+            "type": "string"
+          },
+          "tariff_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
+          }
+        }
+      },
+      "StudyFindings": {
+        "oneOf": [
+          {
+            "type": "object",
+            "required": [
+              "macroscopic",
+              "microscopic",
+              "kind"
+            ],
+            "properties": {
+              "kind": {
+                "type": "string",
+                "enum": [
+                  "pathology"
+                ]
+              },
+              "macroscopic": {
+                "type": "string"
+              },
+              "microscopic": {
+                "type": "string"
+              },
+              "stains": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "description": "Immunohistochemistry and special stains."
+              }
+            }
+          },
+          {
+            "type": "object",
+            "required": [
+              "growth",
+              "kind"
+            ],
+            "properties": {
+              "growth": {
+                "$ref": "#/components/schemas/Growth"
+              },
+              "isolates": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/Isolate"
+                }
+              },
+              "kind": {
+                "type": "string",
+                "enum": [
+                  "microbiology"
+                ]
+              },
+              "microscopy": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "description": "Gram, Ziehl-Neelsen, KOH and other direct stains."
+              }
+            }
+          }
+        ],
+        "description": "What a report says, by kind of study."
+      },
+      "StudyInput": {
+        "type": "object",
+        "description": "One specimen to examine.",
+        "required": [
+          "exam_id",
+          "priority",
+          "specimen"
+        ],
+        "properties": {
+          "clinical_note": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Clinical information: diagnosis, course, earlier findings."
+          },
+          "exam_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "method": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "How it was taken: eksisi, FNAB, aspirasi."
+          },
+          "preparation": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Pathology: the fixative. Microbiology: antibiotics given before."
+          },
+          "priority": {
+            "$ref": "#/components/schemas/Priority"
+          },
+          "site": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Where it was taken."
+          },
+          "specimen": {
+            "type": "string",
+            "description": "Jaringan payudara, darah, pus."
+          }
+        }
+      },
+      "StudyKind": {
+        "type": "string",
+        "enum": [
+          "pathology",
+          "microbiology"
+        ]
+      },
+      "StudyReport": {
+        "type": "object",
+        "required": [
+          "findings",
+          "written_by_name",
+          "written_at"
+        ],
+        "properties": {
+          "conclusion": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Diagnosis or summary."
+          },
+          "correction_reason": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "findings": {
+            "$ref": "#/components/schemas/StudyFindings"
+          },
+          "released_at": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
+          "released_by_name": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "suggestion": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "written_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "written_by_name": {
+            "type": "string"
+          }
+        }
+      },
+      "StudyReportInput": {
+        "type": "object",
+        "required": [
+          "findings"
+        ],
+        "properties": {
+          "conclusion": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "correction_reason": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Required when a released report is replaced."
+          },
+          "findings": {
+            "$ref": "#/components/schemas/StudyFindings"
+          },
+          "release": {
+            "type": "boolean",
+            "description": "Releases the report at once; otherwise it is kept as a draft."
+          },
+          "suggestion": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        }
+      },
+      "StudyStatus": {
+        "type": "string",
+        "enum": [
+          "ordered",
+          "received",
+          "reported",
+          "cancelled"
+        ]
+      },
       "Submission": {
         "type": "object",
         "required": [
@@ -36367,6 +42442,18 @@
           "cancelled"
         ]
       },
+      "SupportService": {
+        "type": "string",
+        "description": "Services with a responsible doctor whose name is on their reports.",
+        "enum": [
+          "laboratory",
+          "pathology",
+          "microbiology",
+          "radiology",
+          "dialysis",
+          "blood_bank"
+        ]
+      },
       "SurgeryBooking": {
         "type": "object",
         "required": [
@@ -36549,6 +42636,14 @@
             "format": "uuid"
           }
         }
+      },
+      "Susceptibility": {
+        "type": "string",
+        "enum": [
+          "susceptible",
+          "intermediate",
+          "resistant"
+        ]
       },
       "Tariff": {
         "type": "object",
@@ -37314,6 +43409,13 @@
               "null"
             ],
             "description": "The validator's interpretation, printed on the report."
+          },
+          "suggestion": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "What the validator suggests: a repeat, a further test."
           }
         }
       },

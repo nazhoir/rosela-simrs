@@ -4423,6 +4423,7 @@ dependencies = [
  "reqwest 0.12.28",
  "rosela-audit",
  "rosela-auth",
+ "rosela-clinical-forms",
  "rosela-db",
  "rosela-domain",
  "rosela-integrations",
@@ -4471,6 +4472,17 @@ dependencies = [
  "url",
  "uuid",
  "webauthn-rs",
+]
+
+[[package]]
+name = "rosela-clinical-forms"
+version = "0.1.0"
+dependencies = [
+ "hex",
+ "serde",
+ "serde_json",
+ "sha2 0.11.3",
+ "utoipa",
 ]
 
 [[package]]

@@ -1,0 +1,67 @@
+{
+	"code": "nutrition_mna_sf",
+	"title": "Skrining gizi lansia (MNA-SF)",
+	"category": "screening",
+	"group": "Gizi",
+	"description": "MNA adalah merek dan hak cipta Société des Produits Nestlé. Fasilitas perlu perjanjian lisensi untuk memakainya; di sini hanya skornya yang dicatat.",
+	"licensed": true,
+	"applies": {
+		"min_age_months": 720
+	},
+	"sources": [
+		{
+			"citation": "Kaiser MJ, dkk. Validation of the Mini Nutritional Assessment short-form (MNA-SF). J Nutr Health Aging 2009;13:782-788",
+			"url": "https://www.mna-elderly.com/mna_forms"
+		}
+	],
+	"sections": [
+		{
+			"title": "Hasil",
+			"hint": "Isi skor dari lembar MNA-SF resmi milik fasilitas.",
+			"items": [
+				{
+					"id": "total_score",
+					"label": "Skor akhir lembar MNA-SF",
+					"kind": "number",
+					"unit": "poin",
+					"min": 0,
+					"max": 14
+				},
+				{
+					"id": "note",
+					"label": "Keterangan",
+					"kind": "long_text",
+					"optional": true
+				}
+			]
+		}
+	],
+	"conclusions": [
+		{
+			"when": {
+				"item": "total_score",
+				"gte": 12
+			},
+			"label": "Status gizi normal",
+			"level": "normal",
+			"advice": "Skrining ulang berkala."
+		},
+		{
+			"when": {
+				"item": "total_score",
+				"gte": 8
+			},
+			"label": "Berisiko malnutrisi",
+			"level": "moderate",
+			"advice": "Rujuk ke ahli gizi."
+		},
+		{
+			"when": {
+				"otherwise": true
+			},
+			"label": "Malnutrisi",
+			"level": "high",
+			"advice": "Rujuk ke dokter dan ahli gizi untuk terapi gizi."
+		}
+	]
+}

@@ -1,0 +1,81 @@
+{
+	"code": "bromage",
+	"title": "Skor Bromage pasca anestesi spinal",
+	"category": "perioperative",
+	"group": "Anestesi",
+	"series": true,
+	"sources": [
+		{
+			"citation": "Bromage PR. A comparison of the hydrochloride and carbon dioxide salts of lidocaine and prilocaine in epidural analgesia. Acta Anaesthesiol Scand Suppl 1965;16:55-69"
+		}
+	],
+	"sections": [
+		{
+			"title": "Gerak tungkai",
+			"items": [
+				{
+					"id": "grade",
+					"label": "Gerakan",
+					"kind": "choice",
+					"options": [
+						{
+							"value": "0",
+							"label": "Lutut dan kaki bergerak penuh",
+							"score": 0
+						},
+						{
+							"value": "1",
+							"label": "Tidak bisa mengangkat tungkai lurus, lutut bisa ditekuk",
+							"score": 1
+						},
+						{
+							"value": "2",
+							"label": "Tidak bisa menekuk lutut, pergelangan kaki bisa digerakkan",
+							"score": 2
+						},
+						{
+							"value": "3",
+							"label": "Tidak bisa menggerakkan tungkai",
+							"score": 3
+						}
+					]
+				},
+				{
+					"id": "note",
+					"label": "Keterangan",
+					"kind": "long_text",
+					"optional": true
+				}
+			]
+		}
+	],
+	"scores": [
+		{
+			"id": "total",
+			"label": "Skor Bromage",
+			"bands": [
+				{
+					"min": 0,
+					"max": 1,
+					"label": "Blok motorik hampir pulih",
+					"level": "normal",
+					"advice": "Pindahkan sesuai kebijakan ruang pulih."
+				},
+				{
+					"min": 2,
+					"max": 2,
+					"label": "Blok motorik sebagian",
+					"level": "moderate",
+					"advice": "Nilai ulang tiap 15 menit."
+				},
+				{
+					"min": 3,
+					"max": 3,
+					"label": "Blok motorik penuh",
+					"level": "high",
+					"advice": "Lanjutkan pemantauan di ruang pulih."
+				}
+			]
+		}
+	]
+}

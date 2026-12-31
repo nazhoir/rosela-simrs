@@ -1,0 +1,73 @@
+{
+	"code": "hcu_discharge",
+	"title": "Kriteria keluar HCU",
+	"category": "criteria",
+	"group": "HCU",
+	"description": "Rumah sakit menetapkan kriterianya sendiri. Cocokkan daftar ini dengan kebijakan yang berlaku.",
+	"sources": [
+		{
+			"citation": "KMK No. 834/MENKES/SK/VII/2010 tentang Pedoman Penyelenggaraan Pelayanan HCU di Rumah Sakit"
+		}
+	],
+	"sections": [
+		{
+			"title": "Semua harus terpenuhi",
+			"items": [
+				{
+					"id": "stable",
+					"label": "Tanda vital stabil selama 24 jam",
+					"kind": "yes_no"
+				},
+				{
+					"id": "oxygen",
+					"label": "Oksigen cukup dengan kanula atau udara ruang",
+					"kind": "yes_no"
+				},
+				{
+					"id": "no_monitoring",
+					"label": "Tidak perlu pemantauan terus-menerus",
+					"kind": "yes_no"
+				},
+				{
+					"id": "ward_ready",
+					"label": "Kebutuhan perawatan bisa dipenuhi ruang tujuan",
+					"kind": "yes_no"
+				}
+			]
+		},
+		{
+			"title": "Rencana",
+			"items": [
+				{
+					"id": "destination",
+					"label": "Ruang tujuan",
+					"kind": "text"
+				},
+				{
+					"id": "note",
+					"label": "Keterangan",
+					"kind": "long_text",
+					"optional": true
+				}
+			]
+		}
+	],
+	"conclusions": [
+		{
+			"when": {
+				"yes_count": ["stable", "oxygen", "no_monitoring", "ward_ready"],
+				"gte": 4
+			},
+			"label": "Memenuhi kriteria keluar HCU",
+			"level": "normal"
+		},
+		{
+			"when": {
+				"otherwise": true
+			},
+			"label": "Belum memenuhi kriteria keluar HCU",
+			"level": "moderate",
+			"advice": "Lanjutkan perawatan, kecuali keputusan dokter penanggung jawab."
+		}
+	]
+}

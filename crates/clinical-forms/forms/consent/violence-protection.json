@@ -1,0 +1,116 @@
+{
+	"code": "violence_protection",
+	"title": "Permintaan perlindungan dari kekerasan",
+	"category": "consent",
+	"group": "Persetujuan dan pernyataan",
+	"sources": [
+		{
+			"citation": "Permenkes No. 290/MENKES/PER/III/2008 tentang Persetujuan Tindakan Kedokteran"
+		},
+		{
+			"citation": "Standar Akreditasi Rumah Sakit, KMK No. HK.01.07/MENKES/1128/2022, bab Hak Pasien dan Keterlibatan Keluarga"
+		}
+	],
+	"sections": [
+		{
+			"title": "Yang menyatakan",
+			"items": [
+				{
+					"id": "signer",
+					"label": "Yang menyatakan",
+					"kind": "choice",
+					"options": [
+						{
+							"value": "self",
+							"label": "pasien sendiri"
+						},
+						{
+							"value": "spouse",
+							"label": "suami atau istri"
+						},
+						{
+							"value": "parent",
+							"label": "orang tua"
+						},
+						{
+							"value": "child",
+							"label": "anak"
+						},
+						{
+							"value": "guardian",
+							"label": "wali"
+						},
+						{
+							"value": "other",
+							"label": "keluarga lain"
+						}
+					]
+				},
+				{
+					"id": "signer_name",
+					"label": "Nama",
+					"kind": "text"
+				},
+				{
+					"id": "signer_address",
+					"label": "Alamat dan nomor telepon",
+					"kind": "text",
+					"optional": true
+				}
+			]
+		},
+		{
+			"title": "Permintaan",
+			"items": [
+				{
+					"id": "threat",
+					"label": "Ancaman yang dikhawatirkan",
+					"kind": "text"
+				},
+				{
+					"id": "people",
+					"label": "Orang yang tidak boleh berkunjung",
+					"kind": "text",
+					"optional": true
+				},
+				{
+					"id": "measures",
+					"label": "Perlindungan yang diminta",
+					"kind": "text"
+				}
+			]
+		}
+	],
+	"conclusions": [
+		{
+			"when": {
+				"otherwise": true
+			},
+			"label": "Pasien meminta perlindungan dari kekerasan",
+			"level": "high",
+			"advice": "Beri tahu petugas keamanan dan batasi pengunjung."
+		}
+	],
+	"letter": {
+		"paragraphs": [
+			{
+				"text": "Yang menyatakan: {signer_name}, {signer} dari pasien {patient.name}, No. RM {patient.mrn}, lahir {patient.birth_date}."
+			},
+			{
+				"text": "Saya meminta perlindungan selama dirawat karena {threat}."
+			},
+			{
+				"text": "Orang yang tidak boleh berkunjung: {people}."
+			},
+			{
+				"text": "Perlindungan yang diminta: {measures}."
+			}
+		]
+	},
+	"signers": [
+		{
+			"id": "declarant",
+			"label": "Yang menyatakan"
+		}
+	]
+}

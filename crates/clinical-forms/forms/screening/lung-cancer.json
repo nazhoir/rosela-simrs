@@ -1,0 +1,257 @@
+{
+	"code": "lung_cancer",
+	"title": "Skrining risiko kanker paru",
+	"category": "screening",
+	"group": "Kanker",
+	"applies": {
+		"min_age_months": 216
+	},
+	"sources": [
+		{
+			"citation": "US Preventive Services Task Force. Screening for lung cancer: recommendation statement, 2021",
+			"url": "https://www.uspreventiveservicestaskforce.org/uspstf/recommendation/lung-cancer-screening"
+		}
+	],
+	"sections": [
+		{
+			"title": "Merokok",
+			"items": [
+				{
+					"id": "smoking",
+					"label": "Merokok",
+					"kind": "choice",
+					"options": [
+						{
+							"value": "never",
+							"label": "Tidak pernah"
+						},
+						{
+							"value": "former",
+							"label": "Pernah, sudah berhenti"
+						},
+						{
+							"value": "current",
+							"label": "Ya, masih merokok"
+						}
+					]
+				},
+				{
+					"id": "cigarettes",
+					"label": "Rata-rata batang per hari",
+					"kind": "number",
+					"unit": "batang",
+					"min": 1,
+					"max": 100,
+					"show_if": {
+						"item": "smoking",
+						"any_of": ["former", "current"]
+					}
+				},
+				{
+					"id": "smoking_years",
+					"label": "Lama merokok",
+					"kind": "number",
+					"unit": "tahun",
+					"min": 1,
+					"max": 90,
+					"show_if": {
+						"item": "smoking",
+						"any_of": ["former", "current"]
+					}
+				},
+				{
+					"id": "pack_years",
+					"label": "Beban merokok",
+					"kind": "calculated",
+					"formula": "pack_years",
+					"from": ["cigarettes", "smoking_years"],
+					"unit": "bungkus-tahun",
+					"decimals": 1
+				},
+				{
+					"id": "quit_years",
+					"label": "Sudah berhenti merokok",
+					"kind": "number",
+					"unit": "tahun",
+					"min": 0,
+					"max": 90,
+					"show_if": {
+						"item": "smoking",
+						"is": "former"
+					}
+				}
+			]
+		},
+		{
+			"title": "Faktor risiko lain",
+			"items": [
+				{
+					"id": "own_cancer",
+					"label": "Pernah sakit kanker",
+					"kind": "yes_no"
+				},
+				{
+					"id": "family_lung_cancer",
+					"label": "Orang tua atau saudara kandung sakit kanker paru",
+					"kind": "yes_no"
+				},
+				{
+					"id": "occupational",
+					"label": "Bekerja dengan asbes, silika, asap logam, solar atau bahan karsinogen lain",
+					"kind": "yes_no"
+				},
+				{
+					"id": "passive_smoking",
+					"label": "Terpapar asap rokok orang lain setiap hari",
+					"kind": "yes_no"
+				},
+				{
+					"id": "indoor_smoke",
+					"label": "Memasak dengan kayu bakar atau arang di dalam rumah",
+					"kind": "yes_no"
+				},
+				{
+					"id": "chronic_lung",
+					"label": "Pernah sakit TBC paru atau PPOK",
+					"kind": "yes_no"
+				}
+			]
+		},
+		{
+			"title": "Gejala",
+			"items": [
+				{
+					"id": "haemoptysis",
+					"label": "Batuk darah",
+					"kind": "yes_no"
+				},
+				{
+					"id": "persistent_cough",
+					"label": "Batuk lebih dari 3 minggu yang tidak membaik",
+					"kind": "yes_no"
+				},
+				{
+					"id": "weight_loss",
+					"label": "Berat badan turun tanpa sebab",
+					"kind": "yes_no"
+				},
+				{
+					"id": "chest_or_bone_pain",
+					"label": "Nyeri dada atau tulang yang menetap",
+					"kind": "yes_no"
+				},
+				{
+					"id": "note",
+					"label": "Keterangan",
+					"kind": "long_text",
+					"optional": true
+				}
+			]
+		}
+	],
+	"conclusions": [
+		{
+			"when": {
+				"any": [
+					{
+						"item": "haemoptysis",
+						"is": true
+					},
+					{
+						"item": "persistent_cough",
+						"is": true
+					},
+					{
+						"all": [
+							{
+								"item": "weight_loss",
+								"is": true
+							},
+							{
+								"item": "chest_or_bone_pain",
+								"is": true
+							}
+						]
+					}
+				]
+			},
+			"label": "Ada gejala yang perlu diperiksa",
+			"level": "high",
+			"advice": "Lakukan rontgen dada dan rujuk ke dokter paru. Ini bukan lagi skrining."
+		},
+		{
+			"when": {
+				"all": [
+					{
+						"age_months": true,
+						"gte": 600,
+						"lt": 972
+					},
+					{
+						"item": "pack_years",
+						"gte": 20
+					},
+					{
+						"any": [
+							{
+								"item": "smoking",
+								"is": "current"
+							},
+							{
+								"item": "quit_years",
+								"lt": 15.5
+							}
+						]
+					}
+				]
+			},
+			"label": "Risiko tinggi",
+			"level": "high",
+			"advice": "Memenuhi syarat CT scan dada dosis rendah setiap tahun. Bantu berhenti merokok."
+		},
+		{
+			"when": {
+				"any": [
+					{
+						"item": "smoking",
+						"any_of": ["current", "former"]
+					},
+					{
+						"item": "own_cancer",
+						"is": true
+					},
+					{
+						"item": "family_lung_cancer",
+						"is": true
+					},
+					{
+						"item": "occupational",
+						"is": true
+					},
+					{
+						"item": "passive_smoking",
+						"is": true
+					},
+					{
+						"item": "indoor_smoke",
+						"is": true
+					},
+					{
+						"item": "chronic_lung",
+						"is": true
+					}
+				]
+			},
+			"label": "Ada faktor risiko",
+			"level": "moderate",
+			"advice": "Beri edukasi, kurangi paparan dan bantu berhenti merokok."
+		},
+		{
+			"when": {
+				"otherwise": true
+			},
+			"label": "Risiko rendah",
+			"level": "normal"
+		}
+	]
+}

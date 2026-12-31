@@ -1,0 +1,24 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO lab.study_counter (facility_id, kind, year, last_value) VALUES ($1, $2, $3, 1)\n         ON CONFLICT (facility_id, kind, year)\n         DO UPDATE SET last_value = lab.study_counter.last_value + 1\n         RETURNING last_value",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "last_value",
+        "type_info": "Int4"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Text",
+        "Int4"
+      ]
+    },
+    "nullable": [
+      false
+    ]
+  },
+  "hash": "973f50b54d49caa7ca03e2b2935bec2434d508849e788a426e13dc00de4faa57"
+}
