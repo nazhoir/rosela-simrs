@@ -84,6 +84,15 @@ dbg_macro = "warn"
 todo = "warn"
 unwrap_used = "warn"
 
+# Password hashing (Argon2id, 64 MiB) takes seconds in an unoptimised
+# build, so debug builds optimise these crates: the end-to-end tests and
+# local development run a debug API, where a password change hashes twice.
+[profile.dev.package.argon2]
+opt-level = 3
+
+[profile.dev.package.blake2]
+opt-level = 3
+
 [profile.release]
 lto = "thin"
 codegen-units = 1
