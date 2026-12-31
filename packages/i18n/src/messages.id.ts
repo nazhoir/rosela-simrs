@@ -220,7 +220,6 @@ export const messages = {
 	'patient.nik_invalid': 'NIK harus 16 digit angka.',
 
 	// Labels
-	'app.name': 'Rosela-SIMRS',
 	'nav.home': 'Beranda',
 	'nav.guide': 'Panduan',
 	'nav.units': 'Unit',
@@ -229,7 +228,6 @@ export const messages = {
 	'nav.icd10': 'ICD-10',
 	'nav.statistics': 'Statistik',
 	'nav.audit': 'Log audit',
-	'nav.settings': 'Pengaturan',
 	'nav.registry': 'Registri dan statistik',
 	'nav.security': 'Keamanan akun',
 	'nav.sso_clients': 'Aplikasi SSO',
@@ -302,7 +300,6 @@ export const messages = {
 	'security.notices.empty': 'Tidak ada pemberitahuan keamanan.',
 	'security.notices.mark_read': 'Tandai sudah dibaca',
 	'security.notices.mark_all_read': 'Tandai semua sudah dibaca',
-	'security.notices.unread': '{count} pemberitahuan keamanan belum dibaca',
 	'security.notice.new_device_login': 'Akun Anda masuk dari perangkat baru: {device}.',
 	'security.notice.refresh_token_reused':
 		'Token masuk sebuah aplikasi dipakai dua kali, jadi perangkat itu dikeluarkan. Bila bukan Anda, ganti kata sandi.',
@@ -339,10 +336,8 @@ export const messages = {
 	'nav.users': 'Pengguna',
 	'nav.roles': 'Peran',
 	'nav.menu': 'Menu',
-	'nav.close_menu': 'Tutup menu',
 	'header.notices': 'Pemberitahuan keamanan',
 	'header.notices_new': 'Pemberitahuan keamanan, {count} baru',
-	'header.account': 'Akun',
 	'header.no_facility': 'Akun ini belum punya peran di fasyankes mana pun. Hubungi admin.',
 
 	// Users
@@ -364,7 +359,6 @@ export const messages = {
 	'users.active': 'Aktif',
 	'users.inactive': 'Nonaktif',
 	'users.must_change': 'Belum ganti kata sandi',
-	'users.mfa_on': 'Verifikasi dua langkah aktif',
 	'users.mfa_off': 'Tanpa verifikasi dua langkah',
 	'users.last_login': 'Terakhir masuk',
 	'users.never': 'Belum pernah',
@@ -565,7 +559,6 @@ export const messages = {
 
 	// Navigation: outpatient services
 	'nav.registration': 'Pendaftaran',
-	'nav.patients': 'Pasien',
 	'nav.visits': 'Kunjungan hari ini',
 	'nav.schedules': 'Jadwal praktik',
 
@@ -766,11 +759,6 @@ export const messages = {
 	'diagnosis.kind.secondary': 'Sekunder',
 	'diagnosis.case.new': 'Kasus baru',
 	'diagnosis.case.old': 'Kasus lama',
-	'allergy.severity.mild': 'Ringan',
-	'allergy.severity.moderate': 'Sedang',
-	'allergy.severity.severe': 'Berat',
-	'note.status.draft': 'Draf',
-	'note.status.signed': 'Ditandatangani',
 	'prescription.status.draft': 'Draf',
 	'prescription.status.submitted': 'Dikirim ke farmasi',
 	'prescription.status.reviewed': 'Ditelaah',
