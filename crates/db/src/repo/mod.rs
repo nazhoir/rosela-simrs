@@ -33,6 +33,7 @@ pub mod portal;
 pub mod quality;
 pub mod radiology;
 pub mod report;
+pub mod sale;
 pub mod satusehat;
 pub mod sso_provider;
 pub mod stats;

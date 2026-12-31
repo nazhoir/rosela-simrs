@@ -102,6 +102,8 @@ code_enum! {
         Service => "service",
         /// Money lent, such as to staff.
         Loan => "loan",
+        /// Drugs sold without a visit.
+        DrugSale => "drug_sale",
     }
 }
 

@@ -1,0 +1,16 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE billing.receivable\n         SET amount = CASE WHEN amount = $3 THEN amount ELSE amount - $3 END,\n             status = CASE WHEN amount = $3 THEN 'void'\n                           WHEN settled = amount - $3 THEN 'settled' ELSE 'open' END\n         WHERE facility_id = $1 AND id = $2 AND status = 'open' AND collection_id IS NULL\n           AND amount - settled >= $3",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid",
+        "Numeric"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "9304932c7a56c4f49b4093674aeeb3518450cfd162102c884902603aa2c2e992"
+}

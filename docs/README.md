@@ -15,6 +15,7 @@
 - [Reports: counting records by anything, ready-made reports](reports.md)
 - [The pharmacy store: requests, grants, returns, planning](pharmacy-store.md)
 - [Drugs of a patient: compounding, prices, doses, returns](patient-medication.md)
+- [Drugs sold without a visit](drug-sales.md)
 - [Supplies and purchasing: requests, orders, receipts, stock](supplies.md)
 - [Equipment: register, repairs, maintenance, calibration, sterilization](assets.md)
 - [Laboratory: ranges by sex and age, panels and the report](laboratory.md)

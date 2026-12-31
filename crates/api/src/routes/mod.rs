@@ -35,6 +35,7 @@ pub mod queue;
 pub mod radiology;
 pub mod report;
 pub mod rounds;
+pub mod sale;
 pub mod satusehat;
 pub mod setup;
 pub mod sso;
@@ -60,6 +61,7 @@ pub fn v1() -> Router<App> {
         audit::routes(),
         auth::routes(),
         billing::routes(),
+        sale::routes(),
         medication::routes(),
         store_work::routes(),
         fee::routes(),

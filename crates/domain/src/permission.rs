@@ -46,6 +46,8 @@ pub mod codes {
     pub const DRUG_READ: &str = "pharmacy.drug.read";
     pub const DRUG_MANAGE: &str = "pharmacy.drug.manage";
     pub const PHARMACY_READ: &str = "pharmacy.prescription.read";
+    pub const SALE_READ: &str = "pharmacy.sale.read";
+    pub const SALE_MANAGE: &str = "pharmacy.sale.manage";
     pub const DISPENSE: &str = "pharmacy.prescription.dispense";
     pub const INVOICE_READ: &str = "billing.invoice.read";
     pub const INVOICE_MANAGE: &str = "billing.invoice.manage";
@@ -170,6 +172,8 @@ pub mod codes {
         DRUG_MANAGE,
         PHARMACY_READ,
         DISPENSE,
+        SALE_READ,
+        SALE_MANAGE,
         INVOICE_READ,
         INVOICE_MANAGE,
         INVOICE_VOID,

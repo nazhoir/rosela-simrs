@@ -1,0 +1,24 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT coalesce(sum(s.quantity), 0) AS \"available!\"\n           FROM pharmacy.stock s JOIN pharmacy.batch b ON b.id = s.batch_id\n           WHERE s.store_id = $1 AND b.drug_id = $2 AND b.expiry_date >= $3",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "available!",
+        "type_info": "Numeric"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid",
+        "Date"
+      ]
+    },
+    "nullable": [
+      null
+    ]
+  },
+  "hash": "398c20529e6fa4f97ce20691fa03ee336b07fe275385f517461220b72afb2c16"
+}

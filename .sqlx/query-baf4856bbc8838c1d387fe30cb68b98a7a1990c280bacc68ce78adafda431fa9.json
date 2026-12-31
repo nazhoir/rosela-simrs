@@ -1,0 +1,34 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO pharmacy.sale (id, facility_id, number, kind, store_id, buyer_name,\n                buyer_phone, prescriber, prescription_no, prescribed_on, pharmacist_reason, note,\n                items_total, service_fee, compounding_fee, discount, total, method, reference,\n                receivable_id, sold_by)\n         VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18,\n                 $19, $20, $21)",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid",
+        "Text",
+        "Text",
+        "Uuid",
+        "Text",
+        "Text",
+        "Text",
+        "Text",
+        "Date",
+        "Text",
+        "Text",
+        "Numeric",
+        "Numeric",
+        "Numeric",
+        "Numeric",
+        "Numeric",
+        "Text",
+        "Text",
+        "Uuid",
+        "Uuid"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "baf4856bbc8838c1d387fe30cb68b98a7a1990c280bacc68ce78adafda431fa9"
+}

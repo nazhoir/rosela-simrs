@@ -52,6 +52,9 @@ code_enum! {
         /// A correction of a debt's amount, or its cancellation.
         PayableChange => "payable_change",
         PayablePayment => "payable_payment",
+        /// Drugs sold without a visit.
+        DrugSale => "drug_sale",
+        DrugSaleReturn => "drug_sale_return",
         /// A line of the daily cash book.
         CashEntry => "cash_entry",
         CashEntryVoid => "cash_entry_void",

@@ -1,0 +1,173 @@
+{
+	"code": "medication_reconciliation",
+	"title": "Rekonsiliasi obat",
+	"category": "care",
+	"group": "Farmasi klinik",
+	"series": true,
+	"sources": [
+		{
+			"citation": "Permenkes No. 72 Tahun 2016 tentang Standar Pelayanan Kefarmasian di Rumah Sakit"
+		},
+		{
+			"citation": "Permenkes No. 24 Tahun 2022 tentang Rekam Medis"
+		}
+	],
+	"sections": [
+		{
+			"title": "Saat rekonsiliasi",
+			"items": [
+				{
+					"id": "stage",
+					"label": "Tahap",
+					"kind": "choice",
+					"options": [
+						{
+							"value": "admission",
+							"label": "Masuk rumah sakit"
+						},
+						{
+							"value": "transfer",
+							"label": "Pindah ruang"
+						},
+						{
+							"value": "discharge",
+							"label": "Pulang"
+						}
+					]
+				},
+				{
+					"id": "informants",
+					"label": "Sumber informasi",
+					"kind": "multi",
+					"options": [
+						{
+							"value": "patient",
+							"label": "Pasien"
+						},
+						{
+							"value": "family",
+							"label": "Keluarga"
+						},
+						{
+							"value": "packages",
+							"label": "Kemasan obat yang dibawa"
+						},
+						{
+							"value": "record",
+							"label": "Rekam medis atau resep lama"
+						},
+						{
+							"value": "other",
+							"label": "Lainnya"
+						}
+					]
+				},
+				{
+					"id": "allergy_checked",
+					"label": "Riwayat alergi sudah dicek ulang",
+					"kind": "yes_no"
+				}
+			]
+		},
+		{
+			"title": "Obat sebelumnya",
+			"items": [
+				{
+					"id": "previous",
+					"label": "Obat yang dipakai",
+					"kind": "long_text",
+					"hint": "Satu obat per baris: nama, dosis, aturan pakai dan waktu minum terakhir. Termasuk obat bebas, herbal dan suplemen."
+				},
+				{
+					"id": "continued",
+					"label": "Dilanjutkan",
+					"kind": "long_text",
+					"optional": true
+				},
+				{
+					"id": "changed",
+					"label": "Dilanjutkan dengan perubahan",
+					"kind": "long_text",
+					"optional": true
+				},
+				{
+					"id": "stopped",
+					"label": "Dihentikan dan alasannya",
+					"kind": "long_text",
+					"optional": true
+				}
+			]
+		},
+		{
+			"title": "Perbedaan",
+			"items": [
+				{
+					"id": "discrepancy",
+					"label": "Ada perbedaan yang tidak disengaja dengan terapi sekarang",
+					"kind": "yes_no"
+				},
+				{
+					"id": "discrepancies",
+					"label": "Jenis perbedaan",
+					"kind": "multi",
+					"options": [
+						{
+							"value": "omitted",
+							"label": "Obat terlewat"
+						},
+						{
+							"value": "duplicate",
+							"label": "Duplikasi"
+						},
+						{
+							"value": "dose",
+							"label": "Dosis berbeda"
+						},
+						{
+							"value": "frequency",
+							"label": "Aturan pakai berbeda"
+						},
+						{
+							"value": "interaction",
+							"label": "Interaksi"
+						},
+						{
+							"value": "other",
+							"label": "Lainnya"
+						}
+					],
+					"show_if": {
+						"item": "discrepancy",
+						"is": true
+					}
+				},
+				{
+					"id": "resolution",
+					"label": "Tindak lanjut dengan dokter",
+					"kind": "long_text",
+					"show_if": {
+						"item": "discrepancy",
+						"is": true
+					}
+				},
+				{
+					"id": "note",
+					"label": "Catatan",
+					"kind": "long_text",
+					"optional": true
+				}
+			]
+		}
+	],
+	"alerts": [
+		{
+			"when": {
+				"item": "discrepancy",
+				"is": true
+			},
+			"label": "Ada perbedaan obat yang tidak disengaja",
+			"level": "high",
+			"advice": "Hubungi dokter penanggung jawab dan catat keputusannya."
+		}
+	]
+}

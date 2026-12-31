@@ -16463,6 +16463,377 @@
         }
       }
     },
+    "/api/v1/facilities/{facility_id}/pharmacy/sales": {
+      "get": {
+        "tags": [
+          "pharmacy"
+        ],
+        "summary": "Drugs sold without a visit, newest first",
+        "operationId": "listDrugSales",
+        "parameters": [
+          {
+            "name": "facility_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "from",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          },
+          {
+            "name": "to",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          },
+          {
+            "name": "kind",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "$ref": "#/components/schemas/SaleKind"
+            }
+          },
+          {
+            "name": "q",
+            "in": "query",
+            "description": "Part of the number, buyer or prescriber.",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/List_Sale"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "pharmacy"
+        ],
+        "summary": "Sell drugs without a visit",
+        "operationId": "createDrugSale",
+        "parameters": [
+          {
+            "name": "facility_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SaleInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SaleDetail"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/facilities/{facility_id}/pharmacy/sales/quote": {
+      "post": {
+        "tags": [
+          "pharmacy"
+        ],
+        "summary": "What a sale would cost",
+        "operationId": "quoteDrugSale",
+        "parameters": [
+          {
+            "name": "facility_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SaleQuoteInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SaleQuote"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/facilities/{facility_id}/pharmacy/sales/{sale_id}": {
+      "get": {
+        "tags": [
+          "pharmacy"
+        ],
+        "summary": "One sale with its goods and returns",
+        "operationId": "getDrugSale",
+        "parameters": [
+          {
+            "name": "facility_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "sale_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SaleDetail"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/facilities/{facility_id}/pharmacy/sales/{sale_id}/returns": {
+      "post": {
+        "tags": [
+          "pharmacy"
+        ],
+        "summary": "Take goods back from the buyer",
+        "operationId": "returnDrugSale",
+        "parameters": [
+          {
+            "name": "facility_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "sale_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SaleReturnInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SaleDetail"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/facilities/{facility_id}/pharmacy/stock": {
       "get": {
         "tags": [
@@ -19325,7 +19696,8 @@
               "enum": [
                 "invoice",
                 "service",
-                "loan"
+                "loan",
+                "drug_sale"
               ]
             }
           },
@@ -38464,6 +38836,8 @@
           "payable",
           "payable_change",
           "payable_payment",
+          "drug_sale",
+          "drug_sale_return",
           "cash_entry",
           "cash_entry_void",
           "fee",
@@ -45099,6 +45473,94 @@
           }
         }
       },
+      "List_Sale": {
+        "type": "object",
+        "description": "Wrapper for list responses, leaving room for a cursor later.",
+        "required": [
+          "items"
+        ],
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "description": "One sale in the list.",
+              "required": [
+                "id",
+                "number",
+                "kind",
+                "store_id",
+                "store_name",
+                "buyer_name",
+                "total",
+                "returned",
+                "owed",
+                "sold_by_name",
+                "sold_at"
+              ],
+              "properties": {
+                "buyer_name": {
+                  "type": "string"
+                },
+                "id": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "kind": {
+                  "$ref": "#/components/schemas/SaleKind"
+                },
+                "method": {
+                  "oneOf": [
+                    {
+                      "type": "null"
+                    },
+                    {
+                      "$ref": "#/components/schemas/MoneyMethod"
+                    }
+                  ]
+                },
+                "number": {
+                  "type": "string"
+                },
+                "owed": {
+                  "type": "string",
+                  "description": "Still owed; zero when paid at once.",
+                  "example": "10.00"
+                },
+                "prescriber": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "returned": {
+                  "type": "string",
+                  "description": "What the goods given back were worth.",
+                  "example": "10.00"
+                },
+                "sold_at": {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                "sold_by_name": {
+                  "type": "string"
+                },
+                "store_id": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "store_name": {
+                  "type": "string"
+                },
+                "total": {
+                  "type": "string",
+                  "example": "10.00"
+                }
+              }
+            }
+          }
+        }
+      },
       "List_Schedule": {
         "type": "object",
         "description": "Wrapper for list responses, leaving room for a cursor later.",
@@ -47683,7 +48145,9 @@
           "disposal",
           "supplier_return",
           "visit_use",
-          "patient_return"
+          "patient_return",
+          "sale",
+          "sale_return"
         ]
       },
       "MyAttendance": {
@@ -52262,7 +52726,8 @@
         "enum": [
           "invoice",
           "service",
-          "loan"
+          "loan",
+          "drug_sale"
         ]
       },
       "ReceivablePayment": {
@@ -53244,6 +53709,555 @@
           "injection",
           "other"
         ]
+      },
+      "Sale": {
+        "type": "object",
+        "description": "One sale in the list.",
+        "required": [
+          "id",
+          "number",
+          "kind",
+          "store_id",
+          "store_name",
+          "buyer_name",
+          "total",
+          "returned",
+          "owed",
+          "sold_by_name",
+          "sold_at"
+        ],
+        "properties": {
+          "buyer_name": {
+            "type": "string"
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "kind": {
+            "$ref": "#/components/schemas/SaleKind"
+          },
+          "method": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/MoneyMethod"
+              }
+            ]
+          },
+          "number": {
+            "type": "string"
+          },
+          "owed": {
+            "type": "string",
+            "description": "Still owed; zero when paid at once.",
+            "example": "10.00"
+          },
+          "prescriber": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "returned": {
+            "type": "string",
+            "description": "What the goods given back were worth.",
+            "example": "10.00"
+          },
+          "sold_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "sold_by_name": {
+            "type": "string"
+          },
+          "store_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "store_name": {
+            "type": "string"
+          },
+          "total": {
+            "type": "string",
+            "example": "10.00"
+          }
+        }
+      },
+      "SaleDetail": {
+        "type": "object",
+        "required": [
+          "sale",
+          "items_total",
+          "service_fee",
+          "compounding_fee",
+          "discount",
+          "items",
+          "returns"
+        ],
+        "properties": {
+          "buyer_phone": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "compounding_fee": {
+            "type": "string",
+            "example": "10.00"
+          },
+          "discount": {
+            "type": "string",
+            "example": "10.00"
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SaleItem"
+            }
+          },
+          "items_total": {
+            "type": "string",
+            "example": "10.00"
+          },
+          "note": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "pharmacist_reason": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "prescribed_on": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date"
+          },
+          "prescription_no": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "receivable_number": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "reference": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "returns": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SaleReturn"
+            }
+          },
+          "sale": {
+            "$ref": "#/components/schemas/Sale"
+          },
+          "service_fee": {
+            "type": "string",
+            "example": "10.00"
+          }
+        }
+      },
+      "SaleInput": {
+        "type": "object",
+        "description": "What is sold and to whom. Without a method it stays owed, by the\nguarantor or by the buyer.",
+        "required": [
+          "kind",
+          "store_id",
+          "buyer_name",
+          "expected_total"
+        ],
+        "properties": {
+          "buyer_name": {
+            "type": "string"
+          },
+          "buyer_phone": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "compounding_fee": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "example": "10.00"
+          },
+          "discount": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Needs the right to give discounts.",
+            "example": "10.00"
+          },
+          "due_on": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date"
+          },
+          "expected_total": {
+            "type": "string",
+            "description": "What the buyer was told; refused when it changed.",
+            "example": "10.00"
+          },
+          "guarantor_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SaleItemInput"
+            }
+          },
+          "kind": {
+            "$ref": "#/components/schemas/SaleKind"
+          },
+          "method": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/MoneyMethod"
+              }
+            ]
+          },
+          "note": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "pharmacist_reason": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Needed for a prescription-only drug sold without a prescription."
+          },
+          "prescribed_on": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date"
+          },
+          "prescriber": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "prescription_no": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "reference": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "store_id": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      },
+      "SaleItem": {
+        "type": "object",
+        "required": [
+          "id",
+          "drug_id",
+          "drug_name",
+          "unit",
+          "quantity",
+          "returned",
+          "unit_price",
+          "batches"
+        ],
+        "properties": {
+          "batches": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "compound": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Drugs with the same name here are mixed."
+          },
+          "drug_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "drug_name": {
+            "type": "string"
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "instructions": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "quantity": {
+            "type": "string",
+            "example": "10.00"
+          },
+          "returned": {
+            "type": "string",
+            "example": "10.00"
+          },
+          "unit": {
+            "type": "string"
+          },
+          "unit_price": {
+            "type": "string",
+            "example": "10.00"
+          }
+        }
+      },
+      "SaleItemInput": {
+        "type": "object",
+        "required": [
+          "drug_id",
+          "quantity"
+        ],
+        "properties": {
+          "compound": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Give drugs that are mixed the same name."
+          },
+          "drug_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "instructions": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "quantity": {
+            "type": "string",
+            "example": "10.00"
+          }
+        }
+      },
+      "SaleKind": {
+        "type": "string",
+        "description": "How drugs are sold without a visit.",
+        "enum": [
+          "otc",
+          "outside_prescription"
+        ]
+      },
+      "SaleQuote": {
+        "type": "object",
+        "description": "What a sale would cost, before a discount and a fee for compounding.",
+        "required": [
+          "items",
+          "items_total",
+          "service_fee"
+        ],
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SaleQuoteItem"
+            }
+          },
+          "items_total": {
+            "type": "string",
+            "example": "10.00"
+          },
+          "service_fee": {
+            "type": "string",
+            "example": "10.00"
+          }
+        }
+      },
+      "SaleQuoteInput": {
+        "type": "object",
+        "required": [
+          "kind",
+          "store_id"
+        ],
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SaleItemInput"
+            }
+          },
+          "kind": {
+            "$ref": "#/components/schemas/SaleKind"
+          },
+          "store_id": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      },
+      "SaleQuoteItem": {
+        "type": "object",
+        "required": [
+          "drug_id",
+          "unit_price",
+          "available"
+        ],
+        "properties": {
+          "available": {
+            "type": "string",
+            "example": "10.00"
+          },
+          "drug_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "unit_price": {
+            "type": "string",
+            "example": "10.00"
+          }
+        }
+      },
+      "SaleReturn": {
+        "type": "object",
+        "required": [
+          "id",
+          "number",
+          "reason",
+          "amount",
+          "refund",
+          "created_by_name",
+          "created_at"
+        ],
+        "properties": {
+          "amount": {
+            "type": "string",
+            "description": "What the goods were worth.",
+            "example": "10.00"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "created_by_name": {
+            "type": "string"
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "method": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/MoneyMethod"
+              }
+            ]
+          },
+          "number": {
+            "type": "string"
+          },
+          "reason": {
+            "type": "string"
+          },
+          "refund": {
+            "type": "string",
+            "description": "Paid back; the rest came off what was owed.",
+            "example": "10.00"
+          }
+        }
+      },
+      "SaleReturnInput": {
+        "type": "object",
+        "required": [
+          "reason"
+        ],
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SaleReturnItemInput"
+            }
+          },
+          "method": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/MoneyMethod",
+                "description": "How money is paid back; needed when some is."
+              }
+            ]
+          },
+          "reason": {
+            "type": "string"
+          },
+          "reference": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        }
+      },
+      "SaleReturnItemInput": {
+        "type": "object",
+        "required": [
+          "sale_item_id",
+          "quantity"
+        ],
+        "properties": {
+          "quantity": {
+            "type": "string",
+            "example": "10.00"
+          },
+          "sale_item_id": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
       },
       "SatusehatEnvironment": {
         "type": "string",

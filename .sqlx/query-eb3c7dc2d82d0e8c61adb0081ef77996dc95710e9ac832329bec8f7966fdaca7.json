@@ -1,0 +1,171 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT s.id, s.number, s.kind, s.store_id, st.name AS store_name, s.buyer_name,\n                  s.buyer_phone, s.prescriber, s.prescription_no, s.prescribed_on,\n                  s.pharmacist_reason, s.note, s.items_total, s.service_fee, s.compounding_fee,\n                  s.discount, s.total,\n                  (SELECT coalesce(sum(t.amount), 0) FROM pharmacy.sale_return t\n                   WHERE t.sale_id = s.id) AS \"returned!\",\n                  s.method, s.reference, s.receivable_id, r.number AS \"receivable_number?\",\n                  CASE WHEN r.status = 'open' THEN r.amount - r.settled ELSE 0 END AS \"owed!\",\n                  a.display_name AS sold_by_name, s.sold_at\n           FROM pharmacy.sale s\n           JOIN pharmacy.store st ON st.id = s.store_id\n           JOIN core.facility f ON f.id = s.facility_id\n           JOIN iam.user_account a ON a.id = s.sold_by\n           LEFT JOIN billing.receivable r ON r.id = s.receivable_id\n           WHERE s.facility_id = $1\n             AND ($2::uuid IS NULL OR s.id = $2)\n             AND ($3::text IS NULL OR s.kind = $3)\n             AND ($4::date IS NULL OR (s.sold_at AT TIME ZONE f.time_zone)::date >= $4)\n             AND ($5::date IS NULL OR (s.sold_at AT TIME ZONE f.time_zone)::date <= $5)\n             AND ($6::text IS NULL OR concat_ws(' ', s.number, s.buyer_name, s.prescriber)\n                  ILIKE '%' || $6 || '%')\n           ORDER BY s.sold_at DESC\n           LIMIT 500",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 1,
+        "name": "number",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 2,
+        "name": "kind",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 3,
+        "name": "store_id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 4,
+        "name": "store_name",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 5,
+        "name": "buyer_name",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 6,
+        "name": "buyer_phone",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 7,
+        "name": "prescriber",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 8,
+        "name": "prescription_no",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 9,
+        "name": "prescribed_on",
+        "type_info": "Date"
+      },
+      {
+        "ordinal": 10,
+        "name": "pharmacist_reason",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 11,
+        "name": "note",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 12,
+        "name": "items_total",
+        "type_info": "Numeric"
+      },
+      {
+        "ordinal": 13,
+        "name": "service_fee",
+        "type_info": "Numeric"
+      },
+      {
+        "ordinal": 14,
+        "name": "compounding_fee",
+        "type_info": "Numeric"
+      },
+      {
+        "ordinal": 15,
+        "name": "discount",
+        "type_info": "Numeric"
+      },
+      {
+        "ordinal": 16,
+        "name": "total",
+        "type_info": "Numeric"
+      },
+      {
+        "ordinal": 17,
+        "name": "returned!",
+        "type_info": "Numeric"
+      },
+      {
+        "ordinal": 18,
+        "name": "method",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 19,
+        "name": "reference",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 20,
+        "name": "receivable_id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 21,
+        "name": "receivable_number?",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 22,
+        "name": "owed!",
+        "type_info": "Numeric"
+      },
+      {
+        "ordinal": 23,
+        "name": "sold_by_name",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 24,
+        "name": "sold_at",
+        "type_info": "Timestamptz"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid",
+        "Text",
+        "Date",
+        "Date",
+        "Text"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      false,
+      false,
+      false,
+      false,
+      false,
+      null,
+      true,
+      true,
+      true,
+      false,
+      null,
+      false,
+      false
+    ]
+  },
+  "hash": "eb3c7dc2d82d0e8c61adb0081ef77996dc95710e9ac832329bec8f7966fdaca7"
+}

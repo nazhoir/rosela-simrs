@@ -35,6 +35,9 @@ code_enum! {
         VisitUse => "visit_use",
         /// Given back from the ward.
         PatientReturn => "patient_return",
+        /// Sold without a visit.
+        Sale => "sale",
+        SaleReturn => "sale_return",
     }
 }
 
