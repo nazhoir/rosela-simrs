@@ -1,0 +1,95 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT t.parameter_id, t.name, t.category, t.method, t.unit, t.price, t.lower_limit,\n                  t.upper_limit, t.expected, t.result, t.meets, t.tested_by,\n                  u.display_name AS \"tested_by_name?\"\n           FROM envlab.test t LEFT JOIN iam.user_account u ON u.id = t.tested_by\n           WHERE t.facility_id = $1 AND t.request_id = $2\n           ORDER BY array_position(ARRAY['physics', 'chemistry'], t.category), t.name",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "parameter_id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 1,
+        "name": "name",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 2,
+        "name": "category",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 3,
+        "name": "method",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 4,
+        "name": "unit",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 5,
+        "name": "price",
+        "type_info": "Numeric"
+      },
+      {
+        "ordinal": 6,
+        "name": "lower_limit",
+        "type_info": "Numeric"
+      },
+      {
+        "ordinal": 7,
+        "name": "upper_limit",
+        "type_info": "Numeric"
+      },
+      {
+        "ordinal": 8,
+        "name": "expected",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 9,
+        "name": "result",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 10,
+        "name": "meets",
+        "type_info": "Bool"
+      },
+      {
+        "ordinal": 11,
+        "name": "tested_by",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 12,
+        "name": "tested_by_name?",
+        "type_info": "Text"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      true,
+      true,
+      false,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      false
+    ]
+  },
+  "hash": "32d63c3c3643f9146d1ef198cf2dc967055fde2772263a170c1d57785ec295e5"
+}

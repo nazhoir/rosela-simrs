@@ -1,0 +1,18 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE envlab.request r SET status = 'testing', analyst_id = $3, due_on = $4,\n                decided_at = now(), decided_by = $5, standard = k.standard,\n                total = (SELECT coalesce(sum(price), 0) FROM envlab.test WHERE request_id = $2)\n         FROM envlab.sample_kind k\n         WHERE k.id = r.sample_kind_id AND r.facility_id = $1 AND r.id = $2",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid",
+        "Uuid",
+        "Date",
+        "Uuid"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "5fd309194b338e012776c9f9c1e72d42fabcdd5cc92f8bcc04ac7e7d9abfa936"
+}

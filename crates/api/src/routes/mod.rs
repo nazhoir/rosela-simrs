@@ -13,6 +13,7 @@ pub mod clinical;
 pub mod consultation;
 pub mod devices;
 pub mod emergency;
+pub mod envlab;
 pub mod events;
 pub mod facilities;
 pub mod fee;
@@ -68,6 +69,7 @@ pub fn v1() -> Router<App> {
         audit::routes(),
         auth::routes(),
         billing::routes(),
+        envlab::routes(),
         blood::routes(),
         project::routes(),
         consultation::routes(),

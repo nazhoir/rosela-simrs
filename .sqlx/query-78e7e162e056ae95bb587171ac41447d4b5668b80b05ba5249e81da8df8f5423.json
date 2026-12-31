@@ -1,0 +1,46 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT l.sample_kind_id, l.parameter_id, l.lower_limit, l.upper_limit, l.expected\n         FROM envlab.sample_limit l JOIN envlab.parameter p ON p.id = l.parameter_id\n         WHERE l.facility_id = $1\n         ORDER BY array_position(ARRAY['physics', 'chemistry'], p.category), p.name",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "sample_kind_id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 1,
+        "name": "parameter_id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 2,
+        "name": "lower_limit",
+        "type_info": "Numeric"
+      },
+      {
+        "ordinal": 3,
+        "name": "upper_limit",
+        "type_info": "Numeric"
+      },
+      {
+        "ordinal": 4,
+        "name": "expected",
+        "type_info": "Text"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      true,
+      true,
+      true
+    ]
+  },
+  "hash": "78e7e162e056ae95bb587171ac41447d4b5668b80b05ba5249e81da8df8f5423"
+}

@@ -4490,5 +4490,40 @@
 		"dataset": "blood_issues",
 		"rows": ["unit", "blood_component"],
 		"measures": ["bags", "value"]
+	},
+	{
+		"group": "Lab kesehatan lingkungan",
+		"title": "Rekap pelayanan per status",
+		"dataset": "env_samples",
+		"rows": ["env_status"],
+		"measures": ["samples", "value"]
+	},
+	{
+		"group": "Lab kesehatan lingkungan",
+		"title": "Rekap pelayanan per pelanggan",
+		"dataset": "env_samples",
+		"rows": ["customer", "sample_kind"],
+		"measures": ["samples", "value"]
+	},
+	{
+		"group": "Lab kesehatan lingkungan",
+		"title": "Sampel lingkungan per bulan",
+		"dataset": "env_samples",
+		"rows": ["month"],
+		"measures": ["samples", "value"]
+	},
+	{
+		"group": "Lab kesehatan lingkungan",
+		"title": "Hasil uji terhadap baku mutu",
+		"dataset": "env_tests",
+		"rows": ["sample_kind", "env_parameter", "meets_standard"],
+		"measures": ["tests"]
+	},
+	{
+		"group": "Lab kesehatan lingkungan",
+		"title": "Rekap pembayaran uji lingkungan",
+		"dataset": "env_payments",
+		"rows": ["day", "customer", "pay_method"],
+		"measures": ["samples", "value"]
 	}
 ]

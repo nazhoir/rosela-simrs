@@ -349,6 +349,9 @@ async fn who_may_count_what(pool: PgPool) {
             "cost_requests",
             "supplies",
             "supply_documents",
+            "env_samples",
+            "env_tests",
+            "env_payments",
             "assets",
             "asset_work"
         ]

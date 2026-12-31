@@ -1,0 +1,28 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO envlab.request (id, facility_id, number, customer_id, sample_kind_id,\n                received_on, sampled_on, sampled_by, location, description, quantity, container,\n                condition, note, created_by)\n         VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15)\n         ON CONFLICT (id) DO UPDATE SET customer_id = EXCLUDED.customer_id,\n             sample_kind_id = EXCLUDED.sample_kind_id, received_on = EXCLUDED.received_on,\n             sampled_on = EXCLUDED.sampled_on, sampled_by = EXCLUDED.sampled_by,\n             location = EXCLUDED.location, description = EXCLUDED.description,\n             quantity = EXCLUDED.quantity, container = EXCLUDED.container,\n             condition = EXCLUDED.condition, note = EXCLUDED.note",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid",
+        "Text",
+        "Uuid",
+        "Uuid",
+        "Date",
+        "Date",
+        "Text",
+        "Text",
+        "Text",
+        "Text",
+        "Text",
+        "Text",
+        "Text",
+        "Uuid"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "bd500dbd7d8074bb284b727864855a27d02624f6c0e2944d7c61db0228d6d04f"
+}

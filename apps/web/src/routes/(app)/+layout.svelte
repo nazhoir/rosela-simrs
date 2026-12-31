@@ -159,6 +159,12 @@
 					perm: 'lab.order.read'
 				},
 				{
+					href: '/(app)/environment-lab',
+					label: t('nav.environment_lab'),
+					icon: 'water',
+					perm: ['envlab.sample.manage', 'envlab.result.validate', 'envlab.payment.record']
+				},
+				{
 					href: '/(app)/blood',
 					label: t('nav.blood'),
 					icon: 'blood',

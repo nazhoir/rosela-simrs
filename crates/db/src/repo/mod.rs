@@ -12,6 +12,7 @@ pub mod consultation;
 pub mod core;
 pub mod emergency;
 pub mod emr;
+pub mod envlab;
 pub mod fee;
 pub mod fhir;
 pub mod finance;

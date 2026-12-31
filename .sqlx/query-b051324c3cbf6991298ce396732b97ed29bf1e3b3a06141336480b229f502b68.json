@@ -1,0 +1,18 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE envlab.request SET status = $3,\n                return_reason = CASE WHEN $3 = 'testing' THEN $4 END,\n                conclusion = CASE WHEN $3 = 'released' THEN $4 END,\n                verified_at = CASE $3 WHEN 'testing' THEN NULL WHEN 'verified' THEN now()\n                                      ELSE verified_at END,\n                verified_by = CASE $3 WHEN 'testing' THEN NULL WHEN 'verified' THEN $5::uuid\n                                      ELSE verified_by END,\n                released_at = CASE WHEN $3 = 'released' THEN now() END,\n                released_by = CASE WHEN $3 = 'released' THEN $5::uuid END\n         WHERE facility_id = $1 AND id = $2",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid",
+        "Text",
+        "Text",
+        "Uuid"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "b051324c3cbf6991298ce396732b97ed29bf1e3b3a06141336480b229f502b68"
+}
