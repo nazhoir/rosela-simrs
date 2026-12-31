@@ -127,6 +127,10 @@ pub struct ScheduleQuery {
     /// Only schedules of today's weekday, counting today's visits.
     #[serde(default)]
     pub today: bool,
+    /// The same for another day.
+    #[serde(default, with = "iso_date::option")]
+    #[param(value_type = Option<String>, format = Date)]
+    pub day: Option<Date>,
 }
 
 // ----- patients --------------------------------------------------------------

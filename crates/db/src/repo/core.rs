@@ -439,9 +439,12 @@ pub async fn list_schedules(
         r#"SELECT s.id, s.unit_id, u.name AS unit_name, s.employee_id, e.full_name AS employee_name,
                   s.weekday, s.starts_at, s.ends_at, s.quota, s.is_active,
                   e.is_active AS employee_active,
-                  (SELECT count(*) FROM visit.visit v
-                   WHERE v.schedule_id = s.id AND v.visit_date = $3
-                     AND v.status NOT IN ('cancelled'))::bigint AS "booked!"
+                  ((SELECT count(*) FROM visit.visit v
+                    WHERE v.schedule_id = s.id AND v.visit_date = $3
+                      AND v.status NOT IN ('cancelled'))
+                   + (SELECT count(*) FROM visit.appointment a
+                      WHERE a.schedule_id = s.id AND a.day = $3
+                        AND a.status = 'booked'))::bigint AS "booked!"
            FROM core.practice_schedule s
            JOIN core.unit u ON u.id = s.unit_id
            JOIN core.employee e ON e.id = s.employee_id

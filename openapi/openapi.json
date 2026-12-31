@@ -1506,6 +1506,428 @@
         }
       }
     },
+    "/api/v1/facilities/{facility_id}/appointments": {
+      "get": {
+        "tags": [
+          "planning"
+        ],
+        "summary": "Appointments of a day or a period",
+        "operationId": "listAppointments",
+        "parameters": [
+          {
+            "name": "facility_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "from",
+            "in": "query",
+            "description": "Today when left out.",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          },
+          {
+            "name": "to",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          },
+          {
+            "name": "unit_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "q",
+            "in": "query",
+            "description": "Part of the name, record number or phone.",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/List_Appointment"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "planning"
+        ],
+        "summary": "Makes an appointment",
+        "operationId": "createAppointment",
+        "parameters": [
+          {
+            "name": "facility_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AppointmentInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Appointment"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/facilities/{facility_id}/appointments/{appointment_id}": {
+      "put": {
+        "tags": [
+          "planning"
+        ],
+        "summary": "Moves or corrects an appointment",
+        "operationId": "updateAppointment",
+        "parameters": [
+          {
+            "name": "facility_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "appointment_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AppointmentInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Appointment"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/facilities/{facility_id}/appointments/{appointment_id}/arrive": {
+      "post": {
+        "tags": [
+          "planning"
+        ],
+        "summary": "The patient is here: makes the visit",
+        "operationId": "arriveAppointment",
+        "parameters": [
+          {
+            "name": "facility_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "appointment_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ArriveInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Visit"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/facilities/{facility_id}/appointments/{appointment_id}/cancel": {
+      "post": {
+        "tags": [
+          "planning"
+        ],
+        "summary": "Cancels an appointment",
+        "operationId": "cancelAppointment",
+        "parameters": [
+          {
+            "name": "facility_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "appointment_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/VisitCancel"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Appointment"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/facilities/{facility_id}/asset-work": {
       "get": {
         "tags": [
@@ -4782,6 +5204,265 @@
         }
       }
     },
+    "/api/v1/facilities/{facility_id}/consultations": {
+      "get": {
+        "tags": [
+          "consultations"
+        ],
+        "summary": "Consultations of a period; open ones are always there",
+        "operationId": "listConsultations",
+        "parameters": [
+          {
+            "name": "facility_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "from",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          },
+          {
+            "name": "to",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          },
+          {
+            "name": "status",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "$ref": "#/components/schemas/ConsultationStatus"
+            }
+          },
+          {
+            "name": "mine",
+            "in": "query",
+            "description": "Only those put to the signed-in user.",
+            "required": false,
+            "schema": {
+              "type": "boolean"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/List_Consultation"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/facilities/{facility_id}/consultations/{consultation_id}/answer": {
+      "post": {
+        "tags": [
+          "consultations"
+        ],
+        "summary": "Answers a consultation",
+        "operationId": "answerConsultation",
+        "parameters": [
+          {
+            "name": "facility_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "consultation_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ConsultationAnswer"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Consultation"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/facilities/{facility_id}/consultations/{consultation_id}/cancel": {
+      "post": {
+        "tags": [
+          "consultations"
+        ],
+        "summary": "Takes back a consultation",
+        "operationId": "cancelConsultation",
+        "parameters": [
+          {
+            "name": "facility_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "consultation_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/VisitCancel"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Consultation"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/facilities/{facility_id}/cost-requests": {
       "get": {
         "tags": [
@@ -7460,6 +8141,147 @@
             }
           },
           "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/facilities/{facility_id}/files/{file_id}": {
+      "get": {
+        "tags": [
+          "consultations"
+        ],
+        "summary": "Opens a scanned document",
+        "operationId": "openPatientFile",
+        "parameters": [
+          {
+            "name": "facility_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "file_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The document",
+            "content": {
+              "application/octet-stream": {}
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/facilities/{facility_id}/files/{file_id}/remove": {
+      "post": {
+        "tags": [
+          "consultations"
+        ],
+        "summary": "Takes a scanned document out of the list",
+        "operationId": "removePatientFile",
+        "parameters": [
+          {
+            "name": "facility_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "file_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/VisitCancel"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": ""
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "422": {
             "description": "",
             "content": {
               "application/json": {
@@ -14613,6 +15435,156 @@
         }
       }
     },
+    "/api/v1/facilities/{facility_id}/patients/{patient_id}/files": {
+      "get": {
+        "tags": [
+          "consultations"
+        ],
+        "summary": "Scanned documents of a patient",
+        "operationId": "listPatientFiles",
+        "parameters": [
+          {
+            "name": "facility_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "patient_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/List_PatientFile"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "consultations"
+        ],
+        "summary": "Adds a scanned document",
+        "operationId": "addPatientFile",
+        "parameters": [
+          {
+            "name": "facility_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "patient_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PatientFileInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PatientFile"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/facilities/{facility_id}/patients/{patient_id}/forms": {
       "get": {
         "tags": [
@@ -20184,6 +21156,158 @@
         }
       }
     },
+    "/api/v1/facilities/{facility_id}/referrals": {
+      "get": {
+        "tags": [
+          "planning"
+        ],
+        "summary": "Referrals of a period",
+        "operationId": "listPatientReferrals",
+        "parameters": [
+          {
+            "name": "facility_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "from",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          },
+          {
+            "name": "to",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          },
+          {
+            "name": "direction",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "$ref": "#/components/schemas/ReferralDirection"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/List_PatientReferral"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/facilities/{facility_id}/referrals/{referral_id}/void": {
+      "post": {
+        "tags": [
+          "planning"
+        ],
+        "summary": "Takes back a referral recorded by mistake",
+        "operationId": "voidReferral",
+        "parameters": [
+          {
+            "name": "facility_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "referral_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/VisitCancel"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": ""
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/facilities/{facility_id}/reports/datasets": {
       "get": {
         "tags": [
@@ -21148,6 +22272,16 @@
             "required": false,
             "schema": {
               "type": "boolean"
+            }
+          },
+          {
+            "name": "day",
+            "in": "query",
+            "description": "The same for another day.",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "date"
             }
           }
         ],
@@ -24820,6 +25954,156 @@
         }
       }
     },
+    "/api/v1/facilities/{facility_id}/visits/{visit_id}/consultations": {
+      "get": {
+        "tags": [
+          "consultations"
+        ],
+        "summary": "Consultations of a visit",
+        "operationId": "listVisitConsultations",
+        "parameters": [
+          {
+            "name": "facility_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "visit_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/List_Consultation"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "consultations"
+        ],
+        "summary": "Asks a doctor for a consultation, or reports to one",
+        "operationId": "requestConsultation",
+        "parameters": [
+          {
+            "name": "facility_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "visit_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ConsultationInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Consultation"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/facilities/{facility_id}/visits/{visit_id}/control-letters": {
       "post": {
         "tags": [
@@ -27007,6 +28291,156 @@
             }
           },
           "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/facilities/{facility_id}/visits/{visit_id}/referrals": {
+      "get": {
+        "tags": [
+          "planning"
+        ],
+        "summary": "Referrals of a visit",
+        "operationId": "listVisitReferrals",
+        "parameters": [
+          {
+            "name": "facility_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "visit_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/List_PatientReferral"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "planning"
+        ],
+        "summary": "Records a referral from or to another facility",
+        "operationId": "createPatientReferral",
+        "parameters": [
+          {
+            "name": "facility_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "visit_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PatientReferralInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PatientReferral"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "422": {
             "description": "",
             "content": {
               "application/json": {
@@ -29501,6 +30935,182 @@
           "deleted"
         ]
       },
+      "Appointment": {
+        "type": "object",
+        "required": [
+          "id",
+          "full_name",
+          "unit_id",
+          "unit_name",
+          "day",
+          "payer",
+          "status",
+          "created_by_name",
+          "created_at"
+        ],
+        "properties": {
+          "cancelled_reason": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "created_by_name": {
+            "type": "string"
+          },
+          "day": {
+            "type": "string",
+            "format": "date"
+          },
+          "full_name": {
+            "type": "string"
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "mrn": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "note": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "patient_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
+          },
+          "payer": {
+            "$ref": "#/components/schemas/Payer"
+          },
+          "phone": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "practitioner_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
+          },
+          "practitioner_name": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "schedule_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
+          },
+          "status": {
+            "$ref": "#/components/schemas/AppointmentStatus"
+          },
+          "unit_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "unit_name": {
+            "type": "string"
+          },
+          "visit_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
+          }
+        }
+      },
+      "AppointmentInput": {
+        "type": "object",
+        "required": [
+          "unit_id",
+          "day",
+          "payer"
+        ],
+        "properties": {
+          "day": {
+            "type": "string",
+            "format": "date"
+          },
+          "full_name": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Needed without a patient."
+          },
+          "note": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "patient_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid",
+            "description": "Left out for someone who was never here."
+          },
+          "payer": {
+            "$ref": "#/components/schemas/Payer"
+          },
+          "phone": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "practitioner_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
+          },
+          "schedule_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
+          },
+          "unit_id": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      },
+      "AppointmentStatus": {
+        "type": "string",
+        "enum": [
+          "booked",
+          "arrived",
+          "cancelled",
+          "absent"
+        ]
+      },
       "ArrivalInput": {
         "type": "object",
         "description": "An arrival: an existing patient (`patient_id`) or one who cannot be\nidentified yet (`unidentified`), exactly one of the two.",
@@ -29577,6 +31187,19 @@
           "police",
           "other"
         ]
+      },
+      "ArriveInput": {
+        "type": "object",
+        "properties": {
+          "patient_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid",
+            "description": "The record made for someone who was new."
+          }
+        }
       },
       "Asset": {
         "type": "object",
@@ -33134,6 +34757,228 @@
           }
         }
       },
+      "Consultation": {
+        "type": "object",
+        "required": [
+          "id",
+          "visit_id",
+          "patient_id",
+          "mrn",
+          "patient_name",
+          "unit_name",
+          "kind",
+          "purpose",
+          "practitioner_id",
+          "practitioner_name",
+          "urgent",
+          "question",
+          "status",
+          "requested_at",
+          "requested_by_name",
+          "is_mine"
+        ],
+        "properties": {
+          "answer": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "answer_diagnosis": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "answered_at": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
+          "answered_by_name": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "assessment": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "background": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "cancelled_reason": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "is_mine": {
+            "type": "boolean",
+            "description": "The signed-in user asked."
+          },
+          "kind": {
+            "$ref": "#/components/schemas/ConsultationKind"
+          },
+          "mrn": {
+            "type": "string"
+          },
+          "patient_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "patient_name": {
+            "type": "string"
+          },
+          "practitioner_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "practitioner_name": {
+            "type": "string"
+          },
+          "purpose": {
+            "$ref": "#/components/schemas/ConsultationPurpose"
+          },
+          "question": {
+            "type": "string"
+          },
+          "recommendation": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "requested_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "requested_by_name": {
+            "type": "string"
+          },
+          "status": {
+            "$ref": "#/components/schemas/ConsultationStatus"
+          },
+          "unit_name": {
+            "type": "string"
+          },
+          "urgent": {
+            "type": "boolean"
+          },
+          "visit_id": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      },
+      "ConsultationAnswer": {
+        "type": "object",
+        "required": [
+          "answer"
+        ],
+        "properties": {
+          "answer": {
+            "type": "string"
+          },
+          "diagnosis": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        }
+      },
+      "ConsultationInput": {
+        "type": "object",
+        "required": [
+          "kind",
+          "practitioner_id",
+          "question"
+        ],
+        "properties": {
+          "assessment": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "background": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "kind": {
+            "$ref": "#/components/schemas/ConsultationKind"
+          },
+          "practitioner_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "purpose": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/ConsultationPurpose",
+                "description": "Needed between doctors."
+              }
+            ]
+          },
+          "question": {
+            "type": "string",
+            "description": "The question; for a nurse, the situation."
+          },
+          "recommendation": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "urgent": {
+            "type": "boolean"
+          }
+        }
+      },
+      "ConsultationKind": {
+        "type": "string",
+        "enum": [
+          "medical",
+          "nursing"
+        ]
+      },
+      "ConsultationPurpose": {
+        "type": "string",
+        "enum": [
+          "opinion",
+          "evaluation",
+          "joint_care",
+          "take_over",
+          "perioperative",
+          "report"
+        ]
+      },
+      "ConsultationStatus": {
+        "type": "string",
+        "enum": [
+          "requested",
+          "answered",
+          "cancelled"
+        ]
+      },
       "ControlLetter": {
         "type": "object",
         "required": [
@@ -36535,6 +38380,20 @@
             "type": "string"
           }
         }
+      },
+      "FileCategory": {
+        "type": "string",
+        "enum": [
+          "identity",
+          "guarantee",
+          "referral",
+          "consent",
+          "result",
+          "letter",
+          "record",
+          "photo",
+          "other"
+        ]
       },
       "FinanceStatus": {
         "type": "object",
@@ -40524,6 +42383,123 @@
           }
         }
       },
+      "List_Appointment": {
+        "type": "object",
+        "description": "Wrapper for list responses, leaving room for a cursor later.",
+        "required": [
+          "items"
+        ],
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "id",
+                "full_name",
+                "unit_id",
+                "unit_name",
+                "day",
+                "payer",
+                "status",
+                "created_by_name",
+                "created_at"
+              ],
+              "properties": {
+                "cancelled_reason": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "created_at": {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                "created_by_name": {
+                  "type": "string"
+                },
+                "day": {
+                  "type": "string",
+                  "format": "date"
+                },
+                "full_name": {
+                  "type": "string"
+                },
+                "id": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "mrn": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "note": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "patient_id": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "format": "uuid"
+                },
+                "payer": {
+                  "$ref": "#/components/schemas/Payer"
+                },
+                "phone": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "practitioner_id": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "format": "uuid"
+                },
+                "practitioner_name": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "schedule_id": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "format": "uuid"
+                },
+                "status": {
+                  "$ref": "#/components/schemas/AppointmentStatus"
+                },
+                "unit_id": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "unit_name": {
+                  "type": "string"
+                },
+                "visit_id": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "format": "uuid"
+                }
+              }
+            }
+          }
+        }
+      },
       "List_Asset": {
         "type": "object",
         "description": "Wrapper for list responses, leaving room for a cursor later.",
@@ -41671,6 +43647,144 @@
                 },
                 "status": {
                   "$ref": "#/components/schemas/CollectionStatus"
+                }
+              }
+            }
+          }
+        }
+      },
+      "List_Consultation": {
+        "type": "object",
+        "description": "Wrapper for list responses, leaving room for a cursor later.",
+        "required": [
+          "items"
+        ],
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "id",
+                "visit_id",
+                "patient_id",
+                "mrn",
+                "patient_name",
+                "unit_name",
+                "kind",
+                "purpose",
+                "practitioner_id",
+                "practitioner_name",
+                "urgent",
+                "question",
+                "status",
+                "requested_at",
+                "requested_by_name",
+                "is_mine"
+              ],
+              "properties": {
+                "answer": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "answer_diagnosis": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "answered_at": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "format": "date-time"
+                },
+                "answered_by_name": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "assessment": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "background": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "cancelled_reason": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "id": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "is_mine": {
+                  "type": "boolean",
+                  "description": "The signed-in user asked."
+                },
+                "kind": {
+                  "$ref": "#/components/schemas/ConsultationKind"
+                },
+                "mrn": {
+                  "type": "string"
+                },
+                "patient_id": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "patient_name": {
+                  "type": "string"
+                },
+                "practitioner_id": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "practitioner_name": {
+                  "type": "string"
+                },
+                "purpose": {
+                  "$ref": "#/components/schemas/ConsultationPurpose"
+                },
+                "question": {
+                  "type": "string"
+                },
+                "recommendation": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "requested_at": {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                "requested_by_name": {
+                  "type": "string"
+                },
+                "status": {
+                  "$ref": "#/components/schemas/ConsultationStatus"
+                },
+                "unit_name": {
+                  "type": "string"
+                },
+                "urgent": {
+                  "type": "boolean"
+                },
+                "visit_id": {
+                  "type": "string",
+                  "format": "uuid"
                 }
               }
             }
@@ -44059,6 +46173,184 @@
                 },
                 "name": {
                   "type": "string"
+                }
+              }
+            }
+          }
+        }
+      },
+      "List_PatientFile": {
+        "type": "object",
+        "description": "Wrapper for list responses, leaving room for a cursor later.",
+        "required": [
+          "items"
+        ],
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "description": "A scanned document, without its content.",
+              "required": [
+                "id",
+                "patient_id",
+                "category",
+                "title",
+                "media_type",
+                "size",
+                "uploaded_at",
+                "uploaded_by_name"
+              ],
+              "properties": {
+                "category": {
+                  "$ref": "#/components/schemas/FileCategory"
+                },
+                "id": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "media_type": {
+                  "type": "string"
+                },
+                "patient_id": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "size": {
+                  "type": "integer",
+                  "format": "int32"
+                },
+                "title": {
+                  "type": "string"
+                },
+                "uploaded_at": {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                "uploaded_by_name": {
+                  "type": "string"
+                },
+                "visit_id": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "format": "uuid"
+                }
+              }
+            }
+          }
+        }
+      },
+      "List_PatientReferral": {
+        "type": "object",
+        "description": "Wrapper for list responses, leaving room for a cursor later.",
+        "required": [
+          "items"
+        ],
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "id",
+                "visit_id",
+                "visit_date",
+                "unit_name",
+                "patient_id",
+                "mrn",
+                "patient_name",
+                "direction",
+                "referred_on",
+                "other_facility",
+                "kind",
+                "diagnosis",
+                "recorded_by_name",
+                "recorded_at"
+              ],
+              "properties": {
+                "diagnosis": {
+                  "type": "string"
+                },
+                "direction": {
+                  "$ref": "#/components/schemas/ReferralDirection"
+                },
+                "id": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "kind": {
+                  "$ref": "#/components/schemas/ReferralKind"
+                },
+                "mrn": {
+                  "type": "string"
+                },
+                "number": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "other_address": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "other_doctor": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "other_facility": {
+                  "type": "string"
+                },
+                "patient_id": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "patient_name": {
+                  "type": "string"
+                },
+                "reason": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "recorded_at": {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                "recorded_by_name": {
+                  "type": "string"
+                },
+                "referred_on": {
+                  "type": "string",
+                  "format": "date"
+                },
+                "transport": {
+                  "oneOf": [
+                    {
+                      "type": "null"
+                    },
+                    {
+                      "$ref": "#/components/schemas/Transport"
+                    }
+                  ]
+                },
+                "unit_name": {
+                  "type": "string"
+                },
+                "visit_date": {
+                  "type": "string",
+                  "format": "date"
+                },
+                "visit_id": {
+                  "type": "string",
+                  "format": "uuid"
                 }
               }
             }
@@ -49695,6 +51987,84 @@
           }
         }
       },
+      "PatientFile": {
+        "type": "object",
+        "description": "A scanned document, without its content.",
+        "required": [
+          "id",
+          "patient_id",
+          "category",
+          "title",
+          "media_type",
+          "size",
+          "uploaded_at",
+          "uploaded_by_name"
+        ],
+        "properties": {
+          "category": {
+            "$ref": "#/components/schemas/FileCategory"
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "media_type": {
+            "type": "string"
+          },
+          "patient_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "size": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "title": {
+            "type": "string"
+          },
+          "uploaded_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "uploaded_by_name": {
+            "type": "string"
+          },
+          "visit_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
+          }
+        }
+      },
+      "PatientFileInput": {
+        "type": "object",
+        "required": [
+          "category",
+          "title",
+          "content"
+        ],
+        "properties": {
+          "category": {
+            "$ref": "#/components/schemas/FileCategory"
+          },
+          "content": {
+            "type": "string",
+            "description": "The document in Base64: a PDF, JPEG, PNG or WebP of at most 10 MB."
+          },
+          "title": {
+            "type": "string"
+          },
+          "visit_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
+          }
+        }
+      },
       "PatientInput": {
         "type": "object",
         "description": "What registration staff fill in. Identity follows Permenkes 24/2022\narticle 14: a NIK, or the reason there is none.",
@@ -49905,6 +52275,175 @@
               "null"
             ],
             "description": "The reference of a text result, or a remark on the range."
+          }
+        }
+      },
+      "PatientReferral": {
+        "type": "object",
+        "required": [
+          "id",
+          "visit_id",
+          "visit_date",
+          "unit_name",
+          "patient_id",
+          "mrn",
+          "patient_name",
+          "direction",
+          "referred_on",
+          "other_facility",
+          "kind",
+          "diagnosis",
+          "recorded_by_name",
+          "recorded_at"
+        ],
+        "properties": {
+          "diagnosis": {
+            "type": "string"
+          },
+          "direction": {
+            "$ref": "#/components/schemas/ReferralDirection"
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "kind": {
+            "$ref": "#/components/schemas/ReferralKind"
+          },
+          "mrn": {
+            "type": "string"
+          },
+          "number": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "other_address": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "other_doctor": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "other_facility": {
+            "type": "string"
+          },
+          "patient_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "patient_name": {
+            "type": "string"
+          },
+          "reason": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "recorded_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "recorded_by_name": {
+            "type": "string"
+          },
+          "referred_on": {
+            "type": "string",
+            "format": "date"
+          },
+          "transport": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/Transport"
+              }
+            ]
+          },
+          "unit_name": {
+            "type": "string"
+          },
+          "visit_date": {
+            "type": "string",
+            "format": "date"
+          },
+          "visit_id": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      },
+      "PatientReferralInput": {
+        "type": "object",
+        "required": [
+          "direction",
+          "other_facility",
+          "kind",
+          "diagnosis"
+        ],
+        "properties": {
+          "diagnosis": {
+            "type": "string"
+          },
+          "direction": {
+            "$ref": "#/components/schemas/ReferralDirection"
+          },
+          "kind": {
+            "$ref": "#/components/schemas/ReferralKind"
+          },
+          "number": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "That of the other facility; ours is given out here."
+          },
+          "other_address": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "other_doctor": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "other_facility": {
+            "type": "string"
+          },
+          "reason": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "referred_on": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date",
+            "description": "Today when left out."
+          },
+          "transport": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/Transport"
+              }
+            ]
           }
         }
       },
@@ -53343,6 +55882,23 @@
             "description": "A referral is valid for 90 days."
           }
         }
+      },
+      "ReferralDirection": {
+        "type": "string",
+        "enum": [
+          "in",
+          "out"
+        ]
+      },
+      "ReferralKind": {
+        "type": "string",
+        "enum": [
+          "surgical",
+          "non_surgical",
+          "obstetric",
+          "child",
+          "other"
+        ]
       },
       "RefreshRequest": {
         "type": "object",
@@ -58361,6 +60917,14 @@
             "format": "uuid"
           }
         }
+      },
+      "Transport": {
+        "type": "string",
+        "enum": [
+          "own",
+          "our_ambulance",
+          "other_ambulance"
+        ]
       },
       "Triage": {
         "type": "object",

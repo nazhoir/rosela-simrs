@@ -1,0 +1,25 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO visit.appointment (id, facility_id, patient_id, full_name, phone, unit_id,\n                schedule_id, practitioner_id, day, payer, note, created_by)\n         VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12)\n         ON CONFLICT (patient_id, unit_id, day) WHERE status = 'booked' DO NOTHING",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid",
+        "Uuid",
+        "Text",
+        "Text",
+        "Uuid",
+        "Uuid",
+        "Uuid",
+        "Date",
+        "Text",
+        "Text",
+        "Uuid"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "44eb6b3c6a7406fb8f90701e3d4ec32f31bc49c033f12833f204d747efbc997d"
+}

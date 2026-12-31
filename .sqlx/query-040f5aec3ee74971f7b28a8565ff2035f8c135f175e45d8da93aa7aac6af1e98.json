@@ -1,0 +1,15 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE visit.appointment SET schedule_id = NULL\n         WHERE facility_id = $1 AND id = $2 AND status = 'booked'",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "040f5aec3ee74971f7b28a8565ff2035f8c135f175e45d8da93aa7aac6af1e98"
+}

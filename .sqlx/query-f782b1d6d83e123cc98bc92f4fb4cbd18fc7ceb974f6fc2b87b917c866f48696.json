@@ -1,0 +1,26 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO emr.consultation (id, facility_id, visit_id, kind, purpose, practitioner_id,\n                urgent, question, background, assessment, recommendation, requested_by,\n                requested_by_name)\n         VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13)",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid",
+        "Uuid",
+        "Text",
+        "Text",
+        "Uuid",
+        "Bool",
+        "Text",
+        "Text",
+        "Text",
+        "Text",
+        "Uuid",
+        "Text"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "f782b1d6d83e123cc98bc92f4fb4cbd18fc7ceb974f6fc2b87b917c866f48696"
+}

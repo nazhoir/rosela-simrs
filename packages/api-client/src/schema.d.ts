@@ -714,6 +714,75 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/facilities/{facility_id}/appointments": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Appointments of a day or a period */
+        get: operations["listAppointments"];
+        put?: never;
+        /** Makes an appointment */
+        post: operations["createAppointment"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/facilities/{facility_id}/appointments/{appointment_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Moves or corrects an appointment */
+        put: operations["updateAppointment"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/facilities/{facility_id}/appointments/{appointment_id}/arrive": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** The patient is here: makes the visit */
+        post: operations["arriveAppointment"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/facilities/{facility_id}/appointments/{appointment_id}/cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Cancels an appointment */
+        post: operations["cancelAppointment"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/facilities/{facility_id}/asset-work": {
         parameters: {
             query?: never;
@@ -1448,6 +1517,57 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/facilities/{facility_id}/consultations": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Consultations of a period; open ones are always there */
+        get: operations["listConsultations"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/facilities/{facility_id}/consultations/{consultation_id}/answer": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Answers a consultation */
+        post: operations["answerConsultation"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/facilities/{facility_id}/consultations/{consultation_id}/cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Takes back a consultation */
+        post: operations["cancelConsultation"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/facilities/{facility_id}/cost-requests": {
         parameters: {
             query?: never;
@@ -1999,6 +2119,40 @@ export interface paths {
         put?: never;
         /** Gives an outside party a new secret; the old one and its tokens end */
         post: operations["rotateFhirSecret"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/facilities/{facility_id}/files/{file_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Opens a scanned document */
+        get: operations["openPatientFile"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/facilities/{facility_id}/files/{file_id}/remove": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Takes a scanned document out of the list */
+        post: operations["removePatientFile"];
         delete?: never;
         options?: never;
         head?: never;
@@ -3483,6 +3637,24 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/facilities/{facility_id}/patients/{patient_id}/files": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Scanned documents of a patient */
+        get: operations["listPatientFiles"];
+        put?: never;
+        /** Adds a scanned document */
+        post: operations["addPatientFile"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/facilities/{facility_id}/patients/{patient_id}/forms": {
         parameters: {
             query?: never;
@@ -4666,6 +4838,40 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/facilities/{facility_id}/referrals": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Referrals of a period */
+        get: operations["listPatientReferrals"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/facilities/{facility_id}/referrals/{referral_id}/void": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Takes back a referral recorded by mistake */
+        post: operations["voidReferral"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/facilities/{facility_id}/reports/datasets": {
         parameters: {
             query?: never;
@@ -5691,6 +5897,24 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/facilities/{facility_id}/visits/{visit_id}/consultations": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Consultations of a visit */
+        get: operations["listVisitConsultations"];
+        put?: never;
+        /** Asks a doctor for a consultation, or reports to one */
+        post: operations["requestConsultation"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/facilities/{facility_id}/visits/{visit_id}/control-letters": {
         parameters: {
             query?: never;
@@ -6160,6 +6384,24 @@ export interface paths {
         get: operations["getClinicalRecord"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/facilities/{facility_id}/visits/{visit_id}/referrals": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Referrals of a visit */
+        get: operations["listVisitReferrals"];
+        put?: never;
+        /** Records a referral from or to another facility */
+        post: operations["createPatientReferral"];
         delete?: never;
         options?: never;
         head?: never;
@@ -7024,6 +7266,56 @@ export interface components {
         };
         /** @enum {string} */
         AplicaresStatus: "pending" | "sent" | "failed" | "deleted";
+        Appointment: {
+            cancelled_reason?: string | null;
+            /** Format: date-time */
+            created_at: string;
+            created_by_name: string;
+            /** Format: date */
+            day: string;
+            full_name: string;
+            /** Format: uuid */
+            id: string;
+            mrn?: string | null;
+            note?: string | null;
+            /** Format: uuid */
+            patient_id?: string | null;
+            payer: components["schemas"]["Payer"];
+            phone?: string | null;
+            /** Format: uuid */
+            practitioner_id?: string | null;
+            practitioner_name?: string | null;
+            /** Format: uuid */
+            schedule_id?: string | null;
+            status: components["schemas"]["AppointmentStatus"];
+            /** Format: uuid */
+            unit_id: string;
+            unit_name: string;
+            /** Format: uuid */
+            visit_id?: string | null;
+        };
+        AppointmentInput: {
+            /** Format: date */
+            day: string;
+            /** @description Needed without a patient. */
+            full_name?: string | null;
+            note?: string | null;
+            /**
+             * Format: uuid
+             * @description Left out for someone who was never here.
+             */
+            patient_id?: string | null;
+            payer: components["schemas"]["Payer"];
+            phone?: string | null;
+            /** Format: uuid */
+            practitioner_id?: string | null;
+            /** Format: uuid */
+            schedule_id?: string | null;
+            /** Format: uuid */
+            unit_id: string;
+        };
+        /** @enum {string} */
+        AppointmentStatus: "booked" | "arrived" | "cancelled" | "absent";
         /**
          * @description An arrival: an existing patient (`patient_id`) or one who cannot be
          *     identified yet (`unidentified`), exactly one of the two.
@@ -7052,6 +7344,13 @@ export interface components {
          * @enum {string}
          */
         ArrivalMode: "walk_in" | "ambulance" | "referral" | "police" | "other";
+        ArriveInput: {
+            /**
+             * Format: uuid
+             * @description The record made for someone who was new.
+             */
+            patient_id?: string | null;
+        };
         Asset: {
             /** Format: date */
             acquired_on?: string | null;
@@ -8154,6 +8453,61 @@ export interface components {
             ok: boolean;
             problem?: null | components["schemas"]["SubmissionProblem"];
         };
+        Consultation: {
+            answer?: string | null;
+            answer_diagnosis?: string | null;
+            /** Format: date-time */
+            answered_at?: string | null;
+            answered_by_name?: string | null;
+            assessment?: string | null;
+            background?: string | null;
+            cancelled_reason?: string | null;
+            /** Format: uuid */
+            id: string;
+            /** @description The signed-in user asked. */
+            is_mine: boolean;
+            kind: components["schemas"]["ConsultationKind"];
+            mrn: string;
+            /** Format: uuid */
+            patient_id: string;
+            patient_name: string;
+            /** Format: uuid */
+            practitioner_id: string;
+            practitioner_name: string;
+            purpose: components["schemas"]["ConsultationPurpose"];
+            question: string;
+            recommendation?: string | null;
+            /** Format: date-time */
+            requested_at: string;
+            requested_by_name: string;
+            status: components["schemas"]["ConsultationStatus"];
+            unit_name: string;
+            urgent: boolean;
+            /** Format: uuid */
+            visit_id: string;
+        };
+        ConsultationAnswer: {
+            answer: string;
+            diagnosis?: string | null;
+        };
+        ConsultationInput: {
+            assessment?: string | null;
+            background?: string | null;
+            kind: components["schemas"]["ConsultationKind"];
+            /** Format: uuid */
+            practitioner_id: string;
+            purpose?: null | components["schemas"]["ConsultationPurpose"];
+            /** @description The question; for a nurse, the situation. */
+            question: string;
+            recommendation?: string | null;
+            urgent?: boolean;
+        };
+        /** @enum {string} */
+        ConsultationKind: "medical" | "nursing";
+        /** @enum {string} */
+        ConsultationPurpose: "opinion" | "evaluation" | "joint_care" | "take_over" | "perioperative" | "report";
+        /** @enum {string} */
+        ConsultationStatus: "requested" | "answered" | "cancelled";
         ControlLetter: {
             /** Format: date-time */
             created_at: string;
@@ -9206,6 +9560,8 @@ export interface components {
             scope: string;
             token_type: string;
         };
+        /** @enum {string} */
+        FileCategory: "identity" | "guarantee" | "referral" | "consent" | "result" | "letter" | "record" | "photo" | "other";
         FinanceStatus: {
             /** Format: date */
             closed_to?: string | null;
@@ -10432,6 +10788,37 @@ export interface components {
             }[];
         };
         /** @description Wrapper for list responses, leaving room for a cursor later. */
+        List_Appointment: {
+            items: {
+                cancelled_reason?: string | null;
+                /** Format: date-time */
+                created_at: string;
+                created_by_name: string;
+                /** Format: date */
+                day: string;
+                full_name: string;
+                /** Format: uuid */
+                id: string;
+                mrn?: string | null;
+                note?: string | null;
+                /** Format: uuid */
+                patient_id?: string | null;
+                payer: components["schemas"]["Payer"];
+                phone?: string | null;
+                /** Format: uuid */
+                practitioner_id?: string | null;
+                practitioner_name?: string | null;
+                /** Format: uuid */
+                schedule_id?: string | null;
+                status: components["schemas"]["AppointmentStatus"];
+                /** Format: uuid */
+                unit_id: string;
+                unit_name: string;
+                /** Format: uuid */
+                visit_id?: string | null;
+            }[];
+        };
+        /** @description Wrapper for list responses, leaving room for a cursor later. */
         List_Asset: {
             items: {
                 /** Format: date */
@@ -10754,6 +11141,42 @@ export interface components {
                 /** @example 150000.00 */
                 settled: string;
                 status: components["schemas"]["CollectionStatus"];
+            }[];
+        };
+        /** @description Wrapper for list responses, leaving room for a cursor later. */
+        List_Consultation: {
+            items: {
+                answer?: string | null;
+                answer_diagnosis?: string | null;
+                /** Format: date-time */
+                answered_at?: string | null;
+                answered_by_name?: string | null;
+                assessment?: string | null;
+                background?: string | null;
+                cancelled_reason?: string | null;
+                /** Format: uuid */
+                id: string;
+                /** @description The signed-in user asked. */
+                is_mine: boolean;
+                kind: components["schemas"]["ConsultationKind"];
+                mrn: string;
+                /** Format: uuid */
+                patient_id: string;
+                patient_name: string;
+                /** Format: uuid */
+                practitioner_id: string;
+                practitioner_name: string;
+                purpose: components["schemas"]["ConsultationPurpose"];
+                question: string;
+                recommendation?: string | null;
+                /** Format: date-time */
+                requested_at: string;
+                requested_by_name: string;
+                status: components["schemas"]["ConsultationStatus"];
+                unit_name: string;
+                urgent: boolean;
+                /** Format: uuid */
+                visit_id: string;
             }[];
         };
         /** @description Wrapper for list responses, leaving room for a cursor later. */
@@ -11444,6 +11867,55 @@ export interface components {
                 /** Format: date-time */
                 last_used_at?: string | null;
                 name: string;
+            }[];
+        };
+        /** @description Wrapper for list responses, leaving room for a cursor later. */
+        List_PatientFile: {
+            items: {
+                category: components["schemas"]["FileCategory"];
+                /** Format: uuid */
+                id: string;
+                media_type: string;
+                /** Format: uuid */
+                patient_id: string;
+                /** Format: int32 */
+                size: number;
+                title: string;
+                /** Format: date-time */
+                uploaded_at: string;
+                uploaded_by_name: string;
+                /** Format: uuid */
+                visit_id?: string | null;
+            }[];
+        };
+        /** @description Wrapper for list responses, leaving room for a cursor later. */
+        List_PatientReferral: {
+            items: {
+                diagnosis: string;
+                direction: components["schemas"]["ReferralDirection"];
+                /** Format: uuid */
+                id: string;
+                kind: components["schemas"]["ReferralKind"];
+                mrn: string;
+                number?: string | null;
+                other_address?: string | null;
+                other_doctor?: string | null;
+                other_facility: string;
+                /** Format: uuid */
+                patient_id: string;
+                patient_name: string;
+                reason?: string | null;
+                /** Format: date-time */
+                recorded_at: string;
+                recorded_by_name: string;
+                /** Format: date */
+                referred_on: string;
+                transport?: null | components["schemas"]["Transport"];
+                unit_name: string;
+                /** Format: date */
+                visit_date: string;
+                /** Format: uuid */
+                visit_id: string;
             }[];
         };
         /** @description Wrapper for list responses, leaving room for a cursor later. */
@@ -13123,6 +13595,31 @@ export interface components {
             force_unit: string[];
             language: string[];
         };
+        /** @description A scanned document, without its content. */
+        PatientFile: {
+            category: components["schemas"]["FileCategory"];
+            /** Format: uuid */
+            id: string;
+            media_type: string;
+            /** Format: uuid */
+            patient_id: string;
+            /** Format: int32 */
+            size: number;
+            title: string;
+            /** Format: date-time */
+            uploaded_at: string;
+            uploaded_by_name: string;
+            /** Format: uuid */
+            visit_id?: string | null;
+        };
+        PatientFileInput: {
+            category: components["schemas"]["FileCategory"];
+            /** @description The document in Base64: a PDF, JPEG, PNG or WebP of at most 10 MB. */
+            content: string;
+            title: string;
+            /** Format: uuid */
+            visit_id?: string | null;
+        };
         /**
          * @description What registration staff fill in. Identity follows Permenkes 24/2022
          *     article 14: a NIK, or the reason there is none.
@@ -13176,6 +13673,50 @@ export interface components {
             sex?: null | components["schemas"]["Sex"];
             /** @description The reference of a text result, or a remark on the range. */
             text?: string | null;
+        };
+        PatientReferral: {
+            diagnosis: string;
+            direction: components["schemas"]["ReferralDirection"];
+            /** Format: uuid */
+            id: string;
+            kind: components["schemas"]["ReferralKind"];
+            mrn: string;
+            number?: string | null;
+            other_address?: string | null;
+            other_doctor?: string | null;
+            other_facility: string;
+            /** Format: uuid */
+            patient_id: string;
+            patient_name: string;
+            reason?: string | null;
+            /** Format: date-time */
+            recorded_at: string;
+            recorded_by_name: string;
+            /** Format: date */
+            referred_on: string;
+            transport?: null | components["schemas"]["Transport"];
+            unit_name: string;
+            /** Format: date */
+            visit_date: string;
+            /** Format: uuid */
+            visit_id: string;
+        };
+        PatientReferralInput: {
+            diagnosis: string;
+            direction: components["schemas"]["ReferralDirection"];
+            kind: components["schemas"]["ReferralKind"];
+            /** @description That of the other facility; ours is given out here. */
+            number?: string | null;
+            other_address?: string | null;
+            other_doctor?: string | null;
+            other_facility: string;
+            reason?: string | null;
+            /**
+             * Format: date
+             * @description Today when left out.
+             */
+            referred_on?: string | null;
+            transport?: null | components["schemas"]["Transport"];
         };
         /**
          * @description A search result. The NIK is masked to its last four digits; open the
@@ -14267,6 +14808,10 @@ export interface components {
              */
             valid_until: string;
         };
+        /** @enum {string} */
+        ReferralDirection: "in" | "out";
+        /** @enum {string} */
+        ReferralKind: "surgical" | "non_surgical" | "obstetric" | "child" | "other";
         RefreshRequest: {
             refresh_token: string;
         };
@@ -15842,6 +16387,8 @@ export interface components {
             /** Format: uuid */
             to_store_id: string;
         };
+        /** @enum {string} */
+        Transport: "own" | "our_ambulance" | "other_ambulance";
         Triage: {
             /** Format: uuid */
             id: string;
@@ -17429,6 +17976,265 @@ export interface operations {
                 };
             };
             409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    listAppointments: {
+        parameters: {
+            query?: {
+                /** @description Today when left out. */
+                from?: string;
+                /** @description Part of the name, record number or phone. */
+                q?: string;
+                to?: string;
+                unit_id?: string;
+            };
+            header?: never;
+            path: {
+                facility_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["List_Appointment"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    createAppointment: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                facility_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AppointmentInput"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Appointment"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    updateAppointment: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                appointment_id: string;
+                facility_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AppointmentInput"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Appointment"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    arriveAppointment: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                appointment_id: string;
+                facility_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ArriveInput"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Visit"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    cancelAppointment: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                appointment_id: string;
+                facility_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["VisitCancel"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Appointment"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            422: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -19542,6 +20348,157 @@ export interface operations {
             };
         };
     };
+    listConsultations: {
+        parameters: {
+            query?: {
+                from?: string;
+                /** @description Only those put to the signed-in user. */
+                mine?: boolean;
+                status?: components["schemas"]["ConsultationStatus"];
+                to?: string;
+            };
+            header?: never;
+            path: {
+                facility_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["List_Consultation"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    answerConsultation: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                consultation_id: string;
+                facility_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ConsultationAnswer"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Consultation"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    cancelConsultation: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                consultation_id: string;
+                facility_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["VisitCancel"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Consultation"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
     listCostRequests: {
         parameters: {
             query?: {
@@ -21211,6 +22168,101 @@ export interface operations {
                 };
             };
             404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    openPatientFile: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                facility_id: string;
+                file_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The document */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/octet-stream": unknown;
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    removePatientFile: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                facility_id: string;
+                file_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["VisitCancel"];
+            };
+        };
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            422: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -25724,6 +26776,102 @@ export interface operations {
             };
         };
     };
+    listPatientFiles: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                facility_id: string;
+                patient_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["List_PatientFile"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    addPatientFile: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                facility_id: string;
+                patient_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PatientFileInput"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PatientFile"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
     listPatientForms: {
         parameters: {
             query?: {
@@ -29114,6 +30262,95 @@ export interface operations {
             };
         };
     };
+    listPatientReferrals: {
+        parameters: {
+            query?: {
+                direction?: components["schemas"]["ReferralDirection"];
+                from?: string;
+                to?: string;
+            };
+            header?: never;
+            path: {
+                facility_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["List_PatientReferral"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    voidReferral: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                facility_id: string;
+                referral_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["VisitCancel"];
+            };
+        };
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
     listReportDatasets: {
         parameters: {
             query?: never;
@@ -29720,6 +30957,8 @@ export interface operations {
     listSchedules: {
         parameters: {
             query?: {
+                /** @description The same for another day. */
+                day?: string;
                 /** @description Only schedules of today's weekday, counting today's visits. */
                 today?: boolean;
             };
@@ -32033,6 +33272,102 @@ export interface operations {
             };
         };
     };
+    listVisitConsultations: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                facility_id: string;
+                visit_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["List_Consultation"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    requestConsultation: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                facility_id: string;
+                visit_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ConsultationInput"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Consultation"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
     createControlLetter: {
         parameters: {
             query?: never;
@@ -33348,6 +34683,102 @@ export interface operations {
                 };
             };
             404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    listVisitReferrals: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                facility_id: string;
+                visit_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["List_PatientReferral"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    createPatientReferral: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                facility_id: string;
+                visit_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PatientReferralInput"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PatientReferral"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            422: {
                 headers: {
                     [name: string]: unknown;
                 };

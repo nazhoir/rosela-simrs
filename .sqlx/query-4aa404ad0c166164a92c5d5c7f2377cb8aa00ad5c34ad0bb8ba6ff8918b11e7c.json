@@ -1,0 +1,23 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT (SELECT count(*) FROM visit.visit\n                   WHERE schedule_id = $1 AND visit_date = $2 AND status <> 'cancelled')\n                + (SELECT count(*) FROM visit.appointment\n                   WHERE schedule_id = $1 AND day = $2 AND status = 'booked') AS \"n!\"",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "n!",
+        "type_info": "Int8"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Date"
+      ]
+    },
+    "nullable": [
+      null
+    ]
+  },
+  "hash": "4aa404ad0c166164a92c5d5c7f2377cb8aa00ad5c34ad0bb8ba6ff8918b11e7c"
+}

@@ -802,6 +802,134 @@ pub const DATASETS: &[Dataset] = &[
         clinical: true,
     },
     Dataset {
+        code: "appointments",
+        from: "visit.appointment a JOIN core.unit u ON u.id = a.unit_id
+               JOIN core.facility f ON f.id = a.facility_id
+               JOIN iam.user_account by ON by.id = a.created_by
+               LEFT JOIN core.employee e ON e.id = a.practitioner_id",
+        facility: "a.facility_id",
+        day: "a.day",
+        at: None,
+        only: "true",
+        dimensions: &[&[
+            coded(
+                "appointment_status",
+                "CASE WHEN a.status = 'booked' AND a.day < (now() AT TIME ZONE f.time_zone)::date
+                      THEN 'absent' ELSE a.status END",
+                "visit.appointment.status",
+                &["booked", "arrived", "cancelled", "absent"],
+            ),
+            text("unit", "u.name"),
+            text("doctor", "e.full_name"),
+            coded("payer", "a.payer", "payer", &["self_pay", "bpjs"]),
+            text("cancelled_reason", "a.cancelled_reason"),
+            text("recorded_by", "by.display_name"),
+        ]],
+        measures: &[measure("appointments", "count(*)", Unit::Count)],
+        audience: Audience::Statistics,
+        clinical: false,
+    },
+    Dataset {
+        code: "referrals",
+        from: of_visit!(
+            "visit.referral r JOIN visit.visit v ON v.id = r.visit_id
+             JOIN iam.user_account by ON by.id = r.recorded_by"
+        ),
+        facility: "r.facility_id",
+        day: "r.referred_on",
+        at: None,
+        only: "r.voided_at IS NULL",
+        dimensions: &[
+            &[
+                coded(
+                    "referral_direction",
+                    "r.direction",
+                    "visit.referral.direction",
+                    &["in", "out"],
+                ),
+                text("other_facility", "r.other_facility"),
+                text("other_doctor", "r.other_doctor"),
+                coded(
+                    "referral_kind",
+                    "r.kind",
+                    "visit.referral.kind",
+                    &["surgical", "non_surgical", "obstetric", "child", "other"],
+                ),
+                text("referral_diagnosis", "r.diagnosis"),
+                coded(
+                    "transport",
+                    "r.transport",
+                    "visit.referral.transport",
+                    &["own", "our_ambulance", "other_ambulance"],
+                ),
+                text("recorded_by", "by.display_name"),
+            ],
+            VISIT,
+            DISEASE,
+            PATIENT,
+        ],
+        measures: &[measure("referrals", "count(*)", Unit::Count), PATIENTS],
+        audience: Audience::Statistics,
+        clinical: true,
+    },
+    Dataset {
+        code: "consultations",
+        from: of_visit!(
+            "emr.consultation k JOIN visit.visit v ON v.id = k.visit_id
+             JOIN core.employee ke ON ke.id = k.practitioner_id"
+        ),
+        facility: "k.facility_id",
+        day: "(k.requested_at AT TIME ZONE f.time_zone)::date",
+        at: Some("k.requested_at"),
+        only: "k.status <> 'cancelled'",
+        dimensions: &[
+            &[
+                coded(
+                    "consultation_kind",
+                    "k.kind",
+                    "emr.consultation.kind",
+                    &["medical", "nursing"],
+                ),
+                coded(
+                    "consultation_purpose",
+                    "k.purpose",
+                    "emr.consultation.purpose",
+                    &[
+                        "opinion",
+                        "evaluation",
+                        "joint_care",
+                        "take_over",
+                        "perioperative",
+                        "report",
+                    ],
+                ),
+                coded(
+                    "consultation_status",
+                    "k.status",
+                    "emr.consultation.status",
+                    &["requested", "answered"],
+                ),
+                text("consulted", "ke.full_name"),
+                text("asked_by", "k.requested_by_name"),
+                text("answered_by", "k.answered_by_name"),
+            ],
+            VISIT,
+            DISEASE,
+            PATIENT,
+        ],
+        measures: &[
+            measure("consultations", "count(*)", Unit::Count),
+            PATIENTS,
+            measure(
+                "answer_average",
+                "avg(extract(epoch FROM k.answered_at - k.requested_at) / 60)",
+                Unit::Minutes,
+            ),
+        ],
+        audience: Audience::Statistics,
+        clinical: true,
+    },
+    Dataset {
         code: "form_answers",
         // One line per option chosen. The questions and options come from the
         // definition the form was filled with.

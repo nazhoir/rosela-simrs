@@ -1,0 +1,25 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT EXISTS (SELECT 1 FROM visit.appointment\n                          WHERE patient_id = $1 AND unit_id = $2 AND day = $3 AND id <> $4\n                            AND status = 'booked') AS \"x!\"",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "x!",
+        "type_info": "Bool"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid",
+        "Date",
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      null
+    ]
+  },
+  "hash": "6c8879773aef07de1c0229e044c9073bbe35edf2b76bcbee2dcf8e0f9de9c560"
+}

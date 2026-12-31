@@ -12,12 +12,28 @@ export function toCsv(rows: Cell[][]): string {
 
 /** Saves CSV text as a file on the user's computer. */
 export function downloadCsv(filename: string, text: string): void {
-	const url = URL.createObjectURL(new Blob([text], { type: 'text/csv;charset=utf-8' }));
+	downloadBlob(filename, new Blob([text], { type: 'text/csv;charset=utf-8' }));
+}
+
+/** Saves a file on the user's computer. */
+export function downloadBlob(filename: string, blob: Blob): void {
+	const url = URL.createObjectURL(blob);
 	const a = document.createElement('a');
 	a.href = url;
 	a.download = filename;
 	a.click();
 	URL.revokeObjectURL(url);
+}
+
+/** The content of a file in Base64. */
+export function readBase64(blob: Blob): Promise<string> {
+	return new Promise((done, failed) => {
+		const reader = new FileReader();
+		// A data URL: the content follows the first comma.
+		reader.onload = () => done(String(reader.result).split(',', 2)[1] ?? '');
+		reader.onerror = () => failed(reader.error);
+		reader.readAsDataURL(blob);
+	});
 }
 
 /** Opens an outside page in a new tab that cannot reach back to Rosela. */
