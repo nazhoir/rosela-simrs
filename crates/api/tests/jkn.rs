@@ -17,7 +17,7 @@ use sqlx::PgPool;
 async fn the_online_queue_both_ways(pool: PgPool) {
     let (app, router) = app(pool.clone()).await;
     let mut admin = Client::new(router.clone());
-    let mut mobile = Client::new(router);
+    let mut mobile = Client::new(router.clone());
     let f = setup_and_login(&mut admin).await;
     seed_codes(&pool).await;
     let (unit, doctor_employee, schedule) = clinic(&mut admin, &pool, &f, 10).await;
@@ -328,6 +328,51 @@ async fn the_online_queue_both_ways(pool: PgPool) {
         )
         .await;
     assert_eq!(res.body["metadata"]["message"], "Antrean sudah dibatalkan");
+
+    // Bookings that arrive together do not overfill the schedule.
+    sqlx::query("UPDATE core.practice_schedule SET quota = 1 WHERE id = $1::uuid")
+        .bind(&schedule)
+        .execute(&pool)
+        .await
+        .unwrap();
+    let niks: Vec<String> = (101..=104).map(|n| format!("330101010101{n:04}")).collect();
+    for nik in &niks {
+        let res = admin
+            .post(&api("patients"), patient_body(nik, "Pasien Contoh"))
+            .await;
+        assert_eq!(res.status, StatusCode::CREATED, "{}", res.body);
+    }
+    // Opening connections would space the bookings out.
+    let mut open = Vec::new();
+    for _ in 0..4 {
+        open.push(app.db.acquire().await.unwrap());
+    }
+    drop(open);
+    let mut together = tokio::task::JoinSet::new();
+    for nik in &niks {
+        let (path, body, token) = (ws("antrean"), booking(nik), token.clone());
+        let mut phone = Client::new(router.clone());
+        together.spawn(async move {
+            phone
+                .send_with(
+                    "POST",
+                    &path,
+                    Some(body),
+                    false,
+                    &[("x-username", "mobilejkn"), ("x-token", &token)],
+                )
+                .await
+                .body["metadata"]["code"]
+                .clone()
+        });
+    }
+    let codes = together.join_all().await;
+    assert_eq!(codes.iter().filter(|c| **c == 200).count(), 1, "{codes:?}");
+    sqlx::query("UPDATE core.practice_schedule SET quota = 10 WHERE id = $1::uuid")
+        .bind(&schedule)
+        .execute(&pool)
+        .await
+        .unwrap();
 
     // A desk visit cancelled after its SEP is cancelled at BPJS too.
     let res = admin

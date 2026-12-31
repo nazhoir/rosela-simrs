@@ -10,6 +10,7 @@ use crate::dto::{
     VitalSignsInput,
 };
 use crate::events::Event;
+use crate::state::Tx;
 use crate::usecase::visits::{Registrar, register_in, visit_dto};
 use crate::{App, AppError, AppResult, RequestMeta};
 use rosela_auth::authz::Principal;
@@ -264,7 +265,19 @@ pub async fn step(
     step: Step,
 ) -> AppResult<Visit> {
     p.require(FacilityId(facility), codes::QUEUE_MANAGE)?;
-    let mut tx = app.facility_tx(facility).await?;
+    let tx = app.facility_tx(facility).await?;
+    advance(app, meta, p, facility, tx, visit_id, step).await
+}
+
+async fn advance(
+    app: &App,
+    meta: &RequestMeta,
+    p: &Principal,
+    facility: Uuid,
+    mut tx: Tx,
+    visit_id: Uuid,
+    step: Step,
+) -> AppResult<Visit> {
     let v = repo::get(&mut tx, facility, visit_id)
         .await?
         .ok_or(AppError::NotFound("visit.not_found"))?;
@@ -313,7 +326,9 @@ pub async fn step(
 }
 
 /// Calls the next patient of a polyclinic (and practitioner): the first who
-/// is ready for the doctor, otherwise the first who is still waiting.
+/// is ready for the doctor, otherwise the first who is still waiting. The
+/// visit stays locked until it is called, so two people pressing at the same
+/// moment call two patients.
 pub async fn call_next(
     app: &App,
     meta: &RequestMeta,
@@ -323,15 +338,12 @@ pub async fn call_next(
     practitioner_id: Option<Uuid>,
 ) -> AppResult<Visit> {
     p.require(FacilityId(facility), codes::QUEUE_MANAGE)?;
-    let next = {
-        let mut tx = app.facility_tx(facility).await?;
-        let (day, _) = core::facility_today(&mut tx, facility).await?;
-        let visits = repo::list_day(&mut tx, facility, day, Some(unit_id), practitioner_id).await?;
-        let pick = |s: &str| visits.iter().find(|v| v.status == s).map(|v| v.id);
-        pick("ready").or_else(|| pick("waiting"))
-    };
-    let id = next.ok_or(AppError::NotFound("queue.empty"))?;
-    step(app, meta, p, facility, id, Step::Call).await
+    let mut tx = app.facility_tx(facility).await?;
+    let (day, _) = core::facility_today(&mut tx, facility).await?;
+    let id = repo::lock_next(&mut tx, facility, unit_id, day, practitioner_id)
+        .await?
+        .ok_or(AppError::NotFound("queue.empty"))?;
+    advance(app, meta, p, facility, tx, id, Step::Call).await
 }
 
 // ----- devices -----------------------------------------------------------------

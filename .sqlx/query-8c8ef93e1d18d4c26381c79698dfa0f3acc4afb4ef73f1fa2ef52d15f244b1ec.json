@@ -1,0 +1,25 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT id FROM visit.visit\n         WHERE facility_id = $1 AND unit_id = $2 AND visit_date = $3\n           AND ($4::uuid IS NULL OR practitioner_id = $4)\n           AND status IN ('ready', 'waiting')\n         ORDER BY status = 'ready' DESC, queue_number LIMIT 1\n         FOR UPDATE SKIP LOCKED",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid",
+        "Date",
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false
+    ]
+  },
+  "hash": "8c8ef93e1d18d4c26381c79698dfa0f3acc4afb4ef73f1fa2ef52d15f244b1ec"
+}

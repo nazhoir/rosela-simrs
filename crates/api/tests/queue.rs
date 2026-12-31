@@ -556,3 +556,30 @@ async fn a_unit_can_have_its_calls_said_by_its_staff_computers(pool: PgPool) {
         "workstation"
     );
 }
+
+#[sqlx::test(migrator = "rosela_db::MIGRATOR")]
+async fn calling_at_the_same_moment_calls_different_patients(pool: PgPool) {
+    let (_app, router) = app(pool.clone()).await;
+    let mut admin = Client::new(router.clone());
+    let f = setup_and_login(&mut admin).await;
+    let (unit, _doctor, schedule) = clinic(&mut admin, &pool, &f, 10).await;
+    queue_of(&mut admin, &f, &unit, &schedule, 5).await;
+    let mut nurses = Vec::new();
+    for n in 0..5 {
+        nurses.push(user_with_role(&mut admin, &f, &format!("perawat{n}"), "nurse").await);
+    }
+    let mut together = tokio::task::JoinSet::new();
+    for mut nurse in nurses {
+        let path = format!("/api/v1/facilities/{f}/queue/call-next");
+        let body = json!({ "unit_id": unit });
+        together.spawn(async move { nurse.post(&path, body).await });
+    }
+    let mut called: Vec<String> = Vec::new();
+    for res in together.join_all().await {
+        assert_eq!(res.status, StatusCode::OK, "{}", res.body);
+        called.push(res.body["queue_code"].as_str().unwrap().to_owned());
+    }
+    called.sort();
+    called.dedup();
+    assert_eq!(called.len(), 5, "{called:?}");
+}
