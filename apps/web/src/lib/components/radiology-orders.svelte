@@ -4,7 +4,8 @@
 <script lang="ts">
 	import type { Schemas } from '@rosela/api-client';
 	import { errorText, formatDateTime, t } from '@rosela/i18n';
-	import { Badge, Button, Card } from '@rosela/ui';
+	import { Badge, Button, Card, Checkbox, FieldLegend, FieldSet } from '@rosela/ui';
+	import { toggle } from '#lib/forms.js';
 	import { api } from '#lib/api.js';
 	import { openExternal } from '#lib/browser.js';
 	import FormError from '#lib/components/form-error.svelte';
@@ -95,13 +96,14 @@
 					</p>
 				{/if}
 				{#if o.viewer_link}
-					<button
+					<Button
+						variant="link"
 						type="button"
-						class="text-xs font-semibold text-primary underline"
+						class="h-auto p-0 text-xs font-semibold text-primary underline"
 						onclick={() => openExternal(o.viewer_link!)}
 					>
 						Buka gambar di PACS
-					</button>
+					</Button>
 				{/if}
 			</li>
 		{:else}
@@ -121,13 +123,16 @@
 	onsubmit={order}
 	onclose={() => (failure = null)}
 >
-	<fieldset class="grid gap-1">
-		<legend class="sr-only">Pemeriksaan radiologi</legend>
+	<FieldSet class="grid gap-1">
+		<FieldLegend class="sr-only">Pemeriksaan radiologi</FieldLegend>
 		{#each exams as exam (exam.id)}
 			<label class="flex items-center gap-2 text-sm">
-				<input type="checkbox" value={exam.id} bind:group={draft.chosen} />
+				<Checkbox
+					checked={draft.chosen.includes(exam.id)}
+					onCheckedChange={(c) => (draft.chosen = toggle(draft.chosen, exam.id, c))}
+				/>
 				{exam.name} <span class="text-xs text-muted-foreground">{exam.modality}</span>
 			</label>
 		{/each}
-	</fieldset>
+	</FieldSet>
 </OrderDialog>

@@ -149,7 +149,7 @@
 </script>
 
 {#if rec}
-	<header class="flex flex-wrap items-center justify-between gap-4 rounded-xl border bg-card p-5">
+	<Card contentClass="flex flex-wrap items-center justify-between gap-4">
 		<div class="flex items-center gap-4">
 			<span
 				class="grid size-14 place-items-center rounded-full bg-secondary font-heading text-xl font-bold text-secondary-foreground"
@@ -179,13 +179,13 @@
 			</p>
 			<Badge>{t(`visit.status.${rec.visit.status}`)}</Badge>
 		</div>
-	</header>
+	</Card>
 
 	<FormError message={failure} />
 
 	<div class="flex flex-wrap items-start gap-4">
 		<div class="grid min-w-0 flex-[999_1_600px] gap-4">
-			<section class="grid gap-4 rounded-xl border bg-card p-5">
+			<Card contentClass="grid gap-4">
 				<h2 class="text-lg font-bold">CPPT / SOAP</h2>
 				{#if !rec.editable}
 					<p class="text-sm text-muted-foreground">
@@ -220,15 +220,16 @@
 						<Textarea id="p" bind:value={soap.plan} oninput={edited} rows={3} />
 					</Field>
 				{/if}
-			</section>
+			</Card>
 
 			<Coding {rec} {hasPrimary} onchange={reload} />
 
 			<Prescription bind:this={prescription} {rec} visitOpen={open} onchange={reload} />
 
 			{#if rec.editable && can.note}
-				<div
-					class="sticky bottom-0 flex flex-wrap items-center justify-between gap-3 rounded-xl border bg-card p-4 shadow-sm"
+				<Card
+					class="sticky bottom-0 shadow-sm"
+					contentClass="flex flex-wrap items-center justify-between gap-3"
 				>
 					<p class="text-sm text-muted-foreground">
 						{#if dirty}Menyimpan…{:else if savedAt}Tersimpan otomatis {formatTime(
@@ -256,7 +257,7 @@
 							</Button>
 						{/if}
 					</div>
-				</div>
+				</Card>
 			{/if}
 		</div>
 

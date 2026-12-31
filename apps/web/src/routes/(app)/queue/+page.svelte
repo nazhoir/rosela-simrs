@@ -5,7 +5,7 @@
 <script lang="ts">
 	import type { Schemas } from '@rosela/api-client';
 	import { errorText, t } from '@rosela/i18n';
-	import { Badge, Button, Card, Dialog, Field, Input, Select } from '@rosela/ui';
+	import { Badge, Button, Card, Dialog, Field, Input, Select, Table, Tabs } from '@rosela/ui';
 	import { onMount } from 'svelte';
 	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
@@ -356,23 +356,16 @@
 	</section>
 
 	<div class="flex flex-wrap items-center justify-between gap-3">
-		<div class="flex flex-wrap gap-2" role="tablist" aria-label="Saring status">
-			{#each [['all', 'Semua'], ['waiting', 'Menunggu'], ['ready', 'Siap diperiksa'], ['called', 'Dipanggil'], ['finished', 'Selesai']] as [key, label] (key)}
-				<button
-					type="button"
-					role="tab"
-					aria-selected={filter === key}
-					onclick={() => (filter = key as typeof filter)}
-					class="flex h-10 items-center gap-2 rounded-md border px-3 text-sm font-semibold {filter ===
-					key
-						? 'border-primary bg-secondary text-secondary-foreground'
-						: 'border-input bg-card text-muted-foreground'}"
-				>
-					{label}
-					<span class="tabular-nums">{counts[key as keyof typeof counts]}</span>
-				</button>
-			{/each}
-		</div>
+		<Tabs.Root bind:value={() => filter, (v) => (filter = v as typeof filter)}>
+			<Tabs.List aria-label="Saring status" class="h-auto flex-wrap">
+				{#each [['all', 'Semua'], ['waiting', 'Menunggu'], ['ready', 'Siap diperiksa'], ['called', 'Dipanggil'], ['finished', 'Selesai']] as [key, label] (key)}
+					<Tabs.Trigger value={key} class="gap-2 px-3">
+						{label}
+						<span class="tabular-nums">{counts[key as keyof typeof counts]}</span>
+					</Tabs.Trigger>
+				{/each}
+			</Tabs.List>
+		</Tabs.Root>
 		{#if canQueue}
 			<Button onclick={callNext} loading={busy === 'next'} disabled={!nextUp}>
 				{nextUp ? `Panggil berikutnya: ${nextUp.visit.queue_code}` : 'Antrean kosong'}
@@ -382,33 +375,37 @@
 
 	<Card>
 		<div class="overflow-x-auto">
-			<table class="w-full text-left text-sm">
-				<thead class="border-b text-muted-foreground">
-					<tr>
+			<Table.Root class="w-full text-left text-sm">
+				<Table.Header class="border-b text-muted-foreground">
+					<Table.Row>
 						{#each ['No.', 'Pasien', 'Penjamin', 'Daftar', 'TD · nadi', 'Status', 'Aksi'] as c (c)}
-							<th class="px-3 py-2 font-medium">{c}</th>
+							<Table.Head class="px-3 py-2 font-medium">{c}</Table.Head>
 						{/each}
-					</tr>
-				</thead>
-				<tbody class="divide-y">
+					</Table.Row>
+				</Table.Header>
+				<Table.Body class="divide-y">
 					{#each shown as e (e.visit.id)}
-						<tr class="hover:bg-muted/50">
-							<td class="px-3 py-2 font-mono font-semibold">{e.visit.queue_code}</td>
-							<td class="px-3 py-2">
+						<Table.Row class="hover:bg-muted/50">
+							<Table.Cell class="px-3 py-2 font-mono font-semibold">
+								{e.visit.queue_code}
+							</Table.Cell>
+							<Table.Cell class="px-3 py-2">
 								<span class="font-semibold">{e.visit.patient_name}</span>
 								<span class="block text-xs text-muted-foreground">
 									{e.visit.mrn} · {sexShort(e.visit.sex)} · {e.visit.age_years} th
 								</span>
-							</td>
-							<td class="px-3 py-2">{t(`payer.${e.visit.payer}`)}</td>
-							<td class="px-3 py-2 tabular-nums">{formatTime(e.visit.registered_at)}</td>
-							<td class="px-3 py-2 tabular-nums {e.vitals ? '' : 'text-muted-foreground'}">
+							</Table.Cell>
+							<Table.Cell class="px-3 py-2">{t(`payer.${e.visit.payer}`)}</Table.Cell>
+							<Table.Cell class="px-3 py-2 tabular-nums">
+								{formatTime(e.visit.registered_at)}
+							</Table.Cell>
+							<Table.Cell class="px-3 py-2 tabular-nums {e.vitals ? '' : 'text-muted-foreground'}">
 								{vitalsText(e)}
-							</td>
-							<td class="px-3 py-2">
+							</Table.Cell>
+							<Table.Cell class="px-3 py-2">
 								<Badge tone={tone(e.visit.status)}>{t(`visit.status.${e.visit.status}`)}</Badge>
-							</td>
-							<td class="px-3 py-2">
+							</Table.Cell>
+							<Table.Cell class="px-3 py-2">
 								<div class="flex flex-wrap gap-1">
 									{#if canVitals && ['waiting', 'ready', 'called', 'in_exam'].includes(e.visit.status)}
 										<Button size="sm" variant="outline" onclick={() => openTriage(e)}>
@@ -426,17 +423,17 @@
 										</Button>
 									{/if}
 								</div>
-							</td>
-						</tr>
+							</Table.Cell>
+						</Table.Row>
 					{:else}
-						<tr>
-							<td colspan="7" class="px-3 py-6 text-center text-muted-foreground">
+						<Table.Row>
+							<Table.Cell colspan={7} class="px-3 py-6 text-center text-muted-foreground">
 								Belum ada pasien di antrean ini.
-							</td>
-						</tr>
+							</Table.Cell>
+						</Table.Row>
 					{/each}
-				</tbody>
-			</table>
+				</Table.Body>
+			</Table.Root>
 		</div>
 		<p class="mt-3 text-xs text-muted-foreground">
 			Status antrean ikut tampil di kiosk dan layar ruang tunggu secara langsung. TD · nadi diisi

@@ -11,9 +11,11 @@
 		Card,
 		Checkbox,
 		Dialog,
+		Empty,
 		Field,
 		Input,
 		Select,
+		Table,
 		Textarea
 	} from '@rosela/ui';
 	import { api } from '#lib/api.js';
@@ -225,9 +227,10 @@
 <div class="flex flex-wrap items-start gap-4">
 	<section class="grid min-w-72 flex-[1_1_320px] gap-2 print:hidden" aria-label="Daftar resep">
 		{#each shown as e (e.prescription_id)}
-			<button
+			<Button
+				variant="outline"
 				type="button"
-				class="grid gap-1 rounded-xl border bg-card p-3 text-left transition-colors hover:bg-muted {selectedId ===
+				class="h-auto justify-stretch text-left font-normal whitespace-normal grid gap-1 rounded-xl border bg-card p-3 text-left transition-colors hover:bg-muted {selectedId ===
 				e.prescription_id
 					? 'border-primary ring-1 ring-primary'
 					: ''}"
@@ -244,19 +247,17 @@
 				<span class="text-xs text-muted-foreground">
 					{e.item_count} obat · {e.prescriber_name} · masuk {formatTime(e.submitted_at)}
 				</span>
-			</button>
+			</Button>
 		{:else}
-			<p class="rounded-xl border bg-card p-4 text-sm text-muted-foreground">
-				Belum ada resep untuk ditampilkan.
-			</p>
+			<Empty.Root class="border bg-card p-4">
+				<Empty.Description>Belum ada resep untuk ditampilkan.</Empty.Description>
+			</Empty.Root>
 		{/each}
 	</section>
 
 	<section class="grid min-w-0 flex-[999_1_560px] gap-4">
 		{#if rx}
-			<header
-				class="flex flex-wrap items-start justify-between gap-3 rounded-xl border bg-card p-5 print:hidden"
-			>
+			<Card class="print:hidden" contentClass="flex flex-wrap items-start justify-between gap-3">
 				<div class="grid gap-1">
 					<h2 class="text-xl font-extrabold">{rx.patient.full_name}</h2>
 					<p class="text-sm text-muted-foreground">
@@ -285,32 +286,32 @@
 					<p class="font-mono text-lg font-bold">{rx.entry.queue_code}</p>
 					<Badge tone={tone(rx.entry.status)}>{t(`prescription.status.${rx.entry.status}`)}</Badge>
 				</div>
-			</header>
+			</Card>
 
 			<Card title="Resep" description={rx.prescription.note ?? undefined}>
 				<div class="overflow-x-auto print:hidden">
-					<table class="w-full text-left text-sm">
-						<thead class="border-b text-muted-foreground">
-							<tr>
-								<th class="px-2 py-2 font-medium">Obat</th>
-								<th class="px-2 py-2 font-medium">Aturan pakai</th>
-								<th class="px-2 py-2 font-medium">Diresepkan</th>
-								<th class="px-2 py-2 font-medium">Harga satuan</th>
-							</tr>
-						</thead>
-						<tbody class="divide-y">
+					<Table.Root class="w-full text-left text-sm">
+						<Table.Header class="border-b text-muted-foreground">
+							<Table.Row>
+								<Table.Head class="px-2 py-2 font-medium">Obat</Table.Head>
+								<Table.Head class="px-2 py-2 font-medium">Aturan pakai</Table.Head>
+								<Table.Head class="px-2 py-2 font-medium">Diresepkan</Table.Head>
+								<Table.Head class="px-2 py-2 font-medium">Harga satuan</Table.Head>
+							</Table.Row>
+						</Table.Header>
+						<Table.Body class="divide-y">
 							{#each rx.prescription.items as i (i.id)}
-								<tr class="align-top">
-									<td class="px-2 py-2">
+								<Table.Row class="align-top">
+									<Table.Cell class="px-2 py-2">
 										<span class="font-medium">{i.drug_name}</span>
 										{#if i.instructions}<span class="block text-xs text-muted-foreground">
 												{i.instructions}
 											</span>{/if}
-									</td>
-									<td class="px-2 py-2">
+									</Table.Cell>
+									<Table.Cell class="px-2 py-2">
 										{i.dose}, {i.frequency} · {t(`route.${i.route}`)}
-									</td>
-									<td class="px-2 py-2 tabular-nums">
+									</Table.Cell>
+									<Table.Cell class="px-2 py-2 tabular-nums">
 										{Number(i.quantity)}
 										{priceOf(i.drug_id)?.unit ?? ''}
 										{#if priceOf(i.drug_id)?.available != null && rx.entry.status !== 'dispensed'}
@@ -323,14 +324,14 @@
 												Stok depo {Number(priceOf(i.drug_id)!.available)}
 											</span>
 										{/if}
-									</td>
-									<td class="px-2 py-2 tabular-nums">
+									</Table.Cell>
+									<Table.Cell class="px-2 py-2 tabular-nums">
 										{priceOf(i.drug_id) ? formatRupiah(priceOf(i.drug_id)!.price) : '-'}
-									</td>
-								</tr>
+									</Table.Cell>
+								</Table.Row>
 							{/each}
-						</tbody>
-					</table>
+						</Table.Body>
+					</Table.Root>
 				</div>
 
 				<!-- Drug labels (etiket), printed on the label printer. -->
@@ -406,9 +407,11 @@
 				</Card>
 			{/if}
 		{:else}
-			<p class="rounded-xl border bg-card p-6 text-muted-foreground print:hidden">
-				Pilih resep di daftar untuk menelaah atau menyerahkan obat.
-			</p>
+			<Empty.Root class="border bg-card print:hidden">
+				<Empty.Description>
+					Pilih resep di daftar untuk menelaah atau menyerahkan obat.
+				</Empty.Description>
+			</Empty.Root>
 		{/if}
 	</section>
 </div>

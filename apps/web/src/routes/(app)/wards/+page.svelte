@@ -5,7 +5,7 @@
 <script lang="ts">
 	import type { Schemas } from '@rosela/api-client';
 	import { errorText, formatRupiah, t } from '@rosela/i18n';
-	import { Badge, Button, Card, Dialog, Field, Input, Select } from '@rosela/ui';
+	import { Badge, Button, Card, Checkbox, Dialog, Field, Input, Select } from '@rosela/ui';
 	import { onMount } from 'svelte';
 	import { resolve } from '$app/paths';
 	import { api } from '#lib/api.js';
@@ -350,7 +350,7 @@
 				</Select>
 			</Field>
 			<label class="flex items-center gap-2 text-sm">
-				<input type="checkbox" bind:checked={editing.is_active} /> Kamar dipakai
+				<Checkbox bind:checked={editing.is_active} /> Kamar dipakai
 			</label>
 			<FormActions loading={busy} oncancel={() => (editing = null)} />
 		</form>

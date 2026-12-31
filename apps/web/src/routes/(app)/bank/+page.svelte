@@ -4,7 +4,18 @@
 <script lang="ts">
 	import type { Schemas } from '@rosela/api-client';
 	import { errorText, formatDateTime, formatRupiah, t } from '@rosela/i18n';
-	import { Badge, Button, Card, Dialog, Field, Input, Select, Textarea } from '@rosela/ui';
+	import {
+		Badge,
+		Button,
+		Card,
+		Checkbox,
+		Dialog,
+		Field,
+		Input,
+		Select,
+		Table,
+		Textarea
+	} from '@rosela/ui';
 	import { api } from '#lib/api.js';
 	import FormActions from '#lib/components/form-actions.svelte';
 	import Facts from '#lib/components/facts.svelte';
@@ -196,33 +207,33 @@
 			</Card>
 		</div>
 		<Card title="Mutasi rekening {formatDate(rec.date)}">
-			<table class="w-full text-sm">
-				<thead class="text-left text-xs text-muted-foreground">
-					<tr>
-						<th class="px-2 py-1">Jam</th>
-						<th class="px-2 py-1">Keterangan</th>
-						<th class="px-2 py-1 text-right">Jumlah</th>
-						<th class="px-2 py-1">Pembayaran</th>
-					</tr>
-				</thead>
-				<tbody>
+			<Table.Root class="w-full text-sm">
+				<Table.Header class="text-left text-xs text-muted-foreground">
+					<Table.Row>
+						<Table.Head class="px-2 py-1">Jam</Table.Head>
+						<Table.Head class="px-2 py-1">Keterangan</Table.Head>
+						<Table.Head class="px-2 py-1 text-right">Jumlah</Table.Head>
+						<Table.Head class="px-2 py-1">Pembayaran</Table.Head>
+					</Table.Row>
+				</Table.Header>
+				<Table.Body>
 					{#each rec.lines as l (l.id)}
-						<tr class="border-t align-top">
-							<td class="px-2 py-2 tabular-nums">{formatTime(l.booked_at)}</td>
-							<td class="px-2 py-2">
+						<Table.Row class="border-t align-top">
+							<Table.Cell class="px-2 py-2 tabular-nums">{formatTime(l.booked_at)}</Table.Cell>
+							<Table.Cell class="px-2 py-2">
 								{l.description}
 								<span class="block font-mono text-xs text-muted-foreground">
 									{l.bank_reference}
 								</span>
-							</td>
-							<td
+							</Table.Cell>
+							<Table.Cell
 								class="px-2 py-2 text-right tabular-nums {Number(l.amount) < 0
 									? 'text-destructive'
 									: ''}"
 							>
 								{formatRupiah(l.amount)}
-							</td>
-							<td class="px-2 py-2">
+							</Table.Cell>
+							<Table.Cell class="px-2 py-2">
 								{#if l.request_id}
 									<Badge tone="success">{l.invoice_number ?? l.request_reference}</Badge>
 									<Button size="sm" variant="ghost" onclick={() => setMatch(l.id, null)}>
@@ -243,17 +254,17 @@
 										{/each}
 									</Select>
 								{/if}
-							</td>
-						</tr>
+							</Table.Cell>
+						</Table.Row>
 					{:else}
-						<tr>
-							<td colspan="4" class="px-2 py-6 text-center text-muted-foreground">
+						<Table.Row>
+							<Table.Cell colspan={4} class="px-2 py-6 text-center text-muted-foreground">
 								Belum ada mutasi untuk tanggal ini. Ambil mutasi dari bank.
-							</td>
-						</tr>
+							</Table.Cell>
+						</Table.Row>
 					{/each}
-				</tbody>
-			</table>
+				</Table.Body>
+			</Table.Root>
 		</Card>
 		{#if rec.unmatched_payments.length}
 			<Card
@@ -329,7 +340,7 @@
 	<form class="grid gap-4" onsubmit={saveSettings} novalidate>
 		<div class="grid gap-4 sm:grid-cols-2">
 			<label class="flex items-center gap-2 text-sm sm:col-span-2">
-				<input type="checkbox" bind:checked={form.enabled} />
+				<Checkbox bind:checked={form.enabled} />
 				Aktifkan pembayaran lewat bank
 			</label>
 			<Field label="Nama bank" id="g-bank"><Input id="g-bank" bind:value={form.bank_name} /></Field>
@@ -381,10 +392,10 @@
 				<Input id="g-minutes" type="number" min="5" bind:value={form.valid_minutes} />
 			</Field>
 			<label class="flex items-center gap-2 text-sm">
-				<input type="checkbox" bind:checked={form.va_enabled} /> Virtual account
+				<Checkbox bind:checked={form.va_enabled} /> Virtual account
 			</label>
 			<label class="flex items-center gap-2 text-sm">
-				<input type="checkbox" bind:checked={form.qris_enabled} /> QRIS dinamis
+				<Checkbox bind:checked={form.qris_enabled} /> QRIS dinamis
 			</label>
 		</div>
 		<FormActions loading={busy} oncancel={() => (editing = false)} />

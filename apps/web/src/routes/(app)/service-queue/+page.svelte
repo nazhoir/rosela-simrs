@@ -6,7 +6,7 @@
 <script lang="ts">
 	import type { Schemas } from '@rosela/api-client';
 	import { errorText, t } from '@rosela/i18n';
-	import { Badge, Button, Card, Field, Input, Select } from '@rosela/ui';
+	import { Badge, Button, Card, Field, Input, Select, Table } from '@rosela/ui';
 	import { onMount } from 'svelte';
 	import { api } from '#lib/api.js';
 	import CallVoiceToggle from '#lib/components/call-voice-toggle.svelte';
@@ -205,30 +205,30 @@
 
 	<Card>
 		<div class="overflow-x-auto">
-			<table class="w-full text-left text-sm">
-				<thead class="border-b text-muted-foreground">
-					<tr>
+			<Table.Root class="w-full text-left text-sm">
+				<Table.Header class="border-b text-muted-foreground">
+					<Table.Row>
 						{#each [t('ticket.number'), t('ticket.patient'), t('ticket.taken'), t('ticket.counter'), 'Status', ''] as c (c)}
-							<th class="px-3 py-2 font-medium">{c}</th>
+							<Table.Head class="px-3 py-2 font-medium">{c}</Table.Head>
 						{/each}
-					</tr>
-				</thead>
-				<tbody class="divide-y">
+					</Table.Row>
+				</Table.Header>
+				<Table.Body class="divide-y">
 					{#each tickets as x (x.id)}
-						<tr class="hover:bg-muted/50">
-							<td class="px-3 py-2 font-mono font-semibold">{x.queue_code}</td>
-							<td class="px-3 py-2">
+						<Table.Row class="hover:bg-muted/50">
+							<Table.Cell class="px-3 py-2 font-mono font-semibold">{x.queue_code}</Table.Cell>
+							<Table.Cell class="px-3 py-2">
 								{x.patient_name ?? '-'}
 								{#if x.mrn}<span class="block text-xs text-muted-foreground">{x.mrn}</span>{/if}
-							</td>
-							<td class="px-3 py-2 tabular-nums">
+							</Table.Cell>
+							<Table.Cell class="px-3 py-2 tabular-nums">
 								{formatTime(x.issued_at)} · {t(`ticket.source.${x.source}`)}
-							</td>
-							<td class="px-3 py-2">{x.counter ?? '-'}</td>
-							<td class="px-3 py-2">
+							</Table.Cell>
+							<Table.Cell class="px-3 py-2">{x.counter ?? '-'}</Table.Cell>
+							<Table.Cell class="px-3 py-2">
 								<Badge tone={tone(x.status)}>{t(`ticket.status.${x.status}`)}</Badge>
-							</td>
-							<td class="px-3 py-2 text-right whitespace-nowrap">
+							</Table.Cell>
+							<Table.Cell class="px-3 py-2 text-right whitespace-nowrap">
 								{#if x.status === 'waiting' || x.status === 'skipped'}
 									<Button size="sm" variant="outline" onclick={() => call(x)}>
 										{t('ticket.call')}
@@ -241,17 +241,17 @@
 										{t('ticket.serve')}
 									</Button>
 								{/if}
-							</td>
-						</tr>
+							</Table.Cell>
+						</Table.Row>
 					{:else}
-						<tr>
-							<td colspan="6" class="px-3 py-6 text-center text-muted-foreground">
+						<Table.Row>
+							<Table.Cell colspan={6} class="px-3 py-6 text-center text-muted-foreground">
 								{t('ticket.none_today')}
-							</td>
-						</tr>
+							</Table.Cell>
+						</Table.Row>
 					{/each}
-				</tbody>
-			</table>
+				</Table.Body>
+			</Table.Root>
 		</div>
 	</Card>
 {/if}

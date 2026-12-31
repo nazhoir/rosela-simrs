@@ -17,7 +17,7 @@
 		<label class="flex items-center gap-2 text-sm font-medium">
 			<Checkbox
 				checked={callVoice.units.includes(unit.id)}
-				onchange={(e) => callVoice.set(unit.id, e.currentTarget.checked)}
+				onCheckedChange={(checked) => callVoice.set(unit.id, checked)}
 			/>
 			{t('call_voice.here', { unit: unit.name })}
 		</label>

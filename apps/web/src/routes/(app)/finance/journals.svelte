@@ -3,7 +3,7 @@
 <script lang="ts">
 	import type { Schemas } from '@rosela/api-client';
 	import { formatDateTime, formatRupiah, t } from '@rosela/i18n';
-	import { Badge, Button, Card, Input } from '@rosela/ui';
+	import { Badge, Button, Card, Input, Table } from '@rosela/ui';
 	import { formatDate } from '#lib/format.js';
 	import { session } from '#lib/session.svelte.js';
 
@@ -38,25 +38,25 @@
 						{#if j.reversed_by}<Badge tone="danger">Dibalik</Badge>{/if}
 					</span>
 				</div>
-				<table class="mt-2 w-full">
-					<tbody>
+				<Table.Root class="mt-2 w-full">
+					<Table.Body>
 						{#each j.lines as l, i (i)}
-							<tr>
-								<td class="py-0.5 {Number(l.credit) > 0 ? 'pl-6' : ''}">
+							<Table.Row>
+								<Table.Cell class="py-0.5 {Number(l.credit) > 0 ? 'pl-6' : ''}">
 									{l.account_code}
 									{l.account_name}
 									{l.memo ? `· ${l.memo}` : ''}
-								</td>
-								<td class="w-36 text-right tabular-nums">
+								</Table.Cell>
+								<Table.Cell class="w-36 text-right tabular-nums">
 									{Number(l.debit) > 0 ? formatRupiah(l.debit) : ''}
-								</td>
-								<td class="w-36 text-right tabular-nums">
+								</Table.Cell>
+								<Table.Cell class="w-36 text-right tabular-nums">
 									{Number(l.credit) > 0 ? formatRupiah(l.credit) : ''}
-								</td>
-							</tr>
+								</Table.Cell>
+							</Table.Row>
 						{/each}
-					</tbody>
-				</table>
+					</Table.Body>
+				</Table.Root>
 				{#if canWrite && j.source === 'manual' && !j.reversed_by}
 					<div class="mt-2 flex flex-wrap items-end gap-2 print:hidden">
 						<Input aria-label="Alasan pembalik" placeholder="Alasan" bind:value={reasons[j.id]} />

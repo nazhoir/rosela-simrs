@@ -6,7 +6,7 @@
 <script lang="ts">
 	import type { Schemas } from '@rosela/api-client';
 	import { errorText, t } from '@rosela/i18n';
-	import { Field, Select } from '@rosela/ui';
+	import { Empty, Field, Select } from '@rosela/ui';
 	import { api } from '#lib/api.js';
 	import { poll } from '#lib/browser.js';
 	import FormError from '#lib/components/form-error.svelte';
@@ -143,9 +143,11 @@
 					oncancel={cancel}
 				/>
 			{:else}
-				<p class="rounded-xl border bg-card p-6 text-muted-foreground">
-					Pilih permintaan di daftar untuk mengerjakan atau menulis ekspertise.
-				</p>
+				<Empty.Root class="border bg-card">
+					<Empty.Description>
+						Pilih permintaan di daftar untuk mengerjakan atau menulis ekspertise.
+					</Empty.Description>
+				</Empty.Root>
 			{/if}
 		</section>
 	</div>

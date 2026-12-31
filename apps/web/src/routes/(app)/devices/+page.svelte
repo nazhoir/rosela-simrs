@@ -13,8 +13,11 @@
 		DataTable,
 		Dialog,
 		Field,
+		FieldLegend,
+		FieldSet,
 		Input,
-		Select
+		Select,
+		Table
 	} from '@rosela/ui';
 	import { onMount } from 'svelte';
 	import { api } from '#lib/api.js';
@@ -167,23 +170,23 @@
 			</Select>
 		</Field>
 	{/if}
-	<fieldset class="grid gap-2 sm:col-span-full">
-		<legend class="mb-1.5 text-sm font-medium">{t('devices.units')}</legend>
+	<FieldSet class="grid gap-2 sm:col-span-full">
+		<FieldLegend class="mb-1.5 text-sm font-medium">{t('devices.units')}</FieldLegend>
 		<p class="text-sm text-muted-foreground">{t('devices.units_help')}</p>
 		<div class="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
 			{#each choices(k) as u (u.id)}
 				<label class="flex items-center gap-2 text-sm">
 					<Checkbox
 						checked={p.unit_ids.includes(u.id)}
-						onchange={(e) => {
-							p.unit_ids = toggle(p.unit_ids, u.id, e.currentTarget.checked);
+						onCheckedChange={(checked) => {
+							p.unit_ids = toggle(p.unit_ids, u.id, checked);
 						}}
 					/>
 					{u.name}
 				</label>
 			{/each}
 		</div>
-	</fieldset>
+	</FieldSet>
 {/snippet}
 
 <div class="flex flex-wrap items-start justify-between gap-3">
@@ -262,19 +265,19 @@
 		empty={t('devices.empty')}
 	>
 		{#snippet row(d)}
-			<td class="px-3 py-2 font-medium">{d.name}</td>
-			<td class="px-3 py-2">
+			<Table.Cell class="px-3 py-2 font-medium">{d.name}</Table.Cell>
+			<Table.Cell class="px-3 py-2">
 				{t(`devices.kind.${d.kind}`)}
 				{#if d.kind === 'queue_display'}
 					<span class="block text-xs text-muted-foreground">{t(`devices.mode.${d.mode}`)}</span>
 				{/if}
-			</td>
-			<td class="px-3 py-2 text-muted-foreground">{unitNames(d)}</td>
-			<td class="px-3 py-2">
+			</Table.Cell>
+			<Table.Cell class="px-3 py-2 text-muted-foreground">{unitNames(d)}</Table.Cell>
+			<Table.Cell class="px-3 py-2">
 				<Badge tone={tone(d.status)}>{t(`devices.status.${d.status}`)}</Badge>
-			</td>
-			<td class="px-3 py-2 text-muted-foreground">{time(d.last_seen_at)}</td>
-			<td class="px-3 py-2 text-right whitespace-nowrap">
+			</Table.Cell>
+			<Table.Cell class="px-3 py-2 text-muted-foreground">{time(d.last_seen_at)}</Table.Cell>
+			<Table.Cell class="px-3 py-2 text-right whitespace-nowrap">
 				{#if d.status !== 'revoked'}
 					<Button variant="ghost" size="sm" onclick={() => edit(d)}>
 						{t('devices.edit_placement')}
@@ -284,7 +287,7 @@
 					</Button>
 					<Button variant="ghost" size="sm" onclick={() => revoke(d)}>{t('devices.revoke')}</Button>
 				{/if}
-			</td>
+			</Table.Cell>
 		{/snippet}
 	</DataTable>
 </Card>

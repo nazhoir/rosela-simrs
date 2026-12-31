@@ -5,7 +5,17 @@
 	import type { Schemas } from '@rosela/api-client';
 	import { drugForm, drugFormKind } from '@rosela/forms';
 	import { errorText, formatRupiah, t } from '@rosela/i18n';
-	import { Button, Card, DataTable, Dialog, Field, Input, Select } from '@rosela/ui';
+	import {
+		Button,
+		Card,
+		Checkbox,
+		DataTable,
+		Dialog,
+		Field,
+		Input,
+		Select,
+		Table
+	} from '@rosela/ui';
 	import { api } from '#lib/api.js';
 	import ActiveBadge from '#lib/components/active-badge.svelte';
 	import FormActions from '#lib/components/form-actions.svelte';
@@ -188,32 +198,32 @@
 			<Input id="q" bind:value={q} placeholder="Nama, generik atau kode" />
 		</Field>
 		<label class="flex items-center gap-2 text-sm">
-			<input type="checkbox" bind:checked={all} /> Tampilkan yang nonaktif
+			<Checkbox bind:checked={all} /> Tampilkan yang nonaktif
 		</label>
 	</div>
 	<DataTable columns={['Kode', 'Obat', 'Sediaan', 'Satuan', 'Harga', 'Status', '']} rows={items}>
 		{#snippet row(d)}
-			<td class="px-3 py-2 font-mono text-xs">{d.code}</td>
-			<td class="px-3 py-2">
+			<Table.Cell class="px-3 py-2 font-mono text-xs">{d.code}</Table.Cell>
+			<Table.Cell class="px-3 py-2">
 				<span class="font-medium">{d.name} {d.strength ?? ''}</span>
 				{#if d.generic_name}<span class="block text-xs text-muted-foreground">
 						{d.generic_name}
 					</span>{/if}
-			</td>
-			<td class="px-3 py-2">{t(`drug.form.${d.form}`)}</td>
-			<td class="px-3 py-2">{d.unit}</td>
-			<td class="px-3 py-2 tabular-nums">{formatRupiah(d.price)}</td>
-			<td class="px-3 py-2">
+			</Table.Cell>
+			<Table.Cell class="px-3 py-2">{t(`drug.form.${d.form}`)}</Table.Cell>
+			<Table.Cell class="px-3 py-2">{d.unit}</Table.Cell>
+			<Table.Cell class="px-3 py-2 tabular-nums">{formatRupiah(d.price)}</Table.Cell>
+			<Table.Cell class="px-3 py-2">
 				<ActiveBadge active={d.is_active} />
-			</td>
-			<td class="px-3 py-2 text-right">
+			</Table.Cell>
+			<Table.Cell class="px-3 py-2 text-right">
 				{#if canManage}
 					<Button size="sm" variant="ghost" onclick={() => edit(d)}>Ubah</Button>
 					<Button size="sm" variant="ghost" onclick={() => toggle(d)}>
 						{d.is_active ? 'Nonaktifkan' : 'Aktifkan'}
 					</Button>
 				{/if}
-			</td>
+			</Table.Cell>
 		{/snippet}
 	</DataTable>
 </Card>

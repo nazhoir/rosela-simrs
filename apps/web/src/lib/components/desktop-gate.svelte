@@ -6,7 +6,7 @@
 	import { resolve } from '$app/paths';
 	import { goto } from '$app/navigation';
 	import { page } from '$app/state';
-	import { Alert, Button, Card } from '@rosela/ui';
+	import { Alert, Button, Card, Collapsible } from '@rosela/ui';
 	import type { Snippet } from 'svelte';
 	import { onMount } from 'svelte';
 	import Brand from '#lib/components/brand.svelte';
@@ -58,10 +58,16 @@
 								: 'Server dihentikan. Mulai ulang aplikasi untuk memakainya lagi.'}
 						</Alert>
 						{#if status.error}
-							<details class="text-xs text-muted-foreground">
-								<summary class="cursor-pointer">Rincian teknis</summary>
-								<pre class="mt-2 max-h-48 overflow-auto whitespace-pre-wrap">{status.error}</pre>
-							</details>
+							<Collapsible.Root class="text-xs text-muted-foreground">
+								<Collapsible.Trigger
+									class="cursor-pointer text-left underline-offset-4 hover:underline"
+								>
+									Rincian teknis
+								</Collapsible.Trigger>
+								<Collapsible.Content>
+									<pre class="mt-2 max-h-48 overflow-auto whitespace-pre-wrap">{status.error}</pre>
+								</Collapsible.Content>
+							</Collapsible.Root>
 						{/if}
 						<p class="text-sm text-muted-foreground">
 							Data tetap aman di {status.data_dir}. Catatan lengkap ada di folder logs di dalamnya.

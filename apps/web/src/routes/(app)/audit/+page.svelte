@@ -2,7 +2,7 @@
 <script lang="ts">
 	import type { Schemas } from '@rosela/api-client';
 	import { errorText, formatDateTime, t } from '@rosela/i18n';
-	import { Badge, Button, Card, DataTable } from '@rosela/ui';
+	import { Badge, Button, Card, DataTable, Table } from '@rosela/ui';
 	import { onMount } from 'svelte';
 	import { api } from '#lib/api.js';
 	import FormError from '#lib/components/form-error.svelte';
@@ -40,11 +40,11 @@
 <Card>
 	<DataTable columns={['Waktu', 'Pengguna', 'Aksi', 'Hasil', 'IP']} rows={items}>
 		{#snippet row(e)}
-			<td class="px-3 py-2 whitespace-nowrap">{formatDateTime(e.occurred_at)}</td>
-			<td class="px-3 py-2">{e.actor_username ?? '-'}</td>
-			<td class="px-3 py-2 font-mono text-xs">{e.action}</td>
-			<td class="px-3 py-2"><Badge tone={tone(e.outcome)}>{e.outcome}</Badge></td>
-			<td class="px-3 py-2 font-mono text-xs">{e.ip ?? '-'}</td>
+			<Table.Cell class="px-3 py-2 whitespace-nowrap">{formatDateTime(e.occurred_at)}</Table.Cell>
+			<Table.Cell class="px-3 py-2">{e.actor_username ?? '-'}</Table.Cell>
+			<Table.Cell class="px-3 py-2 font-mono text-xs">{e.action}</Table.Cell>
+			<Table.Cell class="px-3 py-2"><Badge tone={tone(e.outcome)}>{e.outcome}</Badge></Table.Cell>
+			<Table.Cell class="px-3 py-2 font-mono text-xs">{e.ip ?? '-'}</Table.Cell>
 		{/snippet}
 	</DataTable>
 	{#if more && items.length}

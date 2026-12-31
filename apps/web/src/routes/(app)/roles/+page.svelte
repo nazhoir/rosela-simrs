@@ -5,7 +5,17 @@
 	import type { Schemas } from '@rosela/api-client';
 	import { roleForm } from '@rosela/forms';
 	import { errorText, t } from '@rosela/i18n';
-	import { Badge, Button, Card, Checkbox, Dialog, Field, Input } from '@rosela/ui';
+	import {
+		Badge,
+		Button,
+		Card,
+		Checkbox,
+		Dialog,
+		Field,
+		FieldLegend,
+		FieldSet,
+		Input
+	} from '@rosela/ui';
 	import { onMount } from 'svelte';
 	import { api } from '#lib/api.js';
 	import FormActions from '#lib/components/form-actions.svelte';
@@ -120,8 +130,8 @@
 				<Input id="name" bind:value={form.name} invalid={!!errors.name} />
 			</Field>
 		</div>
-		<fieldset class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-			<legend class="mb-2 text-sm font-medium">{t('roles.permissions')}</legend>
+		<FieldSet class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+			<FieldLegend class="mb-2 text-sm font-medium">{t('roles.permissions')}</FieldLegend>
 			{#each modules as [module, items] (module)}
 				<div class="grid content-start gap-2">
 					{#each items as p (p.code)}
@@ -130,8 +140,8 @@
 								class="mt-0.5"
 								checked={form.permissions.includes(p.code)}
 								disabled={!session.can(p.code)}
-								onchange={(e) => {
-									form.permissions = toggle(form.permissions, p.code, e.currentTarget.checked);
+								onCheckedChange={(checked) => {
+									form.permissions = toggle(form.permissions, p.code, checked);
 								}}
 							/>
 							<span>
@@ -142,7 +152,7 @@
 					{/each}
 				</div>
 			{/each}
-		</fieldset>
+		</FieldSet>
 		{#if errors.permissions}<p class="text-sm text-destructive">{errors.permissions}</p>{/if}
 		<FormActions loading={busy} oncancel={() => (editing = null)} />
 	</form>

@@ -282,9 +282,10 @@
 						<ul class="grid gap-1">
 							{#each data.open_control_letters as c (c.id)}
 								<li>
-									<button
+									<Button
+										variant="ghost"
 										type="button"
-										class="w-full rounded-md px-3 py-2 text-left text-sm hover:bg-muted {controlNumber ===
+										class="h-auto justify-stretch text-left font-normal whitespace-normal w-full rounded-md px-3 py-2 text-left text-sm hover:bg-muted {controlNumber ===
 										c.number
 											? 'bg-secondary'
 											: ''}"
@@ -292,7 +293,7 @@
 									>
 										<strong class="font-mono">{c.number}</strong> · {formatDate(c.planned_date)} ·
 										{c.unit_name} · {c.doctor_name}
-									</button>
+									</Button>
 								</li>
 							{/each}
 						</ul>
@@ -304,10 +305,11 @@
 					<ul class="grid gap-1">
 						{#each referrals.filter((r) => r.basis === basis) as r (r.number)}
 							<li>
-								<button
+								<Button
+									variant="ghost"
 									type="button"
 									disabled={r.expired}
-									class="w-full rounded-md px-3 py-2 text-left text-sm hover:bg-muted disabled:opacity-50 {referral?.number ===
+									class="h-auto justify-stretch text-left font-normal whitespace-normal w-full rounded-md px-3 py-2 text-left text-sm hover:bg-muted disabled:opacity-50 {referral?.number ===
 									r.number
 										? 'bg-secondary'
 										: ''}"
@@ -317,7 +319,7 @@
 									{r.poli_name ? `· ${r.poli_name}` : ''}
 									{r.diagnosis_code ? `· ${r.diagnosis_code}` : ''}
 									{r.expired ? '· kedaluwarsa' : `· berlaku sampai ${formatDate(r.valid_until)}`}
-								</button>
+								</Button>
 							</li>
 						{:else}
 							<li class="text-sm text-muted-foreground">

@@ -4,7 +4,7 @@
 <script lang="ts">
 	import type { Schemas } from '@rosela/api-client';
 	import { errorText } from '@rosela/i18n';
-	import { Dialog, Field, Input } from '@rosela/ui';
+	import { Checkbox, Dialog, Field, Input } from '@rosela/ui';
 	import { api } from '#lib/api.js';
 	import FormActions from '#lib/components/form-actions.svelte';
 	import { session } from '#lib/session.svelte.js';
@@ -118,7 +118,7 @@
 								</div>
 								{#if i.value_type === 'text'}
 									<label class="flex items-center gap-1.5 text-xs">
-										<input type="checkbox" bind:checked={values[i.id]!.abnormal} /> Di luar rujukan
+										<Checkbox bind:checked={values[i.id]!.abnormal} /> Di luar rujukan
 									</label>
 								{/if}
 							</div>

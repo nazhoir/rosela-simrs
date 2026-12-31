@@ -6,7 +6,7 @@
 <script lang="ts">
 	import type { Schemas } from '@rosela/api-client';
 	import { errorText, formatDateTime, formatRupiah, t } from '@rosela/i18n';
-	import { Badge, Button, Card, Field, Input } from '@rosela/ui';
+	import { Badge, Button, Card, Empty, Field, Input, Table } from '@rosela/ui';
 	import { api } from '#lib/api.js';
 	import BankPayment from '#lib/components/bank-payment.svelte';
 	import FormError from '#lib/components/form-error.svelte';
@@ -225,9 +225,10 @@
 			{/each}
 		</div>
 		{#each groups[filter] as e (e.visit_id)}
-			<button
+			<Button
+				variant="outline"
 				type="button"
-				class="flex items-center justify-between gap-3 rounded-xl border bg-card p-3 text-left transition-colors hover:bg-muted {selected ===
+				class="h-auto justify-stretch text-left font-normal whitespace-normal flex items-center justify-between gap-3 rounded-xl border bg-card p-3 text-left transition-colors hover:bg-muted {selected ===
 				e.visit_id
 					? 'border-primary ring-1 ring-primary'
 					: ''}"
@@ -248,11 +249,11 @@
 						<span class="text-xs text-muted-foreground">Siap ditagih</span>
 					{/if}
 				</span>
-			</button>
+			</Button>
 		{:else}
-			<p class="rounded-xl border bg-card p-4 text-sm text-muted-foreground">
-				Tidak ada pasien di sini.
-			</p>
+			<Empty.Root class="border bg-card p-4">
+				<Empty.Description>Tidak ada pasien di sini.</Empty.Description>
+			</Empty.Root>
 		{/each}
 	</section>
 
@@ -287,40 +288,48 @@
 					</header>
 
 					<div class="overflow-x-auto">
-						<table class="w-full text-left text-sm">
-							<thead class="border-b text-muted-foreground">
-								<tr>
-									<th class="px-2 py-2 font-medium">Kelompok</th>
-									<th class="px-2 py-2 font-medium">Layanan</th>
-									<th class="px-2 py-2 text-right font-medium">Jml</th>
-									<th class="px-2 py-2 text-right font-medium">Jumlah (Rp)</th>
-								</tr>
-							</thead>
-							<tbody class="divide-y">
+						<Table.Root class="w-full text-left text-sm">
+							<Table.Header class="border-b text-muted-foreground">
+								<Table.Row>
+									<Table.Head class="px-2 py-2 font-medium">Kelompok</Table.Head>
+									<Table.Head class="px-2 py-2 font-medium">Layanan</Table.Head>
+									<Table.Head class="px-2 py-2 text-right font-medium">Jml</Table.Head>
+									<Table.Head class="px-2 py-2 text-right font-medium">Jumlah (Rp)</Table.Head>
+								</Table.Row>
+							</Table.Header>
+							<Table.Body class="divide-y">
 								{#each invoice.lines as l, n (n)}
-									<tr>
-										<td class="px-2 py-2 text-muted-foreground">{t(`line.kind.${l.kind}`)}</td>
-										<td class="px-2 py-2">{l.description}</td>
-										<td class="px-2 py-2 text-right tabular-nums">{Number(l.quantity)}</td>
-										<td class="px-2 py-2 text-right tabular-nums">{formatRupiah(l.amount)}</td>
-									</tr>
+									<Table.Row>
+										<Table.Cell class="px-2 py-2 text-muted-foreground">
+											{t(`line.kind.${l.kind}`)}
+										</Table.Cell>
+										<Table.Cell class="px-2 py-2">{l.description}</Table.Cell>
+										<Table.Cell class="px-2 py-2 text-right tabular-nums">
+											{Number(l.quantity)}
+										</Table.Cell>
+										<Table.Cell class="px-2 py-2 text-right tabular-nums">
+											{formatRupiah(l.amount)}
+										</Table.Cell>
+									</Table.Row>
 								{:else}
-									<tr>
-										<td colspan="4" class="px-2 py-4 text-center text-muted-foreground">
+									<Table.Row>
+										<Table.Cell colspan={4} class="px-2 py-4 text-center text-muted-foreground">
 											Tidak ada biaya. Atur tarif otomatis poli di halaman Tarif.
-										</td>
-									</tr>
+										</Table.Cell>
+									</Table.Row>
 								{/each}
-							</tbody>
-							<tfoot>
-								<tr class="border-t">
-									<td colspan="3" class="px-2 py-3 font-semibold">Total dibayar</td>
-									<td class="px-2 py-3 text-right font-heading text-xl font-extrabold tabular-nums">
+							</Table.Body>
+							<Table.Footer>
+								<Table.Row class="border-t">
+									<Table.Cell colspan={3} class="px-2 py-3 font-semibold">Total dibayar</Table.Cell>
+									<Table.Cell
+										class="px-2 py-3 text-right font-heading text-xl font-extrabold tabular-nums"
+									>
 										{formatRupiah(invoice.total)}
-									</td>
-								</tr>
-							</tfoot>
-						</table>
+									</Table.Cell>
+								</Table.Row>
+							</Table.Footer>
+						</Table.Root>
 					</div>
 
 					{#if invoice.payment}
@@ -448,15 +457,17 @@
 				{/if}
 			{/if}
 		{:else if selected && groups.waiting.some((e) => e.visit_id === selected)}
-			<p class="rounded-xl border bg-card p-6 text-muted-foreground">
-				Pasien ini belum bisa ditagih: {t(
-					`billing.wait.${groups.waiting.find((e) => e.visit_id === selected)?.waiting_for}`
-				).toLowerCase()}.
-			</p>
+			<Empty.Root class="border bg-card">
+				<Empty.Description>
+					Pasien ini belum bisa ditagih: {t(
+						`billing.wait.${groups.waiting.find((e) => e.visit_id === selected)?.waiting_for}`
+					).toLowerCase()}.
+				</Empty.Description>
+			</Empty.Root>
 		{:else}
-			<p class="rounded-xl border bg-card p-6 text-muted-foreground print:hidden">
-				Pilih pasien di daftar untuk menyiapkan tagihan.
-			</p>
+			<Empty.Root class="border bg-card print:hidden">
+				<Empty.Description>Pilih pasien di daftar untuk menyiapkan tagihan.</Empty.Description>
+			</Empty.Root>
 		{/if}
 	</section>
 </div>

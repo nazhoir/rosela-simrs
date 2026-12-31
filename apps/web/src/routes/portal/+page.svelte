@@ -5,7 +5,7 @@
 <script lang="ts">
 	import type { Schemas } from '@rosela/api-client';
 	import { errorText, formatDateTime, formatRupiah, t } from '@rosela/i18n';
-	import { Badge, Button, Card, Field, Input, Select } from '@rosela/ui';
+	import { Badge, Button, Card, Field, Input, Select, Table } from '@rosela/ui';
 	import { onMount } from 'svelte';
 	import { api, setCsrfToken } from '#lib/api.js';
 	import Brand from '#lib/components/brand.svelte';
@@ -134,9 +134,10 @@
 					<Button type="submit" loading={busy}>
 						{mode === 'login' ? 'Masuk' : 'Aktifkan dan masuk'}
 					</Button>
-					<button
+					<Button
+						variant="link"
 						type="button"
-						class="text-sm text-muted-foreground underline"
+						class="LINK text-muted-foreground text-sm text-muted-foreground underline"
 						onclick={() => {
 							mode = mode === 'login' ? 'activate' : 'login';
 							failure = null;
@@ -145,7 +146,7 @@
 						{mode === 'login'
 							? 'Punya kode aktivasi atau lupa kata sandi?'
 							: 'Sudah punya kata sandi? Masuk'}
-					</button>
+					</Button>
 					{#if mode === 'activate'}
 						<p class="text-xs text-muted-foreground">
 							Lupa kata sandi? Minta kode aktivasi baru di loket pendaftaran dengan membawa kartu
@@ -194,30 +195,30 @@
 			{:else if tab === 'lab'}
 				{#each lab as o (o.number)}
 					<Card title="{o.number} · {formatDateTime(o.validated_at)}">
-						<table class="w-full text-sm">
-							<thead class="text-left text-xs text-muted-foreground">
-								<tr>
-									<th class="py-1">Pemeriksaan</th>
-									<th class="py-1">Hasil</th>
-									<th class="py-1">Nilai rujukan</th>
-								</tr>
-							</thead>
-							<tbody>
+						<Table.Root class="w-full text-sm">
+							<Table.Header class="text-left text-xs text-muted-foreground">
+								<Table.Row>
+									<Table.Head class="py-1">Pemeriksaan</Table.Head>
+									<Table.Head class="py-1">Hasil</Table.Head>
+									<Table.Head class="py-1">Nilai rujukan</Table.Head>
+								</Table.Row>
+							</Table.Header>
+							<Table.Body>
 								{#each o.items as i (i.test_name)}
-									<tr class="border-t">
-										<td class="py-1">{i.test_name}</td>
-										<td class="py-1">
+									<Table.Row class="border-t">
+										<Table.Cell class="py-1">{i.test_name}</Table.Cell>
+										<Table.Cell class="py-1">
 											{i.value ?? '-'}
 											{i.unit ?? ''}
 											{#if i.flag && i.flag !== 'normal'}
 												<Badge tone={flagTone(i.flag)}>{t(`lab.flag.${i.flag}`)}</Badge>
 											{/if}
-										</td>
-										<td class="py-1 text-muted-foreground">{i.reference ?? '-'}</td>
-									</tr>
+										</Table.Cell>
+										<Table.Cell class="py-1 text-muted-foreground">{i.reference ?? '-'}</Table.Cell>
+									</Table.Row>
 								{/each}
-							</tbody>
-						</table>
+							</Table.Body>
+						</Table.Root>
 						{#if o.conclusion}<p class="mt-2 text-sm">Kesimpulan: {o.conclusion}</p>{/if}
 					</Card>
 				{:else}

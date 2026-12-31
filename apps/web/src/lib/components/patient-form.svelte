@@ -64,7 +64,7 @@
 
 <script lang="ts">
 	import { t } from '@rosela/i18n';
-	import { Field, Input, Select } from '@rosela/ui';
+	import { Field, FieldLegend, FieldSet, Input, Label, RadioGroup, Select } from '@rosela/ui';
 
 	let {
 		value = $bindable(),
@@ -129,24 +129,19 @@
 				invalid={!!errors.birth_date}
 			/>
 		</Field>
-		<fieldset class="grid gap-1.5">
-			<legend class="pb-1.5 text-sm font-medium">Jenis kelamin</legend>
-			<div class="flex min-h-11 flex-wrap items-center gap-x-5 gap-y-2">
+		<FieldSet class="grid gap-1.5">
+			<FieldLegend class="pb-1.5 text-sm font-medium">Jenis kelamin</FieldLegend>
+			<RadioGroup.Root
+				class="flex min-h-11 flex-wrap items-center gap-x-5 gap-y-2"
+				name="sex"
+				bind:value={() => value.sex ?? '', (v) => (value.sex = v as typeof value.sex)}
+			>
 				{#each sexes as s (s)}
-					<label class="flex items-center gap-2 text-sm">
-						<input
-							type="radio"
-							name="sex"
-							value={s}
-							bind:group={value.sex}
-							class="size-4.5 accent-primary"
-						/>
-						{t(`sex.${s}`)}
-					</label>
+					<Label class="font-normal"><RadioGroup.Item value={s} /> {t(`sex.${s}`)}</Label>
 				{/each}
-			</div>
+			</RadioGroup.Root>
 			{#if errors.sex}<p class="text-sm text-destructive">{errors.sex}</p>{/if}
-		</fieldset>
+		</FieldSet>
 		<Field label="Nomor HP (WhatsApp)" id="phone" error={errors.phone}>
 			<Input
 				id="phone"

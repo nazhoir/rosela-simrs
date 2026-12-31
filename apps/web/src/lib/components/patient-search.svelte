@@ -40,13 +40,14 @@
 <ul class="grid gap-1">
 	{#each results as r (r.id)}
 		<li>
-			<button
+			<Button
+				variant="ghost"
 				type="button"
-				class="w-full rounded-md px-3 py-2 text-left text-sm hover:bg-muted"
+				class="h-auto justify-stretch text-left font-normal whitespace-normal w-full rounded-md px-3 py-2 text-left text-sm hover:bg-muted"
 				onclick={() => onpick(r)}
 			>
 				<strong>{r.full_name}</strong> · {r.mrn} · {sexShort(r.sex)}
-			</button>
+			</Button>
 		</li>
 	{/each}
 </ul>

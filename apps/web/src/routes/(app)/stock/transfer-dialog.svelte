@@ -3,7 +3,7 @@
 <script lang="ts">
 	import type { Schemas } from '@rosela/api-client';
 	import { errorText } from '@rosela/i18n';
-	import { Button, DataTable, Dialog, Field, Input, Select } from '@rosela/ui';
+	import { Button, DataTable, Dialog, Field, Input, Select, Table } from '@rosela/ui';
 	import { api } from '#lib/api.js';
 	import FormActions from '#lib/components/form-actions.svelte';
 	import { formatDate } from '#lib/format.js';
@@ -114,17 +114,17 @@
 			empty="Pilih obat lalu klik batch yang akan dipindahkan."
 		>
 			{#snippet row(l)}
-				<td class="px-3 py-2">{drugName(drugs, l.drug_id)}</td>
-				<td class="px-3 py-2 font-mono text-xs">{l.lot.batch_no}</td>
-				<td class="px-3 py-2 tabular-nums">{Number(l.lot.quantity)}</td>
-				<td class="px-3 py-2">
+				<Table.Cell class="px-3 py-2">{drugName(drugs, l.drug_id)}</Table.Cell>
+				<Table.Cell class="px-3 py-2 font-mono text-xs">{l.lot.batch_no}</Table.Cell>
+				<Table.Cell class="px-3 py-2 tabular-nums">{Number(l.lot.quantity)}</Table.Cell>
+				<Table.Cell class="px-3 py-2">
 					<Input bind:value={l.quantity} inputmode="decimal" aria-label="Jumlah dipindahkan" />
-				</td>
-				<td class="px-3 py-2 text-right">
+				</Table.Cell>
+				<Table.Cell class="px-3 py-2 text-right">
 					<Button size="sm" variant="ghost" onclick={() => (lines = lines.filter((x) => x !== l))}>
 						Hapus
 					</Button>
-				</td>
+				</Table.Cell>
 			{/snippet}
 		</DataTable>
 		<Field label="Catatan" id="t-note"><Input id="t-note" bind:value={transfer.note} /></Field>
