@@ -99,6 +99,16 @@ async fn goods_are_bought_asked_for_issued_and_counted(pool: PgPool) {
             .await;
         assert_eq!(res.status, StatusCode::CREATED, "{}", res.body);
         assert_eq!(store.get(&order_path).await.body["status"], status);
+        // Someone else checks what came in, once.
+        let check = format!("{documents}/{}/check", id(&res));
+        let own = store.post(&check, json!({})).await;
+        assert_ne!(own.status, StatusCode::OK);
+        let checked = admin.post(&check, json!({ "note": "Sesuai" })).await;
+        assert_eq!(checked.status, StatusCode::OK, "{}", checked.body);
+        assert_eq!(checked.body["status"], "done");
+        assert_eq!(checked.body["decision_note"], "Sesuai");
+        let again = admin.post(&check, json!({})).await;
+        assert_eq!(again.body["error"]["code"], "supply.already_decided");
     }
     let stock = store.get(&format!("{base}/items?domain=general")).await;
     assert_eq!(stock.body["items"][0]["quantity"], "15.00");

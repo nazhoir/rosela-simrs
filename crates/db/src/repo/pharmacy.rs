@@ -20,13 +20,22 @@ pub struct DrugRow {
     pub kfa_code: Option<String>,
     pub is_active: bool,
     pub min_stock: Decimal,
+    pub kind: String,
+    pub drug_class: Option<String>,
+    pub category: Option<String>,
+    pub manufacturer: Option<String>,
+    pub purchase_unit: Option<String>,
+    pub per_purchase: Decimal,
+    pub high_alert: bool,
 }
 
 pub async fn insert_drug(c: &mut PgConnection, d: &DrugRow) -> sqlx::Result<()> {
     sqlx::query!(
         "INSERT INTO pharmacy.drug (id, facility_id, code, name, generic_name, form, strength,
-                unit, price, kfa_code, is_active, min_stock)
-         VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12)",
+                unit, price, kfa_code, is_active, min_stock, kind, drug_class, category,
+                manufacturer, purchase_unit, per_purchase, high_alert)
+         VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18,
+                 $19)",
         d.id,
         d.facility_id,
         d.code,
@@ -38,7 +47,14 @@ pub async fn insert_drug(c: &mut PgConnection, d: &DrugRow) -> sqlx::Result<()> 
         d.price,
         d.kfa_code,
         d.is_active,
-        d.min_stock
+        d.min_stock,
+        d.kind,
+        d.drug_class,
+        d.category,
+        d.manufacturer,
+        d.purchase_unit,
+        d.per_purchase,
+        d.high_alert
     )
     .execute(c)
     .await?;
@@ -48,7 +64,9 @@ pub async fn insert_drug(c: &mut PgConnection, d: &DrugRow) -> sqlx::Result<()> 
 pub async fn update_drug(c: &mut PgConnection, d: &DrugRow) -> sqlx::Result<bool> {
     let done = sqlx::query!(
         "UPDATE pharmacy.drug SET name = $3, generic_name = $4, form = $5, strength = $6,
-                unit = $7, price = $8, kfa_code = $9, is_active = $10, min_stock = $11
+                unit = $7, price = $8, kfa_code = $9, is_active = $10, min_stock = $11,
+                kind = $12, drug_class = $13, category = $14, manufacturer = $15,
+                purchase_unit = $16, per_purchase = $17, high_alert = $18
          WHERE facility_id = $1 AND id = $2",
         d.facility_id,
         d.id,
@@ -60,7 +78,14 @@ pub async fn update_drug(c: &mut PgConnection, d: &DrugRow) -> sqlx::Result<bool
         d.price,
         d.kfa_code,
         d.is_active,
-        d.min_stock
+        d.min_stock,
+        d.kind,
+        d.drug_class,
+        d.category,
+        d.manufacturer,
+        d.purchase_unit,
+        d.per_purchase,
+        d.high_alert
     )
     .execute(c)
     .await?;
@@ -75,7 +100,8 @@ pub async fn get_drug(
     sqlx::query_as!(
         DrugRow,
         "SELECT id, facility_id, code, name, generic_name, form, strength, unit, price, kfa_code,
-                is_active, min_stock
+                is_active, min_stock, kind, drug_class, category, manufacturer, purchase_unit,
+                per_purchase, high_alert
          FROM pharmacy.drug WHERE facility_id = $1 AND id = $2",
         facility_id,
         id
@@ -95,7 +121,8 @@ pub async fn list_drugs(
     sqlx::query_as!(
         DrugRow,
         "SELECT id, facility_id, code, name, generic_name, form, strength, unit, price, kfa_code,
-                is_active, min_stock
+                is_active, min_stock, kind, drug_class, category, manufacturer, purchase_unit,
+                per_purchase, high_alert
          FROM pharmacy.drug
          WHERE facility_id = $1
            AND ($2::text IS NULL OR name ILIKE '%' || $2 || '%' OR generic_name ILIKE '%' || $2 || '%'
@@ -128,6 +155,7 @@ pub struct WorkRow {
     pub birth_date: Date,
     pub visit_date: Date,
     pub queue_code: String,
+    pub unit_id: Uuid,
     pub unit_name: String,
     pub prescriber_name: String,
     pub item_count: i64,
@@ -143,7 +171,7 @@ macro_rules! select_work {
             WorkRow,
             "SELECT rx.id AS prescription_id, rx.visit_id, rx.patient_id, rx.status, rx.submitted_at,
                 p.mrn, p.full_name AS patient_name, p.sex, p.birth_date, v.visit_date, v.queue_code,
-                u.name AS unit_name, a.display_name AS prescriber_name,
+                v.unit_id, u.name AS unit_name, a.display_name AS prescriber_name,
                 (SELECT count(*) FROM emr.prescription_item i
                  WHERE i.prescription_id = rx.id AND i.removed_at IS NULL) AS \"item_count!\",
                 r.reviewed_at AS \"reviewed_at?\", d.dispensed_at AS \"dispensed_at?\"

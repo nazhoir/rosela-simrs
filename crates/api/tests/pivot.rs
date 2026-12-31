@@ -300,6 +300,8 @@ async fn who_may_count_what(pool: PgPool) {
             "drugs",
             "stock",
             "purchases",
+            "stock_documents",
+            "stock_requests",
             "supplies",
             "supply_documents"
         ]

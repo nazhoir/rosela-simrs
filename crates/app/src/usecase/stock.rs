@@ -7,9 +7,9 @@
 
 use super::{audit_for, validate};
 use crate::dto::{
-    LedgerLine, ReceiptInput, StockCountInput, StockDocumentDetail, StockDocumentEntry,
-    StockDocumentLine, StockLine, StockLot, StockQuery, Store, StoreInput, Supplier, SupplierInput,
-    TransferInput,
+    LedgerLine, ReceiptInput, ReceiptItemInput, StockCountInput, StockDocumentDetail,
+    StockDocumentEntry, StockDocumentLine, StockDocumentQuery, StockLine, StockLot, StockQuery,
+    Store, StoreInput, Supplier, SupplierInput, TransferInput,
 };
 use crate::state::Tx;
 use crate::usecase::payable::{Received, received};
@@ -17,6 +17,7 @@ use crate::{App, AppError, AppResult, RequestMeta};
 use rosela_auth::authz::Principal;
 use rosela_db::repo::core;
 use rosela_db::repo::stock::{self as repo, MovementRow, StoreRow, SupplierRow};
+use rosela_db::repo::store_work as work;
 use rosela_domain::facility::validate_code;
 use rosela_domain::finance::PurchaseDomain;
 use rosela_domain::ids::FacilityId;
@@ -28,8 +29,13 @@ use uuid::Uuid;
 
 const MAX_LINES: usize = 200;
 
-fn store_dto(s: StoreRow) -> Store {
+fn store_dto(s: StoreRow, units: &[(Uuid, Uuid)]) -> Store {
     Store {
+        unit_ids: units
+            .iter()
+            .filter(|(store, _)| *store == s.id)
+            .map(|(_, unit)| *unit)
+            .collect(),
         id: s.id,
         code: s.code,
         name: s.name,
@@ -51,7 +57,7 @@ fn supplier_dto(s: SupplierRow) -> Supplier {
     }
 }
 
-fn quantity(field: &'static str, q: Decimal, allow_zero: bool) -> AppResult<Decimal> {
+pub(super) fn quantity(field: &'static str, q: Decimal, allow_zero: bool) -> AppResult<Decimal> {
     if q.is_sign_negative() || q.scale() > 2 || (!allow_zero && q.is_zero()) {
         return Err(AppError::invalid(field, "stock.quantity_invalid"));
     }
@@ -61,16 +67,25 @@ fn quantity(field: &'static str, q: Decimal, allow_zero: bool) -> AppResult<Deci
 // ----- stores and suppliers ------------------------------------------------------
 
 pub async fn list_stores(app: &App, p: &Principal, facility: Uuid) -> AppResult<Vec<Store>> {
-    p.require(FacilityId(facility), codes::STOCK_READ)?;
+    // Whoever asks for stock picks the store to ask.
+    if !p.can(FacilityId(facility), codes::STOCK_REQUEST) {
+        p.require(FacilityId(facility), codes::STOCK_READ)?;
+    }
     let mut tx = app.facility_tx(facility).await?;
+    let units = work::store_units(&mut tx, facility).await?;
     Ok(repo::list_stores(&mut tx, facility)
         .await?
         .into_iter()
-        .map(store_dto)
+        .map(|s| store_dto(s, &units))
         .collect())
 }
 
-async fn save_store(tx: &mut Tx, row: &StoreRow, new: bool) -> AppResult<()> {
+async fn save_store(
+    tx: &mut Tx,
+    row: &StoreRow,
+    units: Option<&[Uuid]>,
+    new: bool,
+) -> AppResult<()> {
     if row.serves_outpatient {
         repo::clear_outpatient(tx, row.facility_id, row.id).await?;
     }
@@ -78,6 +93,9 @@ async fn save_store(tx: &mut Tx, row: &StoreRow, new: bool) -> AppResult<()> {
         repo::insert_store(tx, row).await?;
     } else {
         repo::update_store(tx, row).await?;
+    }
+    if let Some(units) = units {
+        work::set_store_units(tx, row.facility_id, row.id, units).await?;
     }
     Ok(())
 }
@@ -102,12 +120,13 @@ pub async fn create_store(
         is_active: input.is_active,
     };
     let mut tx = app.facility_tx(facility).await?;
-    save_store(&mut tx, &row, true).await?;
+    save_store(&mut tx, &row, input.unit_ids.as_deref(), true).await?;
     let mut r = audit_for(meta, p, facility, "pharmacy.store.create", "store", row.id);
     r.details = serde_json::json!({ "code": row.code, "kind": row.kind });
     rosela_db::repo::audit::append(&mut tx, &r).await?;
+    let units = work::store_units(&mut tx, facility).await?;
     tx.commit().await?;
-    Ok(store_dto(row))
+    Ok(store_dto(row, &units))
 }
 
 pub async fn update_store(
@@ -127,12 +146,13 @@ pub async fn update_store(
     row.kind = input.kind.as_str().into();
     row.is_active = input.is_active;
     row.serves_outpatient = input.serves_outpatient && input.is_active;
-    save_store(&mut tx, &row, false).await?;
+    save_store(&mut tx, &row, input.unit_ids.as_deref(), false).await?;
     let mut r = audit_for(meta, p, facility, "pharmacy.store.update", "store", id);
     r.details = serde_json::json!({ "is_active": row.is_active, "serves_outpatient": row.serves_outpatient });
     rosela_db::repo::audit::append(&mut tx, &r).await?;
+    let units = work::store_units(&mut tx, facility).await?;
     tx.commit().await?;
-    Ok(store_dto(row))
+    Ok(store_dto(row, &units))
 }
 
 pub async fn list_suppliers(app: &App, p: &Principal, facility: Uuid) -> AppResult<Vec<Supplier>> {
@@ -238,7 +258,10 @@ pub async fn stock(
     let query = q.q.as_deref().map(str::trim).filter(|q| !q.is_empty());
     let mut tx = app.facility_tx(facility).await?;
     let today = core::facility_today(&mut tx, facility).await?.0;
-    let rows = repo::summary(&mut tx, facility, q.store_id, query, today).await?;
+    let rows = match q.on.filter(|d| *d < today) {
+        Some(day) => repo::summary_on(&mut tx, facility, q.store_id, query, day).await?,
+        None => repo::summary(&mut tx, facility, q.store_id, query, today).await?,
+    };
     Ok(rows
         .into_iter()
         .map(|r| StockLine {
@@ -309,7 +332,7 @@ pub async fn ledger(
         .collect())
 }
 
-async fn active_store(
+pub(super) async fn active_store(
     tx: &mut Tx,
     facility: Uuid,
     id: Uuid,
@@ -324,7 +347,7 @@ async fn active_store(
     Ok(s)
 }
 
-async fn number(tx: &mut Tx, facility: Uuid, kind: StockDocument) -> AppResult<String> {
+pub(super) async fn number(tx: &mut Tx, facility: Uuid, kind: StockDocument) -> AppResult<String> {
     let (today, _) = core::facility_today(tx, facility).await?;
     let n = repo::next_number(tx, facility, kind.as_str(), today.year()).await?;
     Ok(kind.number(today.year(), n))
@@ -332,7 +355,7 @@ async fn number(tx: &mut Tx, facility: Uuid, kind: StockDocument) -> AppResult<S
 
 /// Changes a balance and writes the ledger line for it.
 #[allow(clippy::too_many_arguments)]
-async fn book(
+pub(super) async fn book(
     tx: &mut Tx,
     facility: Uuid,
     store: Uuid,
@@ -373,11 +396,51 @@ async fn book(
     Ok(())
 }
 
-fn items_required(n: usize) -> AppResult<()> {
+pub(super) fn items_required(n: usize) -> AppResult<()> {
     if n == 0 || n > MAX_LINES {
         return Err(AppError::invalid("items", "stock.items_required"));
     }
     Ok(())
+}
+
+/// One batch coming into a store: checked, booked, and its id returned.
+#[allow(clippy::too_many_arguments)]
+pub(super) async fn bring_in(
+    tx: &mut Tx,
+    facility: Uuid,
+    store: Uuid,
+    today: time::Date,
+    item: &ReceiptItemInput,
+    kind: MovementKind,
+    reference: (Uuid, &str),
+    user: Uuid,
+) -> AppResult<(Uuid, Decimal)> {
+    let q = quantity("quantity", item.quantity, false)?;
+    if item.unit_cost.is_sign_negative() || item.unit_cost.scale() > 2 {
+        return Err(AppError::invalid("unit_cost", "billing.amount_invalid"));
+    }
+    let batch_no = validate::required("batch_no", &item.batch_no, 40)?.to_uppercase();
+    if item.expiry_date <= today {
+        return Err(AppError::invalid("expiry_date", "stock.expiry_passed"));
+    }
+    rosela_db::repo::pharmacy::get_drug(tx, facility, item.drug_id)
+        .await?
+        .filter(|d| d.is_active)
+        .ok_or(AppError::NotFound("pharmacy.drug_not_found"))?;
+    let batch = repo::batch_id(tx, facility, item.drug_id, &batch_no, item.expiry_date).await?;
+    book(
+        tx,
+        facility,
+        store,
+        batch,
+        item.drug_id,
+        kind,
+        q,
+        reference,
+        user,
+    )
+    .await?;
+    Ok((batch, q))
 }
 
 /// Records goods received from a supplier, by batch.
@@ -419,21 +482,18 @@ pub async fn receive(
     .await?;
     let mut total = Decimal::ZERO;
     for item in &input.items {
-        let q = quantity("quantity", item.quantity, false)?;
-        if item.unit_cost.is_sign_negative() || item.unit_cost.scale() > 2 {
-            return Err(AppError::invalid("unit_cost", "billing.amount_invalid"));
-        }
+        let (batch, q) = bring_in(
+            &mut tx,
+            facility,
+            store.id,
+            today,
+            item,
+            MovementKind::Receipt,
+            (id, &no),
+            p.user_id.0,
+        )
+        .await?;
         total += (q * item.unit_cost).round_dp(2);
-        let batch_no = validate::required("batch_no", &item.batch_no, 40)?.to_uppercase();
-        if item.expiry_date <= today {
-            return Err(AppError::invalid("expiry_date", "stock.expiry_passed"));
-        }
-        rosela_db::repo::pharmacy::get_drug(&mut tx, facility, item.drug_id)
-            .await?
-            .filter(|d| d.is_active)
-            .ok_or(AppError::NotFound("pharmacy.drug_not_found"))?;
-        let batch =
-            repo::batch_id(&mut tx, facility, item.drug_id, &batch_no, item.expiry_date).await?;
         repo::insert_receipt_item(
             &mut tx,
             facility,
@@ -442,18 +502,6 @@ pub async fn receive(
             item.drug_id,
             q,
             item.unit_cost.round_dp(2),
-        )
-        .await?;
-        book(
-            &mut tx,
-            facility,
-            store.id,
-            batch,
-            item.drug_id,
-            MovementKind::Receipt,
-            q,
-            (id, &no),
-            p.user_id.0,
         )
         .await?;
     }
@@ -518,6 +566,7 @@ pub async fn transfer(
         from.id,
         to.id,
         note.as_deref(),
+        None,
         p.user_id.0,
     )
     .await?;
@@ -672,11 +721,19 @@ fn entry_dto(d: repo::DocRow) -> StockDocumentEntry {
         user_name: d.user_name,
         created_at: d.created_at,
         item_count: d.item_count,
+        reason: d.reason,
+        verified_by_name: d.verified_by_name,
+        verified_at: d.verified_at,
+        verify_note: d.verify_note,
     }
 }
 
-async fn detail(tx: &mut Tx, facility: Uuid, id: Uuid) -> AppResult<StockDocumentDetail> {
-    let doc = repo::documents(tx, facility, Some(id), 1)
+pub(super) async fn detail(
+    tx: &mut Tx,
+    facility: Uuid,
+    id: Uuid,
+) -> AppResult<StockDocumentDetail> {
+    let doc = repo::documents(tx, facility, Some(id), None, 1)
         .await?
         .into_iter()
         .next()
@@ -687,6 +744,8 @@ async fn detail(tx: &mut Tx, facility: Uuid, id: Uuid) -> AppResult<StockDocumen
         lines: lines
             .into_iter()
             .map(|l| StockDocumentLine {
+                batch_id: l.batch_id,
+                drug_id: l.drug_id,
                 drug_name: l.drug_name,
                 unit: l.unit,
                 batch_no: l.batch_no,
@@ -700,15 +759,17 @@ async fn detail(tx: &mut Tx, facility: Uuid, id: Uuid) -> AppResult<StockDocumen
     })
 }
 
-/// Receipts, transfers and stock counts, newest first.
+/// The papers of the pharmacy store, newest first.
 pub async fn documents(
     app: &App,
     p: &Principal,
     facility: Uuid,
+    q: &StockDocumentQuery,
 ) -> AppResult<Vec<StockDocumentEntry>> {
     p.require(FacilityId(facility), codes::STOCK_READ)?;
     let mut tx = app.facility_tx(facility).await?;
-    Ok(repo::documents(&mut tx, facility, None, 200)
+    let kind = q.kind.map(StockDocument::as_str);
+    Ok(repo::documents(&mut tx, facility, None, kind, 200)
         .await?
         .into_iter()
         .map(entry_dto)
@@ -728,14 +789,15 @@ pub async fn document(
 
 // ----- handover ------------------------------------------------------------------
 
-/// Usable stock of a drug in the store that serves the outpatient pharmacy,
-/// or `None` while the facility keeps no stock.
-pub(crate) async fn outpatient_available(
+/// Usable stock of a drug in the store that dispenses for a unit, or `None`
+/// while no store does.
+pub(crate) async fn available_for(
     tx: &mut Tx,
     facility: Uuid,
+    unit: Uuid,
     drug: Uuid,
 ) -> AppResult<Option<Decimal>> {
-    let Some(store) = repo::outpatient_store(tx, facility).await? else {
+    let Some(store) = work::store_for(tx, facility, unit).await? else {
         return Ok(None);
     };
     let today = core::facility_today(tx, facility).await?.0;
@@ -751,29 +813,24 @@ pub(crate) struct Take {
     pub quantity: Decimal,
 }
 
-/// Takes handed-over drugs out of the outpatient store, first expiry first,
-/// never from an expired batch. Does nothing while the facility keeps no
-/// stock. Fails when a drug is short, before anything is booked.
-pub(crate) async fn take_for_dispense(
+/// Batches to take for each need, first expiry first, never an expired one.
+/// The batches stay locked until the transaction ends. Fails when a drug
+/// is short, before anything is booked.
+pub(super) async fn pick(
     tx: &mut Tx,
     facility: Uuid,
-    user: Uuid,
-    reference: (Uuid, &str),
-    items: &[Take],
-) -> AppResult<()> {
-    let Some(store) = repo::outpatient_store(tx, facility).await? else {
-        return Ok(());
-    };
+    store: Uuid,
+    needs: &[(Uuid, Decimal)],
+) -> AppResult<Vec<Vec<(Uuid, Decimal)>>> {
     let today = core::facility_today(tx, facility).await?.0;
-    let mut plan = Vec::new();
     // Lock each drug's batches once, in a fixed order, so concurrent
     // handovers wait for each other instead of deadlocking.
-    let mut drugs: Vec<Uuid> = items.iter().map(|i| i.drug_id).collect();
+    let mut drugs: Vec<Uuid> = needs.iter().map(|(drug, _)| *drug).collect();
     drugs.sort();
     drugs.dedup();
     let mut lots = std::collections::HashMap::new();
     for drug in drugs {
-        let rows = repo::lock_lots(tx, facility, store.id, drug).await?;
+        let rows = repo::lock_lots(tx, facility, store, drug).await?;
         let usable: Vec<Lot> = rows
             .iter()
             .filter(|l| l.expiry_date >= today)
@@ -785,14 +842,12 @@ pub(crate) async fn take_for_dispense(
             .collect();
         lots.insert(drug, usable);
     }
-    for item in items.iter().filter(|i| i.quantity > Decimal::ZERO) {
-        let available = lots
-            .get_mut(&item.drug_id)
-            .map(std::mem::take)
-            .unwrap_or_default();
-        let taken = allocate_fefo(&available, item.quantity)
+    let mut out = Vec::new();
+    for (drug, need) in needs {
+        let available = lots.get_mut(drug).map(std::mem::take).unwrap_or_default();
+        let taken = allocate_fefo(&available, *need)
             .map_err(|_| AppError::invalid("quantity", "stock.insufficient"))?;
-        // What is left of each batch stays available to the next item of the same drug.
+        // What is left of each batch stays available to the next need.
         let left: Vec<Lot> = available
             .into_iter()
             .map(|mut l| {
@@ -802,10 +857,28 @@ pub(crate) async fn take_for_dispense(
                 l
             })
             .collect();
-        lots.insert(item.drug_id, left);
-        plan.push((item, taken));
+        lots.insert(*drug, left);
+        out.push(taken);
     }
-    for (item, taken) in plan {
+    Ok(out)
+}
+
+/// Takes handed-over drugs out of the store that dispenses for a unit. Does
+/// nothing while no store does.
+pub(crate) async fn take_for_dispense(
+    tx: &mut Tx,
+    facility: Uuid,
+    unit: Uuid,
+    user: Uuid,
+    reference: (Uuid, &str),
+    items: &[Take],
+) -> AppResult<()> {
+    let Some(store) = work::store_for(tx, facility, unit).await? else {
+        return Ok(());
+    };
+    let needs: Vec<(Uuid, Decimal)> = items.iter().map(|i| (i.drug_id, i.quantity)).collect();
+    let plan = pick(tx, facility, store.id, &needs).await?;
+    for (item, taken) in items.iter().zip(plan) {
         for (batch, q) in taken {
             repo::insert_dispense_batch(tx, facility, item.dispense_item_id, store.id, batch, q)
                 .await?;

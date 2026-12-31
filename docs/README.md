@@ -13,6 +13,7 @@
 - [Medical service fees](medical-fees.md)
 - [Desktop counter, kiosk and their devices](devices.md)
 - [Reports: counting records by anything, ready-made reports](reports.md)
+- [The pharmacy store: requests, grants, returns, planning](pharmacy-store.md)
 - [Supplies and purchasing: requests, orders, receipts, stock](supplies.md)
 - [Equipment: register, repairs, maintenance, calibration, sterilization](assets.md)
 - [Laboratory: ranges by sex and age, panels and the report](laboratory.md)

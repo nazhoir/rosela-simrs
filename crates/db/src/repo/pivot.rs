@@ -579,6 +579,31 @@ const LAB: [Measure; 3] = minutes!("result", "o.ordered_at", "o.validated_at");
 const LAB_WORK: [Measure; 3] = minutes!("work", "o.collected_at", "o.validated_at");
 const RAD: [Measure; 3] = minutes!("result", "o.ordered_at", "rep.reported_at");
 const RAD_WAIT: [Measure; 3] = minutes!("wait", "o.ordered_at", "o.performed_at");
+/// What the drug list says of a drug, read as `dr`.
+const DRUG_ITEM: &[Dimension] = &[
+    coded(
+        "drug_kind",
+        "dr.kind",
+        "drug.kind",
+        &["drug", "supply", "device"],
+    ),
+    coded(
+        "drug_class",
+        "dr.drug_class",
+        "drug.class",
+        &[
+            "otc",
+            "limited_otc",
+            "prescription",
+            "psychotropic",
+            "narcotic",
+            "precursor",
+            "traditional",
+        ],
+    ),
+    text("drug_category", "nullif(trim(dr.category), '')"),
+    text("maker", "nullif(trim(dr.manufacturer), '')"),
+];
 const DRUG: [Measure; 3] = minutes!("wait", "rx.submitted_at", "ds.dispensed_at");
 const JOB_WAIT: [Measure; 3] = minutes!("wait", "w.requested_at", "w.started_at");
 const JOB: [Measure; 3] = minutes!("whole", "w.requested_at", "w.finished_at");
@@ -910,6 +935,7 @@ pub const DATASETS: &[Dataset] = &[
         at: Some("ds.dispensed_at"),
         only: "true",
         dimensions: &[
+            DRUG_ITEM,
             &[
                 text("drug", "it.drug_name"),
                 text("generic", "nullif(trim(dr.generic_name), '')"),
@@ -971,14 +997,14 @@ pub const DATASETS: &[Dataset] = &[
         day: "(m.created_at AT TIME ZONE f.time_zone)::date",
         at: Some("m.created_at"),
         only: "true",
-        dimensions: &[&[
+        dimensions: &[DRUG_ITEM, &[
             text("drug", "dr.name"),
             text("store", "st.name"),
             coded(
                 "movement",
                 "m.kind",
                 "movement.kind",
-                &["receipt", "transfer_out", "transfer_in", "dispense", "adjustment"],
+                &["receipt", "transfer_out", "transfer_in", "dispense", "adjustment", "grant", "issue", "disposal", "supplier_return"],
             ),
             text(
                 "recorded_by",
@@ -1012,7 +1038,13 @@ pub const DATASETS: &[Dataset] = &[
         day: "(rc.received_at AT TIME ZONE f.time_zone)::date",
         at: Some("rc.received_at"),
         only: "true",
-        dimensions: &[&[
+        dimensions: &[DRUG_ITEM, &[
+            coded(
+                "checked",
+                "CASE WHEN rc.verified_at IS NULL THEN 'no' ELSE 'yes' END",
+                "report.yes_no",
+                YES_NO,
+            ),
             text("drug", "dr.name"),
             text("supplier", "su.name"),
             text("store", "st.name"),
@@ -1022,6 +1054,88 @@ pub const DATASETS: &[Dataset] = &[
             measure("quantity", "sum(ri.quantity)", Unit::Quantity),
             measure("documents", "count(DISTINCT rc.id)", Unit::Count),
             cost("cost", "sum(ri.quantity * ri.unit_cost)"),
+        ],
+        audience: Audience::Pharmacy,
+        clinical: false,
+    },
+    Dataset {
+        code: "stock_documents",
+        from: "pharmacy.stock_document_item i JOIN pharmacy.stock_document d ON d.id = i.document_id
+               JOIN core.facility f ON f.id = i.facility_id
+               JOIN pharmacy.drug dr ON dr.id = i.drug_id
+               JOIN pharmacy.store st ON st.id = d.store_id
+               LEFT JOIN core.unit u ON u.id = d.unit_id
+               LEFT JOIN pharmacy.receipt rc ON rc.id = d.receipt_id
+               LEFT JOIN pharmacy.supplier su ON su.id = rc.supplier_id",
+        facility: "i.facility_id",
+        day: "(d.created_at AT TIME ZONE f.time_zone)::date",
+        at: Some("d.created_at"),
+        only: "true",
+        dimensions: &[DRUG_ITEM, &[
+            coded(
+                "document_kind",
+                "d.kind",
+                "stock_document",
+                &["grant", "issue", "disposal", "supplier_return"],
+            ),
+            text("drug", "dr.name"),
+            text("store", "st.name"),
+            text("unit", "u.name"),
+            text("supplier", "su.name"),
+            text("giver", "d.party"),
+            text("document", "d.number"),
+            text("reason", "d.reason"),
+            text(
+                "recorded_by",
+                "(SELECT a.display_name FROM iam.user_account a WHERE a.id = d.created_by)",
+            ),
+        ]],
+        measures: &[
+            measure("quantity", "sum(i.quantity)", Unit::Quantity),
+            measure("documents", "count(DISTINCT d.id)", Unit::Count),
+            cost("cost", "sum(i.quantity * i.unit_cost)"),
+        ],
+        audience: Audience::Pharmacy,
+        clinical: false,
+    },
+    Dataset {
+        code: "stock_requests",
+        from: "pharmacy.stock_request_item i JOIN pharmacy.stock_request q ON q.id = i.request_id
+               JOIN core.facility f ON f.id = i.facility_id
+               JOIN pharmacy.drug dr ON dr.id = i.drug_id
+               JOIN pharmacy.store st ON st.id = q.store_id
+               LEFT JOIN pharmacy.store s2 ON s2.id = q.to_store_id
+               LEFT JOIN core.unit u ON u.id = q.unit_id",
+        facility: "i.facility_id",
+        day: "(q.requested_at AT TIME ZONE f.time_zone)::date",
+        at: Some("q.requested_at"),
+        only: "true",
+        dimensions: &[DRUG_ITEM, &[
+            text("drug", "dr.name"),
+            text("store", "st.name"),
+            text("asked_for", "coalesce(u.name, s2.name)"),
+            text("document", "q.number"),
+            coded(
+                "document_status",
+                "q.status",
+                "stock_request.status",
+                &["submitted", "done", "rejected", "cancelled"],
+            ),
+            coded(
+                "urgent",
+                "CASE WHEN q.urgent THEN 'yes' ELSE 'no' END",
+                "report.yes_no",
+                YES_NO,
+            ),
+            text(
+                "recorded_by",
+                "(SELECT a.display_name FROM iam.user_account a WHERE a.id = q.requested_by)",
+            ),
+        ]],
+        measures: &[
+            measure("quantity", "sum(i.quantity)", Unit::Quantity),
+            measure("quantity_approved", "coalesce(sum(i.granted), 0)", Unit::Quantity),
+            measure("documents", "count(DISTINCT q.id)", Unit::Count),
         ],
         audience: Audience::Pharmacy,
         clinical: false,

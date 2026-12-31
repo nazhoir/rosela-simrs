@@ -11,8 +11,8 @@ use http::StatusCode;
 use rosela_app::App;
 use rosela_app::dto::{
     LedgerLine, LedgerQuery, List, ReceiptInput, StockCountInput, StockDocumentDetail,
-    StockDocumentEntry, StockLine, StockLot, StockQuery, Store, StoreInput, Supplier,
-    SupplierInput, TransferInput,
+    StockDocumentEntry, StockDocumentQuery, StockLine, StockLot, StockQuery, Store, StoreInput,
+    Supplier, SupplierInput, TransferInput,
 };
 use rosela_app::usecase::stock as uc;
 use serde::Deserialize;
@@ -204,17 +204,18 @@ pub async fn ledger(
     }))
 }
 
-/// Receipts, transfers and stock counts, newest first
+/// The documents of the pharmacy store, newest first
 #[utoipa::path(get, path = "/api/v1/facilities/{facility_id}/pharmacy/stock-documents", operation_id = "listStockDocuments", tag = "stock",
-    params(("facility_id" = Uuid, Path)),
+    params(("facility_id" = Uuid, Path), StockDocumentQuery),
     responses((status = 200, body = List<StockDocumentEntry>), (status = 403, body = ErrorBody)))]
 pub async fn documents(
     State(app): State<App>,
     a: Auth,
     Path(facility_id): Path<Uuid>,
+    Query(q): Query<StockDocumentQuery>,
 ) -> ApiResult<Json<List<StockDocumentEntry>>> {
     Ok(Json(List {
-        items: uc::documents(&app, &a.principal, facility_id).await?,
+        items: uc::documents(&app, &a.principal, facility_id, &q).await?,
     }))
 }
 

@@ -26,9 +26,11 @@
 	let {
 		stores,
 		suppliers,
+		units,
 		onchange
 	}: {
 		stores: Schemas['Store'][];
+		units: Schemas['Unit'][];
 		suppliers: Schemas['Supplier'][];
 		onchange: () => void;
 	} = $props();
@@ -48,7 +50,13 @@
 		failure = null;
 	}
 
-	const emptyStore = { code: '', name: '', kind: 'dispensary', serves_outpatient: false };
+	const emptyStore = {
+		code: '',
+		name: '',
+		kind: 'dispensary',
+		serves_outpatient: false,
+		unit_ids: [] as string[]
+	};
 	let storeEdit = $state<string | null>(null);
 	let store = $state({ ...emptyStore });
 	let storeErrors = $state<Record<string, string>>({});
@@ -59,7 +67,11 @@
 		if (!v.data) return;
 		busy = true;
 		const current = stores.find((s) => s.id === storeEdit);
-		const body = { ...v.data, is_active: current?.is_active ?? true };
+		const body = {
+			...v.data,
+			unit_ids: store.unit_ids,
+			is_active: current?.is_active ?? true
+		};
 		const { error } = storeEdit
 			? await api.PUT('/api/v1/facilities/{facility_id}/pharmacy/stores/{store_id}', {
 					params: { path: { facility_id, store_id: storeEdit } },
@@ -80,8 +92,14 @@
 		storeErrors = {};
 		storeEdit = s?.id ?? null;
 		store = s
-			? { code: s.code, name: s.name, kind: s.kind, serves_outpatient: s.serves_outpatient }
-			: { ...emptyStore };
+			? {
+					code: s.code,
+					name: s.name,
+					kind: s.kind,
+					serves_outpatient: s.serves_outpatient,
+					unit_ids: [...s.unit_ids]
+				}
+			: { ...emptyStore, unit_ids: [] };
 		open('store');
 	}
 	async function toggleStore(s: Schemas['Store']) {
@@ -164,6 +182,14 @@
 					<Table.Cell class="px-3 py-2">
 						{s.name}
 						{#if s.serves_outpatient}<Badge tone="primary">Rawat jalan</Badge>{/if}
+						{#if s.unit_ids.length > 0}
+							<span class="block text-xs text-muted-foreground">
+								{units
+									.filter((u) => s.unit_ids.includes(u.id))
+									.map((u) => u.name)
+									.join(', ')}
+							</span>
+						{/if}
 					</Table.Cell>
 					<Table.Cell class="px-3 py-2">{t(`store.kind.${s.kind}`)}</Table.Cell>
 					<Table.Cell class="px-3 py-2">
@@ -223,6 +249,29 @@
 				<Checkbox bind:checked={store.serves_outpatient} /> Melayani resep rawat jalan
 			</label>
 		</div>
+		<fieldset class="grid gap-2">
+			<legend class="text-sm font-medium">Unit yang dilayani</legend>
+			<p class="text-xs text-muted-foreground">
+				Resep dari unit ini mengambil stok di sini. Unit yang tidak dipilih di gudang mana pun
+				dilayani depo rawat jalan.
+			</p>
+			<div class="grid max-h-56 gap-1 overflow-y-auto sm:grid-cols-2">
+				{#each units as u (u.id)}
+					<label class="flex min-h-9 items-center gap-2 text-sm">
+						<Checkbox
+							bind:checked={
+								() => store.unit_ids.includes(u.id),
+								(on) =>
+									(store.unit_ids = on
+										? [...store.unit_ids, u.id]
+										: store.unit_ids.filter((id) => id !== u.id))
+							}
+						/>
+						{u.name}
+					</label>
+				{/each}
+			</div>
+		</fieldset>
 		<FormActions
 			label={storeEdit ? t('action.save') : t('action.add')}
 			loading={busy}

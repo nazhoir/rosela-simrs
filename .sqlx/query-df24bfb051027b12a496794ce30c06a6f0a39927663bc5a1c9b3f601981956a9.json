@@ -1,6 +1,6 @@
 {
   "db_name": "PostgreSQL",
-  "query": "SELECT id, facility_id, code, name, generic_name, form, strength, unit, price, kfa_code,\n                is_active, min_stock\n         FROM pharmacy.drug WHERE facility_id = $1 AND id = $2",
+  "query": "SELECT id, facility_id, code, name, generic_name, form, strength, unit, price, kfa_code,\n                is_active, min_stock, kind, drug_class, category, manufacturer, purchase_unit,\n                per_purchase, high_alert\n         FROM pharmacy.drug\n         WHERE facility_id = $1\n           AND ($2::text IS NULL OR name ILIKE '%' || $2 || '%' OR generic_name ILIKE '%' || $2 || '%'\n                OR code = upper($2))\n           AND (NOT $3 OR is_active)\n         ORDER BY name\n         LIMIT $4",
   "describe": {
     "columns": [
       {
@@ -62,12 +62,49 @@
         "ordinal": 11,
         "name": "min_stock",
         "type_info": "Numeric"
+      },
+      {
+        "ordinal": 12,
+        "name": "kind",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 13,
+        "name": "drug_class",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 14,
+        "name": "category",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 15,
+        "name": "manufacturer",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 16,
+        "name": "purchase_unit",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 17,
+        "name": "per_purchase",
+        "type_info": "Numeric"
+      },
+      {
+        "ordinal": 18,
+        "name": "high_alert",
+        "type_info": "Bool"
       }
     ],
     "parameters": {
       "Left": [
         "Uuid",
-        "Uuid"
+        "Text",
+        "Bool",
+        "Int8"
       ]
     },
     "nullable": [
@@ -82,8 +119,15 @@
       false,
       true,
       false,
+      false,
+      false,
+      true,
+      true,
+      true,
+      true,
+      false,
       false
     ]
   },
-  "hash": "c7f13a7e545c8183202027894c771cd8562a4599debdede5da1c048ad5eef9fb"
+  "hash": "df24bfb051027b12a496794ce30c06a6f0a39927663bc5a1c9b3f601981956a9"
 }

@@ -262,6 +262,19 @@ export const stockQuantity = z
 	.trim()
 	.regex(/^\d{1,10}(\.\d{1,2})?$/, { message: 'stock.quantity_invalid' });
 
+export const drugKind = z.enum(['drug', 'supply', 'device']);
+
+/** Golongan obat: who may get a drug and how. */
+export const drugClass = z.enum([
+	'otc',
+	'limited_otc',
+	'prescription',
+	'psychotropic',
+	'narcotic',
+	'precursor',
+	'traditional'
+]);
+
 /** A drug of the facility's formulary, with its minimum stock. */
 export const drugForm = z.object({
 	code,
@@ -272,7 +285,14 @@ export const drugForm = z.object({
 	unit: required(30),
 	price: rupiahAmount,
 	kfa_code: optionalText(30),
-	min_stock: stockQuantity.optional().or(z.literal('').transform(() => undefined))
+	min_stock: stockQuantity.optional().or(z.literal('').transform(() => undefined)),
+	kind: drugKind.default('drug'),
+	drug_class: drugClass.optional().or(z.literal('').transform(() => undefined)),
+	category: optionalText(100),
+	manufacturer: optionalText(200),
+	purchase_unit: optionalText(40),
+	per_purchase: stockQuantity.optional().or(z.literal('').transform(() => undefined)),
+	high_alert: z.boolean().default(false)
 });
 
 export const storeKind = z.enum(['warehouse', 'dispensary']);

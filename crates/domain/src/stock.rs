@@ -24,6 +24,13 @@ code_enum! {
         Dispense => "dispense",
         /// A stock count that differed from the system.
         Adjustment => "adjustment",
+        /// Given to the facility.
+        Grant => "grant",
+        /// Handed to a unit that uses it up.
+        Issue => "issue",
+        /// Damaged, expired or lost.
+        Disposal => "disposal",
+        SupplierReturn => "supplier_return",
     }
 }
 
@@ -33,7 +40,44 @@ code_enum! {
         Receipt => "receipt",
         Transfer => "transfer",
         StockCount => "stock_count",
+        Grant => "grant",
+        Issue => "issue",
+        Disposal => "disposal",
+        SupplierReturn => "supplier_return",
     }
+}
+
+code_enum! {
+    pub enum StockRequestStatus {
+        Submitted => "submitted",
+        /// Goods were handed over, all or part of them.
+        Done => "done",
+        Rejected => "rejected",
+        /// Withdrawn by whoever asked.
+        Cancelled => "cancelled",
+    }
+}
+
+/// `PO-2026-000001`: a request for stock.
+pub fn request_number(year: i32, n: i32) -> String {
+    format!("PO-{year}-{n:06}")
+}
+
+/// How much of a drug to buy: enough for `cover` months at the use of the
+/// last months on top of the minimum, less what is there, in whole
+/// purchase units. A drug nobody used is only brought back to its minimum.
+pub fn to_buy(
+    monthly_use: Decimal,
+    cover: Decimal,
+    min_stock: Decimal,
+    stock: Decimal,
+    per_purchase: Decimal,
+) -> Decimal {
+    let short = monthly_use * cover + min_stock - stock;
+    if short <= Decimal::ZERO || per_purchase <= Decimal::ZERO {
+        return Decimal::ZERO;
+    }
+    (short / per_purchase).ceil() * per_purchase
 }
 
 impl StockDocument {
@@ -43,6 +87,10 @@ impl StockDocument {
             StockDocument::Receipt => "PB",
             StockDocument::Transfer => "MT",
             StockDocument::StockCount => "SO",
+            StockDocument::Grant => "HO",
+            StockDocument::Issue => "PK",
+            StockDocument::Disposal => "MO",
+            StockDocument::SupplierReturn => "RP",
         }
     }
 
@@ -93,6 +141,16 @@ mod tests {
             expiry,
             quantity: Decimal::from(q),
         }
+    }
+
+    #[test]
+    fn buys_whole_boxes() {
+        let d = |v: i64| Decimal::from(v);
+        // 100 a month for 2 months, 50 in reserve, 30 left: 220 short.
+        assert_eq!(to_buy(d(100), d(2), d(50), d(30), d(100)), d(300));
+        assert_eq!(to_buy(d(100), d(2), d(50), d(30), d(1)), d(220));
+        assert_eq!(to_buy(d(100), d(2), d(50), d(250), d(100)), d(0));
+        assert_eq!(to_buy(d(0), d(2), d(20), d(0), d(12)), d(24));
     }
 
     #[test]

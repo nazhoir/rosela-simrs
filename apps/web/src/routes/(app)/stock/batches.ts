@@ -10,6 +10,23 @@ export type PickLine = {
 	reason: string;
 };
 
+/** One batch that comes into a store. */
+export type ReceiptLine = {
+	drug_id: string;
+	batch_no: string;
+	expiry_date: string;
+	quantity: string;
+	unit_cost: string;
+};
+
+export const blankReceiptLine = (): ReceiptLine => ({
+	drug_id: '',
+	batch_no: '',
+	expiry_date: '',
+	quantity: '',
+	unit_cost: ''
+});
+
 /** Expiry dates closer than this many days stand out. */
 const EXPIRY_WARNING_DAYS = 90;
 const DAY_MS = 86_400_000;

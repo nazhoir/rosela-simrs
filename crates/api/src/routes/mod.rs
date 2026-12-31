@@ -40,6 +40,7 @@ pub mod sso;
 pub mod sso_provider;
 pub mod statistics;
 pub mod stock;
+pub mod store_work;
 pub mod supply;
 pub mod surgery;
 pub mod telemetry;
@@ -58,6 +59,7 @@ pub fn v1() -> Router<App> {
         audit::routes(),
         auth::routes(),
         billing::routes(),
+        store_work::routes(),
         fee::routes(),
         cashbook::routes(),
         payable::routes(),

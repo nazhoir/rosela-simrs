@@ -320,6 +320,13 @@ pub struct SupplyLineDecision {
 }
 
 #[derive(Debug, Deserialize, ToSchema)]
+pub struct SupplyCheck {
+    /// What was not right, if anything.
+    #[serde(default)]
+    pub note: Option<String>,
+}
+
+#[derive(Debug, Deserialize, ToSchema)]
 pub struct SupplyClose {
     /// Cancels it instead of marking it complete.
     pub cancel: bool,

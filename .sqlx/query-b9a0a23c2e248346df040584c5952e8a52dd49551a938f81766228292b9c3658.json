@@ -1,0 +1,16 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO pharmacy.store_unit (unit_id, facility_id, store_id)\n         SELECT u.id, $1, $2 FROM core.unit u WHERE u.facility_id = $1 AND u.id = ANY($3)",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid",
+        "UuidArray"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "b9a0a23c2e248346df040584c5952e8a52dd49551a938f81766228292b9c3658"
+}

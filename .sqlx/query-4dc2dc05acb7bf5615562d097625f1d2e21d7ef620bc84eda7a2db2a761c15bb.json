@@ -1,0 +1,129 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT q.id, q.number, q.store_id, s.name AS store_name, q.to_store_id, q.unit_id,\n                  coalesce(s2.name, u.name) AS \"for_name!\", q.urgent, q.note, q.status,\n                  q.requested_by, a.display_name AS requested_by_name, q.requested_at,\n                  b.display_name AS \"decided_by_name?\", q.decided_at, q.decision_note,\n                  (SELECT count(*) FROM pharmacy.stock_request_item i WHERE i.request_id = q.id)\n                      AS \"item_count!\",\n                  coalesce((SELECT t.number FROM pharmacy.transfer t WHERE t.request_id = q.id),\n                           (SELECT d.number FROM pharmacy.stock_document d\n                            WHERE d.request_id = q.id)) AS document_number\n           FROM pharmacy.stock_request q\n           JOIN pharmacy.store s ON s.id = q.store_id\n           JOIN core.facility f ON f.id = q.facility_id\n           JOIN iam.user_account a ON a.id = q.requested_by\n           LEFT JOIN pharmacy.store s2 ON s2.id = q.to_store_id\n           LEFT JOIN core.unit u ON u.id = q.unit_id\n           LEFT JOIN iam.user_account b ON b.id = q.decided_by\n           WHERE q.facility_id = $1 AND ($2::uuid IS NULL OR q.id = $2)\n             AND ($3::text IS NULL OR q.status = $3)\n             AND ($4::uuid IS NULL OR q.requested_by = $4)\n             AND ($5::date IS NULL OR (q.requested_at AT TIME ZONE f.time_zone)::date >= $5)\n             AND ($6::date IS NULL OR (q.requested_at AT TIME ZONE f.time_zone)::date <= $6)\n           ORDER BY q.status <> 'submitted', q.urgent DESC, q.requested_at DESC\n           LIMIT 500",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 1,
+        "name": "number",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 2,
+        "name": "store_id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 3,
+        "name": "store_name",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 4,
+        "name": "to_store_id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 5,
+        "name": "unit_id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 6,
+        "name": "for_name!",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 7,
+        "name": "urgent",
+        "type_info": "Bool"
+      },
+      {
+        "ordinal": 8,
+        "name": "note",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 9,
+        "name": "status",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 10,
+        "name": "requested_by",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 11,
+        "name": "requested_by_name",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 12,
+        "name": "requested_at",
+        "type_info": "Timestamptz"
+      },
+      {
+        "ordinal": 13,
+        "name": "decided_by_name?",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 14,
+        "name": "decided_at",
+        "type_info": "Timestamptz"
+      },
+      {
+        "ordinal": 15,
+        "name": "decision_note",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 16,
+        "name": "item_count!",
+        "type_info": "Int8"
+      },
+      {
+        "ordinal": 17,
+        "name": "document_number",
+        "type_info": "Text"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid",
+        "Text",
+        "Uuid",
+        "Date",
+        "Date"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false,
+      true,
+      true,
+      null,
+      false,
+      true,
+      false,
+      false,
+      false,
+      false,
+      false,
+      true,
+      true,
+      null,
+      null
+    ]
+  },
+  "hash": "4dc2dc05acb7bf5615562d097625f1d2e21d7ef620bc84eda7a2db2a761c15bb"
+}

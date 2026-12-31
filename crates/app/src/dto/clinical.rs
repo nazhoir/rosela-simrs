@@ -4,7 +4,8 @@
 
 use super::{PatientSummary, Visit, VitalSigns, iso_date};
 use rosela_domain::emr::{
-    AllergySeverity, CaseStatus, DiagnosisKind, DrugForm, NoteStatus, PrescriptionStatus, Route,
+    AllergySeverity, CaseStatus, DiagnosisKind, DrugClass, DrugForm, DrugKind, NoteStatus,
+    PrescriptionStatus, Route,
 };
 use rust_decimal::Decimal;
 use serde::{Deserialize, Serialize};
@@ -184,6 +185,18 @@ pub struct Drug {
     #[schema(value_type = String, example = "100")]
     #[serde(with = "rust_decimal::serde::str")]
     pub min_stock: Decimal,
+    pub kind: DrugKind,
+    pub drug_class: Option<DrugClass>,
+    pub category: Option<String>,
+    pub manufacturer: Option<String>,
+    /// What it is bought in, such as a box.
+    pub purchase_unit: Option<String>,
+    /// How many units make one purchase unit.
+    #[schema(value_type = String, example = "100")]
+    #[serde(with = "rust_decimal::serde::str")]
+    pub per_purchase: Decimal,
+    /// Needs a second check before it is given.
+    pub high_alert: bool,
 }
 
 #[derive(Debug, Deserialize, ToSchema)]
@@ -206,6 +219,22 @@ pub struct DrugInput {
     #[schema(value_type = Option<String>, example = "100")]
     #[serde(default, with = "rust_decimal::serde::str_option")]
     pub min_stock: Option<Decimal>,
+    /// `drug` for a new entry; unchanged when left out.
+    #[serde(default)]
+    pub kind: Option<DrugKind>,
+    #[serde(default)]
+    pub drug_class: Option<DrugClass>,
+    #[serde(default)]
+    pub category: Option<String>,
+    #[serde(default)]
+    pub manufacturer: Option<String>,
+    #[serde(default)]
+    pub purchase_unit: Option<String>,
+    #[schema(value_type = Option<String>, example = "100")]
+    #[serde(default, with = "rust_decimal::serde::str_option")]
+    pub per_purchase: Option<Decimal>,
+    #[serde(default)]
+    pub high_alert: bool,
 }
 
 fn active() -> bool {
