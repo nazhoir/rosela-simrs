@@ -6,7 +6,7 @@
 	import type { Schemas } from '@rosela/api-client';
 	import { errorText, formatDateTime, t } from '@rosela/i18n';
 	import { Badge, Button, Card } from '@rosela/ui';
-	import { api } from '#lib/api.js';
+	import { api, serverOrigin } from '#lib/api.js';
 	import FormError from '#lib/components/form-error.svelte';
 	import { session } from '#lib/session.svelte.js';
 
@@ -16,6 +16,8 @@
 	let invite = $state<Schemas['PortalInvite'] | null>(null);
 	let failure = $state<string | null>(null);
 	let busy = $state(false);
+	// The full address, so the patient can type it on their own device.
+	const portalUrl = `${serverOrigin()}/portal`;
 
 	async function load() {
 		const res = await api.GET('/api/v1/facilities/{facility_id}/patients/{patient_id}/portal', {
@@ -86,7 +88,7 @@
 				<p class="font-mono text-2xl tracking-widest">{invite.code}</p>
 				<p class="text-xs text-muted-foreground">
 					No. RM {invite.mrn} · berlaku sampai {formatDateTime(invite.expires_at)} · aktifkan di halaman
-					/portal
+					{portalUrl}
 				</p>
 			</div>
 		{/if}

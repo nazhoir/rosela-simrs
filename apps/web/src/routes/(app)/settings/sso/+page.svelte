@@ -6,12 +6,13 @@
 	import { errorText, formatDateTime, t } from '@rosela/i18n';
 	import { Badge, Button, Card, Checkbox, Dialog, Field, Input, Textarea } from '@rosela/ui';
 	import { onMount } from 'svelte';
-	import { api } from '#lib/api.js';
+	import { api, serverOrigin } from '#lib/api.js';
 	import ClientSecret, {
 		type ClientSecret as ClientSecretValue
 	} from '#lib/components/client-secret.svelte';
 	import FormActions from '#lib/components/form-actions.svelte';
 	import FormError from '#lib/components/form-error.svelte';
+	import { desktop } from '#lib/desktop.js';
 
 	let clients = $state<Schemas['SsoClient'][]>([]);
 	let failure = $state<string | null>(null);
@@ -33,7 +34,7 @@
 			.split('\n')
 			.map((l) => l.trim())
 			.filter(Boolean);
-	const origin = typeof window === 'undefined' ? '' : window.location.origin;
+	const origin = serverOrigin();
 
 	async function load() {
 		const { data, error } = await api.GET('/api/v1/sso/clients');
@@ -110,6 +111,9 @@
 	Aplikasi lain di rumah sakit (LIS, PACS, aplikasi internal) bisa memakai akun Rosela untuk masuk
 	lewat OpenID Connect. Alamat discovery:
 	<code>{origin}/.well-known/openid-configuration</code>
+	{#if desktop.isLocal}
+		Di mode satu PC, alamat ini hanya bisa dibuka dari komputer ini.
+	{/if}
 </p>
 
 <ClientSecret bind:value={secret} advice="Simpan sekarang, karena tidak akan ditampilkan lagi:" />

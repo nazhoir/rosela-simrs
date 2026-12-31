@@ -7,12 +7,13 @@
 	import { errorText, formatDateTime, t } from '@rosela/i18n';
 	import { Badge, Button, Card, Checkbox, Dialog, Field, Input, Textarea } from '@rosela/ui';
 	import { onMount } from 'svelte';
-	import { api } from '#lib/api.js';
+	import { api, serverOrigin } from '#lib/api.js';
 	import ClientSecret, {
 		type ClientSecret as ClientSecretValue
 	} from '#lib/components/client-secret.svelte';
 	import FormActions from '#lib/components/form-actions.svelte';
 	import FormError from '#lib/components/form-error.svelte';
+	import { desktop } from '#lib/desktop.js';
 	import { toggle } from '#lib/forms.js';
 	import { session } from '#lib/session.svelte.js';
 
@@ -45,7 +46,7 @@
 		include_contact: false,
 		is_active: true
 	});
-	const base = typeof window === 'undefined' ? '' : `${window.location.origin}/fhir/r4`;
+	const base = `${serverOrigin()}/fhir/r4`;
 
 	async function load() {
 		const { data, error } = await api.GET('/api/v1/facilities/{facility_id}/fhir/clients', {
@@ -142,6 +143,9 @@
 		?.facility.name} lewat FHIR R4, hanya baca, dengan token OAuth 2.0 client credentials. Pencarian selalu
 	menyebut pasien atau kunjungan, dan setiap pembacaan tercatat di log audit. Alamat:
 	<code>{base}</code>
+	{#if desktop.isLocal}
+		Di mode satu PC, alamat ini hanya bisa dibuka dari komputer ini.
+	{/if}
 </p>
 
 <ClientSecret

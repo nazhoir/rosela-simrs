@@ -51,6 +51,24 @@ export function authHeaders(): Record<string, string> {
  */
 export const apiBase = desktopApp.apiUrl ?? import.meta.env.VITE_ROSELA_API_URL ?? '';
 
+/**
+ * The address of the Rosela server as people and other systems reach it.
+ * In a browser that is the page's own origin. The desktop app's pages live
+ * at its own origin (tauri://localhost, or http://tauri.localhost on
+ * Windows), which means nothing outside the app, so there it is the server
+ * the app talks to.
+ */
+export function serverOrigin(): string {
+	if (apiBase) {
+		try {
+			return new URL(apiBase).origin;
+		} catch {
+			// Not an absolute address: fall back to the page's origin.
+		}
+	}
+	return typeof window === 'undefined' ? '' : window.location.origin;
+}
+
 export function forgetLogin() {
 	setCsrfToken(null);
 	tokens = null;
