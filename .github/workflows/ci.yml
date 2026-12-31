@@ -251,6 +251,8 @@ jobs:
   desktop-native:
     needs: changes
     if: needs.changes.outputs.desktop-native == 'true'
+    # A server that hangs on start must not hold a runner for hours.
+    timeout-minutes: 60
     strategy:
       fail-fast: false
       matrix:

@@ -203,17 +203,24 @@ impl Postgres {
         if let Some(dir) = self.log_file.parent() {
             std::fs::create_dir_all(dir)?;
         }
-        let output = self
+        // pg_ctl's own messages go to a file, not to a pipe: on Windows the
+        // server it starts inherits pg_ctl's handles, so a pipe would stay
+        // open as long as PostgreSQL runs and reading it would never end.
+        let messages = self.log_file.with_file_name("pg_ctl-start.log");
+        let file = std::fs::File::create(&messages).context("creating pg_ctl-start.log")?;
+        let status = self
             .pg_ctl()
             .arg("-l")
             .arg(&self.log_file)
             .args(["-w", "-t", "90", "start"])
-            .output()
+            .stdout(file.try_clone()?)
+            .stderr(file)
+            .status()
             .context("running pg_ctl start")?;
-        if !output.status.success() {
+        if !status.success() {
             bail!(
                 "PostgreSQL did not start: {}\n{}",
-                describe(&output),
+                tail(&messages, 20),
                 tail(&self.log_file, 20)
             );
         }
