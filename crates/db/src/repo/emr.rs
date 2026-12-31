@@ -511,6 +511,7 @@ pub struct PrescriptionRow {
     pub patient_id: Uuid,
     pub prescriber_id: Uuid,
     pub status: String,
+    pub purpose: String,
     pub note: Option<String>,
     pub created_at: OffsetDateTime,
     pub submitted_at: Option<OffsetDateTime>,
@@ -527,6 +528,23 @@ pub struct PrescriptionItemRow {
     pub route: String,
     pub quantity: Decimal,
     pub instructions: Option<String>,
+    /// The compounded drug it goes into, and how much per unit of it.
+    pub compound_id: Option<Uuid>,
+    pub per_unit: Option<String>,
+}
+
+#[derive(Debug, Clone)]
+pub struct CompoundRow {
+    pub id: Uuid,
+    pub position: i16,
+    pub name: String,
+    pub method: String,
+    pub quantity: Decimal,
+    pub unit: String,
+    pub dose: String,
+    pub frequency: String,
+    pub route: String,
+    pub instructions: Option<String>,
 }
 
 /// Reads `PrescriptionRow`: the columns and tables every query of it shares, then the
@@ -535,7 +553,7 @@ macro_rules! select_prescription {
     ($rest:literal, $($arg:expr),+ $(,)?) => {
         sqlx::query_as!(
             PrescriptionRow,
-            "SELECT id, facility_id, visit_id, patient_id, prescriber_id, status, note, created_at,
+            "SELECT id, facility_id, visit_id, patient_id, prescriber_id, status, purpose, note, created_at,
                 submitted_at
          FROM emr.prescription WHERE facility_id = $1 AND visit_id = $2" + $rest,
             $($arg),+
@@ -583,7 +601,7 @@ pub async fn get_prescription(
 ) -> sqlx::Result<Option<PrescriptionRow>> {
     sqlx::query_as!(
         PrescriptionRow,
-        "SELECT id, facility_id, visit_id, patient_id, prescriber_id, status, note, created_at,
+        "SELECT id, facility_id, visit_id, patient_id, prescriber_id, status, purpose, note, created_at,
                 submitted_at
          FROM emr.prescription WHERE facility_id = $1 AND id = $2",
         facility_id,
@@ -595,31 +613,36 @@ pub async fn get_prescription(
 
 pub async fn insert_prescription(c: &mut PgConnection, p: &PrescriptionRow) -> sqlx::Result<()> {
     sqlx::query!(
-        "INSERT INTO emr.prescription (id, facility_id, visit_id, patient_id, prescriber_id, note)
-         VALUES ($1, $2, $3, $4, $5, $6)",
+        "INSERT INTO emr.prescription (id, facility_id, visit_id, patient_id, prescriber_id, note,
+                purpose)
+         VALUES ($1, $2, $3, $4, $5, $6, $7)",
         p.id,
         p.facility_id,
         p.visit_id,
         p.patient_id,
         p.prescriber_id,
-        p.note
+        p.note,
+        p.purpose
     )
     .execute(c)
     .await?;
     Ok(())
 }
 
+/// Changes the note and purpose of a draft.
 pub async fn set_prescription_note(
     c: &mut PgConnection,
     facility_id: Uuid,
     id: Uuid,
     note: Option<&str>,
+    purpose: &str,
 ) -> sqlx::Result<()> {
     sqlx::query!(
-        "UPDATE emr.prescription SET note = $3 WHERE facility_id = $1 AND id = $2",
+        "UPDATE emr.prescription SET note = $3, purpose = $4 WHERE facility_id = $1 AND id = $2",
         facility_id,
         id,
-        note
+        note,
+        purpose
     )
     .execute(c)
     .await?;
@@ -632,8 +655,38 @@ pub async fn replace_items(
     c: &mut PgConnection,
     facility_id: Uuid,
     prescription_id: Uuid,
+    compounds: &[CompoundRow],
     items: &[PrescriptionItemRow],
 ) -> sqlx::Result<()> {
+    sqlx::query!(
+        "UPDATE emr.prescription_compound SET removed_at = now()
+         WHERE facility_id = $1 AND prescription_id = $2 AND removed_at IS NULL",
+        facility_id,
+        prescription_id
+    )
+    .execute(&mut *c)
+    .await?;
+    for k in compounds {
+        sqlx::query!(
+            "INSERT INTO emr.prescription_compound (id, facility_id, prescription_id, position,
+                    name, method, quantity, unit, dose, frequency, route, instructions)
+             VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12)",
+            k.id,
+            facility_id,
+            prescription_id,
+            k.position,
+            k.name,
+            k.method,
+            k.quantity,
+            k.unit,
+            k.dose,
+            k.frequency,
+            k.route,
+            k.instructions
+        )
+        .execute(&mut *c)
+        .await?;
+    }
     sqlx::query!(
         "UPDATE emr.prescription_item SET removed_at = now()
          WHERE facility_id = $1 AND prescription_id = $2 AND removed_at IS NULL",
@@ -645,8 +698,8 @@ pub async fn replace_items(
     for i in items {
         sqlx::query!(
             "INSERT INTO emr.prescription_item (id, facility_id, prescription_id, position, drug_id,
-                    drug_name, dose, frequency, route, quantity, instructions)
-             VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11)",
+                    drug_name, dose, frequency, route, quantity, instructions, compound_id, per_unit)
+             VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13)",
             i.id,
             facility_id,
             prescription_id,
@@ -657,7 +710,9 @@ pub async fn replace_items(
             i.frequency,
             i.route,
             i.quantity,
-            i.instructions
+            i.instructions,
+            i.compound_id,
+            i.per_unit
         )
         .execute(&mut *c)
         .await?;
@@ -672,8 +727,28 @@ pub async fn items_of(
 ) -> sqlx::Result<Vec<PrescriptionItemRow>> {
     sqlx::query_as!(
         PrescriptionItemRow,
-        "SELECT id, position, drug_id, drug_name, dose, frequency, route, quantity, instructions
+        "SELECT id, position, drug_id, drug_name, dose, frequency, route, quantity, instructions,
+                compound_id, per_unit
          FROM emr.prescription_item
+         WHERE facility_id = $1 AND prescription_id = $2 AND removed_at IS NULL
+         ORDER BY position",
+        facility_id,
+        prescription_id
+    )
+    .fetch_all(c)
+    .await
+}
+
+/// The compounded drugs of a prescription.
+pub async fn compounds_of(
+    c: &mut PgConnection,
+    facility_id: Uuid,
+    prescription_id: Uuid,
+) -> sqlx::Result<Vec<CompoundRow>> {
+    sqlx::query_as!(
+        CompoundRow,
+        "SELECT id, position, name, method, quantity, unit, dose, frequency, route, instructions
+         FROM emr.prescription_compound
          WHERE facility_id = $1 AND prescription_id = $2 AND removed_at IS NULL
          ORDER BY position",
         facility_id,

@@ -5818,6 +5818,97 @@
         }
       }
     },
+    "/api/v1/facilities/{facility_id}/doses/{dose_id}/cancel": {
+      "post": {
+        "tags": [
+          "pharmacy"
+        ],
+        "summary": "Cancel a dose recorded by mistake",
+        "operationId": "cancelDose",
+        "parameters": [
+          {
+            "name": "facility_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "dose_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CancelEntry"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VisitMedication"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/facilities/{facility_id}/drugs": {
       "get": {
         "tags": [
@@ -5849,6 +5940,15 @@
             "required": false,
             "schema": {
               "type": "boolean"
+            }
+          },
+          {
+            "name": "payer",
+            "in": "query",
+            "description": "Only drugs that may be prescribed to a patient of this payer.",
+            "required": false,
+            "schema": {
+              "$ref": "#/components/schemas/Payer"
             }
           }
         ],
@@ -5908,6 +6008,97 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/Drug"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/facilities/{facility_id}/drugs-used/{use_id}/cancel": {
+      "post": {
+        "tags": [
+          "pharmacy"
+        ],
+        "summary": "Cancel goods used and put them back",
+        "operationId": "cancelDrugUse",
+        "parameters": [
+          {
+            "name": "facility_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "use_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CancelEntry"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VisitMedication"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
                 }
               }
             }
@@ -15754,7 +15945,7 @@
           {
             "name": "date",
             "in": "query",
-            "description": "Day of the visits (`YYYY-MM-DD`); today in the facility's time zone by default.",
+            "description": "Day the prescriptions were sent (`YYYY-MM-DD`); today in the facility's time zone by default.",
             "required": false,
             "schema": {
               "type": "string",
@@ -15975,6 +16166,118 @@
             }
           },
           "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/facilities/{facility_id}/pharmacy/pricing": {
+      "get": {
+        "tags": [
+          "pharmacy"
+        ],
+        "summary": "What decides the price of a drug",
+        "operationId": "getDrugPricing",
+        "parameters": [
+          {
+            "name": "facility_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DrugPricing"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "pharmacy"
+        ],
+        "summary": "Change what decides the price of a drug",
+        "operationId": "saveDrugPricing",
+        "parameters": [
+          {
+            "name": "facility_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DrugPricingInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DrugPricing"
+                }
+              }
+            }
+          },
+          "403": {
             "description": "",
             "content": {
               "application/json": {
@@ -24188,6 +24491,279 @@
         }
       }
     },
+    "/api/v1/facilities/{facility_id}/visits/{visit_id}/doses": {
+      "post": {
+        "tags": [
+          "pharmacy"
+        ],
+        "summary": "Record a dose given to the patient, or why it was not",
+        "operationId": "recordDose",
+        "parameters": [
+          {
+            "name": "facility_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "visit_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DoseInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VisitMedication"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/facilities/{facility_id}/visits/{visit_id}/drug-returns": {
+      "post": {
+        "tags": [
+          "pharmacy"
+        ],
+        "summary": "Take drugs back from the ward",
+        "operationId": "returnDrugs",
+        "parameters": [
+          {
+            "name": "facility_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "visit_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DrugReturnInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VisitMedication"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/facilities/{facility_id}/visits/{visit_id}/drugs-used": {
+      "post": {
+        "tags": [
+          "pharmacy"
+        ],
+        "summary": "Record goods used for a patient without a prescription",
+        "operationId": "useDrugs",
+        "parameters": [
+          {
+            "name": "facility_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "visit_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UseInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VisitMedication"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/facilities/{facility_id}/visits/{visit_id}/finish": {
       "post": {
         "tags": [
@@ -24815,6 +25391,67 @@
             }
           },
           "422": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/facilities/{facility_id}/visits/{visit_id}/medication": {
+      "get": {
+        "tags": [
+          "pharmacy"
+        ],
+        "summary": "The drugs of a visit, the doses given, goods used and returns",
+        "operationId": "getVisitMedication",
+        "parameters": [
+          {
+            "name": "facility_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "visit_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VisitMedication"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "404": {
             "description": "",
             "content": {
               "application/json": {
@@ -30335,6 +30972,17 @@
           }
         }
       },
+      "CancelEntry": {
+        "type": "object",
+        "required": [
+          "reason"
+        ],
+        "properties": {
+          "reason": {
+            "type": "string"
+          }
+        }
+      },
       "CancelOrderInput": {
         "type": "object",
         "required": [
@@ -31776,6 +32424,145 @@
           "cancelled"
         ]
       },
+      "Compound": {
+        "type": "object",
+        "description": "Several drugs mixed into capsules, powders or a pot (racikan).",
+        "required": [
+          "id",
+          "name",
+          "method",
+          "quantity",
+          "unit",
+          "dose",
+          "frequency",
+          "route"
+        ],
+        "properties": {
+          "dose": {
+            "type": "string"
+          },
+          "frequency": {
+            "type": "string"
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "instructions": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "method": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "quantity": {
+            "type": "string",
+            "example": "12"
+          },
+          "route": {
+            "$ref": "#/components/schemas/Route"
+          },
+          "unit": {
+            "type": "string"
+          }
+        }
+      },
+      "CompoundInput": {
+        "type": "object",
+        "required": [
+          "name",
+          "method",
+          "quantity",
+          "unit",
+          "dose",
+          "frequency",
+          "route",
+          "items"
+        ],
+        "properties": {
+          "dose": {
+            "type": "string"
+          },
+          "frequency": {
+            "type": "string"
+          },
+          "instructions": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/IngredientInput"
+            }
+          },
+          "method": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "quantity": {
+            "type": "string",
+            "example": "12"
+          },
+          "route": {
+            "$ref": "#/components/schemas/Route"
+          },
+          "unit": {
+            "type": "string"
+          }
+        }
+      },
+      "CompoundingMethod": {
+        "type": "object",
+        "required": [
+          "name",
+          "unit",
+          "fee"
+        ],
+        "properties": {
+          "fee": {
+            "type": "string",
+            "description": "For each compounded drug.",
+            "example": "150000.00"
+          },
+          "name": {
+            "type": "string"
+          },
+          "unit": {
+            "type": "string",
+            "description": "What comes out of it, such as a capsule."
+          }
+        }
+      },
+      "CompoundingMethodInput": {
+        "type": "object",
+        "required": [
+          "name",
+          "unit",
+          "fee"
+        ],
+        "properties": {
+          "fee": {
+            "type": "string",
+            "example": "150000.00"
+          },
+          "name": {
+            "type": "string"
+          },
+          "unit": {
+            "type": "string"
+          }
+        }
+      },
       "ConnectionCheck": {
         "type": "object",
         "required": [
@@ -33081,6 +33868,7 @@
           "received_by",
           "receiver_relation",
           "counselled",
+          "service_fee",
           "items"
         ],
         "properties": {
@@ -33111,6 +33899,11 @@
           },
           "receiver_relation": {
             "$ref": "#/components/schemas/ReceiverRelation"
+          },
+          "service_fee": {
+            "type": "string",
+            "description": "Embalase, tuslah and the fees of compounding.",
+            "example": "1500.00"
           }
         }
       },
@@ -33325,6 +34118,148 @@
           }
         }
       },
+      "Dose": {
+        "type": "object",
+        "required": [
+          "id",
+          "drug_name",
+          "dose",
+          "route",
+          "status",
+          "quantity",
+          "given_at",
+          "recorded_by_name"
+        ],
+        "properties": {
+          "cancel_reason": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "cancelled_at": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
+          "checked_by_name": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "dose": {
+            "type": "string"
+          },
+          "drug_name": {
+            "type": "string"
+          },
+          "given_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "note": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "quantity": {
+            "type": "string",
+            "example": "150000.00"
+          },
+          "recorded_by_name": {
+            "type": "string"
+          },
+          "route": {
+            "$ref": "#/components/schemas/Route"
+          },
+          "status": {
+            "$ref": "#/components/schemas/DoseStatus"
+          }
+        }
+      },
+      "DoseInput": {
+        "type": "object",
+        "required": [
+          "status"
+        ],
+        "properties": {
+          "checked_by": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid",
+            "description": "The employee who checked a high alert drug."
+          },
+          "compound_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid",
+            "description": "or a compounded one."
+          },
+          "dispense_item_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid",
+            "description": "Either a drug handed over"
+          },
+          "dose": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "As prescribed when left out."
+          },
+          "given_at": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time",
+            "description": "Now when left out."
+          },
+          "note": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Required when the dose was not given."
+          },
+          "quantity": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Units taken from what the patient has; required when given.",
+            "example": "150000.00"
+          },
+          "status": {
+            "$ref": "#/components/schemas/DoseStatus"
+          }
+        }
+      },
+      "DoseStatus": {
+        "type": "string",
+        "description": "What became of one dose.",
+        "enum": [
+          "given",
+          "held",
+          "refused",
+          "missed"
+        ]
+      },
       "Drug": {
         "type": "object",
         "required": [
@@ -33338,7 +34273,8 @@
           "min_stock",
           "kind",
           "per_purchase",
-          "high_alert"
+          "high_alert",
+          "payers"
         ],
         "properties": {
           "category": {
@@ -33402,6 +34338,13 @@
           },
           "name": {
             "type": "string"
+          },
+          "payers": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Payer"
+            },
+            "description": "Who it may be prescribed to; empty for everyone."
           },
           "per_purchase": {
             "type": "string",
@@ -33609,6 +34552,12 @@
           "name": {
             "type": "string"
           },
+          "payers": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Payer"
+            }
+          },
           "per_purchase": {
             "type": [
               "string",
@@ -33671,6 +34620,211 @@
             "example": "350.00"
           },
           "unit": {
+            "type": "string"
+          }
+        }
+      },
+      "DrugPriceRule": {
+        "type": "object",
+        "description": "Whatever is left out fits everything; the most precise rule counts.",
+        "required": [
+          "basis",
+          "percent"
+        ],
+        "properties": {
+          "basis": {
+            "$ref": "#/components/schemas/PriceBasis"
+          },
+          "care": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/PriceCare"
+              }
+            ]
+          },
+          "care_class": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/CareClass"
+              }
+            ]
+          },
+          "drug_kind": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/DrugKind"
+              }
+            ]
+          },
+          "payer": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/Payer"
+              }
+            ]
+          },
+          "percent": {
+            "type": "string",
+            "description": "Added to the basis; below zero takes off.",
+            "example": "150000.00"
+          }
+        }
+      },
+      "DrugPriceRuleInput": {
+        "type": "object",
+        "required": [
+          "basis",
+          "percent"
+        ],
+        "properties": {
+          "basis": {
+            "$ref": "#/components/schemas/PriceBasis"
+          },
+          "care": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/PriceCare"
+              }
+            ]
+          },
+          "care_class": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/CareClass"
+              }
+            ]
+          },
+          "drug_kind": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/DrugKind"
+              }
+            ]
+          },
+          "payer": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/Payer"
+              }
+            ]
+          },
+          "percent": {
+            "type": "string",
+            "example": "150000.00"
+          }
+        }
+      },
+      "DrugPricing": {
+        "type": "object",
+        "description": "What a drug costs and what the pharmacy charges on top.",
+        "required": [
+          "round_to",
+          "packaging_fee",
+          "service_fee",
+          "rules",
+          "methods"
+        ],
+        "properties": {
+          "methods": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CompoundingMethod"
+            }
+          },
+          "packaging_fee": {
+            "type": "string",
+            "description": "Embalase, for each drug handed over.",
+            "example": "150000.00"
+          },
+          "round_to": {
+            "type": "string",
+            "description": "Prices go up to a multiple of this; 0 keeps them.",
+            "example": "150000.00"
+          },
+          "rules": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DrugPriceRule"
+            }
+          },
+          "service_fee": {
+            "type": "string",
+            "description": "Tuslah, for each drug handed over.",
+            "example": "150000.00"
+          }
+        }
+      },
+      "DrugPricingInput": {
+        "type": "object",
+        "required": [
+          "round_to",
+          "packaging_fee",
+          "service_fee"
+        ],
+        "properties": {
+          "methods": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CompoundingMethodInput"
+            }
+          },
+          "packaging_fee": {
+            "type": "string",
+            "example": "150000.00"
+          },
+          "round_to": {
+            "type": "string",
+            "example": "150000.00"
+          },
+          "rules": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DrugPriceRuleInput"
+            }
+          },
+          "service_fee": {
+            "type": "string",
+            "example": "150000.00"
+          }
+        }
+      },
+      "DrugReturnInput": {
+        "type": "object",
+        "required": [
+          "reason"
+        ],
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ReturnedItem"
+            }
+          },
+          "reason": {
             "type": "string"
           }
         }
@@ -36492,6 +37646,96 @@
           "other"
         ]
       },
+      "HandedDrug": {
+        "type": "object",
+        "description": "A drug the pharmacy handed over, or a compounded one.",
+        "required": [
+          "name",
+          "unit",
+          "dose",
+          "frequency",
+          "route",
+          "purpose",
+          "high_alert",
+          "dispensed_at",
+          "quantity",
+          "given",
+          "returned",
+          "left"
+        ],
+        "properties": {
+          "compound_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
+          },
+          "dispense_item_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid",
+            "description": "The drug, or none for a compounded one."
+          },
+          "dispensed_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "dose": {
+            "type": "string"
+          },
+          "frequency": {
+            "type": "string"
+          },
+          "given": {
+            "type": "string",
+            "example": "150000.00"
+          },
+          "high_alert": {
+            "type": "boolean",
+            "description": "Needs a second person to check it."
+          },
+          "instructions": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "left": {
+            "type": "string",
+            "example": "150000.00"
+          },
+          "method": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "How it was compounded."
+          },
+          "name": {
+            "type": "string"
+          },
+          "purpose": {
+            "$ref": "#/components/schemas/PrescriptionPurpose"
+          },
+          "quantity": {
+            "type": "string",
+            "example": "150000.00"
+          },
+          "returned": {
+            "type": "string",
+            "example": "150000.00"
+          },
+          "route": {
+            "$ref": "#/components/schemas/Route"
+          },
+          "unit": {
+            "type": "string"
+          }
+        }
+      },
       "Health": {
         "type": "object",
         "required": [
@@ -36614,6 +37858,30 @@
           "to": {
             "type": "string",
             "format": "date"
+          }
+        }
+      },
+      "IngredientInput": {
+        "type": "object",
+        "description": "A drug that goes into a compounded one.",
+        "required": [
+          "drug_id",
+          "per_unit",
+          "quantity"
+        ],
+        "properties": {
+          "drug_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "per_unit": {
+            "type": "string",
+            "description": "\"1/2 tablet\", \"50 mg\""
+          },
+          "quantity": {
+            "type": "string",
+            "description": "Units taken for the whole compound.",
+            "example": "6"
           }
         }
       },
@@ -40275,7 +41543,8 @@
                 "min_stock",
                 "kind",
                 "per_purchase",
-                "high_alert"
+                "high_alert",
+                "payers"
               ],
               "properties": {
                 "category": {
@@ -40339,6 +41608,13 @@
                 },
                 "name": {
                   "type": "string"
+                },
+                "payers": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Payer"
+                  },
+                  "description": "Who it may be prescribed to; empty for everyone."
                 },
                 "per_purchase": {
                   "type": "string",
@@ -42621,6 +43897,7 @@
                 "age_years",
                 "queue_code",
                 "unit_name",
+                "purpose",
                 "prescriber_name",
                 "item_count"
               ],
@@ -42656,6 +43933,9 @@
                 "prescription_id": {
                   "type": "string",
                   "format": "uuid"
+                },
+                "purpose": {
+                  "$ref": "#/components/schemas/PrescriptionPurpose"
                 },
                 "queue_code": {
                   "type": "string"
@@ -46401,7 +47681,9 @@
           "grant",
           "issue",
           "disposal",
-          "supplier_return"
+          "supplier_return",
+          "visit_use",
+          "patient_return"
         ]
       },
       "MyAttendance": {
@@ -48730,6 +50012,7 @@
           "age_years",
           "queue_code",
           "unit_name",
+          "purpose",
           "prescriber_name",
           "item_count"
         ],
@@ -48765,6 +50048,9 @@
           "prescription_id": {
             "type": "string",
             "format": "uuid"
+          },
+          "purpose": {
+            "$ref": "#/components/schemas/PrescriptionPurpose"
           },
           "queue_code": {
             "type": "string"
@@ -48807,7 +50093,8 @@
           "allergies",
           "diagnoses",
           "prescription",
-          "prices"
+          "prices",
+          "service_fee"
         ],
         "properties": {
           "allergies": {
@@ -48847,7 +50134,7 @@
             "items": {
               "$ref": "#/components/schemas/DrugPrice"
             },
-            "description": "Current price of each drug, by drug id, for the handover total."
+            "description": "Current price of each drug for this patient, by drug id, for the\nhandover total."
           },
           "review": {
             "oneOf": [
@@ -48858,6 +50145,11 @@
                 "$ref": "#/components/schemas/PrescriptionReview"
               }
             ]
+          },
+          "service_fee": {
+            "type": "string",
+            "description": "Embalase, tuslah and the fees of compounding when everything is\nhanded over.",
+            "example": "1500.00"
           }
         }
       },
@@ -49619,10 +50911,18 @@
           "id",
           "visit_id",
           "status",
+          "purpose",
           "items",
+          "compounds",
           "created_at"
         ],
         "properties": {
+          "compounds": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Compound"
+            }
+          },
           "created_at": {
             "type": "string",
             "format": "date-time"
@@ -49635,13 +50935,17 @@
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/PrescriptionItem"
-            }
+            },
+            "description": "Every drug, those that go into a compounded one included."
           },
           "note": {
             "type": [
               "string",
               "null"
             ]
+          },
+          "purpose": {
+            "$ref": "#/components/schemas/PrescriptionPurpose"
           },
           "status": {
             "$ref": "#/components/schemas/PrescriptionStatus"
@@ -49666,6 +50970,12 @@
           "items"
         ],
         "properties": {
+          "compounds": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CompoundInput"
+            }
+          },
           "items": {
             "type": "array",
             "items": {
@@ -49676,6 +50986,17 @@
             "type": [
               "string",
               "null"
+            ]
+          },
+          "purpose": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/PrescriptionPurpose",
+                "description": "Treatment when left out; anything else is for inpatients."
+              }
             ]
           }
         }
@@ -49692,6 +51013,14 @@
           "quantity"
         ],
         "properties": {
+          "compound_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid",
+            "description": "The compounded drug it goes into."
+          },
           "dose": {
             "type": "string"
           },
@@ -49714,6 +51043,13 @@
               "string",
               "null"
             ]
+          },
+          "per_unit": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "How much of it goes into one unit of the compounded drug."
           },
           "quantity": {
             "type": "string",
@@ -49761,6 +51097,14 @@
           }
         }
       },
+      "PrescriptionPurpose": {
+        "type": "string",
+        "enum": [
+          "treatment",
+          "ward_stock",
+          "discharge"
+        ]
+      },
       "PrescriptionReview": {
         "type": "object",
         "required": [
@@ -49792,6 +51136,23 @@
           "reviewed",
           "dispensed",
           "cancelled"
+        ]
+      },
+      "PriceBasis": {
+        "type": "string",
+        "enum": [
+          "list",
+          "cost"
+        ]
+      },
+      "PriceCare": {
+        "type": "string",
+        "description": "The kind of care a price rule is for.",
+        "enum": [
+          "outpatient",
+          "emergency",
+          "inpatient",
+          "sale"
         ]
       },
       "Priority": {
@@ -51421,6 +52782,60 @@
             "items": {
               "$ref": "#/components/schemas/ResultInput"
             }
+          }
+        }
+      },
+      "ReturnedDrug": {
+        "type": "object",
+        "required": [
+          "number",
+          "reason",
+          "created_by_name",
+          "created_at",
+          "drug_name",
+          "unit",
+          "quantity"
+        ],
+        "properties": {
+          "created_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "created_by_name": {
+            "type": "string"
+          },
+          "drug_name": {
+            "type": "string"
+          },
+          "number": {
+            "type": "string"
+          },
+          "quantity": {
+            "type": "string",
+            "example": "150000.00"
+          },
+          "reason": {
+            "type": "string"
+          },
+          "unit": {
+            "type": "string"
+          }
+        }
+      },
+      "ReturnedItem": {
+        "type": "object",
+        "required": [
+          "dispense_item_id",
+          "quantity"
+        ],
+        "properties": {
+          "dispense_item_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "quantity": {
+            "type": "string",
+            "example": "150000.00"
           }
         }
       },
@@ -55879,6 +57294,98 @@
           "emergency"
         ]
       },
+      "UseInput": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/UsedItem"
+            }
+          },
+          "note": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        }
+      },
+      "UsedDrug": {
+        "type": "object",
+        "required": [
+          "id",
+          "drug_name",
+          "unit",
+          "quantity",
+          "unit_price",
+          "used_by_name",
+          "used_at"
+        ],
+        "properties": {
+          "cancel_reason": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "cancelled_at": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
+          "drug_name": {
+            "type": "string"
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "note": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "quantity": {
+            "type": "string",
+            "example": "150000.00"
+          },
+          "unit": {
+            "type": "string"
+          },
+          "unit_price": {
+            "type": "string",
+            "example": "150000.00"
+          },
+          "used_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "used_by_name": {
+            "type": "string"
+          }
+        }
+      },
+      "UsedItem": {
+        "type": "object",
+        "required": [
+          "drug_id",
+          "quantity"
+        ],
+        "properties": {
+          "drug_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "quantity": {
+            "type": "string",
+            "example": "150000.00"
+          }
+        }
+      },
       "UserInfo": {
         "type": "object",
         "required": [
@@ -56125,6 +57632,54 @@
         "properties": {
           "reason": {
             "type": "string"
+          }
+        }
+      },
+      "VisitMedication": {
+        "type": "object",
+        "description": "The drugs of a visit and what became of them.",
+        "required": [
+          "drugs",
+          "doses",
+          "used",
+          "returned",
+          "can_record",
+          "can_bill"
+        ],
+        "properties": {
+          "can_bill": {
+            "type": "boolean",
+            "description": "Goods can be used and returned: the visit is not paid yet."
+          },
+          "can_record": {
+            "type": "boolean",
+            "description": "Doses can be recorded: the visit is open or just ended."
+          },
+          "doses": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Dose"
+            },
+            "description": "Newest first."
+          },
+          "drugs": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/HandedDrug"
+            }
+          },
+          "returned": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ReturnedDrug"
+            }
+          },
+          "used": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/UsedDrug"
+            },
+            "description": "Goods used without a prescription."
           }
         }
       },

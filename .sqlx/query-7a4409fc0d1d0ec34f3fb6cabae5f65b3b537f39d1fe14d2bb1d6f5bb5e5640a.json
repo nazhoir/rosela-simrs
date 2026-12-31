@@ -1,0 +1,18 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO pharmacy.compounding_method (id, facility_id, name, unit, fee)\n             VALUES ($1, $2, $3, $4, $5)",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid",
+        "Text",
+        "Text",
+        "Numeric"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "7a4409fc0d1d0ec34f3fb6cabae5f65b3b537f39d1fe14d2bb1d6f5bb5e5640a"
+}

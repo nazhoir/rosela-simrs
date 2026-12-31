@@ -31,6 +31,10 @@ code_enum! {
         /// Damaged, expired or lost.
         Disposal => "disposal",
         SupplierReturn => "supplier_return",
+        /// Used for a patient without a prescription.
+        VisitUse => "visit_use",
+        /// Given back from the ward.
+        PatientReturn => "patient_return",
     }
 }
 

@@ -1,0 +1,17 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO pharmacy.price_setting (facility_id, round_to, packaging_fee, service_fee)\n         VALUES ($1, $2, $3, $4)\n         ON CONFLICT (facility_id) DO UPDATE SET round_to = excluded.round_to,\n             packaging_fee = excluded.packaging_fee, service_fee = excluded.service_fee",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Numeric",
+        "Numeric",
+        "Numeric"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "408338f4fadf23c4d281b9ea5c495537fa51acffc2c2b16a9d35dd15e0c04010"
+}

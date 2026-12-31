@@ -1,0 +1,41 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT b.store_id, b.batch_id, x.drug_id,\n                  b.quantity - coalesce((\n                      SELECT sum(r.quantity) FROM pharmacy.drug_return_item r\n                      WHERE r.dispense_item_id = b.dispense_item_id AND r.batch_id = b.batch_id\n                        AND r.store_id = b.store_id), 0) AS \"left!\"\n           FROM pharmacy.dispense_batch b JOIN pharmacy.batch x ON x.id = b.batch_id\n           WHERE b.facility_id = $1 AND b.dispense_item_id = $2\n           ORDER BY x.expiry_date DESC, b.batch_id",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "store_id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 1,
+        "name": "batch_id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 2,
+        "name": "drug_id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 3,
+        "name": "left!",
+        "type_info": "Numeric"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      null
+    ]
+  },
+  "hash": "dbb646bb3aa858ac5979468854f74774da45ea1da2c469070f52c9fa39fbfeb3"
+}

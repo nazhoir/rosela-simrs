@@ -22,6 +22,7 @@ pub mod integration;
 pub mod jkn;
 pub mod lab;
 pub mod lab_study;
+pub mod medication;
 pub mod nik;
 pub mod nutrition;
 pub mod patient;

@@ -10,7 +10,9 @@
 	import CodeSearch from '#lib/components/code-search.svelte';
 	import FormActions from '#lib/components/form-actions.svelte';
 	import FormError from '#lib/components/form-error.svelte';
+	import { rxLines } from '#lib/prescription.js';
 	import { session } from '#lib/session.svelte.js';
+	import CompoundDialog, { type CompoundDraft } from './compound-dialog.svelte';
 
 	type Item = {
 		drug_id: string;
@@ -21,6 +23,20 @@
 		quantity: string;
 		instructions: string;
 	};
+
+	const routes = [
+		'oral',
+		'topical',
+		'inhalation',
+		'ophthalmic',
+		'otic',
+		'nasal',
+		'rectal',
+		'vaginal',
+		'injection',
+		'other'
+	] as const;
+	const purposes = ['treatment', 'ward_stock', 'discharge'] as const;
 
 	let {
 		rec,
@@ -38,12 +54,26 @@
 	let failure = $state<string | null>(null);
 	let busy = $state(false);
 	let items = $state<Item[]>([]);
+	let compounds = $state<CompoundDraft[]>([]);
+	let purpose = $state<Schemas['PrescriptionPurpose']>('treatment');
 	let rxNote = $state('');
 	let rxDirty = $state(false);
 	let open = $state(false);
 	/** The medicine edited in the dialog and its place in the list; null adds one. */
 	let drug = $state<Item | null>(null);
 	let drugAt = $state<number | null>(null);
+	/** The compounded drug edited: its place in the list, or 'new'. */
+	let mixing = $state<number | 'new' | null>(null);
+	let methods = $state<Schemas['CompoundingMethod'][]>([]);
+
+	$effect(() => {
+		if (editable && session.can('pharmacy.drug.read'))
+			void api
+				.GET('/api/v1/facilities/{facility_id}/pharmacy/pricing', {
+					params: { path: { facility_id } }
+				})
+				.then(({ data }) => (methods = data?.methods ?? []));
+	});
 
 	// An inpatient writes one prescription after another; the latest one,
 	// once sent, joins the earlier ones and the form starts empty.
@@ -65,15 +95,35 @@
 		if (untrack(() => rxDirty)) return;
 		const current =
 			data.inpatient && data.prescription?.status !== 'draft' ? null : data.prescription;
-		items = (current?.items ?? []).map((i) => ({
-			drug_id: i.drug_id,
-			drug_name: i.drug_name,
-			dose: i.dose,
-			frequency: i.frequency,
-			route: i.route,
-			quantity: i.quantity,
-			instructions: i.instructions ?? ''
-		}));
+		const lines = current ? rxLines(current) : [];
+		items = lines
+			.filter((l) => !l.compound)
+			.map((l) => ({
+				drug_id: l.items[0]!.drug_id,
+				drug_name: l.name,
+				dose: l.dose,
+				frequency: l.frequency,
+				route: l.route,
+				quantity: l.items[0]!.quantity,
+				instructions: l.instructions ?? ''
+			}));
+		compounds = lines.flatMap((l) =>
+			l.compound
+				? [
+						{
+							...l.compound,
+							instructions: l.instructions ?? '',
+							items: l.items.map((i) => ({
+								drug_id: i.drug_id,
+								drug_name: i.drug_name,
+								per_unit: i.per_unit ?? '',
+								quantity: i.quantity
+							}))
+						}
+					]
+				: []
+		);
+		purpose = current?.purpose ?? 'treatment';
 		rxNote = current?.note ?? '';
 	});
 
@@ -83,14 +133,33 @@
 	}
 
 	/** Saves the draft when it changed; returns what went wrong, if anything. */
-	export async function save(next: Item[] = items): Promise<string | null> {
-		if (!rxDirty && next === items) return null;
+	export async function save(
+		next: Item[] = items,
+		mixed: CompoundDraft[] = compounds
+	): Promise<string | null> {
+		if (!rxDirty && next === items && mixed === compounds) return null;
 		const { error } = await api.PUT(
 			'/api/v1/facilities/{facility_id}/visits/{visit_id}/prescription',
 			{
 				params: { path: { facility_id, visit_id } },
 				body: {
 					note: rxNote || undefined,
+					purpose,
+					compounds: mixed.map((c) => ({
+						name: c.name,
+						method: c.method,
+						quantity: c.quantity,
+						unit: c.unit,
+						dose: c.dose,
+						frequency: c.frequency,
+						route: c.route,
+						instructions: c.instructions || undefined,
+						items: c.items.map((i) => ({
+							drug_id: i.drug_id,
+							per_unit: i.per_unit,
+							quantity: i.quantity
+						}))
+					})),
 					items: next.map((i) => ({
 						drug_id: i.drug_id,
 						dose: i.dose,
@@ -104,6 +173,7 @@
 		);
 		if (error) return errorText(error);
 		items = next;
+		compounds = mixed;
 		rxDirty = false;
 		return null;
 	}
@@ -127,13 +197,15 @@
 			return;
 		}
 		items = [];
+		compounds = [];
+		purpose = 'treatment';
 		rxNote = '';
 		onchange();
 	}
 
 	async function searchDrugs(q: string) {
 		const { data } = await api.GET('/api/v1/facilities/{facility_id}/drugs', {
-			params: { path: { facility_id }, query: { q } }
+			params: { path: { facility_id }, query: { q, payer: rec.visit.payer } }
 		});
 		return data?.items ?? [];
 	}
@@ -173,9 +245,27 @@
 	async function removeDrug(at: number) {
 		failure = await save(items.filter((_, n) => n !== at));
 	}
+
+	async function saveCompound(compound: CompoundDraft) {
+		busy = true;
+		failure = await save(
+			items,
+			mixing === 'new'
+				? [...compounds, compound]
+				: compounds.map((c, n) => (n === mixing ? compound : c))
+		);
+		if (!failure) mixing = null;
+		busy = false;
+	}
+	async function removeCompound(at: number) {
+		failure = await save(
+			items,
+			compounds.filter((_, n) => n !== at)
+		);
+	}
 </script>
 
-<FormError message={open ? null : failure} />
+<FormError message={open || mixing !== null ? null : failure} />
 <Card contentClass="grid gap-3">
 	<div class="flex flex-wrap items-center justify-between gap-2">
 		<h2 class="text-lg font-bold">
@@ -217,28 +307,87 @@
 							{/if}
 						</Table.Cell>
 					</Table.Row>
-				{:else}
+				{/each}
+				{#each compounds as c, n (n)}
+					<Table.Row>
+						<Table.Cell class="px-2 py-2">
+							<span class="font-medium">{c.name}</span>
+							<Badge>{c.method}</Badge>
+							<span class="block text-xs text-muted-foreground">
+								{c.items.map((i) => `${i.drug_name} ${i.per_unit}`).join(', ')}
+							</span>
+						</Table.Cell>
+						<Table.Cell class="px-2 py-2">{c.dose}</Table.Cell>
+						<Table.Cell class="px-2 py-2">
+							{c.frequency}
+							{#if c.instructions}
+								<span class="block text-xs text-muted-foreground">{c.instructions}</span>
+							{/if}
+						</Table.Cell>
+						<Table.Cell class="px-2 py-2">{t(`route.${c.route}`)}</Table.Cell>
+						<Table.Cell class="px-2 py-2 tabular-nums">{Number(c.quantity)} {c.unit}</Table.Cell>
+						<Table.Cell class="px-2 py-2 text-right whitespace-nowrap">
+							{#if editable}
+								<Button
+									size="sm"
+									variant="ghost"
+									onclick={() => {
+										failure = null;
+										mixing = n;
+									}}
+								>
+									Ubah
+								</Button>
+								<Button size="sm" variant="ghost" onclick={() => removeCompound(n)}>Hapus</Button>
+							{/if}
+						</Table.Cell>
+					</Table.Row>
+				{/each}
+				{#if items.length + compounds.length === 0}
 					<Table.Row>
 						<Table.Cell colspan={6} class="px-2 py-4 text-center text-muted-foreground">
 							Belum ada obat.
 						</Table.Cell>
 					</Table.Row>
-				{/each}
+				{/if}
 			</Table.Body>
 		</Table.Root>
 	</div>
 	{#if editable}
 		<div class="grid gap-3 sm:grid-cols-2 sm:items-end">
-			<div>
+			<div class="flex flex-wrap gap-2">
 				<Button size="sm" variant="outline" onclick={() => openDrug(null)}>Tambah obat</Button>
+				<Button
+					size="sm"
+					variant="outline"
+					onclick={() => {
+						failure = null;
+						mixing = 'new';
+					}}
+				>
+					Tambah racikan
+				</Button>
 			</div>
+			{#if rec.inpatient}
+				<Field label="Tujuan resep" id="rx_purpose">
+					<Select id="rx_purpose" bind:value={purpose} onchange={() => (rxDirty = true)}>
+						{#each purposes as p (p)}
+							<option value={p}>{t(`prescription.purpose.${p}`)}</option>
+						{/each}
+					</Select>
+				</Field>
+			{/if}
 			<Field label="Catatan resep" id="rx_note">
 				<Input id="rx_note" bind:value={rxNote} oninput={() => (rxDirty = true)} />
 			</Field>
 		</div>
 		{#if rec.inpatient}
 			<div class="flex flex-wrap items-center gap-3">
-				<Button loading={busy} disabled={items.length === 0} onclick={submitPrescription}>
+				<Button
+					loading={busy}
+					disabled={items.length + compounds.length === 0}
+					onclick={submitPrescription}
+				>
 					Kirim resep ke farmasi
 				</Button>
 				<span class="text-sm text-muted-foreground">
@@ -260,7 +409,10 @@
 							<Badge>{t(`prescription.status.${r.status}`)}</Badge>
 						</span>
 						<span class="block">
-							{r.items.map((i) => `${i.drug_name} ${i.dose} ${i.frequency}`).join('; ')}
+							{#if r.purpose !== 'treatment'}{t(`prescription.purpose.${r.purpose}`)}:{/if}
+							{rxLines(r)
+								.map((l) => `${l.name} ${l.dose} ${l.frequency}`)
+								.join('; ')}
 						</span>
 					</li>
 				{/each}
@@ -290,7 +442,7 @@
 				</Field>
 				<Field label="Rute" id="rx_route">
 					<Select id="rx_route" bind:value={drug.route}>
-						{#each ['oral', 'topical', 'inhalation', 'ophthalmic', 'otic', 'nasal', 'rectal', 'vaginal', 'injection', 'other'] as r (r)}
+						{#each routes as r (r)}
 							<option value={r}>{t(`route.${r}`)}</option>
 						{/each}
 					</Select>
@@ -328,3 +480,18 @@
 		/>
 	</form>
 </Dialog>
+
+<CompoundDialog
+	open={mixing !== null}
+	initial={typeof mixing === 'number' ? (compounds[mixing] ?? null) : null}
+	{methods}
+	{routes}
+	search={searchDrugs}
+	error={failure}
+	{busy}
+	onclose={() => {
+		mixing = null;
+		failure = null;
+	}}
+	onsave={saveCompound}
+/>

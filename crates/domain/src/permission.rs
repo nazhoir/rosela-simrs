@@ -38,6 +38,8 @@ pub mod codes {
     pub const QUALITY_MANAGE: &str = "quality.record.manage";
     pub const PHRASE_MANAGE: &str = "emr.phrase.manage";
     pub const DIAGNOSIS_WRITE: &str = "emr.diagnosis.write";
+    pub const MEDICATION_READ: &str = "emr.medication.read";
+    pub const MEDICATION_WRITE: &str = "emr.medication.write";
     pub const PROCEDURE_WRITE: &str = "emr.procedure.write";
     pub const PRESCRIPTION_WRITE: &str = "emr.prescription.write";
     pub const ALLERGY_WRITE: &str = "emr.allergy.write";
@@ -159,6 +161,8 @@ pub mod codes {
         QUALITY_MANAGE,
         PHRASE_MANAGE,
         DIAGNOSIS_WRITE,
+        MEDICATION_READ,
+        MEDICATION_WRITE,
         PROCEDURE_WRITE,
         PRESCRIPTION_WRITE,
         ALLERGY_WRITE,

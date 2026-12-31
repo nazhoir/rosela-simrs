@@ -1,0 +1,25 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE emr.medication_dose SET cancelled_by = $3, cancelled_at = now(), cancel_reason = $4\n         WHERE facility_id = $1 AND id = $2 AND cancelled_at IS NULL RETURNING visit_id",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "visit_id",
+        "type_info": "Uuid"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid",
+        "Uuid",
+        "Text"
+      ]
+    },
+    "nullable": [
+      false
+    ]
+  },
+  "hash": "7dcc6fa4a696d7bdce91996b3093cf35057fc7868d622f6d6c9eedf87a1358d7"
+}

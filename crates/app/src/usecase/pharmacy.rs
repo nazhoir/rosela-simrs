@@ -5,12 +5,13 @@
 use super::{audit_for, lookup, validate};
 use crate::dto::{
     Dispense, DispenseInput, DispenseItemInput, DispensedBatch, DispensedItem, Drug, DrugInput,
-    DrugPrice, PatientSummary, PharmacyEntry, PharmacyPrescription, PharmacyQuery,
+    DrugPrice, DrugQuery, PatientSummary, PharmacyEntry, PharmacyPrescription, PharmacyQuery,
     PrescriptionReview, ReviewInput,
 };
 use crate::events::{Event, Topic};
 use crate::state::Tx;
 use crate::usecase::clinical::{allergy_dto, diagnosis_dto, prescription_in};
+use crate::usecase::medication::Pricer;
 use crate::usecase::patients::mask_nik;
 use crate::usecase::visits::age_on;
 use crate::{App, AppError, AppResult, RequestMeta};
@@ -23,8 +24,10 @@ use rosela_db::repo::{emr, patient};
 use rosela_domain::emr::{DrugClass, DrugForm, DrugKind, PrescriptionStatus, ReceiverRelation};
 use rosela_domain::facility::validate_code;
 use rosela_domain::ids::FacilityId;
+use rosela_domain::medication::PrescriptionPurpose;
 use rosela_domain::patient::Sex;
 use rosela_domain::permission::codes;
+use rosela_domain::visit::Payer;
 use uuid::Uuid;
 
 fn drug_dto(d: DrugRow) -> Drug {
@@ -47,6 +50,7 @@ fn drug_dto(d: DrugRow) -> Drug {
         purchase_unit: d.purchase_unit,
         per_purchase: d.per_purchase,
         high_alert: d.high_alert,
+        payers: d.payers.iter().filter_map(|p| Payer::parse(p)).collect(),
     }
 }
 
@@ -84,24 +88,24 @@ fn fill(row: &mut DrugRow, input: &DrugInput) -> AppResult<()> {
     }
     row.per_purchase = per;
     row.high_alert = input.high_alert;
+    row.payers = input.payers.iter().map(|p| p.as_str().into()).collect();
+    row.payers.sort();
+    row.payers.dedup();
     Ok(())
 }
 
-pub async fn list(
-    app: &App,
-    p: &Principal,
-    facility: Uuid,
-    query: Option<&str>,
-    all: bool,
-) -> AppResult<Vec<Drug>> {
+pub async fn list(app: &App, p: &Principal, facility: Uuid, q: &DrugQuery) -> AppResult<Vec<Drug>> {
     p.require(FacilityId(facility), codes::DRUG_READ)?;
-    let query = query.map(str::trim).filter(|q| !q.is_empty());
+    let query = q.q.as_deref().map(str::trim).filter(|q| !q.is_empty());
+    let payer = q.payer.map(Payer::as_str);
     let mut tx = app.facility_tx(facility).await?;
-    Ok(repo::list_drugs(&mut tx, facility, query, !all, 200)
-        .await?
-        .into_iter()
-        .map(drug_dto)
-        .collect())
+    Ok(
+        repo::list_drugs(&mut tx, facility, query, !q.all, payer, 200)
+            .await?
+            .into_iter()
+            .map(drug_dto)
+            .collect(),
+    )
 }
 
 pub async fn create(
@@ -134,6 +138,7 @@ pub async fn create(
         purchase_unit: None,
         per_purchase: rust_decimal::Decimal::ONE,
         high_alert: false,
+        payers: Vec::new(),
     };
     fill(&mut row, input)?;
     let mut tx = app.facility_tx(facility).await?;
@@ -182,6 +187,7 @@ fn entry_dto(w: WorkRow) -> PharmacyEntry {
         age_years: age_on(w.birth_date, w.visit_date),
         queue_code: w.queue_code,
         unit_name: w.unit_name,
+        purpose: PrescriptionPurpose::parse(&w.purpose).unwrap_or(PrescriptionPurpose::Treatment),
         prescriber_name: w.prescriber_name,
         item_count: w.item_count,
         submitted_at: w.submitted_at,
@@ -222,6 +228,9 @@ async fn load(tx: &mut Tx, facility: Uuid, id: Uuid) -> AppResult<PharmacyPrescr
     let allergies = emr::allergies_of(tx, facility, w.patient_id).await?;
     let diagnoses = emr::diagnoses_of_visit(tx, facility, w.visit_id).await?;
     let prescription = prescription_in(tx, facility, rx).await?;
+    let pricer = Pricer::of_visit(tx, facility, w.visit_id).await?;
+    let all: Vec<_> = prescription.items.iter().map(|i| i.compound_id).collect();
+    let service_fee = pricer.service_fee(&prescription.compounds, &all);
     let mut prices = Vec::new();
     for item in &prescription.items {
         if prices.iter().any(|x: &DrugPrice| x.drug_id == item.drug_id) {
@@ -232,8 +241,8 @@ async fn load(tx: &mut Tx, facility: Uuid, id: Uuid) -> AppResult<PharmacyPrescr
                 crate::usecase::stock::available_for(tx, facility, w.unit_id, d.id).await?;
             prices.push(DrugPrice {
                 drug_id: d.id,
+                price: pricer.price(tx, &d).await?,
                 unit: d.unit,
-                price: d.price,
                 available,
             });
         }
@@ -257,6 +266,7 @@ async fn load(tx: &mut Tx, facility: Uuid, id: Uuid) -> AppResult<PharmacyPrescr
                     .unwrap_or(ReceiverRelation::Other),
                 counselled: d.counselled,
                 note: d.note,
+                service_fee: d.service_fee,
                 items: items
                     .into_iter()
                     .map(|i| DispensedItem {
@@ -300,6 +310,7 @@ async fn load(tx: &mut Tx, facility: Uuid, id: Uuid) -> AppResult<PharmacyPrescr
             .collect(),
         prescription,
         prices,
+        service_fee,
         review,
         dispense,
     })
@@ -413,6 +424,7 @@ pub async fn review(
 async fn dispensed_items(
     tx: &mut Tx,
     facility: Uuid,
+    pricer: &Pricer,
     prescribed: &[PrescriptionItemRow],
     given: &[DispenseItemInput],
 ) -> AppResult<Vec<DispenseItemRow>> {
@@ -444,9 +456,9 @@ async fn dispensed_items(
             prescription_item_id: item.id,
             drug_id: drug.id,
             drug_name: item.drug_name.clone(),
-            unit: drug.unit,
             quantity: q.round_dp(2),
-            unit_price: drug.price,
+            unit_price: pricer.price(tx, &drug).await?,
+            unit: drug.unit,
             short_reason: if q < item.quantity {
                 short_reason
             } else {
@@ -486,7 +498,21 @@ pub async fn dispense(
         return Err(AppError::Conflict("pharmacy.not_reviewed"));
     }
     let prescribed = emr::items_of(&mut tx, facility, id).await?;
-    let items = dispensed_items(&mut tx, facility, &prescribed, &input.items).await?;
+    let pricer = Pricer::of_visit(&mut tx, facility, rx.visit_id).await?;
+    let items = dispensed_items(&mut tx, facility, &pricer, &prescribed, &input.items).await?;
+    let handed: Vec<Option<Uuid>> = prescribed
+        .iter()
+        .filter(|p| {
+            items
+                .iter()
+                .any(|i| i.prescription_item_id == p.id && !i.quantity.is_zero())
+        })
+        .map(|p| p.compound_id)
+        .collect();
+    let compounds: Vec<_> = prescription_in(&mut tx, facility, rx.clone())
+        .await?
+        .compounds;
+    let service_fee = pricer.service_fee(&compounds, &handed);
     if !emr::set_prescription_status(
         &mut tx,
         facility,
@@ -510,6 +536,7 @@ pub async fn dispense(
         receiver_relation: input.receiver_relation.as_str().into(),
         counselled: true,
         note,
+        service_fee,
     };
     repo::insert_dispense(&mut tx, &row, &items).await?;
     let w = repo::work_row(&mut tx, facility, id)

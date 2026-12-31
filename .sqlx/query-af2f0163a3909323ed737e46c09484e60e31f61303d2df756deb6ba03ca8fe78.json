@@ -1,0 +1,31 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE pharmacy.visit_use SET cancelled_by = $3, cancelled_at = now(), cancel_reason = $4\n         WHERE facility_id = $1 AND id = $2 AND cancelled_at IS NULL RETURNING visit_id, drug_id",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "visit_id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 1,
+        "name": "drug_id",
+        "type_info": "Uuid"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid",
+        "Uuid",
+        "Text"
+      ]
+    },
+    "nullable": [
+      false,
+      false
+    ]
+  },
+  "hash": "af2f0163a3909323ed737e46c09484e60e31f61303d2df756deb6ba03ca8fe78"
+}

@@ -23,6 +23,7 @@
 	import FormError from '#lib/components/form-error.svelte';
 	import { validate } from '#lib/forms.js';
 	import { session } from '#lib/session.svelte.js';
+	import PricingDialog from './pricing-dialog.svelte';
 
 	const facility_id = session.facilityId!;
 	const empty = {
@@ -41,7 +42,8 @@
 		manufacturer: '',
 		purchase_unit: '',
 		per_purchase: '',
-		high_alert: false
+		high_alert: false,
+		payers: [] as Schemas['Payer'][]
 	};
 	let items = $state<Schemas['Drug'][]>([]);
 	let q = $state('');
@@ -52,6 +54,7 @@
 	let errors = $state<Record<string, string>>({});
 	let failure = $state<string | null>(null);
 	let busy = $state(false);
+	let pricing = $state(false);
 	const canManage = session.can('pharmacy.drug.manage');
 
 	async function load() {
@@ -71,7 +74,7 @@
 	function add() {
 		failure = null;
 		errors = {};
-		form = { ...empty };
+		form = { ...empty, payers: [] };
 		editing = 'new';
 	}
 
@@ -95,7 +98,8 @@
 			manufacturer: d.manufacturer ?? '',
 			purchase_unit: d.purchase_unit ?? '',
 			per_purchase: Number(d.per_purchase) === 1 ? '' : String(Number(d.per_purchase)),
-			high_alert: d.high_alert
+			high_alert: d.high_alert,
+			payers: [...d.payers]
 		};
 	}
 
@@ -138,7 +142,10 @@
 <div class="flex flex-wrap items-center justify-between gap-3">
 	<h1 class="text-2xl font-extrabold">{t('nav.drugs')}</h1>
 	{#if canManage}
-		<Button onclick={add}>Tambah obat</Button>
+		<div class="flex flex-wrap gap-2">
+			<Button variant="outline" onclick={() => (pricing = true)}>Aturan harga dan biaya</Button>
+			<Button onclick={add}>Tambah obat</Button>
+		</div>
 	{/if}
 </div>
 
@@ -220,6 +227,22 @@
 			<label class="flex min-h-11 items-center gap-2 text-sm sm:col-span-2">
 				<Checkbox bind:checked={form.high_alert} /> High alert, perlu pemeriksaan ganda sebelum diberikan
 			</label>
+			<Field label="Hanya untuk cara bayar" id="payers" hint="Kosongkan bila untuk semua pasien.">
+				<div id="payers" class="flex flex-wrap gap-4 text-sm">
+					{#each ['self_pay', 'bpjs'] as const as p (p)}
+						<label class="flex items-center gap-2">
+							<Checkbox
+								bind:checked={
+									() => form.payers.includes(p),
+									(on) =>
+										(form.payers = on ? [...form.payers, p] : form.payers.filter((x) => x !== p))
+								}
+							/>
+							{t(`payer.${p}`)}
+						</label>
+					{/each}
+				</div>
+			</Field>
 		</div>
 		<FormActions
 			label={editing === 'new' ? t('action.add') : t('action.save')}
@@ -249,6 +272,7 @@
 			<Table.Cell class="px-3 py-2">
 				<span class="font-medium">{d.name} {d.strength ?? ''}</span>
 				{#if d.high_alert}<Badge tone="danger">High alert</Badge>{/if}
+				{#each d.payers as p (p)}<Badge>{t(`payer.${p}`)}</Badge>{/each}
 				{#if d.generic_name}<span class="block text-xs text-muted-foreground">
 						{d.generic_name}
 					</span>{/if}
@@ -273,3 +297,7 @@
 		{/snippet}
 	</DataTable>
 </Card>
+
+{#if canManage}
+	<PricingDialog bind:open={pricing} />
+{/if}

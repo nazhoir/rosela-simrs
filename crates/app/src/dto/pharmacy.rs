@@ -4,6 +4,7 @@
 
 use super::{Allergy, Diagnosis, PatientSummary, Prescription, iso_date};
 use rosela_domain::emr::{PrescriptionStatus, ReceiverRelation};
+use rosela_domain::medication::PrescriptionPurpose;
 use rosela_domain::patient::Sex;
 use rust_decimal::Decimal;
 use serde::{Deserialize, Serialize};
@@ -14,7 +15,7 @@ use uuid::Uuid;
 #[derive(Debug, Deserialize, IntoParams)]
 #[into_params(parameter_in = Query)]
 pub struct PharmacyQuery {
-    /// Day of the visits (`YYYY-MM-DD`); today in the facility's time zone by default.
+    /// Day the prescriptions were sent (`YYYY-MM-DD`); today in the facility's time zone by default.
     #[serde(default, with = "iso_date::option")]
     #[param(value_type = Option<String>, format = Date)]
     pub date: Option<Date>,
@@ -34,6 +35,7 @@ pub struct PharmacyEntry {
     pub age_years: i32,
     pub queue_code: String,
     pub unit_name: String,
+    pub purpose: PrescriptionPurpose,
     pub prescriber_name: String,
     pub item_count: i64,
     #[serde(with = "time::serde::rfc3339::option")]
@@ -101,6 +103,10 @@ pub struct Dispense {
     pub receiver_relation: ReceiverRelation,
     pub counselled: bool,
     pub note: Option<String>,
+    /// Embalase, tuslah and the fees of compounding.
+    #[schema(value_type = String, example = "1500.00")]
+    #[serde(with = "rust_decimal::serde::str")]
+    pub service_fee: Decimal,
     pub items: Vec<DispensedItem>,
 }
 
@@ -136,8 +142,14 @@ pub struct PharmacyPrescription {
     /// Diagnoses still in force, for the clinical check.
     pub diagnoses: Vec<Diagnosis>,
     pub prescription: Prescription,
-    /// Current price of each drug, by drug id, for the handover total.
+    /// Current price of each drug for this patient, by drug id, for the
+    /// handover total.
     pub prices: Vec<DrugPrice>,
+    /// Embalase, tuslah and the fees of compounding when everything is
+    /// handed over.
+    #[schema(value_type = String, example = "1500.00")]
+    #[serde(with = "rust_decimal::serde::str")]
+    pub service_fee: Decimal,
     pub review: Option<PrescriptionReview>,
     pub dispense: Option<Dispense>,
 }

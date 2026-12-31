@@ -1671,6 +1671,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/facilities/{facility_id}/doses/{dose_id}/cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Cancel a dose recorded by mistake */
+        post: operations["cancelDose"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/facilities/{facility_id}/drugs": {
         parameters: {
             query?: never;
@@ -1681,6 +1698,23 @@ export interface paths {
         get: operations["listDrugs"];
         put?: never;
         post: operations["createDrug"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/facilities/{facility_id}/drugs-used/{use_id}/cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Cancel goods used and put them back */
+        post: operations["cancelDrugUse"];
         delete?: never;
         options?: never;
         head?: never;
@@ -3811,6 +3845,24 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/facilities/{facility_id}/pharmacy/pricing": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** What decides the price of a drug */
+        get: operations["getDrugPricing"];
+        /** Change what decides the price of a drug */
+        put: operations["saveDrugPricing"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/facilities/{facility_id}/pharmacy/receipts": {
         parameters: {
             query?: never;
@@ -5586,6 +5638,57 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/facilities/{facility_id}/visits/{visit_id}/doses": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Record a dose given to the patient, or why it was not */
+        post: operations["recordDose"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/facilities/{facility_id}/visits/{visit_id}/drug-returns": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Take drugs back from the ward */
+        post: operations["returnDrugs"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/facilities/{facility_id}/visits/{visit_id}/drugs-used": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Record goods used for a patient without a prescription */
+        post: operations["useDrugs"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/facilities/{facility_id}/visits/{visit_id}/finish": {
         parameters: {
             query?: never;
@@ -5701,6 +5804,23 @@ export interface paths {
         put?: never;
         /** Orders the examination of a specimen */
         post: operations["orderStudy"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/facilities/{facility_id}/visits/{visit_id}/medication": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The drugs of a visit, the doses given, goods used and returns */
+        get: operations["getVisitMedication"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -7437,6 +7557,9 @@ export interface components {
         CancelBookingInput: {
             reason: string;
         };
+        CancelEntry: {
+            reason: string;
+        };
         CancelOrderInput: {
             reason: string;
         };
@@ -7880,6 +8003,48 @@ export interface components {
         };
         /** @enum {string} */
         CollectionStatus: "draft" | "approved" | "cancelled";
+        /** @description Several drugs mixed into capsules, powders or a pot (racikan). */
+        Compound: {
+            dose: string;
+            frequency: string;
+            /** Format: uuid */
+            id: string;
+            instructions?: string | null;
+            method: string;
+            name: string;
+            /** @example 12 */
+            quantity: string;
+            route: components["schemas"]["Route"];
+            unit: string;
+        };
+        CompoundingMethod: {
+            /**
+             * @description For each compounded drug.
+             * @example 150000.00
+             */
+            fee: string;
+            name: string;
+            /** @description What comes out of it, such as a capsule. */
+            unit: string;
+        };
+        CompoundingMethodInput: {
+            /** @example 150000.00 */
+            fee: string;
+            name: string;
+            unit: string;
+        };
+        CompoundInput: {
+            dose: string;
+            frequency: string;
+            instructions?: string | null;
+            items: components["schemas"]["IngredientInput"][];
+            method: string;
+            name: string;
+            /** @example 12 */
+            quantity: string;
+            route: components["schemas"]["Route"];
+            unit: string;
+        };
         ConnectionCheck: {
             detail?: string | null;
             ok: boolean;
@@ -8273,6 +8438,11 @@ export interface components {
             note?: string | null;
             received_by: string;
             receiver_relation: components["schemas"]["ReceiverRelation"];
+            /**
+             * @description Embalase, tuslah and the fees of compounding.
+             * @example 1500.00
+             */
+            service_fee: string;
         };
         DispensedBatch: {
             batch_no: string;
@@ -8340,6 +8510,61 @@ export interface components {
             /** Format: date-time */
             time_of_death?: string | null;
         };
+        Dose: {
+            cancel_reason?: string | null;
+            /** Format: date-time */
+            cancelled_at?: string | null;
+            checked_by_name?: string | null;
+            dose: string;
+            drug_name: string;
+            /** Format: date-time */
+            given_at: string;
+            /** Format: uuid */
+            id: string;
+            note?: string | null;
+            /** @example 150000.00 */
+            quantity: string;
+            recorded_by_name: string;
+            route: components["schemas"]["Route"];
+            status: components["schemas"]["DoseStatus"];
+        };
+        DoseInput: {
+            /**
+             * Format: uuid
+             * @description The employee who checked a high alert drug.
+             */
+            checked_by?: string | null;
+            /**
+             * Format: uuid
+             * @description or a compounded one.
+             */
+            compound_id?: string | null;
+            /**
+             * Format: uuid
+             * @description Either a drug handed over
+             */
+            dispense_item_id?: string | null;
+            /** @description As prescribed when left out. */
+            dose?: string | null;
+            /**
+             * Format: date-time
+             * @description Now when left out.
+             */
+            given_at?: string | null;
+            /** @description Required when the dose was not given. */
+            note?: string | null;
+            /**
+             * @description Units taken from what the patient has; required when given.
+             * @example 150000.00
+             */
+            quantity?: string | null;
+            status: components["schemas"]["DoseStatus"];
+        };
+        /**
+         * @description What became of one dose.
+         * @enum {string}
+         */
+        DoseStatus: "given" | "held" | "refused" | "missed";
         Drug: {
             category?: string | null;
             code: string;
@@ -8360,6 +8585,8 @@ export interface components {
              */
             min_stock: string;
             name: string;
+            /** @description Who it may be prescribed to; empty for everyone. */
+            payers: components["schemas"]["Payer"][];
             /**
              * @description How many units make one purchase unit.
              * @example 100
@@ -8430,6 +8657,7 @@ export interface components {
             /** @example 100 */
             min_stock?: string | null;
             name: string;
+            payers?: components["schemas"]["Payer"][];
             /** @example 100 */
             per_purchase?: string | null;
             /** @example 1500.00 */
@@ -8455,6 +8683,62 @@ export interface components {
             /** @example 350.00 */
             price: string;
             unit: string;
+        };
+        /** @description Whatever is left out fits everything; the most precise rule counts. */
+        DrugPriceRule: {
+            basis: components["schemas"]["PriceBasis"];
+            care?: null | components["schemas"]["PriceCare"];
+            care_class?: null | components["schemas"]["CareClass"];
+            drug_kind?: null | components["schemas"]["DrugKind"];
+            payer?: null | components["schemas"]["Payer"];
+            /**
+             * @description Added to the basis; below zero takes off.
+             * @example 150000.00
+             */
+            percent: string;
+        };
+        DrugPriceRuleInput: {
+            basis: components["schemas"]["PriceBasis"];
+            care?: null | components["schemas"]["PriceCare"];
+            care_class?: null | components["schemas"]["CareClass"];
+            drug_kind?: null | components["schemas"]["DrugKind"];
+            payer?: null | components["schemas"]["Payer"];
+            /** @example 150000.00 */
+            percent: string;
+        };
+        /** @description What a drug costs and what the pharmacy charges on top. */
+        DrugPricing: {
+            methods: components["schemas"]["CompoundingMethod"][];
+            /**
+             * @description Embalase, for each drug handed over.
+             * @example 150000.00
+             */
+            packaging_fee: string;
+            /**
+             * @description Prices go up to a multiple of this; 0 keeps them.
+             * @example 150000.00
+             */
+            round_to: string;
+            rules: components["schemas"]["DrugPriceRule"][];
+            /**
+             * @description Tuslah, for each drug handed over.
+             * @example 150000.00
+             */
+            service_fee: string;
+        };
+        DrugPricingInput: {
+            methods?: components["schemas"]["CompoundingMethodInput"][];
+            /** @example 150000.00 */
+            packaging_fee: string;
+            /** @example 150000.00 */
+            round_to: string;
+            rules?: components["schemas"]["DrugPriceRuleInput"][];
+            /** @example 150000.00 */
+            service_fee: string;
+        };
+        DrugReturnInput: {
+            items?: components["schemas"]["ReturnedItem"][];
+            reason: string;
         };
         /** @enum {string} */
         Education: "none" | "primary" | "junior_high" | "senior_high" | "diploma" | "bachelor" | "master" | "doctorate";
@@ -9335,6 +9619,37 @@ export interface components {
          * @enum {string}
          */
         GuarantorKind: "insurance" | "company" | "government" | "other";
+        /** @description A drug the pharmacy handed over, or a compounded one. */
+        HandedDrug: {
+            /** Format: uuid */
+            compound_id?: string | null;
+            /**
+             * Format: uuid
+             * @description The drug, or none for a compounded one.
+             */
+            dispense_item_id?: string | null;
+            /** Format: date-time */
+            dispensed_at: string;
+            dose: string;
+            frequency: string;
+            /** @example 150000.00 */
+            given: string;
+            /** @description Needs a second person to check it. */
+            high_alert: boolean;
+            instructions?: string | null;
+            /** @example 150000.00 */
+            left: string;
+            /** @description How it was compounded. */
+            method?: string | null;
+            name: string;
+            purpose: components["schemas"]["PrescriptionPurpose"];
+            /** @example 150000.00 */
+            quantity: string;
+            /** @example 150000.00 */
+            returned: string;
+            route: components["schemas"]["Route"];
+            unit: string;
+        };
         Health: {
             status: string;
             version: string;
@@ -9368,6 +9683,18 @@ export interface components {
             revenue_total: string;
             /** Format: date */
             to: string;
+        };
+        /** @description A drug that goes into a compounded one. */
+        IngredientInput: {
+            /** Format: uuid */
+            drug_id: string;
+            /** @description "1/2 tablet", "50 mg" */
+            per_unit: string;
+            /**
+             * @description Units taken for the whole compound.
+             * @example 6
+             */
+            quantity: string;
         };
         InpatientReport: {
             /** Format: int64 */
@@ -10449,6 +10776,8 @@ export interface components {
                  */
                 min_stock: string;
                 name: string;
+                /** @description Who it may be prescribed to; empty for everyone. */
+                payers: components["schemas"]["Payer"][];
                 /**
                  * @description How many units make one purchase unit.
                  * @example 100
@@ -11122,6 +11451,7 @@ export interface components {
                 prescriber_name: string;
                 /** Format: uuid */
                 prescription_id: string;
+                purpose: components["schemas"]["PrescriptionPurpose"];
                 queue_code: string;
                 /** Format: date-time */
                 reviewed_at?: string | null;
@@ -12281,7 +12611,7 @@ export interface components {
          * @description One line of the stock ledger (kartu stok).
          * @enum {string}
          */
-        MovementKind: "receipt" | "transfer_out" | "transfer_in" | "dispense" | "adjustment" | "grant" | "issue" | "disposal" | "supplier_return";
+        MovementKind: "receipt" | "transfer_out" | "transfer_in" | "dispense" | "adjustment" | "grant" | "issue" | "disposal" | "supplier_return" | "visit_use" | "patient_return";
         /**
          * @description What the signed-in employee sees: today's shift, the attendance they
          *     have not clocked out of, recent attendance and their leave.
@@ -12998,6 +13328,7 @@ export interface components {
             prescriber_name: string;
             /** Format: uuid */
             prescription_id: string;
+            purpose: components["schemas"]["PrescriptionPurpose"];
             queue_code: string;
             /** Format: date-time */
             reviewed_at?: string | null;
@@ -13018,9 +13349,18 @@ export interface components {
             entry: components["schemas"]["PharmacyEntry"];
             patient: components["schemas"]["PatientSummary"];
             prescription: components["schemas"]["Prescription"];
-            /** @description Current price of each drug, by drug id, for the handover total. */
+            /**
+             * @description Current price of each drug for this patient, by drug id, for the
+             *     handover total.
+             */
             prices: components["schemas"]["DrugPrice"][];
             review?: null | components["schemas"]["PrescriptionReview"];
+            /**
+             * @description Embalase, tuslah and the fees of compounding when everything is
+             *     handed over.
+             * @example 1500.00
+             */
+            service_fee: string;
         };
         /** @description A phrase or template that the facility keeps for its forms. */
         Phrase: {
@@ -13261,12 +13601,15 @@ export interface components {
          */
         PractitionerKind: "doctor" | "specialist" | "dentist" | "nurse" | "midwife" | "pharmacist" | "other";
         Prescription: {
+            compounds: components["schemas"]["Compound"][];
             /** Format: date-time */
             created_at: string;
             /** Format: uuid */
             id: string;
+            /** @description Every drug, those that go into a compounded one included. */
             items: components["schemas"]["PrescriptionItem"][];
             note?: string | null;
+            purpose: components["schemas"]["PrescriptionPurpose"];
             status: components["schemas"]["PrescriptionStatus"];
             /** Format: date-time */
             submitted_at?: string | null;
@@ -13275,10 +13618,17 @@ export interface components {
         };
         /** @description The whole draft prescription; items replace the earlier list. */
         PrescriptionInput: {
+            compounds?: components["schemas"]["CompoundInput"][];
             items: components["schemas"]["PrescriptionItemInput"][];
             note?: string | null;
+            purpose?: null | components["schemas"]["PrescriptionPurpose"];
         };
         PrescriptionItem: {
+            /**
+             * Format: uuid
+             * @description The compounded drug it goes into.
+             */
+            compound_id?: string | null;
             dose: string;
             /** Format: uuid */
             drug_id: string;
@@ -13287,6 +13637,8 @@ export interface components {
             /** Format: uuid */
             id: string;
             instructions?: string | null;
+            /** @description How much of it goes into one unit of the compounded drug. */
+            per_unit?: string | null;
             /** @example 30 */
             quantity: string;
             route: components["schemas"]["Route"];
@@ -13303,6 +13655,8 @@ export interface components {
             quantity: string;
             route: components["schemas"]["Route"];
         };
+        /** @enum {string} */
+        PrescriptionPurpose: "treatment" | "ward_stock" | "discharge";
         PrescriptionReview: {
             note?: string | null;
             /** Format: date-time */
@@ -13314,6 +13668,13 @@ export interface components {
          * @enum {string}
          */
         PrescriptionStatus: "draft" | "submitted" | "reviewed" | "dispensed" | "cancelled";
+        /** @enum {string} */
+        PriceBasis: "list" | "cost";
+        /**
+         * @description The kind of care a price rule is for.
+         * @enum {string}
+         */
+        PriceCare: "outpatient" | "emergency" | "inpatient" | "sale";
         /** @enum {string} */
         Priority: "routine" | "urgent";
         Procedure: {
@@ -13812,6 +14173,23 @@ export interface components {
         ResultsInput: {
             correction_reason?: string | null;
             items: components["schemas"]["ResultInput"][];
+        };
+        ReturnedDrug: {
+            /** Format: date-time */
+            created_at: string;
+            created_by_name: string;
+            drug_name: string;
+            number: string;
+            /** @example 150000.00 */
+            quantity: string;
+            reason: string;
+            unit: string;
+        };
+        ReturnedItem: {
+            /** Format: uuid */
+            dispense_item_id: string;
+            /** @example 150000.00 */
+            quantity: string;
         };
         ReverseInput: {
             /**
@@ -15219,6 +15597,33 @@ export interface components {
         };
         /** @enum {string} */
         Urgency: "elective" | "urgent" | "emergency";
+        UsedDrug: {
+            cancel_reason?: string | null;
+            /** Format: date-time */
+            cancelled_at?: string | null;
+            drug_name: string;
+            /** Format: uuid */
+            id: string;
+            note?: string | null;
+            /** @example 150000.00 */
+            quantity: string;
+            unit: string;
+            /** @example 150000.00 */
+            unit_price: string;
+            /** Format: date-time */
+            used_at: string;
+            used_by_name: string;
+        };
+        UsedItem: {
+            /** Format: uuid */
+            drug_id: string;
+            /** @example 150000.00 */
+            quantity: string;
+        };
+        UseInput: {
+            items?: components["schemas"]["UsedItem"][];
+            note?: string | null;
+        };
         UserInfo: {
             name?: string | null;
             preferred_username?: string | null;
@@ -15296,6 +15701,19 @@ export interface components {
         };
         VisitCancel: {
             reason: string;
+        };
+        /** @description The drugs of a visit and what became of them. */
+        VisitMedication: {
+            /** @description Goods can be used and returned: the visit is not paid yet. */
+            can_bill: boolean;
+            /** @description Doses can be recorded: the visit is open or just ended. */
+            can_record: boolean;
+            /** @description Newest first. */
+            doses: components["schemas"]["Dose"][];
+            drugs: components["schemas"]["HandedDrug"][];
+            returned: components["schemas"]["ReturnedDrug"][];
+            /** @description Goods used without a prescription. */
+            used: components["schemas"]["UsedDrug"][];
         };
         /** @enum {string} */
         VisitSource: "desk" | "kiosk" | "mobile_jkn" | "import";
@@ -19450,11 +19868,71 @@ export interface operations {
             };
         };
     };
+    cancelDose: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                dose_id: string;
+                facility_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CancelEntry"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VisitMedication"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
     listDrugs: {
         parameters: {
             query?: {
                 /** @description Include drugs that are no longer used. */
                 all?: boolean;
+                /** @description Only drugs that may be prescribed to a patient of this payer. */
+                payer?: components["schemas"]["Payer"];
                 q?: string;
             };
             header?: never;
@@ -19504,6 +19982,64 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Drug"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    cancelDrugUse: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                facility_id: string;
+                use_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CancelEntry"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VisitMedication"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
                 };
             };
             409: {
@@ -25653,7 +26189,7 @@ export interface operations {
     listPharmacyPrescriptions: {
         parameters: {
             query?: {
-                /** @description Day of the visits (`YYYY-MM-DD`); today in the facility's time zone by default. */
+                /** @description Day the prescriptions were sent (`YYYY-MM-DD`); today in the facility's time zone by default. */
                 date?: string;
                 status?: components["schemas"]["PrescriptionStatus"];
             };
@@ -25788,6 +26324,84 @@ export interface operations {
                 };
             };
             404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    getDrugPricing: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                facility_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DrugPricing"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    saveDrugPricing: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                facility_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DrugPricingInput"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DrugPricing"];
+                };
+            };
+            403: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -30861,6 +31475,180 @@ export interface operations {
             };
         };
     };
+    recordDose: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                facility_id: string;
+                visit_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DoseInput"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VisitMedication"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    returnDrugs: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                facility_id: string;
+                visit_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DrugReturnInput"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VisitMedication"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    useDrugs: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                facility_id: string;
+                visit_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UseInput"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VisitMedication"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
     finishVisit: {
         parameters: {
             query?: never;
@@ -31234,6 +32022,44 @@ export interface operations {
                 };
             };
             422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    getVisitMedication: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                facility_id: string;
+                visit_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VisitMedication"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            404: {
                 headers: {
                     [name: string]: unknown;
                 };

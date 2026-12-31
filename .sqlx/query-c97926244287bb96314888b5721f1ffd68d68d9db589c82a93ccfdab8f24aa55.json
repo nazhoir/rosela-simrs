@@ -1,0 +1,23 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT visit_id AS \"visit_id!\" FROM (\n               SELECT visit_id FROM emr.medication_dose WHERE facility_id = $1 AND id = $2\n               UNION ALL\n               SELECT visit_id FROM pharmacy.visit_use WHERE facility_id = $1 AND id = $2) x",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "visit_id!",
+        "type_info": "Uuid"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      null
+    ]
+  },
+  "hash": "c97926244287bb96314888b5721f1ffd68d68d9db589c82a93ccfdab8f24aa55"
+}

@@ -1,0 +1,89 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT k.id, rx.purpose, k.name, k.method, k.unit, k.dose, k.frequency, k.route,\n                  k.instructions, d.dispensed_at, k.quantity,\n                  (SELECT coalesce(sum(m.quantity), 0) FROM emr.medication_dose m\n                   WHERE m.compound_id = k.id AND m.cancelled_at IS NULL) AS \"given!\"\n           FROM pharmacy.dispense d\n           JOIN emr.prescription rx ON rx.id = d.prescription_id\n           JOIN emr.prescription_compound k ON k.prescription_id = rx.id AND k.removed_at IS NULL\n           WHERE d.facility_id = $1 AND d.visit_id = $2\n           ORDER BY d.dispensed_at DESC, k.position",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 1,
+        "name": "purpose",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 2,
+        "name": "name",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 3,
+        "name": "method",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 4,
+        "name": "unit",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 5,
+        "name": "dose",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 6,
+        "name": "frequency",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 7,
+        "name": "route",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 8,
+        "name": "instructions",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 9,
+        "name": "dispensed_at",
+        "type_info": "Timestamptz"
+      },
+      {
+        "ordinal": 10,
+        "name": "quantity",
+        "type_info": "Numeric"
+      },
+      {
+        "ordinal": 11,
+        "name": "given!",
+        "type_info": "Numeric"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      true,
+      false,
+      false,
+      null
+    ]
+  },
+  "hash": "8ad573f56a3ed3b8f1147db5d6a674d8be4a9bdb30e53c981ad6f252095f1dec"
+}

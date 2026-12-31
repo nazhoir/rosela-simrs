@@ -917,6 +917,7 @@ pub const DATASETS: &[Dataset] = &[
         from: of_visit!(
             "pharmacy.dispense_item it JOIN pharmacy.dispense ds ON ds.id = it.dispense_id
              JOIN visit.visit v ON v.id = ds.visit_id
+             JOIN emr.prescription_item pi ON pi.id = it.prescription_item_id
              JOIN emr.prescription rx ON rx.id = ds.prescription_id
              LEFT JOIN pharmacy.drug dr ON dr.id = it.drug_id
              LEFT JOIN iam.user_employee ue ON ue.user_id = rx.prescriber_id AND ue.facility_id = rx.facility_id
@@ -959,6 +960,18 @@ pub const DATASETS: &[Dataset] = &[
                         "other",
                     ],
                 ),
+                coded(
+                    "purpose",
+                    "rx.purpose",
+                    "prescription.purpose",
+                    &["treatment", "ward_stock", "discharge"],
+                ),
+                coded(
+                    "compounded",
+                    "CASE WHEN pi.compound_id IS NULL THEN 'no' ELSE 'yes' END",
+                    "report.yes_no",
+                    YES_NO,
+                ),
                 text("requested_by", "req.full_name"),
             ],
             VISIT,
@@ -988,6 +1001,78 @@ pub const DATASETS: &[Dataset] = &[
         clinical: true,
     },
     Dataset {
+        code: "drugs_used",
+        from: of_visit!(
+            "pharmacy.visit_use x JOIN visit.visit v ON v.id = x.visit_id
+             JOIN pharmacy.drug dr ON dr.id = x.drug_id"
+        ),
+        facility: "x.facility_id",
+        day: "(x.used_at AT TIME ZONE f.time_zone)::date",
+        at: Some("x.used_at"),
+        only: "x.cancelled_at IS NULL",
+        dimensions: &[
+            DRUG_ITEM,
+            &[
+                text("drug", "x.drug_name"),
+                text(
+                    "recorded_by",
+                    "(SELECT a.display_name FROM iam.user_account a WHERE a.id = x.used_by)",
+                ),
+            ],
+            VISIT,
+            PATIENT,
+        ],
+        measures: &[
+            measure("quantity", "sum(x.quantity)", Unit::Quantity),
+            measure("lines", "count(*)", Unit::Count),
+            PATIENTS,
+            measure("sales", "sum(x.quantity * x.unit_price)", Unit::Money),
+        ],
+        audience: Audience::Pharmacy,
+        clinical: true,
+    },
+    Dataset {
+        code: "doses",
+        from: of_visit!(
+            "emr.medication_dose x JOIN visit.visit v ON v.id = x.visit_id
+             LEFT JOIN core.employee chk ON chk.id = x.checked_by"
+        ),
+        facility: "x.facility_id",
+        day: "(x.given_at AT TIME ZONE f.time_zone)::date",
+        at: Some("x.given_at"),
+        only: "x.cancelled_at IS NULL",
+        dimensions: &[
+            &[
+                text("drug", "x.drug_name"),
+                coded(
+                    "dose_status",
+                    "x.status",
+                    "dose.status",
+                    &["given", "held", "refused", "missed"],
+                ),
+                text(
+                    "recorded_by",
+                    "(SELECT a.display_name FROM iam.user_account a WHERE a.id = x.recorded_by)",
+                ),
+                text("checked_by", "chk.full_name"),
+                text("reason", "CASE WHEN x.status <> 'given' THEN x.note END"),
+            ],
+            VISIT,
+            PATIENT,
+        ],
+        measures: &[
+            measure("doses", "count(*)", Unit::Count),
+            PATIENTS,
+            measure(
+                "doses_not_given",
+                "count(*) FILTER (WHERE x.status <> 'given')",
+                Unit::Count,
+            ),
+        ],
+        audience: Audience::Statistics,
+        clinical: true,
+    },
+    Dataset {
         code: "stock",
         from: "pharmacy.stock_movement m
                JOIN core.facility f ON f.id = m.facility_id
@@ -1004,7 +1089,7 @@ pub const DATASETS: &[Dataset] = &[
                 "movement",
                 "m.kind",
                 "movement.kind",
-                &["receipt", "transfer_out", "transfer_in", "dispense", "adjustment", "grant", "issue", "disposal", "supplier_return"],
+                &["receipt", "transfer_out", "transfer_in", "dispense", "adjustment", "grant", "issue", "disposal", "supplier_return", "visit_use", "patient_return"],
             ),
             text(
                 "recorded_by",

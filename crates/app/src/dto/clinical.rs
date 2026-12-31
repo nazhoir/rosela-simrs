@@ -7,6 +7,8 @@ use rosela_domain::emr::{
     AllergySeverity, CaseStatus, DiagnosisKind, DrugClass, DrugForm, DrugKind, NoteStatus,
     PrescriptionStatus, Route,
 };
+use rosela_domain::medication::PrescriptionPurpose;
+use rosela_domain::visit::Payer;
 use rust_decimal::Decimal;
 use serde::{Deserialize, Serialize};
 use time::{Date, OffsetDateTime};
@@ -197,6 +199,8 @@ pub struct Drug {
     pub per_purchase: Decimal,
     /// Needs a second check before it is given.
     pub high_alert: bool,
+    /// Who it may be prescribed to; empty for everyone.
+    pub payers: Vec<Payer>,
 }
 
 #[derive(Debug, Deserialize, ToSchema)]
@@ -235,6 +239,8 @@ pub struct DrugInput {
     pub per_purchase: Option<Decimal>,
     #[serde(default)]
     pub high_alert: bool,
+    #[serde(default)]
+    pub payers: Vec<Payer>,
 }
 
 fn active() -> bool {
@@ -248,6 +254,8 @@ pub struct DrugQuery {
     /// Include drugs that are no longer used.
     #[serde(default)]
     pub all: bool,
+    /// Only drugs that may be prescribed to a patient of this payer.
+    pub payer: Option<Payer>,
 }
 
 #[derive(Debug, Serialize, ToSchema)]
@@ -262,6 +270,26 @@ pub struct PrescriptionItem {
     #[serde(with = "rust_decimal::serde::str")]
     pub quantity: Decimal,
     pub instructions: Option<String>,
+    /// The compounded drug it goes into.
+    pub compound_id: Option<Uuid>,
+    /// How much of it goes into one unit of the compounded drug.
+    pub per_unit: Option<String>,
+}
+
+/// Several drugs mixed into capsules, powders or a pot (racikan).
+#[derive(Debug, Serialize, ToSchema)]
+pub struct Compound {
+    pub id: Uuid,
+    pub name: String,
+    pub method: String,
+    #[schema(value_type = String, example = "12")]
+    #[serde(with = "rust_decimal::serde::str")]
+    pub quantity: Decimal,
+    pub unit: String,
+    pub dose: String,
+    pub frequency: String,
+    pub route: Route,
+    pub instructions: Option<String>,
 }
 
 #[derive(Debug, Serialize, ToSchema)]
@@ -269,8 +297,11 @@ pub struct Prescription {
     pub id: Uuid,
     pub visit_id: Uuid,
     pub status: PrescriptionStatus,
+    pub purpose: PrescriptionPurpose,
     pub note: Option<String>,
+    /// Every drug, those that go into a compounded one included.
     pub items: Vec<PrescriptionItem>,
+    pub compounds: Vec<Compound>,
     #[serde(with = "time::serde::rfc3339")]
     pub created_at: OffsetDateTime,
     #[serde(with = "time::serde::rfc3339::option")]
@@ -292,10 +323,43 @@ pub struct PrescriptionItemInput {
     pub instructions: Option<String>,
 }
 
+#[derive(Debug, Deserialize, ToSchema)]
+pub struct CompoundInput {
+    pub name: String,
+    pub method: String,
+    #[schema(value_type = String, example = "12")]
+    #[serde(with = "rust_decimal::serde::str")]
+    pub quantity: Decimal,
+    pub unit: String,
+    pub dose: String,
+    pub frequency: String,
+    pub route: Route,
+    #[serde(default)]
+    pub instructions: Option<String>,
+    pub items: Vec<IngredientInput>,
+}
+
+/// A drug that goes into a compounded one.
+#[derive(Debug, Deserialize, ToSchema)]
+pub struct IngredientInput {
+    pub drug_id: Uuid,
+    /// "1/2 tablet", "50 mg"
+    pub per_unit: String,
+    /// Units taken for the whole compound.
+    #[schema(value_type = String, example = "6")]
+    #[serde(with = "rust_decimal::serde::str")]
+    pub quantity: Decimal,
+}
+
 /// The whole draft prescription; items replace the earlier list.
 #[derive(Debug, Deserialize, ToSchema)]
 pub struct PrescriptionInput {
     pub items: Vec<PrescriptionItemInput>,
+    #[serde(default)]
+    pub compounds: Vec<CompoundInput>,
+    /// Treatment when left out; anything else is for inpatients.
+    #[serde(default)]
+    pub purpose: Option<PrescriptionPurpose>,
     #[serde(default)]
     pub note: Option<String>,
 }

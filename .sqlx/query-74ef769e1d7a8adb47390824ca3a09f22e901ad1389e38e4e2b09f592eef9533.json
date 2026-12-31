@@ -1,0 +1,41 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT v.payer,\n                  EXISTS (SELECT FROM inpatient.admission a WHERE a.visit_id = v.id) AS \"admitted!\",\n                  EXISTS (SELECT FROM emergency.arrival e WHERE e.visit_id = v.id) AS \"emergency!\",\n                  (SELECT s.care_class FROM inpatient.bed_stay s WHERE s.visit_id = v.id\n                   ORDER BY s.started_at DESC LIMIT 1) AS care_class\n           FROM visit.visit v WHERE v.facility_id = $1 AND v.id = $2",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "payer",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 1,
+        "name": "admitted!",
+        "type_info": "Bool"
+      },
+      {
+        "ordinal": 2,
+        "name": "emergency!",
+        "type_info": "Bool"
+      },
+      {
+        "ordinal": 3,
+        "name": "care_class",
+        "type_info": "Text"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false,
+      null,
+      null,
+      null
+    ]
+  },
+  "hash": "74ef769e1d7a8adb47390824ca3a09f22e901ad1389e38e4e2b09f592eef9533"
+}

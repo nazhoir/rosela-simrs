@@ -139,7 +139,9 @@ pub async fn procedure_charges(
     .await
 }
 
-/// Drugs handed over for a visit, at the price of the handover.
+/// Drugs handed over for a visit and not given back, at the price of the
+/// handover, with the fees of the pharmacy, and goods used without a
+/// prescription.
 pub async fn drug_charges(
     c: &mut PgConnection,
     facility_id: Uuid,
@@ -147,15 +149,32 @@ pub async fn drug_charges(
 ) -> sqlx::Result<Vec<Charge>> {
     sqlx::query_as!(
         Charge,
-        r#"SELECT di.id AS source_id, di.drug_name || ' (' || di.unit || ')' AS "description!",
-                  di.quantity, di.unit_price, NULL::uuid AS tariff_id, NULL::uuid AS doctor_id,
+        r#"SELECT x.source_id AS "source_id!", x.description AS "description!",
+                  x.quantity AS "quantity!", x.unit_price AS "unit_price!",
+                  NULL::uuid AS tariff_id, NULL::uuid AS doctor_id,
                   NULL::uuid AS nurse_id, NULL::uuid AS anaesthetist_id,
                   NULL::uuid AS referrer_id
-           FROM pharmacy.dispense d
-           JOIN pharmacy.dispense_item di ON di.dispense_id = d.id
-           JOIN emr.prescription_item pi ON pi.id = di.prescription_item_id
-           WHERE d.facility_id = $1 AND d.visit_id = $2 AND di.quantity > 0
-           ORDER BY pi.position"#,
+           FROM (
+               SELECT di.id AS source_id, di.drug_name || ' (' || di.unit || ')' AS description,
+                      di.quantity - coalesce((
+                          SELECT sum(r.quantity) FROM pharmacy.drug_return_item r
+                          WHERE r.dispense_item_id = di.id), 0) AS quantity,
+                      di.unit_price, d.dispensed_at AS at, pi.position
+               FROM pharmacy.dispense d
+               JOIN pharmacy.dispense_item di ON di.dispense_id = d.id
+               JOIN emr.prescription_item pi ON pi.id = di.prescription_item_id
+               WHERE d.facility_id = $1 AND d.visit_id = $2
+               UNION ALL
+               SELECT d.id, 'Embalase dan tuslah', 1, d.service_fee, d.dispensed_at, 32767
+               FROM pharmacy.dispense d
+               WHERE d.facility_id = $1 AND d.visit_id = $2 AND d.service_fee > 0
+               UNION ALL
+               SELECT u.id, u.drug_name || ' (' || u.unit || ')', u.quantity, u.unit_price,
+                      u.used_at, 1
+               FROM pharmacy.visit_use u
+               WHERE u.facility_id = $1 AND u.visit_id = $2 AND u.cancelled_at IS NULL) x
+           WHERE x.quantity > 0
+           ORDER BY x.at, x.position"#,
         facility_id,
         visit_id
     )
