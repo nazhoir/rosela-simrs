@@ -210,6 +210,24 @@ async fn claims_from_record_to_bpjs(pool: PgPool) {
         .await;
     assert_eq!(res.status, StatusCode::OK, "{}", res.body);
 
+    // A tariff that belongs in another group of the claim.
+    let res = admin
+        .send(
+            "PUT",
+            &api(&format!("tariffs/{reg}")),
+            Some(
+                json!({ "name": "Administrasi rawat jalan", "amount": "25000",
+                        "claim_category": "support" }),
+            ),
+            true,
+        )
+        .await;
+    assert_eq!(
+        res.body["tariff"]["claim_category"], "support",
+        "{}",
+        res.body
+    );
+
     // An outpatient BPJS visit with its SEP.
     let res = admin
         .post(
@@ -277,6 +295,10 @@ async fn claims_from_record_to_bpjs(pool: PgPool) {
     assert_eq!(res.body["diagnoses"], json!(["I10"]));
     assert_eq!(res.body["total"], "175000.00");
     assert_eq!(res.body["tariffs"][0]["category"], "consultation");
+    assert_eq!(
+        res.body["tariffs"][1],
+        json!({ "category": "support", "amount": "25000.00" })
+    );
     let res = coder.get(&claims).await;
     assert!(res.body["candidates"].as_array().unwrap().is_empty());
     assert_eq!(res.body["claims"].as_array().unwrap().len(), 1);
@@ -325,7 +347,8 @@ async fn claims_from_record_to_bpjs(pool: PgPool) {
         assert_eq!(data["kelas_rawat"], "3");
         assert_eq!(data["diagnosa"], "I10");
         assert_eq!(data["procedure"], "#");
-        assert_eq!(data["tarif_rs"]["konsultasi"], "175000.00");
+        assert_eq!(data["tarif_rs"]["konsultasi"], "150000.00");
+        assert_eq!(data["tarif_rs"]["penunjang"], "25000.00");
         assert_eq!(data["tarif_rs"]["kamar"], "0");
         assert_eq!(data["kode_tarif"], "CS");
         assert_eq!(data["payor_cd"], "JKN");

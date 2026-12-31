@@ -1442,7 +1442,8 @@ pub const DATASETS: &[Dataset] = &[
                      SELECT sum(ri.quantity * ri.unit_cost) / nullif(sum(ri.quantity), 0)
                          AS unit_cost
                      FROM pharmacy.receipt_item ri WHERE ri.batch_id = b.batch_id) c ON true
-                 WHERE b.dispense_item_id = it.id) spent ON true"
+                 WHERE b.dispense_item_id = it.id) spent ON true
+             LEFT JOIN pharmacy.price_setting px ON px.facility_id = ds.facility_id"
         ),
         facility: "ds.facility_id",
         day: "(ds.dispensed_at AT TIME ZONE f.time_zone)::date",
@@ -1501,6 +1502,11 @@ pub const DATASETS: &[Dataset] = &[
             ),
             PATIENTS,
             measure("sales", "sum(it.quantity * it.unit_price)", Unit::Money),
+            measure(
+                "vat",
+                "sum(it.quantity * it.unit_price * px.vat_percent / (100 + px.vat_percent))",
+                Unit::Money,
+            ),
             cost("cost", "sum(spent.cost)"),
             cost(
                 "margin",
@@ -1605,7 +1611,8 @@ pub const DATASETS: &[Dataset] = &[
                JOIN pharmacy.sale s ON s.id = x.sale_id
                JOIN core.facility f ON f.id = x.facility_id
                JOIN pharmacy.drug dr ON dr.id = x.drug_id
-               JOIN pharmacy.store st ON st.id = s.store_id",
+               JOIN pharmacy.store st ON st.id = s.store_id
+               LEFT JOIN pharmacy.price_setting px ON px.facility_id = x.facility_id",
         facility: "x.facility_id",
         day: "(x.at AT TIME ZONE f.time_zone)::date",
         at: Some("x.at"),
@@ -1644,6 +1651,11 @@ pub const DATASETS: &[Dataset] = &[
             ),
             measure("documents", "count(DISTINCT s.id)", Unit::Count),
             measure("sales", "sum(x.sales)", Unit::Money),
+            measure(
+                "vat",
+                "sum(x.sales * px.vat_percent / (100 + px.vat_percent))",
+                Unit::Money,
+            ),
             cost("cost", "sum(x.cost)"),
             cost("margin", "sum(x.sales) - sum(x.cost)"),
         ],
@@ -1749,7 +1761,8 @@ pub const DATASETS: &[Dataset] = &[
                JOIN core.facility f ON f.id = ri.facility_id
                JOIN pharmacy.drug dr ON dr.id = ri.drug_id
                JOIN pharmacy.store st ON st.id = rc.store_id
-               LEFT JOIN pharmacy.supplier su ON su.id = rc.supplier_id",
+               LEFT JOIN pharmacy.supplier su ON su.id = rc.supplier_id
+               LEFT JOIN pharmacy.price_setting px ON px.facility_id = ri.facility_id",
         facility: "ri.facility_id",
         day: "(rc.received_at AT TIME ZONE f.time_zone)::date",
         at: Some("rc.received_at"),
@@ -1770,6 +1783,10 @@ pub const DATASETS: &[Dataset] = &[
             measure("quantity", "sum(ri.quantity)", Unit::Quantity),
             measure("documents", "count(DISTINCT rc.id)", Unit::Count),
             cost("cost", "sum(ri.quantity * ri.unit_cost)"),
+            cost(
+                "vat",
+                "sum(ri.quantity * ri.unit_cost * px.vat_percent / (100 + px.vat_percent))",
+            ),
         ],
         audience: Audience::Pharmacy,
         clinical: false,
@@ -1860,7 +1877,8 @@ pub const DATASETS: &[Dataset] = &[
         code: "income",
         from: of_visit!(
             "billing.invoice_line l JOIN billing.invoice inv ON inv.id = l.invoice_id
-             JOIN visit.visit v ON v.id = inv.visit_id"
+             JOIN visit.visit v ON v.id = inv.visit_id
+             LEFT JOIN core.tariff ct ON ct.id = l.tariff_id"
         ),
         facility: "l.facility_id",
         day: "(coalesce(inv.paid_at, inv.created_at) AT TIME ZONE f.time_zone)::date",
@@ -1875,6 +1893,18 @@ pub const DATASETS: &[Dataset] = &[
                     LINES,
                 ),
                 text("item", "l.description"),
+                // As `TariffCategory::of_line` has it.
+                coded(
+                    "claim_category",
+                    "coalesce(ct.claim_category, CASE
+                         WHEN l.kind IN ('registration', 'consultation', 'doctor_visit')
+                             THEN 'consultation'
+                         WHEN l.kind = 'surgery' THEN 'surgical_procedure'
+                         WHEN l.kind IN ('drug', 'laboratory', 'radiology', 'room') THEN l.kind
+                         ELSE 'non_surgical_procedure' END)",
+                    "claim.tariff",
+                    &["non_surgical_procedure", "surgical_procedure", "consultation", "specialist", "nursing", "support", "radiology", "laboratory", "blood", "rehabilitation", "room", "intensive_care", "drug", "chronic_drug", "chemotherapy_drug", "medical_device", "consumable", "equipment_rental"],
+                ),
                 coded(
                     "invoice_status",
                     "inv.status",

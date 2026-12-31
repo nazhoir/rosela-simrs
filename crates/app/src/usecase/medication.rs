@@ -155,6 +155,7 @@ async fn pricing_in(tx: &mut Tx, facility: Uuid) -> AppResult<DrugPricing> {
         round_to: s.round_to,
         packaging_fee: s.packaging_fee,
         service_fee: s.service_fee,
+        vat_percent: s.vat_percent,
         rules: rules
             .into_iter()
             .map(|r| DrugPriceRule {
@@ -203,7 +204,12 @@ pub async fn save_pricing(
         round_to: fee("round_to", input.round_to)?,
         packaging_fee: fee("packaging_fee", input.packaging_fee)?,
         service_fee: fee("service_fee", input.service_fee)?,
+        vat_percent: input.vat_percent.unwrap_or_default(),
     };
+    let vat = setting.vat_percent;
+    if vat.is_sign_negative() || vat > Decimal::ONE_HUNDRED || vat.scale() > 2 {
+        return Err(AppError::invalid("vat_percent", "pharmacy.vat_invalid"));
+    }
     if input.rules.len() > MAX_RULES || input.methods.len() > MAX_RULES {
         return Err(AppError::invalid("rules", "pharmacy.too_many_rules"));
     }
@@ -257,6 +263,7 @@ pub async fn save_pricing(
         "rules": rules.len(),
         "packaging_fee": setting.packaging_fee.to_string(),
         "service_fee": setting.service_fee.to_string(),
+        "vat_percent": setting.vat_percent.to_string(),
     });
     audit::append(&mut tx, &r).await?;
     let out = pricing_in(&mut tx, facility).await?;

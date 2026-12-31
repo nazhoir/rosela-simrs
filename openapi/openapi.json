@@ -22993,6 +22993,118 @@
         }
       }
     },
+    "/api/v1/facilities/{facility_id}/nutrition/meal-times": {
+      "get": {
+        "tags": [
+          "nutrition"
+        ],
+        "summary": "When the kitchen serves each meal",
+        "operationId": "listMealTimes",
+        "parameters": [
+          {
+            "name": "facility_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/List_MealTime"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "nutrition"
+        ],
+        "summary": "Sets when the kitchen serves",
+        "operationId": "setMealTimes",
+        "parameters": [
+          {
+            "name": "facility_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MealTimesInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/List_MealTime"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/facilities/{facility_id}/parking/cards": {
       "get": {
         "tags": [
@@ -52273,6 +52385,7 @@
           "round_to",
           "packaging_fee",
           "service_fee",
+          "vat_percent",
           "rules",
           "methods"
         ],
@@ -52303,6 +52416,11 @@
             "type": "string",
             "description": "Tuslah, for each drug handed over.",
             "example": "150000.00"
+          },
+          "vat_percent": {
+            "type": "string",
+            "description": "The value added tax in the prices, counted in reports only.",
+            "example": "11.00"
           }
         }
       },
@@ -52337,6 +52455,14 @@
           "service_fee": {
             "type": "string",
             "example": "150000.00"
+          },
+          "vat_percent": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "The value added tax in the prices; zero when left out.",
+            "example": "11.00"
           }
         }
       },
@@ -66125,6 +66251,35 @@
           }
         }
       },
+      "List_MealTime": {
+        "type": "object",
+        "description": "Wrapper for list responses, leaving room for a cursor later.",
+        "required": [
+          "items"
+        ],
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "description": "When the kitchen serves a meal.",
+              "required": [
+                "meal",
+                "at"
+              ],
+              "properties": {
+                "at": {
+                  "type": "string",
+                  "description": "Such as \"07:00\", in the time of the facility."
+                },
+                "meal": {
+                  "$ref": "#/components/schemas/Meal"
+                }
+              }
+            }
+          }
+        }
+      },
       "List_ParkingCard": {
         "type": "object",
         "description": "Wrapper for list responses, leaving room for a cursor later.",
@@ -70792,6 +70947,17 @@
                   "description": "Rupiah as a decimal string with two places, for example \"150000.00\".",
                   "example": "150000.00"
                 },
+                "claim_category": {
+                  "oneOf": [
+                    {
+                      "type": "null"
+                    },
+                    {
+                      "$ref": "#/components/schemas/TariffCategory",
+                      "description": "Where it goes in an INA-CBG claim; without one the kind of charge decides."
+                    }
+                  ]
+                },
                 "code": {
                   "type": "string"
                 },
@@ -71602,6 +71768,37 @@
           "not_served"
         ]
       },
+      "MealTime": {
+        "type": "object",
+        "description": "When the kitchen serves a meal.",
+        "required": [
+          "meal",
+          "at"
+        ],
+        "properties": {
+          "at": {
+            "type": "string",
+            "description": "Such as \"07:00\", in the time of the facility."
+          },
+          "meal": {
+            "$ref": "#/components/schemas/Meal"
+          }
+        }
+      },
+      "MealTimesInput": {
+        "type": "object",
+        "required": [
+          "items"
+        ],
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/MealTime"
+            }
+          }
+        }
+      },
       "MessageInput": {
         "type": "object",
         "required": [
@@ -72112,6 +72309,17 @@
           "amount": {
             "type": "string",
             "example": "150000.00"
+          },
+          "claim_category": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/TariffCategory",
+                "description": "Where it goes in an INA-CBG claim; without one the kind of charge decides."
+              }
+            ]
           },
           "code": {
             "type": "string"
@@ -84027,6 +84235,17 @@
             "description": "Rupiah as a decimal string with two places, for example \"150000.00\".",
             "example": "150000.00"
           },
+          "claim_category": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/TariffCategory",
+                "description": "Where it goes in an INA-CBG claim; without one the kind of charge decides."
+              }
+            ]
+          },
           "code": {
             "type": "string"
           },
@@ -84106,6 +84325,17 @@
           "amount": {
             "type": "string",
             "example": "150000.00"
+          },
+          "claim_category": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/TariffCategory",
+                "description": "Where it goes in an INA-CBG claim; without one the kind of charge decides."
+              }
+            ]
           },
           "is_active": {
             "type": "boolean"

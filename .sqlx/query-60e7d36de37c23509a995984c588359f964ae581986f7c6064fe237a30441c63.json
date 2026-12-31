@@ -1,0 +1,16 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO nutrition.meal_time (facility_id, meal, serves_at) VALUES ($1, $2, $3)\n         ON CONFLICT (facility_id, meal) DO UPDATE SET serves_at = EXCLUDED.serves_at",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Text",
+        "Time"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "60e7d36de37c23509a995984c588359f964ae581986f7c6064fe237a30441c63"
+}

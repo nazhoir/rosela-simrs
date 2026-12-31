@@ -193,6 +193,10 @@ pub struct DrugPricing {
     #[schema(value_type = String, example = "150000.00")]
     #[serde(with = "rust_decimal::serde::str")]
     pub service_fee: Decimal,
+    /// The value added tax in the prices, counted in reports only.
+    #[schema(value_type = String, example = "11.00")]
+    #[serde(with = "rust_decimal::serde::str")]
+    pub vat_percent: Decimal,
     pub rules: Vec<DrugPriceRule>,
     pub methods: Vec<CompoundingMethod>,
 }
@@ -233,6 +237,10 @@ pub struct DrugPricingInput {
     #[schema(value_type = String, example = "150000.00")]
     #[serde(with = "rust_decimal::serde::str")]
     pub service_fee: Decimal,
+    /// The value added tax in the prices; zero when left out.
+    #[schema(value_type = Option<String>, example = "11.00")]
+    #[serde(default, with = "rust_decimal::serde::str_option")]
+    pub vat_percent: Option<Decimal>,
     #[serde(default)]
     pub rules: Vec<DrugPriceRuleInput>,
     #[serde(default)]

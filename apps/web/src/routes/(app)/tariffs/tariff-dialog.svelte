@@ -34,6 +34,26 @@
 		'hcu',
 		'isolation'
 	] as const;
+	const CATEGORIES = [
+		'non_surgical_procedure',
+		'surgical_procedure',
+		'consultation',
+		'specialist',
+		'nursing',
+		'support',
+		'radiology',
+		'laboratory',
+		'blood',
+		'rehabilitation',
+		'room',
+		'intensive_care',
+		'drug',
+		'chronic_drug',
+		'chemotherapy_drug',
+		'medical_device',
+		'consumable',
+		'equipment_rental'
+	] as const;
 	const noShares = () =>
 		Object.fromEntries(PARTS.map((p) => [p, ''])) as Record<(typeof PARTS)[number], string>;
 
@@ -46,6 +66,7 @@
 	let name = $state('');
 	let amount = $state('');
 	let active = $state(true);
+	let category = $state<Schemas['TariffCategory'] | ''>('');
 	let shares = $state(noShares());
 	let prices = $state<Price[]>([]);
 	let failure = $state<string | null>(null);
@@ -64,6 +85,7 @@
 		name = x.name;
 		amount = shown(x.amount);
 		active = x.is_active;
+		category = x.claim_category ?? '';
 		shares = noShares();
 		for (const s of data?.shares ?? []) if (s.part !== 'facility') shares[s.part] = shown(s.amount);
 		prices = (data?.prices ?? []).map((p) => ({
@@ -84,6 +106,7 @@
 				name,
 				amount: rupiahInput(amount) || '0',
 				is_active: active,
+				claim_category: category || null,
 				shares: PARTS.filter((p) => rupiahValue(shares[p]) > 0).map((part) => ({
 					part,
 					amount: rupiahInput(shares[part])
@@ -117,6 +140,18 @@
 			</Field>
 			<Field label="Nominal (Rp)" id="tariff-amount">
 				<Input id="tariff-amount" bind:value={amount} inputmode="decimal" required />
+			</Field>
+			<Field
+				label="Kelompok tarif klaim INA-CBG"
+				id="tariff-category"
+				hint="Tanpa pilihan, mengikuti jenis layanannya."
+			>
+				<Select id="tariff-category" bind:value={category}>
+					<option value="">Otomatis</option>
+					{#each CATEGORIES as x (x)}
+						<option value={x}>{t(`claim.tariff.${x}`)}</option>
+					{/each}
+				</Select>
 			</Field>
 		</div>
 		<fieldset class="grid gap-3 border-t pt-4 sm:grid-cols-2">

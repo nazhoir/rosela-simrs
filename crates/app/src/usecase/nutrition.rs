@@ -9,8 +9,8 @@
 use super::{audit_for, lookup, validate};
 use crate::dto::{
     CareNote, CareNoteInput, Diet, DietInput, DietOrder, DietOrderInput, IntakeInput,
-    MealListEntry, MealListQuery, MealRecord, NutritionRecord, Screening, ScreeningInput,
-    ServeInput,
+    MealListEntry, MealListQuery, MealRecord, MealTime, MealTimesInput, NutritionRecord, Screening,
+    ScreeningInput, ServeInput,
 };
 use crate::state::Tx;
 use crate::usecase::visits::age_on;
@@ -25,7 +25,7 @@ use rosela_domain::ids::FacilityId;
 use rosela_domain::nutrition::{DietKind, Intake, Meal, MealStatus, WeightLoss, mst_score};
 use rosela_domain::patient::Sex;
 use rosela_domain::permission::codes;
-use time::OffsetDateTime;
+use time::{OffsetDateTime, Time};
 use uuid::Uuid;
 
 fn diet_dto(d: DietRow) -> Diet {
@@ -480,6 +480,57 @@ pub async fn intake(
     )
     .await?;
     let out = record_of(&mut tx, facility, visit_id).await?;
+    tx.commit().await?;
+    Ok(out)
+}
+
+// ----- when the kitchen serves ----------------------------------------------------------
+
+async fn times_in(tx: &mut Tx, facility: Uuid) -> AppResult<Vec<MealTime>> {
+    Ok(repo::meal_times(tx, facility)
+        .await?
+        .into_iter()
+        .filter_map(|(meal, at)| {
+            Some(MealTime {
+                meal: Meal::parse(&meal)?,
+                at,
+            })
+        })
+        .collect())
+}
+
+pub async fn meal_times(app: &App, p: &Principal, facility: Uuid) -> AppResult<Vec<MealTime>> {
+    can_read(p, facility)?;
+    let mut tx = app.facility_tx(facility).await?;
+    times_in(&mut tx, facility).await
+}
+
+pub async fn set_meal_times(
+    app: &App,
+    meta: &RequestMeta,
+    p: &Principal,
+    facility: Uuid,
+    input: &MealTimesInput,
+) -> AppResult<Vec<MealTime>> {
+    p.require(FacilityId(facility), codes::DIET_MANAGE)?;
+    let format = time::macros::format_description!("[hour]:[minute]");
+    let mut tx = app.facility_tx(facility).await?;
+    for m in &input.items {
+        let at = Time::parse(m.at.trim(), format)
+            .map_err(|_| AppError::invalid("at", "nutrition.meal_time_invalid"))?;
+        repo::set_meal_time(&mut tx, facility, m.meal.as_str(), at).await?;
+    }
+    let mut r = audit_for(
+        meta,
+        p,
+        facility,
+        "nutrition.meal_time.set",
+        "facility",
+        facility,
+    );
+    r.details = serde_json::json!({ "meals": input.items.len() });
+    rosela_db::repo::audit::append(&mut tx, &r).await?;
+    let out = times_in(&mut tx, facility).await?;
     tx.commit().await?;
     Ok(out)
 }

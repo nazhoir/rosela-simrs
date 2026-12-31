@@ -1,6 +1,6 @@
 {
   "db_name": "PostgreSQL",
-  "query": "SELECT round_to, packaging_fee, service_fee FROM pharmacy.price_setting\n         WHERE facility_id = $1",
+  "query": "SELECT round_to, packaging_fee, service_fee, vat_percent FROM pharmacy.price_setting\n         WHERE facility_id = $1",
   "describe": {
     "columns": [
       {
@@ -17,6 +17,11 @@
         "ordinal": 2,
         "name": "service_fee",
         "type_info": "Numeric"
+      },
+      {
+        "ordinal": 3,
+        "name": "vat_percent",
+        "type_info": "Numeric"
       }
     ],
     "parameters": {
@@ -27,8 +32,9 @@
     "nullable": [
       false,
       false,
+      false,
       false
     ]
   },
-  "hash": "d9736aef39bad639b37d108ad1d26bccec948e92cefddf14fb18896b304cbb94"
+  "hash": "94d910a5ed43afb608d191b29cb2def395298ed54d8c8e581fa50c0dc8920e3e"
 }

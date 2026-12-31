@@ -13,6 +13,7 @@ use crate::{App, AppError, AppResult, RequestMeta};
 use rosela_auth::authz::Principal;
 use rosela_db::PgConnection;
 use rosela_db::repo::core::{self, EmployeeRow, FacilityRow, ScheduleRow, TariffRow, UnitRow};
+use rosela_domain::claim::TariffCategory;
 use rosela_domain::facility::{
     FacilityKind, FacilityTimeZone, PractitionerKind, SupportService, UnitKind, validate_code,
 };
@@ -509,6 +510,7 @@ fn tariff_dto(t: TariffRow) -> Tariff {
         name: t.name,
         amount: t.amount,
         is_active: t.is_active,
+        claim_category: t.claim_category.as_deref().and_then(TariffCategory::parse),
     }
 }
 
@@ -542,6 +544,7 @@ pub async fn create_tariff(
         name: validate::required("name", &input.name, 200)?,
         amount: input.amount.round_dp(2),
         is_active: true,
+        claim_category: input.claim_category.map(|v| v.as_str().into()),
     };
     let mut tx = app.facility_tx(facility).await?;
     core::insert_tariff(&mut tx, &row).await?;
@@ -630,6 +633,7 @@ pub async fn update_tariff(
         name,
         amount: input.amount.round_dp(2),
         is_active: input.is_active,
+        claim_category: input.claim_category.map(|v| v.as_str().into()),
     };
     core::update_tariff(&mut tx, &row).await?;
     let shares: Vec<_> = input

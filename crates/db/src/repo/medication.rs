@@ -14,6 +14,8 @@ pub struct PriceSettingRow {
     pub round_to: Decimal,
     pub packaging_fee: Decimal,
     pub service_fee: Decimal,
+    /// Part of the prices already.
+    pub vat_percent: Decimal,
 }
 
 pub async fn price_setting(
@@ -22,7 +24,7 @@ pub async fn price_setting(
 ) -> sqlx::Result<PriceSettingRow> {
     Ok(sqlx::query_as!(
         PriceSettingRow,
-        "SELECT round_to, packaging_fee, service_fee FROM pharmacy.price_setting
+        "SELECT round_to, packaging_fee, service_fee, vat_percent FROM pharmacy.price_setting
          WHERE facility_id = $1",
         facility_id
     )
@@ -86,14 +88,17 @@ pub async fn save_prices(
     methods: &[MethodRow],
 ) -> sqlx::Result<()> {
     sqlx::query!(
-        "INSERT INTO pharmacy.price_setting (facility_id, round_to, packaging_fee, service_fee)
-         VALUES ($1, $2, $3, $4)
+        "INSERT INTO pharmacy.price_setting (facility_id, round_to, packaging_fee, service_fee,
+                                             vat_percent)
+         VALUES ($1, $2, $3, $4, $5)
          ON CONFLICT (facility_id) DO UPDATE SET round_to = excluded.round_to,
-             packaging_fee = excluded.packaging_fee, service_fee = excluded.service_fee",
+             packaging_fee = excluded.packaging_fee, service_fee = excluded.service_fee,
+             vat_percent = excluded.vat_percent",
         facility_id,
         setting.round_to,
         setting.packaging_fee,
-        setting.service_fee
+        setting.service_fee,
+        setting.vat_percent
     )
     .execute(&mut *c)
     .await?;

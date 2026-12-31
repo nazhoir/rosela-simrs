@@ -189,3 +189,16 @@ pub struct IntakeInput {
     pub meal: Meal,
     pub intake: Intake,
 }
+
+/// When the kitchen serves a meal.
+#[derive(Debug, Serialize, Deserialize, ToSchema)]
+pub struct MealTime {
+    pub meal: Meal,
+    /// Such as "07:00", in the time of the facility.
+    pub at: String,
+}
+
+#[derive(Debug, Deserialize, ToSchema)]
+pub struct MealTimesInput {
+    pub items: Vec<MealTime>,
+}

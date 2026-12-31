@@ -2,6 +2,7 @@
 //! How a tariff is shared and its prices per payer and care class.
 
 use super::Tariff;
+use rosela_domain::claim::TariffCategory;
 use rosela_domain::fee::FeePart;
 use rosela_domain::inpatient::CareClass;
 use rosela_domain::visit::Payer;
@@ -50,4 +51,7 @@ pub struct TariffInput {
     pub shares: Vec<TariffShare>,
     #[serde(default)]
     pub prices: Vec<TariffPrice>,
+    /// Where it goes in an INA-CBG claim; without one the kind of charge decides.
+    #[serde(default)]
+    pub claim_category: Option<TariffCategory>,
 }

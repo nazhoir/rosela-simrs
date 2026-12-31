@@ -17,6 +17,7 @@
 	import { session } from '#lib/session.svelte.js';
 	import Diets from './diets.svelte';
 	import MealTable from './meal-table.svelte';
+	import MealTimes from './meal-times.svelte';
 	import { meals } from './meals.js';
 	import PatientRecord from './patient-record.svelte';
 	import RecordDialogs from './record-dialogs.svelte';
@@ -26,9 +27,11 @@
 
 	const facility_id = session.facilityId!;
 	const canManage = session.can('nutrition.diet.manage');
-	const hour = Number(
-		new Date().toLocaleTimeString('en-GB', { timeZone: 'Asia/Jakarta', hour: '2-digit' })
-	);
+	const now = new Date().toLocaleTimeString('en-GB', {
+		timeZone: session.facility?.facility.time_zone,
+		hour: '2-digit',
+		minute: '2-digit'
+	});
 
 	const MEAL_POLL_MS = 60_000;
 
@@ -38,7 +41,9 @@
 	] as const;
 	let view = $state<'meals' | 'diets'>('meals');
 	let day = $state(today());
-	let meal = $state<Meal>(hour < 10 ? 'breakfast' : hour < 15 ? 'lunch' : 'dinner');
+	let meal = $state<Meal>(now < '10:00' ? 'breakfast' : now < '15:00' ? 'lunch' : 'dinner');
+	let times = $state<Schemas['MealTime'][]>([]);
+	const at = $derived(Object.fromEntries(times.map((x) => [x.meal, x.at])));
 	let entries = $state<Entry[]>([]);
 	let diets = $state<Schemas['Diet'][]>([]);
 	let failure = $state<string | null>(null);
@@ -58,6 +63,12 @@
 		if (data) diets = data.items;
 		else failure = errorText(error);
 	}
+	async function loadTimes() {
+		const { data } = await api.GET('/api/v1/facilities/{facility_id}/nutrition/meal-times', {
+			params: { path: { facility_id } }
+		});
+		if (data) times = data.items;
+	}
 	async function loadList() {
 		const { data, error } = await api.GET('/api/v1/facilities/{facility_id}/nutrition/meal-list', {
 			params: { path: { facility_id }, query: { date: day, meal } }
@@ -66,7 +77,7 @@
 		else failure = errorText(error);
 	}
 	onMount(async () => {
-		await loadDiets();
+		await Promise.all([loadDiets(), loadTimes()]);
 		const visit = page.url.searchParams.get('visit');
 		if (visit) await openRecord(visit);
 	});
@@ -148,7 +159,7 @@
 		<div class="flex flex-wrap gap-1.5" role="group" aria-label="Jam makan">
 			{#each meals as m (m)}
 				<Button size="sm" variant={meal === m ? 'default' : 'outline'} onclick={() => (meal = m)}>
-					{t(`meal.${m}`)}
+					{t(`meal.${m}`)}{at[m] ? ` ${at[m]}` : ''}
 				</Button>
 			{/each}
 		</div>
@@ -162,7 +173,7 @@
 	<div class="flex flex-wrap items-start gap-4">
 		<Card class="min-w-0 flex-[3_1_560px]">
 			<h2 class="mb-2 hidden text-lg font-bold print:block">
-				Daftar makan {t(`meal.${meal}`)}, {formatDate(day)}
+				Daftar makan {t(`meal.${meal}`)}{at[meal] ? ` pukul ${at[meal]}` : ''}, {formatDate(day)}
 			</h2>
 			<MealTable {entries} {busy} onopen={openRecord} onserve={serve} onintake={setIntake} />
 		</Card>
@@ -187,6 +198,7 @@
 	</div>
 {:else}
 	<Diets {diets} onchanged={loadDiets} />
+	{#key times}<MealTimes {times} onsaved={(next) => (times = next)} />{/key}
 {/if}
 
 <RecordDialogs

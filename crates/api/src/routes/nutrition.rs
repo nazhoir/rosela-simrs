@@ -11,13 +11,17 @@ use http::StatusCode;
 use rosela_app::App;
 use rosela_app::dto::{
     CareNoteInput, Diet, DietInput, DietOrderInput, IntakeInput, List, MealListEntry,
-    MealListQuery, NutritionRecord, ScreeningInput, ServeInput,
+    MealListQuery, MealTime, MealTimesInput, NutritionRecord, ScreeningInput, ServeInput,
 };
 use rosela_app::usecase::nutrition as uc;
 use uuid::Uuid;
 
 pub fn routes() -> Router<App> {
     Router::new()
+        .route(
+            "/facilities/{facility_id}/nutrition/meal-times",
+            get(meal_times).put(set_meal_times),
+        )
         .route(
             "/facilities/{facility_id}/nutrition/diets",
             get(list_diets).post(create_diet),
@@ -204,4 +208,34 @@ pub async fn intake(
     Ok(Json(
         uc::intake(&app, &meta, &a.principal, facility_id, visit_id, &req).await?,
     ))
+}
+
+/// When the kitchen serves each meal
+#[utoipa::path(get, path = "/api/v1/facilities/{facility_id}/nutrition/meal-times", operation_id = "listMealTimes", tag = "nutrition",
+    params(("facility_id" = Uuid, Path)),
+    responses((status = 200, body = List<MealTime>), (status = 403, body = ErrorBody)))]
+pub async fn meal_times(
+    State(app): State<App>,
+    a: Auth,
+    Path(facility_id): Path<Uuid>,
+) -> ApiResult<Json<List<MealTime>>> {
+    Ok(Json(List {
+        items: uc::meal_times(&app, &a.principal, facility_id).await?,
+    }))
+}
+
+/// Sets when the kitchen serves
+#[utoipa::path(put, path = "/api/v1/facilities/{facility_id}/nutrition/meal-times", operation_id = "setMealTimes", tag = "nutrition",
+    params(("facility_id" = Uuid, Path)), request_body = MealTimesInput,
+    responses((status = 200, body = List<MealTime>), (status = 403, body = ErrorBody), (status = 409, body = ErrorBody), (status = 422, body = ErrorBody)))]
+pub async fn set_meal_times(
+    State(app): State<App>,
+    Meta(meta): Meta,
+    a: Auth,
+    Path(facility_id): Path<Uuid>,
+    Json(input): Json<MealTimesInput>,
+) -> ApiResult<Json<List<MealTime>>> {
+    Ok(Json(List {
+        items: uc::set_meal_times(&app, &meta, &a.principal, facility_id, &input).await?,
+    }))
 }

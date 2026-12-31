@@ -4629,5 +4629,52 @@
 		"dataset": "library_loans",
 		"rows": ["month"],
 		"measures": ["fined", "fines_paid"]
+	},
+	{
+		"group": "Farmasi",
+		"title": "PPN obat pasien per bulan",
+		"dataset": "drugs",
+		"rows": ["month"],
+		"measures": ["sales", "vat"]
+	},
+	{
+		"group": "Farmasi",
+		"title": "PPN penjualan bebas per nota",
+		"dataset": "drug_sales",
+		"rows": ["day", "document"],
+		"measures": ["sales", "vat"]
+	},
+	{
+		"group": "Farmasi",
+		"title": "PPN pembelian obat per faktur",
+		"dataset": "purchases",
+		"rows": ["day", "supplier", "document"],
+		"measures": ["cost", "vat"]
+	},
+	{
+		"group": "Keuangan",
+		"title": "Tagihan pasien BPJS per kelompok tarif INA-CBG",
+		"dataset": "income",
+		"rows": ["care", "claim_category"],
+		"measures": ["invoices", "amount"],
+		"filters": [
+			{
+				"dimension": "payer",
+				"values": ["bpjs"]
+			}
+		]
+	},
+	{
+		"group": "Keuangan",
+		"title": "Reklasifikasi tagihan per kunjungan",
+		"dataset": "income",
+		"rows": ["invoice", "claim_category"],
+		"measures": ["amount"],
+		"filters": [
+			{
+				"dimension": "payer",
+				"values": ["bpjs"]
+			}
+		]
 	}
 ]

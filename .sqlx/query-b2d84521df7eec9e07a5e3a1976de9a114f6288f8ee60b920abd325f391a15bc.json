@@ -1,0 +1,28 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT meal, to_char(serves_at, 'HH24:MI') AS \"at!\" FROM nutrition.meal_time\n           WHERE facility_id = $1 ORDER BY serves_at",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "meal",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 1,
+        "name": "at!",
+        "type_info": "Text"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false,
+      null
+    ]
+  },
+  "hash": "b2d84521df7eec9e07a5e3a1976de9a114f6288f8ee60b920abd325f391a15bc"
+}
