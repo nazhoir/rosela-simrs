@@ -1,0 +1,209 @@
+{
+	"code": "audit_hand_hygiene",
+	"title": "Audit kebersihan tangan",
+	"category": "audit",
+	"group": "Audit PPI",
+	"sources": [
+		{
+			"citation": "WHO. Hand hygiene technical reference manual. Geneva: WHO, 2009",
+			"url": "https://www.who.int/publications/i/item/9789241598606"
+		},
+		{
+			"citation": "Permenkes No. 27 Tahun 2017 tentang Pedoman Pencegahan dan Pengendalian Infeksi di Fasilitas Pelayanan Kesehatan"
+		}
+	],
+	"sections": [
+		{
+			"title": "Yang diamati",
+			"items": [
+				{
+					"id": "profession",
+					"label": "Profesi",
+					"kind": "choice",
+					"options": [
+						{
+							"value": "doctor",
+							"label": "Dokter"
+						},
+						{
+							"value": "nurse",
+							"label": "Perawat atau bidan"
+						},
+						{
+							"value": "analyst",
+							"label": "Analis"
+						},
+						{
+							"value": "cleaner",
+							"label": "Petugas kebersihan"
+						},
+						{
+							"value": "other",
+							"label": "Lainnya"
+						}
+					]
+				},
+				{
+					"id": "staff_name",
+					"label": "Nama petugas",
+					"kind": "text",
+					"optional": true
+				}
+			]
+		},
+		{
+			"title": "Kesempatan dan yang dilakukan",
+			"items": [
+				{
+					"id": "before_patient_opportunities",
+					"label": "Sebelum menyentuh pasien, kesempatan",
+					"kind": "number",
+					"unit": "kali",
+					"min": 0,
+					"max": 200
+				},
+				{
+					"id": "before_patient_done",
+					"label": "Sebelum menyentuh pasien, dilakukan",
+					"kind": "number",
+					"unit": "kali",
+					"min": 0,
+					"max": 200
+				},
+				{
+					"id": "before_aseptic_opportunities",
+					"label": "Sebelum tindakan aseptik, kesempatan",
+					"kind": "number",
+					"unit": "kali",
+					"min": 0,
+					"max": 200
+				},
+				{
+					"id": "before_aseptic_done",
+					"label": "Sebelum tindakan aseptik, dilakukan",
+					"kind": "number",
+					"unit": "kali",
+					"min": 0,
+					"max": 200
+				},
+				{
+					"id": "after_fluid_opportunities",
+					"label": "Setelah terkena cairan tubuh, kesempatan",
+					"kind": "number",
+					"unit": "kali",
+					"min": 0,
+					"max": 200
+				},
+				{
+					"id": "after_fluid_done",
+					"label": "Setelah terkena cairan tubuh, dilakukan",
+					"kind": "number",
+					"unit": "kali",
+					"min": 0,
+					"max": 200
+				},
+				{
+					"id": "after_patient_opportunities",
+					"label": "Setelah menyentuh pasien, kesempatan",
+					"kind": "number",
+					"unit": "kali",
+					"min": 0,
+					"max": 200
+				},
+				{
+					"id": "after_patient_done",
+					"label": "Setelah menyentuh pasien, dilakukan",
+					"kind": "number",
+					"unit": "kali",
+					"min": 0,
+					"max": 200
+				},
+				{
+					"id": "after_surroundings_opportunities",
+					"label": "Setelah menyentuh lingkungan pasien, kesempatan",
+					"kind": "number",
+					"unit": "kali",
+					"min": 0,
+					"max": 200
+				},
+				{
+					"id": "after_surroundings_done",
+					"label": "Setelah menyentuh lingkungan pasien, dilakukan",
+					"kind": "number",
+					"unit": "kali",
+					"min": 0,
+					"max": 200
+				},
+				{
+					"id": "note",
+					"label": "Keterangan",
+					"kind": "long_text",
+					"optional": true
+				}
+			]
+		}
+	],
+	"scope": "facility",
+	"measures": [
+		{
+			"id": "compliance",
+			"label": "Kepatuhan",
+			"count": [
+				"before_patient_done",
+				"before_aseptic_done",
+				"after_fluid_done",
+				"after_patient_done",
+				"after_surroundings_done"
+			],
+			"of": [
+				"before_patient_opportunities",
+				"before_aseptic_opportunities",
+				"after_fluid_opportunities",
+				"after_patient_opportunities",
+				"after_surroundings_opportunities"
+			],
+			"per": 100,
+			"unit": "%"
+		},
+		{
+			"id": "before_patient",
+			"label": "Sebelum menyentuh pasien",
+			"count": ["before_patient_done"],
+			"of": ["before_patient_opportunities"],
+			"per": 100,
+			"unit": "%"
+		},
+		{
+			"id": "before_aseptic",
+			"label": "Sebelum tindakan aseptik",
+			"count": ["before_aseptic_done"],
+			"of": ["before_aseptic_opportunities"],
+			"per": 100,
+			"unit": "%"
+		},
+		{
+			"id": "after_fluid",
+			"label": "Setelah terkena cairan tubuh",
+			"count": ["after_fluid_done"],
+			"of": ["after_fluid_opportunities"],
+			"per": 100,
+			"unit": "%"
+		},
+		{
+			"id": "after_patient",
+			"label": "Setelah menyentuh pasien",
+			"count": ["after_patient_done"],
+			"of": ["after_patient_opportunities"],
+			"per": 100,
+			"unit": "%"
+		},
+		{
+			"id": "after_surroundings",
+			"label": "Setelah menyentuh lingkungan pasien",
+			"count": ["after_surroundings_done"],
+			"of": ["after_surroundings_opportunities"],
+			"per": 100,
+			"unit": "%"
+		}
+	]
+}

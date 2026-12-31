@@ -133,3 +133,26 @@ test('a consent is signed on the screen and reads as a letter', async ({ page })
 	await expect(page.getByText('Saya meminta privasi berupa: kamar tersendiri.')).toBeVisible();
 	await expect(page.getByRole('img', { name: 'Tanda tangan' })).toBeVisible();
 });
+
+test('infections are recorded per day and read as a rate', async ({ page }) => {
+	await signIn(page);
+	await page.goto('/quality');
+	await page.getByRole('button', { name: 'Buat catatan' }).click();
+	const dialog = page.getByRole('dialog', { name: 'Buat catatan' });
+	await dialog.getByLabel('Cari').fill('harian per ruang');
+	await dialog.getByRole('link', { name: /Surveilans HAIs harian/ }).click();
+	await page.waitForURL(/quality\/new\/hais_daily/);
+
+	const inputs = page.locator('input[id^="q-"]');
+	await expect(inputs.first()).toBeVisible();
+	for (const input of await inputs.all()) await input.fill('0');
+	await page.locator('#q-patient_days').fill('40');
+	await page.locator('#q-ventilator_days').fill('20');
+	await page.locator('#q-vap').fill('1');
+	await page.getByRole('button', { name: 'Simpan', exact: true }).click();
+	await expect(page.getByText(/Dicatat oleh/)).toBeVisible();
+
+	await page.goto('/quality/report');
+	await page.getByLabel('Formulir').selectOption('hais_daily');
+	await expect(page.getByRole('row', { name: /Laju VAP/ })).toContainText('50');
+});

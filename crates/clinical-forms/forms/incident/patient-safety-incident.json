@@ -1,0 +1,331 @@
+{
+	"code": "patient_safety_incident",
+	"title": "Insiden keselamatan pasien",
+	"category": "incident",
+	"group": "Keselamatan pasien",
+	"sources": [
+		{
+			"citation": "Permenkes No. 11 Tahun 2017 tentang Keselamatan Pasien"
+		}
+	],
+	"sections": [
+		{
+			"title": "Kejadian",
+			"items": [
+				{
+					"id": "time",
+					"label": "Jam kejadian",
+					"kind": "text"
+				},
+				{
+					"id": "place",
+					"label": "Tempat kejadian",
+					"kind": "text"
+				},
+				{
+					"id": "incident",
+					"label": "Insiden",
+					"kind": "text"
+				},
+				{
+					"id": "chronology",
+					"label": "Kronologi",
+					"kind": "long_text"
+				},
+				{
+					"id": "kind",
+					"label": "Jenis insiden",
+					"kind": "choice",
+					"options": [
+						{
+							"value": "kpc",
+							"label": "Kondisi potensial cedera (KPC)"
+						},
+						{
+							"value": "knc",
+							"label": "Kejadian nyaris cedera (KNC)"
+						},
+						{
+							"value": "ktc",
+							"label": "Kejadian tidak cedera (KTC)"
+						},
+						{
+							"value": "ktd",
+							"label": "Kejadian tidak diharapkan (KTD)"
+						},
+						{
+							"value": "sentinel",
+							"label": "Sentinel"
+						}
+					]
+				},
+				{
+					"id": "topic",
+					"label": "Tentang",
+					"kind": "choice",
+					"options": [
+						{
+							"value": "identification",
+							"label": "Identifikasi pasien"
+						},
+						{
+							"value": "communication",
+							"label": "Komunikasi"
+						},
+						{
+							"value": "medication",
+							"label": "Obat"
+						},
+						{
+							"value": "surgery",
+							"label": "Operasi atau tindakan"
+						},
+						{
+							"value": "infection",
+							"label": "Infeksi terkait pelayanan"
+						},
+						{
+							"value": "fall",
+							"label": "Pasien jatuh"
+						},
+						{
+							"value": "blood",
+							"label": "Transfusi"
+						},
+						{
+							"value": "equipment",
+							"label": "Alat"
+						},
+						{
+							"value": "diagnosis",
+							"label": "Diagnosis atau pemeriksaan"
+						},
+						{
+							"value": "behaviour",
+							"label": "Perilaku pasien"
+						},
+						{
+							"value": "other",
+							"label": "Lainnya"
+						}
+					]
+				},
+				{
+					"id": "affected",
+					"label": "Terjadi pada",
+					"kind": "choice",
+					"options": [
+						{
+							"value": "patient",
+							"label": "Pasien"
+						},
+						{
+							"value": "other",
+							"label": "Bukan pasien"
+						}
+					]
+				},
+				{
+					"id": "reporter",
+					"label": "Pelapor",
+					"kind": "choice",
+					"options": [
+						{
+							"value": "staff",
+							"label": "Petugas"
+						},
+						{
+							"value": "patient",
+							"label": "Pasien"
+						},
+						{
+							"value": "family",
+							"label": "Keluarga"
+						},
+						{
+							"value": "visitor",
+							"label": "Pengunjung"
+						},
+						{
+							"value": "other",
+							"label": "Lainnya"
+						}
+					]
+				}
+			]
+		},
+		{
+			"title": "Akibat dan tindakan",
+			"items": [
+				{
+					"id": "impact",
+					"label": "Dampak",
+					"kind": "choice",
+					"options": [
+						{
+							"value": "1",
+							"label": "1, tidak ada cedera"
+						},
+						{
+							"value": "2",
+							"label": "2, cedera ringan"
+						},
+						{
+							"value": "3",
+							"label": "3, cedera sedang, fungsi berkurang sementara"
+						},
+						{
+							"value": "4",
+							"label": "4, cedera berat, fungsi hilang menetap"
+						},
+						{
+							"value": "5",
+							"label": "5, kematian yang tidak berhubungan dengan perjalanan penyakit"
+						}
+					]
+				},
+				{
+					"id": "probability",
+					"label": "Peluang terjadi",
+					"kind": "choice",
+					"options": [
+						{
+							"value": "1",
+							"label": "1, sangat jarang, lebih dari 5 tahun sekali"
+						},
+						{
+							"value": "2",
+							"label": "2, jarang, 2 sampai 5 tahun sekali"
+						},
+						{
+							"value": "3",
+							"label": "3, mungkin, 1 sampai 2 tahun sekali"
+						},
+						{
+							"value": "4",
+							"label": "4, sering, beberapa kali setahun"
+						},
+						{
+							"value": "5",
+							"label": "5, sangat sering, tiap minggu atau bulan"
+						}
+					]
+				},
+				{
+					"id": "action",
+					"label": "Tindakan segera",
+					"kind": "long_text"
+				},
+				{
+					"id": "action_by",
+					"label": "Dilakukan oleh",
+					"kind": "text",
+					"optional": true
+				},
+				{
+					"id": "happened_elsewhere",
+					"label": "Pernah terjadi di unit lain",
+					"kind": "yes_no"
+				}
+			]
+		}
+	],
+	"conclusions": [
+		{
+			"when": {
+				"any": [
+					{
+						"item": "impact",
+						"is": "5"
+					},
+					{
+						"all": [
+							{
+								"item": "impact",
+								"is": "4"
+							},
+							{
+								"item": "probability",
+								"any_of": ["3", "4", "5"]
+							}
+						]
+					}
+				]
+			},
+			"label": "Grading merah, ekstrem",
+			"level": "critical",
+			"advice": "Lapor direktur segera. RCA paling lama 45 hari."
+		},
+		{
+			"when": {
+				"any": [
+					{
+						"item": "impact",
+						"is": "4"
+					},
+					{
+						"all": [
+							{
+								"item": "impact",
+								"is": "3"
+							},
+							{
+								"item": "probability",
+								"any_of": ["3", "4", "5"]
+							}
+						]
+					}
+				]
+			},
+			"label": "Grading kuning, tinggi",
+			"level": "high",
+			"advice": "RCA paling lama 45 hari."
+		},
+		{
+			"when": {
+				"any": [
+					{
+						"item": "impact",
+						"is": "3"
+					},
+					{
+						"all": [
+							{
+								"item": "impact",
+								"is": "2"
+							},
+							{
+								"item": "probability",
+								"any_of": ["3", "4", "5"]
+							}
+						]
+					},
+					{
+						"all": [
+							{
+								"item": "impact",
+								"is": "1"
+							},
+							{
+								"item": "probability",
+								"any_of": ["4", "5"]
+							}
+						]
+					}
+				]
+			},
+			"label": "Grading hijau, moderat",
+			"level": "moderate",
+			"advice": "Investigasi sederhana paling lama 2 minggu."
+		},
+		{
+			"when": {
+				"otherwise": true
+			},
+			"label": "Grading biru, rendah",
+			"level": "low",
+			"advice": "Investigasi sederhana paling lama 1 minggu."
+		}
+	],
+	"scope": "facility"
+}

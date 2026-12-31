@@ -21,7 +21,7 @@ use anyhow::Context;
 use rosela_auth::authz::Principal;
 use rosela_clinical_forms::{
     self as catalogue, Answers, Author, Category, Checked, Definition, Evaluation, Facts, Level,
-    Subject, day,
+    Scope, Subject, day,
 };
 use rosela_db::repo::forms::{self as repo, RecordRow, RegisterFilter};
 use rosela_db::repo::visit::{self as visits, VisitView};
@@ -50,9 +50,20 @@ pub fn catalogue() -> Vec<FormSummary> {
             author: d.author,
             licensed: d.licensed,
             series: d.series,
+            scope: d.scope,
             applies: d.applies.clone(),
         })
         .collect()
+}
+
+/// A form that belongs to a visit.
+fn visit_form(code: &str) -> AppResult<&'static Definition> {
+    let form = definition(code)?;
+    if form.scope == Scope::Visit {
+        Ok(form)
+    } else {
+        Err(AppError::NotFound("form.not_found"))
+    }
 }
 
 pub fn definition(code: &str) -> AppResult<&'static Definition> {
@@ -210,7 +221,7 @@ pub async fn evaluate(
     code: &str,
     input: &FormAnswers,
 ) -> AppResult<FormCheck> {
-    let form = definition(code)?;
+    let form = visit_form(code)?;
     may_fill(p, facility, form)?;
     let mut tx = app.facility_tx(facility).await?;
     let v = visits::get(&mut tx, facility, visit_id)
@@ -431,7 +442,7 @@ pub async fn create(
     visit_id: Uuid,
     input: &FormInput,
 ) -> AppResult<FormRecord> {
-    let form = definition(&input.form)?;
+    let form = visit_form(&input.form)?;
     may_fill(p, facility, form)?;
     let mut tx = app.facility_tx(facility).await?;
     let v = visit_for_change(&mut tx, facility, visit_id).await?;
@@ -647,7 +658,7 @@ pub async fn series(
     code: &str,
 ) -> AppResult<FormSeries> {
     p.require(FacilityId(facility), codes::EMR_READ)?;
-    let form = definition(code)?;
+    let form = visit_form(code)?;
     let mut tx = app.facility_tx(facility).await?;
     if visits::get(&mut tx, facility, visit_id).await?.is_none() {
         return Err(AppError::NotFound("visit.not_found"));

@@ -2,7 +2,9 @@
 //! Clinical forms: the catalogue, checking answers, records and register.
 
 use super::{PatientSummary, iso_date};
-use rosela_clinical_forms::{Answers, Applies, Author, Category, Definition, Evaluation, Level};
+use rosela_clinical_forms::{
+    Answers, Applies, Author, Category, Definition, Evaluation, Level, Scope,
+};
 use rosela_domain::emr::FormStatus;
 use rosela_domain::patient::Sex;
 use serde::{Deserialize, Serialize};
@@ -25,6 +27,8 @@ pub struct FormSummary {
     pub licensed: bool,
     /// Filled again and again during a visit.
     pub series: bool,
+    /// Whether a record belongs to a visit, or to a day in the facility.
+    pub scope: Scope,
     pub applies: Option<Applies>,
 }
 

@@ -3,8 +3,8 @@
 #![allow(clippy::unwrap_used, clippy::expect_used)]
 
 use rosela_clinical_forms::{
-    Category, Condition, Definition, FACTS, Formula, Item, ItemKind, Level, PHRASE_LISTS, all,
-    digest, find,
+    Category, Condition, Definition, FACTS, Formula, Item, ItemKind, Level, PHRASE_LISTS, Scope,
+    all, digest, find,
 };
 use std::collections::{BTreeSet, HashSet};
 use std::path::Path;
@@ -222,6 +222,23 @@ fn check_form(d: &Definition) {
             }
         }
     }
+    for m in &d.measures {
+        assert_eq!(d.scope, Scope::Facility, "{at}: measures of visits");
+        for id in m.count.iter().chain(&m.of) {
+            let item = seen.iter().find(|i| &i.id == id).expect("a known item");
+            let counts = match item.kind {
+                ItemKind::Number | ItemKind::YesNo => true,
+                ItemKind::Choice => item.options.iter().any(|o| o.value == "yes"),
+                _ => false,
+            };
+            assert!(counts, "{at}: {id} cannot be counted");
+        }
+    }
+    let for_facility = matches!(
+        d.category,
+        Category::Incident | Category::Audit | Category::Surveillance | Category::Sanitation
+    );
+    assert_eq!(for_facility, d.scope == Scope::Facility, "{at}: scope");
     let roles: HashSet<_> = d.signers.iter().map(|s| &s.id).collect();
     assert_eq!(roles.len(), d.signers.len(), "{at}: signers repeat");
     if d.category == Category::Letter {

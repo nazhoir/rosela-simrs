@@ -3009,6 +3009,109 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/facilities/{facility_id}/quality/forms/{code}/evaluate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Checks and grades answers without saving them */
+        post: operations["evaluateQualityForm"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/facilities/{facility_id}/quality/records": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The records of a period; without the right to read all, one's own */
+        get: operations["listQualityRecords"];
+        put?: never;
+        /** Records an incident, audit, surveillance day or sanitation reading */
+        post: operations["createQualityRecord"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/facilities/{facility_id}/quality/records/{record_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** One record with what was done about it */
+        get: operations["getQualityRecord"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/facilities/{facility_id}/quality/records/{record_id}/follow-ups": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Adds what was found or done about an incident, and closes it if asked */
+        post: operations["followUpQualityRecord"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/facilities/{facility_id}/quality/records/{record_id}/void": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Marks a record as entered in error */
+        post: operations["voidQualityRecord"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/facilities/{facility_id}/quality/summary": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Counts, sums and rates of a form over time */
+        get: operations["getQualitySummary"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/facilities/{facility_id}/queue": {
         parameters: {
             query?: never;
@@ -6383,6 +6486,17 @@ export interface components {
             /** @description Invoices not journalised yet, and why. */
             pending: components["schemas"]["PendingPosting"][];
         };
+        FollowUp: {
+            author_name: string;
+            /** Format: date-time */
+            created_at: string;
+            note: string;
+        };
+        FollowUpInput: {
+            /** @description Closes the incident with this note. */
+            close?: boolean;
+            note: string;
+        };
         FormAnswerError: {
             code: string;
             item: string;
@@ -6426,7 +6540,7 @@ export interface components {
             min?: number | null;
         };
         /** @enum {string} */
-        FormCategory: "screening" | "assessment" | "monitoring" | "examination" | "perioperative" | "criteria" | "care" | "consent" | "letter";
+        FormCategory: "screening" | "assessment" | "monitoring" | "examination" | "perioperative" | "criteria" | "care" | "consent" | "letter" | "incident" | "audit" | "surveillance" | "sanitation";
         /** @description What answers come to, without saving them. */
         FormCheck: {
             /** @description The answers as they would be saved, with calculated ones. */
@@ -6475,6 +6589,12 @@ export interface components {
             letter?: null | components["schemas"]["FormLetter"];
             /** @description The wording belongs to someone else, so the form takes scores only. */
             licensed?: boolean;
+            /**
+             * @description Rates over many records, such as compliance or infections per 1,000
+             *     device days.
+             */
+            measures?: components["schemas"]["FormMeasure"][];
+            scope?: components["schemas"]["FormScope"];
             scores?: components["schemas"]["FormScore"][];
             sections: components["schemas"]["FormSection"][];
             /**
@@ -6589,6 +6709,20 @@ export interface components {
          * @enum {string}
          */
         FormLevel: "normal" | "low" | "moderate" | "high" | "critical";
+        /**
+         * @description `count` over `of`, times `per`. A number counts as it is. A question
+         *     answered yes counts one; in `of` so does one answered no, and one that
+         *     does not apply counts nowhere.
+         */
+        FormMeasure: {
+            count: string[];
+            id: string;
+            label: string;
+            of: string[];
+            /** Format: int32 */
+            per: number;
+            unit: string;
+        };
         FormOption: {
             label: string;
             /** Format: int32 */
@@ -6705,6 +6839,11 @@ export interface components {
             level: components["schemas"]["FormLevel"];
             when: Record<string, never>;
         };
+        /**
+         * @description What a record of the form belongs to.
+         * @enum {string}
+         */
+        FormScope: "visit" | "facility";
         FormScore: {
             /** @description The patient's age in years is added to the score. */
             add_age_years?: boolean;
@@ -6785,6 +6924,8 @@ export interface components {
             group: string;
             /** @description Takes scores only, because the wording belongs to someone else. */
             licensed: boolean;
+            /** @description Whether a record belongs to a visit, or to a day in the facility. */
+            scope: components["schemas"]["FormScope"];
             /** @description Filled again and again during a visit. */
             series: boolean;
             title: string;
@@ -7698,6 +7839,8 @@ export interface components {
                 group: string;
                 /** @description Takes scores only, because the wording belongs to someone else. */
                 licensed: boolean;
+                /** @description Whether a record belongs to a visit, or to a day in the facility. */
+                scope: components["schemas"]["FormScope"];
                 /** @description Filled again and again during a visit. */
                 series: boolean;
                 title: string;
@@ -8071,6 +8214,33 @@ export interface components {
                 account_id?: string | null;
                 /** @description `payment.cash`, `line.drug`, ... */
                 key: string;
+            }[];
+        };
+        /** @description Wrapper for list responses, leaving room for a cursor later. */
+        List_QualityEntry: {
+            items: {
+                /** @description The answers, to show the main ones in a list. */
+                answers: {
+                    [key: string]: unknown;
+                };
+                author_name: string;
+                category: components["schemas"]["FormCategory"];
+                /** Format: date-time */
+                created_at: string;
+                form: string;
+                /** Format: uuid */
+                id: string;
+                level?: null | components["schemas"]["FormLevel"];
+                mrn?: string | null;
+                /** Format: date */
+                occurred_on: string;
+                outcome?: string | null;
+                patient_name?: string | null;
+                status: components["schemas"]["QualityStatus"];
+                title: string;
+                /** Format: uuid */
+                unit_id?: string | null;
+                unit_name?: string | null;
             }[];
         };
         /** @description Wrapper for list responses, leaving room for a cursor later. */
@@ -9572,6 +9742,89 @@ export interface components {
              * @description The tariff the cashier charges for it.
              */
             tariff_id?: string | null;
+        };
+        QualityEntry: {
+            /** @description The answers, to show the main ones in a list. */
+            answers: {
+                [key: string]: unknown;
+            };
+            author_name: string;
+            category: components["schemas"]["FormCategory"];
+            /** Format: date-time */
+            created_at: string;
+            form: string;
+            /** Format: uuid */
+            id: string;
+            level?: null | components["schemas"]["FormLevel"];
+            mrn?: string | null;
+            /** Format: date */
+            occurred_on: string;
+            outcome?: string | null;
+            patient_name?: string | null;
+            status: components["schemas"]["QualityStatus"];
+            title: string;
+            /** Format: uuid */
+            unit_id?: string | null;
+            unit_name?: string | null;
+        };
+        QualityInput: {
+            answers: {
+                [key: string]: unknown;
+            };
+            /** @description Code of a form with the scope `facility`. */
+            form: string;
+            /** Format: date */
+            occurred_on: string;
+            /**
+             * Format: uuid
+             * @description The patient an incident or an infection is about.
+             */
+            patient_id?: string | null;
+            /** Format: uuid */
+            unit_id?: string | null;
+        };
+        QualityRecord: components["schemas"]["QualityEntry"] & {
+            definition: components["schemas"]["FormDefinition"];
+            follow_ups: components["schemas"]["FollowUp"][];
+            result: components["schemas"]["FormResult"];
+            void_reason?: string | null;
+            /** @description The viewer may mark it as entered in error. */
+            voidable: boolean;
+            /** Format: date-time */
+            voided_at?: string | null;
+            voided_by_name?: string | null;
+        };
+        /** @enum {string} */
+        QualityStatus: "open" | "closed" | "voided";
+        /** @description Records of a form counted over time. */
+        QualitySummary: {
+            /** Format: date */
+            from: string;
+            /** @description `2026-12-31`, `2026-12` or `2026`, in order, only those with records. */
+            periods: string[];
+            rows: components["schemas"]["QualitySummaryRow"][];
+            /** Format: date */
+            to: string;
+            total: components["schemas"]["QualityTally"];
+        };
+        QualitySummaryRow: {
+            /** @description One for each period. */
+            cells: components["schemas"]["QualityTally"][];
+            /** @description Empty for records without a unit, level or answer. */
+            label?: string | null;
+            total: components["schemas"]["QualityTally"];
+        };
+        QualityTally: {
+            /** @description Rates by measure; left out where there was nothing to count over. */
+            rates: {
+                [key: string]: number;
+            };
+            /** Format: int64 */
+            records: number;
+            /** @description Sums of the numbers, by question. */
+            totals: {
+                [key: string]: number;
+            };
         };
         /** @description A visit in the polyclinic queue, with its current vital signs. */
         QueueEntry: {
@@ -18562,6 +18815,316 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Phrase"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    evaluateQualityForm: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                code: string;
+                facility_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["FormAnswers"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FormCheck"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    listQualityRecords: {
+        parameters: {
+            query?: {
+                category?: components["schemas"]["FormCategory"];
+                form?: string;
+                /** @description First day (`YYYY-MM-DD`); the first of this month by default. */
+                from?: string;
+                level?: components["schemas"]["FormLevel"];
+                /** @description Last day; today by default. At most 366 days after `from`. */
+                to?: string;
+                unit_id?: string;
+            };
+            header?: never;
+            path: {
+                facility_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["List_QualityEntry"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    createQualityRecord: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                facility_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["QualityInput"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["QualityRecord"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    getQualityRecord: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                facility_id: string;
+                record_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["QualityRecord"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    followUpQualityRecord: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                facility_id: string;
+                record_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["FollowUpInput"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["QualityRecord"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    voidQualityRecord: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                facility_id: string;
+                record_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["FormVoid"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["QualityRecord"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    getQualitySummary: {
+        parameters: {
+            query: {
+                /**
+                 * @description One row for each `unit`, `level`, or answer to this question; one
+                 *     row in all when left out.
+                 */
+                by?: string;
+                form: string;
+                /** @description First day; the first of this month by default. */
+                from?: string;
+                /** @description One column for each day, month or year. */
+                period: "day" | "month" | "year";
+                /** @description Last day; today by default. At most five years after `from`. */
+                to?: string;
+                unit_id?: string;
+            };
+            header?: never;
+            path: {
+                facility_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["QualitySummary"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
                 };
             };
             404: {

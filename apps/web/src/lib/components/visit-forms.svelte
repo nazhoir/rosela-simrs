@@ -70,6 +70,7 @@
 		const wanted = search.trim().toLowerCase();
 		const found = forms.filter(
 			(f) =>
+				f.scope === 'visit' &&
 				(f.author !== 'doctor' || isDoctor) &&
 				(clinical || f.category === 'consent' || f.category === 'letter') &&
 				(!category || f.category === category) &&

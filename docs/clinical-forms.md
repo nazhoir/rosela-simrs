@@ -55,6 +55,7 @@ published cut-off.
 | `criteria` | Entry to and discharge from ICU, HCU, PICU, NICU and isolation; fibrinolysis check list |
 | `consent` | General, inpatient and procedure consent, refusal of advice, discharge against advice, privacy, second opinion, no resuscitation and others, 18 in all |
 | `letter` | Sick leave, health, pregnancy, drug and TB test, fit to fly, referral, birth, death and others, 17 in all |
+| `incident`, `audit`, `surveillance`, `sanitation` | Records about the facility, 29 in all: see [quality and safety](quality.md) |
 | `care` | Education, case management, discharge planning, hand-over, delivery note |
 
 The entry and discharge criteria are a starting point: each hospital sets its own. The scores of

@@ -120,6 +120,9 @@ export const categories = [
 	'letter'
 ] as const;
 
+/** Kinds of records about the facility instead of a visit. */
+export const qualityCategories = ['incident', 'audit', 'surveillance', 'sanitation'] as const;
+
 /** A moment as a `datetime-local` input holds it, in the time of this device. */
 export function localInput(moment: Date): string {
 	const shifted = new Date(moment.getTime() - moment.getTimezoneOffset() * 60_000);
