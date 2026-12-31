@@ -522,12 +522,14 @@ pub async fn get(app: &App, p: &Principal, facility: Uuid, id: Uuid) -> AppResul
 // ----- confirming -------------------------------------------------------------------
 
 /// Asks the bank how the payment stands and settles the invoice once it is
-/// paid. Safe to call any number of times.
+/// paid. Safe to call any number of times. A request that expired or was
+/// cancelled here is asked about too: a virtual account stays payable at the
+/// bank until it expires there, and its notification can come late.
 pub async fn confirm(app: &App, facility: Uuid, id: Uuid) -> AppResult<RequestRow> {
     let mut tx = app.facility_tx(facility).await?;
     let r = load(&mut tx, facility, id).await?;
     drop(tx);
-    if r.status != "pending" {
+    if r.status == "paid" {
         return Ok(r);
     }
     let gw = connect(app, facility).await?;
@@ -540,29 +542,57 @@ pub async fn confirm(app: &App, facility: Uuid, id: Uuid) -> AppResult<RequestRo
     let mut tx = app.facility_tx(facility).await?;
     repo::lock_request(&mut tx, facility, id).await?;
     let r = load(&mut tx, facility, id).await?;
-    if r.status != "pending" {
+    if r.status == "paid" {
         return Ok(r);
     }
+    let overdue = r.expires_at + Duration::minutes(15) < OffsetDateTime::now_utc();
+    repo::touch(&mut tx, facility, id).await?;
     match status {
         PaymentStatus::Paid => settle(&mut tx, facility, &r).await?,
         PaymentStatus::Cancelled => {
-            repo::set_status(&mut tx, facility, id, "cancelled", false).await?;
+            repo::close_request(&mut tx, facility, id, "cancelled").await?;
         }
         PaymentStatus::Expired => {
-            repo::set_status(&mut tx, facility, id, "expired", false).await?;
+            repo::close_request(&mut tx, facility, id, "expired").await?;
         }
-        PaymentStatus::Pending => {
-            if r.expires_at + Duration::minutes(15) < OffsetDateTime::now_utc() {
-                repo::set_status(&mut tx, facility, id, "expired", false).await?;
-            } else {
-                repo::touch(&mut tx, facility, id).await?;
-            }
+        PaymentStatus::Pending if overdue => {
+            repo::close_request(&mut tx, facility, id, "expired").await?;
         }
+        PaymentStatus::Pending => {}
     }
     let out = load(&mut tx, facility, id).await?;
     tx.commit().await?;
     app.events.billing_changed(facility, out.visit_id).await;
     Ok(out)
+}
+
+/// Asks the bank once more about every request whose time ran out, so that a
+/// payment whose notification was lost is still recorded. The worker runs
+/// this every hour. Returns how many were asked about.
+pub async fn confirm_overdue(app: &App) -> AppResult<usize> {
+    let mut tx = app.system_tx().await?;
+    let overdue = repo::overdue_requests(&mut tx, 200).await?;
+    drop(tx);
+    let mut unreachable = None;
+    let mut asked = 0;
+    for (facility, id) in overdue {
+        // One failure is enough to leave a facility's bank for the next hour.
+        if unreachable == Some(facility) {
+            continue;
+        }
+        if let Err(err) = confirm(app, facility, id).await {
+            tracing::warn!(error = ?err, %facility, request = %id, "bank payment not confirmed");
+            let mut tx = app.facility_tx(facility).await?;
+            let gave_up = repo::give_up_on_request(&mut tx, facility, id).await?;
+            tx.commit().await?;
+            if !gave_up {
+                unreachable = Some(facility);
+            }
+            continue;
+        }
+        asked += 1;
+    }
+    Ok(asked)
 }
 
 /// Records the bank payment on the invoice, or keeps it as a mismatch when
@@ -614,7 +644,7 @@ async fn settle(tx: &mut Tx, facility: Uuid, r: &RequestRow) -> AppResult<()> {
         bill::mark_paid(tx, facility, r.invoice_id).await?;
         crate::usecase::finance::queue_invoice(tx, facility, r.invoice_id, "paid").await?;
     }
-    repo::set_status(tx, facility, r.id, "paid", !fits).await?;
+    repo::mark_request_paid(tx, facility, r.id, !fits).await?;
     let mut a = audit(
         &RequestMeta::default(),
         None,
@@ -652,7 +682,7 @@ pub async fn cancel(
     }
     let mut tx = app.facility_tx(facility).await?;
     repo::lock_request(&mut tx, facility, id).await?;
-    if !repo::set_status(&mut tx, facility, id, "cancelled", false).await? {
+    if !repo::close_request(&mut tx, facility, id, "cancelled").await? {
         return Err(AppError::Conflict("payments.not_pending"));
     }
     let mut a = audit_for(
@@ -716,6 +746,9 @@ pub async fn notify(
             &json!({ "request_id": id }),
         )
         .await?;
+    } else {
+        // Answered as received, or the bank would send it again and again.
+        tracing::warn!(%facility, "bank notification for an unknown payment reference");
     }
     tx.commit().await?;
     Ok(snap::notification_ack(service))
@@ -744,7 +777,6 @@ async fn reconciliation_of(
     facility: Uuid,
     day: time::Date,
 ) -> AppResult<Reconciliation> {
-    repo::expire_due(tx, facility).await?;
     let lines: Vec<BankStatementLine> = repo::lines_of_day(tx, facility, day)
         .await?
         .into_iter()

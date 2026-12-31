@@ -583,4 +583,74 @@ async fn virtual_account_qris_and_reconciliation(pool: PgPool) {
             .iter()
             .any(|c| c.ends_with("/status"))
     );
+
+    // Three requests whose notification never came: one the patient paid,
+    // one the patient paid after the cashier cancelled it, and one nobody
+    // paid. The hourly check asks the bank when their time is up.
+    let inv3 = third["id"].as_str().unwrap().to_owned();
+    let mut late = vec![inv3];
+    for nik in ["3301010101010081", "3301010101010099"] {
+        let i = invoice(
+            &mut admin,
+            &mut doctor,
+            &mut cashier,
+            &f,
+            &unit,
+            &schedule,
+            nik,
+        )
+        .await;
+        late.push(i["id"].as_str().unwrap().to_owned());
+    }
+    let mut ids = Vec::new();
+    for (n, inv) in late.iter().enumerate() {
+        let res = cashier
+            .post(
+                &issue(inv),
+                json!({ "method": "virtual_account", "expected_total": total }),
+            )
+            .await;
+        assert_eq!(res.status, StatusCode::CREATED, "{}", res.body);
+        let id = res.body["id"].as_str().unwrap().to_owned();
+        if n == 1 {
+            let res = cashier.post(&bp(&id, "/cancel"), json!({})).await;
+            assert_eq!(res.body["status"], "cancelled", "{}", res.body);
+        }
+        if n < 2 {
+            let reference = res.body["reference"].as_str().unwrap();
+            bank.lock().unwrap().payments.get_mut(reference).unwrap().2 = true;
+        }
+        ids.push(id);
+    }
+    // Not due yet: the bank is not asked.
+    use rosela_app::usecase::payments::confirm_overdue;
+    assert_eq!(confirm_overdue(&app).await.unwrap(), 0);
+    sqlx::query(
+        "UPDATE billing.payment_request SET created_at = created_at - interval '2 hours',
+                checked_at = checked_at - interval '2 hours',
+                expires_at = now() - interval '20 minutes'
+         WHERE id = ANY ($1::uuid[])",
+    )
+    .bind(&ids)
+    .execute(&pool)
+    .await
+    .unwrap();
+    // Looking at the reconciliation page closes nothing by itself.
+    admin.get(&format!("{rec}/reconciliation")).await;
+    let res = cashier.get(&bp(&ids[0], "")).await;
+    assert_eq!(res.body["status"], "pending", "{}", res.body);
+    assert_eq!(confirm_overdue(&app).await.unwrap(), 3);
+    for (id, inv, status, invoice_status) in [
+        (&ids[0], &late[0], "paid", "paid"),
+        (&ids[1], &late[1], "paid", "paid"),
+        (&ids[2], &late[2], "expired", "open"),
+    ] {
+        let res = cashier.get(&bp(id, "")).await;
+        assert_eq!(res.body["status"], status, "{}", res.body);
+        let res = cashier
+            .get(&format!("/api/v1/facilities/{f}/invoices/{inv}"))
+            .await;
+        assert_eq!(res.body["status"], invoice_status, "{}", res.body);
+    }
+    assert_eq!(confirm_overdue(&app).await.unwrap(), 0);
 }

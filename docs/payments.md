@@ -37,6 +37,8 @@ behind the facility's own Rosela address, and the notification secret.
    mismatch and the invoice stays open, for the cashier to settle the difference with the patient.
 5. A pending request can be cancelled; Rosela asks the bank once more first, so a payment made
    meanwhile is still recorded. The bank keeps its own record until it expires there.
+6. Once a request's time is up, the worker asks the bank one last time, within the hour, also when
+   the request was cancelled here. A payment whose notification was late or lost is recorded then.
 
 Under Rekonsiliasi (permission `billing.statement.reconcile`) the statement of a day is read
 from the bank. Lines already read are not stored twice. Money in that names a payment's reference

@@ -1,0 +1,16 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE billing.payment_request SET status = $3, checked_at = now()\n         WHERE facility_id = $1 AND id = $2 AND status = 'pending'",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid",
+        "Text"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "708b72d8cbb7d632323d2179bc4e69238ae887434f5e85db547ece255e08d2ec"
+}

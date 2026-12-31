@@ -1,0 +1,15 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE billing.payment_request SET status = 'expired', checked_at = now()\n         WHERE facility_id = $1 AND id = $2 AND status = 'pending'\n           AND expires_at < now() - interval '1 day'",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "96d6aa1f5248b82c09932f2f9bb17ecc80d1e908ebfa1e6d3583147d0dc23372"
+}
