@@ -4,7 +4,8 @@
 use super::{audit_for, lookup, validate};
 use crate::dto::CallVoice;
 use crate::dto::{
-    Employee, EmployeeUpdate, Facility, FacilityIdentity, NewEmployee, NewFacility, NewSchedule, NewTariff, NewUnit, Schedule, ServiceLead, ServiceLeadInput, Tariff, Unit, UnitCallVoice,
+    Employee, EmployeeUpdate, Facility, FacilityIdentity, NewEmployee, NewFacility, NewSchedule,
+    NewTariff, NewUnit, Schedule, ServiceLead, ServiceLeadInput, Tariff, Unit, UnitCallVoice,
 };
 use crate::{App, AppError, AppResult, RequestMeta};
 use rosela_auth::authz::Principal;
