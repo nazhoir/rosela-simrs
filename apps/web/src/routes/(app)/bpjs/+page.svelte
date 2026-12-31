@@ -24,6 +24,7 @@
 	import Facts from '#lib/components/facts.svelte';
 	import FormError from '#lib/components/form-error.svelte';
 	import { session } from '#lib/session.svelte.js';
+	import Services from './services.svelte';
 
 	const facility_id = session.facilityId!;
 	let current = $state<Schemas['BpjsSettings'] | null>(null);
@@ -247,6 +248,7 @@
 
 {#if current?.configured}
 	<AplicaresCard facilityId={facility_id} />
+	<Services />
 {/if}
 
 {#snippet codeTable(kind: 'unit' | 'doctor', rows: Schemas['BpjsMapping'][], empty: string)}

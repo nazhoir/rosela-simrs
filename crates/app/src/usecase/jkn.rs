@@ -257,7 +257,7 @@ pub(crate) async fn cancelled(
     Ok(())
 }
 
-async fn connect(app: &App, facility: Uuid) -> AppResult<Client> {
+pub(super) async fn connect(app: &App, facility: Uuid) -> AppResult<Client> {
     let mut tx = app.facility_tx(facility).await?;
     let s = repo::get_setting(&mut tx, facility)
         .await?

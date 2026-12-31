@@ -3,7 +3,10 @@
 //! SEP and control letters.
 
 use super::iso_date;
-use rosela_domain::bpjs::{SepBasis, SepService};
+use rosela_domain::bpjs::{
+    BackReferralDrug, BpjsService, LetterContent, LetterKind, ReferralExtent, SepBasis, SepService,
+};
+use rosela_domain::bpjs_lookup::{BpjsLookup, LookupGroup, LookupParam};
 use rosela_domain::integration::BpjsEnvironment;
 use serde::{Deserialize, Serialize};
 use time::{Date, OffsetDateTime};
@@ -200,4 +203,179 @@ pub struct VisitBpjs {
     /// Control letters of this patient for today or later, to issue a
     /// control visit's SEP from.
     pub open_control_letters: Vec<ControlLetter>,
+    /// Order letters for admission, referrals and back-referrals.
+    pub letters: Vec<BpjsLetter>,
+    /// Order letters for admission of this patient for today or later.
+    pub open_admission_orders: Vec<BpjsLetter>,
+}
+
+// ----- other letters -------------------------------------------------------------
+
+/// A letter BPJS issued for a visit besides the SEP and the control letter.
+#[derive(Debug, Serialize, ToSchema)]
+pub struct BpjsLetter {
+    pub id: Uuid,
+    pub kind: LetterKind,
+    pub number: String,
+    pub card_number: String,
+    #[serde(with = "iso_date::option")]
+    #[schema(value_type = Option<String>, format = Date)]
+    pub planned_date: Option<Date>,
+    pub content: LetterContent,
+    pub created_by_name: String,
+    #[serde(with = "time::serde::rfc3339")]
+    pub created_at: OffsetDateTime,
+}
+
+/// An order letter for admission (SPRI).
+#[derive(Debug, Deserialize, ToSchema)]
+pub struct AdmissionOrderInput {
+    /// Needed only when the visit has no SEP.
+    #[serde(default)]
+    pub card_number: Option<String>,
+    #[serde(with = "iso_date")]
+    #[schema(value_type = String, format = Date)]
+    pub planned_date: Date,
+    /// The unit whose BPJS polyclinic code names the specialty.
+    pub unit_id: Uuid,
+    pub practitioner_id: Uuid,
+}
+
+#[derive(Debug, Deserialize, ToSchema)]
+pub struct BpjsReferralInput {
+    /// The BPJS code and name of the facility.
+    pub to_code: String,
+    pub to_name: String,
+    pub extent: ReferralExtent,
+    #[serde(with = "iso_date")]
+    #[schema(value_type = String, format = Date)]
+    pub planned_date: Date,
+    /// ICD-10.
+    pub diagnosis_code: String,
+    #[serde(default)]
+    pub poli_code: Option<String>,
+    #[serde(default)]
+    pub note: Option<String>,
+}
+
+#[derive(Debug, Deserialize, ToSchema)]
+pub struct SpecialReferralInput {
+    /// ICD-10 codes, the primary diagnosis first.
+    pub diagnoses: Vec<String>,
+    /// ICD-9-CM codes.
+    #[serde(default)]
+    pub procedures: Vec<String>,
+}
+
+/// Program rujuk balik. Codes come from the references of BPJS.
+#[derive(Debug, Deserialize, ToSchema)]
+pub struct BackReferralInput {
+    pub programme_code: String,
+    pub programme_name: String,
+    #[serde(default)]
+    pub email: Option<String>,
+    pub drugs: Vec<BackReferralDrug>,
+    #[serde(default)]
+    pub note: Option<String>,
+    #[serde(default)]
+    pub advice: Option<String>,
+}
+
+// ----- questions -----------------------------------------------------------------
+
+#[derive(Debug, Serialize, ToSchema)]
+pub struct BpjsLookupInfo {
+    pub lookup: BpjsLookup,
+    pub group: LookupGroup,
+    pub params: Vec<LookupParam>,
+}
+
+/// What a question is told; each asks only for what it needs.
+#[derive(Debug, Default, Deserialize, IntoParams)]
+#[into_params(parameter_in = Query)]
+pub struct BpjsLookupQuery {
+    #[serde(default)]
+    pub keyword: Option<String>,
+    #[serde(default)]
+    pub number: Option<String>,
+    #[serde(default)]
+    pub card: Option<String>,
+    #[serde(default, with = "iso_date::option")]
+    #[param(value_type = Option<String>, format = Date)]
+    pub date: Option<Date>,
+    #[serde(default, with = "iso_date::option")]
+    #[param(value_type = Option<String>, format = Date)]
+    pub from: Option<Date>,
+    #[serde(default, with = "iso_date::option")]
+    #[param(value_type = Option<String>, format = Date)]
+    pub to: Option<Date>,
+    #[serde(default)]
+    pub month: Option<i32>,
+    #[serde(default)]
+    pub year: Option<i32>,
+    /// 1 inpatient, 2 outpatient.
+    #[serde(default)]
+    pub service: Option<String>,
+    /// 1 being verified, 2 pending, 3 paid.
+    #[serde(default)]
+    pub claim_status: Option<String>,
+    /// 1 primary care, 2 hospital.
+    #[serde(default)]
+    pub level: Option<String>,
+    #[serde(default)]
+    pub polyclinic: Option<String>,
+    /// The code of a province or a regency.
+    #[serde(default)]
+    pub area: Option<String>,
+}
+
+/// An answer of BPJS as a table; columns keep the names BPJS uses.
+#[derive(Debug, Serialize, ToSchema)]
+pub struct BpjsTable {
+    pub columns: Vec<String>,
+    pub rows: Vec<Vec<String>>,
+}
+
+// ----- the other gateways ----------------------------------------------------------
+
+#[derive(Debug, Serialize, ToSchema)]
+pub struct BpjsServiceSettings {
+    pub service: BpjsService,
+    pub configured: bool,
+    pub enabled: bool,
+    pub base_url: String,
+    /// Empty when the VClaim consumer id is used.
+    pub cons_id: Option<String>,
+    pub has_secret: bool,
+    pub has_user_key: bool,
+    pub username: Option<String>,
+    pub has_password: bool,
+    pub ppk_code: Option<String>,
+    #[serde(with = "time::serde::rfc3339::option")]
+    pub updated_at: Option<OffsetDateTime>,
+}
+
+/// Secrets are kept when left empty.
+#[derive(Debug, Deserialize, ToSchema)]
+pub struct BpjsServiceInput {
+    pub enabled: bool,
+    pub base_url: String,
+    #[serde(default)]
+    pub cons_id: Option<String>,
+    #[serde(default)]
+    pub secret: Option<String>,
+    #[serde(default)]
+    pub user_key: Option<String>,
+    #[serde(default)]
+    pub username: Option<String>,
+    #[serde(default)]
+    pub password: Option<String>,
+    #[serde(default)]
+    pub ppk_code: Option<String>,
+}
+
+/// Where the participant's care history opens, at BPJS.
+#[derive(Debug, Serialize, ToSchema)]
+pub struct CareHistoryLink {
+    pub url: String,
 }

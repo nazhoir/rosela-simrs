@@ -3,6 +3,8 @@
 
 use crate::DomainError;
 use crate::code_enum;
+use serde::{Deserialize, Serialize};
+use utoipa::ToSchema;
 
 code_enum! {
     /// What a visit's SEP rests on.
@@ -48,6 +50,104 @@ impl SepBasis {
             _ => "2",
         }
     }
+}
+
+code_enum! {
+    /// What BPJS issues for a visit besides the SEP and the control letter.
+    pub enum LetterKind {
+        /// Surat perintah rawat inap (SPRI).
+        AdmissionOrder => "admission_order",
+        /// To another facility.
+        Referral => "referral",
+        /// Dialysis, thalassaemia, haemophilia and other care for which a
+        /// primary care referral lasts longer.
+        SpecialReferral => "special_referral",
+        /// Program rujuk balik: chronic medicines from primary care.
+        BackReferral => "back_referral",
+    }
+}
+
+code_enum! {
+    /// `tipeRujukan` of VClaim.
+    pub enum ReferralExtent {
+        Full => "full",
+        Partial => "partial",
+        /// Back to primary care.
+        Return => "return",
+    }
+}
+
+impl ReferralExtent {
+    pub fn vclaim_code(self) -> &'static str {
+        match self {
+            ReferralExtent::Full => "0",
+            ReferralExtent::Partial => "1",
+            ReferralExtent::Return => "2",
+        }
+    }
+}
+
+code_enum! {
+    /// Gateways beside VClaim, the online queue and Aplicares.
+    pub enum BpjsService {
+        /// The participant's care history.
+        Icare => "icare",
+        /// Primary care facilities.
+        Pcare => "pcare",
+        /// Apotek Online.
+        Pharmacy => "pharmacy",
+    }
+}
+
+/// One medicine of the back-referral programme.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, ToSchema)]
+pub struct BackReferralDrug {
+    pub code: String,
+    pub name: String,
+    /// Times a day and how many each time.
+    pub times: i32,
+    pub each: i32,
+    pub quantity: i32,
+}
+
+/// What a letter says, by kind.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, ToSchema)]
+#[serde(tag = "kind", rename_all = "snake_case")]
+#[schema(as = BpjsLetterContent)]
+pub enum LetterContent {
+    AdmissionOrder {
+        poli_code: String,
+        doctor_name: String,
+    },
+    Referral {
+        to_code: String,
+        to_name: String,
+        extent: ReferralExtent,
+        diagnosis_code: String,
+        #[serde(default)]
+        poli_code: Option<String>,
+        #[serde(default)]
+        note: Option<String>,
+    },
+    SpecialReferral {
+        /// The primary care referral it extends.
+        referral_number: String,
+        /// The first is the primary diagnosis.
+        diagnoses: Vec<String>,
+        procedures: Vec<String>,
+        /// The id BPJS deletes it by.
+        #[serde(default)]
+        reference: Option<String>,
+    },
+    BackReferral {
+        programme_code: String,
+        programme_name: String,
+        drugs: Vec<BackReferralDrug>,
+        #[serde(default)]
+        note: Option<String>,
+        #[serde(default)]
+        advice: Option<String>,
+    },
 }
 
 /// A BPJS card number: 13 digits.

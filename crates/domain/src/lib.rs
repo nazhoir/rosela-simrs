@@ -8,6 +8,7 @@
 pub mod billing;
 pub mod blood;
 pub mod bpjs;
+pub mod bpjs_lookup;
 pub mod claim;
 mod code_enum;
 pub mod consultation;

@@ -396,3 +396,178 @@ pub async fn controls_of_patient(
     .fetch_all(c)
     .await
 }
+
+// ----- other letters -----------------------------------------------------------------
+
+#[derive(Debug, Clone)]
+pub struct LetterRow {
+    pub id: Uuid,
+    pub visit_id: Uuid,
+    pub kind: String,
+    pub number: String,
+    pub card_number: String,
+    pub planned_date: Option<Date>,
+    pub content: serde_json::Value,
+    pub created_at: OffsetDateTime,
+    pub created_by_name: String,
+}
+
+pub struct NewLetter<'a> {
+    pub id: Uuid,
+    pub visit_id: Uuid,
+    pub kind: &'a str,
+    pub number: &'a str,
+    pub card_number: &'a str,
+    pub planned_date: Option<Date>,
+    pub content: &'a serde_json::Value,
+}
+
+pub async fn insert_letter(
+    c: &mut PgConnection,
+    facility_id: Uuid,
+    n: &NewLetter<'_>,
+    by: Uuid,
+) -> sqlx::Result<()> {
+    sqlx::query!(
+        "INSERT INTO integration.bpjs_letter (id, facility_id, visit_id, kind, number,
+                card_number, planned_date, content, created_by)
+         VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)",
+        n.id,
+        facility_id,
+        n.visit_id,
+        n.kind,
+        n.number,
+        n.card_number,
+        n.planned_date,
+        n.content,
+        by
+    )
+    .execute(c)
+    .await?;
+    Ok(())
+}
+
+/// The letters of a visit, or one letter, that were not deleted, newest
+/// first.
+pub async fn letters(
+    c: &mut PgConnection,
+    facility_id: Uuid,
+    visit_id: Option<Uuid>,
+    id: Option<Uuid>,
+) -> sqlx::Result<Vec<LetterRow>> {
+    sqlx::query_as!(
+        LetterRow,
+        "SELECT l.id, l.visit_id, l.kind, l.number, l.card_number, l.planned_date, l.content,
+                l.created_at, u.display_name AS created_by_name
+         FROM integration.bpjs_letter l
+         JOIN iam.user_account u ON u.id = l.created_by
+         WHERE l.facility_id = $1 AND l.deleted_at IS NULL
+           AND ($2::uuid IS NULL OR l.visit_id = $2) AND ($3::uuid IS NULL OR l.id = $3)
+           AND NOT ($2::uuid IS NULL AND $3::uuid IS NULL)
+         ORDER BY l.created_at DESC",
+        facility_id,
+        visit_id,
+        id
+    )
+    .fetch_all(c)
+    .await
+}
+
+pub async fn delete_letter(
+    c: &mut PgConnection,
+    facility_id: Uuid,
+    id: Uuid,
+    by: Uuid,
+    reason: &str,
+) -> sqlx::Result<bool> {
+    let done = sqlx::query!(
+        "UPDATE integration.bpjs_letter SET deleted_at = now(), deleted_by = $3, delete_reason = $4
+         WHERE facility_id = $1 AND id = $2 AND deleted_at IS NULL",
+        facility_id,
+        id,
+        by,
+        reason
+    )
+    .execute(c)
+    .await?;
+    Ok(done.rows_affected() == 1)
+}
+
+// ----- the other gateways --------------------------------------------------------------
+
+#[derive(Debug, Clone)]
+pub struct ServiceRow {
+    pub facility_id: Uuid,
+    pub service: String,
+    pub enabled: bool,
+    pub base_url: String,
+    pub cons_id: Option<String>,
+    pub secret: Option<Vec<u8>>,
+    pub user_key: Vec<u8>,
+    pub username: Option<String>,
+    pub password: Option<Vec<u8>>,
+    pub ppk_code: Option<String>,
+    pub updated_at: OffsetDateTime,
+}
+
+pub async fn services(c: &mut PgConnection, facility_id: Uuid) -> sqlx::Result<Vec<ServiceRow>> {
+    sqlx::query_as!(
+        ServiceRow,
+        "SELECT facility_id, service, enabled, base_url, cons_id, secret, user_key, username,
+                password, ppk_code, updated_at
+         FROM integration.bpjs_service WHERE facility_id = $1 ORDER BY service",
+        facility_id
+    )
+    .fetch_all(c)
+    .await
+}
+
+pub async fn save_service(c: &mut PgConnection, s: &ServiceRow, by: Uuid) -> sqlx::Result<()> {
+    sqlx::query!(
+        "INSERT INTO integration.bpjs_service (facility_id, service, enabled, base_url, cons_id,
+                secret, user_key, username, password, ppk_code, updated_by)
+         VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11)
+         ON CONFLICT (facility_id, service) DO UPDATE SET enabled = $3, base_url = $4,
+                cons_id = $5, secret = $6, user_key = $7, username = $8, password = $9,
+                ppk_code = $10, updated_by = $11, updated_at = now()",
+        s.facility_id,
+        s.service,
+        s.enabled,
+        s.base_url,
+        s.cons_id,
+        s.secret,
+        s.user_key,
+        s.username,
+        s.password,
+        s.ppk_code,
+        by
+    )
+    .execute(c)
+    .await?;
+    Ok(())
+}
+
+/// Order letters for admission of a patient planned for `from` or later.
+pub async fn admission_orders_of_patient(
+    c: &mut PgConnection,
+    facility_id: Uuid,
+    patient_id: Uuid,
+    from: Date,
+) -> sqlx::Result<Vec<LetterRow>> {
+    sqlx::query_as!(
+        LetterRow,
+        "SELECT l.id, l.visit_id, l.kind, l.number, l.card_number, l.planned_date, l.content,
+                l.created_at, u.display_name AS created_by_name
+         FROM integration.bpjs_letter l
+         JOIN visit.visit v ON v.id = l.visit_id
+         JOIN iam.user_account u ON u.id = l.created_by
+         WHERE l.facility_id = $1 AND v.patient_id = $2 AND l.kind = 'admission_order'
+           AND l.deleted_at IS NULL AND l.planned_date >= $3
+         ORDER BY l.planned_date, l.created_at",
+        facility_id,
+        patient_id,
+        from
+    )
+    .fetch_all(c)
+    .await
+}

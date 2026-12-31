@@ -334,6 +334,12 @@
 					perm: 'integration.satusehat.read'
 				},
 				{
+					href: '/(app)/bpjs-lookup',
+					label: t('nav.bpjs_lookup'),
+					icon: 'bpjs',
+					perm: 'bpjs.participant.read'
+				},
+				{
 					href: '/(app)/bpjs',
 					label: t('nav.bpjs'),
 					icon: 'bpjs',

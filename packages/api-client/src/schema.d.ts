@@ -1369,6 +1369,57 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/facilities/{facility_id}/bpjs/letters/{letter_id}/delete": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Deletes a letter at BPJS and here */
+        post: operations["deleteBpjsLetter"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/facilities/{facility_id}/bpjs/lookups": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** What can be asked of BPJS */
+        get: operations["listBpjsLookups"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/facilities/{facility_id}/bpjs/lookups/{lookup}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Asks BPJS and answers with a table */
+        get: operations["askBpjs"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/facilities/{facility_id}/bpjs/mappings": {
         parameters: {
             query?: never;
@@ -1412,6 +1463,40 @@ export interface paths {
         /** Referrals of a participant from primary care and other hospitals */
         get: operations["listBpjsReferrals"];
         put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/facilities/{facility_id}/bpjs/services": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The gateways beside VClaim; secrets are never returned */
+        get: operations["listBpjsServices"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/facilities/{facility_id}/bpjs/services/{service}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Saves a gateway; secrets are kept when left empty */
+        put: operations["saveBpjsService"];
         post?: never;
         delete?: never;
         options?: never;
@@ -7231,6 +7316,91 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/facilities/{facility_id}/visits/{visit_id}/bpjs/admission-orders": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Issues an order letter for admission (SPRI) at BPJS */
+        post: operations["createAdmissionOrder"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/facilities/{facility_id}/visits/{visit_id}/bpjs/back-referrals": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Enrols the patient in the back-referral programme (PRB) */
+        post: operations["createBackReferral"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/facilities/{facility_id}/visits/{visit_id}/bpjs/care-history": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Where the care history of the participant (i-Care) opens */
+        post: operations["openCareHistory"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/facilities/{facility_id}/visits/{visit_id}/bpjs/referrals": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Refers the patient to another facility at BPJS */
+        post: operations["createBpjsReferral"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/facilities/{facility_id}/visits/{visit_id}/bpjs/special-referrals": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Extends the primary care referral for dialysis and the like */
+        post: operations["createSpecialReferral"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/facilities/{facility_id}/visits/{visit_id}/call": {
         parameters: {
             query?: never;
@@ -8519,6 +8689,20 @@ export interface components {
             patient_id: string;
             payer?: components["schemas"]["Payer"];
         };
+        /** @description An order letter for admission (SPRI). */
+        AdmissionOrderInput: {
+            /** @description Needed only when the visit has no SEP. */
+            card_number?: string | null;
+            /** Format: date */
+            planned_date: string;
+            /** Format: uuid */
+            practitioner_id: string;
+            /**
+             * Format: uuid
+             * @description The unit whose BPJS polyclinic code names the specialty.
+             */
+            unit_id: string;
+        };
         /**
          * @description Where the patient came from.
          * @enum {string}
@@ -9093,6 +9277,29 @@ export interface components {
             scope?: string | null;
             state?: string | null;
         };
+        /** @description One medicine of the back-referral programme. */
+        BackReferralDrug: {
+            code: string;
+            /** Format: int32 */
+            each: number;
+            name: string;
+            /** Format: int32 */
+            quantity: number;
+            /**
+             * Format: int32
+             * @description Times a day and how many each time.
+             */
+            times: number;
+        };
+        /** @description Program rujuk balik. Codes come from the references of BPJS. */
+        BackReferralInput: {
+            advice?: string | null;
+            drugs: components["schemas"]["BackReferralDrug"][];
+            email?: string | null;
+            note?: string | null;
+            programme_code: string;
+            programme_name: string;
+        };
         /** @enum {string} */
         BagKind: "single" | "double" | "triple" | "quadruple";
         /** @enum {string} */
@@ -9572,6 +9779,61 @@ export interface components {
          * @enum {string}
          */
         BpjsEnvironment: "development" | "production";
+        /** @description A letter BPJS issued for a visit besides the SEP and the control letter. */
+        BpjsLetter: {
+            card_number: string;
+            content: components["schemas"]["BpjsLetterContent"];
+            /** Format: date-time */
+            created_at: string;
+            created_by_name: string;
+            /** Format: uuid */
+            id: string;
+            kind: components["schemas"]["LetterKind"];
+            number: string;
+            /** Format: date */
+            planned_date?: string | null;
+        };
+        /** @description What a letter says, by kind. */
+        BpjsLetterContent: {
+            doctor_name: string;
+            /** @enum {string} */
+            kind: "admission_order";
+            poli_code: string;
+        } | {
+            diagnosis_code: string;
+            extent: components["schemas"]["ReferralExtent"];
+            /** @enum {string} */
+            kind: "referral";
+            note?: string | null;
+            poli_code?: string | null;
+            to_code: string;
+            to_name: string;
+        } | {
+            /** @description The first is the primary diagnosis. */
+            diagnoses: string[];
+            /** @enum {string} */
+            kind: "special_referral";
+            procedures: string[];
+            /** @description The id BPJS deletes it by. */
+            reference?: string | null;
+            /** @description The primary care referral it extends. */
+            referral_number: string;
+        } | {
+            advice?: string | null;
+            drugs: components["schemas"]["BackReferralDrug"][];
+            /** @enum {string} */
+            kind: "back_referral";
+            note?: string | null;
+            programme_code: string;
+            programme_name: string;
+        };
+        /** @enum {string} */
+        BpjsLookup: "sep" | "sep_internal" | "service_history" | "visits" | "claims" | "accident_claims" | "accident_supplement" | "accidents" | "fingerprints" | "fingerprint" | "primary_referral" | "hospital_referral" | "primary_referrals_of_card" | "hospital_referrals_of_card" | "primary_referrals_of_day" | "hospital_referrals_of_day" | "outgoing_referrals" | "special_referrals" | "control_letter" | "control_letters" | "back_referrals" | "back_referral_candidates" | "back_referral_diagnoses" | "back_referral_drugs" | "diagnoses" | "procedures" | "polyclinics" | "facilities" | "doctors" | "dpjp" | "specialties" | "care_classes" | "wards" | "discharge_ways" | "after_discharge" | "provinces" | "regencies" | "districts" | "queue_polyclinics" | "queue_doctors" | "queue_schedules" | "bookings";
+        BpjsLookupInfo: {
+            group: components["schemas"]["LookupGroup"];
+            lookup: components["schemas"]["BpjsLookup"];
+            params: components["schemas"]["LookupParam"][];
+        };
         BpjsMapping: {
             code?: string | null;
             /** Format: uuid */
@@ -9583,6 +9845,49 @@ export interface components {
             doctors: components["schemas"]["BpjsMapping"][];
             /** @description Polyclinics and emergency units with their BPJS polyclinic code. */
             units: components["schemas"]["BpjsMapping"][];
+        };
+        BpjsReferralInput: {
+            /** @description ICD-10. */
+            diagnosis_code: string;
+            extent: components["schemas"]["ReferralExtent"];
+            note?: string | null;
+            /** Format: date */
+            planned_date: string;
+            poli_code?: string | null;
+            /** @description The BPJS code and name of the facility. */
+            to_code: string;
+            to_name: string;
+        };
+        /**
+         * @description Gateways beside VClaim, the online queue and Aplicares.
+         * @enum {string}
+         */
+        BpjsService: "icare" | "pcare" | "pharmacy";
+        /** @description Secrets are kept when left empty. */
+        BpjsServiceInput: {
+            base_url: string;
+            cons_id?: string | null;
+            enabled: boolean;
+            password?: string | null;
+            ppk_code?: string | null;
+            secret?: string | null;
+            user_key?: string | null;
+            username?: string | null;
+        };
+        BpjsServiceSettings: {
+            base_url: string;
+            configured: boolean;
+            /** @description Empty when the VClaim consumer id is used. */
+            cons_id?: string | null;
+            enabled: boolean;
+            has_password: boolean;
+            has_secret: boolean;
+            has_user_key: boolean;
+            ppk_code?: string | null;
+            service: components["schemas"]["BpjsService"];
+            /** Format: date-time */
+            updated_at?: string | null;
+            username?: string | null;
         };
         BpjsSettings: {
             configured: boolean;
@@ -9606,6 +9911,11 @@ export interface components {
             secret?: string | null;
             user_key?: string | null;
             vclaim_url: string;
+        };
+        /** @description An answer of BPJS as a table; columns keep the names BPJS uses. */
+        BpjsTable: {
+            columns: string[];
+            rows: string[][];
         };
         CallNext: {
             /** Format: uuid */
@@ -9668,6 +9978,10 @@ export interface components {
         };
         /** @enum {string} */
         CareerKind: "position" | "education" | "pay_raise" | "training" | "research" | "award" | "warning";
+        /** @description Where the participant's care history opens, at BPJS. */
+        CareHistoryLink: {
+            url: string;
+        };
         /** @enum {string} */
         CareKind: "inpatient" | "outpatient";
         /**
@@ -13030,6 +13344,11 @@ export interface components {
             subject: string;
             urgency: components["schemas"]["LetterUrgency"];
         };
+        /**
+         * @description What BPJS issues for a visit besides the SEP and the control letter.
+         * @enum {string}
+         */
+        LetterKind: "admission_order" | "referral" | "special_referral" | "back_referral";
         LetterRemoval: {
             reason: string;
         };
@@ -13545,6 +13864,32 @@ export interface components {
                 unit_name: string;
                 /** Format: int64 */
                 waiting: number;
+            }[];
+        };
+        /** @description Wrapper for list responses, leaving room for a cursor later. */
+        List_BpjsLookupInfo: {
+            items: {
+                group: components["schemas"]["LookupGroup"];
+                lookup: components["schemas"]["BpjsLookup"];
+                params: components["schemas"]["LookupParam"][];
+            }[];
+        };
+        /** @description Wrapper for list responses, leaving room for a cursor later. */
+        List_BpjsServiceSettings: {
+            items: {
+                base_url: string;
+                configured: boolean;
+                /** @description Empty when the VClaim consumer id is used. */
+                cons_id?: string | null;
+                enabled: boolean;
+                has_password: boolean;
+                has_secret: boolean;
+                has_user_key: boolean;
+                ppk_code?: string | null;
+                service: components["schemas"]["BpjsService"];
+                /** Format: date-time */
+                updated_at?: string | null;
+                username?: string | null;
             }[];
         };
         /** @description Wrapper for list responses, leaving room for a cursor later. */
@@ -16157,6 +16502,13 @@ export interface components {
         /** @enum {string} */
         LoginStatus: "ok" | "mfa_required";
         /** @enum {string} */
+        LookupGroup: "claims" | "referrals" | "prb" | "references" | "queue";
+        /**
+         * @description What a question needs to be told.
+         * @enum {string}
+         */
+        LookupParam: "keyword" | "number" | "card" | "date" | "from" | "to" | "month" | "year" | "service" | "claim_status" | "level" | "polyclinic" | "area";
+        /** @enum {string} */
         MaritalStatus: "single" | "married" | "divorced" | "widowed";
         MatchInput: {
             /**
@@ -18263,6 +18615,11 @@ export interface components {
         };
         /** @enum {string} */
         ReferralDirection: "in" | "out";
+        /**
+         * @description `tipeRujukan` of VClaim.
+         * @enum {string}
+         */
+        ReferralExtent: "full" | "partial" | "return";
         /** @enum {string} */
         ReferralKind: "surgical" | "non_surgical" | "obstetric" | "child" | "other";
         RefreshRequest: {
@@ -18984,6 +19341,12 @@ export interface components {
              *     prescription goes to the pharmacy. Needs a primary diagnosis.
              */
             finish?: boolean;
+        };
+        SpecialReferralInput: {
+            /** @description ICD-10 codes, the primary diagnosis first. */
+            diagnoses: string[];
+            /** @description ICD-9-CM codes. */
+            procedures?: string[];
         };
         /** @enum {string} */
         Specimen: "whole_blood" | "serum" | "plasma" | "urine" | "stool" | "sputum" | "swab" | "csf" | "other";
@@ -20113,6 +20476,10 @@ export interface components {
         /** @description The BPJS side of a visit. */
         VisitBpjs: {
             control_letters: components["schemas"]["ControlLetter"][];
+            /** @description Order letters for admission, referrals and back-referrals. */
+            letters: components["schemas"]["BpjsLetter"][];
+            /** @description Order letters for admission of this patient for today or later. */
+            open_admission_orders: components["schemas"]["BpjsLetter"][];
             /**
              * @description Control letters of this patient for today or later, to issue a
              *     control visit's SEP from.
@@ -23611,6 +23978,147 @@ export interface operations {
             };
         };
     };
+    deleteBpjsLetter: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                facility_id: string;
+                letter_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SepDeleteInput"];
+            };
+        };
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    listBpjsLookups: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                facility_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["List_BpjsLookupInfo"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    askBpjs: {
+        parameters: {
+            query?: {
+                /** @description The code of a province or a regency. */
+                area?: string;
+                card?: string;
+                /** @description 1 being verified, 2 pending, 3 paid. */
+                claim_status?: string;
+                date?: string;
+                from?: string;
+                keyword?: string;
+                /** @description 1 primary care, 2 hospital. */
+                level?: string;
+                month?: number;
+                number?: string;
+                polyclinic?: string;
+                /** @description 1 inpatient, 2 outpatient. */
+                service?: string;
+                to?: string;
+                year?: number;
+            };
+            header?: never;
+            path: {
+                facility_id: string;
+                lookup: components["schemas"]["BpjsLookup"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BpjsTable"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
     getBpjsMappings: {
         parameters: {
             query?: never;
@@ -23700,6 +24208,93 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["List_Referral"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    listBpjsServices: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                facility_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["List_BpjsServiceSettings"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    saveBpjsService: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                facility_id: string;
+                service: components["schemas"]["BpjsService"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["BpjsServiceInput"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["List_BpjsServiceSettings"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
                 };
             };
             409: {
@@ -41555,6 +42150,244 @@ export interface operations {
                 };
             };
             404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    createAdmissionOrder: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                facility_id: string;
+                visit_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AdmissionOrderInput"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BpjsLetter"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    createBackReferral: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                facility_id: string;
+                visit_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["BackReferralInput"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BpjsLetter"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    openCareHistory: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                facility_id: string;
+                visit_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CareHistoryLink"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    createBpjsReferral: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                facility_id: string;
+                visit_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["BpjsReferralInput"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BpjsLetter"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    createSpecialReferral: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                facility_id: string;
+                visit_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SpecialReferralInput"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BpjsLetter"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            422: {
                 headers: {
                     [name: string]: unknown;
                 };

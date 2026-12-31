@@ -10,15 +10,53 @@ use axum::{Json, Router};
 use http::StatusCode;
 use rosela_app::App;
 use rosela_app::dto::{
-    BpjsCodeInput, BpjsMappings, BpjsSettings, BpjsSettingsInput, ControlLetter,
-    ControlLetterInput, List, Participant, ParticipantQuery, Referral, ReferralQuery, Sep,
-    SepDeleteInput, SepInput, VisitBpjs,
+    AdmissionOrderInput, BackReferralInput, BpjsCodeInput, BpjsLetter, BpjsLookupInfo,
+    BpjsLookupQuery, BpjsMappings, BpjsReferralInput, BpjsServiceInput, BpjsServiceSettings,
+    BpjsSettings, BpjsSettingsInput, BpjsTable, CareHistoryLink, ControlLetter, ControlLetterInput,
+    List, Participant, ParticipantQuery, Referral, ReferralQuery, Sep, SepDeleteInput, SepInput,
+    SpecialReferralInput, VisitBpjs,
 };
-use rosela_app::usecase::bpjs as uc;
+use rosela_app::usecase::{bpjs as uc, bpjs_letter, bpjs_lookup, bpjs_service};
+use rosela_domain::bpjs::BpjsService;
+use rosela_domain::bpjs_lookup::BpjsLookup;
 use uuid::Uuid;
 
 pub fn routes() -> Router<App> {
     Router::new()
+        .route("/facilities/{facility_id}/bpjs/lookups", get(lookups))
+        .route(
+            "/facilities/{facility_id}/bpjs/lookups/{lookup}",
+            get(look_up),
+        )
+        .route("/facilities/{facility_id}/bpjs/services", get(services))
+        .route(
+            "/facilities/{facility_id}/bpjs/services/{service}",
+            put(save_service),
+        )
+        .route(
+            "/facilities/{facility_id}/visits/{visit_id}/bpjs/admission-orders",
+            post(admission_order),
+        )
+        .route(
+            "/facilities/{facility_id}/visits/{visit_id}/bpjs/referrals",
+            post(refer),
+        )
+        .route(
+            "/facilities/{facility_id}/visits/{visit_id}/bpjs/special-referrals",
+            post(refer_specially),
+        )
+        .route(
+            "/facilities/{facility_id}/visits/{visit_id}/bpjs/back-referrals",
+            post(refer_back),
+        )
+        .route(
+            "/facilities/{facility_id}/visits/{visit_id}/bpjs/care-history",
+            post(care_history),
+        )
+        .route(
+            "/facilities/{facility_id}/bpjs/letters/{letter_id}/delete",
+            post(delete_letter),
+        )
         .route(
             "/facilities/{facility_id}/bpjs/settings",
             get(settings).put(save_settings),
@@ -215,4 +253,159 @@ pub async fn create_control(
         StatusCode::CREATED,
         Json(uc::create_control(&app, &meta, &a.principal, facility_id, id, &req).await?),
     ))
+}
+
+/// What can be asked of BPJS
+#[utoipa::path(get, path = "/api/v1/facilities/{facility_id}/bpjs/lookups", operation_id = "listBpjsLookups", tag = "bpjs",
+    params(("facility_id" = Uuid, Path)),
+    responses((status = 200, body = List<BpjsLookupInfo>), (status = 403, body = ErrorBody), (status = 409, body = ErrorBody)))]
+pub async fn lookups(
+    a: Auth,
+    Path(facility_id): Path<Uuid>,
+) -> ApiResult<Json<List<BpjsLookupInfo>>> {
+    Ok(Json(List {
+        items: bpjs_lookup::list(&a.principal, facility_id)?,
+    }))
+}
+
+/// Asks BPJS and answers with a table
+#[utoipa::path(get, path = "/api/v1/facilities/{facility_id}/bpjs/lookups/{lookup}", operation_id = "askBpjs", tag = "bpjs",
+    params(("facility_id" = Uuid, Path), ("lookup" = BpjsLookup, Path), BpjsLookupQuery),
+    responses((status = 200, body = BpjsTable), (status = 403, body = ErrorBody), (status = 409, body = ErrorBody)))]
+pub async fn look_up(
+    State(app): State<App>,
+    Meta(meta): Meta,
+    a: Auth,
+    Path((facility_id, lookup)): Path<(Uuid, BpjsLookup)>,
+    Query(q): Query<BpjsLookupQuery>,
+) -> ApiResult<Json<BpjsTable>> {
+    Ok(Json(
+        bpjs_lookup::ask(&app, &meta, &a.principal, facility_id, lookup, &q).await?,
+    ))
+}
+
+/// The gateways beside VClaim; secrets are never returned
+#[utoipa::path(get, path = "/api/v1/facilities/{facility_id}/bpjs/services", operation_id = "listBpjsServices", tag = "bpjs",
+    params(("facility_id" = Uuid, Path)),
+    responses((status = 200, body = List<BpjsServiceSettings>), (status = 403, body = ErrorBody), (status = 409, body = ErrorBody)))]
+pub async fn services(
+    State(app): State<App>,
+    a: Auth,
+    Path(facility_id): Path<Uuid>,
+) -> ApiResult<Json<List<BpjsServiceSettings>>> {
+    Ok(Json(List {
+        items: bpjs_service::list(&app, &a.principal, facility_id).await?,
+    }))
+}
+
+/// Saves a gateway; secrets are kept when left empty
+#[utoipa::path(put, path = "/api/v1/facilities/{facility_id}/bpjs/services/{service}", operation_id = "saveBpjsService", tag = "bpjs",
+    params(("facility_id" = Uuid, Path), ("service" = BpjsService, Path)), request_body = BpjsServiceInput,
+    responses((status = 200, body = List<BpjsServiceSettings>), (status = 422, body = ErrorBody), (status = 403, body = ErrorBody), (status = 409, body = ErrorBody)))]
+pub async fn save_service(
+    State(app): State<App>,
+    Meta(meta): Meta,
+    a: Auth,
+    Path((facility_id, service)): Path<(Uuid, BpjsService)>,
+    Json(input): Json<BpjsServiceInput>,
+) -> ApiResult<Json<List<BpjsServiceSettings>>> {
+    Ok(Json(List {
+        items: bpjs_service::save(&app, &meta, &a.principal, facility_id, service, &input).await?,
+    }))
+}
+
+/// Issues an order letter for admission (SPRI) at BPJS
+#[utoipa::path(post, path = "/api/v1/facilities/{facility_id}/visits/{visit_id}/bpjs/admission-orders", operation_id = "createAdmissionOrder", tag = "bpjs",
+    params(("facility_id" = Uuid, Path), ("visit_id" = Uuid, Path)), request_body = AdmissionOrderInput,
+    responses((status = 201, body = BpjsLetter), (status = 422, body = ErrorBody), (status = 403, body = ErrorBody), (status = 409, body = ErrorBody)))]
+pub async fn admission_order(
+    State(app): State<App>,
+    Meta(meta): Meta,
+    a: Auth,
+    Path((facility_id, visit_id)): Path<(Uuid, Uuid)>,
+    Json(input): Json<AdmissionOrderInput>,
+) -> ApiResult<(StatusCode, Json<BpjsLetter>)> {
+    let made =
+        bpjs_letter::admission_order(&app, &meta, &a.principal, facility_id, visit_id, &input)
+            .await?;
+    Ok((StatusCode::CREATED, Json(made)))
+}
+
+/// Refers the patient to another facility at BPJS
+#[utoipa::path(post, path = "/api/v1/facilities/{facility_id}/visits/{visit_id}/bpjs/referrals", operation_id = "createBpjsReferral", tag = "bpjs",
+    params(("facility_id" = Uuid, Path), ("visit_id" = Uuid, Path)), request_body = BpjsReferralInput,
+    responses((status = 201, body = BpjsLetter), (status = 422, body = ErrorBody), (status = 403, body = ErrorBody), (status = 409, body = ErrorBody)))]
+pub async fn refer(
+    State(app): State<App>,
+    Meta(meta): Meta,
+    a: Auth,
+    Path((facility_id, visit_id)): Path<(Uuid, Uuid)>,
+    Json(input): Json<BpjsReferralInput>,
+) -> ApiResult<(StatusCode, Json<BpjsLetter>)> {
+    let made =
+        bpjs_letter::referral(&app, &meta, &a.principal, facility_id, visit_id, &input).await?;
+    Ok((StatusCode::CREATED, Json(made)))
+}
+
+/// Extends the primary care referral for dialysis and the like
+#[utoipa::path(post, path = "/api/v1/facilities/{facility_id}/visits/{visit_id}/bpjs/special-referrals", operation_id = "createSpecialReferral", tag = "bpjs",
+    params(("facility_id" = Uuid, Path), ("visit_id" = Uuid, Path)), request_body = SpecialReferralInput,
+    responses((status = 201, body = BpjsLetter), (status = 422, body = ErrorBody), (status = 403, body = ErrorBody), (status = 409, body = ErrorBody)))]
+pub async fn refer_specially(
+    State(app): State<App>,
+    Meta(meta): Meta,
+    a: Auth,
+    Path((facility_id, visit_id)): Path<(Uuid, Uuid)>,
+    Json(input): Json<SpecialReferralInput>,
+) -> ApiResult<(StatusCode, Json<BpjsLetter>)> {
+    let made =
+        bpjs_letter::special_referral(&app, &meta, &a.principal, facility_id, visit_id, &input)
+            .await?;
+    Ok((StatusCode::CREATED, Json(made)))
+}
+
+/// Enrols the patient in the back-referral programme (PRB)
+#[utoipa::path(post, path = "/api/v1/facilities/{facility_id}/visits/{visit_id}/bpjs/back-referrals", operation_id = "createBackReferral", tag = "bpjs",
+    params(("facility_id" = Uuid, Path), ("visit_id" = Uuid, Path)), request_body = BackReferralInput,
+    responses((status = 201, body = BpjsLetter), (status = 422, body = ErrorBody), (status = 403, body = ErrorBody), (status = 409, body = ErrorBody)))]
+pub async fn refer_back(
+    State(app): State<App>,
+    Meta(meta): Meta,
+    a: Auth,
+    Path((facility_id, visit_id)): Path<(Uuid, Uuid)>,
+    Json(input): Json<BackReferralInput>,
+) -> ApiResult<(StatusCode, Json<BpjsLetter>)> {
+    let made = bpjs_letter::back_referral(&app, &meta, &a.principal, facility_id, visit_id, &input)
+        .await?;
+    Ok((StatusCode::CREATED, Json(made)))
+}
+
+/// Where the care history of the participant (i-Care) opens
+#[utoipa::path(post, path = "/api/v1/facilities/{facility_id}/visits/{visit_id}/bpjs/care-history", operation_id = "openCareHistory", tag = "bpjs",
+    params(("facility_id" = Uuid, Path), ("visit_id" = Uuid, Path)),
+    responses((status = 200, body = CareHistoryLink), (status = 403, body = ErrorBody), (status = 409, body = ErrorBody)))]
+pub async fn care_history(
+    State(app): State<App>,
+    Meta(meta): Meta,
+    a: Auth,
+    Path((facility_id, visit_id)): Path<(Uuid, Uuid)>,
+) -> ApiResult<Json<CareHistoryLink>> {
+    Ok(Json(
+        bpjs_service::care_history(&app, &meta, &a.principal, facility_id, visit_id).await?,
+    ))
+}
+
+/// Deletes a letter at BPJS and here
+#[utoipa::path(post, path = "/api/v1/facilities/{facility_id}/bpjs/letters/{letter_id}/delete", operation_id = "deleteBpjsLetter", tag = "bpjs",
+    params(("facility_id" = Uuid, Path), ("letter_id" = Uuid, Path)), request_body = SepDeleteInput,
+    responses((status = 204), (status = 422, body = ErrorBody), (status = 403, body = ErrorBody), (status = 409, body = ErrorBody)))]
+pub async fn delete_letter(
+    State(app): State<App>,
+    Meta(meta): Meta,
+    a: Auth,
+    Path((facility_id, letter_id)): Path<(Uuid, Uuid)>,
+    Json(input): Json<SepDeleteInput>,
+) -> ApiResult<StatusCode> {
+    bpjs_letter::delete(&app, &meta, &a.principal, facility_id, letter_id, &input).await?;
+    Ok(StatusCode::NO_CONTENT)
 }

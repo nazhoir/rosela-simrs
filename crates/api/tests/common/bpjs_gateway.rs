@@ -48,6 +48,7 @@ async fn answer_call(
         .path()
         .trim_start_matches("/vclaim/")
         .trim_start_matches("/antrean/")
+        .trim_start_matches("/icare/")
         .to_owned();
     let body: Value = serde_json::from_slice(&body).unwrap_or(Value::Null);
     m.calls
@@ -107,11 +108,50 @@ async fn answer_call(
             "200",
             Some(json!({ "noSuratKontrol": format!("0301R0011226K{:06}", next()) })),
         ),
+        ("POST", ["RencanaKontrol", "InsertSPRI"]) => answer(
+            &headers,
+            "200",
+            Some(json!({ "noSPRI": format!("0301R0011226K9{:05}", next()) })),
+        ),
+        ("POST", ["Rujukan", "2.0", "insert"]) => answer(
+            &headers,
+            "200",
+            Some(json!({ "rujukan": { "noRujukan": format!("0301R0011226B{:06}", next()) } })),
+        ),
+        ("POST", ["Rujukan", "Khusus", "insert"]) => answer(
+            &headers,
+            "200",
+            Some(json!({ "rujukan": { "norujukan": "0301B0011226P000123", "idrujukan": 77 } })),
+        ),
+        ("POST", ["PRB", "insert"]) => answer(
+            &headers,
+            "200",
+            Some(json!({ "noSRB": format!("{:07}", next()) })),
+        ),
+        ("DELETE", ["RencanaKontrol", "Delete"] | ["Rujukan", "delete"] | ["PRB", "Delete"])
+        | ("DELETE", ["Rujukan", "Khusus", "delete"]) => answer(&headers, "200", None),
+        ("GET", ["referensi", "faskes", _, "2"]) => answer(
+            &headers,
+            "200",
+            Some(json!({ "faskes": [{ "kode": "0302R002", "nama": "RS CONTOH LAIN" }] })),
+        ),
+        ("GET", ["ref", "poli"]) => answer(
+            &headers,
+            "200",
+            Some(json!([{ "nmpoli": "Penyakit Dalam", "kdpoli": "INT" }])),
+        ),
+        ("GET", ["Monitoring", "Klaim", ..]) => answer(&headers, "201", None),
+        ("POST", ["api", "rs", "validate"]) => answer(
+            &headers,
+            "200",
+            Some(json!({ "url": "https://icare.example/history?token=contoh" })),
+        ),
         _ => StatusCode::NOT_FOUND.into_response(),
     }
 }
 
-/// Its URL (VClaim under `/vclaim`, Antrean under `/antrean`) and its calls.
+/// Its URL (VClaim under `/vclaim`, Antrean under `/antrean`, i-Care under
+/// `/icare`) and its calls.
 pub async fn mock_bpjs() -> (String, Mock) {
     let m = Mock::default();
     let app = Router::new().fallback(answer_call).with_state(m.clone());

@@ -1,0 +1,24 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO integration.bpjs_service (facility_id, service, enabled, base_url, cons_id,\n                secret, user_key, username, password, ppk_code, updated_by)\n         VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11)\n         ON CONFLICT (facility_id, service) DO UPDATE SET enabled = $3, base_url = $4,\n                cons_id = $5, secret = $6, user_key = $7, username = $8, password = $9,\n                ppk_code = $10, updated_by = $11, updated_at = now()",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Text",
+        "Bool",
+        "Text",
+        "Text",
+        "Bytea",
+        "Bytea",
+        "Text",
+        "Bytea",
+        "Text",
+        "Uuid"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "94ba4f292b55bcf4d9de29f05baab6667ffd4a4807eb8a3921018fcb9852fa32"
+}
