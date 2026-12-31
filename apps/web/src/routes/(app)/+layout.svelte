@@ -1,17 +1,21 @@
 <!-- SPDX-License-Identifier: AGPL-3.0-or-later -->
 <!-- Signed-in shell of the approved design: side menu in groups
      (Pelayanan, Penunjang, Administrasi), header with the facility switcher,
-     security notices and the account. Menu items follow permissions. -->
+     security notices and the account. Menu items follow permissions.
+     The header stays at the top while the page scrolls. The side menu is the
+     shadcn-svelte sidebar: its brand stays at the top and its items scroll
+     on their own; below 768 px it opens as a drawer. -->
 <script lang="ts">
 	import { resolve } from '$app/paths';
 	import { goto } from '$app/navigation';
-	import { page } from '$app/state';
 	import { t } from '@rosela/i18n';
+	import { Avatar, Button, Select, Separator, Sidebar } from '@rosela/ui';
 	import { onMount, untrack } from 'svelte';
 	import { api } from '#lib/api.js';
 	import { callVoice } from '#lib/call-voice.svelte.js';
 	import Brand from '#lib/components/brand.svelte';
 	import Icon, { type IconName } from '#lib/components/icon.svelte';
+	import MenuLink from '#lib/components/menu-link.svelte';
 	import PasswordForm from '#lib/components/password-form.svelte';
 	import ThemeToggle from '#lib/components/theme-toggle.svelte';
 	import { desktop } from '#lib/desktop.js';
@@ -19,7 +23,6 @@
 	import { session } from '#lib/session.svelte.js';
 
 	let { children } = $props();
-	let menuOpen = $state(false);
 
 	onMount(async () => {
 		if (await session.load()) return;
@@ -278,11 +281,6 @@
 			.join('')
 	);
 
-	// The menu has more routes than TypeScript checks a union of literals
-	// against resolve()'s overloads, so the route is typed as one of them.
-	const link = (route: (typeof groups)[number]['items'][number]['href']) =>
-		resolve(route as '/(app)');
-
 	async function logout() {
 		await session.logout();
 		goto(resolve('/login'));
@@ -296,86 +294,57 @@
 />
 
 {#if session.me}
-	<div class="flex min-h-dvh bg-background text-foreground">
-		<!-- Side menu: always visible from 1024 px, a drawer below that. -->
-		{#if menuOpen}
-			<button
-				class="fixed inset-0 z-30 bg-foreground/30 lg:hidden"
-				aria-label={t('nav.close_menu')}
-				onclick={() => (menuOpen = false)}
-			></button>
-		{/if}
-		<aside
-			class="fixed inset-y-0 left-0 z-40 flex w-62 flex-col gap-0.5 border-r bg-card px-3 py-4 transition-transform lg:static lg:translate-x-0 {menuOpen
-				? 'translate-x-0'
-				: '-translate-x-full'}"
-		>
-			<a href={resolve('/(app)')} class="px-3 pt-1 pb-2.5 text-foreground"><Brand size={30} /></a>
-			<nav aria-label="Navigasi utama" class="flex flex-col gap-0.5">
-				{#each visible as group (group.label)}
-					<p class="mx-3 mt-3.5 mb-1 text-xs font-semibold text-muted-foreground">{group.label}</p>
-					{#each group.items as item (item.href)}
-						<a
-							href={link(item.href)}
-							aria-current={page.url.pathname === link(item.href) ? 'page' : undefined}
-							onclick={() => (menuOpen = false)}
-							class="flex min-h-10 items-center gap-3 rounded-md px-3 text-sm {page.url.pathname ===
-							link(item.href)
-								? 'bg-secondary font-semibold text-secondary-foreground'
-								: 'text-muted-foreground hover:bg-muted hover:text-foreground'}"
-						>
-							<Icon name={item.icon} />
-							<span>{item.label}</span>
-						</a>
+	<Sidebar.Provider>
+		<Sidebar.Root>
+			<Sidebar.Header class="border-b border-sidebar-border px-3 py-3">
+				<a href={resolve('/(app)')} class="px-2 py-1 text-foreground"><Brand size={30} /></a>
+			</Sidebar.Header>
+			<Sidebar.Content>
+				<nav aria-label="Navigasi utama" class="flex flex-col">
+					{#each visible as group (group.label)}
+						<Sidebar.Group>
+							<Sidebar.GroupLabel>{group.label}</Sidebar.GroupLabel>
+							<Sidebar.GroupContent>
+								<Sidebar.Menu>
+									{#each group.items as item (item.href)}
+										<MenuLink route={item.href} label={item.label} icon={item.icon} />
+									{/each}
+								</Sidebar.Menu>
+							</Sidebar.GroupContent>
+						</Sidebar.Group>
 					{/each}
-				{/each}
-			</nav>
-			<p class="mx-3 mt-auto pt-5 text-xs text-muted-foreground">Rosela-SIMRS 0.1</p>
-		</aside>
+				</nav>
+			</Sidebar.Content>
+			<Sidebar.Footer class="border-t border-sidebar-border px-4 py-3">
+				<p class="text-xs text-muted-foreground">Rosela-SIMRS 0.1</p>
+			</Sidebar.Footer>
+		</Sidebar.Root>
 
-		<div class="flex min-w-0 flex-1 flex-col">
+		<Sidebar.Inset class="min-w-0">
 			<header
-				class="flex min-h-16 flex-wrap items-center gap-x-4 gap-y-3 border-b bg-card px-4 py-2.5 lg:px-6"
+				class="sticky top-0 z-20 flex min-h-16 flex-wrap items-center gap-x-3 gap-y-2 border-b bg-card/95 px-4 py-2.5 backdrop-blur supports-backdrop-filter:bg-card/80 lg:px-6 print:hidden"
 			>
-				<button
-					class="grid size-11 place-items-center rounded-md hover:bg-muted lg:hidden"
-					aria-label={t('nav.menu')}
-					aria-expanded={menuOpen}
-					onclick={() => (menuOpen = !menuOpen)}
-				>
-					<Icon name="menu" />
-				</button>
-				<label
-					class="flex h-11 min-w-0 items-center gap-2.5 rounded-md bg-muted px-3"
-					title={t('facility.switch')}
-				>
+				<Sidebar.Trigger class="size-11 md:size-9" aria-label={t('nav.menu')} />
+				<Separator orientation="vertical" class="hidden h-6 md:block" />
+				<label class="flex min-w-0 items-center gap-2.5" title={t('facility.switch')}>
 					<Icon name="building" />
 					<span class="sr-only">{t('facility.switch')}</span>
-					<select
-						class="min-w-0 cursor-pointer appearance-none bg-transparent pe-1 font-semibold outline-offset-4"
+					<Select
+						class="min-w-0 font-semibold"
 						value={session.facilityId ?? ''}
 						onchange={(e) => session.selectFacility(e.currentTarget.value)}
 					>
 						{#each session.me.facilities as f (f.facility.id)}
 							<option value={f.facility.id}>{f.facility.name}</option>
 						{/each}
-					</select>
-					<svg
-						width="16"
-						height="16"
-						viewBox="0 0 24 24"
-						fill="none"
-						stroke="currentColor"
-						stroke-width="2"
-						aria-hidden="true"
-					>
-						<path d="M6 9l6 6 6-6" />
-					</svg>
+					</Select>
 				</label>
-				<div class="ms-auto flex items-center gap-2">
-					<a
+				<div class="ms-auto flex items-center gap-1.5">
+					<Button
+						variant="ghost"
+						size="icon"
+						class="relative"
 						href={resolve('/(app)/settings/security')}
-						class="relative grid size-11 place-items-center rounded-md hover:bg-muted"
 						aria-label={session.unreadNotices > 0
 							? t('header.notices_new', { count: session.unreadNotices })
 							: t('header.notices')}
@@ -384,43 +353,47 @@
 						{#if session.unreadNotices > 0}
 							<span class="absolute top-2.5 right-2.5 size-2 rounded-full bg-primary"></span>
 						{/if}
-					</a>
+					</Button>
 					<ThemeToggle />
-					<span
-						class="grid size-9 place-items-center rounded-full bg-secondary text-[13px] font-semibold text-secondary-foreground"
-						aria-hidden="true"
-					>
-						{initials}
-					</span>
+					<Avatar.Root class="size-9" aria-hidden="true">
+						<Avatar.Fallback
+							class="bg-secondary text-[13px] font-semibold text-secondary-foreground"
+						>
+							{initials}
+						</Avatar.Fallback>
+					</Avatar.Root>
 					<span class="hidden flex-col leading-tight sm:flex">
 						<span class="font-semibold">{session.me.display_name}</span>
 						<span class="text-xs text-muted-foreground">
 							{session.facility?.roles.join(', ') || session.me.username}
 						</span>
 					</span>
-					<button
-						class="grid size-11 place-items-center rounded-md text-muted-foreground hover:bg-muted hover:text-foreground"
+					<Button
+						variant="ghost"
+						size="icon"
+						class="text-muted-foreground"
 						aria-label={t('action.logout')}
 						title={t('action.logout')}
 						onclick={logout}
 					>
 						<Icon name="logout" />
-					</button>
+					</Button>
 				</div>
 			</header>
-			<main
+			<!-- Sidebar.Inset is the page's <main>. -->
+			<div
 				class="mx-auto box-border flex w-full max-w-310 flex-1 flex-col gap-6 px-4 pt-7 pb-10 lg:px-6"
 			>
 				{#if callVoice.units.length && callVoice.locked}
 					<!-- Browsers only play sound after the page is clicked. -->
-					<button
-						type="button"
-						class="flex items-center justify-between gap-3 rounded-lg border border-primary/40 bg-primary/10 px-4 py-2 text-left text-sm"
+					<Button
+						variant="outline"
+						class="h-auto justify-between gap-3 border-primary/40 bg-primary/10 px-4 py-2 text-left font-normal whitespace-normal"
 						onclick={() => callVoice.unlock()}
 					>
 						<span>{t('call_voice.locked')}</span>
 						<span class="font-semibold">{t('call_voice.enable')}</span>
-					</button>
+					</Button>
 				{/if}
 				{#if session.me.must_change_password}
 					<PasswordForm required />
@@ -429,9 +402,9 @@
 				{:else}
 					<p class="text-muted-foreground">{t('header.no_facility')}</p>
 				{/if}
-			</main>
-		</div>
-	</div>
+			</div>
+		</Sidebar.Inset>
+	</Sidebar.Provider>
 {:else}
 	<div class="grid min-h-dvh place-items-center text-muted-foreground">Memuat…</div>
 {/if}

@@ -393,7 +393,7 @@
 			</Card>
 		</div>
 
-		<Card class="sticky top-4 min-w-64 flex-[1_1_280px] self-start" contentClass="grid gap-4">
+		<Card class="sticky top-20 min-w-64 flex-[1_1_280px] self-start" contentClass="grid gap-4">
 			<h2 class="text-lg font-bold">Ringkasan</h2>
 			<dl class="grid gap-3 text-sm">
 				<div class="grid gap-0.5">
