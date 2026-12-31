@@ -69,6 +69,10 @@ code_enum! {
         Dispense => "dispense",
         Immunization => "immunization",
         Diets => "diets",
+        /// The pharmacist's review of a prescription.
+        Review => "review",
+        /// Medicines the patient takes: at home, or given during a stay.
+        Statement => "statement",
     }
 }
 
@@ -88,6 +92,8 @@ impl ReportKind {
             ReportKind::Dispense => "MedicationDispense",
             ReportKind::Immunization => "Immunization",
             ReportKind::Diets => "NutritionOrder",
+            ReportKind::Review => "QuestionnaireResponse",
+            ReportKind::Statement => "MedicationStatement",
         }
     }
 }

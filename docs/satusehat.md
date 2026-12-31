@@ -75,14 +75,19 @@ that points to the Encounter, so a refusal of one holds back nothing else:
 | Summary                 | Composition                      | the visit has a signed note of a doctor                                                |
 | Medicines handed over   | Medication and MedicationDispense | the pharmacy hands over drugs with a KFA code                                          |
 | Immunisations           | Immunization                     | given here on the day of a visit; the vaccine needs a KFA code in **Padanan vaksin dan diet** |
+| Review of a prescription | QuestionnaireResponse            | the pharmacy hands over the drugs of a reviewed prescription                           |
+| Medicines taken         | Medication and MedicationStatement | handed over to an outpatient, or given during a stay, with a KFA code                 |
 | Diets of an inpatient   | NutritionOrder                   | the diet has a counterpart in **Padanan vaksin dan diet**                              |
 
 A MedicationDispense names the MedicationRequest sent with the visit when the prescription did not
 change since. The pharmacist is named when their SATUSEHAT id is known, else the organization.
 
-Not sent yet: the pharmacist's review of a prescription (QuestionnaireResponse), medicines brought
-from home (MedicationStatement) and procedures coded in KPTL, because the public documentation does
-not settle how they are coded, and signed documents.
+The review of a prescription goes with link ids of our own and no questionnaire, because the public
+documentation names none for it.
+
+Not sent yet: medicines a patient brought from home, which are written freely, and signed documents.
+A tariff can carry its KPTL code (page **Tarif**); it is in the reports and not sent, because the public
+documentation does not say which resource takes it.
 
 ## When something goes wrong
 

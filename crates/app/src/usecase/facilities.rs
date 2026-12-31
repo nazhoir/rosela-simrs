@@ -511,6 +511,7 @@ fn tariff_dto(t: TariffRow) -> Tariff {
         amount: t.amount,
         is_active: t.is_active,
         claim_category: t.claim_category.as_deref().and_then(TariffCategory::parse),
+        kptl_code: t.kptl_code,
     }
 }
 
@@ -545,6 +546,7 @@ pub async fn create_tariff(
         amount: input.amount.round_dp(2),
         is_active: true,
         claim_category: input.claim_category.map(|v| v.as_str().into()),
+        kptl_code: validate::optional("kptl_code", input.kptl_code.as_deref(), 20)?,
     };
     let mut tx = app.facility_tx(facility).await?;
     core::insert_tariff(&mut tx, &row).await?;
@@ -634,6 +636,7 @@ pub async fn update_tariff(
         amount: input.amount.round_dp(2),
         is_active: input.is_active,
         claim_category: input.claim_category.map(|v| v.as_str().into()),
+        kptl_code: validate::optional("kptl_code", input.kptl_code.as_deref(), 20)?,
     };
     core::update_tariff(&mut tx, &row).await?;
     let shares: Vec<_> = input

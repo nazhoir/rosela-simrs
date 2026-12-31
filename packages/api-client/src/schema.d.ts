@@ -18404,6 +18404,8 @@ export interface components {
                 /** Format: uuid */
                 id: string;
                 is_active: boolean;
+                /** @description Code in KPTL, the ministry's classification of procedures and services. */
+                kptl_code?: string | null;
                 name: string;
             }[];
         };
@@ -18822,6 +18824,8 @@ export interface components {
             amount: string;
             claim_category?: null | components["schemas"]["TariffCategory"];
             code: string;
+            /** @description Code in KPTL, the ministry's classification of procedures and services. */
+            kptl_code?: string | null;
             name: string;
         };
         NewUnit: {
@@ -20878,7 +20882,7 @@ export interface components {
          * @description What follows a visit to SATUSEHAT, each in a message of its own.
          * @enum {string}
          */
-        ReportKind: "laboratory" | "radiology" | "microbiology" | "pathology" | "allergies" | "impression" | "care_plan" | "coverage" | "summary" | "dispense" | "immunization" | "diets";
+        ReportKind: "laboratory" | "radiology" | "microbiology" | "pathology" | "allergies" | "impression" | "care_plan" | "coverage" | "summary" | "dispense" | "immunization" | "diets" | "review" | "statement";
         ReportMeasure: {
             code: string;
             /** @description `count`, `quantity`, `money`, `minutes`, `days` or `percent`. */
@@ -22665,6 +22669,8 @@ export interface components {
             /** Format: uuid */
             id: string;
             is_active: boolean;
+            /** @description Code in KPTL, the ministry's classification of procedures and services. */
+            kptl_code?: string | null;
             name: string;
         };
         /**
@@ -22683,6 +22689,8 @@ export interface components {
             amount: string;
             claim_category?: null | components["schemas"]["TariffCategory"];
             is_active?: boolean;
+            /** @description Code in KPTL, the ministry's classification of procedures and services. */
+            kptl_code?: string | null;
             name: string;
             prices?: components["schemas"]["TariffPrice"][];
             shares?: components["schemas"]["TariffShare"][];

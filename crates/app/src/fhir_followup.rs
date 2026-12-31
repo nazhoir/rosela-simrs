@@ -321,6 +321,97 @@ pub fn dispense(c: &Context, d: &Dispense) -> Value {
     json!({ "resourceType": "Bundle", "type": "transaction", "entry": entries })
 }
 
+/// The pharmacist's review. It is only recorded once every part passed.
+#[derive(Debug, Clone)]
+pub struct Review {
+    pub id: Uuid,
+    pub reviewed_at: OffsetDateTime,
+    pub pharmacist_ihs: Option<String>,
+    pub note: Option<String>,
+}
+
+/// The review as answers to the three parts that the standards of
+/// pharmaceutical care name. The link ids are ours: no questionnaire is
+/// named, because the public documentation has none for this.
+pub fn review(c: &Context, r: &Review) -> Value {
+    let author = match &r.pharmacist_ihs {
+        Some(id) => json!({ "reference": format!("Practitioner/{id}") }),
+        None => c.organization(),
+    };
+    let mut items: Vec<Value> = [
+        ("administrative", "Persyaratan administratif"),
+        ("pharmaceutical", "Persyaratan farmasetik"),
+        ("clinical", "Persyaratan klinis"),
+    ]
+    .iter()
+    .map(
+        |(id, text)| json!({ "linkId": id, "text": text, "answer": [{ "valueString": "Sesuai" }] }),
+    )
+    .collect();
+    if let Some(note) = &r.note {
+        items.push(json!({ "linkId": "note", "text": "Catatan apoteker",
+                           "answer": [{ "valueString": note }] }));
+    }
+    bundle(vec![json!({
+        "resourceType": "QuestionnaireResponse",
+        "identifier": c.identifier("prescription-review", r.id)[0],
+        "status": "completed",
+        "subject": c.patient(),
+        "encounter": c.encounter(),
+        "authored": at(r.reviewed_at),
+        "author": author,
+        "item": items
+    })])
+}
+
+/// A medicine the patient takes.
+#[derive(Debug, Clone)]
+pub struct Taken {
+    pub id: String,
+    pub medication: Medication,
+    pub from: OffsetDateTime,
+    /// The last dose; none while the patient goes on at home.
+    pub until: Option<OffsetDateTime>,
+}
+
+/// Each medicine and the MedicationStatement that points to it.
+pub fn statements(c: &Context, list: &[Taken]) -> Value {
+    let (code, display) = match c.class {
+        EncounterClass::Ambulatory => ("outpatient", "Outpatient"),
+        EncounterClass::Emergency | EncounterClass::Inpatient => ("inpatient", "Inpatient"),
+    };
+    let mut entries = Vec::new();
+    for t in list {
+        let drug = urn();
+        entries.push(entry(&drug, fhir::medication(&t.medication)));
+        let mut period = json!({ "start": at(t.from) });
+        if let Some(end) = t.until {
+            period["end"] = at(end).into();
+        }
+        entries.push(entry(
+            &urn(),
+            json!({
+                "resourceType": "MedicationStatement",
+                "identifier": c.identifier("medicationstatement", &t.id),
+                "status": if t.until.is_some() { "completed" } else { "active" },
+                "category": { "coding": [{
+                    "system": "http://terminology.hl7.org/CodeSystem/medication-statement-category",
+                    "code": code, "display": display
+                }] },
+                "medicationReference": { "reference": drug, "display": t.medication.name },
+                "subject": c.patient(),
+                "context": c.encounter(),
+                "effectivePeriod": period,
+                "dateAsserted": at(t.until.unwrap_or(t.from)),
+                "dosage": [{
+                    "text": format!("{}, {}", t.medication.dose, t.medication.frequency)
+                }]
+            }),
+        ));
+    }
+    json!({ "resourceType": "Bundle", "type": "transaction", "entry": entries })
+}
+
 #[derive(Debug, Clone)]
 pub struct Immunization {
     pub id: Uuid,

@@ -73738,6 +73738,13 @@
                 "is_active": {
                   "type": "boolean"
                 },
+                "kptl_code": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "description": "Code in KPTL, the ministry's classification of procedures and services."
+                },
                 "name": {
                   "type": "string"
                 }
@@ -75089,6 +75096,13 @@
           },
           "code": {
             "type": "string"
+          },
+          "kptl_code": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Code in KPTL, the ministry's classification of procedures and services."
           },
           "name": {
             "type": "string"
@@ -81887,7 +81901,9 @@
           "summary",
           "dispense",
           "immunization",
-          "diets"
+          "diets",
+          "review",
+          "statement"
         ]
       },
       "ReportMeasure": {
@@ -87683,6 +87699,13 @@
           "is_active": {
             "type": "boolean"
           },
+          "kptl_code": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Code in KPTL, the ministry's classification of procedures and services."
+          },
           "name": {
             "type": "string"
           }
@@ -87762,6 +87785,13 @@
           },
           "is_active": {
             "type": "boolean"
+          },
+          "kptl_code": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Code in KPTL, the ministry's classification of procedures and services."
           },
           "name": {
             "type": "string"

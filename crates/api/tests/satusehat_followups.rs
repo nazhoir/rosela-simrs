@@ -300,6 +300,11 @@ async fn the_record_follows_the_visit(pool: PgPool) {
                 .unwrap()
                 .starts_with("MedicationRequest/")
         );
+        let checked = find(&sent, "QuestionnaireResponse").unwrap();
+        assert_eq!(checked["item"].as_array().unwrap().len(), 3);
+        let takes = find(&sent, "MedicationStatement").unwrap();
+        assert_eq!(takes["status"], "active");
+        assert!(takes["effectivePeriod"]["end"].is_null());
         // The pharmacist's account is not linked to an employee.
         assert_eq!(
             handed["performer"][0]["actor"]["reference"],

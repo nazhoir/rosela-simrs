@@ -468,19 +468,22 @@ pub struct TariffRow {
     pub is_active: bool,
     /// Where it goes in an INA-CBG claim.
     pub claim_category: Option<String>,
+    /// In the ministry's classification of services.
+    pub kptl_code: Option<String>,
 }
 
 pub async fn insert_tariff(c: &mut PgConnection, row: &TariffRow) -> sqlx::Result<()> {
     sqlx::query!(
-        "INSERT INTO core.tariff (id, facility_id, code, name, amount, is_active, claim_category)
-         VALUES ($1, $2, $3, $4, $5, $6, $7)",
+        "INSERT INTO core.tariff (id, facility_id, code, name, amount, is_active, claim_category, kptl_code)
+         VALUES ($1, $2, $3, $4, $5, $6, $7, $8)",
         row.id,
         row.facility_id,
         row.code,
         row.name,
         row.amount,
         row.is_active,
-        row.claim_category
+        row.claim_category,
+        row.kptl_code
     )
     .execute(c)
     .await?;
@@ -490,7 +493,7 @@ pub async fn insert_tariff(c: &mut PgConnection, row: &TariffRow) -> sqlx::Resul
 pub async fn list_tariffs(c: &mut PgConnection, facility_id: Uuid) -> sqlx::Result<Vec<TariffRow>> {
     sqlx::query_as!(
         TariffRow,
-        "SELECT id, facility_id, code, name, amount, is_active, claim_category
+        "SELECT id, facility_id, code, name, amount, is_active, claim_category, kptl_code
          FROM core.tariff WHERE facility_id = $1 ORDER BY code",
         facility_id
     )
@@ -501,14 +504,15 @@ pub async fn list_tariffs(c: &mut PgConnection, facility_id: Uuid) -> sqlx::Resu
 pub async fn update_tariff(c: &mut PgConnection, row: &TariffRow) -> sqlx::Result<bool> {
     let done = sqlx::query!(
         "UPDATE core.tariff SET name = $3, amount = $4, is_active = $5,
-                claim_category = $6
+                claim_category = $6, kptl_code = $7
          WHERE facility_id = $1 AND id = $2",
         row.facility_id,
         row.id,
         row.name,
         row.amount,
         row.is_active,
-        row.claim_category
+        row.claim_category,
+        row.kptl_code
     )
     .execute(c)
     .await?;

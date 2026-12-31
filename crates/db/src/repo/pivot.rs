@@ -1893,6 +1893,7 @@ pub const DATASETS: &[Dataset] = &[
                     LINES,
                 ),
                 text("item", "l.description"),
+                text("kptl_code", "ct.kptl_code"),
                 // As `TariffCategory::of_line` has it.
                 coded(
                     "claim_category",

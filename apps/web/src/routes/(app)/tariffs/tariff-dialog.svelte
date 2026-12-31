@@ -67,6 +67,7 @@
 	let amount = $state('');
 	let active = $state(true);
 	let category = $state<Schemas['TariffCategory'] | ''>('');
+	let kptl = $state('');
 	let shares = $state(noShares());
 	let prices = $state<Price[]>([]);
 	let failure = $state<string | null>(null);
@@ -86,6 +87,7 @@
 		amount = shown(x.amount);
 		active = x.is_active;
 		category = x.claim_category ?? '';
+		kptl = x.kptl_code ?? '';
 		shares = noShares();
 		for (const s of data?.shares ?? []) if (s.part !== 'facility') shares[s.part] = shown(s.amount);
 		prices = (data?.prices ?? []).map((p) => ({
@@ -107,6 +109,7 @@
 				amount: rupiahInput(amount) || '0',
 				is_active: active,
 				claim_category: category || null,
+				kptl_code: kptl.trim() || null,
 				shares: PARTS.filter((p) => rupiahValue(shares[p]) > 0).map((part) => ({
 					part,
 					amount: rupiahInput(shares[part])
@@ -152,6 +155,13 @@
 						<option value={x}>{t(`claim.tariff.${x}`)}</option>
 					{/each}
 				</Select>
+			</Field>
+			<Field
+				label="Kode KPTL (opsional)"
+				id="tariff-kptl"
+				hint="Klasifikasi dan Kodefikasi Prosedur, Tindakan dan Layanan dari Kemenkes."
+			>
+				<Input id="tariff-kptl" bind:value={kptl} autocomplete="off" />
 			</Field>
 		</div>
 		<fieldset class="grid gap-3 border-t pt-4 sm:grid-cols-2">

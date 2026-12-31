@@ -4676,5 +4676,12 @@
 				"values": ["bpjs"]
 			}
 		]
+	},
+	{
+		"group": "Keuangan",
+		"title": "Tagihan per kode KPTL",
+		"dataset": "income",
+		"rows": ["kptl_code", "item"],
+		"measures": ["amount"]
 	}
 ]

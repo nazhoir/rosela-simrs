@@ -445,6 +445,8 @@ pub struct Tariff {
     pub is_active: bool,
     /// Where it goes in an INA-CBG claim; without one the kind of charge decides.
     pub claim_category: Option<TariffCategory>,
+    /// Code in KPTL, the ministry's classification of procedures and services.
+    pub kptl_code: Option<String>,
 }
 
 #[derive(Debug, Deserialize, ToSchema)]
@@ -457,6 +459,9 @@ pub struct NewTariff {
     /// Where it goes in an INA-CBG claim; without one the kind of charge decides.
     #[serde(default)]
     pub claim_category: Option<TariffCategory>,
+    /// Code in KPTL, the ministry's classification of procedures and services.
+    #[serde(default)]
+    pub kptl_code: Option<String>,
 }
 
 // ----- terminology -----------------------------------------------------------
