@@ -1,0 +1,71 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT x.source_id AS \"source_id!\", x.description AS \"description!\",\n                  x.quantity AS \"quantity!\", x.unit_price AS \"unit_price!\",\n                  NULL::uuid AS tariff_id, NULL::uuid AS doctor_id,\n                  NULL::uuid AS nurse_id, NULL::uuid AS anaesthetist_id,\n                  NULL::uuid AS referrer_id\n           FROM (\n               SELECT di.id AS source_id, di.drug_name || ' (' || di.unit || ')' AS description,\n                      di.quantity - coalesce((\n                          SELECT sum(r.quantity) FROM pharmacy.drug_return_item r\n                          WHERE r.dispense_item_id = di.id), 0) AS quantity,\n                      di.unit_price, d.dispensed_at AS at, pi.position\n               FROM pharmacy.dispense d\n               JOIN pharmacy.dispense_item di ON di.dispense_id = d.id\n               JOIN emr.prescription_item pi ON pi.id = di.prescription_item_id\n               WHERE d.facility_id = $1 AND d.visit_id = $2\n               UNION ALL\n               SELECT d.id, 'Embalase dan tuslah', 1, d.service_fee, d.dispensed_at, 32767\n               FROM pharmacy.dispense d\n               WHERE d.facility_id = $1 AND d.visit_id = $2 AND d.service_fee > 0\n               UNION ALL\n               SELECT u.id, u.drug_name || ' (' || u.unit || ')', u.quantity, u.unit_price,\n                      u.used_at, 1\n               FROM pharmacy.visit_use u\n               WHERE u.facility_id = $1 AND u.visit_id = $2 AND u.cancelled_at IS NULL) x\n           WHERE x.quantity > 0\n           ORDER BY x.at, x.position",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "source_id!",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 1,
+        "name": "description!",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 2,
+        "name": "quantity!",
+        "type_info": "Numeric"
+      },
+      {
+        "ordinal": 3,
+        "name": "unit_price!",
+        "type_info": "Numeric"
+      },
+      {
+        "ordinal": 4,
+        "name": "tariff_id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 5,
+        "name": "doctor_id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 6,
+        "name": "nurse_id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 7,
+        "name": "anaesthetist_id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 8,
+        "name": "referrer_id",
+        "type_info": "Uuid"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null
+    ]
+  },
+  "hash": "193e7d5e52ec97a373988cb91937874bad8b310976ffcb60d6ea0689b1821c3a"
+}

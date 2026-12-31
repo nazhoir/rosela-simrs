@@ -18,12 +18,14 @@
 		Table,
 		Textarea
 	} from '@rosela/ui';
+	import { resolve } from '$app/paths';
 	import { api } from '#lib/api.js';
 	import FormActions from '#lib/components/form-actions.svelte';
 	import FormError from '#lib/components/form-error.svelte';
 	import StatusFilter from '#lib/components/status-filter.svelte';
 	import { connectEvents } from '#lib/events.js';
 	import { formatDate, formatDay, formatTime, sexShort } from '#lib/format.js';
+	import { rxLines } from '#lib/prescription.js';
 	import { session } from '#lib/session.svelte.js';
 
 	type Status = 'submitted' | 'reviewed' | 'dispensed';
@@ -67,8 +69,12 @@
 				}, 0)
 			: 0
 	);
+	const lines = $derived(rx ? rxLines(rx.prescription) : []);
 	const dispensedTotal = $derived(
-		rx?.dispense?.items.reduce((s, i) => s + Number(i.unit_price) * Number(i.quantity), 0) ?? 0
+		rx?.dispense?.items.reduce(
+			(s, i) => s + Number(i.unit_price) * Number(i.quantity),
+			Number(rx.dispense.service_fee)
+		) ?? 0
 	);
 
 	async function loadList() {
@@ -193,6 +199,9 @@
 		return rx?.prices.find((p) => p.drug_id === drugId);
 	}
 
+	const compoundName = (id: string) =>
+		rx?.prescription.compounds.find((c) => c.id === id)?.name ?? 'racikan';
+
 	function short(itemId: string, prescribed: string) {
 		const q = Number((given[itemId]?.quantity ?? '').replace(',', '.'));
 		return Number.isFinite(q) && q < Number(prescribed);
@@ -216,7 +225,8 @@
 	<div>
 		<h1 class="text-2xl font-extrabold">{t('nav.pharmacy')}</h1>
 		<p class="text-sm text-muted-foreground">
-			Resep masuk otomatis begitu pemeriksaan selesai. Hari ini, urut dari yang paling lama.
+			Resep masuk otomatis begitu pemeriksaan selesai atau dikirim dari bangsal. Hari ini dan yang
+			belum diserahkan sejak kemarin, urut dari yang paling lama.
 		</p>
 	</div>
 	<StatusFilter {filters} {counts} bind:value={filter} />
@@ -247,6 +257,9 @@
 				<span class="text-xs text-muted-foreground">
 					{e.item_count} obat · {e.prescriber_name} · masuk {formatTime(e.submitted_at)}
 				</span>
+				{#if e.purpose !== 'treatment'}
+					<span><Badge tone="primary">{t(`prescription.purpose.${e.purpose}`)}</Badge></span>
+				{/if}
 			</Button>
 		{:else}
 			<Empty.Root class="border bg-card p-4">
@@ -304,6 +317,11 @@
 								<Table.Row class="align-top">
 									<Table.Cell class="px-2 py-2">
 										<span class="font-medium">{i.drug_name}</span>
+										{#if i.compound_id}
+											<span class="block text-xs text-muted-foreground">
+												Bahan {compoundName(i.compound_id)}, {i.per_unit} per satuan
+											</span>
+										{/if}
 										{#if i.instructions}<span class="block text-xs text-muted-foreground">
 												{i.instructions}
 											</span>{/if}
@@ -332,18 +350,26 @@
 							{/each}
 						</Table.Body>
 					</Table.Root>
+					{#each rx.prescription.compounds as c (c.id)}
+						<p class="mt-3 rounded-lg border px-3 py-2 text-sm">
+							<Badge tone="primary">{c.method}</Badge>
+							<strong>{c.name}</strong>: buat {Number(c.quantity)}
+							{c.unit}, {c.dose}, {c.frequency} · {t(`route.${c.route}`)}
+							{#if c.instructions}<span class="text-muted-foreground">· {c.instructions}</span>{/if}
+						</p>
+					{/each}
 				</div>
 
 				<!-- Drug labels (etiket), printed on the label printer. -->
 				<div class="hidden gap-3 print:grid">
-					{#each rx.prescription.items as i (i.id)}
+					{#each lines as i (i.key)}
 						<div class="break-inside-avoid rounded border border-black p-3 text-sm text-black">
 							<p class="font-bold">{session.facility?.facility.name ?? ''}</p>
 							<p>
 								{formatDay(rx.entry.submitted_at)} · No. RM {rx.patient.mrn}
 							</p>
 							<p class="font-semibold">{rx.patient.full_name}</p>
-							<p class="mt-1 text-base font-bold">{i.drug_name}</p>
+							<p class="mt-1 text-base font-bold">{i.name}</p>
 							<p class="text-base">{i.frequency} · {i.dose}</p>
 							<p>{t(`route.${i.route}`)}{i.instructions ? ` · ${i.instructions}` : ''}</p>
 						</div>
@@ -398,11 +424,26 @@
 							</li>
 						{/each}
 					</ul>
+					{#if Number(rx.dispense.service_fee) > 0}
+						<p class="mt-1 flex justify-between gap-2 text-sm">
+							<span>Embalase dan tuslah</span>
+							<span class="tabular-nums">{formatRupiah(rx.dispense.service_fee)}</span>
+						</p>
+					{/if}
 					<p class="mt-2 text-right text-sm font-semibold tabular-nums">
 						Total {formatRupiah(dispensedTotal.toFixed(2))}
 					</p>
-					<div class="mt-3">
+					<div class="mt-3 flex flex-wrap gap-2">
 						<Button variant="outline" size="sm" onclick={() => window.print()}>Cetak etiket</Button>
+						<Button
+							variant="outline"
+							size="sm"
+							href={resolve('/(app)/medication/[visitId]', {
+								visitId: rx.prescription.visit_id
+							})}
+						>
+							Obat pasien dan retur
+						</Button>
 					</div>
 				</Card>
 			{/if}
@@ -469,7 +510,10 @@
 					{#if given[i.id]}
 						<li class="grid gap-3 rounded-lg border p-3 sm:grid-cols-[1fr_auto]">
 							<div class="text-sm">
-								<p class="font-medium">{i.drug_name}</p>
+								<p class="font-medium">
+									{i.drug_name}
+									{#if i.compound_id}<Badge>{compoundName(i.compound_id)}</Badge>{/if}
+								</p>
 								<p class="text-muted-foreground">
 									{i.dose}, {i.frequency} · diresepkan {Number(i.quantity)}
 									{priceOf(i.drug_id)?.unit ?? ''}
@@ -520,7 +564,9 @@
 			</Field>
 			<p class="text-sm">
 				Perkiraan biaya obat <strong class="tabular-nums">{formatRupiah(total.toFixed(2))}</strong>
-				<span class="text-muted-foreground">· dibayar di kasir</span>
+				<span class="text-muted-foreground">
+					· belum termasuk embalase dan tuslah, dibayar di kasir
+				</span>
 			</p>
 			<FormActions
 				label="Serahkan obat"

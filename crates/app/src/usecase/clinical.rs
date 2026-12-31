@@ -8,7 +8,7 @@
 
 use super::{audit, audit_for, lookup, validate};
 use crate::dto::{
-    Allergy, AllergyInput, ClinicalRecord, Diagnosis, DiagnosisInput, HistoryVisit, Note,
+    Allergy, AllergyInput, ClinicalRecord, Compound, Diagnosis, DiagnosisInput, HistoryVisit, Note,
     NoteCorrection, NoteInput, PatientSummary, Prescription, PrescriptionInput, PrescriptionItem,
     Procedure, ProcedureInput, Visit,
 };
@@ -20,7 +20,8 @@ use crate::usecase::visits::{close_visit, start_exam, visit_dto};
 use crate::{App, AppError, AppResult, RequestMeta};
 use rosela_auth::authz::Principal;
 use rosela_db::repo::emr::{
-    self, AllergyRow, DiagnosisRow, NoteRow, PrescriptionItemRow, PrescriptionRow, ProcedureRow,
+    self, AllergyRow, CompoundRow, DiagnosisRow, NoteRow, PrescriptionItemRow, PrescriptionRow,
+    ProcedureRow,
 };
 use rosela_db::repo::visit::{self as visits, VisitView};
 use rosela_db::repo::{patient, pharmacy, terminology};
@@ -29,6 +30,7 @@ use rosela_domain::emr::{
     PrescriptionStatus, Route,
 };
 use rosela_domain::ids::FacilityId;
+use rosela_domain::medication::PrescriptionPurpose;
 use rosela_domain::patient::Sex;
 use rosela_domain::permission::codes;
 use rosela_domain::visit::VisitStatus;
@@ -131,9 +133,12 @@ pub(crate) async fn prescription_in(
     rx: PrescriptionRow,
 ) -> AppResult<Prescription> {
     let items = emr::items_of(tx, facility, rx.id).await?;
+    let compounds = emr::compounds_of(tx, facility, rx.id).await?;
     Ok(Prescription {
         id: rx.id,
         visit_id: rx.visit_id,
+        purpose: PrescriptionPurpose::parse(&rx.purpose).unwrap_or(PrescriptionPurpose::Treatment),
+        compounds: compounds.into_iter().map(compound_dto).collect(),
         status: PrescriptionStatus::parse(&rx.status).unwrap_or(PrescriptionStatus::Draft),
         note: rx.note,
         items: items.into_iter().map(item_dto).collect(),
@@ -152,6 +157,22 @@ fn item_dto(i: PrescriptionItemRow) -> PrescriptionItem {
         route: Route::parse(&i.route).unwrap_or(Route::Other),
         quantity: i.quantity,
         instructions: i.instructions,
+        compound_id: i.compound_id,
+        per_unit: i.per_unit,
+    }
+}
+
+fn compound_dto(k: CompoundRow) -> Compound {
+    Compound {
+        id: k.id,
+        name: k.name,
+        method: k.method,
+        quantity: k.quantity,
+        unit: k.unit,
+        dose: k.dose,
+        frequency: k.frequency,
+        route: Route::parse(&k.route).unwrap_or(Route::Other),
+        instructions: k.instructions,
     }
 }
 
@@ -789,6 +810,28 @@ pub async fn remove_allergy(
 
 // ----- prescription --------------------------------------------------------------
 
+/// The name of a drug that may be prescribed to a patient of this payer.
+async fn prescribable(tx: &mut Tx, facility: Uuid, id: Uuid, payer: &str) -> AppResult<String> {
+    let drug = pharmacy::get_drug(tx, facility, id)
+        .await?
+        .filter(|d| d.is_active)
+        .ok_or(AppError::invalid("drug_id", "pharmacy.drug_not_found"))?;
+    if !drug.payers.is_empty() && !drug.payers.iter().any(|x| x == payer) {
+        return Err(AppError::invalid("drug_id", "pharmacy.drug_not_for_payer"));
+    }
+    Ok(match &drug.strength {
+        Some(s) => format!("{} {s}", drug.name),
+        None => drug.name,
+    })
+}
+
+fn amount(quantity: Decimal) -> AppResult<()> {
+    if quantity <= Decimal::ZERO || quantity.scale() > 2 {
+        return Err(AppError::invalid("quantity", "emr.quantity_invalid"));
+    }
+    Ok(())
+}
+
 /// Replaces the draft prescription of a visit.
 pub async fn save_prescription(
     app: &App,
@@ -799,7 +842,8 @@ pub async fn save_prescription(
     input: &PrescriptionInput,
 ) -> AppResult<Prescription> {
     p.require(FacilityId(facility), codes::PRESCRIPTION_WRITE)?;
-    if input.items.len() > 30 {
+    let ingredients: usize = input.compounds.iter().map(|k| k.items.len()).sum();
+    if input.items.len() + ingredients > 30 {
         return Err(AppError::invalid("items", "emr.prescription_too_long"));
     }
     let note = validate::optional("note", input.note.as_deref(), 500)?;
@@ -814,12 +858,17 @@ pub async fn save_prescription(
     // pharmacy; an outpatient visit has only one.
     let admitted = rosela_db::repo::inpatient::admission_state(&mut tx, facility, visit_id).await?
         == Some(true);
+    let purpose = input.purpose.unwrap_or(PrescriptionPurpose::Treatment);
+    if purpose != PrescriptionPurpose::Treatment && !admitted {
+        return Err(AppError::invalid("purpose", "inpatient.not_admitted"));
+    }
     let rx = match emr::prescription_of_visit(&mut tx, facility, visit_id).await? {
         Some(rx) if rx.status != PrescriptionStatus::Draft.as_str() && !admitted => {
             return Err(AppError::Conflict("emr.prescription_not_draft"));
         }
         Some(rx) if rx.status == PrescriptionStatus::Draft.as_str() => {
-            emr::set_prescription_note(&mut tx, facility, rx.id, note.as_deref()).await?;
+            emr::set_prescription_note(&mut tx, facility, rx.id, note.as_deref(), purpose.as_str())
+                .await?;
             rx
         }
         _ => {
@@ -830,6 +879,7 @@ pub async fn save_prescription(
                 patient_id: v.patient_id,
                 prescriber_id: p.user_id.0,
                 status: PrescriptionStatus::Draft.as_str().into(),
+                purpose: purpose.as_str().into(),
                 note: note.clone(),
                 created_at: OffsetDateTime::now_utc(),
                 submitted_at: None,
@@ -840,29 +890,60 @@ pub async fn save_prescription(
     };
     let mut items = Vec::with_capacity(input.items.len());
     for (i, item) in input.items.iter().enumerate() {
-        let drug = pharmacy::get_drug(&mut tx, facility, item.drug_id)
-            .await?
-            .filter(|d| d.is_active)
-            .ok_or(AppError::invalid("drug_id", "pharmacy.drug_not_found"))?;
-        if item.quantity <= Decimal::ZERO || item.quantity.scale() > 2 {
-            return Err(AppError::invalid("quantity", "emr.quantity_invalid"));
-        }
+        let drug_name = prescribable(&mut tx, facility, item.drug_id, &v.payer).await?;
+        amount(item.quantity)?;
         items.push(PrescriptionItemRow {
             id: Uuid::now_v7(),
             position: i16::try_from(i + 1).unwrap_or(i16::MAX),
-            drug_id: drug.id,
-            drug_name: match &drug.strength {
-                Some(s) => format!("{} {s}", drug.name),
-                None => drug.name.clone(),
-            },
+            drug_id: item.drug_id,
+            drug_name,
             dose: validate::required("dose", &item.dose, 100)?,
             frequency: validate::required("frequency", &item.frequency, 100)?,
             route: item.route.as_str().into(),
             quantity: item.quantity,
             instructions: validate::optional("instructions", item.instructions.as_deref(), 300)?,
+            compound_id: None,
+            per_unit: None,
         });
     }
-    emr::replace_items(&mut tx, facility, rx.id, &items).await?;
+    let mut compounds = Vec::with_capacity(input.compounds.len());
+    for (n, k) in input.compounds.iter().enumerate() {
+        if k.items.is_empty() {
+            return Err(AppError::invalid("compounds", "emr.compound_empty"));
+        }
+        amount(k.quantity)?;
+        let row = CompoundRow {
+            id: Uuid::now_v7(),
+            position: i16::try_from(n + 1).unwrap_or(i16::MAX),
+            name: validate::required("name", &k.name, 200)?,
+            method: validate::required("method", &k.method, 100)?,
+            quantity: k.quantity,
+            unit: validate::required("unit", &k.unit, 40)?,
+            dose: validate::required("dose", &k.dose, 100)?,
+            frequency: validate::required("frequency", &k.frequency, 100)?,
+            route: k.route.as_str().into(),
+            instructions: validate::optional("instructions", k.instructions.as_deref(), 300)?,
+        };
+        for i in &k.items {
+            let drug_name = prescribable(&mut tx, facility, i.drug_id, &v.payer).await?;
+            amount(i.quantity)?;
+            items.push(PrescriptionItemRow {
+                id: Uuid::now_v7(),
+                position: i16::try_from(items.len() + 1).unwrap_or(i16::MAX),
+                drug_id: i.drug_id,
+                drug_name,
+                dose: row.dose.clone(),
+                frequency: row.frequency.clone(),
+                route: row.route.clone(),
+                quantity: i.quantity,
+                instructions: None,
+                compound_id: Some(row.id),
+                per_unit: Some(validate::required("per_unit", &i.per_unit, 60)?),
+            });
+        }
+        compounds.push(row);
+    }
+    emr::replace_items(&mut tx, facility, rx.id, &compounds, &items).await?;
     let mut r = audit_for(
         meta,
         p,

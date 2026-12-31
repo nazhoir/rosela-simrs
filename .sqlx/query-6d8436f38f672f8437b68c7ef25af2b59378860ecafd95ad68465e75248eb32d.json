@@ -1,0 +1,131 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT m.id, m.facility_id, m.visit_id, m.patient_id, m.dispense_item_id, m.compound_id,\n                  m.drug_name, m.dose, m.route, m.status, m.quantity, m.given_at, m.note,\n                  m.recorded_by, a.display_name AS recorded_by_name, m.checked_by,\n                  e.full_name AS \"checked_by_name?\", m.cancelled_at, m.cancel_reason\n           FROM emr.medication_dose m JOIN iam.user_account a ON a.id = m.recorded_by\n           LEFT JOIN core.employee e ON e.id = m.checked_by\n           WHERE m.facility_id = $1 AND m.visit_id = $2\n           ORDER BY m.given_at DESC, m.id DESC",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 1,
+        "name": "facility_id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 2,
+        "name": "visit_id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 3,
+        "name": "patient_id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 4,
+        "name": "dispense_item_id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 5,
+        "name": "compound_id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 6,
+        "name": "drug_name",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 7,
+        "name": "dose",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 8,
+        "name": "route",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 9,
+        "name": "status",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 10,
+        "name": "quantity",
+        "type_info": "Numeric"
+      },
+      {
+        "ordinal": 11,
+        "name": "given_at",
+        "type_info": "Timestamptz"
+      },
+      {
+        "ordinal": 12,
+        "name": "note",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 13,
+        "name": "recorded_by",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 14,
+        "name": "recorded_by_name",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 15,
+        "name": "checked_by",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 16,
+        "name": "checked_by_name?",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 17,
+        "name": "cancelled_at",
+        "type_info": "Timestamptz"
+      },
+      {
+        "ordinal": 18,
+        "name": "cancel_reason",
+        "type_info": "Text"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false,
+      true,
+      true,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      true,
+      false,
+      false,
+      true,
+      false,
+      true,
+      true
+    ]
+  },
+  "hash": "6d8436f38f672f8437b68c7ef25af2b59378860ecafd95ad68465e75248eb32d"
+}

@@ -1,0 +1,35 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT store_id, batch_id, -quantity AS \"quantity!\" FROM pharmacy.stock_movement\n         WHERE facility_id = $1 AND reference_id = $2 AND quantity < 0\n         ORDER BY store_id, batch_id",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "store_id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 1,
+        "name": "batch_id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 2,
+        "name": "quantity!",
+        "type_info": "Numeric"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      null
+    ]
+  },
+  "hash": "b137c8603b043fa4ed0d7058c8b2b6120ae33359d6e7d8bf3e8c95219828233d"
+}

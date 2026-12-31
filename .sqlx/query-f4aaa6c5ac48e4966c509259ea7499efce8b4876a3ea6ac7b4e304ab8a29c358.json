@@ -1,0 +1,137 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT id, facility_id, code, name, generic_name, form, strength, unit, price, kfa_code,\n                is_active, min_stock, kind, drug_class, category, manufacturer, purchase_unit,\n                per_purchase, high_alert, payers\n         FROM pharmacy.drug WHERE facility_id = $1 AND id = $2",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 1,
+        "name": "facility_id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 2,
+        "name": "code",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 3,
+        "name": "name",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 4,
+        "name": "generic_name",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 5,
+        "name": "form",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 6,
+        "name": "strength",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 7,
+        "name": "unit",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 8,
+        "name": "price",
+        "type_info": "Numeric"
+      },
+      {
+        "ordinal": 9,
+        "name": "kfa_code",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 10,
+        "name": "is_active",
+        "type_info": "Bool"
+      },
+      {
+        "ordinal": 11,
+        "name": "min_stock",
+        "type_info": "Numeric"
+      },
+      {
+        "ordinal": 12,
+        "name": "kind",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 13,
+        "name": "drug_class",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 14,
+        "name": "category",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 15,
+        "name": "manufacturer",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 16,
+        "name": "purchase_unit",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 17,
+        "name": "per_purchase",
+        "type_info": "Numeric"
+      },
+      {
+        "ordinal": 18,
+        "name": "high_alert",
+        "type_info": "Bool"
+      },
+      {
+        "ordinal": 19,
+        "name": "payers",
+        "type_info": "TextArray"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false,
+      true,
+      false,
+      true,
+      false,
+      false,
+      true,
+      false,
+      false,
+      false,
+      true,
+      true,
+      true,
+      true,
+      false,
+      false,
+      false
+    ]
+  },
+  "hash": "f4aaa6c5ac48e4966c509259ea7499efce8b4876a3ea6ac7b4e304ab8a29c358"
+}

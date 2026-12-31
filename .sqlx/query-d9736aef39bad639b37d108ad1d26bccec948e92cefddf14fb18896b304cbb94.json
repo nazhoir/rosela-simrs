@@ -1,0 +1,34 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT round_to, packaging_fee, service_fee FROM pharmacy.price_setting\n         WHERE facility_id = $1",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "round_to",
+        "type_info": "Numeric"
+      },
+      {
+        "ordinal": 1,
+        "name": "packaging_fee",
+        "type_info": "Numeric"
+      },
+      {
+        "ordinal": 2,
+        "name": "service_fee",
+        "type_info": "Numeric"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false
+    ]
+  },
+  "hash": "d9736aef39bad639b37d108ad1d26bccec948e92cefddf14fb18896b304cbb94"
+}

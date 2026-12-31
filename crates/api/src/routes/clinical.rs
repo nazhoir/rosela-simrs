@@ -316,7 +316,7 @@ pub async fn list_drugs(
     Query(q): Query<DrugQuery>,
 ) -> ApiResult<Json<List<Drug>>> {
     Ok(Json(List {
-        items: pharmacy::list(&app, &a.principal, facility_id, q.q.as_deref(), q.all).await?,
+        items: pharmacy::list(&app, &a.principal, facility_id, &q).await?,
     }))
 }
 

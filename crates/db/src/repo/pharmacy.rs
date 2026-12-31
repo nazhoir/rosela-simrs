@@ -27,15 +27,17 @@ pub struct DrugRow {
     pub purchase_unit: Option<String>,
     pub per_purchase: Decimal,
     pub high_alert: bool,
+    /// Who it may be prescribed to; empty for everyone.
+    pub payers: Vec<String>,
 }
 
 pub async fn insert_drug(c: &mut PgConnection, d: &DrugRow) -> sqlx::Result<()> {
     sqlx::query!(
         "INSERT INTO pharmacy.drug (id, facility_id, code, name, generic_name, form, strength,
                 unit, price, kfa_code, is_active, min_stock, kind, drug_class, category,
-                manufacturer, purchase_unit, per_purchase, high_alert)
+                manufacturer, purchase_unit, per_purchase, high_alert, payers)
          VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18,
-                 $19)",
+                 $19, $20)",
         d.id,
         d.facility_id,
         d.code,
@@ -54,7 +56,8 @@ pub async fn insert_drug(c: &mut PgConnection, d: &DrugRow) -> sqlx::Result<()> 
         d.manufacturer,
         d.purchase_unit,
         d.per_purchase,
-        d.high_alert
+        d.high_alert,
+        &d.payers
     )
     .execute(c)
     .await?;
@@ -66,7 +69,7 @@ pub async fn update_drug(c: &mut PgConnection, d: &DrugRow) -> sqlx::Result<bool
         "UPDATE pharmacy.drug SET name = $3, generic_name = $4, form = $5, strength = $6,
                 unit = $7, price = $8, kfa_code = $9, is_active = $10, min_stock = $11,
                 kind = $12, drug_class = $13, category = $14, manufacturer = $15,
-                purchase_unit = $16, per_purchase = $17, high_alert = $18
+                purchase_unit = $16, per_purchase = $17, high_alert = $18, payers = $19
          WHERE facility_id = $1 AND id = $2",
         d.facility_id,
         d.id,
@@ -85,7 +88,8 @@ pub async fn update_drug(c: &mut PgConnection, d: &DrugRow) -> sqlx::Result<bool
         d.manufacturer,
         d.purchase_unit,
         d.per_purchase,
-        d.high_alert
+        d.high_alert,
+        &d.payers
     )
     .execute(c)
     .await?;
@@ -101,7 +105,7 @@ pub async fn get_drug(
         DrugRow,
         "SELECT id, facility_id, code, name, generic_name, form, strength, unit, price, kfa_code,
                 is_active, min_stock, kind, drug_class, category, manufacturer, purchase_unit,
-                per_purchase, high_alert
+                per_purchase, high_alert, payers
          FROM pharmacy.drug WHERE facility_id = $1 AND id = $2",
         facility_id,
         id
@@ -116,24 +120,27 @@ pub async fn list_drugs(
     facility_id: Uuid,
     query: Option<&str>,
     active_only: bool,
+    payer: Option<&str>,
     limit: i64,
 ) -> sqlx::Result<Vec<DrugRow>> {
     sqlx::query_as!(
         DrugRow,
         "SELECT id, facility_id, code, name, generic_name, form, strength, unit, price, kfa_code,
                 is_active, min_stock, kind, drug_class, category, manufacturer, purchase_unit,
-                per_purchase, high_alert
+                per_purchase, high_alert, payers
          FROM pharmacy.drug
          WHERE facility_id = $1
            AND ($2::text IS NULL OR name ILIKE '%' || $2 || '%' OR generic_name ILIKE '%' || $2 || '%'
                 OR code = upper($2))
            AND (NOT $3 OR is_active)
+           AND ($5::text IS NULL OR payers = '{}' OR $5 = ANY(payers))
          ORDER BY name
          LIMIT $4",
         facility_id,
         query,
         active_only,
-        limit
+        limit,
+        payer
     )
     .fetch_all(c)
     .await
@@ -157,6 +164,7 @@ pub struct WorkRow {
     pub queue_code: String,
     pub unit_id: Uuid,
     pub unit_name: String,
+    pub purpose: String,
     pub prescriber_name: String,
     pub item_count: i64,
     pub reviewed_at: Option<OffsetDateTime>,
@@ -171,7 +179,7 @@ macro_rules! select_work {
             WorkRow,
             "SELECT rx.id AS prescription_id, rx.visit_id, rx.patient_id, rx.status, rx.submitted_at,
                 p.mrn, p.full_name AS patient_name, p.sex, p.birth_date, v.visit_date, v.queue_code,
-                v.unit_id, u.name AS unit_name, a.display_name AS prescriber_name,
+                v.unit_id, u.name AS unit_name, rx.purpose, a.display_name AS prescriber_name,
                 (SELECT count(*) FROM emr.prescription_item i
                  WHERE i.prescription_id = rx.id AND i.removed_at IS NULL) AS \"item_count!\",
                 r.reviewed_at AS \"reviewed_at?\", d.dispensed_at AS \"dispensed_at?\"
@@ -187,7 +195,8 @@ macro_rules! select_work {
     };
 }
 
-/// Prescriptions sent to the pharmacy from visits of one day, oldest first.
+/// Prescriptions sent to the pharmacy on a day, oldest first, with those of
+/// the day before that still wait.
 pub async fn work_list(
     c: &mut PgConnection,
     facility_id: Uuid,
@@ -196,7 +205,11 @@ pub async fn work_list(
 ) -> sqlx::Result<Vec<WorkRow>> {
     select_work!(
         "
-         WHERE rx.facility_id = $1 AND v.visit_date = $2
+         JOIN core.facility f ON f.id = rx.facility_id
+         WHERE rx.facility_id = $1
+           AND ((rx.submitted_at AT TIME ZONE f.time_zone)::date = $2
+                OR (rx.status <> 'dispensed'
+                    AND (rx.submitted_at AT TIME ZONE f.time_zone)::date = $2::date - 1))
            AND rx.status IN ('submitted', 'reviewed', 'dispensed')
            AND ($3::text IS NULL OR rx.status = $3)
          ORDER BY rx.submitted_at, v.queue_code",
@@ -281,6 +294,8 @@ pub struct DispenseRow {
     pub receiver_relation: String,
     pub counselled: bool,
     pub note: Option<String>,
+    /// Embalase, tuslah and the fees of compounding.
+    pub service_fee: Decimal,
 }
 
 #[derive(Debug, Clone)]
@@ -302,8 +317,8 @@ pub async fn insert_dispense(
 ) -> sqlx::Result<()> {
     sqlx::query!(
         "INSERT INTO pharmacy.dispense (id, facility_id, prescription_id, visit_id, dispensed_by,
-                received_by, receiver_relation, counselled, note)
-         VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)",
+                received_by, receiver_relation, counselled, note, service_fee)
+         VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10)",
         d.id,
         d.facility_id,
         d.prescription_id,
@@ -312,7 +327,8 @@ pub async fn insert_dispense(
         d.received_by,
         d.receiver_relation,
         d.counselled,
-        d.note
+        d.note,
+        d.service_fee
     )
     .execute(&mut *c)
     .await?;
@@ -347,7 +363,7 @@ pub async fn dispense_of(
         DispenseRow,
         "SELECT d.id, d.facility_id, d.prescription_id, d.visit_id, d.dispensed_by,
                 a.display_name AS dispenser_name, d.dispensed_at, d.received_by,
-                d.receiver_relation, d.counselled, d.note
+                d.receiver_relation, d.counselled, d.note, d.service_fee
          FROM pharmacy.dispense d JOIN iam.user_account a ON a.id = d.dispensed_by
          WHERE d.facility_id = $1 AND d.prescription_id = $2",
         facility_id,

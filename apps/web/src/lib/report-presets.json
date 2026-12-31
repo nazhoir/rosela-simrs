@@ -727,6 +727,41 @@
 		"measures": ["discharges", "stay_average"]
 	},
 	{
+		"group": "Rawat inap",
+		"title": "Pemberian obat per status",
+		"dataset": "doses",
+		"rows": ["unit"],
+		"measures": ["doses"],
+		"column": "dose_status"
+	},
+	{
+		"group": "Rawat inap",
+		"title": "Pemberian obat per obat",
+		"dataset": "doses",
+		"rows": ["drug"],
+		"measures": ["doses", "patients", "doses_not_given"]
+	},
+	{
+		"group": "Rawat inap",
+		"title": "Alasan obat tidak diberikan",
+		"dataset": "doses",
+		"rows": ["dose_status", "reason", "drug"],
+		"measures": ["doses_not_given"],
+		"filters": [
+			{
+				"dimension": "dose_status",
+				"values": ["held", "refused", "missed"]
+			}
+		]
+	},
+	{
+		"group": "Rawat inap",
+		"title": "Pemberian obat per petugas",
+		"dataset": "doses",
+		"rows": ["recorded_by"],
+		"measures": ["doses", "patients"]
+	},
+	{
 		"group": "Penyakit",
 		"title": "10 besar penyakit rawat jalan",
 		"dataset": "diagnoses",
@@ -1641,6 +1676,74 @@
 		"rows": ["supplier"],
 		"measures": ["cost"],
 		"column": "month"
+	},
+	{
+		"group": "Farmasi",
+		"title": "Obat racikan per bulan",
+		"dataset": "drugs",
+		"rows": ["drug"],
+		"measures": ["quantity"],
+		"column": "month",
+		"filters": [
+			{
+				"dimension": "compounded",
+				"values": ["yes"]
+			}
+		]
+	},
+	{
+		"group": "Farmasi",
+		"title": "Resep pulang pasien rawat inap",
+		"dataset": "drugs",
+		"rows": ["unit", "drug"],
+		"measures": ["quantity", "prescriptions", "sales"],
+		"filters": [
+			{
+				"dimension": "purpose",
+				"values": ["discharge"]
+			}
+		]
+	},
+	{
+		"group": "Farmasi",
+		"title": "Stok obat pasien per bangsal",
+		"dataset": "drugs",
+		"rows": ["unit", "drug"],
+		"measures": ["quantity", "sales"],
+		"filters": [
+			{
+				"dimension": "purpose",
+				"values": ["ward_stock"]
+			}
+		]
+	},
+	{
+		"group": "Farmasi",
+		"title": "Obat dan BMHP dipakai langsung per unit",
+		"dataset": "drugs_used",
+		"rows": ["unit", "drug"],
+		"measures": ["quantity", "sales"]
+	},
+	{
+		"group": "Farmasi",
+		"title": "Nilai obat dan BMHP dipakai langsung per bulan",
+		"dataset": "drugs_used",
+		"rows": ["unit"],
+		"measures": ["sales"],
+		"column": "month"
+	},
+	{
+		"group": "Farmasi",
+		"title": "Retur obat dari pasien",
+		"dataset": "stock",
+		"rows": ["drug"],
+		"measures": ["quantity_in"],
+		"filters": [
+			{
+				"dimension": "movement",
+				"values": ["patient_return"]
+			}
+		]
 	},
 	{
 		"group": "Farmasi",

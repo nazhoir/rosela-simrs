@@ -298,6 +298,7 @@ async fn who_may_count_what(pool: PgPool) {
         codes(&seen.body),
         [
             "drugs",
+            "drugs_used",
             "stock",
             "purchases",
             "stock_documents",

@@ -23,6 +23,7 @@ pub mod inpatient;
 pub mod jkn;
 pub mod lab;
 pub mod lab_study;
+pub mod medication;
 pub mod nutrition;
 pub mod patients;
 pub mod payable;
@@ -59,6 +60,7 @@ pub fn v1() -> Router<App> {
         audit::routes(),
         auth::routes(),
         billing::routes(),
+        medication::routes(),
         store_work::routes(),
         fee::routes(),
         cashbook::routes(),

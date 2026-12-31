@@ -60,6 +60,14 @@
 					Buka rekam medis
 				</a>
 			{/if}
+			{#if session.can('emr.medication.read')}
+				<a
+					class="text-sm font-semibold text-primary underline"
+					href={resolve('/(app)/medication/[visitId]', { visitId: current.visit.id })}
+				>
+					Pemberian obat
+				</a>
+			{/if}
 			{#if current.discharge}
 				<Button size="sm" variant="outline" onclick={() => window.print()}>
 					Cetak resume medis

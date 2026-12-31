@@ -298,6 +298,21 @@
 
 			<Allergies {rec} onchange={reload} />
 
+			{#if session.can('emr.medication.read')}
+				<Card title="Pemberian obat" contentClass="grid justify-items-start gap-3">
+					<p class="text-sm text-muted-foreground">
+						Obat yang sudah diserahkan, tiap pemberian, dan BMHP yang dipakai langsung.
+					</p>
+					<Button
+						size="sm"
+						variant="outline"
+						href={resolve('/(app)/medication/[visitId]', { visitId: visit_id })}
+					>
+						Buka pemberian obat
+					</Button>
+				</Card>
+			{/if}
+
 			<Card title="Riwayat kunjungan">
 				<ul class="grid gap-2 text-sm">
 					{#each rec.history as h (h.visit_id)}

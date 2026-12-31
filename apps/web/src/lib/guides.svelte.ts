@@ -214,7 +214,7 @@ export const guides: Guide[] = [
 					{
 						id: 'doctor.prescription',
 						title: 'Tulis resep',
-						body: 'Pilih Tambah obat, isi dosis, rute, aturan pakai dan jumlah. Resep dikirim ke farmasi saat Anda menandatangani dan menyelesaikan pemeriksaan.'
+						body: 'Pilih Tambah obat, isi dosis, rute, aturan pakai dan jumlah. Untuk racikan pilih Tambah racikan dan isi bahannya. Resep dikirim ke farmasi saat Anda menandatangani dan menyelesaikan pemeriksaan.'
 					},
 					{
 						id: 'doctor.orders',

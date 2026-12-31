@@ -292,7 +292,8 @@ export const drugForm = z.object({
 	manufacturer: optionalText(200),
 	purchase_unit: optionalText(40),
 	per_purchase: stockQuantity.optional().or(z.literal('').transform(() => undefined)),
-	high_alert: z.boolean().default(false)
+	high_alert: z.boolean().default(false),
+	payers: z.array(z.enum(['self_pay', 'bpjs'])).default([])
 });
 
 export const storeKind = z.enum(['warehouse', 'dispensary']);

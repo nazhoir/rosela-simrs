@@ -898,3 +898,36 @@ pub(crate) async fn take_for_dispense(
     }
     Ok(())
 }
+
+/// Takes goods used for a patient out of the store that dispenses for the
+/// unit. Does nothing while no store does.
+pub(super) async fn take_for_use(
+    tx: &mut Tx,
+    facility: Uuid,
+    unit: Uuid,
+    user: Uuid,
+    reference: (Uuid, &str),
+    item: &Take,
+) -> AppResult<()> {
+    let Some(store) = work::store_for(tx, facility, unit).await? else {
+        return Ok(());
+    };
+    for taken in pick(tx, facility, store.id, &[(item.drug_id, item.quantity)]).await? {
+        for (batch, q) in taken {
+            let kind = MovementKind::VisitUse;
+            book(
+                tx,
+                facility,
+                store.id,
+                batch,
+                item.drug_id,
+                kind,
+                -q,
+                reference,
+                user,
+            )
+            .await?;
+        }
+    }
+    Ok(())
+}

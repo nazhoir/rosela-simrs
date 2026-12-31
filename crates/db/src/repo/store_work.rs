@@ -463,7 +463,7 @@ pub async fn plan(
                           WHERE (m.created_at AT TIME ZONE f.time_zone)::date >= $2) AS used,
                       max((m.created_at AT TIME ZONE f.time_zone)::date) AS last_used
                FROM pharmacy.stock_movement m
-               WHERE m.drug_id = d.id AND m.kind IN ('dispense', 'issue')) m ON true
+               WHERE m.drug_id = d.id AND m.kind IN ('dispense', 'issue', 'visit_use', 'patient_return')) m ON true
            LEFT JOIN LATERAL (
                SELECT i.unit_cost FROM pharmacy.receipt_item i
                JOIN pharmacy.receipt r ON r.id = i.receipt_id
@@ -510,7 +510,7 @@ pub async fn indicators(
                       coalesce(sum(m.quantity) FILTER (WHERE m.day < $2), 0) AS opening,
                       coalesce(sum(m.quantity) FILTER (WHERE m.day <= $3), 0) AS closing,
                       coalesce(-sum(m.quantity) FILTER (WHERE m.day BETWEEN $2 AND $3
-                          AND m.kind IN ('dispense', 'issue')), 0) AS used
+                          AND m.kind IN ('dispense', 'issue', 'visit_use', 'patient_return')), 0) AS used
                FROM m JOIN pharmacy.batch x ON x.id = m.batch_id
                GROUP BY m.batch_id, m.drug_id, x.expiry_date),
            d AS (
@@ -518,7 +518,7 @@ pub async fn indicators(
                       coalesce((SELECT sum(b.closing) FROM b
                                 WHERE b.drug_id = d.id AND b.expiry_date >= $3), 0) AS usable,
                       EXISTS (SELECT FROM m WHERE m.drug_id = d.id
-                                AND m.kind IN ('dispense', 'issue')
+                                AND m.kind IN ('dispense', 'issue', 'visit_use', 'patient_return')
                                 AND m.day BETWEEN $3::date - 90 AND $3) AS moved
                FROM pharmacy.drug d WHERE d.facility_id = $1 AND d.is_active)
            SELECT (SELECT count(*) FROM d) AS "drugs!",

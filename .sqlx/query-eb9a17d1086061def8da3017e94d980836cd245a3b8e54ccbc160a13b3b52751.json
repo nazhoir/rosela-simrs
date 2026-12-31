@@ -1,0 +1,101 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT di.id, pi.compound_id, rx.purpose, di.drug_name, di.unit, pi.dose, pi.frequency,\n                  pi.route, pi.instructions, dr.high_alert, d.dispensed_at, di.quantity,\n                  (SELECT coalesce(sum(m.quantity), 0) FROM emr.medication_dose m\n                   WHERE m.dispense_item_id = di.id AND m.cancelled_at IS NULL) AS \"given!\",\n                  (SELECT coalesce(sum(r.quantity), 0) FROM pharmacy.drug_return_item r\n                   WHERE r.dispense_item_id = di.id) AS \"returned!\"\n           FROM pharmacy.dispense d\n           JOIN pharmacy.dispense_item di ON di.dispense_id = d.id\n           JOIN emr.prescription_item pi ON pi.id = di.prescription_item_id\n           JOIN emr.prescription rx ON rx.id = d.prescription_id\n           JOIN pharmacy.drug dr ON dr.id = di.drug_id\n           WHERE d.facility_id = $1 AND d.visit_id = $2\n           ORDER BY d.dispensed_at DESC, pi.position",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 1,
+        "name": "compound_id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 2,
+        "name": "purpose",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 3,
+        "name": "drug_name",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 4,
+        "name": "unit",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 5,
+        "name": "dose",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 6,
+        "name": "frequency",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 7,
+        "name": "route",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 8,
+        "name": "instructions",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 9,
+        "name": "high_alert",
+        "type_info": "Bool"
+      },
+      {
+        "ordinal": 10,
+        "name": "dispensed_at",
+        "type_info": "Timestamptz"
+      },
+      {
+        "ordinal": 11,
+        "name": "quantity",
+        "type_info": "Numeric"
+      },
+      {
+        "ordinal": 12,
+        "name": "given!",
+        "type_info": "Numeric"
+      },
+      {
+        "ordinal": 13,
+        "name": "returned!",
+        "type_info": "Numeric"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false,
+      true,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      true,
+      false,
+      false,
+      false,
+      null,
+      null
+    ]
+  },
+  "hash": "eb9a17d1086061def8da3017e94d980836cd245a3b8e54ccbc160a13b3b52751"
+}

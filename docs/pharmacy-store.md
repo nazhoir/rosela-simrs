@@ -41,8 +41,8 @@ While there is none either, handing over a prescription changes no stock.
 
 For each drug: average use per month over the months looked at, times the
 months the stock should last, plus the minimum stock, less the usable stock,
-rounded up to whole purchase units. Use is what went to patients and units; a
-transfer between stores is not use. A month counts as 30 days, and the price is
+rounded up to whole purchase units. Use is what went to patients and units, less
+what came back from the ward; a transfer between stores is not use. A month counts as 30 days, and the price is
 the last one paid.
 
 ## Indicators
