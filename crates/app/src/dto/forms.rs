@@ -23,6 +23,8 @@ pub struct FormSummary {
     pub author: Author,
     /// Takes scores only, because the wording belongs to someone else.
     pub licensed: bool,
+    /// Filled again and again during a visit.
+    pub series: bool,
     pub applies: Option<Applies>,
 }
 
@@ -62,6 +64,9 @@ pub struct FormInput {
     pub form: String,
     #[schema(value_type = BTreeMap<String, serde_json::Value>)]
     pub answers: Answers,
+    /// When it was observed; now by default.
+    #[serde(default, with = "time::serde::rfc3339::option")]
+    pub observed_at: Option<OffsetDateTime>,
     /// Signs at once; otherwise the record stays a draft.
     #[serde(default)]
     pub sign: bool,
@@ -71,6 +76,9 @@ pub struct FormInput {
 pub struct FormUpdate {
     #[schema(value_type = BTreeMap<String, serde_json::Value>)]
     pub answers: Answers,
+    /// When it was observed; unchanged by default.
+    #[serde(default, with = "time::serde::rfc3339::option")]
+    pub observed_at: Option<OffsetDateTime>,
     #[serde(default)]
     pub sign: bool,
 }
@@ -79,6 +87,9 @@ pub struct FormUpdate {
 pub struct FormCorrection {
     #[schema(value_type = BTreeMap<String, serde_json::Value>)]
     pub answers: Answers,
+    /// When it was observed; unchanged by default.
+    #[serde(default, with = "time::serde::rfc3339::option")]
+    pub observed_at: Option<OffsetDateTime>,
     pub reason: String,
 }
 
@@ -96,12 +107,17 @@ pub struct FormEntry {
     pub title: String,
     pub category: Category,
     pub status: FormStatus,
-    /// The conclusion; empty while a draft is incomplete.
+    /// The conclusion; empty while a draft is incomplete, and for a form
+    /// that only records what was found.
     pub outcome: Option<String>,
     pub level: Option<Level>,
     pub author_name: String,
     pub author_profession: Option<String>,
     pub is_mine: bool,
+    /// Its form is filled again and again during a visit.
+    pub series: bool,
+    #[serde(with = "time::serde::rfc3339")]
+    pub observed_at: OffsetDateTime,
     #[serde(with = "time::serde::rfc3339")]
     pub created_at: OffsetDateTime,
     #[serde(with = "time::serde::rfc3339::option")]
@@ -181,7 +197,8 @@ pub struct FormRegister {
 pub struct FormRecap {
     pub form: String,
     pub title: String,
-    pub level: Level,
+    /// Empty for a form without a conclusion.
+    pub level: Option<Level>,
     pub records: i64,
     pub patients: i64,
 }
@@ -201,9 +218,63 @@ pub struct FormRegisterEntry {
     pub unit_name: String,
     pub form: String,
     pub title: String,
-    pub outcome: String,
-    pub level: Level,
+    pub outcome: Option<String>,
+    pub level: Option<Level>,
     pub author_name: String,
     #[serde(with = "time::serde::rfc3339::option")]
     pub signed_at: Option<OffsetDateTime>,
+}
+
+/// The signed records of one form at a visit, side by side.
+#[derive(Debug, Serialize, ToSchema)]
+pub struct FormSeries {
+    pub definition: Definition,
+    pub entries: Vec<FormSeriesEntry>,
+}
+
+#[derive(Debug, Serialize, ToSchema)]
+pub struct FormSeriesEntry {
+    pub id: Uuid,
+    #[serde(with = "time::serde::rfc3339")]
+    pub observed_at: OffsetDateTime,
+    pub author_name: String,
+    #[schema(value_type = BTreeMap<String, serde_json::Value>)]
+    pub answers: Answers,
+    pub result: Evaluation,
+}
+
+/// A phrase or template that the facility keeps for its forms.
+#[derive(Debug, Serialize, ToSchema)]
+pub struct Phrase {
+    pub id: Uuid,
+    /// `nursing_adult`, `radiology_report`, `education` and so on.
+    pub list: String,
+    /// The nursing problem that a plan belongs to.
+    pub parent_id: Option<Uuid>,
+    pub title: String,
+    /// The text of a template; a phrase is its title.
+    pub body: Option<String>,
+    pub is_active: bool,
+}
+
+#[derive(Debug, Deserialize, ToSchema)]
+pub struct PhraseInput {
+    /// List and parent are ignored when changing a phrase.
+    pub list: String,
+    #[serde(default)]
+    pub parent_id: Option<Uuid>,
+    pub title: String,
+    #[serde(default)]
+    pub body: Option<String>,
+    #[serde(default = "crate::dto::yes")]
+    pub is_active: bool,
+}
+
+#[derive(Debug, Deserialize, IntoParams)]
+#[into_params(parameter_in = Query)]
+pub struct PhraseQuery {
+    pub list: String,
+    /// Include phrases that are no longer used.
+    #[serde(default)]
+    pub all: bool,
 }

@@ -2,7 +2,10 @@
 //! Every form in `forms/` is listed and well formed.
 #![allow(clippy::unwrap_used, clippy::expect_used)]
 
-use rosela_clinical_forms::{Condition, Definition, Item, ItemKind, Level, all, digest, find};
+use rosela_clinical_forms::{
+    Category, Condition, Definition, Formula, Item, ItemKind, Level, PHRASE_LISTS, all, digest,
+    find,
+};
 use std::collections::{BTreeSet, HashSet};
 use std::path::Path;
 
@@ -10,6 +13,13 @@ fn is_code(s: &str) -> bool {
     s.starts_with(|c: char| c.is_ascii_lowercase())
         && s.bytes()
             .all(|b| b.is_ascii_lowercase() || b.is_ascii_digit() || b == b'_')
+}
+
+#[test]
+fn every_file_is_in_the_folder_of_its_category() {
+    for (path, d) in rosela_clinical_forms::paths().zip(all()) {
+        assert_eq!(path.split('/').next(), Some(d.category.as_str()), "{path}");
+    }
 }
 
 fn files(dir: &Path, out: &mut BTreeSet<String>) {
@@ -136,11 +146,26 @@ fn check_form(d: &Definition) {
             assert!(i.unit.is_some(), "{at}: unit");
         }
         assert_eq!(i.kind == ItemKind::Calculated, i.formula.is_some(), "{at}");
-        assert_eq!(
-            if i.formula.is_some() { 2 } else { 0 },
-            i.from.len(),
-            "{at}"
+        assert!(
+            match i.formula {
+                None => i.from.is_empty(),
+                Some(Formula::Sum) => i.from.len() > 1,
+                Some(_) => i.from.len() == 2,
+            },
+            "{at}: from"
         );
+        if let Some(list) = &i.phrases {
+            assert!(
+                PHRASE_LISTS.contains(&list.trim_end_matches(".plan")),
+                "{at}: {list}"
+            );
+            assert!(
+                matches!(i.kind, ItemKind::Phrases | ItemKind::LongText),
+                "{at}: phrases"
+            );
+        }
+        assert!(i.kind != ItemKind::Phrases || i.phrases.is_some(), "{at}");
+        assert!(!i.daily_total || d.series, "{at}: total without a series");
         for f in &i.from {
             assert!(seen.iter().any(|s| &s.id == f), "{at}: from {f}");
         }
@@ -182,8 +207,13 @@ fn check_form(d: &Definition) {
             r.label
         );
     }
-    // The rules always reach a conclusion, or leave it to a score.
+    // The rules always reach a conclusion, or leave it to a score. Forms
+    // that only record what was found need none.
     let last = d.conclusions.iter().position(|r| r.when.otherwise);
+    let banded = d.scores.first().is_some_and(|s| !s.bands.is_empty());
+    if d.category != Category::Screening && d.conclusions.is_empty() && !banded {
+        return;
+    }
     if d.scores.first().is_none_or(|s| s.bands.is_empty()) {
         assert_eq!(last, Some(d.conclusions.len() - 1), "{at}: otherwise");
     } else {

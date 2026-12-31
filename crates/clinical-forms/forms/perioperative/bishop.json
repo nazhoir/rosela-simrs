@@ -1,0 +1,185 @@
+{
+	"code": "bishop",
+	"title": "Skor Bishop",
+	"category": "perioperative",
+	"group": "Kebidanan",
+	"applies": {
+		"sex": "female"
+	},
+	"sources": [
+		{
+			"citation": "Bishop EH. Pelvic scoring for elective induction. Obstet Gynecol 1964;24:266-268",
+			"url": "https://pubmed.ncbi.nlm.nih.gov/14199536/"
+		},
+		{
+			"citation": "ACOG Practice Bulletin No. 107: Induction of labor. Obstet Gynecol 2009;114:386-397",
+			"url": "https://pubmed.ncbi.nlm.nih.gov/19623003/"
+		}
+	],
+	"sections": [
+		{
+			"title": "Pemeriksaan serviks",
+			"items": [
+				{
+					"id": "dilatation",
+					"label": "Pembukaan",
+					"kind": "choice",
+					"options": [
+						{
+							"value": "0",
+							"label": "Tertutup",
+							"score": 0
+						},
+						{
+							"value": "1",
+							"label": "1 sampai 2 cm",
+							"score": 1
+						},
+						{
+							"value": "2",
+							"label": "3 sampai 4 cm",
+							"score": 2
+						},
+						{
+							"value": "3",
+							"label": "5 cm atau lebih",
+							"score": 3
+						}
+					]
+				},
+				{
+					"id": "effacement",
+					"label": "Pendataran",
+					"kind": "choice",
+					"options": [
+						{
+							"value": "0",
+							"label": "0 sampai 30%",
+							"score": 0
+						},
+						{
+							"value": "1",
+							"label": "40 sampai 50%",
+							"score": 1
+						},
+						{
+							"value": "2",
+							"label": "60 sampai 70%",
+							"score": 2
+						},
+						{
+							"value": "3",
+							"label": "80% atau lebih",
+							"score": 3
+						}
+					]
+				},
+				{
+					"id": "station",
+					"label": "Penurunan (station)",
+					"kind": "choice",
+					"options": [
+						{
+							"value": "0",
+							"label": "-3",
+							"score": 0
+						},
+						{
+							"value": "1",
+							"label": "-2",
+							"score": 1
+						},
+						{
+							"value": "2",
+							"label": "-1 atau 0",
+							"score": 2
+						},
+						{
+							"value": "3",
+							"label": "+1 atau +2",
+							"score": 3
+						}
+					]
+				},
+				{
+					"id": "consistency",
+					"label": "Konsistensi",
+					"kind": "choice",
+					"options": [
+						{
+							"value": "0",
+							"label": "Keras",
+							"score": 0
+						},
+						{
+							"value": "1",
+							"label": "Sedang",
+							"score": 1
+						},
+						{
+							"value": "2",
+							"label": "Lunak",
+							"score": 2
+						}
+					]
+				},
+				{
+					"id": "position",
+					"label": "Posisi serviks",
+					"kind": "choice",
+					"options": [
+						{
+							"value": "0",
+							"label": "Posterior",
+							"score": 0
+						},
+						{
+							"value": "1",
+							"label": "Tengah",
+							"score": 1
+						},
+						{
+							"value": "2",
+							"label": "Anterior",
+							"score": 2
+						}
+					]
+				},
+				{
+					"id": "note",
+					"label": "Keterangan",
+					"kind": "long_text",
+					"optional": true
+				}
+			]
+		}
+	],
+	"scores": [
+		{
+			"id": "total",
+			"label": "Skor Bishop",
+			"bands": [
+				{
+					"min": 0,
+					"max": 6,
+					"label": "Serviks belum matang",
+					"level": "moderate",
+					"advice": "Pertimbangkan pematangan serviks sebelum induksi."
+				},
+				{
+					"min": 7,
+					"max": 8,
+					"label": "Serviks cukup matang",
+					"level": "low"
+				},
+				{
+					"min": 9,
+					"max": 13,
+					"label": "Serviks matang",
+					"level": "normal",
+					"advice": "Peluang lahir pervaginam seperti persalinan spontan."
+				}
+			]
+		}
+	]
+}

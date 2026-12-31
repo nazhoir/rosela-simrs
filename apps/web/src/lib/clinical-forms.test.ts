@@ -3,7 +3,9 @@ import { expect, test } from 'bun:test';
 import {
 	ageText,
 	answerText,
+	dailyTotals,
 	fromVitals,
+	localInput,
 	monthsBetween,
 	suits,
 	toAnswers,
@@ -61,4 +63,31 @@ test('forms suit a sex and an age', () => {
 	expect(monthsBetween('2024-05-31', '2026-01-30')).toBe(19);
 	expect(monthsBetween('2024-05-30', '2026-01-30')).toBe(20);
 	expect([ageText(20), ageText(24)]).toEqual(['20 bulan', '2 tahun']);
+});
+
+test('items that are added up have a total for each day', () => {
+	const fluid = { ...items[0]!, id: 'in', daily_total: true };
+	const entry = (observed_at: string, answers: Record<string, unknown>) => ({
+		observed_at,
+		answers
+	});
+	const days = dailyTotals(
+		[fluid, items[1]!],
+		[
+			entry('2026-12-30T08:00', { in: 200 }),
+			entry('2026-12-30T20:00', { in: 150 }),
+			entry('2026-12-31T08:00', {}),
+			entry('2027-01-01T08:00', { in: 0 })
+		],
+		(m) => m.slice(0, 10)
+	);
+	expect(days.map((d) => [d.day, d.totals.map((x) => x.value)])).toEqual([
+		['2026-12-30', [350]],
+		['2027-01-01', [0]]
+	]);
+});
+
+test('a moment is typed in the time of the device', () => {
+	const typed = localInput(new Date('2026-12-31T05:30:00Z'));
+	expect(new Date(typed).toISOString()).toBe('2026-12-31T05:30:00.000Z');
 });

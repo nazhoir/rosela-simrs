@@ -4,15 +4,16 @@
 use crate::error::{ApiResult, ErrorBody};
 use crate::extract::{Auth, Meta};
 use axum::extract::{Path, Query, State};
-use axum::routing::{get, post};
+use axum::routing::{get, post, put};
 use axum::{Json, Router};
 use http::StatusCode;
 use rosela_app::App;
 use rosela_app::dto::{
     FormAnswers, FormCheck, FormCorrection, FormDefinition, FormEntry, FormInput, FormRecord,
-    FormRegister, FormRegisterQuery, FormSummary, FormUpdate, FormVoid, List, PatientFormsQuery,
+    FormRegister, FormRegisterQuery, FormSeries, FormSummary, FormUpdate, FormVoid, List,
+    PatientFormsQuery, Phrase, PhraseInput, PhraseQuery,
 };
-use rosela_app::usecase::forms as uc;
+use rosela_app::usecase::{forms as uc, phrases as phrase_uc};
 use uuid::Uuid;
 
 pub fn routes() -> Router<App> {
@@ -26,6 +27,18 @@ pub fn routes() -> Router<App> {
         .route(
             "/facilities/{facility_id}/visits/{visit_id}/forms/{code}/evaluate",
             post(evaluate),
+        )
+        .route(
+            "/facilities/{facility_id}/visits/{visit_id}/forms/{code}/series",
+            get(series),
+        )
+        .route(
+            "/facilities/{facility_id}/phrases",
+            get(phrases).post(create_phrase),
+        )
+        .route(
+            "/facilities/{facility_id}/phrases/{phrase_id}",
+            put(update_phrase),
         )
         .route(
             "/facilities/{facility_id}/patients/{patient_id}/forms",
@@ -207,5 +220,74 @@ pub async fn void(
 ) -> ApiResult<Json<FormRecord>> {
     Ok(Json(
         uc::void(&app, &meta, &a.principal, facility_id, id, &req).await?,
+    ))
+}
+
+/// The signed records of one form at a visit, side by side
+#[utoipa::path(get, path = "/api/v1/facilities/{facility_id}/visits/{visit_id}/forms/{code}/series", operation_id = "getFormSeries", tag = "forms",
+    params(("facility_id" = Uuid, Path), ("visit_id" = Uuid, Path), ("code" = String, Path)),
+    responses((status = 200, body = FormSeries), (status = 404, body = ErrorBody)))]
+pub async fn series(
+    State(app): State<App>,
+    Meta(meta): Meta,
+    a: Auth,
+    Path((facility_id, visit_id, code)): Path<(Uuid, Uuid, String)>,
+) -> ApiResult<Json<FormSeries>> {
+    Ok(Json(
+        uc::series(&app, &meta, &a.principal, facility_id, visit_id, &code).await?,
+    ))
+}
+
+/// The phrases and templates of a list
+#[utoipa::path(get, path = "/api/v1/facilities/{facility_id}/phrases", operation_id = "listPhrases", tag = "forms",
+    params(("facility_id" = Uuid, Path), PhraseQuery),
+    responses((status = 200, body = List<Phrase>), (status = 403, body = ErrorBody)))]
+pub async fn phrases(
+    State(app): State<App>,
+    a: Auth,
+    Path(facility_id): Path<Uuid>,
+    Query(q): Query<PhraseQuery>,
+) -> ApiResult<Json<List<Phrase>>> {
+    Ok(Json(List {
+        items: phrase_uc::list(&app, &a.principal, facility_id, &q.list, q.all).await?,
+    }))
+}
+
+/// Adds a phrase or template
+#[utoipa::path(post, path = "/api/v1/facilities/{facility_id}/phrases", operation_id = "createPhrase", tag = "forms",
+    params(("facility_id" = Uuid, Path)), request_body = PhraseInput,
+    responses((status = 201, body = Phrase), (status = 409, body = ErrorBody), (status = 422, body = ErrorBody)))]
+pub async fn create_phrase(
+    State(app): State<App>,
+    Meta(meta): Meta,
+    a: Auth,
+    Path(facility_id): Path<Uuid>,
+    Json(req): Json<PhraseInput>,
+) -> ApiResult<(StatusCode, Json<Phrase>)> {
+    let saved = phrase_uc::save(&app, &meta, &a.principal, facility_id, None, &req).await?;
+    Ok((StatusCode::CREATED, Json(saved)))
+}
+
+/// Changes a phrase or template, or stops offering it
+#[utoipa::path(put, path = "/api/v1/facilities/{facility_id}/phrases/{phrase_id}", operation_id = "updatePhrase", tag = "forms",
+    params(("facility_id" = Uuid, Path), ("phrase_id" = Uuid, Path)), request_body = PhraseInput,
+    responses((status = 200, body = Phrase), (status = 404, body = ErrorBody), (status = 422, body = ErrorBody)))]
+pub async fn update_phrase(
+    State(app): State<App>,
+    Meta(meta): Meta,
+    a: Auth,
+    Path((facility_id, phrase_id)): Path<(Uuid, Uuid)>,
+    Json(req): Json<PhraseInput>,
+) -> ApiResult<Json<Phrase>> {
+    Ok(Json(
+        phrase_uc::save(
+            &app,
+            &meta,
+            &a.principal,
+            facility_id,
+            Some(phrase_id),
+            &req,
+        )
+        .await?,
     ))
 }

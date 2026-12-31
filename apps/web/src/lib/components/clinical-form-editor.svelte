@@ -6,7 +6,7 @@
 	import { errorText, t } from '@rosela/i18n';
 	import { Button, Card, Field, Input } from '@rosela/ui';
 	import { api } from '#lib/api.js';
-	import { toAnswers, type Answers } from '#lib/clinical-forms.js';
+	import { localInput, toAnswers, type Answers } from '#lib/clinical-forms.js';
 	import ClinicalFormQuestions from '#lib/components/clinical-form-questions.svelte';
 	import ClinicalFormResult from '#lib/components/clinical-form-result.svelte';
 	import FormError from '#lib/components/form-error.svelte';
@@ -38,6 +38,8 @@
 	let check = $state<Schemas['FormCheck'] | null>(null);
 	let asked = $state<ReadonlySet<string>>(new Set());
 	let reason = $state('');
+	// svelte-ignore state_referenced_locally
+	let observed = $state(localInput(record ? new Date(record.observed_at) : new Date()));
 	let showOpen = $state(false);
 	let failure = $state<string | null>(null);
 	let busy = $state(false);
@@ -92,20 +94,26 @@
 			failure = 'Periksa pertanyaan yang ditandai.';
 			return;
 		}
+		// Unchanged minutes keep the exact moment.
+		const before = localInput(record ? new Date(record.observed_at) : new Date());
+		const observed_at =
+			definition.series && observed && observed !== before
+				? new Date(observed).toISOString()
+				: undefined;
 		const path = { facility_id, form_id: record?.id ?? '' };
 		const { data, error } = !record
 			? await api.POST('/api/v1/facilities/{facility_id}/visits/{visit_id}/forms', {
 					params: { path: { facility_id, visit_id: visitId } },
-					body: { form: definition.code, answers, sign }
+					body: { form: definition.code, answers, sign, observed_at }
 				})
 			: correcting
 				? await api.POST('/api/v1/facilities/{facility_id}/forms/{form_id}/correct', {
 						params: { path },
-						body: { answers, reason }
+						body: { answers, reason, observed_at }
 					})
 				: await api.PUT('/api/v1/facilities/{facility_id}/forms/{form_id}', {
 						params: { path },
-						body: { answers, sign }
+						body: { answers, sign, observed_at }
 					});
 		busy = false;
 		if (data) onsaved(data);
@@ -126,7 +134,17 @@
 	</div>
 	<aside class="sticky top-20 grid min-w-64 flex-[1_1_300px] gap-4">
 		<Card title="Hasil" contentClass="grid gap-4">
-			<ClinicalFormResult result={check?.result ?? null} open={check?.missing.length ?? 0} />
+			<ClinicalFormResult
+				result={check?.result ?? null}
+				open={check?.missing.length ?? 0}
+				concludes={(definition.conclusions?.length ?? 0) > 0 ||
+					(definition.scores?.[0]?.bands?.length ?? 0) > 0}
+			/>
+			{#if definition.series}
+				<Field label="Waktu pengamatan" id="form-observed">
+					<Input id="form-observed" type="datetime-local" bind:value={observed} />
+				</Field>
+			{/if}
 			{#if correcting}
 				<Field label="Alasan koreksi" id="form-reason">
 					<Input id="form-reason" bind:value={reason} />

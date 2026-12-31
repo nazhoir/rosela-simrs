@@ -130,12 +130,29 @@ fn to_json(value: f64, decimals: u8) -> Value {
 }
 
 fn calculate(item: &Item, answers: &Answers) -> Option<Value> {
-    let mut from = item.from.iter().map(|id| answers.get(id).and_then(number));
-    let (a, b) = (from.next()??, from.next()??);
-    let value = match item.formula? {
+    let given: Vec<Option<f64>> = item
+        .from
+        .iter()
+        .map(|id| answers.get(id).and_then(number))
+        .collect();
+    let formula = item.formula?;
+    if matches!(formula, Formula::Sum | Formula::Difference) {
+        if given.iter().all(Option::is_none) {
+            return None;
+        }
+        let mut given = given.into_iter().map(Option::unwrap_or_default);
+        let value = match formula {
+            Formula::Sum => given.sum(),
+            _ => given.next()? - given.next()?,
+        };
+        return Some(to_json(value, item.decimals));
+    }
+    let (a, b) = ((*given.first()?)?, (*given.get(1)?)?);
+    let value = match formula {
         Formula::Bmi if b > 0.0 => a / (b / 100.0).powi(2),
         Formula::Bmi => return None,
-        Formula::PackYears => a / 20.0 * b,
+        Formula::MeanPressure => (a + 2.0 * b) / 3.0,
+        _ => a / 20.0 * b,
     };
     Some(to_json(value, item.decimals))
 }
@@ -195,6 +212,23 @@ fn read(item: &Item, given: &Value) -> Result<Option<Value>, &'static str> {
                 return Err("common.too_long");
             }
             (!s.is_empty()).then(|| Value::from(s))
+        }
+        (ItemKind::Phrases, Value::Array(list)) => {
+            let mut chosen: Vec<Value> = Vec::new();
+            for v in list {
+                let s = v.as_str().ok_or(INVALID)?.trim();
+                if s.chars().count() > 500 {
+                    return Err("common.too_long");
+                }
+                let v = Value::from(s);
+                if !s.is_empty() && !chosen.contains(&v) {
+                    chosen.push(v);
+                }
+            }
+            if chosen.len() > 50 {
+                return Err("form.too_many_phrases");
+            }
+            (!chosen.is_empty()).then_some(Value::Array(chosen))
         }
         (ItemKind::Date, Value::String(s)) if s.is_empty() => None,
         (ItemKind::Date, Value::String(s)) if is_date(s) => Some(given.clone()),
@@ -318,11 +352,15 @@ pub fn evaluate<'d>(
             scores: &scores,
             subject,
         };
-        let mut value: i32 = form
+        let points = form
             .items()
             .filter(|i| s.items.is_empty() || s.items.contains(&i.id))
-            .map(|i| item_points(i, &x))
-            .sum();
+            .map(|i| item_points(i, &x));
+        let mut value: i32 = if s.highest {
+            points.max().unwrap_or(0)
+        } else {
+            points.sum()
+        };
         value += s
             .extra
             .iter()

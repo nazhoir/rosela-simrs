@@ -1,0 +1,228 @@
+{
+	"code": "fibrinolytic",
+	"title": "Check list pemberian fibrinolitik",
+	"category": "criteria",
+	"group": "Jantung",
+	"author": "doctor",
+	"applies": {
+		"min_age_months": 216
+	},
+	"sources": [
+		{
+			"citation": "O'Gara PT, dkk. 2013 ACCF/AHA Guideline for the management of ST-elevation myocardial infarction. Circulation 2013;127:e362-e425",
+			"url": "https://pubmed.ncbi.nlm.nih.gov/23247304/"
+		}
+	],
+	"sections": [
+		{
+			"title": "Indikasi",
+			"items": [
+				{
+					"id": "stemi",
+					"label": "Elevasi ST atau LBBB baru yang sesuai dengan STEMI",
+					"kind": "yes_no"
+				},
+				{
+					"id": "onset_hours",
+					"label": "Waktu sejak nyeri dada",
+					"kind": "number",
+					"unit": "jam",
+					"min": 0,
+					"max": 72,
+					"decimals": 1
+				},
+				{
+					"id": "pci_120",
+					"label": "IKP primer bisa dilakukan dalam 120 menit",
+					"kind": "yes_no"
+				}
+			]
+		},
+		{
+			"title": "Kontraindikasi mutlak",
+			"items": [
+				{
+					"id": "ich",
+					"label": "Pernah perdarahan intrakranial",
+					"kind": "yes_no"
+				},
+				{
+					"id": "avm",
+					"label": "Kelainan pembuluh darah otak yang diketahui",
+					"kind": "yes_no"
+				},
+				{
+					"id": "tumour",
+					"label": "Tumor ganas intrakranial",
+					"kind": "yes_no"
+				},
+				{
+					"id": "stroke",
+					"label": "Stroke iskemik dalam 3 bulan, kecuali dalam 4,5 jam terakhir",
+					"kind": "yes_no"
+				},
+				{
+					"id": "dissection",
+					"label": "Curiga diseksi aorta",
+					"kind": "yes_no"
+				},
+				{
+					"id": "bleeding",
+					"label": "Perdarahan aktif atau kelainan perdarahan, kecuali haid",
+					"kind": "yes_no"
+				},
+				{
+					"id": "head_trauma",
+					"label": "Cedera kepala atau wajah berat dalam 3 bulan",
+					"kind": "yes_no"
+				},
+				{
+					"id": "neurosurgery",
+					"label": "Operasi intrakranial atau spinal dalam 2 bulan",
+					"kind": "yes_no"
+				},
+				{
+					"id": "severe_htn",
+					"label": "Hipertensi berat yang tidak turun dengan terapi",
+					"kind": "yes_no"
+				}
+			]
+		},
+		{
+			"title": "Kontraindikasi relatif",
+			"items": [
+				{
+					"id": "chronic_htn",
+					"label": "Riwayat hipertensi kronik berat yang tidak terkendali",
+					"kind": "yes_no"
+				},
+				{
+					"id": "high_bp",
+					"label": "Tekanan darah saat masuk di atas 180/110 mmHg",
+					"kind": "yes_no"
+				},
+				{
+					"id": "old_stroke",
+					"label": "Stroke iskemik lebih dari 3 bulan, demensia atau kelainan intrakranial lain",
+					"kind": "yes_no"
+				},
+				{
+					"id": "cpr",
+					"label": "RJP lama (lebih dari 10 menit) atau traumatik",
+					"kind": "yes_no"
+				},
+				{
+					"id": "surgery",
+					"label": "Operasi besar dalam 3 minggu",
+					"kind": "yes_no"
+				},
+				{
+					"id": "internal_bleeding",
+					"label": "Perdarahan dalam 2 sampai 4 minggu",
+					"kind": "yes_no"
+				},
+				{
+					"id": "puncture",
+					"label": "Tusukan pembuluh darah yang tidak bisa ditekan",
+					"kind": "yes_no"
+				},
+				{
+					"id": "pregnant",
+					"label": "Hamil",
+					"kind": "yes_no"
+				},
+				{
+					"id": "ulcer",
+					"label": "Tukak lambung aktif",
+					"kind": "yes_no"
+				},
+				{
+					"id": "anticoagulant",
+					"label": "Memakai antikoagulan oral",
+					"kind": "yes_no"
+				},
+				{
+					"id": "note",
+					"label": "Keterangan",
+					"kind": "long_text",
+					"optional": true
+				}
+			]
+		}
+	],
+	"conclusions": [
+		{
+			"when": {
+				"yes_count": [
+					"ich",
+					"avm",
+					"tumour",
+					"stroke",
+					"dissection",
+					"bleeding",
+					"head_trauma",
+					"neurosurgery",
+					"severe_htn"
+				],
+				"gte": 1
+			},
+			"label": "Kontraindikasi mutlak",
+			"level": "critical",
+			"advice": "Jangan beri fibrinolitik. Rujuk untuk IKP primer."
+		},
+		{
+			"when": {
+				"item": "pci_120",
+				"is": true
+			},
+			"label": "IKP primer lebih dipilih",
+			"level": "high",
+			"advice": "Kirim untuk IKP primer."
+		},
+		{
+			"when": {
+				"any": [
+					{
+						"item": "stemi",
+						"is": false
+					},
+					{
+						"item": "onset_hours",
+						"gte": 12.1
+					}
+				]
+			},
+			"label": "Tidak memenuhi indikasi",
+			"level": "high",
+			"advice": "Diskusikan dengan dokter jantung."
+		},
+		{
+			"when": {
+				"yes_count": [
+					"chronic_htn",
+					"high_bp",
+					"old_stroke",
+					"cpr",
+					"surgery",
+					"internal_bleeding",
+					"puncture",
+					"pregnant",
+					"ulcer",
+					"anticoagulant"
+				],
+				"gte": 1
+			},
+			"label": "Ada kontraindikasi relatif",
+			"level": "moderate",
+			"advice": "Timbang manfaat dan risikonya bersama dokter jantung."
+		},
+		{
+			"when": {
+				"otherwise": true
+			},
+			"label": "Bisa diberi fibrinolitik",
+			"level": "normal",
+			"advice": "Target dalam 30 menit sejak pasien tiba."
+		}
+	]
+}

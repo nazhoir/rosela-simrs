@@ -1,0 +1,168 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT id, facility_id, visit_id, patient_id, form_code, category, definition, answers,\n                result, outcome, level, status, author_id, author_name, author_profession,\n                observed_at, created_at, updated_at, signed_at, replaces, replaced_by, correction_reason,\n                voided_at, voided_by_name, void_reason\n             FROM emr.form_record WHERE facility_id = $1 AND visit_id = $2 AND form_code = $3 AND status = 'signed'\n           AND replaced_by IS NULL\n         ORDER BY observed_at, id",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 1,
+        "name": "facility_id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 2,
+        "name": "visit_id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 3,
+        "name": "patient_id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 4,
+        "name": "form_code",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 5,
+        "name": "category",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 6,
+        "name": "definition",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 7,
+        "name": "answers",
+        "type_info": "Jsonb"
+      },
+      {
+        "ordinal": 8,
+        "name": "result",
+        "type_info": "Jsonb"
+      },
+      {
+        "ordinal": 9,
+        "name": "outcome",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 10,
+        "name": "level",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 11,
+        "name": "status",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 12,
+        "name": "author_id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 13,
+        "name": "author_name",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 14,
+        "name": "author_profession",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 15,
+        "name": "observed_at",
+        "type_info": "Timestamptz"
+      },
+      {
+        "ordinal": 16,
+        "name": "created_at",
+        "type_info": "Timestamptz"
+      },
+      {
+        "ordinal": 17,
+        "name": "updated_at",
+        "type_info": "Timestamptz"
+      },
+      {
+        "ordinal": 18,
+        "name": "signed_at",
+        "type_info": "Timestamptz"
+      },
+      {
+        "ordinal": 19,
+        "name": "replaces",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 20,
+        "name": "replaced_by",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 21,
+        "name": "correction_reason",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 22,
+        "name": "voided_at",
+        "type_info": "Timestamptz"
+      },
+      {
+        "ordinal": 23,
+        "name": "voided_by_name",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 24,
+        "name": "void_reason",
+        "type_info": "Text"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid",
+        "Text"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      true,
+      true,
+      false,
+      false,
+      false,
+      true,
+      false,
+      false,
+      false,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true
+    ]
+  },
+  "hash": "ae3e6d510b06242b1ba07bd209672ac574ae9259a3a44204c7c60cc9aab7107c"
+}

@@ -12,8 +12,8 @@ use super::visits::{age_on, months_on};
 use super::{audit_for, lookup, validate};
 use crate::dto::{
     FormAnswerError, FormAnswers, FormCheck, FormCorrection, FormEntry, FormInput, FormRecap,
-    FormRecord, FormRegister, FormRegisterEntry, FormRegisterQuery, FormSummary, FormUpdate,
-    FormVoid,
+    FormRecord, FormRegister, FormRegisterEntry, FormRegisterQuery, FormSeries, FormSeriesEntry,
+    FormSummary, FormUpdate, FormVoid,
 };
 use crate::state::Tx;
 use crate::{App, AppError, AppResult, RequestMeta};
@@ -48,6 +48,7 @@ pub fn catalogue() -> Vec<FormSummary> {
             description: d.description.clone(),
             author: d.author,
             licensed: d.licensed,
+            series: d.series,
             applies: d.applies.clone(),
         })
         .collect()
@@ -141,24 +142,37 @@ fn check<'d>(
     Ok(checked)
 }
 
+/// When it was observed: not in the future, nor before the visit. A clock
+/// that runs a little fast is no reason to refuse.
+fn observed(at: OffsetDateTime, v: &VisitView) -> AppResult<OffsetDateTime> {
+    if at > OffsetDateTime::now_utc() + Duration::minutes(5) {
+        return Err(AppError::invalid("observed_at", "form.observed_in_future"));
+    }
+    // A day of slack covers every time zone.
+    if at.date() + Duration::DAY < v.visit_date {
+        return Err(AppError::invalid(
+            "observed_at",
+            "form.observed_before_visit",
+        ));
+    }
+    Ok(at)
+}
+
 fn fill(row: &mut RecordRow, checked: Checked<'_>, sign: bool) -> AppResult<()> {
     row.answers = serde_json::to_value(checked.answers).context("form answers")?;
     row.result = serde_json::to_value(&checked.result).context("form result")?;
-    let conclusion = checked.result.conclusion;
-    // An alert can be more serious than the conclusion; lists show that.
-    row.level = conclusion.as_ref().map(|c| {
-        checked
-            .result
-            .alerts
-            .iter()
-            .map(|a| a.level)
-            .chain([c.level])
-            .max()
-            .unwrap_or(c.level)
-            .as_str()
-            .to_owned()
+    let conclusion = &checked.result.conclusion;
+    // The most serious alert stands in for a missing conclusion, and lists
+    // show its level when it is more serious than the conclusion.
+    let alert = checked.result.alerts.iter().max_by_key(|a| a.level);
+    let shown = conclusion
+        .as_ref()
+        .or(alert.filter(|_| checked.missing.is_empty()));
+    row.level = shown.map(|c| {
+        let level = alert.map_or(c.level, |a| a.level.max(c.level));
+        level.as_str().to_owned()
     });
-    row.outcome = conclusion.map(|c| c.label);
+    row.outcome = shown.map(|c| c.label.clone());
     if sign {
         row.status = FormStatus::Signed.as_str().into();
         row.signed_at = Some(OffsetDateTime::now_utc());
@@ -187,6 +201,8 @@ fn entry(r: &RecordRow, title: String, viewer: Uuid) -> FormEntry {
         author_name: r.author_name.clone(),
         author_profession: r.author_profession.clone(),
         is_mine: r.author_id == viewer,
+        series: catalogue::find(&r.form_code).is_some_and(|d| d.series),
+        observed_at: r.observed_at,
         created_at: r.created_at,
         signed_at: r.signed_at,
         replaced_by: r.replaced_by,
@@ -304,6 +320,7 @@ pub async fn create(
         author_id: me,
         author_name,
         author_profession,
+        observed_at: observed(input.observed_at.unwrap_or(now), &v)?,
         created_at: now,
         updated_at: now,
         signed_at: None,
@@ -347,6 +364,9 @@ pub async fn update(
         check(&form, &input.answers, &v, input.sign)?,
         input.sign,
     )?;
+    if let Some(at) = input.observed_at {
+        row.observed_at = observed(at, &v)?;
+    }
     if !repo::update_draft(&mut tx, &row).await? {
         return Err(AppError::Conflict("form.already_signed"));
     }
@@ -396,6 +416,9 @@ pub async fn correct(
         correction_reason: Some(reason.clone()),
         ..old.clone()
     };
+    if let Some(at) = input.observed_at {
+        row.observed_at = observed(at, &v)?;
+    }
     fill(&mut row, check(&form, &input.answers, &v, true)?, true)?;
     repo::insert(&mut tx, &row).await?;
     if !repo::mark_replaced(&mut tx, facility, old.id, row.id).await? {
@@ -465,6 +488,44 @@ pub async fn of_visit(
         .collect())
 }
 
+/// The signed records of one form at a visit, to read side by side.
+pub async fn series(
+    app: &App,
+    meta: &RequestMeta,
+    p: &Principal,
+    facility: Uuid,
+    visit_id: Uuid,
+    code: &str,
+) -> AppResult<FormSeries> {
+    p.require(FacilityId(facility), codes::EMR_READ)?;
+    let form = definition(code)?;
+    let mut tx = app.facility_tx(facility).await?;
+    if visits::get(&mut tx, facility, visit_id).await?.is_none() {
+        return Err(AppError::NotFound("visit.not_found"));
+    }
+    let entries = repo::series(&mut tx, facility, visit_id, code)
+        .await?
+        .into_iter()
+        .map(|r| {
+            Ok(FormSeriesEntry {
+                id: r.id,
+                observed_at: r.observed_at,
+                author_name: r.author_name,
+                answers: serde_json::from_value(r.answers).context("stored form answers")?,
+                result: serde_json::from_value(r.result).context("a stored form result")?,
+            })
+        })
+        .collect::<AppResult<_>>()?;
+    let mut r = audit_for(meta, p, facility, "emr.form.series", "visit", visit_id);
+    r.details = serde_json::json!({ "form": code });
+    rosela_db::repo::audit::append(&mut tx, &r).await?;
+    tx.commit().await?;
+    Ok(FormSeries {
+        definition: form.clone(),
+        entries,
+    })
+}
+
 /// The signed forms of a patient over all visits.
 pub async fn of_patient(
     app: &App,
@@ -514,37 +575,33 @@ pub async fn register(
     let recap: Vec<FormRecap> = repo::recap(&mut tx, filter)
         .await?
         .into_iter()
-        .filter_map(|r| {
-            Some(FormRecap {
-                title: title_of(&r.form_code),
-                form: r.form_code,
-                level: Level::parse(&r.level)?,
-                records: r.records,
-                patients: r.patients,
-            })
+        .map(|r| FormRecap {
+            title: title_of(&r.form_code),
+            form: r.form_code,
+            level: r.level.as_deref().and_then(Level::parse),
+            records: r.records,
+            patients: r.patients,
         })
         .collect();
     let items = repo::register(&mut tx, filter, REGISTER_LIMIT)
         .await?
         .into_iter()
-        .filter_map(|r| {
-            Some(FormRegisterEntry {
-                id: r.id,
-                visit_id: r.visit_id,
-                patient_id: r.patient_id,
-                mrn: r.mrn,
-                patient_name: r.patient_name,
-                sex: Sex::parse(&r.sex).unwrap_or(Sex::Unknown),
-                age_years: age_on(r.birth_date, r.visit_date),
-                visit_date: r.visit_date,
-                unit_name: r.unit_name,
-                title: title_of(&r.form_code),
-                form: r.form_code,
-                outcome: r.outcome?,
-                level: Level::parse(r.level.as_deref()?)?,
-                author_name: r.author_name,
-                signed_at: r.signed_at,
-            })
+        .map(|r| FormRegisterEntry {
+            id: r.id,
+            visit_id: r.visit_id,
+            patient_id: r.patient_id,
+            mrn: r.mrn,
+            patient_name: r.patient_name,
+            sex: Sex::parse(&r.sex).unwrap_or(Sex::Unknown),
+            age_years: age_on(r.birth_date, r.visit_date),
+            visit_date: r.visit_date,
+            unit_name: r.unit_name,
+            title: title_of(&r.form_code),
+            form: r.form_code,
+            outcome: r.outcome,
+            level: r.level.as_deref().and_then(Level::parse),
+            author_name: r.author_name,
+            signed_at: r.signed_at,
         })
         .collect();
     let mut r = audit_for(meta, p, facility, "emr.form.register", "facility", facility);

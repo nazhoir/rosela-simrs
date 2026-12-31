@@ -1,0 +1,187 @@
+{
+	"code": "ecg",
+	"title": "Hasil pemeriksaan EKG",
+	"category": "examination",
+	"group": "Jantung",
+	"author": "doctor",
+	"sources": [
+		{
+			"citation": "Standar Akreditasi Rumah Sakit, KMK No. HK.01.07/MENKES/1128/2022, bab Pengkajian Pasien"
+		},
+		{
+			"citation": "Permenkes No. 24 Tahun 2022 tentang Rekam Medis"
+		}
+	],
+	"sections": [
+		{
+			"title": "Pemeriksaan",
+			"items": [
+				{
+					"id": "indication",
+					"label": "Indikasi atau diagnosis klinis",
+					"kind": "text"
+				},
+				{
+					"id": "device",
+					"label": "Alat",
+					"kind": "text",
+					"optional": true
+				}
+			]
+		},
+		{
+			"title": "Temuan",
+			"items": [
+				{
+					"id": "rhythm",
+					"label": "Irama",
+					"kind": "choice",
+					"options": [
+						{
+							"value": "sinus",
+							"label": "Sinus"
+						},
+						{
+							"value": "af",
+							"label": "Fibrilasi atrium"
+						},
+						{
+							"value": "flutter",
+							"label": "Flutter atrium"
+						},
+						{
+							"value": "svt",
+							"label": "SVT"
+						},
+						{
+							"value": "vt",
+							"label": "Takikardia ventrikel"
+						},
+						{
+							"value": "paced",
+							"label": "Pacu jantung"
+						},
+						{
+							"value": "other",
+							"label": "Lainnya"
+						}
+					]
+				},
+				{
+					"id": "rate",
+					"label": "Laju",
+					"kind": "number",
+					"unit": "x/menit",
+					"min": 0,
+					"max": 350
+				},
+				{
+					"id": "axis",
+					"label": "Aksis",
+					"kind": "text",
+					"optional": true
+				},
+				{
+					"id": "pr",
+					"label": "Interval PR",
+					"kind": "number",
+					"unit": "ms",
+					"min": 0,
+					"max": 600,
+					"optional": true
+				},
+				{
+					"id": "qrs",
+					"label": "Durasi QRS",
+					"kind": "number",
+					"unit": "ms",
+					"min": 0,
+					"max": 400,
+					"optional": true
+				},
+				{
+					"id": "qtc",
+					"label": "QTc",
+					"kind": "number",
+					"unit": "ms",
+					"min": 0,
+					"max": 800,
+					"optional": true
+				},
+				{
+					"id": "p_wave",
+					"label": "Gelombang P",
+					"kind": "text",
+					"optional": true
+				},
+				{
+					"id": "st_elevation",
+					"label": "Elevasi segmen ST",
+					"kind": "yes_no"
+				},
+				{
+					"id": "st_depression",
+					"label": "Depresi segmen ST",
+					"kind": "yes_no"
+				},
+				{
+					"id": "t_wave",
+					"label": "Gelombang T",
+					"kind": "text",
+					"optional": true
+				},
+				{
+					"id": "other",
+					"label": "Temuan lain",
+					"kind": "long_text",
+					"optional": true
+				}
+			]
+		},
+		{
+			"title": "Kesimpulan",
+			"items": [
+				{
+					"id": "conclusion",
+					"label": "Kesan",
+					"kind": "long_text"
+				},
+				{
+					"id": "recommendation",
+					"label": "Saran",
+					"kind": "long_text",
+					"optional": true
+				}
+			]
+		}
+	],
+	"alerts": [
+		{
+			"when": {
+				"item": "st_elevation",
+				"is": true
+			},
+			"label": "Elevasi segmen ST",
+			"level": "critical",
+			"advice": "Nilai infark miokard akut sekarang."
+		},
+		{
+			"when": {
+				"item": "rhythm",
+				"is": "vt"
+			},
+			"label": "Takikardia ventrikel",
+			"level": "critical",
+			"advice": "Nilai hemodinamik sekarang."
+		},
+		{
+			"when": {
+				"item": "qtc",
+				"gte": 500
+			},
+			"label": "QTc 500 ms atau lebih",
+			"level": "high",
+			"advice": "Tinjau obat yang memperpanjang QT dan elektrolit."
+		}
+	]
+}

@@ -1,0 +1,103 @@
+{
+	"code": "restraint",
+	"title": "Pengkajian restrain",
+	"category": "assessment",
+	"group": "Jiwa dan perilaku",
+	"sources": [
+		{
+			"citation": "Standar Akreditasi Rumah Sakit, KMK No. HK.01.07/MENKES/1128/2022, bab Pengkajian Pasien"
+		},
+		{
+			"citation": "Permenkes No. 24 Tahun 2022 tentang Rekam Medis"
+		}
+	],
+	"sections": [
+		{
+			"title": "Alasan",
+			"items": [
+				{
+					"id": "reason",
+					"label": "Alasan",
+					"kind": "multi",
+					"options": [
+						{
+							"value": "self",
+							"label": "Membahayakan diri"
+						},
+						{
+							"value": "others",
+							"label": "Membahayakan orang lain"
+						},
+						{
+							"value": "devices",
+							"label": "Mencabut alat medis"
+						},
+						{
+							"value": "other",
+							"label": "Lainnya"
+						}
+					]
+				},
+				{
+					"id": "alternatives",
+					"label": "Cara lain yang sudah dicoba",
+					"kind": "long_text"
+				},
+				{
+					"id": "kind",
+					"label": "Jenis",
+					"kind": "choice",
+					"options": [
+						{
+							"value": "physical",
+							"label": "Fisik"
+						},
+						{
+							"value": "chemical",
+							"label": "Farmakologi"
+						},
+						{
+							"value": "seclusion",
+							"label": "Pengasingan"
+						}
+					]
+				},
+				{
+					"id": "sites",
+					"label": "Bagian tubuh yang direstrain",
+					"kind": "text",
+					"optional": true
+				},
+				{
+					"id": "doctor_order",
+					"label": "Ada instruksi dokter",
+					"kind": "yes_no"
+				},
+				{
+					"id": "family_informed",
+					"label": "Keluarga sudah diberi penjelasan dan setuju",
+					"kind": "yes_no"
+				},
+				{
+					"id": "review_hours",
+					"label": "Dinilai ulang setiap",
+					"kind": "number",
+					"unit": "jam",
+					"min": 1,
+					"max": 24
+				}
+			]
+		}
+	],
+	"alerts": [
+		{
+			"when": {
+				"item": "doctor_order",
+				"is": false
+			},
+			"label": "Belum ada instruksi dokter",
+			"level": "high",
+			"advice": "Minta instruksi dokter sekarang."
+		}
+	]
+}

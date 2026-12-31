@@ -1,6 +1,6 @@
 # Clinical forms
 
-Screenings (and later assessments and other forms) are described as data and filled, scored,
+Screenings, assessments, observations, examination results, check lists, criteria and care notes are described as data and filled, scored,
 stored, read and printed by one engine. A new form is a new JSON file, not a new table and page.
 
 ## Where things are
@@ -23,6 +23,12 @@ stored, read and printed by one engine. A new form is a new JSON file, not a new
 - `conclusions` are rules tried in order; the first that holds is the conclusion. Without one the
   band of the first score is. `alerts` are shown whenever they hold, also while a form is
   incomplete (thoughts of suicide, a critical glucose).
+- `series` marks a form that is filled again and again during a visit, such as an early warning
+  score. The visit shows its records as one table over time; items with `daily_total` are added up
+  for each day.
+- `phrases` names a list that the facility keeps itself (**Template klinis** in the menu): nursing
+  problems with their plans, and text templates. Rosela ships these lists empty, because published
+  standards such as SDKI need a licence of their owner.
 - `sources` cite where the questions, points and cut-offs come from. A form without a source does
   not pass the tests.
 - `licensed` marks an instrument whose wording belongs to someone else. Such a form has no
@@ -36,6 +42,26 @@ facility review the wording before use.
 `crates/clinical-forms/tests` checks that every file is well formed (identifiers, references,
 bands without gaps, a conclusion for every case) and each form's scores at both sides of every
 published cut-off.
+
+## What there is
+
+| Category | Forms |
+| --- | --- |
+| `screening` | 35 screenings |
+| `assessment` | Medical assessment for each speciality, nursing assessment for each kind of care, risk of falls, pressure injury and suicide, pain, function, special needs |
+| `monitoring` | NEWS2, PEWS, MEOWS and WHO danger signs of the newborn; observation sheets, fluid balance, glucose, nursing notes |
+| `examination` | ECG, echocardiography, treadmill, spirometry, ultrasound, slit lamp, OCT, ENT endoscopy |
+| `perioperative` | Before, during and after surgery and anaesthesia, recovery scores, TOLAC, Bishop score, procedure reports |
+| `criteria` | Entry to and discharge from ICU, HCU, PICU, NICU and isolation; fibrinolysis check list |
+| `care` | Education, case management, discharge planning, hand-over, delivery note |
+
+The entry and discharge criteria are a starting point: each hospital sets its own. The scores of
+Morse, Humpty Dumpty, Edmonson, Braden and MoCA-INA are recorded without the wording of the
+instruments (`licensed`). The absconding risk form is not a validated scale and says so.
+
+A form without a score or rule has no conclusion; its most serious alert then stands in the lists.
+`observed_at` says when an observation was made, which may be before it was entered, but not before
+the visit nor in the future.
 
 ## Records
 

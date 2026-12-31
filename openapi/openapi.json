@@ -11373,6 +11373,196 @@
         }
       }
     },
+    "/api/v1/facilities/{facility_id}/phrases": {
+      "get": {
+        "tags": [
+          "forms"
+        ],
+        "summary": "The phrases and templates of a list",
+        "operationId": "listPhrases",
+        "parameters": [
+          {
+            "name": "facility_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "list",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "all",
+            "in": "query",
+            "description": "Include phrases that are no longer used.",
+            "required": false,
+            "schema": {
+              "type": "boolean"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/List_Phrase"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "forms"
+        ],
+        "summary": "Adds a phrase or template",
+        "operationId": "createPhrase",
+        "parameters": [
+          {
+            "name": "facility_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PhraseInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Phrase"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/facilities/{facility_id}/phrases/{phrase_id}": {
+      "put": {
+        "tags": [
+          "forms"
+        ],
+        "summary": "Changes a phrase or template, or stops offering it",
+        "operationId": "updatePhrase",
+        "parameters": [
+          {
+            "name": "facility_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "phrase_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PhraseInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Phrase"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/facilities/{facility_id}/queue": {
       "get": {
         "tags": [
@@ -15978,6 +16168,65 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/FormCheck"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/facilities/{facility_id}/visits/{visit_id}/forms/{code}/series": {
+      "get": {
+        "tags": [
+          "forms"
+        ],
+        "summary": "The signed records of one form at a visit, side by side",
+        "operationId": "getFormSeries",
+        "parameters": [
+          {
+            "name": "facility_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "visit_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "code",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FormSeries"
                 }
               }
             }
@@ -23599,7 +23848,13 @@
       "FormCategory": {
         "type": "string",
         "enum": [
-          "screening"
+          "screening",
+          "assessment",
+          "monitoring",
+          "examination",
+          "perioperative",
+          "criteria",
+          "care"
         ]
       },
       "FormCheck": {
@@ -23666,6 +23921,14 @@
             "propertyNames": {
               "type": "string"
             }
+          },
+          "observed_at": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time",
+            "description": "When it was observed; unchanged by default."
           },
           "reason": {
             "type": "string"
@@ -23742,6 +24005,10 @@
               "$ref": "#/components/schemas/FormSection"
             }
           },
+          "series": {
+            "type": "boolean",
+            "description": "Filled again and again during a visit; the visit shows the records\nas one table over time."
+          },
           "sources": {
             "type": "array",
             "items": {
@@ -23766,6 +24033,8 @@
           "status",
           "author_name",
           "is_mine",
+          "series",
+          "observed_at",
           "created_at"
         ],
         "properties": {
@@ -23805,12 +24074,16 @@
               }
             ]
           },
+          "observed_at": {
+            "type": "string",
+            "format": "date-time"
+          },
           "outcome": {
             "type": [
               "string",
               "null"
             ],
-            "description": "The conclusion; empty while a draft is incomplete."
+            "description": "The conclusion; empty while a draft is incomplete, and for a form\nthat only records what was found."
           },
           "replaced_by": {
             "type": [
@@ -23819,6 +24092,10 @@
             ],
             "format": "uuid",
             "description": "A later record corrects this one."
+          },
+          "series": {
+            "type": "boolean",
+            "description": "Its form is filled again and again during a visit."
           },
           "signed_at": {
             "type": [
@@ -23843,7 +24120,10 @@
         "type": "string",
         "enum": [
           "bmi",
-          "pack_years"
+          "pack_years",
+          "sum",
+          "difference",
+          "mean_pressure"
         ]
       },
       "FormInput": {
@@ -23864,6 +24144,14 @@
             "type": "string",
             "description": "Code of the form."
           },
+          "observed_at": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time",
+            "description": "When it was observed; now by default."
+          },
           "sign": {
             "type": "boolean",
             "description": "Signs at once; otherwise the record stays a draft."
@@ -23878,6 +24166,10 @@
           "kind"
         ],
         "properties": {
+          "daily_total": {
+            "type": "boolean",
+            "description": "In a series: added up for each day."
+          },
           "decimals": {
             "type": "integer",
             "format": "int32",
@@ -23940,6 +24232,13 @@
               "$ref": "#/components/schemas/FormOption"
             }
           },
+          "phrases": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "The facility's list to pick from: phrases for `phrases`, templates\nfor `long_text`."
+          },
           "points": {
             "type": "array",
             "items": {
@@ -23979,6 +24278,7 @@
           "number",
           "text",
           "long_text",
+          "phrases",
           "date",
           "calculated"
         ]
@@ -24061,7 +24361,6 @@
         "required": [
           "form",
           "title",
-          "level",
           "records",
           "patients"
         ],
@@ -24070,7 +24369,15 @@
             "type": "string"
           },
           "level": {
-            "$ref": "#/components/schemas/FormLevel"
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/FormLevel",
+                "description": "Empty for a form without a conclusion."
+              }
+            ]
           },
           "patients": {
             "type": "integer",
@@ -24232,8 +24539,6 @@
           "unit_name",
           "form",
           "title",
-          "outcome",
-          "level",
           "author_name"
         ],
         "properties": {
@@ -24252,13 +24557,23 @@
             "format": "uuid"
           },
           "level": {
-            "$ref": "#/components/schemas/FormLevel"
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/FormLevel"
+              }
+            ]
           },
           "mrn": {
             "type": "string"
           },
           "outcome": {
-            "type": "string"
+            "type": [
+              "string",
+              "null"
+            ]
           },
           "patient_id": {
             "type": "string",
@@ -24379,6 +24694,10 @@
             },
             "description": "Points that do not come from an answer, such as age."
           },
+          "highest": {
+            "type": "boolean",
+            "description": "The most points of any one item instead of their sum."
+          },
           "id": {
             "type": "string"
           },
@@ -24458,6 +24777,58 @@
         },
         "additionalProperties": false
       },
+      "FormSeries": {
+        "type": "object",
+        "description": "The signed records of one form at a visit, side by side.",
+        "required": [
+          "definition",
+          "entries"
+        ],
+        "properties": {
+          "definition": {
+            "$ref": "#/components/schemas/FormDefinition"
+          },
+          "entries": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/FormSeriesEntry"
+            }
+          }
+        }
+      },
+      "FormSeriesEntry": {
+        "type": "object",
+        "required": [
+          "id",
+          "observed_at",
+          "author_name",
+          "answers",
+          "result"
+        ],
+        "properties": {
+          "answers": {
+            "type": "object",
+            "additionalProperties": {},
+            "propertyNames": {
+              "type": "string"
+            }
+          },
+          "author_name": {
+            "type": "string"
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "observed_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "result": {
+            "$ref": "#/components/schemas/FormResult"
+          }
+        }
+      },
       "FormSource": {
         "type": "object",
         "description": "Where the questions, points and cut-offs come from.",
@@ -24495,7 +24866,8 @@
           "category",
           "group",
           "author",
-          "licensed"
+          "licensed",
+          "series"
         ],
         "properties": {
           "applies": {
@@ -24530,6 +24902,10 @@
             "type": "boolean",
             "description": "Takes scores only, because the wording belongs to someone else."
           },
+          "series": {
+            "type": "boolean",
+            "description": "Filled again and again during a visit."
+          },
           "title": {
             "type": "string"
           }
@@ -24547,6 +24923,14 @@
             "propertyNames": {
               "type": "string"
             }
+          },
+          "observed_at": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time",
+            "description": "When it was observed; unchanged by default."
           },
           "sign": {
             "type": "boolean"
@@ -27473,6 +27857,8 @@
                 "status",
                 "author_name",
                 "is_mine",
+                "series",
+                "observed_at",
                 "created_at"
               ],
               "properties": {
@@ -27512,12 +27898,16 @@
                     }
                   ]
                 },
+                "observed_at": {
+                  "type": "string",
+                  "format": "date-time"
+                },
                 "outcome": {
                   "type": [
                     "string",
                     "null"
                   ],
-                  "description": "The conclusion; empty while a draft is incomplete."
+                  "description": "The conclusion; empty while a draft is incomplete, and for a form\nthat only records what was found."
                 },
                 "replaced_by": {
                   "type": [
@@ -27526,6 +27916,10 @@
                   ],
                   "format": "uuid",
                   "description": "A later record corrects this one."
+                },
+                "series": {
+                  "type": "boolean",
+                  "description": "Its form is filled again and again during a visit."
                 },
                 "signed_at": {
                   "type": [
@@ -27567,7 +27961,8 @@
                 "category",
                 "group",
                 "author",
-                "licensed"
+                "licensed",
+                "series"
               ],
               "properties": {
                 "applies": {
@@ -27601,6 +27996,10 @@
                 "licensed": {
                   "type": "boolean",
                   "description": "Takes scores only, because the wording belongs to someone else."
+                },
+                "series": {
+                  "type": "boolean",
+                  "description": "Filled again and again during a visit."
                 },
                 "title": {
                   "type": "string"
@@ -28586,6 +28985,59 @@
                 "visit_id": {
                   "type": "string",
                   "format": "uuid"
+                }
+              }
+            }
+          }
+        }
+      },
+      "List_Phrase": {
+        "type": "object",
+        "description": "Wrapper for list responses, leaving room for a cursor later.",
+        "required": [
+          "items"
+        ],
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "description": "A phrase or template that the facility keeps for its forms.",
+              "required": [
+                "id",
+                "list",
+                "title",
+                "is_active"
+              ],
+              "properties": {
+                "body": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "description": "The text of a template; a phrase is its title."
+                },
+                "id": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "is_active": {
+                  "type": "boolean"
+                },
+                "list": {
+                  "type": "string",
+                  "description": "`nursing_adult`, `radiology_report`, `education` and so on."
+                },
+                "parent_id": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "format": "uuid",
+                  "description": "The nursing problem that a plan belongs to."
+                },
+                "title": {
+                  "type": "string"
                 }
               }
             }
@@ -33057,6 +33509,79 @@
                 "$ref": "#/components/schemas/PrescriptionReview"
               }
             ]
+          }
+        }
+      },
+      "Phrase": {
+        "type": "object",
+        "description": "A phrase or template that the facility keeps for its forms.",
+        "required": [
+          "id",
+          "list",
+          "title",
+          "is_active"
+        ],
+        "properties": {
+          "body": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "The text of a template; a phrase is its title."
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "is_active": {
+            "type": "boolean"
+          },
+          "list": {
+            "type": "string",
+            "description": "`nursing_adult`, `radiology_report`, `education` and so on."
+          },
+          "parent_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid",
+            "description": "The nursing problem that a plan belongs to."
+          },
+          "title": {
+            "type": "string"
+          }
+        }
+      },
+      "PhraseInput": {
+        "type": "object",
+        "required": [
+          "list",
+          "title"
+        ],
+        "properties": {
+          "body": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "is_active": {
+            "type": "boolean"
+          },
+          "list": {
+            "type": "string",
+            "description": "List and parent are ignored when changing a phrase."
+          },
+          "parent_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
+          },
+          "title": {
+            "type": "string"
           }
         }
       },

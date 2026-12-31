@@ -14,6 +14,8 @@
 		Select,
 		Textarea
 	} from '@rosela/ui';
+	import PhraseInput from '#lib/components/phrase-input.svelte';
+	import TemplatePicker from '#lib/components/template-picker.svelte';
 	import { showNumber, type Answers, type Item } from '#lib/clinical-forms.js';
 	import { toggle } from '#lib/forms.js';
 
@@ -49,6 +51,13 @@
 		item.kind === 'number' && item.min != null && item.max != null
 			? `${showNumber(item.min)} sampai ${showNumber(item.max)}${item.unit ? ` ${item.unit}` : ''}`
 			: undefined;
+	/** Phrases already chosen; plans are offered for these problems. */
+	const problems = $derived(
+		definition.sections
+			.flatMap((s) => s.items)
+			.filter((i) => i.kind === 'phrases' && !i.phrases?.endsWith('.plan'))
+			.flatMap((i) => list(i.id))
+	);
 	/** Few and short options are buttons; the rest is a list to open. */
 	const asButtons = (item: Item) =>
 		(item.options?.length ?? 0) <= 4 && (item.options ?? []).every((o) => o.label.length <= 32);
@@ -127,7 +136,22 @@
 					<option value="">Pilih</option>
 					{#each item.options ?? [] as o (o.value)}<option value={o.value}>{o.label}</option>{/each}
 				</Select>
+			{:else if item.kind === 'phrases'}
+				<PhraseInput
+					id={idOf(item)}
+					list={item.phrases ?? ''}
+					value={list(item.id)}
+					{problems}
+					onchange={(v) => set(item.id, v)}
+				/>
 			{:else if item.kind === 'long_text'}
+				{#if item.phrases}
+					<TemplatePicker
+						list={item.phrases}
+						text={text(item.id)}
+						onpick={(v) => set(item.id, v)}
+					/>
+				{/if}
 				<Textarea
 					id={idOf(item)}
 					rows={2}

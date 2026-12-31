@@ -1,0 +1,136 @@
+{
+	"code": "violence_risk",
+	"title": "Pengkajian tambahan risiko perilaku kekerasan",
+	"category": "assessment",
+	"group": "Jiwa dan perilaku",
+	"sources": [
+		{
+			"citation": "Almvik R, Woods P, Rasmussen K. The Brøset Violence Checklist. J Interpers Violence 2000;15:1284-1296"
+		}
+	],
+	"sections": [
+		{
+			"title": "Perilaku dalam 24 jam terakhir",
+			"items": [
+				{
+					"id": "confused",
+					"label": "Bingung",
+					"kind": "yes_no",
+					"points": [
+						{
+							"when": {
+								"item": "confused",
+								"is": true
+							},
+							"score": 1
+						}
+					]
+				},
+				{
+					"id": "irritable",
+					"label": "Mudah tersinggung",
+					"kind": "yes_no",
+					"points": [
+						{
+							"when": {
+								"item": "irritable",
+								"is": true
+							},
+							"score": 1
+						}
+					]
+				},
+				{
+					"id": "boisterous",
+					"label": "Ribut",
+					"kind": "yes_no",
+					"points": [
+						{
+							"when": {
+								"item": "boisterous",
+								"is": true
+							},
+							"score": 1
+						}
+					]
+				},
+				{
+					"id": "verbal",
+					"label": "Mengancam dengan kata",
+					"kind": "yes_no",
+					"points": [
+						{
+							"when": {
+								"item": "verbal",
+								"is": true
+							},
+							"score": 1
+						}
+					]
+				},
+				{
+					"id": "physical",
+					"label": "Mengancam secara fisik",
+					"kind": "yes_no",
+					"points": [
+						{
+							"when": {
+								"item": "physical",
+								"is": true
+							},
+							"score": 1
+						}
+					]
+				},
+				{
+					"id": "objects",
+					"label": "Menyerang benda",
+					"kind": "yes_no",
+					"points": [
+						{
+							"when": {
+								"item": "objects",
+								"is": true
+							},
+							"score": 1
+						}
+					]
+				},
+				{
+					"id": "actions",
+					"label": "Tindakan yang dilakukan",
+					"kind": "long_text",
+					"optional": true
+				}
+			]
+		}
+	],
+	"scores": [
+		{
+			"id": "total",
+			"label": "Skor Brøset",
+			"bands": [
+				{
+					"min": 0,
+					"max": 0,
+					"label": "Risiko kekerasan kecil",
+					"level": "normal"
+				},
+				{
+					"min": 1,
+					"max": 2,
+					"label": "Risiko kekerasan sedang",
+					"level": "moderate",
+					"advice": "Lakukan pencegahan."
+				},
+				{
+					"min": 3,
+					"max": 6,
+					"label": "Risiko kekerasan sangat tinggi",
+					"level": "critical",
+					"advice": "Lakukan pencegahan sekarang dan siapkan rencana penanganan."
+				}
+			]
+		}
+	]
+}

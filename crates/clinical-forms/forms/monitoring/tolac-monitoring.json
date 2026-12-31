@@ -1,0 +1,176 @@
+{
+	"code": "tolac_monitoring",
+	"title": "Pemantauan selama TOLAC",
+	"category": "monitoring",
+	"group": "TOLAC",
+	"series": true,
+	"applies": {
+		"sex": "female"
+	},
+	"sources": [
+		{
+			"citation": "WHO. Labour care guide: user's manual. Geneva: WHO, 2020",
+			"url": "https://www.who.int/publications/i/item/9789240017566"
+		}
+	],
+	"sections": [
+		{
+			"title": "Pemantauan",
+			"items": [
+				{
+					"id": "systolic",
+					"label": "Tekanan darah sistolik",
+					"kind": "number",
+					"unit": "mmHg",
+					"min": 30,
+					"max": 300,
+					"vital": "systolic"
+				},
+				{
+					"id": "diastolic",
+					"label": "Tekanan darah diastolik",
+					"kind": "number",
+					"unit": "mmHg",
+					"min": 10,
+					"max": 200,
+					"vital": "diastolic"
+				},
+				{
+					"id": "pulse",
+					"label": "Nadi",
+					"kind": "number",
+					"unit": "x/menit",
+					"min": 0,
+					"max": 300,
+					"vital": "pulse"
+				},
+				{
+					"id": "respiratory_rate",
+					"label": "Pernapasan",
+					"kind": "number",
+					"unit": "x/menit",
+					"min": 0,
+					"max": 150,
+					"vital": "respiratory_rate",
+					"optional": true
+				},
+				{
+					"id": "temperature",
+					"label": "Suhu",
+					"kind": "number",
+					"unit": "°C",
+					"min": 25,
+					"max": 45,
+					"vital": "temperature",
+					"optional": true,
+					"decimals": 1
+				},
+				{
+					"id": "spo2",
+					"label": "Saturasi oksigen",
+					"kind": "number",
+					"unit": "%",
+					"min": 30,
+					"max": 100,
+					"vital": "spo2",
+					"optional": true
+				},
+				{
+					"id": "fetal_heart",
+					"label": "Denyut jantung janin",
+					"kind": "number",
+					"unit": "x/menit",
+					"min": 0,
+					"max": 250
+				},
+				{
+					"id": "contraction_count",
+					"label": "Kontraksi dalam 10 menit",
+					"kind": "number",
+					"unit": "kali",
+					"min": 0,
+					"max": 15
+				},
+				{
+					"id": "contraction_length",
+					"label": "Lama kontraksi",
+					"kind": "number",
+					"unit": "detik",
+					"min": 0,
+					"max": 300
+				},
+				{
+					"id": "dilatation",
+					"label": "Pembukaan",
+					"kind": "number",
+					"unit": "cm",
+					"min": 0,
+					"max": 10,
+					"optional": true
+				},
+				{
+					"id": "scar_pain",
+					"label": "Nyeri bekas luka operasi di antara kontraksi",
+					"kind": "yes_no"
+				},
+				{
+					"id": "haematuria",
+					"label": "Urine berdarah",
+					"kind": "yes_no"
+				},
+				{
+					"id": "station_lost",
+					"label": "Bagian terbawah janin naik kembali",
+					"kind": "yes_no"
+				},
+				{
+					"id": "bleeding",
+					"label": "Perdarahan",
+					"kind": "text",
+					"optional": true
+				},
+				{
+					"id": "action",
+					"label": "Tindakan dan obat",
+					"kind": "long_text",
+					"optional": true
+				}
+			]
+		}
+	],
+	"alerts": [
+		{
+			"when": {
+				"any": [
+					{
+						"item": "scar_pain",
+						"is": true
+					},
+					{
+						"item": "station_lost",
+						"is": true
+					},
+					{
+						"item": "fetal_heart",
+						"lt": 110
+					},
+					{
+						"all": [
+							{
+								"item": "haematuria",
+								"is": true
+							},
+							{
+								"item": "fetal_heart",
+								"gte": 160
+							}
+						]
+					}
+				]
+			},
+			"label": "Curiga ruptur uteri",
+			"level": "critical",
+			"advice": "Panggil dokter kebidanan dan siapkan operasi sekarang."
+		}
+	]
+}

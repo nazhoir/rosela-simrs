@@ -1,0 +1,783 @@
+{
+	"code": "medical_inpatient_neonate",
+	"title": "Pengkajian awal medis rawat inap neonatus",
+	"category": "assessment",
+	"group": "Pengkajian medis",
+	"author": "doctor",
+	"applies": {
+		"below_age_months": 2
+	},
+	"sources": [
+		{
+			"citation": "Standar Akreditasi Rumah Sakit, KMK No. HK.01.07/MENKES/1128/2022, bab Pengkajian Pasien"
+		},
+		{
+			"citation": "Permenkes No. 24 Tahun 2022 tentang Rekam Medis"
+		},
+		{
+			"citation": "WHO recommendations on maternal and newborn care for a positive postnatal experience. Geneva: WHO, 2022",
+			"url": "https://www.who.int/publications/i/item/9789240045989"
+		}
+	],
+	"sections": [
+		{
+			"title": "Anamnesis",
+			"items": [
+				{
+					"id": "informant",
+					"label": "Sumber anamnesis",
+					"kind": "choice",
+					"options": [
+						{
+							"value": "patient",
+							"label": "Pasien"
+						},
+						{
+							"value": "family",
+							"label": "Keluarga"
+						},
+						{
+							"value": "other",
+							"label": "Orang lain"
+						}
+					]
+				},
+				{
+					"id": "informant_name",
+					"label": "Nama dan hubungan dengan pasien",
+					"kind": "text",
+					"show_if": {
+						"item": "informant",
+						"any_of": ["family", "other"]
+					}
+				},
+				{
+					"id": "chief_complaint",
+					"label": "Keluhan utama",
+					"kind": "long_text"
+				},
+				{
+					"id": "present_illness",
+					"label": "Riwayat penyakit sekarang",
+					"kind": "long_text"
+				},
+				{
+					"id": "past_illness",
+					"label": "Riwayat penyakit dahulu dan operasi",
+					"kind": "long_text",
+					"optional": true
+				},
+				{
+					"id": "family_illness",
+					"label": "Riwayat penyakit keluarga",
+					"kind": "long_text",
+					"optional": true
+				},
+				{
+					"id": "medication",
+					"label": "Obat yang sedang dipakai",
+					"kind": "long_text",
+					"optional": true
+				},
+				{
+					"id": "allergy",
+					"label": "Riwayat alergi",
+					"kind": "text",
+					"optional": true
+				}
+			]
+		},
+		{
+			"title": "Tanda vital dan keadaan umum",
+			"items": [
+				{
+					"id": "general_state",
+					"label": "Keadaan umum",
+					"kind": "choice",
+					"options": [
+						{
+							"value": "good",
+							"label": "Baik"
+						},
+						{
+							"value": "moderate",
+							"label": "Tampak sakit sedang"
+						},
+						{
+							"value": "poor",
+							"label": "Tampak sakit berat"
+						}
+					]
+				},
+				{
+					"id": "consciousness",
+					"label": "Kesadaran",
+					"kind": "choice",
+					"options": [
+						{
+							"value": "alert",
+							"label": "Sadar penuh"
+						},
+						{
+							"value": "apathetic",
+							"label": "Apatis"
+						},
+						{
+							"value": "somnolent",
+							"label": "Somnolen"
+						},
+						{
+							"value": "stupor",
+							"label": "Sopor"
+						},
+						{
+							"value": "coma",
+							"label": "Koma"
+						}
+					]
+				},
+				{
+					"id": "pulse",
+					"label": "Nadi",
+					"kind": "number",
+					"unit": "x/menit",
+					"min": 10,
+					"max": 300,
+					"vital": "pulse",
+					"optional": true
+				},
+				{
+					"id": "respiratory_rate",
+					"label": "Pernapasan",
+					"kind": "number",
+					"unit": "x/menit",
+					"min": 2,
+					"max": 150,
+					"vital": "respiratory_rate",
+					"optional": true
+				},
+				{
+					"id": "temperature",
+					"label": "Suhu",
+					"kind": "number",
+					"unit": "°C",
+					"min": 25,
+					"max": 45,
+					"vital": "temperature",
+					"optional": true,
+					"decimals": 1
+				},
+				{
+					"id": "spo2",
+					"label": "Saturasi oksigen",
+					"kind": "number",
+					"unit": "%",
+					"min": 30,
+					"max": 100,
+					"vital": "spo2",
+					"optional": true
+				},
+				{
+					"id": "weight",
+					"label": "Berat badan",
+					"kind": "number",
+					"unit": "kg",
+					"min": 1,
+					"max": 350,
+					"vital": "weight",
+					"optional": true,
+					"decimals": 1
+				},
+				{
+					"id": "height",
+					"label": "Tinggi badan",
+					"kind": "number",
+					"unit": "cm",
+					"min": 30,
+					"max": 250,
+					"vital": "height",
+					"optional": true,
+					"decimals": 1
+				}
+			]
+		},
+		{
+			"title": "Pemeriksaan fisik",
+			"items": [
+				{
+					"id": "ex_head",
+					"label": "Kepala",
+					"kind": "choice",
+					"options": [
+						{
+							"value": "normal",
+							"label": "Normal"
+						},
+						{
+							"value": "abnormal",
+							"label": "Tidak normal"
+						},
+						{
+							"value": "skipped",
+							"label": "Tidak diperiksa"
+						}
+					]
+				},
+				{
+					"id": "ex_fontanelle",
+					"label": "Ubun-ubun",
+					"kind": "choice",
+					"options": [
+						{
+							"value": "normal",
+							"label": "Normal"
+						},
+						{
+							"value": "abnormal",
+							"label": "Tidak normal"
+						},
+						{
+							"value": "skipped",
+							"label": "Tidak diperiksa"
+						}
+					]
+				},
+				{
+					"id": "ex_eyes",
+					"label": "Mata",
+					"kind": "choice",
+					"options": [
+						{
+							"value": "normal",
+							"label": "Normal"
+						},
+						{
+							"value": "abnormal",
+							"label": "Tidak normal"
+						},
+						{
+							"value": "skipped",
+							"label": "Tidak diperiksa"
+						}
+					]
+				},
+				{
+					"id": "ex_ent",
+					"label": "THT",
+					"kind": "choice",
+					"options": [
+						{
+							"value": "normal",
+							"label": "Normal"
+						},
+						{
+							"value": "abnormal",
+							"label": "Tidak normal"
+						},
+						{
+							"value": "skipped",
+							"label": "Tidak diperiksa"
+						}
+					]
+				},
+				{
+					"id": "ex_mouth",
+					"label": "Gigi dan mulut",
+					"kind": "choice",
+					"options": [
+						{
+							"value": "normal",
+							"label": "Normal"
+						},
+						{
+							"value": "abnormal",
+							"label": "Tidak normal"
+						},
+						{
+							"value": "skipped",
+							"label": "Tidak diperiksa"
+						}
+					]
+				},
+				{
+					"id": "ex_chest",
+					"label": "Toraks",
+					"kind": "choice",
+					"options": [
+						{
+							"value": "normal",
+							"label": "Normal"
+						},
+						{
+							"value": "abnormal",
+							"label": "Tidak normal"
+						},
+						{
+							"value": "skipped",
+							"label": "Tidak diperiksa"
+						}
+					]
+				},
+				{
+					"id": "ex_heart",
+					"label": "Jantung",
+					"kind": "choice",
+					"options": [
+						{
+							"value": "normal",
+							"label": "Normal"
+						},
+						{
+							"value": "abnormal",
+							"label": "Tidak normal"
+						},
+						{
+							"value": "skipped",
+							"label": "Tidak diperiksa"
+						}
+					]
+				},
+				{
+					"id": "ex_lungs",
+					"label": "Paru",
+					"kind": "choice",
+					"options": [
+						{
+							"value": "normal",
+							"label": "Normal"
+						},
+						{
+							"value": "abnormal",
+							"label": "Tidak normal"
+						},
+						{
+							"value": "skipped",
+							"label": "Tidak diperiksa"
+						}
+					]
+				},
+				{
+					"id": "ex_abdomen",
+					"label": "Abdomen",
+					"kind": "choice",
+					"options": [
+						{
+							"value": "normal",
+							"label": "Normal"
+						},
+						{
+							"value": "abnormal",
+							"label": "Tidak normal"
+						},
+						{
+							"value": "skipped",
+							"label": "Tidak diperiksa"
+						}
+					]
+				},
+				{
+					"id": "ex_umbilicus",
+					"label": "Tali pusat",
+					"kind": "choice",
+					"options": [
+						{
+							"value": "normal",
+							"label": "Normal"
+						},
+						{
+							"value": "abnormal",
+							"label": "Tidak normal"
+						},
+						{
+							"value": "skipped",
+							"label": "Tidak diperiksa"
+						}
+					]
+				},
+				{
+					"id": "ex_genital",
+					"label": "Genital dan anus",
+					"kind": "choice",
+					"options": [
+						{
+							"value": "normal",
+							"label": "Normal"
+						},
+						{
+							"value": "abnormal",
+							"label": "Tidak normal"
+						},
+						{
+							"value": "skipped",
+							"label": "Tidak diperiksa"
+						}
+					]
+				},
+				{
+					"id": "ex_limbs",
+					"label": "Ekstremitas",
+					"kind": "choice",
+					"options": [
+						{
+							"value": "normal",
+							"label": "Normal"
+						},
+						{
+							"value": "abnormal",
+							"label": "Tidak normal"
+						},
+						{
+							"value": "skipped",
+							"label": "Tidak diperiksa"
+						}
+					]
+				},
+				{
+					"id": "ex_back",
+					"label": "Punggung dan tulang belakang",
+					"kind": "choice",
+					"options": [
+						{
+							"value": "normal",
+							"label": "Normal"
+						},
+						{
+							"value": "abnormal",
+							"label": "Tidak normal"
+						},
+						{
+							"value": "skipped",
+							"label": "Tidak diperiksa"
+						}
+					]
+				},
+				{
+					"id": "ex_skin",
+					"label": "Kulit",
+					"kind": "choice",
+					"options": [
+						{
+							"value": "normal",
+							"label": "Normal"
+						},
+						{
+							"value": "abnormal",
+							"label": "Tidak normal"
+						},
+						{
+							"value": "skipped",
+							"label": "Tidak diperiksa"
+						}
+					]
+				},
+				{
+					"id": "ex_reflexes",
+					"label": "Refleks primitif",
+					"kind": "choice",
+					"options": [
+						{
+							"value": "normal",
+							"label": "Normal"
+						},
+						{
+							"value": "abnormal",
+							"label": "Tidak normal"
+						},
+						{
+							"value": "skipped",
+							"label": "Tidak diperiksa"
+						}
+					]
+				},
+				{
+					"id": "ex_note",
+					"label": "Penjelasan temuan yang tidak normal",
+					"kind": "long_text",
+					"phrases": "examination",
+					"optional": true
+				}
+			]
+		},
+		{
+			"title": "Riwayat kehamilan dan persalinan",
+			"items": [
+				{
+					"id": "gestation",
+					"label": "Umur kehamilan",
+					"kind": "number",
+					"unit": "minggu",
+					"min": 20,
+					"max": 45
+				},
+				{
+					"id": "delivery",
+					"label": "Cara lahir",
+					"kind": "choice",
+					"options": [
+						{
+							"value": "spontaneous",
+							"label": "Spontan"
+						},
+						{
+							"value": "vacuum",
+							"label": "Vakum"
+						},
+						{
+							"value": "forceps",
+							"label": "Forsep"
+						},
+						{
+							"value": "section",
+							"label": "Seksio sesarea"
+						}
+					]
+				},
+				{
+					"id": "birth_weight",
+					"label": "Berat lahir",
+					"kind": "number",
+					"unit": "gram",
+					"min": 300,
+					"max": 7000
+				},
+				{
+					"id": "birth_length",
+					"label": "Panjang lahir",
+					"kind": "number",
+					"unit": "cm",
+					"min": 20,
+					"max": 65,
+					"optional": true,
+					"decimals": 1
+				},
+				{
+					"id": "head_circumference",
+					"label": "Lingkar kepala",
+					"kind": "number",
+					"unit": "cm",
+					"min": 15,
+					"max": 60,
+					"optional": true,
+					"decimals": 1
+				},
+				{
+					"id": "chest_circumference",
+					"label": "Lingkar dada",
+					"kind": "number",
+					"unit": "cm",
+					"min": 15,
+					"max": 60,
+					"optional": true,
+					"decimals": 1
+				},
+				{
+					"id": "apgar_1",
+					"label": "Apgar menit 1",
+					"kind": "number",
+					"unit": "poin",
+					"min": 0,
+					"max": 10,
+					"optional": true
+				},
+				{
+					"id": "apgar_5",
+					"label": "Apgar menit 5",
+					"kind": "number",
+					"unit": "poin",
+					"min": 0,
+					"max": 10,
+					"optional": true
+				},
+				{
+					"id": "amniotic",
+					"label": "Air ketuban",
+					"kind": "choice",
+					"options": [
+						{
+							"value": "clear",
+							"label": "Jernih"
+						},
+						{
+							"value": "meconium",
+							"label": "Bercampur mekonium"
+						},
+						{
+							"value": "bloody",
+							"label": "Berdarah"
+						},
+						{
+							"value": "foul",
+							"label": "Berbau"
+						}
+					],
+					"optional": true
+				},
+				{
+					"id": "mother_illness",
+					"label": "Penyakit dan obat ibu selama hamil",
+					"kind": "long_text",
+					"optional": true
+				}
+			]
+		},
+		{
+			"title": "Penilaian klinis",
+			"items": [
+				{
+					"id": "activity",
+					"label": "Aktivitas",
+					"kind": "choice",
+					"options": [
+						{
+							"value": "active",
+							"label": "Aktif"
+						},
+						{
+							"value": "reduced",
+							"label": "Kurang aktif"
+						},
+						{
+							"value": "none",
+							"label": "Tidak bergerak"
+						}
+					]
+				},
+				{
+					"id": "cry",
+					"label": "Tangis",
+					"kind": "choice",
+					"options": [
+						{
+							"value": "strong",
+							"label": "Kuat"
+						},
+						{
+							"value": "weak",
+							"label": "Lemah"
+						},
+						{
+							"value": "none",
+							"label": "Tidak menangis"
+						}
+					]
+				},
+				{
+					"id": "sucking",
+					"label": "Refleks isap",
+					"kind": "choice",
+					"options": [
+						{
+							"value": "strong",
+							"label": "Kuat"
+						},
+						{
+							"value": "weak",
+							"label": "Lemah"
+						},
+						{
+							"value": "none",
+							"label": "Tidak ada"
+						}
+					]
+				},
+				{
+					"id": "jaundice",
+					"label": "Kuning",
+					"kind": "yes_no"
+				},
+				{
+					"id": "cyanosis",
+					"label": "Sianosis",
+					"kind": "yes_no"
+				},
+				{
+					"id": "retraction",
+					"label": "Retraksi dada",
+					"kind": "yes_no"
+				},
+				{
+					"id": "grunting",
+					"label": "Merintih",
+					"kind": "yes_no"
+				}
+			]
+		},
+		{
+			"title": "Kesimpulan dan rencana",
+			"items": [
+				{
+					"id": "supporting",
+					"label": "Hasil pemeriksaan penunjang",
+					"kind": "long_text",
+					"optional": true
+				},
+				{
+					"id": "working_diagnosis",
+					"label": "Diagnosis kerja",
+					"kind": "long_text"
+				},
+				{
+					"id": "differential",
+					"label": "Diagnosis banding",
+					"kind": "long_text",
+					"optional": true
+				},
+				{
+					"id": "plan",
+					"label": "Rencana tata laksana",
+					"kind": "long_text"
+				},
+				{
+					"id": "education",
+					"label": "Edukasi untuk pasien dan keluarga",
+					"kind": "long_text",
+					"phrases": "education",
+					"optional": true
+				}
+			]
+		}
+	],
+	"alerts": [
+		{
+			"when": {
+				"any": [
+					{
+						"item": "activity",
+						"is": "none"
+					},
+					{
+						"item": "sucking",
+						"is": "none"
+					},
+					{
+						"item": "cyanosis",
+						"is": true
+					},
+					{
+						"item": "retraction",
+						"is": true
+					},
+					{
+						"item": "grunting",
+						"is": true
+					},
+					{
+						"item": "respiratory_rate",
+						"gte": 60
+					},
+					{
+						"item": "temperature",
+						"lt": 35.5
+					},
+					{
+						"item": "temperature",
+						"gte": 37.5
+					}
+				]
+			},
+			"label": "Ada tanda bahaya bayi baru lahir",
+			"level": "critical",
+			"advice": "Nilai segera oleh dokter anak."
+		}
+	]
+}

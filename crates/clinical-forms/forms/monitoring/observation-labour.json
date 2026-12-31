@@ -1,0 +1,219 @@
+{
+	"code": "observation_labour",
+	"title": "Catatan observasi persalinan",
+	"category": "monitoring",
+	"group": "Observasi",
+	"series": true,
+	"applies": {
+		"sex": "female"
+	},
+	"sources": [
+		{
+			"citation": "WHO. Labour care guide: user's manual. Geneva: WHO, 2020",
+			"url": "https://www.who.int/publications/i/item/9789240017566"
+		}
+	],
+	"sections": [
+		{
+			"title": "Observasi",
+			"items": [
+				{
+					"id": "gcs",
+					"label": "GCS",
+					"kind": "number",
+					"unit": "dari 15",
+					"min": 3,
+					"max": 15,
+					"optional": true
+				},
+				{
+					"id": "systolic",
+					"label": "Tekanan darah sistolik",
+					"kind": "number",
+					"unit": "mmHg",
+					"min": 30,
+					"max": 300,
+					"vital": "systolic",
+					"optional": true
+				},
+				{
+					"id": "diastolic",
+					"label": "Tekanan darah diastolik",
+					"kind": "number",
+					"unit": "mmHg",
+					"min": 10,
+					"max": 200,
+					"vital": "diastolic",
+					"optional": true
+				},
+				{
+					"id": "pulse",
+					"label": "Nadi",
+					"kind": "number",
+					"unit": "x/menit",
+					"min": 0,
+					"max": 300,
+					"vital": "pulse",
+					"optional": true
+				},
+				{
+					"id": "respiratory_rate",
+					"label": "Pernapasan",
+					"kind": "number",
+					"unit": "x/menit",
+					"min": 0,
+					"max": 150,
+					"vital": "respiratory_rate",
+					"optional": true
+				},
+				{
+					"id": "temperature",
+					"label": "Suhu",
+					"kind": "number",
+					"unit": "°C",
+					"min": 25,
+					"max": 45,
+					"vital": "temperature",
+					"optional": true,
+					"decimals": 1
+				},
+				{
+					"id": "spo2",
+					"label": "Saturasi oksigen",
+					"kind": "number",
+					"unit": "%",
+					"min": 30,
+					"max": 100,
+					"vital": "spo2",
+					"optional": true
+				},
+				{
+					"id": "fetal_heart",
+					"label": "Denyut jantung janin",
+					"kind": "number",
+					"unit": "x/menit",
+					"min": 0,
+					"max": 250
+				},
+				{
+					"id": "contraction_count",
+					"label": "Kontraksi dalam 10 menit",
+					"kind": "number",
+					"unit": "kali",
+					"min": 0,
+					"max": 15
+				},
+				{
+					"id": "contraction_length",
+					"label": "Lama kontraksi",
+					"kind": "number",
+					"unit": "detik",
+					"min": 0,
+					"max": 300
+				},
+				{
+					"id": "dilatation",
+					"label": "Pembukaan",
+					"kind": "number",
+					"unit": "cm",
+					"min": 0,
+					"max": 10,
+					"optional": true
+				},
+				{
+					"id": "station",
+					"label": "Penurunan kepala (Hodge)",
+					"kind": "choice",
+					"options": [
+						{
+							"value": "1",
+							"label": "Hodge I"
+						},
+						{
+							"value": "2",
+							"label": "Hodge II"
+						},
+						{
+							"value": "3",
+							"label": "Hodge III"
+						},
+						{
+							"value": "4",
+							"label": "Hodge IV"
+						}
+					],
+					"optional": true
+				},
+				{
+					"id": "membranes",
+					"label": "Ketuban",
+					"kind": "choice",
+					"options": [
+						{
+							"value": "intact",
+							"label": "Utuh"
+						},
+						{
+							"value": "clear",
+							"label": "Pecah, jernih"
+						},
+						{
+							"value": "meconium",
+							"label": "Pecah, mekonium"
+						},
+						{
+							"value": "bloody",
+							"label": "Pecah, berdarah"
+						}
+					]
+				},
+				{
+					"id": "bleeding",
+					"label": "Perdarahan",
+					"kind": "text",
+					"optional": true
+				},
+				{
+					"id": "action",
+					"label": "Tindakan dan obat",
+					"kind": "long_text",
+					"optional": true
+				},
+				{
+					"id": "note",
+					"label": "Keterangan",
+					"kind": "long_text",
+					"optional": true
+				}
+			]
+		}
+	],
+	"alerts": [
+		{
+			"when": {
+				"any": [
+					{
+						"item": "fetal_heart",
+						"lt": 110
+					},
+					{
+						"item": "fetal_heart",
+						"gte": 160
+					}
+				]
+			},
+			"label": "Denyut jantung janin di luar 110 sampai 159 x/menit",
+			"level": "critical",
+			"advice": "Ubah posisi ibu dan panggil dokter."
+		},
+		{
+			"when": {
+				"item": "contraction_count",
+				"gte": 6
+			},
+			"label": "Kontraksi lebih dari 5 kali dalam 10 menit",
+			"level": "high",
+			"advice": "Hentikan oksitosin bila dipakai dan nilai ulang."
+		}
+	]
+}

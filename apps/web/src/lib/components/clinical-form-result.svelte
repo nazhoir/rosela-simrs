@@ -6,7 +6,16 @@
 	import { Alert } from '@rosela/ui';
 	import { levelAlert } from '#lib/clinical-forms.js';
 
-	let { result, open = 0 }: { result: Schemas['FormResult'] | null; open?: number } = $props();
+	let {
+		result,
+		open = 0,
+		concludes = true
+	}: {
+		result: Schemas['FormResult'] | null;
+		open?: number;
+		/** The form comes to a conclusion once it is complete. */
+		concludes?: boolean;
+	} = $props();
 </script>
 
 <div class="grid gap-3" aria-live="polite">
@@ -29,7 +38,9 @@
 		</Alert>
 	{:else if open > 0}
 		<p class="text-sm text-muted-foreground">
-			Kesimpulan muncul setelah {open} pertanyaan yang tersisa dijawab.
+			{concludes
+				? `Kesimpulan muncul setelah ${open} pertanyaan yang tersisa dijawab.`
+				: `Masih ada ${open} pertanyaan wajib yang belum dijawab.`}
 		</p>
 	{/if}
 	{#each result?.scores ?? [] as s (s.id)}

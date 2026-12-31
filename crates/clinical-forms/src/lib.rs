@@ -18,11 +18,11 @@ mod catalogue;
 mod evaluate;
 mod model;
 
-pub use catalogue::{all, digest, find};
+pub use catalogue::{all, digest, find, paths};
 pub use evaluate::{
     Answers, Checked, Evaluation, Invalid, Outcome, ScoreResult, Subject, evaluate,
 };
 pub use model::{
     Applies, Author, Band, Category, Condition, Definition, Formula, Item, ItemKind, Level, Opt,
-    Points, Rule, Score, Section, Source,
+    PHRASE_LISTS, Points, Rule, Score, Section, Source,
 };

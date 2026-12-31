@@ -1,0 +1,67 @@
+{
+	"code": "medical_checkup_result",
+	"title": "Kesimpulan dan anjuran pemeriksaan kesehatan",
+	"category": "assessment",
+	"group": "Pengkajian medis",
+	"author": "doctor",
+	"sources": [
+		{
+			"citation": "Standar Akreditasi Rumah Sakit, KMK No. HK.01.07/MENKES/1128/2022, bab Pengkajian Pasien"
+		},
+		{
+			"citation": "Permenkes No. 24 Tahun 2022 tentang Rekam Medis"
+		}
+	],
+	"sections": [
+		{
+			"title": "Hasil",
+			"items": [
+				{
+					"id": "conclusions",
+					"label": "Kesimpulan",
+					"kind": "phrases",
+					"phrases": "checkup_conclusion"
+				},
+				{
+					"id": "advice",
+					"label": "Anjuran",
+					"kind": "phrases",
+					"phrases": "checkup_advice"
+				},
+				{
+					"id": "fitness",
+					"label": "Kelayakan",
+					"kind": "choice",
+					"options": [
+						{
+							"value": "fit",
+							"label": "Layak"
+						},
+						{
+							"value": "fit_note",
+							"label": "Layak dengan catatan"
+						},
+						{
+							"value": "temporary_unfit",
+							"label": "Belum layak sementara"
+						},
+						{
+							"value": "unfit",
+							"label": "Tidak layak"
+						},
+						{
+							"value": "na",
+							"label": "Tidak dinilai"
+						}
+					]
+				},
+				{
+					"id": "note",
+					"label": "Keterangan",
+					"kind": "long_text",
+					"optional": true
+				}
+			]
+		}
+	]
+}

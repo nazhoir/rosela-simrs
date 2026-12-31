@@ -92,6 +92,12 @@
 					icon: 'screening',
 					perm: 'emr.record.read'
 				},
+				{
+					href: '/(app)/phrases',
+					label: t('nav.phrases'),
+					icon: 'report',
+					perm: 'emr.phrase.manage'
+				},
 				{ href: '/(app)/visits', label: t('nav.visits'), icon: 'visits', perm: 'visit.visit.read' }
 			]
 		},

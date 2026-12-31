@@ -3,10 +3,10 @@
 <script lang="ts">
 	import type { Schemas } from '@rosela/api-client';
 	import { errorText, formatDateTime, t } from '@rosela/i18n';
-	import { Badge, Button, Card, Checkbox, Dialog, Field, Input } from '@rosela/ui';
+	import { Badge, Button, Card, Checkbox, Dialog, Field, Input, Select } from '@rosela/ui';
 	import { resolve } from '$app/paths';
 	import { api } from '#lib/api.js';
-	import { levelTone, monthsBetween, suits } from '#lib/clinical-forms.js';
+	import { categories, levelTone, monthsBetween, suits } from '#lib/clinical-forms.js';
 	import FormError from '#lib/components/form-error.svelte';
 	import { session } from '#lib/session.svelte.js';
 
@@ -27,6 +27,7 @@
 	let forms = $state<Schemas['FormSummary'][]>([]);
 	let picking = $state(false);
 	let search = $state('');
+	let category = $state('');
 	let everyone = $state(false);
 	let failure = $state<string | null>(null);
 
@@ -51,12 +52,24 @@
 	}
 
 	const inForce = $derived(entries.filter((e) => !e.replaced_by && e.status !== 'voided'));
+	/** Forms filled again and again: one line each, with the newest record. */
+	const repeated = $derived.by(() => {
+		const signed = inForce.filter((e) => e.series && e.status === 'signed');
+		return [...new Set(signed.map((e) => e.form))].map((form) => {
+			const mine = signed
+				.filter((e) => e.form === form)
+				.toSorted((a, b) => b.observed_at.localeCompare(a.observed_at));
+			return { form, newest: mine[0]!, count: mine.length };
+		});
+	});
+	const single = $derived(inForce.filter((e) => !e.series || e.status === 'draft'));
 	const ageMonths = $derived(monthsBetween(patient.birthDate, patient.visitDate));
 	const groups = $derived.by(() => {
 		const wanted = search.trim().toLowerCase();
 		const found = forms.filter(
 			(f) =>
 				(f.author !== 'doctor' || isDoctor) &&
+				(!category || f.category === category) &&
 				(everyone || suits(f.applies, { sex: patient.sex, ageMonths })) &&
 				`${f.title} ${f.group}`.toLowerCase().includes(wanted)
 		);
@@ -67,13 +80,40 @@
 	});
 </script>
 
-<Card title="Skrining dan formulir">
+<Card title="Skrining, pengkajian dan formulir">
 	<FormError message={picking ? null : failure} />
 	{#if canFill && editable}
 		<Button class="mb-4" size="sm" variant="outline" onclick={pick}>Isi formulir</Button>
 	{/if}
 	<ul class="grid gap-2 text-sm">
-		{#each inForce as e (e.id)}
+		{#each repeated as r (r.form)}
+			<li class="grid gap-1 rounded-lg border p-3">
+				<p class="flex flex-wrap items-center justify-between gap-2">
+					<a
+						class="font-semibold text-primary underline"
+						href={resolve('/(app)/forms/visit/[visitId]/[code]/series', { visitId, code: r.form })}
+					>
+						{r.newest.title}
+					</a>
+					{#if r.newest.level}
+						<Badge tone={levelTone(r.newest.level)}>{r.newest.outcome}</Badge>
+					{/if}
+				</p>
+				<p class="flex flex-wrap items-center justify-between gap-2 text-xs text-muted-foreground">
+					<span>{r.count} catatan, terakhir {formatDateTime(r.newest.observed_at)}</span>
+					{#if canFill && editable}
+						<Button
+							size="sm"
+							variant="outline"
+							href={resolve('/(app)/forms/visit/[visitId]/[code]', { visitId, code: r.form })}
+						>
+							Catat lagi
+						</Button>
+					{/if}
+				</p>
+			</li>
+		{/each}
+		{#each single as e (e.id)}
 			<li class="grid gap-1 rounded-lg border p-3">
 				<p class="flex flex-wrap items-center justify-between gap-2">
 					<a
@@ -89,16 +129,25 @@
 					{e.author_name} · {formatDateTime(e.signed_at ?? e.created_at)}
 				</p>
 			</li>
-		{:else}
-			<li class="text-muted-foreground">Belum ada formulir pada kunjungan ini.</li>
 		{/each}
+		{#if inForce.length === 0}
+			<li class="text-muted-foreground">Belum ada formulir pada kunjungan ini.</li>
+		{/if}
 	</ul>
 </Card>
 
 <Dialog bind:open={picking} title="Pilih formulir" size="lg" error={failure}>
-	<Field label="Cari formulir" id="form-search">
-		<Input id="form-search" type="search" bind:value={search} placeholder="TBC, gizi, lansia" />
-	</Field>
+	<div class="grid gap-4 sm:grid-cols-2">
+		<Field label="Cari formulir" id="form-search">
+			<Input id="form-search" type="search" bind:value={search} placeholder="TBC, gizi, lansia" />
+		</Field>
+		<Field label="Jenis" id="form-category">
+			<Select id="form-category" bind:value={category}>
+				<option value="">Semua jenis</option>
+				{#each categories as c (c)}<option value={c}>{t(`form.category.${c}`)}</option>{/each}
+			</Select>
+		</Field>
+	</div>
 	<label class="flex items-center gap-2 text-sm">
 		<Checkbox bind:checked={everyone} />
 		Tampilkan juga formulir untuk umur atau jenis kelamin lain

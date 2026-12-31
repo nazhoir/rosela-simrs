@@ -1,0 +1,124 @@
+{
+	"code": "discharge_planning",
+	"title": "Perencanaan pemulangan pasien",
+	"category": "care",
+	"group": "Serah terima dan pulang",
+	"sources": [
+		{
+			"citation": "Standar Akreditasi Rumah Sakit, KMK No. HK.01.07/MENKES/1128/2022, bab Pengkajian Pasien"
+		},
+		{
+			"citation": "Permenkes No. 24 Tahun 2022 tentang Rekam Medis"
+		}
+	],
+	"sections": [
+		{
+			"title": "Kebutuhan",
+			"items": [
+				{
+					"id": "planned_date",
+					"label": "Rencana pulang",
+					"kind": "date"
+				},
+				{
+					"id": "lives_alone",
+					"label": "Tinggal sendiri",
+					"kind": "yes_no"
+				},
+				{
+					"id": "needs_help",
+					"label": "Perlu bantuan mandi, makan, toilet atau berjalan",
+					"kind": "yes_no"
+				},
+				{
+					"id": "needs_equipment",
+					"label": "Perlu alat medis di rumah",
+					"kind": "yes_no"
+				},
+				{
+					"id": "needs_nursing",
+					"label": "Perlu perawatan lanjutan di rumah",
+					"kind": "yes_no"
+				},
+				{
+					"id": "complex_medication",
+					"label": "Perlu bantuan minum obat",
+					"kind": "yes_no"
+				},
+				{
+					"id": "transport",
+					"label": "Transportasi pulang sudah ada",
+					"kind": "yes_no"
+				}
+			]
+		},
+		{
+			"title": "Rencana",
+			"items": [
+				{
+					"id": "caregiver",
+					"label": "Yang merawat di rumah",
+					"kind": "text"
+				},
+				{
+					"id": "equipment",
+					"label": "Alat dan perawatan di rumah",
+					"kind": "long_text",
+					"show_if": {
+						"any": [
+							{
+								"item": "needs_equipment",
+								"is": true
+							},
+							{
+								"item": "needs_nursing",
+								"is": true
+							}
+						]
+					},
+					"optional": true
+				},
+				{
+					"id": "education",
+					"label": "Edukasi yang diberikan",
+					"kind": "long_text",
+					"phrases": "education"
+				},
+				{
+					"id": "warning_signs",
+					"label": "Tanda bahaya yang perlu diwaspadai",
+					"kind": "long_text"
+				},
+				{
+					"id": "follow_up",
+					"label": "Kontrol dan rujukan balik",
+					"kind": "long_text"
+				}
+			]
+		}
+	],
+	"conclusions": [
+		{
+			"when": {
+				"yes_count": [
+					"lives_alone",
+					"needs_help",
+					"needs_equipment",
+					"needs_nursing",
+					"complex_medication"
+				],
+				"gte": 1
+			},
+			"label": "Perlu perencanaan pulang khusus",
+			"level": "moderate",
+			"advice": "Libatkan keluarga dan perawatan lanjutan sebelum pulang."
+		},
+		{
+			"when": {
+				"otherwise": true
+			},
+			"label": "Pulang tanpa kebutuhan khusus",
+			"level": "normal"
+		}
+	]
+}

@@ -14,6 +14,7 @@
 	import FormError from '#lib/components/form-error.svelte';
 	import LabOrders from '#lib/components/lab-orders.svelte';
 	import RadiologyOrders from '#lib/components/radiology-orders.svelte';
+	import TemplatePicker from '#lib/components/template-picker.svelte';
 	import VisitForms from '#lib/components/visit-forms.svelte';
 	import { formatDate, formatTime, sexShort } from '#lib/format.js';
 	import { session } from '#lib/session.svelte.js';
@@ -198,6 +199,14 @@
 					</Field>
 					<div class="grid gap-2">
 						<Field label="O · Objective" id="o">
+							<TemplatePicker
+								list="examination"
+								text={soap.objective}
+								onpick={(v) => {
+									soap.objective = v;
+									edited();
+								}}
+							/>
 							<Textarea id="o" bind:value={soap.objective} oninput={edited} rows={3} />
 						</Field>
 						{#if vitals}

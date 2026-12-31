@@ -45,7 +45,7 @@ pub fn filled(code: &str, subject: Subject<'static>) -> Case {
             ItemKind::Number => json!(ordinary),
             ItemKind::Date => json!("2026-01-02"),
             ItemKind::Text | ItemKind::LongText => json!("x"),
-            ItemKind::Multi | ItemKind::Calculated => continue,
+            ItemKind::Multi | ItemKind::Phrases | ItemKind::Calculated => continue,
         };
         c.answers.insert(i.id.clone(), v);
     }

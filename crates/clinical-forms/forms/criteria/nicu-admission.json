@@ -1,0 +1,96 @@
+{
+	"code": "nicu_admission",
+	"title": "Kriteria masuk NICU",
+	"category": "criteria",
+	"group": "NICU",
+	"description": "Rumah sakit menetapkan kriterianya sendiri. Cocokkan daftar ini dengan kebijakan yang berlaku.",
+	"applies": {
+		"below_age_months": 2
+	},
+	"sources": [
+		{
+			"citation": "American Academy of Pediatrics. Levels of neonatal care. Pediatrics 2012;130:587-597",
+			"url": "https://pubmed.ncbi.nlm.nih.gov/22926177/"
+		}
+	],
+	"sections": [
+		{
+			"title": "Kriteria",
+			"items": [
+				{
+					"id": "preterm",
+					"label": "Umur kehamilan kurang dari 32 minggu",
+					"kind": "yes_no"
+				},
+				{
+					"id": "low_weight",
+					"label": "Berat lahir kurang dari 1.500 gram",
+					"kind": "yes_no"
+				},
+				{
+					"id": "ventilation",
+					"label": "Perlu CPAP atau ventilator",
+					"kind": "yes_no"
+				},
+				{
+					"id": "shock",
+					"label": "Syok, sepsis berat atau perlu obat vasoaktif",
+					"kind": "yes_no"
+				},
+				{
+					"id": "anomaly",
+					"label": "Kelainan bawaan yang mengancam nyawa atau perlu operasi",
+					"kind": "yes_no"
+				},
+				{
+					"id": "asphyxia",
+					"label": "Asfiksia berat atau kejang",
+					"kind": "yes_no"
+				},
+				{
+					"id": "jaundice",
+					"label": "Kuning yang mendekati batas transfusi tukar",
+					"kind": "yes_no"
+				},
+				{
+					"id": "other",
+					"label": "Alasan lain",
+					"kind": "text",
+					"optional": true
+				},
+				{
+					"id": "note",
+					"label": "Keterangan",
+					"kind": "long_text",
+					"optional": true
+				}
+			]
+		}
+	],
+	"conclusions": [
+		{
+			"when": {
+				"yes_count": [
+					"preterm",
+					"low_weight",
+					"ventilation",
+					"shock",
+					"anomaly",
+					"asphyxia",
+					"jaundice"
+				],
+				"gte": 1
+			},
+			"label": "Memenuhi kriteria masuk NICU",
+			"level": "high",
+			"advice": "Hubungi dokter penanggung jawab NICU."
+		},
+		{
+			"when": {
+				"otherwise": true
+			},
+			"label": "Tidak memenuhi kriteria pada daftar",
+			"level": "normal"
+		}
+	]
+}

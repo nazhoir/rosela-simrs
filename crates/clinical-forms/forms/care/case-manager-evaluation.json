@@ -1,0 +1,46 @@
+{
+	"code": "case_manager_evaluation",
+	"title": "Evaluasi awal manajer pelayanan pasien",
+	"category": "care",
+	"group": "Manajer pelayanan pasien",
+	"sources": [
+		{
+			"citation": "Standar Akreditasi Rumah Sakit, KMK No. HK.01.07/MENKES/1128/2022, bab Pengkajian Pasien"
+		},
+		{
+			"citation": "Permenkes No. 24 Tahun 2022 tentang Rekam Medis"
+		},
+		{
+			"citation": "Kementerian Kesehatan RI dan Komisi Akreditasi Rumah Sakit. Panduan Praktik Manajer Pelayanan Pasien (MPP). Jakarta: KARS, 2016"
+		}
+	],
+	"sections": [
+		{
+			"title": "Asesmen",
+			"items": [
+				{
+					"id": "assessment",
+					"label": "Asesmen untuk manajemen pelayanan",
+					"kind": "long_text",
+					"hint": "Fisik, fungsional, kognitif, psikososial, dukungan keluarga, finansial dan harapan pasien."
+				},
+				{
+					"id": "problems",
+					"label": "Identifikasi masalah, risiko dan kesempatan",
+					"kind": "long_text"
+				},
+				{
+					"id": "planning",
+					"label": "Perencanaan pelayanan",
+					"kind": "long_text"
+				},
+				{
+					"id": "goal",
+					"label": "Sasaran",
+					"kind": "text",
+					"optional": true
+				}
+			]
+		}
+	]
+}

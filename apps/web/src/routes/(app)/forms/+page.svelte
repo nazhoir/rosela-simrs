@@ -8,7 +8,7 @@
 	import { resolve } from '$app/paths';
 	import { api } from '#lib/api.js';
 	import { downloadCsv, toCsv } from '#lib/browser.js';
-	import { levelTone } from '#lib/clinical-forms.js';
+	import { categories, levelTone } from '#lib/clinical-forms.js';
 	import FormError from '#lib/components/form-error.svelte';
 	import { formatDate, monthStart, sexShort, today } from '#lib/format.js';
 	import { session } from '#lib/session.svelte.js';
@@ -17,6 +17,7 @@
 	const levels = ['normal', 'low', 'moderate', 'high', 'critical'] as const;
 	let from = $state(monthStart());
 	let to = $state(today());
+	let category = $state<(typeof categories)[number]>('screening');
 	let form = $state('');
 	let level = $state('');
 	let forms = $state<Schemas['FormSummary'][]>([]);
@@ -32,7 +33,7 @@
 				params: {
 					path: { facility_id },
 					query: {
-						category: 'screening',
+						category,
 						from,
 						to,
 						form: form || undefined,
@@ -51,13 +52,15 @@
 		return [...new Set(rows.map((r) => r.form))].map((code) => {
 			const mine = rows.filter((r) => r.form === code);
 			const counts = levels.map((l) => mine.find((r) => r.level === l)?.records ?? 0);
+			const none = mine.find((r) => !r.level)?.records ?? 0;
+			counts.push(none);
 			return { title: mine[0]!.title, counts, total: counts.reduce((a, b) => a + b, 0) };
 		});
 	});
 
 	function exportCsv() {
 		downloadCsv(
-			`skrining-${from}-${to}.csv`,
+			`${category}-${from}-${to}.csv`,
 			toCsv([
 				[
 					'Tanggal',
@@ -80,7 +83,7 @@
 					i.unit_name,
 					i.title,
 					i.outcome,
-					t(`form.level.${i.level}`),
+					i.level ? t(`form.level.${i.level}`) : '',
 					i.author_name
 				])
 			])
@@ -91,17 +94,23 @@
 <div>
 	<h1 class="text-2xl font-extrabold">{t('nav.screening')}</h1>
 	<p class="text-sm text-muted-foreground">
-		Skrining yang sudah ditandatangani. Isi skrining dari antrean poli atau rekam medis pasien.
+		Skrining, pengkajian dan formulir lain yang sudah ditandatangani. Isi formulir dari antrean poli
+		atau rekam medis pasien.
 	</p>
 </div>
 
 <div class="flex flex-wrap items-end gap-3 print:hidden">
 	<Field label="Dari" id="from"><Input id="from" type="date" bind:value={from} /></Field>
 	<Field label="Sampai" id="to"><Input id="to" type="date" bind:value={to} /></Field>
+	<Field label="Jenis" id="category">
+		<Select id="category" bind:value={category} onchange={() => (form = '')}>
+			{#each categories as c (c)}<option value={c}>{t(`form.category.${c}`)}</option>{/each}
+		</Select>
+	</Field>
 	<Field label="Formulir" id="form">
 		<Select id="form" bind:value={form}>
-			<option value="">Semua skrining</option>
-			{#each forms.filter((f) => f.category === 'screening') as f (f.code)}
+			<option value="">Semua</option>
+			{#each forms.filter((f) => f.category === category) as f (f.code)}
 				<option value={f.code}>{f.title}</option>
 			{/each}
 		</Select>
@@ -123,9 +132,9 @@
 {#if register}
 	<Card title="Rekap {formatDate(register.from)} sampai {formatDate(register.to)}">
 		<DataTable
-			columns={['Formulir', ...levels.map((l) => t(`form.level.${l}`)), 'Total']}
+			columns={['Formulir', ...levels.map((l) => t(`form.level.${l}`)), 'Tanpa tingkat', 'Total']}
 			rows={recap}
-			empty="Belum ada skrining pada periode ini."
+			empty="Belum ada formulir pada periode ini."
 		>
 			{#snippet row(r)}
 				<Table.Cell class="px-3 py-2">{r.title}</Table.Cell>
@@ -164,7 +173,7 @@
 					</a>
 				</Table.Cell>
 				<Table.Cell class="px-3 py-2">
-					<Badge tone={levelTone(i.level)}>{i.outcome}</Badge>
+					{#if i.level}<Badge tone={levelTone(i.level)}>{i.outcome}</Badge>{/if}
 				</Table.Cell>
 				<Table.Cell class="px-3 py-2">{i.author_name}</Table.Cell>
 			{/snippet}
