@@ -23,6 +23,7 @@ pub mod passkeys;
 pub mod patients;
 pub mod payments;
 pub mod pharmacy;
+pub mod pivot;
 pub mod portal;
 pub mod queue;
 pub mod radiology;

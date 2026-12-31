@@ -1,0 +1,1293 @@
+// SPDX-License-Identifier: AGPL-3.0-or-later
+//! Counts of the records of a facility by any of their properties: visits
+//! per unit and month, drugs per doctor, minutes until a result.
+//!
+//! Every piece of SQL here is a constant of this file. Requests only pick
+//! pieces by name and give values, which are always bound.
+
+use sqlx::{PgConnection, Postgres, QueryBuilder, Row};
+use time::Date;
+use uuid::Uuid;
+
+/// A property to count by.
+#[derive(Debug, Clone, Copy)]
+pub struct Dimension {
+    pub code: &'static str,
+    /// Text, or null when it was not recorded.
+    sql: &'static str,
+    /// The values are codes with a translation under this key.
+    pub labels: Option<&'static str>,
+    /// The values in their order, when there are few.
+    pub values: &'static [&'static str],
+    /// Names a patient.
+    pub personal: bool,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Unit {
+    Count,
+    Quantity,
+    Money,
+    Minutes,
+    Days,
+    Percent,
+}
+
+impl Unit {
+    pub fn as_str(self) -> &'static str {
+        match self {
+            Self::Count => "count",
+            Self::Quantity => "quantity",
+            Self::Money => "money",
+            Self::Minutes => "minutes",
+            Self::Days => "days",
+            Self::Percent => "percent",
+        }
+    }
+}
+
+#[derive(Debug, Clone, Copy)]
+pub struct Measure {
+    pub code: &'static str,
+    sql: &'static str,
+    pub unit: Unit,
+    /// Shows what the facility pays for its drugs.
+    pub cost: bool,
+}
+
+/// Who may count a dataset.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Audience {
+    Statistics,
+    Pharmacy,
+    Finance,
+}
+
+#[derive(Debug, Clone, Copy)]
+pub struct Dataset {
+    pub code: &'static str,
+    from: &'static str,
+    /// The column with the facility of a record.
+    facility: &'static str,
+    /// The calendar day a record counts for.
+    day: &'static str,
+    /// Its time of day, where there is one.
+    at: Option<&'static str>,
+    only: &'static str,
+    dimensions: &'static [&'static [Dimension]],
+    pub measures: &'static [Measure],
+    pub audience: Audience,
+    /// Counting patients by name shows something about their health.
+    pub clinical: bool,
+}
+
+/// Dimensions of time, which every dataset has.
+pub const PERIODS: &[&str] = &["day", "month", "year", "weekday", "hour"];
+
+const YES_NO: &[&str] = &["yes", "no"];
+
+/// Free values.
+const fn text(code: &'static str, sql: &'static str) -> Dimension {
+    Dimension {
+        code,
+        sql,
+        labels: None,
+        values: &[],
+        personal: false,
+    }
+}
+
+/// Codes with a translation.
+const fn coded(
+    code: &'static str,
+    sql: &'static str,
+    labels: &'static str,
+    values: &'static [&'static str],
+) -> Dimension {
+    Dimension {
+        code,
+        sql,
+        labels: Some(labels),
+        values,
+        personal: false,
+    }
+}
+
+const fn measure(code: &'static str, sql: &'static str, unit: Unit) -> Measure {
+    Measure {
+        code,
+        sql,
+        unit,
+        cost: false,
+    }
+}
+
+const fn cost(code: &'static str, sql: &'static str) -> Measure {
+    Measure {
+        code,
+        sql,
+        unit: Unit::Money,
+        cost: true,
+    }
+}
+
+/// Average, middle and slowest tenth of the minutes between two moments.
+macro_rules! minutes {
+    ($prefix:literal, $from:literal, $to:literal) => {
+        [
+            measure(
+                concat!($prefix, "_average"),
+                concat!("avg(extract(epoch FROM ", $to, " - ", $from, ") / 60)"),
+                Unit::Minutes,
+            ),
+            measure(
+                concat!($prefix, "_median"),
+                concat!(
+                    "percentile_cont(0.5) WITHIN GROUP (ORDER BY extract(epoch FROM ",
+                    $to,
+                    " - ",
+                    $from,
+                    ") / 60)"
+                ),
+                Unit::Minutes,
+            ),
+            measure(
+                concat!($prefix, "_p90"),
+                concat!(
+                    "percentile_cont(0.9) WITHIN GROUP (ORDER BY extract(epoch FROM ",
+                    $to,
+                    " - ",
+                    $from,
+                    ") / 60)"
+                ),
+                Unit::Minutes,
+            ),
+        ]
+    };
+}
+
+const PATIENTS: Measure = measure("patients", "count(DISTINCT v.patient_id)", Unit::Count);
+
+// ----- shared dimensions ----------------------------------------------------------
+
+/// Joins for a record with a visit `v`.
+macro_rules! of_visit {
+    ($from:literal) => {
+        concat!(
+            $from,
+            " JOIN patient.patient p ON p.id = v.patient_id
+              JOIN core.unit u ON u.id = v.unit_id
+              JOIN core.facility f ON f.id = v.facility_id
+              LEFT JOIN core.employee doc ON doc.id = v.practitioner_id
+              LEFT JOIN inpatient.admission ad ON ad.visit_id = v.id"
+        )
+    };
+}
+
+/// Groups of the morbidity reports (RL 4).
+const AGE_GROUPS: &[&str] = &[
+    "d0_6", "d7_28", "d29_1y", "y1_4", "y5_14", "y15_24", "y25_44", "y45_64", "y65",
+];
+
+const PATIENT: &[Dimension] = &[
+    coded("sex", "p.sex", "sex", &["male", "female", "unknown"]),
+    coded(
+        "age_group",
+        "CASE WHEN v.visit_date - p.birth_date < 7 THEN 'd0_6'
+              WHEN v.visit_date - p.birth_date < 29 THEN 'd7_28'
+              WHEN age(v.visit_date, p.birth_date) < interval '1 year' THEN 'd29_1y'
+              WHEN age(v.visit_date, p.birth_date) < interval '5 years' THEN 'y1_4'
+              WHEN age(v.visit_date, p.birth_date) < interval '15 years' THEN 'y5_14'
+              WHEN age(v.visit_date, p.birth_date) < interval '25 years' THEN 'y15_24'
+              WHEN age(v.visit_date, p.birth_date) < interval '45 years' THEN 'y25_44'
+              WHEN age(v.visit_date, p.birth_date) < interval '65 years' THEN 'y45_64'
+              ELSE 'y65' END",
+        "report.age",
+        AGE_GROUPS,
+    ),
+    coded(
+        "religion",
+        "p.religion",
+        "religion",
+        &[
+            "islam",
+            "protestant",
+            "catholic",
+            "hindu",
+            "buddhist",
+            "confucian",
+            "other",
+        ],
+    ),
+    coded(
+        "education",
+        "p.education",
+        "education",
+        &[
+            "none",
+            "primary",
+            "junior_high",
+            "senior_high",
+            "diploma",
+            "bachelor",
+            "master",
+            "doctorate",
+        ],
+    ),
+    coded(
+        "marital_status",
+        "p.marital_status",
+        "marital",
+        &["single", "married", "divorced", "widowed"],
+    ),
+    text("occupation", "nullif(initcap(trim(p.occupation)), '')"),
+    text("province", "nullif(initcap(trim(p.province)), '')"),
+    text("regency", "nullif(initcap(trim(p.regency)), '')"),
+    text("district", "nullif(initcap(trim(p.district)), '')"),
+    text("village", "nullif(initcap(trim(p.village)), '')"),
+    coded(
+        "has_nik",
+        "CASE WHEN p.nik IS NULL THEN 'no' ELSE 'yes' END",
+        "report.yes_no",
+        YES_NO,
+    ),
+    Dimension {
+        code: "patient",
+        sql: "p.mrn || ' ' || p.full_name",
+        labels: None,
+        values: &[],
+        personal: true,
+    },
+];
+
+const VISIT: &[Dimension] = &[
+    coded(
+        "care",
+        "CASE WHEN ad.visit_id IS NOT NULL THEN 'inpatient'
+              WHEN u.kind = 'emergency' THEN 'emergency' ELSE 'outpatient' END",
+        "unit.kind",
+        &["outpatient", "emergency", "inpatient"],
+    ),
+    text("unit", "u.name"),
+    text("doctor", "doc.full_name"),
+    coded("payer", "v.payer", "payer", &["self_pay", "bpjs"]),
+];
+
+// ----- diseases -------------------------------------------------------------------
+
+/// Chapters of ICD-10 by their range of codes.
+const CHAPTER: &str = "CASE
+    WHEN d.code < 'C' THEN 'A00-B99' WHEN d.code < 'D50' THEN 'C00-D48'
+    WHEN d.code < 'E' THEN 'D50-D89' WHEN d.code < 'F' THEN 'E00-E90'
+    WHEN d.code < 'G' THEN 'F00-F99' WHEN d.code < 'H' THEN 'G00-G99'
+    WHEN d.code < 'H60' THEN 'H00-H59' WHEN d.code < 'I' THEN 'H60-H95'
+    WHEN d.code < 'J' THEN 'I00-I99' WHEN d.code < 'K' THEN 'J00-J99'
+    WHEN d.code < 'L' THEN 'K00-K93' WHEN d.code < 'M' THEN 'L00-L99'
+    WHEN d.code < 'N' THEN 'M00-M99' WHEN d.code < 'O' THEN 'N00-N99'
+    WHEN d.code < 'P' THEN 'O00-O99' WHEN d.code < 'Q' THEN 'P00-P96'
+    WHEN d.code < 'R' THEN 'Q00-Q99' WHEN d.code < 'S' THEN 'R00-R99'
+    WHEN d.code < 'U' THEN 'S00-T98' WHEN d.code < 'V' THEN 'U00-U99'
+    WHEN d.code < 'Z' THEN 'V01-Y98' ELSE 'Z00-Z99' END";
+const CHAPTERS: &[&str] = &[
+    "A00-B99", "C00-D48", "D50-D89", "E00-E90", "F00-F99", "G00-G99", "H00-H59", "H60-H95",
+    "I00-I99", "J00-J99", "K00-K93", "L00-L99", "M00-M99", "N00-N99", "O00-O99", "P00-P96",
+    "Q00-Q99", "R00-R99", "S00-T98", "U00-U99", "V01-Y98", "Z00-Z99",
+];
+
+/// Communicable, noncommunicable and injury after the cause groups of the
+/// WHO Global Health Estimates (WHO methods and data sources for
+/// country-level causes of death 2000-2021, annex table A).
+const DISEASE_KIND: &str = "CASE
+    WHEN d.code < 'C' OR d.code BETWEEN 'G00' AND 'G04.99' OR d.code LIKE 'G14%'
+      OR d.code BETWEEN 'H65' AND 'H66.99' OR d.code BETWEEN 'J00' AND 'J22.99'
+      OR d.code BETWEEN 'N70' AND 'N73.99' OR d.code LIKE 'P23%'
+      OR d.code LIKE 'P37.3%' OR d.code LIKE 'P37.4%' OR d.code LIKE 'U04%'
+      OR d.code LIKE 'U07%' OR d.code LIKE 'U09%' OR d.code LIKE 'U10%' THEN 'communicable'
+    WHEN d.code BETWEEN 'O00' AND 'P96.99' THEN 'maternal_perinatal'
+    WHEN d.code BETWEEN 'D50' AND 'D53.99' OR d.code LIKE 'D64.9%'
+      OR d.code BETWEEN 'E00' AND 'E02.99' OR d.code BETWEEN 'E40' AND 'E46.99'
+      OR d.code BETWEEN 'E50' AND 'E64.99' THEN 'nutritional'
+    WHEN d.code BETWEEN 'S' AND 'T98.99' OR d.code BETWEEN 'V' AND 'Y98.99' THEN 'injury'
+    WHEN d.code BETWEEN 'R' AND 'R99.99' OR d.code >= 'U' THEN 'other'
+    ELSE 'noncommunicable' END";
+
+/// Diseases that are watched or reported, by ICD-10 code. A diagnosis is a
+/// signal here, not yet a confirmed case.
+const WATCHED: &str = "CASE
+    WHEN d.code LIKE 'A00%' THEN 'cholera'
+    WHEN d.code LIKE 'A01%' THEN 'typhoid'
+    WHEN d.code LIKE 'A03%' OR d.code LIKE 'A06.0%' THEN 'dysentery'
+    WHEN d.code LIKE 'A09%' THEN 'diarrhoea'
+    WHEN d.code BETWEEN 'A15' AND 'A19.99' THEN 'tuberculosis'
+    WHEN d.code LIKE 'A22%' THEN 'anthrax'
+    WHEN d.code LIKE 'A27%' THEN 'leptospirosis'
+    WHEN d.code LIKE 'A30%' THEN 'leprosy'
+    WHEN d.code LIKE 'A33%' THEN 'neonatal_tetanus'
+    WHEN d.code LIKE 'A34%' OR d.code LIKE 'A35%' THEN 'tetanus'
+    WHEN d.code LIKE 'A36%' THEN 'diphtheria'
+    WHEN d.code LIKE 'A37%' THEN 'pertussis'
+    WHEN d.code LIKE 'A80%' OR d.code LIKE 'G61.0%' OR d.code LIKE 'G82.0%' THEN 'acute_flaccid_paralysis'
+    WHEN d.code LIKE 'A82%' OR d.code LIKE 'Z20.3%' THEN 'rabies'
+    WHEN d.code BETWEEN 'A83' AND 'A87.99' OR d.code BETWEEN 'G00' AND 'G05.99' THEN 'encephalitis'
+    WHEN d.code LIKE 'A90%' OR d.code LIKE 'A91%' OR d.code LIKE 'A97%' THEN 'dengue'
+    WHEN d.code LIKE 'A92.0%' THEN 'chikungunya'
+    WHEN d.code LIKE 'B05%' THEN 'measles'
+    WHEN d.code LIKE 'B06%' OR d.code LIKE 'P35.0%' THEN 'rubella'
+    WHEN d.code LIKE 'B08.4%' THEN 'hand_foot_mouth'
+    WHEN d.code BETWEEN 'B15' AND 'B19.99' OR d.code LIKE 'R17%' THEN 'hepatitis'
+    WHEN d.code BETWEEN 'B20' AND 'B24.99' THEN 'hiv'
+    WHEN d.code BETWEEN 'B50' AND 'B54.99' THEN 'malaria'
+    WHEN d.code LIKE 'B74%' THEN 'filariasis'
+    WHEN d.code LIKE 'J09%' THEN 'avian_influenza'
+    WHEN d.code LIKE 'J10%' OR d.code LIKE 'J11%' THEN 'influenza'
+    WHEN d.code BETWEEN 'J12' AND 'J18.99' THEN 'pneumonia'
+    WHEN d.code LIKE 'U07.1%' OR d.code LIKE 'U07.2%' THEN 'covid19' END";
+const WATCHED_CODES: &[&str] = &[
+    "acute_flaccid_paralysis",
+    "anthrax",
+    "avian_influenza",
+    "chikungunya",
+    "cholera",
+    "covid19",
+    "dengue",
+    "diarrhoea",
+    "diphtheria",
+    "dysentery",
+    "encephalitis",
+    "filariasis",
+    "hand_foot_mouth",
+    "hepatitis",
+    "hiv",
+    "influenza",
+    "leprosy",
+    "leptospirosis",
+    "malaria",
+    "measles",
+    "neonatal_tetanus",
+    "pertussis",
+    "pneumonia",
+    "rabies",
+    "rubella",
+    "tetanus",
+    "tuberculosis",
+    "typhoid",
+];
+
+// ----- datasets -------------------------------------------------------------------
+
+/// Where a patient stays, or stayed last.
+macro_rules! of_stay {
+    ($from:literal) => {
+        concat!(
+            of_visit!($from),
+            " LEFT JOIN LATERAL (
+                  SELECT w.name AS ward, r.name AS room, s.care_class
+                  FROM inpatient.bed_stay s
+                  JOIN inpatient.bed b ON b.id = s.bed_id
+                  JOIN inpatient.room r ON r.id = b.room_id
+                  JOIN core.unit w ON w.id = r.unit_id
+                  WHERE s.visit_id = v.id ORDER BY s.started_at DESC LIMIT 1) stay ON true
+              LEFT JOIN core.employee att ON att.id = ad.attending_id
+              LEFT JOIN visit.visit ov ON ov.id = ad.origin_visit_id
+              LEFT JOIN core.unit ou ON ou.id = ov.unit_id
+              LEFT JOIN core.employee od ON od.id = ov.practitioner_id"
+        )
+    };
+}
+
+const STAY: &[Dimension] = &[
+    text("ward", "stay.ward"),
+    text("room", "stay.room"),
+    coded(
+        "care_class",
+        "stay.care_class",
+        "care_class",
+        &[
+            "vvip",
+            "vip",
+            "class_1",
+            "class_2",
+            "class_3",
+            "icu",
+            "iccu",
+            "nicu",
+            "picu",
+            "hcu",
+            "isolation",
+        ],
+    ),
+    text("attending", "att.full_name"),
+    coded(
+        "origin",
+        "ad.origin",
+        "admission.origin",
+        &["emergency", "outpatient", "direct"],
+    ),
+    text("origin_unit", "ou.name"),
+    text("origin_doctor", "od.full_name"),
+    coded("payer", "v.payer", "payer", &["self_pay", "bpjs"]),
+    coded(
+        "discharge_kind",
+        "ad.discharge_kind",
+        "discharge.kind",
+        &[
+            "on_advice",
+            "against_advice",
+            "referred",
+            "absconded",
+            "died",
+        ],
+    ),
+    coded(
+        "discharge_condition",
+        "ad.discharge_condition",
+        "discharge.condition",
+        &["recovered", "improved", "not_improved", "died"],
+    ),
+];
+
+const LENGTH_OF_STAY: &str = "avg(greatest(1,
+    (coalesce(ad.discharged_at, now()) AT TIME ZONE f.time_zone)::date
+    - (ad.admitted_at AT TIME ZONE f.time_zone)::date))";
+
+const VISIT_ONLY: &[Dimension] = &[
+    coded(
+        "returning",
+        "CASE WHEN EXISTS (SELECT FROM visit.visit e
+             WHERE e.patient_id = v.patient_id AND e.facility_id = v.facility_id
+               AND e.status <> 'cancelled' AND (e.visit_date, e.registered_at, e.id)
+                   < (v.visit_date, v.registered_at, v.id)) THEN 'yes' ELSE 'no' END",
+        "report.returning",
+        YES_NO,
+    ),
+    coded(
+        "status",
+        "v.status",
+        "visit.status",
+        &[
+            "waiting",
+            "ready",
+            "called",
+            "in_exam",
+            "finished",
+            "skipped",
+            "cancelled",
+        ],
+    ),
+    coded(
+        "source",
+        "v.source",
+        "visit.source",
+        &["desk", "kiosk", "mobile_jkn", "import"],
+    ),
+    text("cancelled_reason", "nullif(trim(v.cancelled_reason), '')"),
+    text(
+        "registered_by",
+        "(SELECT a.display_name FROM iam.user_account a WHERE a.id = v.registered_by)",
+    ),
+    coded(
+        "has_note",
+        "CASE WHEN EXISTS (SELECT FROM emr.progress_note n
+             WHERE n.visit_id = v.id AND n.status = 'signed') THEN 'yes' ELSE 'no' END",
+        "report.yes_no",
+        YES_NO,
+    ),
+    coded(
+        "has_diagnosis",
+        "CASE WHEN EXISTS (SELECT FROM emr.diagnosis d
+             WHERE d.visit_id = v.id AND d.removed_at IS NULL) THEN 'yes' ELSE 'no' END",
+        "report.yes_no",
+        YES_NO,
+    ),
+];
+
+const ARRIVAL: &[Dimension] = &[
+    coded(
+        "arrival_mode",
+        "er.arrival_mode",
+        "emergency.mode",
+        &["walk_in", "ambulance", "referral", "police", "other"],
+    ),
+    text("referred_from", "nullif(trim(er.referred_from), '')"),
+    coded(
+        "case_kind",
+        "er.case_kind",
+        "emergency.case",
+        &["trauma", "non_trauma"],
+    ),
+    coded(
+        "triage",
+        "er.triage_level::text",
+        "emergency.triage",
+        &["1", "2", "3", "4", "5"],
+    ),
+    coded(
+        "disposition",
+        "er.disposition",
+        "emergency.disposition",
+        &[
+            "discharged",
+            "admitted",
+            "referred",
+            "against_advice",
+            "left_unseen",
+            "died",
+            "dead_on_arrival",
+        ],
+    ),
+];
+
+const WAIT: [Measure; 3] = minutes!("wait", "v.registered_at", "v.exam_started_at");
+const EXAM: [Measure; 3] = minutes!("exam", "v.exam_started_at", "v.finished_at");
+const WHOLE: [Measure; 3] = minutes!("whole", "v.registered_at", "v.finished_at");
+const LAB: [Measure; 3] = minutes!("result", "o.ordered_at", "o.validated_at");
+const LAB_WORK: [Measure; 3] = minutes!("work", "o.collected_at", "o.validated_at");
+const RAD: [Measure; 3] = minutes!("result", "o.ordered_at", "rep.reported_at");
+const RAD_WAIT: [Measure; 3] = minutes!("wait", "o.ordered_at", "o.performed_at");
+const DRUG: [Measure; 3] = minutes!("wait", "rx.submitted_at", "ds.dispensed_at");
+const SURGERY: [Measure; 3] = minutes!("surgery", "b.started_at", "b.ended_at");
+
+pub const DATASETS: &[Dataset] = &[
+    Dataset {
+        code: "visits",
+        from: of_visit!("visit.visit v LEFT JOIN emergency.arrival er ON er.visit_id = v.id"),
+        facility: "v.facility_id",
+        day: "v.visit_date",
+        at: Some("v.registered_at"),
+        only: "true",
+        dimensions: &[VISIT, VISIT_ONLY, ARRIVAL, PATIENT],
+        measures: &[
+            measure("visits", "count(*)", Unit::Count),
+            PATIENTS,
+            WAIT[0],
+            WAIT[1],
+            WAIT[2],
+            EXAM[0],
+            EXAM[1],
+            EXAM[2],
+            WHOLE[0],
+            WHOLE[1],
+            WHOLE[2],
+        ],
+        audience: Audience::Statistics,
+        clinical: true,
+    },
+    Dataset {
+        code: "admissions",
+        from: of_stay!("visit.visit v"),
+        facility: "ad.facility_id",
+        day: "(ad.admitted_at AT TIME ZONE f.time_zone)::date",
+        at: Some("ad.admitted_at"),
+        only: "v.status <> 'cancelled'",
+        dimensions: &[STAY, PATIENT],
+        measures: &[
+            measure("admissions", "count(*)", Unit::Count),
+            PATIENTS,
+            measure("stay_average", LENGTH_OF_STAY, Unit::Days),
+        ],
+        audience: Audience::Statistics,
+        clinical: true,
+    },
+    Dataset {
+        code: "discharges",
+        from: of_stay!("visit.visit v"),
+        facility: "ad.facility_id",
+        day: "(ad.discharged_at AT TIME ZONE f.time_zone)::date",
+        at: Some("ad.discharged_at"),
+        only: "ad.discharged_at IS NOT NULL",
+        dimensions: &[STAY, PATIENT],
+        measures: &[
+            measure("discharges", "count(*)", Unit::Count),
+            PATIENTS,
+            measure("stay_average", LENGTH_OF_STAY, Unit::Days),
+            measure(
+                "deaths",
+                "count(*) FILTER (WHERE ad.discharge_condition = 'died')",
+                Unit::Count,
+            ),
+            measure(
+                "death_rate",
+                "100.0 * count(*) FILTER (WHERE ad.discharge_condition = 'died')
+                 / nullif(count(*), 0)",
+                Unit::Percent,
+            ),
+        ],
+        audience: Audience::Statistics,
+        clinical: true,
+    },
+    Dataset {
+        code: "diagnoses",
+        from: of_visit!("emr.diagnosis d JOIN visit.visit v ON v.id = d.visit_id"),
+        facility: "d.facility_id",
+        day: "v.visit_date",
+        at: Some("d.recorded_at"),
+        only: "d.removed_at IS NULL AND v.status <> 'cancelled'",
+        dimensions: &[
+            &[
+                text("diagnosis", "d.code || ' ' || d.display"),
+                text("category", "left(d.code, 3)"),
+                coded("chapter", CHAPTER, "report.icd_chapter", CHAPTERS),
+                coded(
+                    "disease_kind",
+                    DISEASE_KIND,
+                    "report.disease_kind",
+                    &[
+                        "communicable",
+                        "noncommunicable",
+                        "maternal_perinatal",
+                        "nutritional",
+                        "injury",
+                        "other",
+                    ],
+                ),
+                coded("watched", WATCHED, "report.watched", WATCHED_CODES),
+                coded(
+                    "diagnosis_kind",
+                    "d.kind",
+                    "diagnosis.kind",
+                    &["primary", "secondary"],
+                ),
+                coded(
+                    "case_status",
+                    "d.case_status",
+                    "diagnosis.case",
+                    &["new", "old"],
+                ),
+            ],
+            VISIT,
+            PATIENT,
+        ],
+        measures: &[measure("cases", "count(*)", Unit::Count), PATIENTS],
+        audience: Audience::Statistics,
+        clinical: true,
+    },
+    Dataset {
+        code: "procedures",
+        from: of_visit!(
+            "emr.procedure pr JOIN visit.visit v ON v.id = pr.visit_id
+             LEFT JOIN core.tariff pt ON pt.id = pr.tariff_id
+             LEFT JOIN LATERAL (
+                 SELECT sum(l.amount) AS amount FROM billing.invoice_line l
+                 JOIN billing.invoice i ON i.id = l.invoice_id AND i.status <> 'void'
+                 WHERE l.source_id = pr.id AND l.kind = 'procedure'
+                   AND l.removed_at IS NULL) bill ON true"
+        ),
+        facility: "pr.facility_id",
+        day: "(pr.recorded_at AT TIME ZONE f.time_zone)::date",
+        at: Some("pr.recorded_at"),
+        only: "pr.removed_at IS NULL AND v.status <> 'cancelled'",
+        dimensions: &[
+            &[
+                text("procedure", "coalesce(pr.code || ' ', '') || pr.display"),
+                text("tariff", "pt.name"),
+                text(
+                    "recorded_by",
+                    "(SELECT a.display_name FROM iam.user_account a WHERE a.id = pr.recorded_by)",
+                ),
+            ],
+            VISIT,
+            PATIENT,
+        ],
+        measures: &[
+            measure("procedures", "sum(pr.quantity)", Unit::Count),
+            PATIENTS,
+            measure("billed", "sum(bill.amount)", Unit::Money),
+        ],
+        audience: Audience::Statistics,
+        clinical: true,
+    },
+    Dataset {
+        code: "surgeries",
+        from: of_visit!(
+            "surgery.booking b JOIN visit.visit v ON v.id = b.visit_id
+             JOIN surgery.theatre th ON th.id = b.theatre_id
+             LEFT JOIN core.employee sg ON sg.id = b.surgeon_id
+             LEFT JOIN core.employee an ON an.id = b.anaesthetist_id
+             LEFT JOIN LATERAL (SELECT count(*) AS done FROM surgery.checklist k
+                 WHERE k.booking_id = b.id) safe ON true"
+        ),
+        facility: "b.facility_id",
+        day: "(coalesce(b.started_at, b.scheduled_at) AT TIME ZONE f.time_zone)::date",
+        at: Some("coalesce(b.started_at, b.scheduled_at)"),
+        only: "true",
+        dimensions: &[
+            &[
+                text("operation", "b.planned_procedure"),
+                text("surgeon", "sg.full_name"),
+                text("anaesthetist", "an.full_name"),
+                text("theatre", "th.name"),
+                coded(
+                    "urgency",
+                    "b.urgency",
+                    "surgery.urgency",
+                    &["elective", "urgent", "emergency"],
+                ),
+                coded(
+                    "anaesthesia",
+                    "b.anaesthesia",
+                    "surgery.anaesthesia",
+                    &["general", "regional", "local", "sedation"],
+                ),
+                text("asa", "'ASA ' || b.asa_class"),
+                coded(
+                    "surgery_status",
+                    "b.status",
+                    "surgery.status",
+                    &["scheduled", "in_progress", "completed", "cancelled"],
+                ),
+            ],
+            VISIT,
+            PATIENT,
+        ],
+        measures: &[
+            measure("surgeries", "count(*)", Unit::Count),
+            PATIENTS,
+            SURGERY[0],
+            SURGERY[1],
+            SURGERY[2],
+            measure(
+                "checklist_rate",
+                "100.0 * count(*) FILTER (WHERE b.status = 'completed' AND safe.done = 3)
+                 / nullif(count(*) FILTER (WHERE b.status = 'completed'), 0)",
+                Unit::Percent,
+            ),
+        ],
+        audience: Audience::Statistics,
+        clinical: true,
+    },
+    Dataset {
+        code: "laboratory",
+        from: of_visit!(
+            "lab.order_item i JOIN lab.\"order\" o ON o.id = i.order_id
+             JOIN visit.visit v ON v.id = o.visit_id
+             LEFT JOIN iam.user_employee ue ON ue.user_id = o.ordered_by AND ue.facility_id = o.facility_id
+             LEFT JOIN core.employee req ON req.id = ue.employee_id"
+        ),
+        facility: "o.facility_id",
+        day: "(o.ordered_at AT TIME ZONE f.time_zone)::date",
+        at: Some("o.ordered_at"),
+        only: "true",
+        dimensions: &[
+            &[
+                text("test", "i.test_name"),
+                text("section", "nullif(trim(i.section), '')"),
+                text("requested_by", "req.full_name"),
+                coded(
+                    "priority",
+                    "o.priority",
+                    "lab.priority",
+                    &["routine", "urgent"],
+                ),
+                coded(
+                    "order_status",
+                    "o.status",
+                    "lab.status",
+                    &["ordered", "collected", "resulted", "validated", "cancelled"],
+                ),
+            ],
+            VISIT,
+            PATIENT,
+        ],
+        measures: &[
+            measure("tests", "count(*)", Unit::Count),
+            measure("orders", "count(DISTINCT o.id)", Unit::Count),
+            PATIENTS,
+            LAB[0],
+            LAB[1],
+            LAB[2],
+            LAB_WORK[0],
+            LAB_WORK[1],
+            LAB_WORK[2],
+        ],
+        audience: Audience::Statistics,
+        clinical: true,
+    },
+    Dataset {
+        code: "radiology",
+        from: of_visit!(
+            "radiology.\"order\" o JOIN visit.visit v ON v.id = o.visit_id
+             LEFT JOIN iam.user_employee ue ON ue.user_id = o.ordered_by AND ue.facility_id = o.facility_id
+             LEFT JOIN core.employee req ON req.id = ue.employee_id
+             LEFT JOIN LATERAL (SELECT min(r.reported_at) AS reported_at
+                 FROM radiology.report r WHERE r.order_id = o.id) rep ON true"
+        ),
+        facility: "o.facility_id",
+        day: "(o.ordered_at AT TIME ZONE f.time_zone)::date",
+        at: Some("o.ordered_at"),
+        only: "true",
+        dimensions: &[
+            &[
+                text("exam", "o.exam_name"),
+                text("modality", "o.modality"),
+                text("body_part", "nullif(trim(o.body_part), '')"),
+                text("requested_by", "req.full_name"),
+                coded(
+                    "priority",
+                    "o.priority",
+                    "lab.priority",
+                    &["routine", "urgent"],
+                ),
+                coded(
+                    "order_status",
+                    "o.status",
+                    "radiology.status",
+                    &["ordered", "performed", "reported", "cancelled"],
+                ),
+            ],
+            VISIT,
+            PATIENT,
+        ],
+        measures: &[
+            measure("exams", "count(*)", Unit::Count),
+            PATIENTS,
+            RAD_WAIT[0],
+            RAD_WAIT[1],
+            RAD_WAIT[2],
+            RAD[0],
+            RAD[1],
+            RAD[2],
+        ],
+        audience: Audience::Statistics,
+        clinical: true,
+    },
+    Dataset {
+        code: "drugs",
+        from: of_visit!(
+            "pharmacy.dispense_item it JOIN pharmacy.dispense ds ON ds.id = it.dispense_id
+             JOIN visit.visit v ON v.id = ds.visit_id
+             JOIN emr.prescription rx ON rx.id = ds.prescription_id
+             LEFT JOIN pharmacy.drug dr ON dr.id = it.drug_id
+             LEFT JOIN iam.user_employee ue ON ue.user_id = rx.prescriber_id AND ue.facility_id = rx.facility_id
+             LEFT JOIN core.employee req ON req.id = ue.employee_id
+             LEFT JOIN LATERAL (
+                 SELECT sum(b.quantity * c.unit_cost) AS cost
+                 FROM pharmacy.dispense_batch b
+                 LEFT JOIN LATERAL (
+                     SELECT sum(ri.quantity * ri.unit_cost) / nullif(sum(ri.quantity), 0)
+                         AS unit_cost
+                     FROM pharmacy.receipt_item ri WHERE ri.batch_id = b.batch_id) c ON true
+                 WHERE b.dispense_item_id = it.id) spent ON true"
+        ),
+        facility: "ds.facility_id",
+        day: "(ds.dispensed_at AT TIME ZONE f.time_zone)::date",
+        at: Some("ds.dispensed_at"),
+        only: "true",
+        dimensions: &[
+            &[
+                text("drug", "it.drug_name"),
+                text("generic", "nullif(trim(dr.generic_name), '')"),
+                coded(
+                    "form",
+                    "dr.form",
+                    "drug.form",
+                    &[
+                        "tablet",
+                        "capsule",
+                        "syrup",
+                        "suspension",
+                        "injection",
+                        "infusion",
+                        "cream",
+                        "ointment",
+                        "drops",
+                        "inhaler",
+                        "suppository",
+                        "powder",
+                        "other",
+                    ],
+                ),
+                text("requested_by", "req.full_name"),
+            ],
+            VISIT,
+            PATIENT,
+        ],
+        measures: &[
+            measure("quantity", "sum(it.quantity)", Unit::Quantity),
+            measure("lines", "count(*)", Unit::Count),
+            measure(
+                "prescriptions",
+                "count(DISTINCT ds.prescription_id)",
+                Unit::Count,
+            ),
+            PATIENTS,
+            measure("sales", "sum(it.quantity * it.unit_price)", Unit::Money),
+            cost("cost", "sum(spent.cost)"),
+            cost(
+                "margin",
+                "sum(it.quantity * it.unit_price) FILTER (WHERE spent.cost IS NOT NULL)
+                 - sum(spent.cost)",
+            ),
+            DRUG[0],
+            DRUG[1],
+            DRUG[2],
+        ],
+        audience: Audience::Pharmacy,
+        clinical: true,
+    },
+    Dataset {
+        code: "stock",
+        from: "pharmacy.stock_movement m
+               JOIN core.facility f ON f.id = m.facility_id
+               JOIN pharmacy.drug dr ON dr.id = m.drug_id
+               JOIN pharmacy.store st ON st.id = m.store_id",
+        facility: "m.facility_id",
+        day: "(m.created_at AT TIME ZONE f.time_zone)::date",
+        at: Some("m.created_at"),
+        only: "true",
+        dimensions: &[&[
+            text("drug", "dr.name"),
+            text("store", "st.name"),
+            coded(
+                "movement",
+                "m.kind",
+                "movement.kind",
+                &["receipt", "transfer_out", "transfer_in", "dispense", "adjustment"],
+            ),
+            text(
+                "recorded_by",
+                "(SELECT a.display_name FROM iam.user_account a WHERE a.id = m.created_by)",
+            ),
+        ]],
+        measures: &[
+            measure(
+                "quantity_in",
+                "coalesce(sum(m.quantity) FILTER (WHERE m.quantity > 0), 0)",
+                Unit::Quantity,
+            ),
+            measure(
+                "quantity_out",
+                "coalesce(-sum(m.quantity) FILTER (WHERE m.quantity < 0), 0)",
+                Unit::Quantity,
+            ),
+            measure("quantity_net", "sum(m.quantity)", Unit::Quantity),
+        ],
+        audience: Audience::Pharmacy,
+        clinical: false,
+    },
+    Dataset {
+        code: "purchases",
+        from: "pharmacy.receipt_item ri JOIN pharmacy.receipt rc ON rc.id = ri.receipt_id
+               JOIN core.facility f ON f.id = ri.facility_id
+               JOIN pharmacy.drug dr ON dr.id = ri.drug_id
+               JOIN pharmacy.store st ON st.id = rc.store_id
+               LEFT JOIN pharmacy.supplier su ON su.id = rc.supplier_id",
+        facility: "ri.facility_id",
+        day: "(rc.received_at AT TIME ZONE f.time_zone)::date",
+        at: Some("rc.received_at"),
+        only: "true",
+        dimensions: &[&[
+            text("drug", "dr.name"),
+            text("supplier", "su.name"),
+            text("store", "st.name"),
+            text("document", "rc.number"),
+        ]],
+        measures: &[
+            measure("quantity", "sum(ri.quantity)", Unit::Quantity),
+            measure("documents", "count(DISTINCT rc.id)", Unit::Count),
+            cost("cost", "sum(ri.quantity * ri.unit_cost)"),
+        ],
+        audience: Audience::Pharmacy,
+        clinical: false,
+    },
+    Dataset {
+        code: "income",
+        from: of_visit!(
+            "billing.invoice_line l JOIN billing.invoice inv ON inv.id = l.invoice_id
+             JOIN visit.visit v ON v.id = inv.visit_id"
+        ),
+        facility: "l.facility_id",
+        day: "(coalesce(inv.paid_at, inv.created_at) AT TIME ZONE f.time_zone)::date",
+        at: Some("coalesce(inv.paid_at, inv.created_at)"),
+        only: "l.removed_at IS NULL AND inv.status <> 'void'",
+        dimensions: &[
+            &[
+                coded(
+                    "line",
+                    "l.kind",
+                    "line.kind",
+                    &[
+                        "registration",
+                        "consultation",
+                        "procedure",
+                        "drug",
+                        "laboratory",
+                        "radiology",
+                        "room",
+                        "doctor_visit",
+                        "surgery",
+                    ],
+                ),
+                text("item", "l.description"),
+                coded(
+                    "invoice_status",
+                    "inv.status",
+                    "invoice.status",
+                    &["open", "paid"],
+                ),
+                text("invoice", "inv.number"),
+            ],
+            VISIT,
+            PATIENT,
+        ],
+        measures: &[
+            measure("amount", "sum(l.amount)", Unit::Money),
+            measure("quantity", "sum(l.quantity)", Unit::Quantity),
+            measure("invoices", "count(DISTINCT inv.id)", Unit::Count),
+            PATIENTS,
+        ],
+        audience: Audience::Finance,
+        clinical: false,
+    },
+    Dataset {
+        code: "payments",
+        from: of_visit!(
+            "billing.payment py JOIN billing.invoice inv ON inv.id = py.invoice_id
+             JOIN visit.visit v ON v.id = inv.visit_id"
+        ),
+        facility: "py.facility_id",
+        day: "(py.received_at AT TIME ZONE f.time_zone)::date",
+        at: Some("py.received_at"),
+        only: "inv.status <> 'void'",
+        dimensions: &[
+            &[
+                coded(
+                    "method",
+                    "py.method",
+                    "payment.method",
+                    &["cash", "edc", "bpjs", "virtual_account", "qris"],
+                ),
+                text(
+                    "recorded_by",
+                    "(SELECT a.display_name FROM iam.user_account a WHERE a.id = py.received_by)",
+                ),
+                text("invoice", "inv.number"),
+            ],
+            VISIT,
+            PATIENT,
+        ],
+        measures: &[
+            measure("amount", "sum(py.amount)", Unit::Money),
+            measure("payments", "count(*)", Unit::Count),
+            PATIENTS,
+        ],
+        audience: Audience::Finance,
+        clinical: false,
+    },
+    Dataset {
+        code: "meals",
+        from: of_stay!(
+            "nutrition.meal me JOIN visit.visit v ON v.id = me.visit_id
+             LEFT JOIN nutrition.diet di ON di.id = me.diet_id"
+        ),
+        facility: "me.facility_id",
+        day: "me.day",
+        at: None,
+        only: "true",
+        dimensions: &[
+            &[
+                text("diet", "di.name"),
+                coded(
+                    "diet_kind",
+                    "di.kind",
+                    "diet.kind",
+                    &["regular", "soft", "liquid", "therapeutic", "nil_by_mouth"],
+                ),
+                coded("meal", "me.meal", "meal", &["breakfast", "lunch", "dinner"]),
+                coded(
+                    "meal_status",
+                    "me.status",
+                    "meal.status",
+                    &["served", "refused", "not_served"],
+                ),
+                coded(
+                    "intake",
+                    "me.intake",
+                    "meal.intake",
+                    &["none", "quarter", "half", "three_quarters", "all"],
+                ),
+            ],
+            STAY,
+            PATIENT,
+        ],
+        measures: &[measure("meals", "count(*)", Unit::Count), PATIENTS],
+        audience: Audience::Statistics,
+        clinical: true,
+    },
+];
+
+pub fn dataset(code: &str) -> Option<&'static Dataset> {
+    DATASETS.iter().find(|d| d.code == code)
+}
+
+impl Dataset {
+    pub fn dimensions(&self) -> impl Iterator<Item = &'static Dimension> + use<> {
+        self.dimensions.iter().flat_map(|d| d.iter())
+    }
+
+    pub fn dimension(&self, code: &str) -> Option<&'static Dimension> {
+        self.dimensions().find(|d| d.code == code)
+    }
+
+    pub fn measure(&self, code: &str) -> Option<&'static Measure> {
+        self.measures.iter().find(|m| m.code == code)
+    }
+
+    pub fn periods(&self) -> impl Iterator<Item = &'static str> + use<> {
+        let timed = self.at.is_some();
+        PERIODS
+            .iter()
+            .copied()
+            .filter(move |p| timed || *p != "hour")
+    }
+
+    /// The SQL of a dimension or period, if the dataset has it.
+    fn expression(&self, code: &str) -> Option<String> {
+        if let Some(d) = self.dimension(code) {
+            return Some(d.sql.to_owned());
+        }
+        let day = self.day;
+        Some(match code {
+            "day" => format!("to_char({day}, 'YYYY-MM-DD')"),
+            "month" => format!("to_char({day}, 'YYYY-MM')"),
+            "year" => format!("to_char({day}, 'YYYY')"),
+            "weekday" => format!("extract(isodow FROM {day})::int::text"),
+            "hour" => format!("to_char({} AT TIME ZONE f.time_zone, 'HH24')", self.at?),
+            _ => return None,
+        })
+    }
+}
+
+/// How long the database may work on one report.
+const TIMEOUT: &str = "SET LOCAL statement_timeout = '30s'";
+/// `query_canceled`, which is what a timeout reports.
+const CANCELED: &str = "57014";
+
+/// What to count. Every name must be known to the dataset.
+#[derive(Debug)]
+pub struct Request<'a> {
+    pub dataset: &'static Dataset,
+    pub from: Date,
+    pub to: Date,
+    pub rows: &'a [String],
+    pub column: Option<&'a str>,
+    pub measures: &'a [&'static Measure],
+    /// Only records with one of these values; `None` for not recorded.
+    pub filters: &'a [(String, Vec<Option<String>>)],
+    /// Most groups to read.
+    pub limit: i64,
+}
+
+/// One group with its measures. A dimension it is a total over is `None`.
+#[derive(Debug, Clone)]
+pub struct Cell {
+    /// The values of the rows, unless this is a total over all rows.
+    pub row: Option<Vec<Option<String>>>,
+    /// The value of the column, unless this is a total over all columns.
+    pub column: Option<Option<String>>,
+    pub values: Vec<Option<f64>>,
+}
+
+/// Counts, with the totals of rows, columns and everything worked out by
+/// the database, so that averages and distinct patients are right there too.
+/// `None` when it takes too long. Run it in a transaction of its own.
+pub async fn count(
+    c: &mut PgConnection,
+    facility_id: Uuid,
+    r: &Request<'_>,
+) -> sqlx::Result<Option<Vec<Cell>>> {
+    sqlx::query(TIMEOUT).execute(&mut *c).await?;
+    let expression = |code: &str| {
+        r.dataset
+            .expression(code)
+            .ok_or_else(|| sqlx::Error::ColumnNotFound(code.to_owned()))
+    };
+    let mut q = QueryBuilder::<Postgres>::new("SELECT ");
+    // Groups are formed over the expressions themselves, because the
+    // measures read the records behind them.
+    let keys: Vec<String> = r
+        .rows
+        .iter()
+        .map(|code| expression(code))
+        .collect::<Result<_, _>>()?;
+    let column = r.column.map(expression).transpose()?;
+    for (n, k) in keys.iter().enumerate() {
+        q.push(format!("({k})::text AS r{n}, "));
+    }
+    let first = keys.first();
+    match first {
+        Some(k) => q.push(format!("grouping({k}) AS all_rows, ")),
+        None => q.push("0 AS all_rows, "),
+    };
+    match &column {
+        Some(k) => q.push(format!("({k})::text AS col, grouping({k}) AS all_columns")),
+        None => q.push("NULL::text AS col, 1 AS all_columns"),
+    };
+    for (n, m) in r.measures.iter().enumerate() {
+        q.push(format!(", ({})::float8 AS m{n}", m.sql));
+    }
+    q.push(format!(
+        " FROM {} WHERE {} = ",
+        r.dataset.from, r.dataset.facility
+    ));
+    q.push_bind(facility_id);
+    q.push(format!(
+        " AND ({}) AND {} BETWEEN ",
+        r.dataset.only, r.dataset.day
+    ));
+    q.push_bind(r.from);
+    q.push(" AND ");
+    q.push_bind(r.to);
+    for (code, values) in r.filters {
+        let e = expression(code)?;
+        let given: Vec<String> = values.iter().flatten().cloned().collect();
+        q.push(format!(" AND (({e})::text = ANY("));
+        q.push_bind(given);
+        q.push(")");
+        if values.iter().any(Option::is_none) {
+            q.push(format!(" OR ({e}) IS NULL"));
+        }
+        q.push(")");
+    }
+    let rows = keys.join(", ");
+    q.push(match (&column, keys.is_empty()) {
+        (Some(col), false) => {
+            format!(" GROUP BY GROUPING SETS (({rows}, {col}), ({rows}), ({col}), ())")
+        }
+        (Some(col), true) => format!(" GROUP BY GROUPING SETS (({col}), ())"),
+        (None, false) => format!(" GROUP BY GROUPING SETS (({rows}), ())"),
+        (None, true) => String::new(),
+    });
+    q.push(" LIMIT ");
+    q.push_bind(r.limit);
+    let found = match q.build().fetch_all(c).await {
+        Err(sqlx::Error::Database(e)) if e.code().as_deref() == Some(CANCELED) => return Ok(None),
+        other => other?,
+    };
+    found
+        .iter()
+        .map(|row| {
+            let all_rows: i32 = row.try_get("all_rows")?;
+            let all_columns: i32 = row.try_get("all_columns")?;
+            Ok(Cell {
+                row: if all_rows == 1 {
+                    None
+                } else {
+                    Some(
+                        (0..r.rows.len())
+                            .map(|n| row.try_get(format!("r{n}").as_str()))
+                            .collect::<Result<_, _>>()?,
+                    )
+                },
+                column: if all_columns == 1 {
+                    None
+                } else {
+                    Some(row.try_get("col")?)
+                },
+                values: (0..r.measures.len())
+                    .map(|n| row.try_get(format!("m{n}").as_str()))
+                    .collect::<Result<_, _>>()?,
+            })
+        })
+        .collect::<sqlx::Result<_>>()
+        .map(Some)
+}

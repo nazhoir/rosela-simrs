@@ -1,17 +1,18 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 //! Hospital reports: inpatient census and indicators, morbidity and
-//! outpatient visits.
+//! outpatient visits, and reports that the user puts together.
 
 use crate::error::{ApiResult, ErrorBody};
-use crate::extract::Auth;
+use crate::extract::{Auth, Meta};
 use axum::extract::{Path, Query, State};
-use axum::routing::get;
+use axum::routing::{get, post};
 use axum::{Json, Router};
 use rosela_app::App;
 use rosela_app::dto::{
-    InpatientReport, MorbidityQuery, MorbidityReport, OutpatientReport, ReportQuery,
+    InpatientReport, List, MorbidityQuery, MorbidityReport, OutpatientReport, PivotQuery,
+    PivotReport, ReportDataset, ReportQuery,
 };
-use rosela_app::usecase::report as uc;
+use rosela_app::usecase::{pivot, report as uc};
 use uuid::Uuid;
 
 pub fn routes() -> Router<App> {
@@ -28,6 +29,8 @@ pub fn routes() -> Router<App> {
             "/facilities/{facility_id}/reports/outpatient",
             get(outpatient),
         )
+        .route("/facilities/{facility_id}/reports/datasets", get(datasets))
+        .route("/facilities/{facility_id}/reports/pivot", post(count))
 }
 
 /// The inpatient census of each ward with BOR, ALOS, TOI, BTO, GDR and NDR
@@ -72,5 +75,35 @@ pub async fn outpatient(
 ) -> ApiResult<Json<OutpatientReport>> {
     Ok(Json(
         uc::outpatient(&app, &a.principal, facility_id, &q).await?,
+    ))
+}
+
+/// What the user can count, by what
+#[utoipa::path(get, path = "/api/v1/facilities/{facility_id}/reports/datasets", operation_id = "listReportDatasets", tag = "reports",
+    params(("facility_id" = Uuid, Path)),
+    responses((status = 200, body = List<ReportDataset>), (status = 403, body = ErrorBody)))]
+pub async fn datasets(
+    a: Auth,
+    Path(facility_id): Path<Uuid>,
+) -> ApiResult<Json<List<ReportDataset>>> {
+    Ok(Json(List {
+        items: pivot::datasets(&a.principal, facility_id)?,
+    }))
+}
+
+/// Counts records by their properties. A POST because of its filters; it
+/// changes nothing.
+#[utoipa::path(post, path = "/api/v1/facilities/{facility_id}/reports/pivot", operation_id = "pivotReport", tag = "reports",
+    params(("facility_id" = Uuid, Path)), request_body = PivotQuery,
+    responses((status = 200, body = PivotReport), (status = 403, body = ErrorBody), (status = 404, body = ErrorBody), (status = 422, body = ErrorBody)))]
+pub async fn count(
+    State(app): State<App>,
+    Meta(meta): Meta,
+    a: Auth,
+    Path(facility_id): Path<Uuid>,
+    Json(q): Json<PivotQuery>,
+) -> ApiResult<Json<PivotReport>> {
+    Ok(Json(
+        pivot::report(&app, &meta, &a.principal, facility_id, &q).await?,
     ))
 }

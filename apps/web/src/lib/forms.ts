@@ -23,6 +23,6 @@ export function given(text: string): string | undefined {
 }
 
 /** A list of ticked options with one of them ticked or cleared. */
-export function toggle(list: string[], key: string, on: boolean): string[] {
+export function toggle<T>(list: T[], key: T, on: boolean): T[] {
 	return on ? [...new Set([...list, key])] : list.filter((x) => x !== key);
 }

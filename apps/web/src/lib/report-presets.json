@@ -1,0 +1,1899 @@
+[
+	{
+		"group": "Kunjungan",
+		"title": "Kunjungan per hari",
+		"dataset": "visits",
+		"rows": ["day"],
+		"measures": ["visits", "patients"],
+		"filters": [
+			{
+				"dimension": "status",
+				"values": ["waiting", "ready", "called", "in_exam", "finished", "skipped"]
+			}
+		]
+	},
+	{
+		"group": "Kunjungan",
+		"title": "Kunjungan per bulan",
+		"dataset": "visits",
+		"rows": ["month"],
+		"measures": ["visits", "patients"],
+		"filters": [
+			{
+				"dimension": "status",
+				"values": ["waiting", "ready", "called", "in_exam", "finished", "skipped"]
+			}
+		]
+	},
+	{
+		"group": "Kunjungan",
+		"title": "Kunjungan per tahun",
+		"dataset": "visits",
+		"rows": ["year"],
+		"measures": ["visits", "patients"],
+		"filters": [
+			{
+				"dimension": "status",
+				"values": ["waiting", "ready", "called", "in_exam", "finished", "skipped"]
+			}
+		]
+	},
+	{
+		"group": "Kunjungan",
+		"title": "Kunjungan per unit per bulan",
+		"dataset": "visits",
+		"rows": ["unit"],
+		"measures": ["visits"],
+		"column": "month",
+		"filters": [
+			{
+				"dimension": "status",
+				"values": ["waiting", "ready", "called", "in_exam", "finished", "skipped"]
+			}
+		]
+	},
+	{
+		"group": "Kunjungan",
+		"title": "Kunjungan per dokter per bulan",
+		"dataset": "visits",
+		"rows": ["doctor"],
+		"measures": ["visits"],
+		"column": "month",
+		"filters": [
+			{
+				"dimension": "status",
+				"values": ["waiting", "ready", "called", "in_exam", "finished", "skipped"]
+			}
+		]
+	},
+	{
+		"group": "Kunjungan",
+		"title": "Kunjungan per penjamin per bulan",
+		"dataset": "visits",
+		"rows": ["payer"],
+		"measures": ["visits"],
+		"column": "month",
+		"filters": [
+			{
+				"dimension": "status",
+				"values": ["waiting", "ready", "called", "in_exam", "finished", "skipped"]
+			}
+		]
+	},
+	{
+		"group": "Kunjungan",
+		"title": "Pasien lama dan baru per bulan",
+		"dataset": "visits",
+		"rows": ["returning"],
+		"measures": ["visits"],
+		"column": "month",
+		"filters": [
+			{
+				"dimension": "status",
+				"values": ["waiting", "ready", "called", "in_exam", "finished", "skipped"]
+			}
+		]
+	},
+	{
+		"group": "Kunjungan",
+		"title": "Pasien lama dan baru per hari",
+		"dataset": "visits",
+		"rows": ["day"],
+		"measures": ["visits"],
+		"column": "returning",
+		"filters": [
+			{
+				"dimension": "status",
+				"values": ["waiting", "ready", "called", "in_exam", "finished", "skipped"]
+			}
+		]
+	},
+	{
+		"group": "Kunjungan",
+		"title": "Kedatangan pasien per jam",
+		"dataset": "visits",
+		"rows": ["hour"],
+		"measures": ["visits"],
+		"column": "weekday",
+		"filters": [
+			{
+				"dimension": "status",
+				"values": ["waiting", "ready", "called", "in_exam", "finished", "skipped"]
+			}
+		]
+	},
+	{
+		"group": "Kunjungan",
+		"title": "Kunjungan per jenis kelamin dan umur",
+		"dataset": "visits",
+		"rows": ["age_group"],
+		"measures": ["visits"],
+		"column": "sex",
+		"filters": [
+			{
+				"dimension": "status",
+				"values": ["waiting", "ready", "called", "in_exam", "finished", "skipped"]
+			}
+		]
+	},
+	{
+		"group": "Kunjungan",
+		"title": "Kunjungan per agama",
+		"dataset": "visits",
+		"rows": ["religion"],
+		"measures": ["visits", "patients"],
+		"filters": [
+			{
+				"dimension": "status",
+				"values": ["waiting", "ready", "called", "in_exam", "finished", "skipped"]
+			}
+		]
+	},
+	{
+		"group": "Kunjungan",
+		"title": "Kunjungan per pendidikan",
+		"dataset": "visits",
+		"rows": ["education"],
+		"measures": ["visits", "patients"],
+		"filters": [
+			{
+				"dimension": "status",
+				"values": ["waiting", "ready", "called", "in_exam", "finished", "skipped"]
+			}
+		]
+	},
+	{
+		"group": "Kunjungan",
+		"title": "Kunjungan per pekerjaan",
+		"dataset": "visits",
+		"rows": ["occupation"],
+		"measures": ["visits", "patients"],
+		"filters": [
+			{
+				"dimension": "status",
+				"values": ["waiting", "ready", "called", "in_exam", "finished", "skipped"]
+			}
+		]
+	},
+	{
+		"group": "Kunjungan",
+		"title": "Kunjungan per status perkawinan",
+		"dataset": "visits",
+		"rows": ["marital_status"],
+		"measures": ["visits", "patients"],
+		"filters": [
+			{
+				"dimension": "status",
+				"values": ["waiting", "ready", "called", "in_exam", "finished", "skipped"]
+			}
+		]
+	},
+	{
+		"group": "Kunjungan",
+		"title": "Demografi kunjungan per kecamatan",
+		"dataset": "visits",
+		"rows": ["regency", "district"],
+		"measures": ["visits", "patients"],
+		"filters": [
+			{
+				"dimension": "status",
+				"values": ["waiting", "ready", "called", "in_exam", "finished", "skipped"]
+			}
+		]
+	},
+	{
+		"group": "Kunjungan",
+		"title": "Demografi kunjungan per desa/kelurahan",
+		"dataset": "visits",
+		"rows": ["district", "village"],
+		"measures": ["visits", "patients"],
+		"filters": [
+			{
+				"dimension": "status",
+				"values": ["waiting", "ready", "called", "in_exam", "finished", "skipped"]
+			}
+		]
+	},
+	{
+		"group": "Kunjungan",
+		"title": "Jalur pendaftaran per bulan",
+		"dataset": "visits",
+		"rows": ["source"],
+		"measures": ["visits"],
+		"column": "month",
+		"filters": [
+			{
+				"dimension": "status",
+				"values": ["waiting", "ready", "called", "in_exam", "finished", "skipped"]
+			}
+		]
+	},
+	{
+		"group": "Kunjungan",
+		"title": "Batal periksa per bulan",
+		"dataset": "visits",
+		"rows": ["unit"],
+		"measures": ["visits"],
+		"column": "month",
+		"filters": [
+			{
+				"dimension": "status",
+				"values": ["cancelled"]
+			}
+		]
+	},
+	{
+		"group": "Kunjungan",
+		"title": "Batal periksa per dokter",
+		"dataset": "visits",
+		"rows": ["doctor"],
+		"measures": ["visits"],
+		"column": "month",
+		"filters": [
+			{
+				"dimension": "status",
+				"values": ["cancelled"]
+			}
+		]
+	},
+	{
+		"group": "Kunjungan",
+		"title": "Alasan batal periksa",
+		"dataset": "visits",
+		"rows": ["cancelled_reason"],
+		"measures": ["visits"],
+		"filters": [
+			{
+				"dimension": "status",
+				"values": ["cancelled"]
+			}
+		]
+	},
+	{
+		"group": "Kunjungan",
+		"title": "Kinerja petugas pendaftaran",
+		"dataset": "visits",
+		"rows": ["registered_by"],
+		"measures": ["visits"],
+		"column": "month"
+	},
+	{
+		"group": "Kunjungan",
+		"title": "Kelengkapan NIK pasien rawat jalan",
+		"dataset": "visits",
+		"rows": ["has_nik"],
+		"measures": ["patients"],
+		"column": "month",
+		"filters": [
+			{
+				"dimension": "care",
+				"values": ["outpatient"]
+			},
+			{
+				"dimension": "status",
+				"values": ["waiting", "ready", "called", "in_exam", "finished", "skipped"]
+			}
+		]
+	},
+	{
+		"group": "Kunjungan",
+		"title": "Kelengkapan NIK pasien rawat inap",
+		"dataset": "visits",
+		"rows": ["has_nik"],
+		"measures": ["patients"],
+		"column": "month",
+		"filters": [
+			{
+				"dimension": "care",
+				"values": ["inpatient"]
+			},
+			{
+				"dimension": "status",
+				"values": ["waiting", "ready", "called", "in_exam", "finished", "skipped"]
+			}
+		]
+	},
+	{
+		"group": "Kunjungan",
+		"title": "Sasaran usia produktif (15 sampai 64 tahun)",
+		"dataset": "visits",
+		"rows": ["unit"],
+		"measures": ["patients"],
+		"column": "sex",
+		"filters": [
+			{
+				"dimension": "age_group",
+				"values": ["y15_24", "y25_44", "y45_64"]
+			},
+			{
+				"dimension": "status",
+				"values": ["waiting", "ready", "called", "in_exam", "finished", "skipped"]
+			}
+		]
+	},
+	{
+		"group": "Kunjungan",
+		"title": "Sasaran usia lanjut (65 tahun ke atas)",
+		"dataset": "visits",
+		"rows": ["unit"],
+		"measures": ["patients"],
+		"column": "sex",
+		"filters": [
+			{
+				"dimension": "age_group",
+				"values": ["y65"]
+			},
+			{
+				"dimension": "status",
+				"values": ["waiting", "ready", "called", "in_exam", "finished", "skipped"]
+			}
+		]
+	},
+	{
+		"group": "Kunjungan",
+		"title": "Kunjungan pasien anak (di bawah 15 tahun)",
+		"dataset": "visits",
+		"rows": ["unit"],
+		"measures": ["visits"],
+		"column": "age_group",
+		"filters": [
+			{
+				"dimension": "age_group",
+				"values": ["d0_6", "d7_28", "d29_1y", "y1_4", "y5_14"]
+			},
+			{
+				"dimension": "status",
+				"values": ["waiting", "ready", "called", "in_exam", "finished", "skipped"]
+			}
+		]
+	},
+	{
+		"group": "Rawat jalan",
+		"title": "Laporan bulanan rawat jalan",
+		"dataset": "visits",
+		"rows": ["unit", "payer"],
+		"measures": ["visits"],
+		"column": "returning",
+		"filters": [
+			{
+				"dimension": "care",
+				"values": ["outpatient"]
+			},
+			{
+				"dimension": "status",
+				"values": ["waiting", "ready", "called", "in_exam", "finished", "skipped"]
+			}
+		]
+	},
+	{
+		"group": "Rawat jalan",
+		"title": "Laporan tahunan rawat jalan",
+		"dataset": "visits",
+		"rows": ["unit"],
+		"measures": ["visits"],
+		"column": "year",
+		"filters": [
+			{
+				"dimension": "care",
+				"values": ["outpatient"]
+			},
+			{
+				"dimension": "status",
+				"values": ["waiting", "ready", "called", "in_exam", "finished", "skipped"]
+			}
+		]
+	},
+	{
+		"group": "Rawat jalan",
+		"title": "Kelengkapan SOAP per dokter",
+		"dataset": "visits",
+		"rows": ["unit", "doctor"],
+		"measures": ["visits"],
+		"column": "has_note",
+		"filters": [
+			{
+				"dimension": "care",
+				"values": ["outpatient"]
+			},
+			{
+				"dimension": "status",
+				"values": ["finished"]
+			}
+		]
+	},
+	{
+		"group": "Rawat jalan",
+		"title": "Kelengkapan diagnosis per dokter",
+		"dataset": "visits",
+		"rows": ["unit", "doctor"],
+		"measures": ["visits"],
+		"column": "has_diagnosis",
+		"filters": [
+			{
+				"dimension": "care",
+				"values": ["outpatient"]
+			},
+			{
+				"dimension": "status",
+				"values": ["finished"]
+			}
+		]
+	},
+	{
+		"group": "Rawat jalan",
+		"title": "Daftar pasien rawat jalan",
+		"dataset": "visits",
+		"rows": ["day", "unit", "patient", "doctor", "payer"],
+		"measures": ["visits"],
+		"filters": [
+			{
+				"dimension": "care",
+				"values": ["outpatient"]
+			},
+			{
+				"dimension": "status",
+				"values": ["waiting", "ready", "called", "in_exam", "finished", "skipped"]
+			}
+		]
+	},
+	{
+		"group": "Gawat darurat",
+		"title": "Kunjungan IGD per jenis kasus dan tindak lanjut",
+		"dataset": "visits",
+		"rows": ["case_kind"],
+		"measures": ["visits"],
+		"column": "disposition",
+		"filters": [
+			{
+				"dimension": "care",
+				"values": ["emergency"]
+			},
+			{
+				"dimension": "status",
+				"values": ["waiting", "ready", "called", "in_exam", "finished", "skipped"]
+			}
+		]
+	},
+	{
+		"group": "Gawat darurat",
+		"title": "Laporan tahunan IGD",
+		"dataset": "visits",
+		"rows": ["case_kind"],
+		"measures": ["visits"],
+		"column": "year",
+		"filters": [
+			{
+				"dimension": "care",
+				"values": ["emergency"]
+			},
+			{
+				"dimension": "status",
+				"values": ["waiting", "ready", "called", "in_exam", "finished", "skipped"]
+			}
+		]
+	},
+	{
+		"group": "Gawat darurat",
+		"title": "Triase IGD per bulan",
+		"dataset": "visits",
+		"rows": ["triage"],
+		"measures": ["visits"],
+		"column": "month",
+		"filters": [
+			{
+				"dimension": "care",
+				"values": ["emergency"]
+			},
+			{
+				"dimension": "status",
+				"values": ["waiting", "ready", "called", "in_exam", "finished", "skipped"]
+			}
+		]
+	},
+	{
+		"group": "Gawat darurat",
+		"title": "Cara datang ke IGD",
+		"dataset": "visits",
+		"rows": ["arrival_mode"],
+		"measures": ["visits"],
+		"column": "month",
+		"filters": [
+			{
+				"dimension": "care",
+				"values": ["emergency"]
+			},
+			{
+				"dimension": "status",
+				"values": ["waiting", "ready", "called", "in_exam", "finished", "skipped"]
+			}
+		]
+	},
+	{
+		"group": "Gawat darurat",
+		"title": "Perujuk pasien IGD",
+		"dataset": "visits",
+		"rows": ["referred_from"],
+		"measures": ["visits"],
+		"filters": [
+			{
+				"dimension": "care",
+				"values": ["emergency"]
+			},
+			{
+				"dimension": "status",
+				"values": ["waiting", "ready", "called", "in_exam", "finished", "skipped"]
+			}
+		]
+	},
+	{
+		"group": "Gawat darurat",
+		"title": "Kematian di IGD",
+		"dataset": "visits",
+		"rows": ["month"],
+		"measures": ["visits"],
+		"column": "disposition",
+		"filters": [
+			{
+				"dimension": "care",
+				"values": ["emergency"]
+			},
+			{
+				"dimension": "disposition",
+				"values": ["died", "dead_on_arrival"]
+			}
+		]
+	},
+	{
+		"group": "Rawat inap",
+		"title": "Pasien masuk per bangsal per bulan",
+		"dataset": "admissions",
+		"rows": ["ward"],
+		"measures": ["admissions"],
+		"column": "month"
+	},
+	{
+		"group": "Rawat inap",
+		"title": "Pasien masuk per kelas per bulan",
+		"dataset": "admissions",
+		"rows": ["care_class"],
+		"measures": ["admissions"],
+		"column": "month"
+	},
+	{
+		"group": "Rawat inap",
+		"title": "Pasien masuk per tahun",
+		"dataset": "admissions",
+		"rows": ["ward"],
+		"measures": ["admissions"],
+		"column": "year"
+	},
+	{
+		"group": "Rawat inap",
+		"title": "Pasien masuk per hari",
+		"dataset": "admissions",
+		"rows": ["day"],
+		"measures": ["admissions"]
+	},
+	{
+		"group": "Rawat inap",
+		"title": "Poli asal pasien rawat inap",
+		"dataset": "admissions",
+		"rows": ["origin_unit"],
+		"measures": ["admissions"],
+		"column": "month"
+	},
+	{
+		"group": "Rawat inap",
+		"title": "Dokter asal pasien rawat inap",
+		"dataset": "admissions",
+		"rows": ["origin_doctor"],
+		"measures": ["admissions"],
+		"column": "month"
+	},
+	{
+		"group": "Rawat inap",
+		"title": "Asal masuk rawat inap",
+		"dataset": "admissions",
+		"rows": ["origin"],
+		"measures": ["admissions"],
+		"column": "month"
+	},
+	{
+		"group": "Rawat inap",
+		"title": "Pasien rawat inap per DPJP",
+		"dataset": "admissions",
+		"rows": ["attending"],
+		"measures": ["admissions"],
+		"column": "month"
+	},
+	{
+		"group": "Rawat inap",
+		"title": "Pasien rawat inap per penjamin",
+		"dataset": "admissions",
+		"rows": ["payer"],
+		"measures": ["admissions"],
+		"column": "month"
+	},
+	{
+		"group": "Rawat inap",
+		"title": "Pasien masuk kamar isolasi",
+		"dataset": "admissions",
+		"rows": ["room"],
+		"measures": ["admissions"],
+		"column": "month",
+		"filters": [
+			{
+				"dimension": "care_class",
+				"values": ["isolation"]
+			}
+		]
+	},
+	{
+		"group": "Rawat inap",
+		"title": "Daftar pasien masuk rawat inap",
+		"dataset": "admissions",
+		"rows": ["day", "patient", "ward", "room", "attending"],
+		"measures": ["admissions"]
+	},
+	{
+		"group": "Rawat inap",
+		"title": "Pasien keluar menurut cara dan keadaan",
+		"dataset": "discharges",
+		"rows": ["discharge_kind"],
+		"measures": ["discharges"],
+		"column": "discharge_condition"
+	},
+	{
+		"group": "Rawat inap",
+		"title": "Pasien keluar per bangsal",
+		"dataset": "discharges",
+		"rows": ["ward"],
+		"measures": ["discharges", "patients", "stay_average", "deaths", "death_rate"]
+	},
+	{
+		"group": "Rawat inap",
+		"title": "Pasien meninggal per bulan",
+		"dataset": "discharges",
+		"rows": ["ward"],
+		"measures": ["discharges"],
+		"column": "month",
+		"filters": [
+			{
+				"dimension": "discharge_condition",
+				"values": ["died"]
+			}
+		]
+	},
+	{
+		"group": "Rawat inap",
+		"title": "Pasien pulang atas permintaan sendiri",
+		"dataset": "discharges",
+		"rows": ["ward"],
+		"measures": ["discharges"],
+		"column": "month",
+		"filters": [
+			{
+				"dimension": "discharge_kind",
+				"values": ["against_advice"]
+			}
+		]
+	},
+	{
+		"group": "Rawat inap",
+		"title": "Pasien dirujuk keluar",
+		"dataset": "discharges",
+		"rows": ["ward"],
+		"measures": ["discharges"],
+		"column": "month",
+		"filters": [
+			{
+				"dimension": "discharge_kind",
+				"values": ["referred"]
+			}
+		]
+	},
+	{
+		"group": "Rawat inap",
+		"title": "Lama rawat per DPJP",
+		"dataset": "discharges",
+		"rows": ["attending"],
+		"measures": ["discharges", "stay_average"]
+	},
+	{
+		"group": "Rawat inap",
+		"title": "Daftar pasien pulang",
+		"dataset": "discharges",
+		"rows": ["day", "patient", "ward", "discharge_kind", "discharge_condition"],
+		"measures": ["discharges", "stay_average"]
+	},
+	{
+		"group": "Penyakit",
+		"title": "10 besar penyakit rawat jalan",
+		"dataset": "diagnoses",
+		"rows": ["diagnosis"],
+		"measures": ["cases", "patients"],
+		"filters": [
+			{
+				"dimension": "care",
+				"values": ["outpatient"]
+			}
+		],
+		"top": 10
+	},
+	{
+		"group": "Penyakit",
+		"title": "10 besar penyakit rawat inap",
+		"dataset": "diagnoses",
+		"rows": ["diagnosis"],
+		"measures": ["cases", "patients"],
+		"filters": [
+			{
+				"dimension": "care",
+				"values": ["inpatient"]
+			}
+		],
+		"top": 10
+	},
+	{
+		"group": "Penyakit",
+		"title": "10 besar penyakit IGD",
+		"dataset": "diagnoses",
+		"rows": ["diagnosis"],
+		"measures": ["cases", "patients"],
+		"filters": [
+			{
+				"dimension": "care",
+				"values": ["emergency"]
+			}
+		],
+		"top": 10
+	},
+	{
+		"group": "Penyakit",
+		"title": "Penyakit menular rawat jalan",
+		"dataset": "diagnoses",
+		"rows": ["category", "diagnosis"],
+		"measures": ["cases"],
+		"column": "sex",
+		"filters": [
+			{
+				"dimension": "disease_kind",
+				"values": ["communicable"]
+			},
+			{
+				"dimension": "care",
+				"values": ["outpatient"]
+			}
+		]
+	},
+	{
+		"group": "Penyakit",
+		"title": "Penyakit menular rawat inap",
+		"dataset": "diagnoses",
+		"rows": ["category", "diagnosis"],
+		"measures": ["cases"],
+		"column": "sex",
+		"filters": [
+			{
+				"dimension": "disease_kind",
+				"values": ["communicable"]
+			},
+			{
+				"dimension": "care",
+				"values": ["inpatient"]
+			}
+		]
+	},
+	{
+		"group": "Penyakit",
+		"title": "Penyakit tidak menular rawat jalan",
+		"dataset": "diagnoses",
+		"rows": ["category", "diagnosis"],
+		"measures": ["cases"],
+		"column": "sex",
+		"filters": [
+			{
+				"dimension": "disease_kind",
+				"values": ["noncommunicable"]
+			},
+			{
+				"dimension": "care",
+				"values": ["outpatient"]
+			}
+		]
+	},
+	{
+		"group": "Penyakit",
+		"title": "Penyakit tidak menular rawat inap",
+		"dataset": "diagnoses",
+		"rows": ["category", "diagnosis"],
+		"measures": ["cases"],
+		"column": "sex",
+		"filters": [
+			{
+				"dimension": "disease_kind",
+				"values": ["noncommunicable"]
+			},
+			{
+				"dimension": "care",
+				"values": ["inpatient"]
+			}
+		]
+	},
+	{
+		"group": "Penyakit",
+		"title": "Penyakit rawat inap per penjamin",
+		"dataset": "diagnoses",
+		"rows": ["diagnosis"],
+		"measures": ["cases"],
+		"column": "payer",
+		"filters": [
+			{
+				"dimension": "care",
+				"values": ["inpatient"]
+			}
+		]
+	},
+	{
+		"group": "Penyakit",
+		"title": "Penyakit per bab ICD-10",
+		"dataset": "diagnoses",
+		"rows": ["chapter"],
+		"measures": ["cases"],
+		"column": "sex"
+	},
+	{
+		"group": "Penyakit",
+		"title": "Penyakit per kelompok umur",
+		"dataset": "diagnoses",
+		"rows": ["diagnosis"],
+		"measures": ["cases"],
+		"column": "age_group"
+	},
+	{
+		"group": "Penyakit",
+		"title": "Penyakit per kecamatan",
+		"dataset": "diagnoses",
+		"rows": ["district", "diagnosis"],
+		"measures": ["cases", "patients"]
+	},
+	{
+		"group": "Penyakit",
+		"title": "Kasus baru dan lama per penyakit",
+		"dataset": "diagnoses",
+		"rows": ["diagnosis"],
+		"measures": ["cases"],
+		"column": "case_status"
+	},
+	{
+		"group": "Surveilans",
+		"title": "Surveilans penyakit rawat jalan per umur",
+		"dataset": "diagnoses",
+		"rows": ["watched"],
+		"measures": ["cases"],
+		"column": "age_group",
+		"filters": [
+			{
+				"dimension": "watched",
+				"values": [
+					"acute_flaccid_paralysis",
+					"anthrax",
+					"avian_influenza",
+					"chikungunya",
+					"cholera",
+					"covid19",
+					"dengue",
+					"diarrhoea",
+					"diphtheria",
+					"dysentery",
+					"encephalitis",
+					"filariasis",
+					"hand_foot_mouth",
+					"hepatitis",
+					"hiv",
+					"influenza",
+					"leprosy",
+					"leptospirosis",
+					"malaria",
+					"measles",
+					"neonatal_tetanus",
+					"pertussis",
+					"pneumonia",
+					"rabies",
+					"rubella",
+					"tetanus",
+					"tuberculosis",
+					"typhoid"
+				]
+			},
+			{
+				"dimension": "care",
+				"values": ["outpatient"]
+			}
+		]
+	},
+	{
+		"group": "Surveilans",
+		"title": "Surveilans penyakit rawat inap per umur",
+		"dataset": "diagnoses",
+		"rows": ["watched"],
+		"measures": ["cases"],
+		"column": "age_group",
+		"filters": [
+			{
+				"dimension": "watched",
+				"values": [
+					"acute_flaccid_paralysis",
+					"anthrax",
+					"avian_influenza",
+					"chikungunya",
+					"cholera",
+					"covid19",
+					"dengue",
+					"diarrhoea",
+					"diphtheria",
+					"dysentery",
+					"encephalitis",
+					"filariasis",
+					"hand_foot_mouth",
+					"hepatitis",
+					"hiv",
+					"influenza",
+					"leprosy",
+					"leptospirosis",
+					"malaria",
+					"measles",
+					"neonatal_tetanus",
+					"pertussis",
+					"pneumonia",
+					"rabies",
+					"rubella",
+					"tetanus",
+					"tuberculosis",
+					"typhoid"
+				]
+			},
+			{
+				"dimension": "care",
+				"values": ["inpatient"]
+			}
+		]
+	},
+	{
+		"group": "Surveilans",
+		"title": "Surveilans penyakit per bulan",
+		"dataset": "diagnoses",
+		"rows": ["watched"],
+		"measures": ["cases"],
+		"column": "month",
+		"filters": [
+			{
+				"dimension": "watched",
+				"values": [
+					"acute_flaccid_paralysis",
+					"anthrax",
+					"avian_influenza",
+					"chikungunya",
+					"cholera",
+					"covid19",
+					"dengue",
+					"diarrhoea",
+					"diphtheria",
+					"dysentery",
+					"encephalitis",
+					"filariasis",
+					"hand_foot_mouth",
+					"hepatitis",
+					"hiv",
+					"influenza",
+					"leprosy",
+					"leptospirosis",
+					"malaria",
+					"measles",
+					"neonatal_tetanus",
+					"pertussis",
+					"pneumonia",
+					"rabies",
+					"rubella",
+					"tetanus",
+					"tuberculosis",
+					"typhoid"
+				]
+			}
+		]
+	},
+	{
+		"group": "Surveilans",
+		"title": "Surveilans penyakit per desa/kelurahan",
+		"dataset": "diagnoses",
+		"rows": ["watched", "district", "village"],
+		"measures": ["cases"],
+		"filters": [
+			{
+				"dimension": "watched",
+				"values": [
+					"acute_flaccid_paralysis",
+					"anthrax",
+					"avian_influenza",
+					"chikungunya",
+					"cholera",
+					"covid19",
+					"dengue",
+					"diarrhoea",
+					"diphtheria",
+					"dysentery",
+					"encephalitis",
+					"filariasis",
+					"hand_foot_mouth",
+					"hepatitis",
+					"hiv",
+					"influenza",
+					"leprosy",
+					"leptospirosis",
+					"malaria",
+					"measles",
+					"neonatal_tetanus",
+					"pertussis",
+					"pneumonia",
+					"rabies",
+					"rubella",
+					"tetanus",
+					"tuberculosis",
+					"typhoid"
+				]
+			}
+		]
+	},
+	{
+		"group": "Surveilans",
+		"title": "AFP dan PD3I per bulan",
+		"dataset": "diagnoses",
+		"rows": ["watched"],
+		"measures": ["cases"],
+		"column": "month",
+		"filters": [
+			{
+				"dimension": "watched",
+				"values": [
+					"acute_flaccid_paralysis",
+					"diphtheria",
+					"pertussis",
+					"tetanus",
+					"neonatal_tetanus",
+					"measles",
+					"rubella",
+					"hepatitis",
+					"tuberculosis",
+					"pneumonia",
+					"encephalitis"
+				]
+			}
+		]
+	},
+	{
+		"group": "Surveilans",
+		"title": "Daftar kasus AFP dan PD3I",
+		"dataset": "diagnoses",
+		"rows": ["day", "watched", "patient", "village", "unit"],
+		"measures": ["cases"],
+		"filters": [
+			{
+				"dimension": "watched",
+				"values": [
+					"acute_flaccid_paralysis",
+					"diphtheria",
+					"pertussis",
+					"tetanus",
+					"neonatal_tetanus",
+					"measles",
+					"rubella",
+					"hepatitis",
+					"tuberculosis",
+					"pneumonia",
+					"encephalitis"
+				]
+			}
+		]
+	},
+	{
+		"group": "Surveilans",
+		"title": "Daftar kasus tuberkulosis",
+		"dataset": "diagnoses",
+		"rows": ["day", "patient", "diagnosis", "village", "unit"],
+		"measures": ["cases"],
+		"filters": [
+			{
+				"dimension": "watched",
+				"values": ["tuberculosis"]
+			}
+		]
+	},
+	{
+		"group": "Surveilans",
+		"title": "Pasien infeksi pernapasan per bulan",
+		"dataset": "diagnoses",
+		"rows": ["diagnosis"],
+		"measures": ["cases"],
+		"column": "month",
+		"filters": [
+			{
+				"dimension": "chapter",
+				"values": ["J00-J99"]
+			},
+			{
+				"dimension": "care",
+				"values": ["outpatient"]
+			}
+		]
+	},
+	{
+		"group": "Tindakan dan operasi",
+		"title": "Tindakan per dokter",
+		"dataset": "procedures",
+		"rows": ["doctor", "procedure"],
+		"measures": ["procedures", "billed"]
+	},
+	{
+		"group": "Tindakan dan operasi",
+		"title": "Tindakan per unit per bulan",
+		"dataset": "procedures",
+		"rows": ["unit", "procedure"],
+		"measures": ["procedures"],
+		"column": "month"
+	},
+	{
+		"group": "Tindakan dan operasi",
+		"title": "Tindakan per petugas",
+		"dataset": "procedures",
+		"rows": ["recorded_by", "procedure"],
+		"measures": ["procedures"]
+	},
+	{
+		"group": "Tindakan dan operasi",
+		"title": "Tindakan gigi dan mulut (RL 3.3)",
+		"dataset": "procedures",
+		"rows": ["unit", "procedure"],
+		"measures": ["procedures", "patients"]
+	},
+	{
+		"group": "Tindakan dan operasi",
+		"title": "Operasi per bulan",
+		"dataset": "surgeries",
+		"rows": ["operation"],
+		"measures": ["surgeries"],
+		"column": "month",
+		"filters": [
+			{
+				"dimension": "surgery_status",
+				"values": ["completed"]
+			}
+		]
+	},
+	{
+		"group": "Tindakan dan operasi",
+		"title": "Operasi menurut urgensi (RL 3.6)",
+		"dataset": "surgeries",
+		"rows": ["operation"],
+		"measures": ["surgeries"],
+		"column": "urgency",
+		"filters": [
+			{
+				"dimension": "surgery_status",
+				"values": ["completed"]
+			}
+		]
+	},
+	{
+		"group": "Tindakan dan operasi",
+		"title": "Operasi per dokter bedah",
+		"dataset": "surgeries",
+		"rows": ["surgeon"],
+		"measures": ["surgeries", "surgery_average", "surgery_median"],
+		"filters": [
+			{
+				"dimension": "surgery_status",
+				"values": ["completed"]
+			}
+		]
+	},
+	{
+		"group": "Tindakan dan operasi",
+		"title": "Operasi per jenis anestesi",
+		"dataset": "surgeries",
+		"rows": ["anaesthesia"],
+		"measures": ["surgeries"],
+		"column": "asa",
+		"filters": [
+			{
+				"dimension": "surgery_status",
+				"values": ["completed"]
+			}
+		]
+	},
+	{
+		"group": "Tindakan dan operasi",
+		"title": "Lama operasi per kamar operasi",
+		"dataset": "surgeries",
+		"rows": ["theatre"],
+		"measures": ["surgeries", "surgery_average", "surgery_median", "surgery_p90"],
+		"filters": [
+			{
+				"dimension": "surgery_status",
+				"values": ["completed"]
+			}
+		]
+	},
+	{
+		"group": "Tindakan dan operasi",
+		"title": "Kepatuhan checklist keselamatan bedah",
+		"dataset": "surgeries",
+		"rows": ["month"],
+		"measures": ["surgeries", "checklist_rate"],
+		"filters": [
+			{
+				"dimension": "surgery_status",
+				"values": ["completed"]
+			}
+		]
+	},
+	{
+		"group": "Tindakan dan operasi",
+		"title": "Operasi dibatalkan",
+		"dataset": "surgeries",
+		"rows": ["surgeon"],
+		"measures": ["surgeries"],
+		"column": "month",
+		"filters": [
+			{
+				"dimension": "surgery_status",
+				"values": ["cancelled"]
+			}
+		]
+	},
+	{
+		"group": "Laboratorium dan radiologi",
+		"title": "Pemeriksaan laboratorium (RL 3.8)",
+		"dataset": "laboratory",
+		"rows": ["section", "test"],
+		"measures": ["tests", "patients"],
+		"filters": [
+			{
+				"dimension": "order_status",
+				"values": ["ordered", "collected", "resulted", "validated"]
+			}
+		]
+	},
+	{
+		"group": "Laboratorium dan radiologi",
+		"title": "Laboratorium rawat jalan per bulan",
+		"dataset": "laboratory",
+		"rows": ["test"],
+		"measures": ["tests"],
+		"column": "month",
+		"filters": [
+			{
+				"dimension": "care",
+				"values": ["outpatient"]
+			}
+		]
+	},
+	{
+		"group": "Laboratorium dan radiologi",
+		"title": "Laboratorium rawat inap per bulan",
+		"dataset": "laboratory",
+		"rows": ["test"],
+		"measures": ["tests"],
+		"column": "month",
+		"filters": [
+			{
+				"dimension": "care",
+				"values": ["inpatient"]
+			}
+		]
+	},
+	{
+		"group": "Laboratorium dan radiologi",
+		"title": "Laboratorium per tahun",
+		"dataset": "laboratory",
+		"rows": ["test"],
+		"measures": ["tests"],
+		"column": "year"
+	},
+	{
+		"group": "Laboratorium dan radiologi",
+		"title": "Kunjungan laboratorium per hari",
+		"dataset": "laboratory",
+		"rows": ["day"],
+		"measures": ["orders", "patients", "tests"]
+	},
+	{
+		"group": "Laboratorium dan radiologi",
+		"title": "Dokter peminta laboratorium",
+		"dataset": "laboratory",
+		"rows": ["requested_by"],
+		"measures": ["orders"],
+		"column": "month"
+	},
+	{
+		"group": "Laboratorium dan radiologi",
+		"title": "Waktu hasil laboratorium",
+		"dataset": "laboratory",
+		"rows": ["test"],
+		"measures": ["tests", "result_average", "result_median", "result_p90", "work_average"],
+		"filters": [
+			{
+				"dimension": "order_status",
+				"values": ["validated"]
+			}
+		]
+	},
+	{
+		"group": "Laboratorium dan radiologi",
+		"title": "Waktu hasil laboratorium cito",
+		"dataset": "laboratory",
+		"rows": ["test"],
+		"measures": ["tests", "result_average", "result_median", "result_p90"],
+		"filters": [
+			{
+				"dimension": "order_status",
+				"values": ["validated"]
+			},
+			{
+				"dimension": "priority",
+				"values": ["urgent"]
+			}
+		]
+	},
+	{
+		"group": "Laboratorium dan radiologi",
+		"title": "Pemeriksaan radiologi per modalitas (RL 3.7)",
+		"dataset": "radiology",
+		"rows": ["modality", "exam"],
+		"measures": ["exams", "patients"],
+		"filters": [
+			{
+				"dimension": "order_status",
+				"values": ["performed", "reported"]
+			}
+		]
+	},
+	{
+		"group": "Laboratorium dan radiologi",
+		"title": "Radiologi rawat jalan per bulan",
+		"dataset": "radiology",
+		"rows": ["exam"],
+		"measures": ["exams"],
+		"column": "month",
+		"filters": [
+			{
+				"dimension": "care",
+				"values": ["outpatient"]
+			}
+		]
+	},
+	{
+		"group": "Laboratorium dan radiologi",
+		"title": "Radiologi rawat inap per bulan",
+		"dataset": "radiology",
+		"rows": ["exam"],
+		"measures": ["exams"],
+		"column": "month",
+		"filters": [
+			{
+				"dimension": "care",
+				"values": ["inpatient"]
+			}
+		]
+	},
+	{
+		"group": "Laboratorium dan radiologi",
+		"title": "Radiologi per tahun",
+		"dataset": "radiology",
+		"rows": ["exam"],
+		"measures": ["exams"],
+		"column": "year"
+	},
+	{
+		"group": "Laboratorium dan radiologi",
+		"title": "Kunjungan radiologi per hari",
+		"dataset": "radiology",
+		"rows": ["day"],
+		"measures": ["exams", "patients"]
+	},
+	{
+		"group": "Laboratorium dan radiologi",
+		"title": "Dokter peminta radiologi",
+		"dataset": "radiology",
+		"rows": ["requested_by"],
+		"measures": ["exams"],
+		"column": "month"
+	},
+	{
+		"group": "Laboratorium dan radiologi",
+		"title": "Waktu hasil radiologi",
+		"dataset": "radiology",
+		"rows": ["modality"],
+		"measures": ["exams", "wait_average", "result_average", "result_median", "result_p90"],
+		"filters": [
+			{
+				"dimension": "order_status",
+				"values": ["reported"]
+			}
+		]
+	},
+	{
+		"group": "Waktu layanan",
+		"title": "Lama pelayanan rawat jalan per unit",
+		"dataset": "visits",
+		"rows": ["unit"],
+		"measures": [
+			"visits",
+			"wait_average",
+			"wait_median",
+			"exam_average",
+			"whole_average",
+			"whole_p90"
+		],
+		"filters": [
+			{
+				"dimension": "care",
+				"values": ["outpatient"]
+			},
+			{
+				"dimension": "status",
+				"values": ["finished"]
+			}
+		]
+	},
+	{
+		"group": "Waktu layanan",
+		"title": "Lama pelayanan rawat jalan per dokter",
+		"dataset": "visits",
+		"rows": ["doctor"],
+		"measures": ["visits", "wait_average", "wait_median", "exam_average", "whole_average"],
+		"filters": [
+			{
+				"dimension": "care",
+				"values": ["outpatient"]
+			},
+			{
+				"dimension": "status",
+				"values": ["finished"]
+			}
+		]
+	},
+	{
+		"group": "Waktu layanan",
+		"title": "Waktu tunggu per jam kedatangan",
+		"dataset": "visits",
+		"rows": ["hour"],
+		"measures": ["visits", "wait_average", "wait_p90"],
+		"filters": [
+			{
+				"dimension": "care",
+				"values": ["outpatient"]
+			},
+			{
+				"dimension": "status",
+				"values": ["finished"]
+			}
+		]
+	},
+	{
+		"group": "Waktu layanan",
+		"title": "Lama pelayanan pasien per hari",
+		"dataset": "visits",
+		"rows": ["day"],
+		"measures": ["visits", "wait_average", "exam_average", "whole_average"],
+		"filters": [
+			{
+				"dimension": "status",
+				"values": ["finished"]
+			}
+		]
+	},
+	{
+		"group": "Waktu layanan",
+		"title": "Waktu tunggu obat",
+		"dataset": "drugs",
+		"rows": ["unit"],
+		"measures": ["prescriptions", "wait_average", "wait_median", "wait_p90"]
+	},
+	{
+		"group": "Farmasi",
+		"title": "10 obat terbanyak",
+		"dataset": "drugs",
+		"rows": ["drug"],
+		"measures": ["quantity", "sales"],
+		"top": 10
+	},
+	{
+		"group": "Farmasi",
+		"title": "Pemakaian obat per unit",
+		"dataset": "drugs",
+		"rows": ["unit", "drug"],
+		"measures": ["quantity", "prescriptions", "sales"]
+	},
+	{
+		"group": "Farmasi",
+		"title": "Pemakaian obat per bulan",
+		"dataset": "drugs",
+		"rows": ["drug"],
+		"measures": ["quantity"],
+		"column": "month"
+	},
+	{
+		"group": "Farmasi",
+		"title": "Pemakaian obat per hari",
+		"dataset": "drugs",
+		"rows": ["drug"],
+		"measures": ["quantity"],
+		"column": "day"
+	},
+	{
+		"group": "Farmasi",
+		"title": "Obat per pasien",
+		"dataset": "drugs",
+		"rows": ["patient", "drug"],
+		"measures": ["quantity", "sales"]
+	},
+	{
+		"group": "Farmasi",
+		"title": "Biaya obat pasien per hari",
+		"dataset": "drugs",
+		"rows": ["day", "patient"],
+		"measures": ["sales", "prescriptions"]
+	},
+	{
+		"group": "Farmasi",
+		"title": "Obat per dokter peresep",
+		"dataset": "drugs",
+		"rows": ["requested_by", "drug"],
+		"measures": ["quantity", "sales"]
+	},
+	{
+		"group": "Farmasi",
+		"title": "Obat per dokter rawat jalan",
+		"dataset": "drugs",
+		"rows": ["doctor"],
+		"measures": ["prescriptions", "sales"],
+		"filters": [
+			{
+				"dimension": "care",
+				"values": ["outpatient"]
+			}
+		]
+	},
+	{
+		"group": "Farmasi",
+		"title": "Obat per dokter rawat inap",
+		"dataset": "drugs",
+		"rows": ["doctor"],
+		"measures": ["prescriptions", "sales"],
+		"filters": [
+			{
+				"dimension": "care",
+				"values": ["inpatient"]
+			}
+		]
+	},
+	{
+		"group": "Farmasi",
+		"title": "Obat per penjamin",
+		"dataset": "drugs",
+		"rows": ["payer"],
+		"measures": ["prescriptions", "quantity", "sales"]
+	},
+	{
+		"group": "Farmasi",
+		"title": "Obat per bentuk sediaan",
+		"dataset": "drugs",
+		"rows": ["form", "drug"],
+		"measures": ["quantity", "sales"]
+	},
+	{
+		"group": "Farmasi",
+		"title": "Kegiatan farmasi (jumlah resep)",
+		"dataset": "drugs",
+		"rows": ["care"],
+		"measures": ["prescriptions"],
+		"column": "month"
+	},
+	{
+		"group": "Farmasi",
+		"title": "Selisih jual dan beli obat",
+		"dataset": "drugs",
+		"rows": ["drug"],
+		"measures": ["quantity", "sales", "cost", "margin"]
+	},
+	{
+		"group": "Farmasi",
+		"title": "Penerimaan obat per bulan",
+		"dataset": "purchases",
+		"rows": ["drug"],
+		"measures": ["quantity"],
+		"column": "month"
+	},
+	{
+		"group": "Farmasi",
+		"title": "Nilai penerimaan per pemasok",
+		"dataset": "purchases",
+		"rows": ["supplier"],
+		"measures": ["cost"],
+		"column": "month"
+	},
+	{
+		"group": "Farmasi",
+		"title": "Penerimaan per nomor dokumen",
+		"dataset": "purchases",
+		"rows": ["day", "document", "supplier"],
+		"measures": ["quantity", "cost"]
+	},
+	{
+		"group": "Farmasi",
+		"title": "Sirkulasi obat",
+		"dataset": "stock",
+		"rows": ["store", "drug"],
+		"measures": ["quantity_in", "quantity_out", "quantity_net"]
+	},
+	{
+		"group": "Farmasi",
+		"title": "Sirkulasi obat per hari",
+		"dataset": "stock",
+		"rows": ["day", "drug"],
+		"measures": ["quantity_in", "quantity_out"]
+	},
+	{
+		"group": "Farmasi",
+		"title": "Pemakaian obat dari resep per depo",
+		"dataset": "stock",
+		"rows": ["store", "drug"],
+		"measures": ["quantity_out"],
+		"column": "month",
+		"filters": [
+			{
+				"dimension": "movement",
+				"values": ["dispense"]
+			}
+		]
+	},
+	{
+		"group": "Keuangan",
+		"title": "Pendapatan per jenis layanan per bulan",
+		"dataset": "income",
+		"rows": ["line"],
+		"measures": ["amount"],
+		"column": "month",
+		"filters": [
+			{
+				"dimension": "invoice_status",
+				"values": ["paid"]
+			}
+		]
+	},
+	{
+		"group": "Keuangan",
+		"title": "Pendapatan per unit per bulan",
+		"dataset": "income",
+		"rows": ["unit"],
+		"measures": ["amount"],
+		"column": "month",
+		"filters": [
+			{
+				"dimension": "invoice_status",
+				"values": ["paid"]
+			}
+		]
+	},
+	{
+		"group": "Keuangan",
+		"title": "Pendapatan per dokter",
+		"dataset": "income",
+		"rows": ["doctor"],
+		"measures": ["amount"],
+		"column": "line",
+		"filters": [
+			{
+				"dimension": "invoice_status",
+				"values": ["paid"]
+			}
+		]
+	},
+	{
+		"group": "Keuangan",
+		"title": "Pendapatan obat per unit",
+		"dataset": "income",
+		"rows": ["unit"],
+		"measures": ["amount"],
+		"column": "month",
+		"filters": [
+			{
+				"dimension": "line",
+				"values": ["drug"]
+			},
+			{
+				"dimension": "invoice_status",
+				"values": ["paid"]
+			}
+		]
+	},
+	{
+		"group": "Keuangan",
+		"title": "Pendapatan per penjamin",
+		"dataset": "income",
+		"rows": ["payer"],
+		"measures": ["amount"],
+		"column": "month",
+		"filters": [
+			{
+				"dimension": "invoice_status",
+				"values": ["paid"]
+			}
+		]
+	},
+	{
+		"group": "Keuangan",
+		"title": "Rincian pendapatan per tarif",
+		"dataset": "income",
+		"rows": ["line", "item"],
+		"measures": ["quantity", "amount"],
+		"filters": [
+			{
+				"dimension": "invoice_status",
+				"values": ["paid"]
+			}
+		]
+	},
+	{
+		"group": "Keuangan",
+		"title": "Biaya pendaftaran per unit",
+		"dataset": "income",
+		"rows": ["unit"],
+		"measures": ["amount"],
+		"column": "month",
+		"filters": [
+			{
+				"dimension": "line",
+				"values": ["registration"]
+			}
+		]
+	},
+	{
+		"group": "Keuangan",
+		"title": "Tagihan belum lunas per pasien",
+		"dataset": "income",
+		"rows": ["patient", "invoice"],
+		"measures": ["amount"],
+		"filters": [
+			{
+				"dimension": "invoice_status",
+				"values": ["open"]
+			}
+		]
+	},
+	{
+		"group": "Keuangan",
+		"title": "Pembayaran rawat jalan per hari",
+		"dataset": "payments",
+		"rows": ["day"],
+		"measures": ["amount"],
+		"column": "method",
+		"filters": [
+			{
+				"dimension": "care",
+				"values": ["outpatient"]
+			}
+		]
+	},
+	{
+		"group": "Keuangan",
+		"title": "Pembayaran rawat inap per hari",
+		"dataset": "payments",
+		"rows": ["day"],
+		"measures": ["amount"],
+		"column": "method",
+		"filters": [
+			{
+				"dimension": "care",
+				"values": ["inpatient"]
+			}
+		]
+	},
+	{
+		"group": "Keuangan",
+		"title": "Pembayaran per unit",
+		"dataset": "payments",
+		"rows": ["unit"],
+		"measures": ["amount"],
+		"column": "method"
+	},
+	{
+		"group": "Keuangan",
+		"title": "Pembayaran per kasir",
+		"dataset": "payments",
+		"rows": ["recorded_by"],
+		"measures": ["amount"],
+		"column": "method"
+	},
+	{
+		"group": "Keuangan",
+		"title": "Daftar pembayaran",
+		"dataset": "payments",
+		"rows": ["day", "invoice", "patient", "method"],
+		"measures": ["amount"]
+	},
+	{
+		"group": "Gizi",
+		"title": "Porsi per diet per hari",
+		"dataset": "meals",
+		"rows": ["diet"],
+		"measures": ["meals"],
+		"column": "day"
+	},
+	{
+		"group": "Gizi",
+		"title": "Porsi per diet per bulan",
+		"dataset": "meals",
+		"rows": ["diet"],
+		"measures": ["meals"],
+		"column": "month"
+	},
+	{
+		"group": "Gizi",
+		"title": "Porsi per diet per tahun",
+		"dataset": "meals",
+		"rows": ["diet"],
+		"measures": ["meals"],
+		"column": "year"
+	},
+	{
+		"group": "Gizi",
+		"title": "Porsi per bangsal",
+		"dataset": "meals",
+		"rows": ["ward", "diet"],
+		"measures": ["meals"],
+		"column": "meal"
+	},
+	{
+		"group": "Gizi",
+		"title": "Makanan yang dihabiskan",
+		"dataset": "meals",
+		"rows": ["diet"],
+		"measures": ["meals"],
+		"column": "intake",
+		"filters": [
+			{
+				"dimension": "meal_status",
+				"values": ["served"]
+			}
+		]
+	},
+	{
+		"group": "Gizi",
+		"title": "Makanan ditolak atau tidak disajikan",
+		"dataset": "meals",
+		"rows": ["ward"],
+		"measures": ["meals"],
+		"column": "meal_status"
+	}
+]

@@ -3028,6 +3028,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/facilities/{facility_id}/reports/datasets": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** What the user can count, by what */
+        get: operations["listReportDatasets"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/facilities/{facility_id}/reports/inpatient": {
         parameters: {
             query?: never;
@@ -3073,6 +3090,26 @@ export interface paths {
         get: operations["outpatientReport"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/facilities/{facility_id}/reports/pivot": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Counts records by their properties. A POST because of its filters; it
+         *     changes nothing.
+         */
+        post: operations["pivotReport"];
         delete?: never;
         options?: never;
         head?: never;
@@ -7429,6 +7466,18 @@ export interface components {
             }[];
         };
         /** @description Wrapper for list responses, leaving room for a cursor later. */
+        List_ReportDataset: {
+            items: {
+                code: string;
+                /**
+                 * @description What to count by, `day`, `month`, `year`, `weekday` and `hour`
+                 *     included.
+                 */
+                dimensions: components["schemas"]["ReportDimension"][];
+                measures: components["schemas"]["ReportMeasure"][];
+            }[];
+        };
+        /** @description Wrapper for list responses, leaving room for a cursor later. */
         List_Role: {
             items: {
                 /**
@@ -8613,6 +8662,60 @@ export interface components {
             prices: components["schemas"]["DrugPrice"][];
             review?: null | components["schemas"]["PrescriptionReview"];
         };
+        PivotFilter: {
+            dimension: string;
+            /** @description Records with one of these; `null` for not recorded. */
+            values: (string | null)[];
+        };
+        PivotQuery: {
+            /** @description A column for each value; without it a column for each measure. */
+            column?: string | null;
+            dataset: string;
+            filters?: components["schemas"]["PivotFilter"][];
+            /** Format: date */
+            from: string;
+            /** @description Up to eight, or exactly one together with `column`. */
+            measures: string[];
+            /** @description Up to five dimensions; a row for each combination. */
+            rows?: string[];
+            /** Format: date */
+            to: string;
+            /**
+             * Format: int32
+             * @description Only the first rows, the largest first unless rows have an order of
+             *     their own.
+             */
+            top?: number | null;
+        };
+        PivotReport: {
+            /** @description Values of the column dimension, or the measures. */
+            columns: (string | null)[];
+            /**
+             * Format: int64
+             * @description Rows there are without `top`.
+             */
+            row_count: number;
+            rows: components["schemas"]["PivotRow"][];
+            /**
+             * Format: double
+             * @description The total over all rows and columns.
+             */
+            total?: number | null;
+            /** @description Totals over all rows, also those that `top` leaves out. */
+            totals: (number | null)[];
+        };
+        PivotRow: {
+            /** @description One value for each dimension of the rows; `null` for not recorded. */
+            labels: (string | null)[];
+            /**
+             * Format: double
+             * @description Over all columns. Not a sum where records count under several
+             *     columns or the measure is an average.
+             */
+            total?: number | null;
+            /** @description One for each column. */
+            values: (number | null)[];
+        };
         PortalAccess: {
             /** Format: date-time */
             activated_at?: string | null;
@@ -9015,11 +9118,35 @@ export interface components {
         RemoveEntry: {
             reason: string;
         };
+        /** @description Something that can be counted, such as visits or drugs handed out. */
+        ReportDataset: {
+            code: string;
+            /**
+             * @description What to count by, `day`, `month`, `year`, `weekday` and `hour`
+             *     included.
+             */
+            dimensions: components["schemas"]["ReportDimension"][];
+            measures: components["schemas"]["ReportMeasure"][];
+        };
+        ReportDimension: {
+            code: string;
+            /** @description The values are codes; their names are messages under this key. */
+            labels?: string | null;
+            /** @description Names patients: opening such a report is logged. */
+            personal: boolean;
+            /** @description The possible values in order, when they are few. */
+            values: string[];
+        };
         ReportInput: {
             /** @description Required for an addendum to a released report. */
             addendum_reason?: string | null;
             findings: string;
             impression: string;
+        };
+        ReportMeasure: {
+            code: string;
+            /** @description `count`, `quantity`, `money`, `minutes`, `days` or `percent`. */
+            unit: string;
         };
         RescheduleInput: {
             /** Format: int32 */
@@ -17848,6 +17975,35 @@ export interface operations {
             };
         };
     };
+    listReportDatasets: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                facility_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["List_ReportDataset"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
     inpatientReport: {
         parameters: {
             query?: {
@@ -17956,6 +18112,55 @@ export interface operations {
                 };
             };
             403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    pivotReport: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                facility_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PivotQuery"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PivotReport"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            404: {
                 headers: {
                     [name: string]: unknown;
                 };
