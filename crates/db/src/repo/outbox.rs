@@ -41,33 +41,32 @@ pub async fn enqueue(
     Ok(id)
 }
 
-/// Takes up to `limit` due messages of the given kinds and holds them for
-/// `hold_secs`. Messages held by a worker that crashed become due again
+/// Takes the due message of the given kinds that has waited longest, the
+/// first written when several became due together, and holds it for
+/// `hold_secs`. A message held by a worker that crashed becomes due again
 /// when the hold runs out. Several workers never take the same message.
 pub async fn claim(
     c: &mut PgConnection,
     kinds: &[String],
-    limit: i64,
     hold_secs: f64,
-) -> sqlx::Result<Vec<OutboxRow>> {
+) -> sqlx::Result<Option<OutboxRow>> {
     sqlx::query_as!(
         OutboxRow,
         "UPDATE integration.outbox o
-         SET locked_until = now() + make_interval(secs => $3), attempts = o.attempts + 1
-         WHERE o.id IN (
+         SET locked_until = now() + make_interval(secs => $2), attempts = o.attempts + 1
+         WHERE o.id = (
              SELECT id FROM integration.outbox
              WHERE status = 'pending' AND next_attempt_at <= now()
                AND (locked_until IS NULL OR locked_until < now())
                AND kind = ANY($1)
-             ORDER BY next_attempt_at
-             LIMIT $2
+             ORDER BY next_attempt_at, id
+             LIMIT 1
              FOR UPDATE SKIP LOCKED)
          RETURNING o.id, o.facility_id, o.kind, o.payload, o.attempts",
         kinds,
-        limit,
         hold_secs
     )
-    .fetch_all(c)
+    .fetch_optional(c)
     .await
 }
 

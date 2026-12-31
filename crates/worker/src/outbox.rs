@@ -4,15 +4,21 @@
 //! run twice for the same message (a crash after sending but before
 //! recording it sends again), so they pass the message id to the other
 //! system as their idempotency key where it supports one.
+//!
+//! Each system has a lane of its own (the part of the kind before the dot):
+//! messages to one system go one after the other, in the order they were
+//! written, and a system that is slow or down holds up no other.
 
 use rosela_app::usecase::outbox::{self, OutboxRow, Outcome, Waker};
 use rosela_app::usecase::{aplicares, finance, jkn, payments, satusehat};
 use rosela_app::{App, AppResult};
-use std::collections::HashMap;
+use std::collections::{BTreeMap, HashMap};
 use std::future::Future;
 use std::pin::Pin;
 use std::sync::Arc;
 use std::time::Duration;
+use tokio::sync::Notify;
+use tokio::task::JoinSet;
 use uuid::Uuid;
 
 pub type HandlerFuture<'a> = Pin<Box<dyn Future<Output = Result<(), String>> + Send + 'a>>;
@@ -156,42 +162,71 @@ impl Handlers {
         self.0.insert(kind.to_owned(), Arc::new(handler));
     }
 
-    fn kinds(&self) -> Vec<String> {
-        self.0.keys().cloned().collect()
+    /// The kinds of each lane.
+    fn lanes(&self) -> Vec<Vec<String>> {
+        let mut lanes: BTreeMap<&str, Vec<String>> = BTreeMap::new();
+        for kind in self.0.keys() {
+            let system = kind.split('.').next().unwrap_or(kind);
+            lanes.entry(system).or_default().push(kind.clone());
+        }
+        lanes.into_values().collect()
     }
 }
 
-/// Sends due messages until none are left; returns how many it handled.
-pub async fn drain(app: &App, handlers: &Handlers) -> anyhow::Result<usize> {
-    let kinds = handlers.kinds();
+/// Sends a lane's due messages until none are left; returns how many it
+/// handled.
+async fn drain_lane(app: &App, handlers: &Handlers, kinds: &[String]) -> anyhow::Result<usize> {
     let mut handled = 0;
-    loop {
-        let batch = outbox::claim(app, &kinds, 16).await?;
-        if batch.is_empty() {
-            return Ok(handled);
+    while let Some(row) = outbox::claim(app, kinds).await? {
+        let result = match handlers.0.get(&row.kind) {
+            Some(h) => h.send(app, &row).await,
+            None => Err(format!("no handler for {}", row.kind)),
+        };
+        if let Err(error) = &result {
+            tracing::warn!(id = %row.id, kind = %row.kind, attempts = row.attempts, %error, "outbox send failed");
         }
-        for row in &batch {
-            let result = match handlers.0.get(&row.kind) {
-                Some(h) => h.send(app, row).await,
-                None => Err(format!("no handler for {}", row.kind)),
-            };
-            if let Err(error) = &result {
-                tracing::warn!(id = %row.id, kind = %row.kind, attempts = row.attempts, %error, "outbox send failed");
-            }
-            outbox::settle(app, row, result).await?;
-            handled += 1;
-        }
+        outbox::settle(app, &row, result).await?;
+        handled += 1;
     }
+    Ok(handled)
 }
 
-/// Runs forever: sends due messages, then waits for a new one (or a
-/// minute, for retries that came due).
+/// Sends every lane's due messages until none are left; returns how many
+/// were handled.
+pub async fn drain(app: &App, handlers: &Handlers) -> anyhow::Result<usize> {
+    let mut lanes = JoinSet::new();
+    for kinds in handlers.lanes() {
+        let (app, handlers) = (app.clone(), handlers.clone());
+        lanes.spawn(async move { drain_lane(&app, &handlers, &kinds).await });
+    }
+    let mut handled = 0;
+    while let Some(lane) = lanes.join_next().await {
+        handled += lane??;
+    }
+    Ok(handled)
+}
+
+/// Runs forever: each lane sends its due messages, then waits for a new one
+/// (or a minute, for retries that came due).
 pub async fn run(app: App, handlers: Handlers) {
+    let mut wakers = Vec::new();
+    // Dropped, and its lanes with it, when the worker stops this task.
+    let mut lanes = JoinSet::new();
+    for kinds in handlers.lanes() {
+        let wake = Arc::new(Notify::new());
+        wakers.push(wake.clone());
+        let (app, handlers) = (app.clone(), handlers.clone());
+        lanes.spawn(async move {
+            loop {
+                if let Err(err) = drain_lane(&app, &handlers, &kinds).await {
+                    tracing::warn!(error = ?err, ?kinds, "outbox drain failed");
+                }
+                let _ = tokio::time::timeout(Duration::from_secs(60), wake.notified()).await;
+            }
+        });
+    }
     let mut waker = None;
     loop {
-        if let Err(err) = drain(&app, &handlers).await {
-            tracing::warn!(error = ?err, "outbox drain failed");
-        }
         if waker.is_none() {
             match Waker::connect(&app).await {
                 Ok(w) => waker = Some(w),
@@ -206,5 +241,7 @@ pub async fn run(app: App, handlers: Handlers) {
             }
             None => tokio::time::sleep(Duration::from_secs(10)).await,
         }
+        // A lane with nothing due goes straight back to waiting.
+        wakers.iter().for_each(|w| w.notify_one());
     }
 }

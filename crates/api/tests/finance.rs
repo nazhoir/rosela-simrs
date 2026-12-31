@@ -239,6 +239,46 @@ async fn books_follow_the_cashier(pool: PgPool) {
         res.body
     );
 
+    // Voided before its payment was posted: the void finds nothing to
+    // reverse, so posting the payment reverses it at once.
+    let third = paid_invoice(
+        &mut admin,
+        &mut doctor,
+        &mut cashier,
+        &f,
+        &unit,
+        &schedule,
+        "3301010101010073",
+    )
+    .await;
+    let third = third["id"].as_str().unwrap();
+    let res = admin
+        .post(
+            &format!("/api/v1/facilities/{f}/invoices/{third}/void"),
+            json!({ "reason": "Salah pasien" }),
+        )
+        .await;
+    assert_eq!(res.body["status"], "void", "{}", res.body);
+    for event in ["void", "paid"] {
+        rosela_app::usecase::finance::post_invoice(
+            &app,
+            f.parse().unwrap(),
+            third.parse().unwrap(),
+            event,
+        )
+        .await
+        .unwrap();
+    }
+    rosela_worker::outbox::drain(&app, &handlers).await.unwrap();
+    let journals: Vec<String> = sqlx::query_scalar(
+        "SELECT source FROM finance.journal WHERE source_id = $1::uuid ORDER BY source",
+    )
+    .bind(third)
+    .fetch_all(&pool)
+    .await
+    .unwrap();
+    assert_eq!(journals, ["invoice", "invoice_void"]);
+
     // Reports: revenue is the first invoice, expense the bill of 8000.
     let total: f64 = first["total"].as_str().unwrap().parse().unwrap();
     let res = accountant
