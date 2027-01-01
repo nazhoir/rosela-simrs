@@ -148,6 +148,8 @@ scripts yet: `rosela-restore` expects the server whose backups it restores.
 
 ## Upgrades
 
+An admin can update from the app, under **Pembaruan sistem**: see [updates.md](updates.md). By hand:
+
 ```sh
 cd rosela-simrs
 git pull                       # or check out a release tag

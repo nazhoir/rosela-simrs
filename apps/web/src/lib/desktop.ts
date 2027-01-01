@@ -28,6 +28,11 @@ function invoke(): Invoke {
 	return internals.invoke;
 }
 
+/** True in any desktop app, also one that got its mode at build time. */
+export const isDesktopApp =
+	typeof window !== 'undefined' &&
+	(window as unknown as { __TAURI_INTERNALS__?: unknown }).__TAURI_INTERNALS__ !== undefined;
+
 export const desktop = {
 	/** True inside a desktop app that sets its mode at run time. */
 	present: boot !== null,

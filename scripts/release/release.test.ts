@@ -29,7 +29,7 @@ test('a manifest lists installers, images and server packages', async () => {
 		const assets = join(dir, 'assets');
 		const digests = join(dir, 'digests');
 		const digest = `sha256:${'a'.repeat(64)}`;
-		for (const i of ['rosela-api', 'rosela-web', 'rosela-postgres'])
+		for (const i of ['rosela-api', 'rosela-web', 'rosela-postgres', 'rosela-updater'])
 			await Bun.write(join(digests, i), `${digest}\n`);
 		await Bun.write(join(assets, 'rosela-compose-0.2.0.tar.gz'), 'compose');
 		await Bun.write(join(assets, 'Rosela-SIMRS_0.2.0_amd64.deb'), 'deb');

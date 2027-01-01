@@ -8,6 +8,8 @@
 pub mod codes {
     pub const FACILITY_READ: &str = "core.facility.read";
     pub const FACILITY_CREATE: &str = "core.facility.create";
+    /// Update the whole installation, which every facility on it shares.
+    pub const SYSTEM_UPDATE: &str = "core.system.update";
     pub const UNIT_READ: &str = "core.unit.read";
     pub const UNIT_MANAGE: &str = "core.unit.manage";
     pub const EMPLOYEE_READ: &str = "core.employee.read";
@@ -170,6 +172,7 @@ pub mod codes {
     pub const ALL: &[&str] = &[
         FACILITY_READ,
         FACILITY_CREATE,
+        SYSTEM_UPDATE,
         UNIT_READ,
         UNIT_MANAGE,
         EMPLOYEE_READ,

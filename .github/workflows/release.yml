@@ -96,7 +96,7 @@ jobs:
     runs-on: ubuntu-latest
     strategy:
       matrix:
-        image: [api, web, postgres]
+        image: [api, web, postgres, updater]
     steps:
       - uses: actions/checkout@v7
       - uses: docker/setup-qemu-action@v3

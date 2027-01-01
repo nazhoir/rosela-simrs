@@ -10163,6 +10163,94 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/system/update": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * The installed version, the newer release found by the last check, and the
+         *     running or last update
+         */
+        get: operations["getSystemUpdate"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/system/update/cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Calls off an update that has not stopped the server yet */
+        post: operations["cancelSystemUpdate"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/system/update/check": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Looks for a newer release */
+        post: operations["checkSystemUpdate"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/system/update/notice": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** When the server will stop for an update; null when none is planned */
+        get: operations["getUpdateNotice"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/system/update/start": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Updates the whole installation to the offered release */
+        post: operations["startSystemUpdate"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/telemetry/release": {
         parameters: {
             query?: never;
@@ -15101,6 +15189,11 @@ export interface components {
             total: components["schemas"]["WardCensus"];
             wards: components["schemas"]["WardCensus"][];
         };
+        /**
+         * @description How this server is installed.
+         * @enum {string}
+         */
+        InstallationKind: "compose" | "native";
         /**
          * @description How much of a served tray was eaten.
          * @enum {string}
@@ -23359,6 +23452,15 @@ export interface components {
             id: string;
             profession: string;
         };
+        StartUpdate: {
+            /**
+             * Format: int32
+             * @description How long users can go on working first, in minutes (at most 720).
+             */
+            delay_minutes?: number;
+            /** @description The offered version. */
+            version: string;
+        };
         StatementFetchInput: {
             /** Format: date */
             date: string;
@@ -24051,6 +24153,17 @@ export interface components {
         };
         /** @enum {string} */
         Susceptibility: "susceptible" | "intermediate" | "resistant";
+        SystemUpdate: {
+            /** @description False when this server has no update agent, or it does not answer. */
+            available: boolean;
+            /** Format: date-time */
+            checked_at?: string | null;
+            job?: null | components["schemas"]["UpdateJob"];
+            kind?: null | components["schemas"]["InstallationKind"];
+            offer?: null | components["schemas"]["UpdateOffer"];
+            /** @description The version that answers this request. */
+            version: string;
+        };
         Tariff: {
             /**
              * @description Rupiah as a decimal string with two places, for example "150000.00".
@@ -24315,6 +24428,58 @@ export interface components {
             /** Format: int32 */
             schema_version: number;
         };
+        /** @description The running update, or the last one. */
+        UpdateJob: {
+            /** @description True while it can still be called off. */
+            cancellable: boolean;
+            /** @description The end of the failed step's output. */
+            detail?: string | null;
+            /** @description True once nothing more will happen. */
+            ended: boolean;
+            /** @description Why it failed, as a reason code. */
+            error?: string | null;
+            failed_in?: null | components["schemas"]["UpdatePhase"];
+            /** Format: date-time */
+            finished_at?: string | null;
+            from: string;
+            phase: components["schemas"]["UpdatePhase"];
+            /**
+             * Format: date-time
+             * @description When the server stops, if the preparation is done by then.
+             */
+            planned_at: string;
+            /**
+             * Format: int32
+             * @description How far the preparation is, 0 to 100.
+             */
+            progress?: number | null;
+            /** Format: date-time */
+            started_at: string;
+            to: string;
+            /** @description Things to look at although it went on, as reason codes. */
+            warnings: string[];
+        };
+        /** @description What every signed-in user may know: when the server will stop. */
+        UpdateNotice: {
+            /** Format: date-time */
+            planned_at: string;
+            version: string;
+        };
+        /** @description The newer release found by the last check. */
+        UpdateOffer: {
+            /** @description Why the button cannot install it here, as a reason code. */
+            blocked?: string | null;
+            /** @description The release notes. */
+            page?: string | null;
+            /** @description When it was released (ISO 8601). */
+            released_at?: string | null;
+            version: string;
+        };
+        /**
+         * @description Where an update is. The server runs as usual up to `backing_up`.
+         * @enum {string}
+         */
+        UpdatePhase: "preparing" | "waiting" | "backing_up" | "stopping" | "installing" | "migrating" | "starting" | "finishing" | "rolling_back" | "done" | "cancelled" | "failed" | "rolled_back" | "broken";
         /** @enum {string} */
         Urgency: "elective" | "urgent" | "emergency";
         UsedDrug: {
@@ -54450,6 +54615,177 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["List_ChecklistPhaseItems"];
+                };
+            };
+        };
+    };
+    getSystemUpdate: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SystemUpdate"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    cancelSystemUpdate: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SystemUpdate"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    checkSystemUpdate: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SystemUpdate"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    getUpdateNotice: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": null | components["schemas"]["UpdateNotice"];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    startSystemUpdate: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["StartUpdate"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SystemUpdate"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
                 };
             };
         };

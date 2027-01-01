@@ -115,6 +115,9 @@ services:
     restart: unless-stopped
     command: ['serve']
     environment: *rosela-env
+    volumes:
+      # The update agent's socket, for the update button.
+      - updatersocket:/run/rosela-updater:ro
     depends_on:
       migrate: { condition: service_completed_successfully }
       redis: { condition: service_healthy }
@@ -148,6 +151,33 @@ services:
       - caddydata:/data
     depends_on: [api, web]
 
+  # The update agent behind Pembaruan sistem (docs/updates.md). It controls
+  # Docker on this server, so it has no open port and no data of Rosela; the
+  # API can only ask it to install a newer release signed by the project.
+  # ROSELA_UPDATE_BUTTON=0 leaves it out.
+  updater:
+    image: ${ROSELA_REGISTRY:-ghcr.io/nazhoir}/rosela-updater:${ROSELA_VERSION:-latest}
+    build: { context: .., dockerfile: infra/docker/updater.Dockerfile }
+    restart: unless-stopped
+    deploy:
+      replicas: ${ROSELA_UPDATE_BUTTON:-1}
+    command: ['serve', '--kind=compose', '--socket-group=65532']
+    environment:
+      # Only for a mirror or your own builds; the release brings its own.
+      ROSELA_UPDATE_FEED: ${ROSELA_UPDATE_FEED:-}
+      ROSELA_UPDATE_PUBLIC_KEY: ${ROSELA_UPDATE_PUBLIC_KEY:-}
+    networks: [updater]
+    read_only: true
+    security_opt: ['no-new-privileges:true']
+    volumes:
+      - ${ROSELA_DOCKER_SOCKET:-/var/run/docker.sock}:/var/run/docker.sock
+      - updaterstate:/var/lib/rosela-updater
+      - updatersocket:/run/rosela-updater
+
+networks:
+  # Lets the agent download releases without reaching the other services.
+  updater:
+
 volumes:
   pgdata:
   pgsocket:
@@ -155,3 +185,5 @@ volumes:
   backupstate:
   redisdata:
   caddydata:
+  updaterstate:
+  updatersocket:

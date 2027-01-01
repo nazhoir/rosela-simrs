@@ -16,7 +16,7 @@ pub struct Event {
 }
 
 impl Event {
-    pub const NAMES: [&'static str; 7] = [
+    pub const NAMES: [&'static str; 8] = [
         "notification",
         "session.ended",
         "queue.changed",
@@ -24,6 +24,7 @@ impl Event {
         "device.changed",
         "pharmacy.changed",
         "billing.changed",
+        "system.update",
     ];
 
     /// A new security notice for the user.
@@ -118,6 +119,17 @@ impl Event {
     }
 }
 
+impl Event {
+    /// An update of the server was planned or called off; clients ask when
+    /// the server will stop.
+    pub fn system_update() -> Self {
+        Self {
+            name: "system.update",
+            data: serde_json::json!({}),
+        }
+    }
+}
+
 /// A facility-wide channel. Queue displays only ever hear [`Topic::Queue`].
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Topic {
@@ -160,6 +172,15 @@ impl EventBus {
     /// a lost event only means the client refreshes later.
     pub async fn to_user(&self, user_id: Uuid, event: Event) {
         self.publish(self.user_channel(user_id), &event).await;
+    }
+
+    fn everyone_channel(&self) -> String {
+        format!("{}events:everyone", self.prefix)
+    }
+
+    /// Sends an event to every signed-in user of the installation.
+    pub async fn to_everyone(&self, event: Event) {
+        self.publish(self.everyone_channel(), &event).await;
     }
 
     fn facility_channel(&self, facility_id: Uuid, topic: Topic) -> String {
@@ -230,11 +251,12 @@ impl EventBus {
         self.subscribe_facility(facility_id, Topic::Queue).await
     }
 
-    /// Opens a subscription to a user's events. Each stream gets its own
-    /// Redis connection.
+    /// Opens a subscription to a user's events and those for everyone. Each
+    /// stream gets its own Redis connection.
     pub async fn subscribe_user(&self, user_id: Uuid) -> redis::RedisResult<Subscription> {
         let mut pubsub = self.client.get_async_pubsub().await?;
         pubsub.subscribe(self.user_channel(user_id)).await?;
+        pubsub.subscribe(self.everyone_channel()).await?;
         Ok(Subscription(pubsub))
     }
 }

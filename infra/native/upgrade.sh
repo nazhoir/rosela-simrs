@@ -34,8 +34,15 @@ trap 'rm -rf "$check"' EXIT
 chmod 755 "$check"
 install -m 755 "$dist/bin/roselactl" "$check/roselactl"
 ROSELACTL="$check/roselactl" ctl upgrade --dry-run
+had_updater=no
+[ ! -f /etc/systemd/system/rosela-updater.service ] || had_updater=yes
 systemctl stop rosela.target
 "$installer" --dist "$dist" --files-only
 ctl upgrade
 systemctl start rosela.target
+# The update button; it stays off where an administrator turned it off.
+if [ "$had_updater" = no ] || systemctl is-enabled --quiet rosela-updater.service; then
+	systemctl enable --quiet rosela-updater.service
+	systemctl restart rosela-updater.service
+fi
 echo "Upgrade finished."

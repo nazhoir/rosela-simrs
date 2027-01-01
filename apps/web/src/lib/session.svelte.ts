@@ -4,6 +4,7 @@
 import type { Schemas } from '@rosela/api-client';
 import { api, forgetLogin, setCsrfToken } from './api.js';
 import { connectEvents } from './events.js';
+import { serverUpdate } from './server-update.svelte.js';
 
 const FACILITY_KEY = 'rosela-facility';
 
@@ -44,6 +45,7 @@ class Session {
 		this.facilityId = saved && ids.includes(saved) ? saved : (ids[0] ?? null);
 		await this.loadNotices();
 		this.#listen();
+		void serverUpdate.refresh();
 		return true;
 	}
 
@@ -55,18 +57,24 @@ class Session {
 				if (event.name === 'notification') {
 					void this.loadNotices();
 					this.noticeVersion++;
+				} else if (event.name === 'system.update') {
+					void serverUpdate.refresh();
 				} else if (event.name === 'session.ended') {
 					const ids = (event.data as { session_ids?: string[] }).session_ids ?? [];
 					if (this.me && ids.includes(this.me.session_id)) this.#end();
 				}
 			},
-			onReconnect: () => void this.loadNotices()
+			onReconnect: () => {
+				void this.loadNotices();
+				void serverUpdate.refresh();
+			}
 		});
 	}
 
 	#end() {
 		this.#stopEvents?.();
 		this.#stopEvents = null;
+		serverUpdate.stop();
 		this.me = null;
 		this.ended = true;
 		forgetLogin();
@@ -85,6 +93,7 @@ class Session {
 	async logout() {
 		this.#stopEvents?.();
 		this.#stopEvents = null;
+		serverUpdate.stop();
 		await api.POST('/api/v1/auth/logout');
 		this.me = null;
 		forgetLogin();

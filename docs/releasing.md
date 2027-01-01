@@ -1,7 +1,7 @@
 # Releasing
 
 Pushing a tag that starts with `v` runs `.github/workflows/release.yml`. It builds the server
-images (`rosela-api`, `rosela-web`, `rosela-postgres`) for GHCR and the desktop installers for
+images (`rosela-api`, `rosela-web`, `rosela-postgres`, `rosela-updater`) for GHCR and the desktop installers for
 Linux, Windows and macOS, and attaches the installers to a GitHub release for that tag. What it
 does with the release and the images depends on the kind of tag. The tag's version is stamped into
 everything that is built: the API, `roselactl`, the web app and the desktop app.
@@ -9,7 +9,8 @@ everything that is built: the API, `roselactl`, the web app and the desktop app.
 The run also attaches what servers and installed apps update themselves from: the server package
 without Docker (`rosela-server-...-linux-x86_64.tar.gz`), the files of the Compose installation
 (`rosela-compose-...tar.gz`) and, once the release key is set up, the signed description of the
-release (`latest.json` and `latest.json.sig`). See [The release key](#the-release-key) below.
+release (`latest.json` and `latest.json.sig`). What installations do with them is in
+[updates.md](updates.md). See [The release key](#the-release-key) below.
 
 | Tag | GitHub release | Release notes | Image tags |
 | --- | --- | --- | --- |
@@ -98,7 +99,7 @@ An installation downloads without signing in, so releases and images have to be 
   **Contents: read and write** on that repository only. The source stays private that way; only the
   release notes and the installers are copied.
 - **Images** (Docker installations). On GitHub, open each package (`rosela-api`, `rosela-web`,
-  `rosela-postgres`) and set its visibility to public under **Package settings**. Packages stay
+  `rosela-postgres`, `rosela-updater`) and set its visibility to public under **Package settings**. Packages stay
   private otherwise, even when the repository is public.
 
 ### Who gets which release

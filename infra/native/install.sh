@@ -46,7 +46,8 @@ install_files() {
 		useradd --system --home-dir /var/lib/rosela --shell /usr/sbin/nologin rosela
 	install -d -o rosela -g rosela -m 750 /var/lib/rosela
 	install -d -m 755 "$ROSELA_PREFIX" "$ROSELA_PREFIX/bin" "$ROSELA_PREFIX/lib"
-	install -m 755 "$dist/bin/rosela-api" "$dist/bin/roselactl" "$dist/bin/bun" "$ROSELA_PREFIX/bin/"
+	install -m 755 "$dist/bin/rosela-api" "$dist/bin/roselactl" "$dist/bin/rosela-updater" \
+		"$dist/bin/bun" "$ROSELA_PREFIX/bin/"
 	rm -rf "$ROSELA_PREFIX/web.new"
 	cp -R "$dist/web" "$ROSELA_PREFIX/web.new"
 	chown -R root:root "$ROSELA_PREFIX/web.new"
@@ -54,6 +55,7 @@ install_files() {
 	rm -rf "$ROSELA_PREFIX/web"
 	mv "$ROSELA_PREFIX/web.new" "$ROSELA_PREFIX/web"
 	cp "$dist/REVISION" "$ROSELA_PREFIX/REVISION" 2>/dev/null || true
+	cp "$dist/VERSION" "$ROSELA_PREFIX/VERSION" 2>/dev/null || true
 
 	install -m 644 "$here/lib.sh" "$ROSELA_PREFIX/lib/rosela-native.sh"
 	install -m 755 "$here/backup.sh" "$ROSELA_PREFIX/bin/rosela-backup"
@@ -200,6 +202,8 @@ systemctl enable --now "$redis_service" >/dev/null
 # --- Rosela services ---------------------------------------------------------
 systemctl enable rosela.target rosela-api.service rosela-worker.service rosela-web.service >/dev/null
 systemctl enable --now rosela-backup.timer >/dev/null
+# The update button. An administrator who turned it off keeps it off.
+[ "$created" = no ] || systemctl enable --now rosela-updater.service >/dev/null
 systemctl restart rosela.target
 if ! pgbr info --output=json | grep -q '"label"'; then
 	echo "Taking the first full backup..."

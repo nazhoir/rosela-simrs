@@ -44,6 +44,15 @@ ctl() {
 	)
 }
 
+# Starts or stops PostgreSQL and waits until that is done. On Debian and
+# Ubuntu `postgresql` only stands for the clusters' own units, and
+# `systemctl stop postgresql` returns while those are still stopping.
+postgres_service() {
+	units="$(systemctl show postgresql --property=Wants --value | tr ' ' '\n' | grep '^postgresql@' || true)"
+	# shellcheck disable=SC2086
+	systemctl "$1" ${units:-postgresql}
+}
+
 wait_for_postgres() {
 	i=0
 	until runuser -u postgres -- pg_isready -q; do

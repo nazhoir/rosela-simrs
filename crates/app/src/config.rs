@@ -27,6 +27,24 @@ pub struct Config {
     pub sso_provider: SsoProviderConfig,
     #[serde(default)]
     pub fhir: FhirConfig,
+    #[serde(default)]
+    pub update: UpdateConfig,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(default)]
+pub struct UpdateConfig {
+    /// Socket of the update agent (`rosela-updater`). Without one, or while
+    /// nothing answers there, the server cannot be updated from the app.
+    pub socket: Option<String>,
+}
+
+impl Default for UpdateConfig {
+    fn default() -> Self {
+        Self {
+            socket: Some(rosela_release::agent::SOCKET.into()),
+        }
+    }
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -226,6 +244,7 @@ impl Default for Config {
             telemetry: TelemetryConfig::default(),
             sso_provider: SsoProviderConfig::default(),
             fhir: FhirConfig::default(),
+            update: UpdateConfig::default(),
         }
     }
 }
