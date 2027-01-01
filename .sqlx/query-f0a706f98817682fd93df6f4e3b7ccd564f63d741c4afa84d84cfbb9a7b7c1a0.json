@@ -1,0 +1,97 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT s.id AS sep_id, s.number AS sep_number, s.sep_date, s.service, s.visit_id,\n                  v.patient_id, p.full_name AS patient_name, p.mrn,\n                  (v.finished_at IS NOT NULL OR a.discharged_at IS NOT NULL) AS \"finished!\",\n                  r.state AS \"state?\", r.message, r.sent_at AS \"sent_at?\",\n                  u.display_name AS \"sent_by_name?\"\n           FROM integration.bpjs_sep s\n           JOIN visit.visit v ON v.id = s.visit_id\n           JOIN patient.patient p ON p.id = v.patient_id\n           LEFT JOIN inpatient.admission a ON a.visit_id = v.id\n           LEFT JOIN integration.bpjs_record r ON r.sep_id = s.id\n           LEFT JOIN iam.user_account u ON u.id = r.sent_by\n           WHERE s.facility_id = $1 AND s.deleted_at IS NULL AND v.status <> 'cancelled'\n             AND ($2::uuid IS NULL OR s.id = $2)\n             AND ($3::date IS NULL OR s.sep_date BETWEEN $3 AND $4)\n           ORDER BY s.sep_date DESC, s.number DESC\n           LIMIT 1000",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "sep_id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 1,
+        "name": "sep_number",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 2,
+        "name": "sep_date",
+        "type_info": "Date"
+      },
+      {
+        "ordinal": 3,
+        "name": "service",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 4,
+        "name": "visit_id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 5,
+        "name": "patient_id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 6,
+        "name": "patient_name",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 7,
+        "name": "mrn",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 8,
+        "name": "finished!",
+        "type_info": "Bool"
+      },
+      {
+        "ordinal": 9,
+        "name": "state?",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 10,
+        "name": "message",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 11,
+        "name": "sent_at?",
+        "type_info": "Timestamptz"
+      },
+      {
+        "ordinal": 12,
+        "name": "sent_by_name?",
+        "type_info": "Text"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid",
+        "Date",
+        "Date"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      null,
+      false,
+      true,
+      false,
+      false
+    ]
+  },
+  "hash": "f0a706f98817682fd93df6f4e3b7ccd564f63d741c4afa84d84cfbb9a7b7c1a0"
+}

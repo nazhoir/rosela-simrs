@@ -12,6 +12,8 @@
 	import FormError from '#lib/components/form-error.svelte';
 	import { formatDate, monthStart, today } from '#lib/format.js';
 	import { session } from '#lib/session.svelte.js';
+	import Records from './records.svelte';
+	import Snomed from './snomed.svelte';
 
 	const facility_id = session.facilityId!;
 	const can = {
@@ -27,7 +29,7 @@
 		sent: 'success'
 	};
 
-	let view = $state<'claims' | 'settings'>(can.read ? 'claims' : 'settings');
+	let view = $state<'claims' | 'records' | 'snomed' | 'settings'>(can.read ? 'claims' : 'settings');
 	let from = $state(monthStart());
 	let to = $state(today());
 	let status = $state<'' | Schemas['ClaimStatus']>('');
@@ -172,6 +174,20 @@
 			>
 				Klaim
 			</Button>
+			<Button
+				size="sm"
+				variant={view === 'records' ? 'default' : 'outline'}
+				onclick={() => (view = 'records')}
+			>
+				Rekam medis ke BPJS
+			</Button>
+			<Button
+				size="sm"
+				variant={view === 'snomed' ? 'default' : 'outline'}
+				onclick={() => (view = 'snomed')}
+			>
+				Istilah SNOMED CT
+			</Button>
 		{/if}
 		{#if can.manage}
 			<Button
@@ -187,7 +203,11 @@
 
 <FormError message={editing ? null : failure} />
 
-{#if view === 'claims'}
+{#if view === 'records'}
+	<Records />
+{:else if view === 'snomed'}
+	<Snomed />
+{:else if view === 'claims'}
 	<div class="flex flex-wrap items-end gap-3">
 		<Field label="Pulang dari" id="from"><Input id="from" type="date" bind:value={from} /></Field>
 		<Field label="Sampai" id="to"><Input id="to" type="date" bind:value={to} /></Field>

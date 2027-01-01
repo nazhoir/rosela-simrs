@@ -7,6 +7,7 @@ pub mod bank_transfer;
 pub mod billing;
 pub mod blood;
 pub mod bpjs;
+pub mod bpjs_record;
 pub mod cashbook;
 pub mod cashier;
 pub mod checkup;
@@ -79,6 +80,7 @@ pub fn v1() -> Router<App> {
         auth::routes(),
         bank_transfer::routes(),
         billing::routes(),
+        bpjs_record::routes(),
         checkup::routes(),
         inhealth::routes(),
         kemkes::routes(),

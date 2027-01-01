@@ -9,6 +9,7 @@ pub mod blood;
 pub mod bpjs;
 pub mod bpjs_letter;
 pub mod bpjs_lookup;
+pub mod bpjs_record;
 pub mod bpjs_service;
 pub mod cashbook;
 pub mod cashier;

@@ -687,6 +687,11 @@ use utoipa::openapi::security::{ApiKey, ApiKeyValue, HttpAuthScheme, HttpBuilder
         routes::bank_transfer::request,
         routes::bank_transfer::decide,
         routes::bank_transfer::check,
+        routes::bpjs_record::list,
+        routes::bpjs_record::preview,
+        routes::bpjs_record::send,
+        routes::bpjs_record::snomed_terms,
+        routes::bpjs_record::set_snomed_term,
     ),
     components(schemas(
         ErrorBody,

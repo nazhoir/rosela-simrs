@@ -1,0 +1,18 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO integration.bpjs_record (sep_id, facility_id, state, message, sent_by)\n         VALUES ($1, $2, $3, $4, $5)\n         ON CONFLICT (sep_id) DO UPDATE SET state = EXCLUDED.state, message = EXCLUDED.message,\n             sent_at = now(), sent_by = EXCLUDED.sent_by",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid",
+        "Text",
+        "Text",
+        "Uuid"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "20f30ee12a10f49e8246adb47fb7ccf9e977eef83d90b13660b6370891641951"
+}

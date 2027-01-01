@@ -4,6 +4,7 @@
 //! writes its audit event in that same transaction. This crate knows nothing
 //! about HTTP; `rosela-api` translates requests into these calls.
 
+pub mod bpjs_record;
 pub mod config;
 pub mod dto;
 pub mod error;

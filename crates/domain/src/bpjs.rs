@@ -98,6 +98,18 @@ code_enum! {
         PrimaryQueue => "primary_queue",
         /// Apotek Online.
         Pharmacy => "pharmacy",
+        /// The medical record of a claim (e-RM of Smart Klaim).
+        MedicalRecord => "medical_record",
+    }
+}
+
+code_enum! {
+    /// What a SNOMED CT term is given to.
+    pub enum SnomedKind {
+        /// ICD-10.
+        Diagnosis => "diagnosis",
+        /// ICD-9-CM.
+        Procedure => "procedure",
     }
 }
 

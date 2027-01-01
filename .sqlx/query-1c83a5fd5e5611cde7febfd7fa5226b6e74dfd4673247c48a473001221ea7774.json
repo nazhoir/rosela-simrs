@@ -1,0 +1,48 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT x.code AS \"code!\", min(x.display) AS \"display!\", count(*) AS \"used!\",\n                  min(s.snomed_code) AS snomed_code, min(s.snomed_name) AS snomed_name\n           FROM (\n               SELECT code, display FROM emr.diagnosis\n               WHERE facility_id = $1 AND $2 = 'diagnosis' AND removed_at IS NULL\n                 AND recorded_at > now() - interval '1 year'\n               UNION ALL\n               SELECT code, display FROM emr.procedure\n               WHERE facility_id = $1 AND $2 = 'procedure' AND removed_at IS NULL\n                 AND recorded_at > now() - interval '1 year'\n           ) x\n           LEFT JOIN integration.snomed_code s\n               ON s.facility_id = $1 AND s.kind = $2 AND s.code = x.code\n           WHERE NOT $3 OR s.code IS NULL\n           GROUP BY x.code ORDER BY count(*) DESC, x.code LIMIT 500",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "code!",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 1,
+        "name": "display!",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 2,
+        "name": "used!",
+        "type_info": "Int8"
+      },
+      {
+        "ordinal": 3,
+        "name": "snomed_code",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 4,
+        "name": "snomed_name",
+        "type_info": "Text"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Text",
+        "Bool"
+      ]
+    },
+    "nullable": [
+      null,
+      null,
+      null,
+      null,
+      null
+    ]
+  },
+  "hash": "1c83a5fd5e5611cde7febfd7fa5226b6e74dfd4673247c48a473001221ea7774"
+}

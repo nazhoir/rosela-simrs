@@ -1,0 +1,35 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT code, snomed_code, snomed_name FROM integration.snomed_code\n         WHERE facility_id = $1 AND kind = $2",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "code",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 1,
+        "name": "snomed_code",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 2,
+        "name": "snomed_name",
+        "type_info": "Text"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Text"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false
+    ]
+  },
+  "hash": "aa4a734e6962900fc877c41358a01c71d4549654db6a6b3420e2fc545a30e8da"
+}

@@ -36,6 +36,8 @@ pub enum Service {
     Pcare,
     /// Apotek Online.
     Pharmacy,
+    /// The medical record of a claim (e-RM).
+    MedicalRecord,
 }
 
 /// Credentials of one facility for one service.
@@ -139,6 +141,28 @@ pub fn encrypt(cons_id: &str, secret: &str, timestamp: &str, text: &str) -> Stri
     STANDARD.encode(data)
 }
 
+/// The reverse of [`Client::pack_record`], for mock servers and tests.
+pub fn unpack_record(
+    cons_id: &str,
+    secret: &str,
+    ppk_code: &str,
+    payload: &str,
+) -> Result<String, Error> {
+    use std::io::Read;
+    let wrong = |what: &str| Error::Decode(format!("record is not {what}"));
+    let (key, iv) = key_iv(cons_id, secret, ppk_code);
+    let data = STANDARD.decode(payload).map_err(|_| wrong("base64"))?;
+    let plain = cbc::Decryptor::<aes::Aes256>::new(&key.into(), &iv.into())
+        .decrypt_padded_vec::<Pkcs7>(&data)
+        .map_err(|_| wrong("encrypted with this key"))?;
+    let packed = STANDARD.decode(plain).map_err(|_| wrong("base64"))?;
+    let mut text = String::new();
+    flate2::read::GzDecoder::new(packed.as_slice())
+        .read_to_string(&mut text)
+        .map_err(|_| wrong("gzip"))?;
+    Ok(text)
+}
+
 /// A client of one service for one facility.
 pub struct Client {
     http: reqwest::Client,
@@ -229,7 +253,7 @@ impl Client {
             // VClaim reads the JSON text with a form content type.
             let kind = match self.service {
                 Service::VClaim | Service::Pharmacy => "Application/x-www-form-urlencoded",
-                Service::Pcare => "text/plain",
+                Service::Pcare | Service::MedicalRecord => "text/plain",
                 Service::Antrean | Service::Aplicares | Service::Icare => "application/json",
             };
             req = req.header("Content-Type", kind).body(b.to_string());
@@ -278,6 +302,21 @@ impl Client {
             // Some development endpoints answer in plain JSON.
             other => Ok(other.clone()),
         }
+    }
+
+    /// A medical record as the claim service takes it: gzipped, in Base64,
+    /// encrypted with a key of the facility and in Base64 again.
+    pub fn pack_record(&self, ppk_code: &str, document: &str) -> Result<String, Error> {
+        use std::io::Write;
+        let mut gz = flate2::write::GzEncoder::new(Vec::new(), flate2::Compression::default());
+        let packed = gz
+            .write_all(document.as_bytes())
+            .and_then(|()| gz.finish())
+            .map_err(|e| Error::Decode(e.to_string()))?;
+        let (key, iv) = key_iv(&self.cons_id, &self.secret, ppk_code);
+        let data = cbc::Encryptor::<aes::Aes256>::new(&key.into(), &iv.into())
+            .encrypt_padded_vec::<Pkcs7>(STANDARD.encode(packed).as_bytes());
+        Ok(STANDARD.encode(data))
     }
 
     pub async fn get(&self, path: &str) -> Result<serde_json::Value, Error> {
