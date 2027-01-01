@@ -24,14 +24,14 @@ read -r answer
 data_dir="$(sed -n 's/^pg1-path=//p' "$PGBACKREST_CONF")"
 [ -n "$data_dir" ] || die "no pg1-path in $PGBACKREST_CONF"
 systemctl stop caddy rosela.target rosela-backup.timer
-systemctl stop postgresql
+postgres_service stop
 [ ! -f "$data_dir/postmaster.pid" ] || die "PostgreSQL is still running on $data_dir"
 if [ -n "$target" ]; then
 	pgbr restore --delta --type=time --target="$target" --target-action=promote
 else
 	pgbr restore --delta
 fi
-systemctl start postgresql
+postgres_service start
 wait_for_postgres
 systemctl start rosela.target rosela-backup.timer caddy
 ctl audit-verify

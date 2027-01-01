@@ -14,8 +14,8 @@ for tool in cargo bun; do
 done
 
 cd "$root"
-echo "Building the API, worker and roselactl..."
-SQLX_OFFLINE=true cargo build --locked --release -p rosela-api -p rosela-cli
+echo "Building the API, worker, roselactl and update agent..."
+SQLX_OFFLINE=true cargo build --locked --release -p rosela-api -p rosela-cli -p rosela-updater
 echo "Building the web app..."
 export VITE_ROSELA_VERSION="${ROSELA_RELEASE_VERSION:-}"
 bun install --frozen-lockfile --filter '@rosela/web'
@@ -23,7 +23,7 @@ bun run --cwd apps/web build
 
 rm -rf "$out"
 mkdir -p "$out/bin" "$out/web"
-cp target/release/rosela-api target/release/roselactl "$out/bin/"
+cp target/release/rosela-api target/release/roselactl target/release/rosela-updater "$out/bin/"
 # The web service runs on the same Bun that built it.
 cp "$(command -v bun)" "$out/bin/bun"
 cp -R apps/web/build/. "$out/web/"

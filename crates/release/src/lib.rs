@@ -15,6 +15,8 @@ use serde::{Deserialize, Serialize};
 use std::collections::BTreeMap;
 use std::time::Duration;
 
+pub mod agent;
+
 pub use semver::Version;
 
 /// The version of this build: the release tag without its `v`, stamped by

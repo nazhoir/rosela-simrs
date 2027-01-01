@@ -40,6 +40,7 @@
 - [Importing from SIMRS-Khanza](khanza-import.md)
 - [Architecture](architecture.md)
 - [Server installation](deploy.md)
+- [Updating from the app: the button, the update agent, going back](updates.md)
 - [Releasing: stable and pre-release (beta) tags](releasing.md)
 - [Single-PC mode: the desktop app runs everything on one computer](single-pc.md)
 - [Licensing](licensing.md)

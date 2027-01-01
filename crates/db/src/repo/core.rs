@@ -82,6 +82,13 @@ pub async fn list_facilities_for_user(
     .await
 }
 
+/// Every active facility of the installation (system scope).
+pub async fn list_active_ids(c: &mut PgConnection) -> sqlx::Result<Vec<Uuid>> {
+    sqlx::query_scalar!("SELECT id FROM core.facility WHERE is_active ORDER BY id")
+        .fetch_all(c)
+        .await
+}
+
 /// Changes the name and the letterhead of a facility.
 pub async fn set_identity(c: &mut PgConnection, f: &FacilityRow) -> sqlx::Result<bool> {
     let done = sqlx::query!(

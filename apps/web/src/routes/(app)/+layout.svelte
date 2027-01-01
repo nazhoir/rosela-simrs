@@ -18,6 +18,7 @@
 	import MenuLink from '#lib/components/menu-link.svelte';
 	import PasswordForm from '#lib/components/password-form.svelte';
 	import ThemeToggle from '#lib/components/theme-toggle.svelte';
+	import UpdateBanner from '#lib/components/update-banner.svelte';
 	import { desktop } from '#lib/desktop.js';
 	import { device } from '#lib/device.js';
 	import { session } from '#lib/session.svelte.js';
@@ -425,6 +426,12 @@
 						'asset.asset.read'
 					]
 				},
+				{
+					href: '/(app)/settings/update',
+					label: t('nav.system_update'),
+					icon: 'update',
+					perm: 'core.system.update'
+				},
 				{ href: '/(app)/audit', label: t('nav.audit'), icon: 'audit', perm: 'audit.event.read' },
 				{
 					href: '/(app)/settings/registry',
@@ -603,6 +610,7 @@
 			<div
 				class="mx-auto box-border flex w-full max-w-310 flex-1 flex-col gap-6 px-4 pt-7 pb-10 lg:px-6"
 			>
+				<UpdateBanner />
 				{#if callVoice.units.length && callVoice.locked}
 					<!-- Browsers only play sound after the page is clicked. -->
 					<Button

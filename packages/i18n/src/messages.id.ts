@@ -411,6 +411,7 @@ export const messages = {
 	'permission.iam.role.manage': 'Membuat dan mengubah peran fasyankes',
 	'permission.audit.event.read': 'Melihat log audit',
 	'permission.terminology.code.read': 'Mencari kode klinis (ICD-10)',
+	'permission.core.system.update': 'Memperbarui versi Rosela untuk seluruh instalasi',
 	'permission.telemetry.setting.manage': 'Mengubah pengaturan registri dan statistik',
 	'permission.core.schedule.manage': 'Mengatur tenaga medis dan jadwal praktik',
 	'permission.patient.patient.read': 'Mencari pasien dan melihat identitasnya',
@@ -2992,7 +2993,64 @@ export const messages = {
 	'claim.period_invalid': 'Tanggal awal harus sebelum tanggal akhir.',
 	'claim.tariff_code_invalid': 'Kode tarif INA-CBG terdiri dari 2 huruf.',
 	'claim.url_invalid': 'Alamat E-Klaim harus diawali http:// atau https://.',
-	'claim.visit_not_finished': 'Kunjungan ini belum selesai.'
+	'claim.visit_not_finished': 'Kunjungan ini belum selesai.',
+
+	// Updating the installation. One `system.update.reason.<code>` for every
+	// code of the update agent (crates/release/src/agent.rs).
+	'nav.system_update': 'Pembaruan sistem',
+	'system.not_every_facility':
+		'Pembaruan menghentikan semua fasyankes di server ini. Anda harus admin sistem di setiap fasyankes untuk melakukannya.',
+	'system.update_invalid': 'Versi atau waktu pembaruan tidak berlaku.',
+	'system.update_refused': 'Permintaan pembaruan ditolak ({message}).',
+	'system.update.phase.preparing': 'Mengunduh dan memeriksa versi baru',
+	'system.update.phase.waiting': 'Menunggu waktu yang dipilih',
+	'system.update.phase.backing_up': 'Mencadangkan data',
+	'system.update.phase.stopping': 'Menghentikan server',
+	'system.update.phase.installing': 'Memasang versi baru',
+	'system.update.phase.migrating': 'Menyesuaikan database',
+	'system.update.phase.starting': 'Menjalankan dan memeriksa versi baru',
+	'system.update.phase.finishing': 'Membuka kembali layanan',
+	'system.update.phase.rolling_back': 'Mengembalikan versi lama dan datanya',
+	'system.update.reason.unavailable':
+		'Layanan pembaruan belum terpasang di server ini, atau tidak menjawab. Minta pengelola server memeriksanya; caranya ada di docs/updates.md.',
+	'system.update.reason.no_key':
+		'Versi yang terpasang tidak membawa kunci rilis, jadi keaslian versi baru tidak bisa diperiksa. Pasang rilis resmi secara manual satu kali.',
+	'system.update.reason.network':
+		'Server tidak bisa menghubungi tempat rilis. Periksa sambungan internet server, lalu coba lagi.',
+	'system.update.reason.no_release': 'Belum ada rilis yang bisa dipakai.',
+	'system.update.reason.bad_release':
+		'Tanda tangan atau isi rilis tidak cocok, jadi tidak dipasang. Coba lagi nanti; bila tetap begini, laporkan ke pengembang Rosela.',
+	'system.update.reason.not_newer': 'Versi itu tidak lebih baru dari yang terpasang.',
+	'system.update.reason.not_offered':
+		'Versi itu tidak sedang ditawarkan untuk server ini. Periksa pembaruan lagi.',
+	'system.update.reason.not_a_release':
+		'Server ini memakai versi yang dibangun sendiri dari kode sumber, jadi perbarui dengan cara yang sama.',
+	'system.update.reason.too_old':
+		'Versi yang terpasang terlalu lama untuk langsung ke versi ini. Langkah manualnya ada di catatan rilis.',
+	'system.update.reason.not_supported':
+		'Rilis ini tidak menyediakan paket untuk jenis server ini. Ikuti cara manual di catatan rilis.',
+	'system.update.reason.busy': 'Pembaruan lain masih berjalan.',
+	'system.update.reason.bad_delay': 'Waktu tunggu terlalu lama.',
+	'system.update.reason.too_late': 'Pembaruan sudah berjalan dan tidak bisa dibatalkan lagi.',
+	'system.update.reason.expired':
+		'Persiapan berhenti terlalu lama, jadi pembaruan dibatalkan. Mulai lagi bila masih ingin memperbarui.',
+	'system.update.reason.disk_full':
+		'Ruang penyimpanan server tidak cukup untuk unduhan dan cadangan. Kosongkan dulu, lalu coba lagi.',
+	'system.update.reason.compose_changed':
+		'Berkas compose.yaml di server pernah diubah. Pindahkan perubahannya ke compose.override.yaml, atau perbarui secara manual.',
+	'system.update.reason.env_incomplete':
+		'Versi baru butuh pengaturan yang belum ada di berkas .env server. Lengkapi dulu, lalu coba lagi.',
+	'system.update.reason.shared_database':
+		'PostgreSQL di server ini juga dipakai aplikasi lain, jadi datanya tidak bisa dikembalikan dengan aman. Perbarui secara manual.',
+	'system.update.reason.check_failed': 'Pemeriksaan server sebelum pembaruan gagal.',
+	'system.update.reason.backup_failed':
+		'Cadangan tidak berhasil dibuat, jadi pembaruan tidak dilanjutkan.',
+	'system.update.reason.not_healthy': 'Versi baru tidak menjawab dengan benar setelah dijalankan.',
+	'system.update.reason.step_failed': 'Salah satu langkah pembaruan gagal.',
+	'system.update.reason.caddyfile_kept':
+		'Caddyfile di server pernah diubah, jadi dipertahankan. Bandingkan dengan Caddyfile.new dari versi baru.',
+	'system.update.reason.background_failed':
+		'Ada layanan latar belakang yang belum berjalan lagi. Minta pengelola server memeriksanya.'
 } as const;
 
 export type MessageCode = keyof typeof messages;

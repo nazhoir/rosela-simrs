@@ -48,6 +48,7 @@ rsa = { version = "0.9", features = ["pem"] }
 rosela-audit.workspace = true
 rosela-integrations.workspace = true
 rosela-payments-snap.workspace = true
+rosela-release.workspace = true
 ring.workspace = true
 reqwest.workspace = true
 webauthn-authenticator-rs = { version = "0.5", features = ["softpasskey"] }

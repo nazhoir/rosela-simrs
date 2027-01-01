@@ -65,6 +65,7 @@ pub mod stock;
 pub mod store_work;
 pub mod supply;
 pub mod surgery;
+pub mod system_update;
 pub mod telemetry;
 pub mod terminology;
 pub mod tickets;
@@ -143,6 +144,7 @@ pub fn v1() -> Router<App> {
         asset::routes(),
         supply::routes(),
         surgery::routes(),
+        system_update::routes(),
         telemetry::routes(),
         terminology::routes(),
         tickets::routes(),

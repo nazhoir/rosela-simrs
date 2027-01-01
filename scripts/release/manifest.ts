@@ -46,7 +46,7 @@ export type Manifest = {
 	};
 };
 
-const IMAGES = ['rosela-api', 'rosela-web', 'rosela-postgres'];
+const IMAGES = ['rosela-api', 'rosela-web', 'rosela-postgres', 'rosela-updater'];
 
 export async function buildManifest(o: {
 	version: string;

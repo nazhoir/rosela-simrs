@@ -75,6 +75,7 @@ pub mod stock;
 pub mod store_work;
 pub mod supply;
 pub mod surgery;
+pub mod system_update;
 pub mod telemetry;
 pub mod terminology;
 pub mod tickets;

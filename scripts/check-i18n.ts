@@ -14,6 +14,10 @@ const pattern =
 for await (const file of new Glob('crates/{app,api,domain,auth}/src/**/*.rs').scan(root)) {
 	for (const m of (await Bun.file(join(root, file)).text()).matchAll(pattern)) used.add(m[1]!);
 }
+// The update agent's reasons travel inside `system.update_refused`.
+const agent = await Bun.file(join(root, 'crates/release/src/agent.rs')).text();
+for (const m of agent.matchAll(/pub const [A-Z_]+: &str = "([a-z_]+)"/g))
+	used.add(`system.update.reason.${m[1]}`);
 const missing = [...used].filter((c) => !(c in messages)).sort();
 if (missing.length) {
 	console.error(`Missing Indonesian text in packages/i18n for:\n- ${missing.join('\n- ')}`);

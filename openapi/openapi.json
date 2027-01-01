@@ -46850,6 +46850,218 @@
         }
       }
     },
+    "/api/v1/system/update": {
+      "get": {
+        "tags": [
+          "system"
+        ],
+        "summary": "The installed version, the newer release found by the last check, and the\nrunning or last update",
+        "operationId": "getSystemUpdate",
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SystemUpdate"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/system/update/cancel": {
+      "post": {
+        "tags": [
+          "system"
+        ],
+        "summary": "Calls off an update that has not stopped the server yet",
+        "operationId": "cancelSystemUpdate",
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SystemUpdate"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/system/update/check": {
+      "post": {
+        "tags": [
+          "system"
+        ],
+        "summary": "Looks for a newer release",
+        "operationId": "checkSystemUpdate",
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SystemUpdate"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/system/update/notice": {
+      "get": {
+        "tags": [
+          "system"
+        ],
+        "summary": "When the server will stop for an update; null when none is planned",
+        "operationId": "getUpdateNotice",
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "type": "null"
+                    },
+                    {
+                      "$ref": "#/components/schemas/UpdateNotice"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/system/update/start": {
+      "post": {
+        "tags": [
+          "system"
+        ],
+        "summary": "Updates the whole installation to the offered release",
+        "operationId": "startSystemUpdate",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/StartUpdate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SystemUpdate"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/telemetry/release": {
       "get": {
         "tags": [
@@ -62983,6 +63195,14 @@
             }
           }
         }
+      },
+      "InstallationKind": {
+        "type": "string",
+        "description": "How this server is installed.",
+        "enum": [
+          "compose",
+          "native"
+        ]
       },
       "Intake": {
         "type": "string",
@@ -90951,6 +91171,25 @@
           }
         }
       },
+      "StartUpdate": {
+        "type": "object",
+        "required": [
+          "version"
+        ],
+        "properties": {
+          "delay_minutes": {
+            "type": "integer",
+            "format": "int32",
+            "description": "How long users can go on working first, in minutes (at most 720).",
+            "maximum": 720,
+            "minimum": 0
+          },
+          "version": {
+            "type": "string",
+            "description": "The offered version."
+          }
+        }
+      },
       "StatementFetchInput": {
         "type": "object",
         "required": [
@@ -93125,6 +93364,60 @@
           "resistant"
         ]
       },
+      "SystemUpdate": {
+        "type": "object",
+        "required": [
+          "version",
+          "available"
+        ],
+        "properties": {
+          "available": {
+            "type": "boolean",
+            "description": "False when this server has no update agent, or it does not answer."
+          },
+          "checked_at": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
+          "job": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/UpdateJob"
+              }
+            ]
+          },
+          "kind": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/InstallationKind"
+              }
+            ]
+          },
+          "offer": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/UpdateOffer"
+              }
+            ]
+          },
+          "version": {
+            "type": "string",
+            "description": "The version that answers this request."
+          }
+        }
+      },
       "Tariff": {
         "type": "object",
         "required": [
@@ -94014,6 +94307,165 @@
           }
         },
         "additionalProperties": false
+      },
+      "UpdateJob": {
+        "type": "object",
+        "description": "The running update, or the last one.",
+        "required": [
+          "from",
+          "to",
+          "phase",
+          "ended",
+          "cancellable",
+          "planned_at",
+          "started_at",
+          "warnings"
+        ],
+        "properties": {
+          "cancellable": {
+            "type": "boolean",
+            "description": "True while it can still be called off."
+          },
+          "detail": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "The end of the failed step's output."
+          },
+          "ended": {
+            "type": "boolean",
+            "description": "True once nothing more will happen."
+          },
+          "error": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Why it failed, as a reason code."
+          },
+          "failed_in": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/UpdatePhase"
+              }
+            ]
+          },
+          "finished_at": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
+          "from": {
+            "type": "string"
+          },
+          "phase": {
+            "$ref": "#/components/schemas/UpdatePhase"
+          },
+          "planned_at": {
+            "type": "string",
+            "format": "date-time",
+            "description": "When the server stops, if the preparation is done by then."
+          },
+          "progress": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int32",
+            "description": "How far the preparation is, 0 to 100.",
+            "minimum": 0
+          },
+          "started_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "to": {
+            "type": "string"
+          },
+          "warnings": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Things to look at although it went on, as reason codes."
+          }
+        }
+      },
+      "UpdateNotice": {
+        "type": "object",
+        "description": "What every signed-in user may know: when the server will stop.",
+        "required": [
+          "version",
+          "planned_at"
+        ],
+        "properties": {
+          "planned_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "version": {
+            "type": "string"
+          }
+        }
+      },
+      "UpdateOffer": {
+        "type": "object",
+        "description": "The newer release found by the last check.",
+        "required": [
+          "version"
+        ],
+        "properties": {
+          "blocked": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Why the button cannot install it here, as a reason code."
+          },
+          "page": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "The release notes."
+          },
+          "released_at": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "When it was released (ISO 8601)."
+          },
+          "version": {
+            "type": "string"
+          }
+        }
+      },
+      "UpdatePhase": {
+        "type": "string",
+        "description": "Where an update is. The server runs as usual up to `backing_up`.",
+        "enum": [
+          "preparing",
+          "waiting",
+          "backing_up",
+          "stopping",
+          "installing",
+          "migrating",
+          "starting",
+          "finishing",
+          "rolling_back",
+          "done",
+          "cancelled",
+          "failed",
+          "rolled_back",
+          "broken"
+        ]
       },
       "Urgency": {
         "type": "string",

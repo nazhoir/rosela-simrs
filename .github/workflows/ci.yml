@@ -20,6 +20,7 @@ jobs:
       rust: ${{ steps.filter.outputs.rust }}
       frontend: ${{ steps.filter.outputs.frontend }}
       infra: ${{ steps.filter.outputs.infra }}
+      updater: ${{ steps.filter.outputs.updater }}
       postgres-bundle: ${{ steps.filter.outputs.postgres-bundle }}
       desktop-native: ${{ steps.filter.outputs.desktop-native }}
     steps:
@@ -39,6 +40,14 @@ jobs:
             infra:
               - 'infra/**'
               - 'scripts/backup-smoke-test.sh'
+            updater:
+              - 'crates/updater/**'
+              - 'crates/release/**'
+              - 'infra/**'
+              - 'scripts/update-smoke-test.sh'
+              - 'scripts/update-smoke/**'
+              - 'scripts/native-update-smoke-test.sh'
+              - 'scripts/release/manifest.ts'
             postgres-bundle:
               - 'apps/desktop/scripts/fetch-postgres.ts'
               - '.github/workflows/release.yml'
@@ -315,6 +324,38 @@ jobs:
           docker compose -f infra/compose.yaml --env-file /tmp/ci.env config -q
       - name: Backup and point-in-time restore
         run: sh scripts/backup-smoke-test.sh
+
+  # The update button: real installations of a small old release that update
+  # themselves, also when the update fails or is cut short.
+  update-compose:
+    needs: changes
+    if: needs.changes.outputs.updater == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v7
+      - uses: dtolnay/rust-toolchain@stable
+        with: { targets: x86_64-unknown-linux-musl }
+      - uses: Swatinem/rust-cache@v2
+      - uses: oven-sh/setup-bun@v2
+      - run: sudo apt-get update && sudo apt-get install -y musl-tools
+      - run: bun install --frozen-lockfile
+      - run: scripts/update-smoke-test.sh
+
+  update-native:
+    needs: changes
+    if: needs.changes.outputs.updater == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v7
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+      - uses: oven-sh/setup-bun@v2
+      - run: sudo apt-get update && sudo apt-get install -y postgresql redis-server pgbackrest caddy openssl
+      - run: bun install --frozen-lockfile
+      - run: scripts/native-update-smoke-test.sh releases "$RUNNER_TEMP/releases"
+      - run: sudo scripts/native-update-smoke-test.sh run "$RUNNER_TEMP/releases"
 
   secrets:
     runs-on: ubuntu-latest

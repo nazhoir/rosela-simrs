@@ -455,5 +455,7 @@ pub fn config(
     config.security.setup_token = Some(secrets.setup_token.clone());
     // Plain HTTP on loopback; the app signs in with bearer tokens.
     config.security.cookie_secure = false;
+    // The desktop app updates itself, and the server with it.
+    config.update.socket = None;
     config
 }

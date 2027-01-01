@@ -44,6 +44,11 @@
 				Lihat catatan rilis
 			</Button>
 		{/if}
+		{#if session.can('core.system.update')}
+			<a class="font-medium text-primary underline" href={resolve('/(app)/settings/update')}>
+				Buka Pembaruan sistem
+			</a>
+		{/if}
 	</Alert>
 {/if}
 

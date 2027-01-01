@@ -80,6 +80,8 @@ on a spare server at least once a quarter, so that you know it works before you 
 
 ## Upgrades
 
+An admin can update from the app, under **Pembaruan sistem**: see [updates.md](updates.md). By hand:
+
 ```sh
 # Set ROSELA_VERSION in infra/.env to the new release, then:
 infra/upgrade.sh            # or: infra/upgrade.sh --build to build from source
