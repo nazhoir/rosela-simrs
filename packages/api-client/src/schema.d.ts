@@ -3877,6 +3877,160 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/facilities/{facility_id}/inhealth/codes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** What the facility has, with its codes at Inhealth */
+        get: operations["listInhealthCodes"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/facilities/{facility_id}/inhealth/codes/{local_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Gives something its code, or takes it away */
+        put: operations["setInhealthCode"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/facilities/{facility_id}/inhealth/letters": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Letters of a period */
+        get: operations["listInhealthLetters"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/facilities/{facility_id}/inhealth/letters/{letter_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Changes a letter */
+        put: operations["changeInhealthLetter"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/facilities/{facility_id}/inhealth/letters/{letter_id}/bill": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The bill of a letter, with codes and agreed prices */
+        get: operations["getInhealthBill"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/facilities/{facility_id}/inhealth/letters/{letter_id}/delete": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Deletes a letter at Inhealth and here */
+        post: operations["deleteInhealthLetter"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/facilities/{facility_id}/inhealth/lookup": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** A list of Inhealth: polyclinics or referring facilities */
+        get: operations["searchInhealth"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/facilities/{facility_id}/inhealth/members": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Looks up a member by card */
+        post: operations["checkInhealthMember"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/facilities/{facility_id}/inhealth/settings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The connection with Mandiri Inhealth */
+        get: operations["getInhealthSettings"];
+        /** Connects Inhealth, or turns it off */
+        put: operations["saveInhealthSettings"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/facilities/{facility_id}/inpatient/admissions": {
         parameters: {
             query?: never;
@@ -8531,6 +8685,40 @@ export interface paths {
         get: operations["getFormSeries"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/facilities/{facility_id}/visits/{visit_id}/inhealth": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The Inhealth side of a visit */
+        get: operations["getVisitInhealth"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/facilities/{facility_id}/visits/{visit_id}/inhealth/letters": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Issues the guarantee letter of a visit */
+        post: operations["issueInhealthLetter"];
         delete?: never;
         options?: never;
         head?: never;
@@ -13867,6 +14055,135 @@ export interface components {
              */
             quantity: string;
         };
+        /** @enum {string} */
+        InhealthAccident: "none" | "work" | "traffic";
+        /** @description The charges of a visit with the codes and prices of Inhealth. */
+        InhealthBill: {
+            letter: components["schemas"]["InhealthLetter"];
+            lines: components["schemas"]["InhealthBillLine"][];
+            total: string;
+        };
+        InhealthBillLine: {
+            amount: string;
+            /** @description Missing: this has no code at Inhealth yet. */
+            code?: string | null;
+            code_name?: string | null;
+            description: string;
+            price: string;
+            quantity: string;
+        };
+        /** @enum {string} */
+        InhealthCare: "primary_outpatient" | "primary_inpatient" | "referred_outpatient" | "referred_inpatient";
+        /** @description Something of the facility and its code at Inhealth. */
+        InhealthCode: {
+            code?: string | null;
+            code_name?: string | null;
+            /** Format: uuid */
+            id: string;
+            name: string;
+            /** @description The facility's tariff. */
+            own_price?: string | null;
+            /** @description Agreed with the insurer; the facility's own when there is none. */
+            price?: string | null;
+        };
+        InhealthCodeInput: {
+            /** @description Empty removes the code. */
+            code?: string | null;
+            kind: components["schemas"]["InhealthKind"];
+            name?: string | null;
+            price?: string | null;
+        };
+        InhealthDeleteInput: {
+            reason: string;
+        };
+        /**
+         * @description What of the facility has a code at Inhealth.
+         * @enum {string}
+         */
+        InhealthKind: "polyclinic" | "doctor" | "tariff";
+        InhealthLetter: {
+            accident: components["schemas"]["InhealthAccident"];
+            card_number: string;
+            care: components["schemas"]["InhealthCare"];
+            class_code: string;
+            company?: string | null;
+            /** Format: date-time */
+            created_at: string;
+            created_by_name: string;
+            diagnosis_code: string;
+            /** Format: uuid */
+            id: string;
+            member_name: string;
+            mrn: string;
+            note?: string | null;
+            number: string;
+            patient_name: string;
+            plan?: string | null;
+            polyclinic_code: string;
+            referral_number?: string | null;
+            referral_provider?: string | null;
+            /** Format: date */
+            referred_on?: string | null;
+            room_service_code?: string | null;
+            second_diagnosis?: string | null;
+            /** Format: date */
+            served_on: string;
+            unit_name: string;
+            /** Format: uuid */
+            visit_id: string;
+        };
+        InhealthLetterInput: {
+            accident: components["schemas"]["InhealthAccident"];
+            card_number: string;
+            care: components["schemas"]["InhealthCare"];
+            /** @description Three digits, such as `000` for outpatients. */
+            class_code: string;
+            diagnosis_code: string;
+            note?: string | null;
+            polyclinic_code: string;
+            referral_number?: string | null;
+            referral_provider?: string | null;
+            /** Format: date */
+            referred_on?: string | null;
+            room_service_code?: string | null;
+            second_diagnosis?: string | null;
+        };
+        /**
+         * @description A list of Inhealth.
+         * @enum {string}
+         */
+        InhealthList: "polyclinic" | "provider";
+        /** @description A member as Inhealth knows them today. */
+        InhealthMember: {
+            birth_date?: string | null;
+            bpjs_card?: string | null;
+            card_number: string;
+            class_code?: string | null;
+            class_name?: string | null;
+            company?: string | null;
+            name: string;
+            product?: string | null;
+            provider_code?: string | null;
+            provider_name?: string | null;
+        };
+        InhealthMemberQuery: {
+            card_number: string;
+            care: components["schemas"]["InhealthCare"];
+            polyclinic_code: string;
+        };
+        InhealthSettings: {
+            base_url: string;
+            configured: boolean;
+            enabled: boolean;
+            provider_code: string;
+        };
+        InhealthSettingsInput: {
+            base_url: string;
+            enabled: boolean;
+            provider_code: string;
+            /** @description Blank keeps the stored one. */
+            token?: string | null;
+        };
         InpatientReport: {
             /** Format: int64 */
             days: number;
@@ -16169,6 +16486,54 @@ export interface components {
                 recorded_by_name: string;
                 site?: string | null;
                 vaccine: string;
+            }[];
+        };
+        /** @description Wrapper for list responses, leaving room for a cursor later. */
+        List_InhealthCode: {
+            items: {
+                code?: string | null;
+                code_name?: string | null;
+                /** Format: uuid */
+                id: string;
+                name: string;
+                /** @description The facility's tariff. */
+                own_price?: string | null;
+                /** @description Agreed with the insurer; the facility's own when there is none. */
+                price?: string | null;
+            }[];
+        };
+        /** @description Wrapper for list responses, leaving room for a cursor later. */
+        List_InhealthLetter: {
+            items: {
+                accident: components["schemas"]["InhealthAccident"];
+                card_number: string;
+                care: components["schemas"]["InhealthCare"];
+                class_code: string;
+                company?: string | null;
+                /** Format: date-time */
+                created_at: string;
+                created_by_name: string;
+                diagnosis_code: string;
+                /** Format: uuid */
+                id: string;
+                member_name: string;
+                mrn: string;
+                note?: string | null;
+                number: string;
+                patient_name: string;
+                plan?: string | null;
+                polyclinic_code: string;
+                referral_number?: string | null;
+                referral_provider?: string | null;
+                /** Format: date */
+                referred_on?: string | null;
+                room_service_code?: string | null;
+                second_diagnosis?: string | null;
+                /** Format: date */
+                served_on: string;
+                unit_name: string;
+                /** Format: uuid */
+                visit_id: string;
             }[];
         };
         /** @description Wrapper for list responses, leaving room for a cursor later. */
@@ -22655,6 +23020,16 @@ export interface components {
         };
         VisitCancel: {
             reason: string;
+        };
+        /** @description The Inhealth side of a visit. */
+        VisitInhealth: {
+            diagnosis_code?: string | null;
+            /** @description Off: there is nothing to show. */
+            enabled: boolean;
+            inpatient: boolean;
+            letter?: null | components["schemas"]["InhealthLetter"];
+            /** @description To start a letter with. */
+            polyclinic_code?: string | null;
         };
         /** @description The drugs of a visit and what became of them. */
         VisitMedication: {
@@ -34134,6 +34509,440 @@ export interface operations {
                 };
             };
             404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    listInhealthCodes: {
+        parameters: {
+            query: {
+                kind: "polyclinic" | "doctor" | "tariff";
+                /** @description Part of the name, or the code. */
+                q?: string;
+            };
+            header?: never;
+            path: {
+                facility_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["List_InhealthCode"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    setInhealthCode: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                facility_id: string;
+                local_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["InhealthCodeInput"];
+            };
+        };
+        responses: {
+            /** @description Done */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    listInhealthLetters: {
+        parameters: {
+            query: {
+                from: string;
+                to: string;
+            };
+            header?: never;
+            path: {
+                facility_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["List_InhealthLetter"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    changeInhealthLetter: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                facility_id: string;
+                letter_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["InhealthLetterInput"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["InhealthLetter"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    getInhealthBill: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                facility_id: string;
+                letter_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["InhealthBill"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    deleteInhealthLetter: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                facility_id: string;
+                letter_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["InhealthDeleteInput"];
+            };
+        };
+        responses: {
+            /** @description Done */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    searchInhealth: {
+        parameters: {
+            query: {
+                list: components["schemas"]["InhealthList"];
+                q: string;
+            };
+            header?: never;
+            path: {
+                facility_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["List_CodedName"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    checkInhealthMember: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                facility_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["InhealthMemberQuery"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["InhealthMember"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    getInhealthSettings: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                facility_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["InhealthSettings"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    saveInhealthSettings: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                facility_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["InhealthSettingsInput"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["InhealthSettings"];
+                };
+            };
+            403: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -48207,6 +49016,102 @@ export interface operations {
                 };
             };
             404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    getVisitInhealth: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                facility_id: string;
+                visit_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VisitInhealth"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    issueInhealthLetter: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                facility_id: string;
+                visit_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["InhealthLetterInput"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["InhealthLetter"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            422: {
                 headers: {
                     [name: string]: unknown;
                 };

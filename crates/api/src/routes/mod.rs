@@ -24,6 +24,7 @@ pub mod finance;
 pub mod forms;
 pub mod health;
 pub mod hr;
+pub mod inhealth;
 pub mod inpatient;
 pub mod jkn;
 pub mod kemkes;
@@ -77,6 +78,7 @@ pub fn v1() -> Router<App> {
         auth::routes(),
         billing::routes(),
         checkup::routes(),
+        inhealth::routes(),
         kemkes::routes(),
         office::routes(),
         envlab::routes(),

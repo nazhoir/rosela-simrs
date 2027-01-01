@@ -17567,6 +17567,693 @@
         }
       }
     },
+    "/api/v1/facilities/{facility_id}/inhealth/codes": {
+      "get": {
+        "tags": [
+          "inhealth"
+        ],
+        "summary": "What the facility has, with its codes at Inhealth",
+        "operationId": "listInhealthCodes",
+        "parameters": [
+          {
+            "name": "facility_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "kind",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "description": "What of the facility has a code at Inhealth.",
+              "enum": [
+                "polyclinic",
+                "doctor",
+                "tariff"
+              ]
+            }
+          },
+          {
+            "name": "q",
+            "in": "query",
+            "description": "Part of the name, or the code.",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/List_InhealthCode"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/facilities/{facility_id}/inhealth/codes/{local_id}": {
+      "put": {
+        "tags": [
+          "inhealth"
+        ],
+        "summary": "Gives something its code, or takes it away",
+        "operationId": "setInhealthCode",
+        "parameters": [
+          {
+            "name": "facility_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "local_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/InhealthCodeInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "Done"
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/facilities/{facility_id}/inhealth/letters": {
+      "get": {
+        "tags": [
+          "inhealth"
+        ],
+        "summary": "Letters of a period",
+        "operationId": "listInhealthLetters",
+        "parameters": [
+          {
+            "name": "facility_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "from",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          },
+          {
+            "name": "to",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/List_InhealthLetter"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/facilities/{facility_id}/inhealth/letters/{letter_id}": {
+      "put": {
+        "tags": [
+          "inhealth"
+        ],
+        "summary": "Changes a letter",
+        "operationId": "changeInhealthLetter",
+        "parameters": [
+          {
+            "name": "facility_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "letter_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/InhealthLetterInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InhealthLetter"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/facilities/{facility_id}/inhealth/letters/{letter_id}/bill": {
+      "get": {
+        "tags": [
+          "inhealth"
+        ],
+        "summary": "The bill of a letter, with codes and agreed prices",
+        "operationId": "getInhealthBill",
+        "parameters": [
+          {
+            "name": "facility_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "letter_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InhealthBill"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/facilities/{facility_id}/inhealth/letters/{letter_id}/delete": {
+      "post": {
+        "tags": [
+          "inhealth"
+        ],
+        "summary": "Deletes a letter at Inhealth and here",
+        "operationId": "deleteInhealthLetter",
+        "parameters": [
+          {
+            "name": "facility_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "letter_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/InhealthDeleteInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "Done"
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/facilities/{facility_id}/inhealth/lookup": {
+      "get": {
+        "tags": [
+          "inhealth"
+        ],
+        "summary": "A list of Inhealth: polyclinics or referring facilities",
+        "operationId": "searchInhealth",
+        "parameters": [
+          {
+            "name": "facility_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "list",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/InhealthList"
+            }
+          },
+          {
+            "name": "q",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/List_CodedName"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/facilities/{facility_id}/inhealth/members": {
+      "post": {
+        "tags": [
+          "inhealth"
+        ],
+        "summary": "Looks up a member by card",
+        "operationId": "checkInhealthMember",
+        "parameters": [
+          {
+            "name": "facility_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/InhealthMemberQuery"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InhealthMember"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/facilities/{facility_id}/inhealth/settings": {
+      "get": {
+        "tags": [
+          "inhealth"
+        ],
+        "summary": "The connection with Mandiri Inhealth",
+        "operationId": "getInhealthSettings",
+        "parameters": [
+          {
+            "name": "facility_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InhealthSettings"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "inhealth"
+        ],
+        "summary": "Connects Inhealth, or turns it off",
+        "operationId": "saveInhealthSettings",
+        "parameters": [
+          {
+            "name": "facility_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/InhealthSettingsInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InhealthSettings"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/facilities/{facility_id}/inpatient/admissions": {
       "get": {
         "tags": [
@@ -40052,6 +40739,158 @@
         }
       }
     },
+    "/api/v1/facilities/{facility_id}/visits/{visit_id}/inhealth": {
+      "get": {
+        "tags": [
+          "inhealth"
+        ],
+        "summary": "The Inhealth side of a visit",
+        "operationId": "getVisitInhealth",
+        "parameters": [
+          {
+            "name": "facility_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "visit_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VisitInhealth"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/facilities/{facility_id}/visits/{visit_id}/inhealth/letters": {
+      "post": {
+        "tags": [
+          "inhealth"
+        ],
+        "summary": "Issues the guarantee letter of a visit",
+        "operationId": "issueInhealthLetter",
+        "parameters": [
+          {
+            "name": "facility_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "visit_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/InhealthLetterInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InhealthLetter"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/facilities/{facility_id}/visits/{visit_id}/invoice": {
       "post": {
         "tags": [
@@ -57758,6 +58597,508 @@
           }
         }
       },
+      "InhealthAccident": {
+        "type": "string",
+        "enum": [
+          "none",
+          "work",
+          "traffic"
+        ]
+      },
+      "InhealthBill": {
+        "type": "object",
+        "description": "The charges of a visit with the codes and prices of Inhealth.",
+        "required": [
+          "letter",
+          "lines",
+          "total"
+        ],
+        "properties": {
+          "letter": {
+            "$ref": "#/components/schemas/InhealthLetter"
+          },
+          "lines": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/InhealthBillLine"
+            }
+          },
+          "total": {
+            "type": "string"
+          }
+        }
+      },
+      "InhealthBillLine": {
+        "type": "object",
+        "required": [
+          "description",
+          "quantity",
+          "price",
+          "amount"
+        ],
+        "properties": {
+          "amount": {
+            "type": "string"
+          },
+          "code": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Missing: this has no code at Inhealth yet."
+          },
+          "code_name": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "description": {
+            "type": "string"
+          },
+          "price": {
+            "type": "string"
+          },
+          "quantity": {
+            "type": "string"
+          }
+        }
+      },
+      "InhealthCare": {
+        "type": "string",
+        "enum": [
+          "primary_outpatient",
+          "primary_inpatient",
+          "referred_outpatient",
+          "referred_inpatient"
+        ]
+      },
+      "InhealthCode": {
+        "type": "object",
+        "description": "Something of the facility and its code at Inhealth.",
+        "required": [
+          "id",
+          "name"
+        ],
+        "properties": {
+          "code": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "code_name": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string"
+          },
+          "own_price": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "The facility's tariff."
+          },
+          "price": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Agreed with the insurer; the facility's own when there is none."
+          }
+        }
+      },
+      "InhealthCodeInput": {
+        "type": "object",
+        "required": [
+          "kind"
+        ],
+        "properties": {
+          "code": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Empty removes the code."
+          },
+          "kind": {
+            "$ref": "#/components/schemas/InhealthKind"
+          },
+          "name": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "price": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        }
+      },
+      "InhealthDeleteInput": {
+        "type": "object",
+        "required": [
+          "reason"
+        ],
+        "properties": {
+          "reason": {
+            "type": "string"
+          }
+        }
+      },
+      "InhealthKind": {
+        "type": "string",
+        "description": "What of the facility has a code at Inhealth.",
+        "enum": [
+          "polyclinic",
+          "doctor",
+          "tariff"
+        ]
+      },
+      "InhealthLetter": {
+        "type": "object",
+        "required": [
+          "id",
+          "visit_id",
+          "number",
+          "care",
+          "card_number",
+          "member_name",
+          "mrn",
+          "patient_name",
+          "unit_name",
+          "served_on",
+          "polyclinic_code",
+          "diagnosis_code",
+          "class_code",
+          "accident",
+          "created_by_name",
+          "created_at"
+        ],
+        "properties": {
+          "accident": {
+            "$ref": "#/components/schemas/InhealthAccident"
+          },
+          "card_number": {
+            "type": "string"
+          },
+          "care": {
+            "$ref": "#/components/schemas/InhealthCare"
+          },
+          "class_code": {
+            "type": "string"
+          },
+          "company": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "created_by_name": {
+            "type": "string"
+          },
+          "diagnosis_code": {
+            "type": "string"
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "member_name": {
+            "type": "string"
+          },
+          "mrn": {
+            "type": "string"
+          },
+          "note": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "number": {
+            "type": "string"
+          },
+          "patient_name": {
+            "type": "string"
+          },
+          "plan": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "polyclinic_code": {
+            "type": "string"
+          },
+          "referral_number": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "referral_provider": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "referred_on": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date"
+          },
+          "room_service_code": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "second_diagnosis": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "served_on": {
+            "type": "string",
+            "format": "date"
+          },
+          "unit_name": {
+            "type": "string"
+          },
+          "visit_id": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      },
+      "InhealthLetterInput": {
+        "type": "object",
+        "required": [
+          "card_number",
+          "care",
+          "polyclinic_code",
+          "diagnosis_code",
+          "class_code",
+          "accident"
+        ],
+        "properties": {
+          "accident": {
+            "$ref": "#/components/schemas/InhealthAccident"
+          },
+          "card_number": {
+            "type": "string"
+          },
+          "care": {
+            "$ref": "#/components/schemas/InhealthCare"
+          },
+          "class_code": {
+            "type": "string",
+            "description": "Three digits, such as `000` for outpatients."
+          },
+          "diagnosis_code": {
+            "type": "string"
+          },
+          "note": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "polyclinic_code": {
+            "type": "string"
+          },
+          "referral_number": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "referral_provider": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "referred_on": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date"
+          },
+          "room_service_code": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "second_diagnosis": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        }
+      },
+      "InhealthList": {
+        "type": "string",
+        "description": "A list of Inhealth.",
+        "enum": [
+          "polyclinic",
+          "provider"
+        ]
+      },
+      "InhealthMember": {
+        "type": "object",
+        "description": "A member as Inhealth knows them today.",
+        "required": [
+          "card_number",
+          "name"
+        ],
+        "properties": {
+          "birth_date": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "bpjs_card": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "card_number": {
+            "type": "string"
+          },
+          "class_code": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "class_name": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "company": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "name": {
+            "type": "string"
+          },
+          "product": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "provider_code": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "provider_name": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        }
+      },
+      "InhealthMemberQuery": {
+        "type": "object",
+        "required": [
+          "card_number",
+          "care",
+          "polyclinic_code"
+        ],
+        "properties": {
+          "card_number": {
+            "type": "string"
+          },
+          "care": {
+            "$ref": "#/components/schemas/InhealthCare"
+          },
+          "polyclinic_code": {
+            "type": "string"
+          }
+        }
+      },
+      "InhealthSettings": {
+        "type": "object",
+        "required": [
+          "configured",
+          "enabled",
+          "base_url",
+          "provider_code"
+        ],
+        "properties": {
+          "base_url": {
+            "type": "string"
+          },
+          "configured": {
+            "type": "boolean"
+          },
+          "enabled": {
+            "type": "boolean"
+          },
+          "provider_code": {
+            "type": "string"
+          }
+        }
+      },
+      "InhealthSettingsInput": {
+        "type": "object",
+        "required": [
+          "enabled",
+          "base_url",
+          "provider_code"
+        ],
+        "properties": {
+          "base_url": {
+            "type": "string"
+          },
+          "enabled": {
+            "type": "boolean"
+          },
+          "provider_code": {
+            "type": "string"
+          },
+          "token": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Blank keeps the stored one."
+          }
+        }
+      },
       "InpatientReport": {
         "type": "object",
         "required": [
@@ -65741,6 +67082,197 @@
                 },
                 "vaccine": {
                   "type": "string"
+                }
+              }
+            }
+          }
+        }
+      },
+      "List_InhealthCode": {
+        "type": "object",
+        "description": "Wrapper for list responses, leaving room for a cursor later.",
+        "required": [
+          "items"
+        ],
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "description": "Something of the facility and its code at Inhealth.",
+              "required": [
+                "id",
+                "name"
+              ],
+              "properties": {
+                "code": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "code_name": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "id": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "own_price": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "description": "The facility's tariff."
+                },
+                "price": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "description": "Agreed with the insurer; the facility's own when there is none."
+                }
+              }
+            }
+          }
+        }
+      },
+      "List_InhealthLetter": {
+        "type": "object",
+        "description": "Wrapper for list responses, leaving room for a cursor later.",
+        "required": [
+          "items"
+        ],
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "id",
+                "visit_id",
+                "number",
+                "care",
+                "card_number",
+                "member_name",
+                "mrn",
+                "patient_name",
+                "unit_name",
+                "served_on",
+                "polyclinic_code",
+                "diagnosis_code",
+                "class_code",
+                "accident",
+                "created_by_name",
+                "created_at"
+              ],
+              "properties": {
+                "accident": {
+                  "$ref": "#/components/schemas/InhealthAccident"
+                },
+                "card_number": {
+                  "type": "string"
+                },
+                "care": {
+                  "$ref": "#/components/schemas/InhealthCare"
+                },
+                "class_code": {
+                  "type": "string"
+                },
+                "company": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "created_at": {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                "created_by_name": {
+                  "type": "string"
+                },
+                "diagnosis_code": {
+                  "type": "string"
+                },
+                "id": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "member_name": {
+                  "type": "string"
+                },
+                "mrn": {
+                  "type": "string"
+                },
+                "note": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "number": {
+                  "type": "string"
+                },
+                "patient_name": {
+                  "type": "string"
+                },
+                "plan": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "polyclinic_code": {
+                  "type": "string"
+                },
+                "referral_number": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "referral_provider": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "referred_on": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "format": "date"
+                },
+                "room_service_code": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "second_diagnosis": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "served_on": {
+                  "type": "string",
+                  "format": "date"
+                },
+                "unit_name": {
+                  "type": "string"
+                },
+                "visit_id": {
+                  "type": "string",
+                  "format": "uuid"
                 }
               }
             }
@@ -87340,6 +88872,46 @@
         "properties": {
           "reason": {
             "type": "string"
+          }
+        }
+      },
+      "VisitInhealth": {
+        "type": "object",
+        "description": "The Inhealth side of a visit.",
+        "required": [
+          "enabled",
+          "inpatient"
+        ],
+        "properties": {
+          "diagnosis_code": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "enabled": {
+            "type": "boolean",
+            "description": "Off: there is nothing to show."
+          },
+          "inpatient": {
+            "type": "boolean"
+          },
+          "letter": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/InhealthLetter"
+              }
+            ]
+          },
+          "polyclinic_code": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "To start a letter with."
           }
         }
       },

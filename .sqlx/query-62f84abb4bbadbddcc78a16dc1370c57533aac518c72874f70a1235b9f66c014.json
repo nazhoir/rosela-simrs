@@ -1,0 +1,23 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE integration.inhealth_letter SET polyclinic_code = $3, referral_number = $4,\n                referral_provider = $5, referred_on = $6, diagnosis_code = $7,\n                second_diagnosis = $8, accident = $9, note = $10\n         WHERE facility_id = $1 AND id = $2 AND deleted_at IS NULL",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid",
+        "Text",
+        "Text",
+        "Text",
+        "Date",
+        "Text",
+        "Text",
+        "Text",
+        "Text"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "62f84abb4bbadbddcc78a16dc1370c57533aac518c72874f70a1235b9f66c014"
+}

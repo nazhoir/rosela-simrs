@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 //! Clients for Indonesian health integrations: SATUSEHAT (FHIR R4), BPJS
-//! Kesehatan (VClaim, Antrean), and Sisrute and SIRS Online of the Ministry
-//! of Health.
+//! Kesehatan (VClaim, Antrean), Sisrute and SIRS Online of the Ministry of
+//! Health, and Mandiri Inhealth.
 //!
 //! This crate is Apache-2.0 so that other SIMRS vendors can use and improve
 //! it. It must not depend on any AGPL crate of Rosela-SIMRS; CI enforces this
@@ -15,6 +15,7 @@
 
 pub mod bpjs;
 pub mod eklaim;
+pub mod inhealth;
 pub mod kemkes;
 pub mod resilience;
 pub mod satusehat;

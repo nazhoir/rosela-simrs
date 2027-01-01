@@ -11,6 +11,7 @@
 	import { page } from '$app/state';
 	import { api } from '#lib/api.js';
 	import BpjsVisit from '#lib/components/bpjs-visit.svelte';
+	import InhealthVisit from '#lib/components/inhealth-visit.svelte';
 	import FormError from '#lib/components/form-error.svelte';
 	import LabOrders from '#lib/components/lab-orders.svelte';
 	import LabStudies from '#lib/components/lab-studies.svelte';
@@ -340,6 +341,8 @@
 			<PatientFiles patientId={rec.patient.id} visitId={visit_id} />
 			{#if rec?.visit.payer === 'bpjs'}
 				<BpjsVisit visitId={visit_id} />
+			{:else if rec?.visit}
+				<InhealthVisit visitId={visit_id} />
 			{/if}
 
 			<Allergies {rec} onchange={reload} />

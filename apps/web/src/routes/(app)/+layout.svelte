@@ -382,6 +382,12 @@
 					perm: 'integration.kemkes.manage'
 				},
 				{
+					href: '/(app)/inhealth',
+					label: t('nav.inhealth'),
+					icon: 'receivable',
+					perm: ['inhealth.letter.manage', 'integration.inhealth.manage']
+				},
+				{
 					href: '/(app)/statistics',
 					label: t('nav.statistics'),
 					icon: 'statistics',

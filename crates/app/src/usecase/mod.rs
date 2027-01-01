@@ -28,6 +28,7 @@ pub mod followup;
 pub mod forms;
 pub mod hr;
 pub mod idempotency;
+pub mod inhealth;
 pub mod inpatient;
 pub mod jkn;
 pub mod kemkes;
