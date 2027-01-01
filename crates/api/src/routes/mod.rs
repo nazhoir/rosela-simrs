@@ -49,6 +49,7 @@ pub mod rounds;
 pub mod sale;
 pub mod satusehat;
 pub mod setup;
+pub mod shop;
 pub mod sso;
 pub mod sso_provider;
 pub mod statistics;
@@ -118,6 +119,7 @@ pub fn v1() -> Router<App> {
         rounds::routes(),
         satusehat::routes(),
         setup::routes(),
+        shop::routes(),
         sso::routes(),
         sso_provider::routes(),
         statistics::routes(),

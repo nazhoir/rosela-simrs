@@ -1,0 +1,21 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO supply.shop_member (id, facility_id, code, name, phone, address,\n                                         discount_percent, is_active)\n         VALUES ($1, $2, $3, $4, $5, $6, $7, $8)\n         ON CONFLICT (id) DO UPDATE\n         SET code = EXCLUDED.code, name = EXCLUDED.name, phone = EXCLUDED.phone,\n             address = EXCLUDED.address, discount_percent = EXCLUDED.discount_percent,\n             is_active = EXCLUDED.is_active\n         WHERE supply.shop_member.facility_id = $2",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid",
+        "Text",
+        "Text",
+        "Text",
+        "Text",
+        "Numeric",
+        "Bool"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "18f0bd36efbe6535abcb5fc1c9b1124fa9f69fb6cd3d47abc526d59d0f6382f1"
+}

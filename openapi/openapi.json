@@ -29293,7 +29293,8 @@
                 "invoice",
                 "service",
                 "loan",
-                "drug_sale"
+                "drug_sale",
+                "shop_sale"
               ]
             }
           },
@@ -31556,6 +31557,668 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ServiceTicket"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/facilities/{facility_id}/shop/items": {
+      "get": {
+        "tags": [
+          "shop"
+        ],
+        "summary": "Goods of the shop with their price",
+        "operationId": "listShopItems",
+        "parameters": [
+          {
+            "name": "facility_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ShopPrices"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/facilities/{facility_id}/shop/items/{item_id}/price": {
+      "put": {
+        "tags": [
+          "shop"
+        ],
+        "summary": "Sets or removes the price of an item",
+        "operationId": "setShopPrice",
+        "parameters": [
+          {
+            "name": "facility_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "item_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ShopPriceInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ShopPrices"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/facilities/{facility_id}/shop/markup": {
+      "put": {
+        "tags": [
+          "shop"
+        ],
+        "summary": "Sets the markup on goods without a price",
+        "operationId": "setShopMarkup",
+        "parameters": [
+          {
+            "name": "facility_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ShopMarkupInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ShopPrices"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/facilities/{facility_id}/shop/members": {
+      "get": {
+        "tags": [
+          "shop"
+        ],
+        "summary": "Members of the shop",
+        "operationId": "listShopMembers",
+        "parameters": [
+          {
+            "name": "facility_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/List_ShopMember"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "shop"
+        ],
+        "summary": "Adds a member",
+        "operationId": "createShopMember",
+        "parameters": [
+          {
+            "name": "facility_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ShopMemberInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ShopMember"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/facilities/{facility_id}/shop/members/{member_id}": {
+      "put": {
+        "tags": [
+          "shop"
+        ],
+        "summary": "Changes a member",
+        "operationId": "updateShopMember",
+        "parameters": [
+          {
+            "name": "facility_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "member_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ShopMemberInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ShopMember"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/facilities/{facility_id}/shop/sales": {
+      "get": {
+        "tags": [
+          "shop"
+        ],
+        "summary": "Sales of a period",
+        "operationId": "listShopSales",
+        "parameters": [
+          {
+            "name": "facility_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "from",
+            "in": "query",
+            "description": "First day (`YYYY-MM-DD`); the first of this month by default.",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          },
+          {
+            "name": "to",
+            "in": "query",
+            "description": "Last day (`YYYY-MM-DD`); today by default.",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/List_ShopSale"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "shop"
+        ],
+        "summary": "Sells goods, paid at once or owed",
+        "operationId": "createShopSale",
+        "parameters": [
+          {
+            "name": "facility_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ShopSaleInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ShopSaleDetail"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/facilities/{facility_id}/shop/sales/{sale_id}": {
+      "get": {
+        "tags": [
+          "shop"
+        ],
+        "summary": "One sale with what came back",
+        "operationId": "getShopSale",
+        "parameters": [
+          {
+            "name": "facility_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "sale_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ShopSaleDetail"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/facilities/{facility_id}/shop/sales/{sale_id}/returns": {
+      "post": {
+        "tags": [
+          "shop"
+        ],
+        "summary": "Takes goods back",
+        "operationId": "returnShopSale",
+        "parameters": [
+          {
+            "name": "facility_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "sale_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ShopReturnInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ShopSaleDetail"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
                 }
               }
             }
@@ -54523,6 +55186,8 @@
           "payable_payment",
           "drug_sale",
           "drug_sale_return",
+          "shop_sale",
+          "shop_sale_return",
           "cash_entry",
           "cash_entry_void",
           "fee",
@@ -65200,6 +65865,135 @@
           }
         }
       },
+      "List_ShopMember": {
+        "type": "object",
+        "description": "Wrapper for list responses, leaving room for a cursor later.",
+        "required": [
+          "items"
+        ],
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "id",
+                "code",
+                "name",
+                "discount_percent",
+                "is_active"
+              ],
+              "properties": {
+                "address": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "code": {
+                  "type": "string"
+                },
+                "discount_percent": {
+                  "type": "string",
+                  "description": "Off every sale."
+                },
+                "id": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "is_active": {
+                  "type": "boolean"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "phone": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      },
+      "List_ShopSale": {
+        "type": "object",
+        "description": "Wrapper for list responses, leaving room for a cursor later.",
+        "required": [
+          "items"
+        ],
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "id",
+                "number",
+                "buyer_name",
+                "total",
+                "returned",
+                "owed",
+                "sold_on",
+                "sold_at",
+                "sold_by_name"
+              ],
+              "properties": {
+                "buyer_name": {
+                  "type": "string"
+                },
+                "id": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "member_name": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "method": {
+                  "oneOf": [
+                    {
+                      "type": "null"
+                    },
+                    {
+                      "$ref": "#/components/schemas/MoneyMethod",
+                      "description": "None while it is owed."
+                    }
+                  ]
+                },
+                "number": {
+                  "type": "string"
+                },
+                "owed": {
+                  "type": "string"
+                },
+                "returned": {
+                  "type": "string",
+                  "description": "What the goods taken back were worth."
+                },
+                "sold_at": {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                "sold_by_name": {
+                  "type": "string"
+                },
+                "sold_on": {
+                  "type": "string",
+                  "format": "date"
+                },
+                "total": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      },
       "List_SsoClient": {
         "type": "object",
         "description": "Wrapper for list responses, leaving room for a cursor later.",
@@ -73061,7 +73855,8 @@
           "pharmacy",
           "general",
           "kitchen",
-          "asset"
+          "asset",
+          "shop"
         ]
       },
       "PurchasedBag": {
@@ -74119,7 +74914,8 @@
           "invoice",
           "service",
           "loan",
-          "drug_sale"
+          "drug_sale",
+          "shop_sale"
         ]
       },
       "ReceivablePayment": {
@@ -76720,6 +77516,505 @@
           }
         }
       },
+      "ShopItem": {
+        "type": "object",
+        "description": "Goods of the shop with their price.",
+        "required": [
+          "id",
+          "code",
+          "name",
+          "unit",
+          "quantity",
+          "unit_cost",
+          "price",
+          "is_active"
+        ],
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "is_active": {
+            "type": "boolean"
+          },
+          "kind": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "name": {
+            "type": "string"
+          },
+          "price": {
+            "type": "string",
+            "description": "What it sells for now."
+          },
+          "quantity": {
+            "type": "string"
+          },
+          "sell_price": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Its own price; without one the price follows the purchase price."
+          },
+          "unit": {
+            "type": "string"
+          },
+          "unit_cost": {
+            "type": "string"
+          }
+        }
+      },
+      "ShopLineInput": {
+        "type": "object",
+        "required": [
+          "item_id",
+          "quantity"
+        ],
+        "properties": {
+          "item_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "quantity": {
+            "type": "string"
+          }
+        }
+      },
+      "ShopMarkupInput": {
+        "type": "object",
+        "required": [
+          "markup_percent"
+        ],
+        "properties": {
+          "markup_percent": {
+            "type": "string"
+          }
+        }
+      },
+      "ShopMember": {
+        "type": "object",
+        "required": [
+          "id",
+          "code",
+          "name",
+          "discount_percent",
+          "is_active"
+        ],
+        "properties": {
+          "address": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "code": {
+            "type": "string"
+          },
+          "discount_percent": {
+            "type": "string",
+            "description": "Off every sale."
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "is_active": {
+            "type": "boolean"
+          },
+          "name": {
+            "type": "string"
+          },
+          "phone": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        }
+      },
+      "ShopMemberInput": {
+        "type": "object",
+        "required": [
+          "code",
+          "name",
+          "discount_percent",
+          "is_active"
+        ],
+        "properties": {
+          "address": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "code": {
+            "type": "string"
+          },
+          "discount_percent": {
+            "type": "string"
+          },
+          "is_active": {
+            "type": "boolean"
+          },
+          "name": {
+            "type": "string"
+          },
+          "phone": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        }
+      },
+      "ShopPriceInput": {
+        "type": "object",
+        "properties": {
+          "sell_price": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Left out, the price follows the purchase price again."
+          }
+        }
+      },
+      "ShopPrices": {
+        "type": "object",
+        "required": [
+          "markup_percent",
+          "items"
+        ],
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ShopItem"
+            }
+          },
+          "markup_percent": {
+            "type": "string",
+            "description": "Added to the purchase price of goods without a price."
+          }
+        }
+      },
+      "ShopReturn": {
+        "type": "object",
+        "required": [
+          "id",
+          "number",
+          "amount",
+          "refund",
+          "created_by_name",
+          "created_at"
+        ],
+        "properties": {
+          "amount": {
+            "type": "string"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "created_by_name": {
+            "type": "string"
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "method": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/MoneyMethod"
+              }
+            ]
+          },
+          "number": {
+            "type": "string"
+          },
+          "reason": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "refund": {
+            "type": "string"
+          }
+        }
+      },
+      "ShopReturnInput": {
+        "type": "object",
+        "required": [
+          "reason",
+          "lines"
+        ],
+        "properties": {
+          "lines": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ShopLineInput"
+            }
+          },
+          "method": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/MoneyMethod",
+                "description": "How money is paid back, when any is."
+              }
+            ]
+          },
+          "reason": {
+            "type": "string"
+          },
+          "reference": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        }
+      },
+      "ShopSale": {
+        "type": "object",
+        "required": [
+          "id",
+          "number",
+          "buyer_name",
+          "total",
+          "returned",
+          "owed",
+          "sold_on",
+          "sold_at",
+          "sold_by_name"
+        ],
+        "properties": {
+          "buyer_name": {
+            "type": "string"
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "member_name": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "method": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/MoneyMethod",
+                "description": "None while it is owed."
+              }
+            ]
+          },
+          "number": {
+            "type": "string"
+          },
+          "owed": {
+            "type": "string"
+          },
+          "returned": {
+            "type": "string",
+            "description": "What the goods taken back were worth."
+          },
+          "sold_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "sold_by_name": {
+            "type": "string"
+          },
+          "sold_on": {
+            "type": "string",
+            "format": "date"
+          },
+          "total": {
+            "type": "string"
+          }
+        }
+      },
+      "ShopSaleDetail": {
+        "type": "object",
+        "required": [
+          "sale",
+          "items_total",
+          "discount",
+          "lines",
+          "returns"
+        ],
+        "properties": {
+          "discount": {
+            "type": "string"
+          },
+          "items_total": {
+            "type": "string"
+          },
+          "lines": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ShopSaleLine"
+            }
+          },
+          "note": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "receivable_number": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "reference": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "returns": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ShopReturn"
+            }
+          },
+          "sale": {
+            "$ref": "#/components/schemas/ShopSale"
+          }
+        }
+      },
+      "ShopSaleInput": {
+        "type": "object",
+        "required": [
+          "lines",
+          "expected_total"
+        ],
+        "properties": {
+          "buyer_name": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Needed when it is not a member and stays owed."
+          },
+          "discount": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Besides the member's own."
+          },
+          "due_on": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date"
+          },
+          "expected_total": {
+            "type": "string",
+            "description": "The total the buyer was told; the sale fails when a price changed."
+          },
+          "lines": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ShopLineInput"
+            }
+          },
+          "member_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
+          },
+          "method": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/MoneyMethod",
+                "description": "Left out, the buyer owes it."
+              }
+            ]
+          },
+          "note": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "reference": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        }
+      },
+      "ShopSaleLine": {
+        "type": "object",
+        "required": [
+          "id",
+          "item_id",
+          "code",
+          "name",
+          "unit",
+          "quantity",
+          "returned",
+          "unit_price"
+        ],
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "item_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string"
+          },
+          "quantity": {
+            "type": "string"
+          },
+          "returned": {
+            "type": "string"
+          },
+          "unit": {
+            "type": "string"
+          },
+          "unit_price": {
+            "type": "string"
+          }
+        }
+      },
       "SignNote": {
         "type": "object",
         "properties": {
@@ -78729,7 +80024,9 @@
           "issue",
           "supplier_return",
           "disposal",
-          "count"
+          "count",
+          "sale",
+          "sale_return"
         ]
       },
       "SupplyDomain": {
@@ -78738,6 +80035,7 @@
         "enum": [
           "general",
           "kitchen",
+          "shop",
           "asset",
           "pharmacy"
         ]

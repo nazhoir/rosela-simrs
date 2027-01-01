@@ -15,6 +15,8 @@ pub enum SupplyDomain {
     /// Office, household, technical.
     General,
     Kitchen,
+    /// Goods sold in the facility's shop.
+    Shop,
     /// Equipment and furniture, until it is handed to a unit.
     Asset,
     /// Drugs: only proposals and orders. They are received by batch in the pharmacy store.
@@ -26,6 +28,7 @@ impl SupplyDomain {
         match self {
             Self::General => "general",
             Self::Kitchen => "kitchen",
+            Self::Shop => "shop",
             Self::Asset => "asset",
             Self::Pharmacy => "pharmacy",
         }
@@ -35,6 +38,7 @@ impl SupplyDomain {
         Some(match s {
             "general" => Self::General,
             "kitchen" => Self::Kitchen,
+            "shop" => Self::Shop,
             "asset" => Self::Asset,
             "pharmacy" => Self::Pharmacy,
             _ => return None,
@@ -63,6 +67,10 @@ pub enum SupplyDocumentKind {
     Disposal,
     /// A stock count, which sets the stock to what was found.
     Count,
+    /// Sold in the shop; made there.
+    Sale,
+    /// Brought back to the shop; made there.
+    SaleReturn,
 }
 
 impl SupplyDocumentKind {
@@ -77,6 +85,8 @@ impl SupplyDocumentKind {
             Self::SupplierReturn => "supplier_return",
             Self::Disposal => "disposal",
             Self::Count => "count",
+            Self::Sale => "sale",
+            Self::SaleReturn => "sale_return",
         }
     }
 
@@ -91,6 +101,8 @@ impl SupplyDocumentKind {
             "supplier_return" => Self::SupplierReturn,
             "disposal" => Self::Disposal,
             "count" => Self::Count,
+            "sale" => Self::Sale,
+            "sale_return" => Self::SaleReturn,
             _ => return None,
         })
     }

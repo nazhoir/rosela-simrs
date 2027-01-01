@@ -779,7 +779,7 @@ pub async fn create_receivable(
         (ReceivableKind::Loan, None) => {
             return Err(AppError::invalid("method", "common.required"));
         }
-        (ReceivableKind::Invoice | ReceivableKind::DrugSale, _) => {
+        (ReceivableKind::Invoice | ReceivableKind::DrugSale | ReceivableKind::ShopSale, _) => {
             return Err(AppError::invalid("kind", "billing.receivable_kind"));
         }
     };

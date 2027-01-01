@@ -5,9 +5,10 @@ import type { Schemas } from '@rosela/api-client';
 export type Kind = Schemas['SupplyDocumentKind'];
 export type Domain = Schemas['SupplyDomain'];
 
-export const domains: readonly Domain[] = ['general', 'kitchen', 'asset', 'pharmacy'];
+export const domains: readonly Domain[] = ['general', 'kitchen', 'asset', 'shop', 'pharmacy'];
 
-/** Kinds that only ask or promise; the others move the stock. */
+/** Kinds that only ask or promise; the others move the stock. Goods are sold
+ * on the page of the shop. */
 export const purchasing: readonly Kind[] = ['proposal', 'order'];
 export const moving: readonly Kind[] = [
 	'receipt',

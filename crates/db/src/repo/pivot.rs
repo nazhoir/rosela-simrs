@@ -65,6 +65,7 @@ pub enum Audience {
     Assets,
     Blood,
     Parking,
+    Shop,
     EnvironmentLab,
     Receivables,
     Payables,
@@ -95,7 +96,7 @@ pub const PERIODS: &[&str] = &["day", "month", "year", "weekday", "hour"];
 const YES_NO: &[&str] = &["yes", "no"];
 
 /// Kinds of goods the facility buys.
-const DOMAINS: &[&str] = &["pharmacy", "general", "kitchen", "asset"];
+const DOMAINS: &[&str] = &["pharmacy", "general", "kitchen", "asset", "shop"];
 
 /// Kinds of invoice line.
 const LINES: &[&str] = &[
@@ -1649,6 +1650,59 @@ pub const DATASETS: &[Dataset] = &[
         clinical: false,
     },
     Dataset {
+        code: "shop_sales",
+        // Goods brought back count against the sale, on the day they came back.
+        from: "supply.line l
+               JOIN supply.document d ON d.id = l.document_id AND d.kind IN ('sale', 'sale_return')
+               JOIN supply.shop_sale s ON s.document_id = coalesce(d.source_id, d.id)
+               JOIN supply.document o ON o.id = s.document_id
+               JOIN supply.item i ON i.id = l.item_id
+               JOIN core.facility f ON f.id = l.facility_id
+               LEFT JOIN supply.shop_member m ON m.id = s.member_id
+               CROSS JOIN LATERAL (SELECT CASE d.kind WHEN 'sale' THEN 1 ELSE -1 END AS sign) x",
+        facility: "l.facility_id",
+        day: "d.document_date",
+        at: Some("d.created_at"),
+        only: "true",
+        dimensions: &[&[
+            text("item", "i.name"),
+            text("item_kind", "i.kind"),
+            text("buyer", "s.buyer_name"),
+            text("member", "m.name"),
+            coded(
+                "sale_payment",
+                "coalesce(s.method, 'receivable')",
+                "payment.method",
+                METHODS,
+            ),
+            text("document", "o.number"),
+            text("recorded_by", "d.created_by_name"),
+        ]],
+        measures: &[
+            measure("quantity", "sum(x.sign * l.quantity)", Unit::Quantity),
+            measure(
+                "quantity_returned",
+                "sum(l.quantity) FILTER (WHERE x.sign < 0)",
+                Unit::Quantity,
+            ),
+            measure("documents", "count(DISTINCT s.document_id)", Unit::Count),
+            measure(
+                "sales",
+                "sum(x.sign * l.quantity * l.unit_price
+                     * (1 - s.discount / nullif(s.items_total, 0)))",
+                Unit::Money,
+            ),
+            cost("cost", "sum(x.sign * l.quantity * l.unit_cost)"),
+            cost(
+                "margin",
+                "sum(x.sign * l.quantity * (l.unit_price
+                     * (1 - s.discount / nullif(s.items_total, 0)) - l.unit_cost))",
+            ),
+        ],
+        audience: Audience::Shop,
+        clinical: false,
+    },
+    Dataset {
         code: "stock",
         from: "pharmacy.stock_movement m
                JOIN core.facility f ON f.id = m.facility_id
@@ -1947,7 +2001,7 @@ pub const DATASETS: &[Dataset] = &[
                 "cash_source",
                 "e.source",
                 "cash.source",
-                &["invoice", "deposit", "receivable", "payable", "cash_book", "drug_sale"],
+                &["invoice", "deposit", "receivable", "payable", "cash_book", "drug_sale", "shop_sale"],
             ),
             coded("method", "e.method", "payment.method", METHODS),
             text("recorded_by", "a.display_name"),
@@ -1978,7 +2032,7 @@ pub const DATASETS: &[Dataset] = &[
                 "receivable_kind",
                 "r.kind",
                 "receivable.kind",
-                &["invoice", "service", "loan", "drug_sale"],
+                &["invoice", "service", "loan", "drug_sale", "shop_sale"],
             ),
             coded(
                 "debtor",
@@ -2193,7 +2247,7 @@ pub const DATASETS: &[Dataset] = &[
                 "logistics",
                 "d.domain",
                 "supply.domain",
-                &["general", "kitchen", "asset", "pharmacy"],
+                &["general", "kitchen", "asset", "pharmacy", "shop"],
             ),
             coded("document_kind", "d.kind", "supply.kind", &[
                     "request",
@@ -2205,6 +2259,8 @@ pub const DATASETS: &[Dataset] = &[
                     "supplier_return",
                     "disposal",
                     "count",
+                    "sale",
+                    "sale_return",
                 ]),
             text("item", "coalesce(i.name, g.name)"),
             text("item_kind", "i.kind"),
@@ -2245,7 +2301,7 @@ pub const DATASETS: &[Dataset] = &[
                 "logistics",
                 "d.domain",
                 "supply.domain",
-                &["general", "kitchen", "asset", "pharmacy"],
+                &["general", "kitchen", "asset", "pharmacy", "shop"],
             ),
             coded("document_kind", "d.kind", "supply.kind", &[
                     "request",
@@ -2257,6 +2313,8 @@ pub const DATASETS: &[Dataset] = &[
                     "supplier_return",
                     "disposal",
                     "count",
+                    "sale",
+                    "sale_return",
                 ]),
             text("item", "coalesce(i.name, g.name)"),
             text("item_kind", "i.kind"),

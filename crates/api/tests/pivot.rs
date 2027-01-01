@@ -321,6 +321,7 @@ async fn who_may_count_what(pool: PgPool) {
             "drugs",
             "drugs_used",
             "drug_sales",
+            "shop_sales",
             "stock",
             "purchases",
             "stock_documents",
@@ -338,6 +339,7 @@ async fn who_may_count_what(pool: PgPool) {
     assert_eq!(
         codes(&accountant.get(&datasets).await.body),
         [
+            "shop_sales",
             "income",
             "fees",
             "payments",

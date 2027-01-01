@@ -43,6 +43,8 @@ impl Kind {
             Self::SupplierReturn => "RS",
             Self::Disposal => "BM",
             Self::Count => "OB",
+            Self::Sale => "TK",
+            Self::SaleReturn => "RT",
         }
     }
 
@@ -329,6 +331,9 @@ async fn check(
     if input.domain == SupplyDomain::Pharmacy && !matches!(kind, Kind::Proposal | Kind::Order) {
         return Err(AppError::invalid("kind", "supply.drugs_elsewhere"));
     }
+    if matches!(kind, Kind::Sale | Kind::SaleReturn) {
+        return Err(AppError::invalid("kind", "shop.sell_in_shop"));
+    }
     if input.lines.is_empty() || input.lines.len() > MAX_LINES {
         return Err(AppError::invalid("lines", "stock.items_required"));
     }
@@ -405,7 +410,10 @@ async fn move_stock(
         }
         Kind::Issue | Kind::SupplierReturn | Kind::Disposal => (-line.quantity, item.unit_cost),
         Kind::Count => (line.quantity - before, item.unit_cost),
-        Kind::Request | Kind::Proposal | Kind::Order => return Ok((before, cost)),
+        // Sales are made in the shop, not here.
+        Kind::Request | Kind::Proposal | Kind::Order | Kind::Sale | Kind::SaleReturn => {
+            return Ok((before, cost));
+        }
     };
     if (before + change).is_sign_negative() {
         return Err(AppError::Conflict("stock.insufficient"));

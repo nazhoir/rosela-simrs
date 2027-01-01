@@ -201,6 +201,12 @@
 					perm: 'supply.request.create'
 				},
 				{
+					href: '/(app)/shop',
+					label: t('nav.shop'),
+					icon: 'cashier',
+					perm: 'shop.sale.read'
+				},
+				{
 					href: '/(app)/assets',
 					label: t('nav.assets'),
 					icon: 'devices',

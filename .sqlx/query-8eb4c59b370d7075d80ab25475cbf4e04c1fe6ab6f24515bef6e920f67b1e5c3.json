@@ -1,0 +1,121 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT s.document_id AS id, d.number, s.buyer_name, m.name AS \"member_name?\",\n                  s.items_total, s.discount, s.total,\n                  (SELECT coalesce(sum(t.amount), 0) FROM supply.shop_return t\n                   WHERE t.sale_id = s.document_id) AS \"returned!\",\n                  CASE WHEN r.status = 'open' THEN r.amount - r.settled ELSE 0 END AS \"owed!\",\n                  s.method, s.reference, s.receivable_id, r.number AS \"receivable_number?\",\n                  d.document_date AS sold_on, d.created_at AS sold_at,\n                  d.created_by_name AS sold_by_name, d.note\n           FROM supply.shop_sale s\n           JOIN supply.document d ON d.id = s.document_id\n           LEFT JOIN supply.shop_member m ON m.id = s.member_id\n           LEFT JOIN billing.receivable r ON r.id = s.receivable_id\n           WHERE s.facility_id = $1\n             AND CASE WHEN $4::uuid IS NULL THEN d.document_date BETWEEN $2 AND $3\n                      ELSE s.document_id = $4 END\n           ORDER BY d.created_at DESC LIMIT 500",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 1,
+        "name": "number",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 2,
+        "name": "buyer_name",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 3,
+        "name": "member_name?",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 4,
+        "name": "items_total",
+        "type_info": "Numeric"
+      },
+      {
+        "ordinal": 5,
+        "name": "discount",
+        "type_info": "Numeric"
+      },
+      {
+        "ordinal": 6,
+        "name": "total",
+        "type_info": "Numeric"
+      },
+      {
+        "ordinal": 7,
+        "name": "returned!",
+        "type_info": "Numeric"
+      },
+      {
+        "ordinal": 8,
+        "name": "owed!",
+        "type_info": "Numeric"
+      },
+      {
+        "ordinal": 9,
+        "name": "method",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 10,
+        "name": "reference",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 11,
+        "name": "receivable_id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 12,
+        "name": "receivable_number?",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 13,
+        "name": "sold_on",
+        "type_info": "Date"
+      },
+      {
+        "ordinal": 14,
+        "name": "sold_at",
+        "type_info": "Timestamptz"
+      },
+      {
+        "ordinal": 15,
+        "name": "sold_by_name",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 16,
+        "name": "note",
+        "type_info": "Text"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Date",
+        "Date",
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      null,
+      null,
+      true,
+      true,
+      true,
+      false,
+      false,
+      false,
+      false,
+      true
+    ]
+  },
+  "hash": "8eb4c59b370d7075d80ab25475cbf4e04c1fe6ab6f24515bef6e920f67b1e5c3"
+}

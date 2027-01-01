@@ -59,6 +59,7 @@ pub mod sale;
 pub mod satusehat;
 pub mod service_code;
 pub mod setup;
+pub mod shop;
 pub mod sso;
 pub mod sso_provider;
 pub mod statistics;

@@ -1,7 +1,8 @@
 # Supplies and purchasing
 
 The store for everything but drugs: office, household and technical goods (`general`), the kitchen
-(`kitchen`) and equipment and furniture until it is handed to a unit (`asset`). Purchase proposals and orders are made here for drugs too (`pharmacy`), but
+(`kitchen`), equipment and furniture until it is handed to a unit (`asset`) and goods for [the shop](shop.md)
+(`shop`). Purchase proposals and orders are made here for drugs too (`pharmacy`), but
 drugs are received by batch in the pharmacy store.
 
 Everything on paper is one kind of document with lines:
@@ -17,6 +18,8 @@ Everything on paper is one kind of document with lines:
 | `supplier_return` | RS | out | |
 | `disposal`: broken, expired, lost | BM | out | |
 | `count`: sets the stock to what was found | OB | both | |
+| `sale`: sold in the shop, made there | TK | out | |
+| `sale_return`: brought back to the shop | RT | in | the sale |
 
 Following another document is optional: a receipt without an order and an issue without a request
 are fine. A document that is followed is `done` once all of what was granted is taken; the store can

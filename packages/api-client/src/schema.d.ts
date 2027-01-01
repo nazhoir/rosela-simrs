@@ -6825,6 +6825,144 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/facilities/{facility_id}/shop/items": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Goods of the shop with their price */
+        get: operations["listShopItems"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/facilities/{facility_id}/shop/items/{item_id}/price": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Sets or removes the price of an item */
+        put: operations["setShopPrice"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/facilities/{facility_id}/shop/markup": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Sets the markup on goods without a price */
+        put: operations["setShopMarkup"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/facilities/{facility_id}/shop/members": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Members of the shop */
+        get: operations["listShopMembers"];
+        put?: never;
+        /** Adds a member */
+        post: operations["createShopMember"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/facilities/{facility_id}/shop/members/{member_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Changes a member */
+        put: operations["updateShopMember"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/facilities/{facility_id}/shop/sales": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Sales of a period */
+        get: operations["listShopSales"];
+        put?: never;
+        /** Sells goods, paid at once or owed */
+        post: operations["createShopSale"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/facilities/{facility_id}/shop/sales/{sale_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** One sale with what came back */
+        get: operations["getShopSale"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/facilities/{facility_id}/shop/sales/{sale_id}/returns": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Takes goods back */
+        post: operations["returnShopSale"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/facilities/{facility_id}/statistics": {
         parameters: {
             query?: never;
@@ -13261,7 +13399,7 @@ export interface components {
             memo?: string | null;
         };
         /** @enum {string} */
-        JournalSource: "manual" | "invoice" | "invoice_void" | "reversal" | "deposit" | "receivable" | "receivable_payment" | "payable" | "payable_change" | "payable_payment" | "drug_sale" | "drug_sale_return" | "cash_entry" | "cash_entry_void" | "fee" | "fee_void" | "fee_payment" | "fee_payment_void" | "payroll" | "payroll_void" | "env_test" | "env_test_void";
+        JournalSource: "manual" | "invoice" | "invoice_void" | "reversal" | "deposit" | "receivable" | "receivable_payment" | "payable" | "payable_change" | "payable_payment" | "drug_sale" | "drug_sale_return" | "shop_sale" | "shop_sale_return" | "cash_entry" | "cash_entry_void" | "fee" | "fee_void" | "fee_payment" | "fee_payment_void" | "payroll" | "payroll_void" | "env_test" | "env_test_void";
         /**
          * @description A returning patient identifies with their record number or NIK and
          *     their birth date; both must match.
@@ -16357,6 +16495,40 @@ export interface components {
             }[];
         };
         /** @description Wrapper for list responses, leaving room for a cursor later. */
+        List_ShopMember: {
+            items: {
+                address?: string | null;
+                code: string;
+                /** @description Off every sale. */
+                discount_percent: string;
+                /** Format: uuid */
+                id: string;
+                is_active: boolean;
+                name: string;
+                phone?: string | null;
+            }[];
+        };
+        /** @description Wrapper for list responses, leaving room for a cursor later. */
+        List_ShopSale: {
+            items: {
+                buyer_name: string;
+                /** Format: uuid */
+                id: string;
+                member_name?: string | null;
+                method?: null | components["schemas"]["MoneyMethod"];
+                number: string;
+                owed: string;
+                /** @description What the goods taken back were worth. */
+                returned: string;
+                /** Format: date-time */
+                sold_at: string;
+                sold_by_name: string;
+                /** Format: date */
+                sold_on: string;
+                total: string;
+            }[];
+        };
+        /** @description Wrapper for list responses, leaving room for a cursor later. */
         List_SsoClient: {
             items: {
                 client_id: string;
@@ -18757,7 +18929,7 @@ export interface components {
          * @description The goods a purchase was for.
          * @enum {string}
          */
-        PurchaseDomain: "pharmacy" | "general" | "kitchen" | "asset";
+        PurchaseDomain: "pharmacy" | "general" | "kitchen" | "asset" | "shop";
         QualityEntry: {
             /** @description The answers, to show the main ones in a list. */
             answers: {
@@ -19050,7 +19222,7 @@ export interface components {
             person_name?: string | null;
         };
         /** @enum {string} */
-        ReceivableKind: "invoice" | "service" | "loan" | "drug_sale";
+        ReceivableKind: "invoice" | "service" | "loan" | "drug_sale" | "shop_sale";
         ReceivablePayment: {
             /** @example 150000.00 */
             amount: string;
@@ -19880,6 +20052,131 @@ export interface components {
             /** @example 07:00 */
             starts_at: string;
         };
+        /** @description Goods of the shop with their price. */
+        ShopItem: {
+            code: string;
+            /** Format: uuid */
+            id: string;
+            is_active: boolean;
+            kind?: string | null;
+            name: string;
+            /** @description What it sells for now. */
+            price: string;
+            quantity: string;
+            /** @description Its own price; without one the price follows the purchase price. */
+            sell_price?: string | null;
+            unit: string;
+            unit_cost: string;
+        };
+        ShopLineInput: {
+            /** Format: uuid */
+            item_id: string;
+            quantity: string;
+        };
+        ShopMarkupInput: {
+            markup_percent: string;
+        };
+        ShopMember: {
+            address?: string | null;
+            code: string;
+            /** @description Off every sale. */
+            discount_percent: string;
+            /** Format: uuid */
+            id: string;
+            is_active: boolean;
+            name: string;
+            phone?: string | null;
+        };
+        ShopMemberInput: {
+            address?: string | null;
+            code: string;
+            discount_percent: string;
+            is_active: boolean;
+            name: string;
+            phone?: string | null;
+        };
+        ShopPriceInput: {
+            /** @description Left out, the price follows the purchase price again. */
+            sell_price?: string | null;
+        };
+        ShopPrices: {
+            items: components["schemas"]["ShopItem"][];
+            /** @description Added to the purchase price of goods without a price. */
+            markup_percent: string;
+        };
+        ShopReturn: {
+            amount: string;
+            /** Format: date-time */
+            created_at: string;
+            created_by_name: string;
+            /** Format: uuid */
+            id: string;
+            method?: null | components["schemas"]["MoneyMethod"];
+            number: string;
+            reason?: string | null;
+            refund: string;
+        };
+        ShopReturnInput: {
+            lines: components["schemas"]["ShopLineInput"][];
+            method?: null | components["schemas"]["MoneyMethod"];
+            reason: string;
+            reference?: string | null;
+        };
+        ShopSale: {
+            buyer_name: string;
+            /** Format: uuid */
+            id: string;
+            member_name?: string | null;
+            method?: null | components["schemas"]["MoneyMethod"];
+            number: string;
+            owed: string;
+            /** @description What the goods taken back were worth. */
+            returned: string;
+            /** Format: date-time */
+            sold_at: string;
+            sold_by_name: string;
+            /** Format: date */
+            sold_on: string;
+            total: string;
+        };
+        ShopSaleDetail: {
+            discount: string;
+            items_total: string;
+            lines: components["schemas"]["ShopSaleLine"][];
+            note?: string | null;
+            receivable_number?: string | null;
+            reference?: string | null;
+            returns: components["schemas"]["ShopReturn"][];
+            sale: components["schemas"]["ShopSale"];
+        };
+        ShopSaleInput: {
+            /** @description Needed when it is not a member and stays owed. */
+            buyer_name?: string | null;
+            /** @description Besides the member's own. */
+            discount?: string | null;
+            /** Format: date */
+            due_on?: string | null;
+            /** @description The total the buyer was told; the sale fails when a price changed. */
+            expected_total: string;
+            lines: components["schemas"]["ShopLineInput"][];
+            /** Format: uuid */
+            member_id?: string | null;
+            method?: null | components["schemas"]["MoneyMethod"];
+            note?: string | null;
+            reference?: string | null;
+        };
+        ShopSaleLine: {
+            code: string;
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            item_id: string;
+            name: string;
+            quantity: string;
+            returned: string;
+            unit: string;
+            unit_price: string;
+        };
         SignNote: {
             /**
              * @description Also finish the examination: the visit leaves the queue and the
@@ -20526,12 +20823,12 @@ export interface components {
          * @description What a document asks for or did.
          * @enum {string}
          */
-        SupplyDocumentKind: "request" | "proposal" | "order" | "receipt" | "grant" | "issue" | "supplier_return" | "disposal" | "count";
+        SupplyDocumentKind: "request" | "proposal" | "order" | "receipt" | "grant" | "issue" | "supplier_return" | "disposal" | "count" | "sale" | "sale_return";
         /**
          * @description What the supplies are for.
          * @enum {string}
          */
-        SupplyDomain: "general" | "kitchen" | "asset" | "pharmacy";
+        SupplyDomain: "general" | "kitchen" | "shop" | "asset" | "pharmacy";
         SupplyItem: {
             code: string;
             domain: components["schemas"]["SupplyDomain"];
@@ -39839,7 +40136,7 @@ export interface operations {
                 /** @description Days of issue. */
                 from?: string;
                 guarantor_id?: string;
-                kind?: "invoice" | "service" | "loan" | "drug_sale";
+                kind?: "invoice" | "service" | "loan" | "drug_sale" | "shop_sale";
                 patient_id?: string;
                 status?: "open" | "settled" | "void";
                 to?: string;
@@ -41241,6 +41538,433 @@ export interface operations {
                 };
             };
             404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    listShopItems: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                facility_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ShopPrices"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    setShopPrice: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                facility_id: string;
+                item_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ShopPriceInput"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ShopPrices"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    setShopMarkup: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                facility_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ShopMarkupInput"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ShopPrices"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    listShopMembers: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                facility_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["List_ShopMember"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    createShopMember: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                facility_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ShopMemberInput"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ShopMember"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    updateShopMember: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                facility_id: string;
+                member_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ShopMemberInput"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ShopMember"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    listShopSales: {
+        parameters: {
+            query?: {
+                /** @description First day (`YYYY-MM-DD`); the first of this month by default. */
+                from?: string;
+                /** @description Last day (`YYYY-MM-DD`); today by default. */
+                to?: string;
+            };
+            header?: never;
+            path: {
+                facility_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["List_ShopSale"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    createShopSale: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                facility_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ShopSaleInput"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ShopSaleDetail"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    getShopSale: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                facility_id: string;
+                sale_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ShopSaleDetail"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    returnShopSale: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                facility_id: string;
+                sale_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ShopReturnInput"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ShopSaleDetail"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            409: {
                 headers: {
                     [name: string]: unknown;
                 };
