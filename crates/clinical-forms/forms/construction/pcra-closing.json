@@ -1,0 +1,264 @@
+{
+	"code": "pcra_closing",
+	"title": "Evaluasi akhir keselamatan proyek",
+	"category": "construction",
+	"group": "Pembangunan dan renovasi",
+	"sources": [
+		{
+			"citation": "Standar Akreditasi Rumah Sakit, KMK No. HK.01.07/MENKES/1128/2022, bab Manajemen Fasilitas dan Keselamatan"
+		},
+		{
+			"citation": "Permenkes No. 66 Tahun 2016 tentang Keselamatan dan Kesehatan Kerja Rumah Sakit"
+		}
+	],
+	"sections": [
+		{
+			"title": "Temuan",
+			"items": [
+				{
+					"id": "finished",
+					"label": "Pekerjaan selesai sesuai rencana",
+					"kind": "choice",
+					"options": [
+						{
+							"value": "yes",
+							"label": "Ya"
+						},
+						{
+							"value": "no",
+							"label": "Tidak"
+						},
+						{
+							"value": "na",
+							"label": "Tidak berlaku"
+						}
+					]
+				},
+				{
+					"id": "utilities",
+					"label": "Listrik, air dan gas medis diuji",
+					"kind": "choice",
+					"options": [
+						{
+							"value": "yes",
+							"label": "Ya"
+						},
+						{
+							"value": "no",
+							"label": "Tidak"
+						},
+						{
+							"value": "na",
+							"label": "Tidak berlaku"
+						}
+					]
+				},
+				{
+					"id": "fire",
+					"label": "Alarm, APAR dan sprinkler berfungsi",
+					"kind": "choice",
+					"options": [
+						{
+							"value": "yes",
+							"label": "Ya"
+						},
+						{
+							"value": "no",
+							"label": "Tidak"
+						},
+						{
+							"value": "na",
+							"label": "Tidak berlaku"
+						}
+					]
+				},
+				{
+					"id": "evacuation",
+					"label": "Jalur evakuasi dan rambu lengkap",
+					"kind": "choice",
+					"options": [
+						{
+							"value": "yes",
+							"label": "Ya"
+						},
+						{
+							"value": "no",
+							"label": "Tidak"
+						},
+						{
+							"value": "na",
+							"label": "Tidak berlaku"
+						}
+					]
+				},
+				{
+					"id": "floor",
+					"label": "Lantai rata dan tidak licin",
+					"kind": "choice",
+					"options": [
+						{
+							"value": "yes",
+							"label": "Ya"
+						},
+						{
+							"value": "no",
+							"label": "Tidak"
+						},
+						{
+							"value": "na",
+							"label": "Tidak berlaku"
+						}
+					]
+				},
+				{
+					"id": "temporary_removed",
+					"label": "Instalasi sementara dibongkar",
+					"kind": "choice",
+					"options": [
+						{
+							"value": "yes",
+							"label": "Ya"
+						},
+						{
+							"value": "no",
+							"label": "Tidak"
+						},
+						{
+							"value": "na",
+							"label": "Tidak berlaku"
+						}
+					]
+				},
+				{
+					"id": "drawing",
+					"label": "Gambar terpasang diserahkan",
+					"kind": "choice",
+					"options": [
+						{
+							"value": "yes",
+							"label": "Ya"
+						},
+						{
+							"value": "no",
+							"label": "Tidak"
+						},
+						{
+							"value": "na",
+							"label": "Tidak berlaku"
+						}
+					]
+				},
+				{
+					"id": "training",
+					"label": "Petugas unit sudah diberi tahu perubahan",
+					"kind": "choice",
+					"options": [
+						{
+							"value": "yes",
+							"label": "Ya"
+						},
+						{
+							"value": "no",
+							"label": "Tidak"
+						},
+						{
+							"value": "na",
+							"label": "Tidak berlaku"
+						}
+					]
+				},
+				{
+					"id": "finding",
+					"label": "Temuan dan tindakan perbaikan",
+					"kind": "long_text",
+					"optional": true
+				},
+				{
+					"id": "contractor_on_site",
+					"label": "Wakil kontraktor di lokasi",
+					"kind": "text",
+					"optional": true
+				}
+			]
+		}
+	],
+	"conclusions": [
+		{
+			"when": {
+				"any": [
+					{
+						"item": "finished",
+						"is": "no"
+					},
+					{
+						"item": "utilities",
+						"is": "no"
+					},
+					{
+						"item": "fire",
+						"is": "no"
+					},
+					{
+						"item": "evacuation",
+						"is": "no"
+					},
+					{
+						"item": "floor",
+						"is": "no"
+					},
+					{
+						"item": "temporary_removed",
+						"is": "no"
+					},
+					{
+						"item": "drawing",
+						"is": "no"
+					},
+					{
+						"item": "training",
+						"is": "no"
+					}
+				]
+			},
+			"label": "Area belum boleh dipakai",
+			"level": "high",
+			"advice": "Perbaiki yang belum terpenuhi lalu nilai ulang."
+		},
+		{
+			"when": {
+				"otherwise": true
+			},
+			"label": "Area boleh dipakai lagi",
+			"level": "normal"
+		}
+	],
+	"scope": "facility",
+	"measures": [
+		{
+			"id": "compliance",
+			"label": "Kepatuhan",
+			"count": [
+				"finished",
+				"utilities",
+				"fire",
+				"evacuation",
+				"floor",
+				"temporary_removed",
+				"drawing",
+				"training"
+			],
+			"of": [
+				"finished",
+				"utilities",
+				"fire",
+				"evacuation",
+				"floor",
+				"temporary_removed",
+				"drawing",
+				"training"
+			],
+			"per": 100,
+			"unit": "%"
+		}
+	]
+}

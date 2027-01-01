@@ -105,6 +105,8 @@ fn entry(r: &RecordRow) -> AppResult<QualityEntry> {
         level: r.level.as_deref().and_then(Level::parse),
         status: QualityStatus::parse(&r.status),
         author_name: r.author_name.clone(),
+        project_id: r.project_id,
+        project_name: r.project_name.clone(),
         created_at: r.created_at,
         answers: serde_json::from_value(r.answers.clone()).context("stored form answers")?,
     })
@@ -202,6 +204,18 @@ pub async fn create(
             .await?
             .ok_or(AppError::NotFound("patient.not_found"))?;
     }
+    let building = form.category == Category::Construction;
+    match input.project_id {
+        Some(id) if building => {
+            repo::projects(&mut tx, facility)
+                .await?
+                .iter()
+                .find(|x| x.id == id)
+                .ok_or(AppError::NotFound("quality.project_not_found"))?;
+        }
+        None if !building => {}
+        _ => return Err(AppError::invalid("project_id", "quality.project_mismatch")),
+    }
     let digest = catalogue::digest(form);
     let stored = serde_json::to_value(form).context("form definition")?;
     forms::keep_definition(&mut tx, &digest, &form.code, &stored).await?;
@@ -237,6 +251,8 @@ pub async fn create(
         voided_at: None,
         voided_by_name: None,
         void_reason: None,
+        project_id: input.project_id,
+        project_name: None,
     };
     repo::insert(&mut tx, &row).await?;
     log(
@@ -269,6 +285,7 @@ pub async fn list(
         form_code: q.form.as_deref().filter(|f| !f.is_empty()),
         unit_id: q.unit_id,
         level: q.level.map(Level::as_str),
+        project_id: q.project_id,
         from: Some(from),
         to: Some(to),
         created_by,

@@ -1,0 +1,120 @@
+{
+	"code": "rehabilitation_service",
+	"title": "Layanan kedokteran fisik dan rehabilitasi",
+	"category": "care",
+	"group": "Rehabilitasi",
+	"author": "doctor",
+	"sources": [
+		{
+			"citation": "Kepmenkes No. 378/Menkes/SK/IV/2008 tentang Pedoman Pelayanan Rehabilitasi Medik di Rumah Sakit"
+		},
+		{
+			"citation": "Permenkes No. 24 Tahun 2022 tentang Rekam Medis"
+		}
+	],
+	"sections": [
+		{
+			"title": "Pemeriksaan",
+			"items": [
+				{
+					"id": "anamnesis",
+					"label": "Anamnesis",
+					"kind": "long_text"
+				},
+				{
+					"id": "physical",
+					"label": "Pemeriksaan fisik dan uji fungsi",
+					"kind": "long_text",
+					"phrases": "examination"
+				},
+				{
+					"id": "medical_diagnosis",
+					"label": "Diagnosis medis (ICD-10)",
+					"kind": "text"
+				},
+				{
+					"id": "functional_diagnosis",
+					"label": "Diagnosis fungsi",
+					"kind": "text"
+				},
+				{
+					"id": "supporting",
+					"label": "Pemeriksaan penunjang",
+					"kind": "long_text",
+					"optional": true
+				}
+			]
+		},
+		{
+			"title": "Tata laksana",
+			"items": [
+				{
+					"id": "treatment",
+					"label": "Tata laksana KFR",
+					"kind": "long_text"
+				},
+				{
+					"id": "therapies",
+					"label": "Terapi",
+					"kind": "multi",
+					"options": [
+						{
+							"value": "physiotherapy",
+							"label": "Fisioterapi"
+						},
+						{
+							"value": "occupational",
+							"label": "Terapi okupasi"
+						},
+						{
+							"value": "speech",
+							"label": "Terapi wicara"
+						},
+						{
+							"value": "orthosis",
+							"label": "Ortotik prostetik"
+						},
+						{
+							"value": "psychology",
+							"label": "Psikologi"
+						},
+						{
+							"value": "social",
+							"label": "Sosial medik"
+						},
+						{
+							"value": "injection",
+							"label": "Injeksi atau tindakan dokter"
+						}
+					]
+				},
+				{
+					"id": "advice",
+					"label": "Anjuran",
+					"kind": "long_text",
+					"optional": true
+				},
+				{
+					"id": "evaluation",
+					"label": "Evaluasi",
+					"kind": "long_text",
+					"optional": true
+				},
+				{
+					"id": "work_related",
+					"label": "Diduga penyakit akibat kerja",
+					"kind": "yes_no"
+				},
+				{
+					"id": "work_note",
+					"label": "Penjelasan",
+					"kind": "text",
+					"show_if": {
+						"item": "work_related",
+						"is": true
+					}
+				}
+			]
+		}
+	]
+}

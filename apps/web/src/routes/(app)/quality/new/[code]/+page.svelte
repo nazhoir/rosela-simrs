@@ -21,6 +21,9 @@
 	const code = $derived(page.params.code!);
 	let definition = $state<Schemas['FormDefinition'] | null>(null);
 	let units = $state<Schemas['Unit'][]>([]);
+	let projects = $state<Schemas['Project'][]>([]);
+	let project = $state(page.url.searchParams.get('project') ?? '');
+	const building = $derived(definition?.category === 'construction');
 	let typed = $state<Answers>({});
 	let check = $state<Schemas['FormCheck'] | null>(null);
 	let asked = $state<ReadonlySet<string>>(new Set());
@@ -60,6 +63,15 @@
 		return () => clearTimeout(timer);
 	});
 
+	$effect(() => {
+		if (building)
+			api
+				.GET('/api/v1/facilities/{facility_id}/quality/projects', {
+					params: { path: { facility_id } }
+				})
+				.then(({ data }) => (projects = data?.items ?? []));
+	});
+
 	async function evaluate() {
 		const call = ++latest;
 		const { data, error } = await api.POST(
@@ -86,6 +98,11 @@
 		failure = null;
 		busy = true;
 		await evaluate();
+		if (building && !project) {
+			busy = false;
+			failure = 'Pilih proyeknya.';
+			return;
+		}
 		if (check?.invalid.length || check?.missing.length) {
 			busy = false;
 			showOpen = true;
@@ -99,6 +116,7 @@
 				occurred_on,
 				unit_id: unit || undefined,
 				patient_id: patient?.id,
+				project_id: building ? project : undefined,
 				answers
 			}
 		});
@@ -125,6 +143,14 @@
 				<Field label="Tanggal" id="occurred">
 					<Input id="occurred" type="date" max={today()} bind:value={occurred_on} />
 				</Field>
+				{#if building}
+					<Field label="Proyek" id="project">
+						<Select id="project" bind:value={project}>
+							<option value="">Pilih proyek</option>
+							{#each projects as p (p.id)}<option value={p.id}>{p.name}</option>{/each}
+						</Select>
+					</Field>
+				{/if}
 				{#if units.length}
 					<Field label="Unit (opsional)" id="unit">
 						<Select id="unit" bind:value={unit}>

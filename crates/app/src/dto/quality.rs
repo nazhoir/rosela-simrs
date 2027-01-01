@@ -48,6 +48,9 @@ pub struct QualityInput {
     /// The patient an incident or an infection is about.
     #[serde(default)]
     pub patient_id: Option<Uuid>,
+    /// The building work, for a form of the category `construction`.
+    #[serde(default)]
+    pub project_id: Option<Uuid>,
     #[schema(value_type = BTreeMap<String, serde_json::Value>)]
     pub answers: Answers,
 }
@@ -59,6 +62,7 @@ pub struct QualityQuery {
     pub form: Option<String>,
     pub unit_id: Option<Uuid>,
     pub level: Option<Level>,
+    pub project_id: Option<Uuid>,
     /// First day (`YYYY-MM-DD`); the first of this month by default.
     #[serde(default, with = "iso_date::option")]
     #[param(value_type = Option<String>, format = Date)]
@@ -86,6 +90,8 @@ pub struct QualityEntry {
     pub level: Option<Level>,
     pub status: QualityStatus,
     pub author_name: String,
+    pub project_id: Option<Uuid>,
+    pub project_name: Option<String>,
     #[serde(with = "time::serde::rfc3339")]
     pub created_at: OffsetDateTime,
     /// The answers, to show the main ones in a list.

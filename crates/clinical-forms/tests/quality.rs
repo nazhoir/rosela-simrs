@@ -106,3 +106,54 @@ fn waste_water_is_held_against_the_standard() {
     assert_eq!(label_of(form, "event", "slip"), "Terpeleset atau jatuh");
     assert_eq!(label_of(form, "event", "?"), "?");
 }
+
+/// The matrix of Permenkes 27/2017: activity across, risk group down. The
+/// two that leave a choice between III and IV leave it to the committee.
+#[test]
+fn building_work_has_a_class_of_precautions() {
+    let class = |kind: &str, group: &str| {
+        filled("icra", adult(40, "male"))
+            .set(json!({"type": kind, "group": group, "controls": ["barrier"]}))
+            .run()
+            .result
+            .conclusion
+            .unwrap()
+            .label
+    };
+    let either = "Kelas III atau IV";
+    for (group, row) in [
+        ("low", ["Kelas I", "Kelas II", "Kelas II", either]),
+        ("medium", ["Kelas I", "Kelas II", "Kelas III", "Kelas IV"]),
+        ("high", ["Kelas I", "Kelas II", either, "Kelas IV"]),
+        ("highest", ["Kelas II", either, either, "Kelas IV"]),
+    ] {
+        for (kind, expected) in ["a", "b", "c", "d"].into_iter().zip(row) {
+            assert_eq!(class(kind, group), expected, "{kind} {group}");
+        }
+    }
+    let open = filled("icra", adult(40, "male"))
+        .set(json!({"type": "d", "group": "high", "controls": ["mat"]}))
+        .run()
+        .result;
+    assert_eq!(open.alerts[0].level, Critical, "no barrier");
+}
+
+#[test]
+fn building_work_is_safe_to_start_and_to_end() {
+    let c = filled("pcra", adult(40, "male"));
+    c.level(json!({}), Low);
+    c.level(json!({"noise": "medium"}), Moderate);
+    c.level(json!({"noise": "medium", "utility": "high"}), High);
+    let r = c
+        .set(json!({"activities": ["hot_work"], "requirements": ["permit"]}))
+        .run()
+        .result;
+    assert_eq!(r.alerts[0].level, Critical, "no permit for hot work");
+    for code in ["pcra_closing", "icra_closing"] {
+        let c = filled(code, adult(40, "male"));
+        c.level(json!({}), Normal);
+        let id = &find(code).unwrap().sections[0].items[2].id;
+        c.level(json!({ id: "no" }), High);
+        c.level(json!({ id: "na" }), Normal);
+    }
+}

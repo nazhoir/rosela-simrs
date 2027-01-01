@@ -264,6 +264,19 @@ forms![
     "sanitation/waste-domestic",
     "sanitation/wastewater-quality",
     "sanitation/pest-control",
+    "assessment/physiotherapy-assessment",
+    "assessment/speech-assessment",
+    "care/rehabilitation-service",
+    "care/rehabilitation-programme",
+    "care/haemodialysis-session",
+    "monitoring/transfusion-monitoring",
+    "assessment/social-aid-assessment",
+    "construction/pcra",
+    "construction/icra",
+    "construction/pcra-monitoring",
+    "construction/icra-monitoring",
+    "construction/pcra-closing",
+    "construction/icra-closing",
 ];
 
 /// The path of every form below `forms/`, in the order of [`all`].

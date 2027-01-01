@@ -87,6 +87,7 @@
 					'Pelapor',
 					'No. RM',
 					'Pasien',
+					'Proyek',
 					...items.map((i) => i.label)
 				],
 				...list.map((r) => [
@@ -98,6 +99,7 @@
 					r.author_name,
 					r.mrn ?? '',
 					r.patient_name ?? '',
+					r.project_name ?? '',
 					...items.map((i) => answerText(i, r.answers[i.id]))
 				])
 			])
@@ -118,6 +120,7 @@
 		{#if session.can('quality.record.create')}
 			<Button onclick={() => (picking = true)}>Buat catatan</Button>
 		{/if}
+		<Button variant="outline" href={resolve('/(app)/quality/projects')}>Proyek bangunan</Button>
 		{#if everyone}
 			<Button variant="outline" href={resolve('/(app)/quality/report')}>Rekap dan laju</Button>
 		{/if}
@@ -170,6 +173,9 @@
 				>
 					{r.title}
 				</a>
+				{#if r.project_name}
+					<span class="block text-xs text-muted-foreground">{r.project_name}</span>
+				{/if}
 				{#if r.patient_name}
 					<span class="block text-xs text-muted-foreground">{r.patient_name} · {r.mrn}</span>
 				{/if}

@@ -1,0 +1,272 @@
+{
+	"code": "icra_monitoring",
+	"title": "Pemantauan pengendalian infeksi proyek",
+	"category": "construction",
+	"group": "Pembangunan dan renovasi",
+	"sources": [
+		{
+			"citation": "Permenkes No. 27 Tahun 2017 tentang Pedoman Pencegahan dan Pengendalian Infeksi di Fasilitas Pelayanan Kesehatan"
+		}
+	],
+	"sections": [
+		{
+			"title": "Temuan",
+			"items": [
+				{
+					"id": "barrier",
+					"label": "Pembatas utuh dan tertutup",
+					"kind": "choice",
+					"options": [
+						{
+							"value": "yes",
+							"label": "Ya"
+						},
+						{
+							"value": "no",
+							"label": "Tidak"
+						},
+						{
+							"value": "na",
+							"label": "Tidak berlaku"
+						}
+					]
+				},
+				{
+					"id": "door",
+					"label": "Pintu area kerja tertutup dan disegel",
+					"kind": "choice",
+					"options": [
+						{
+							"value": "yes",
+							"label": "Ya"
+						},
+						{
+							"value": "no",
+							"label": "Tidak"
+						},
+						{
+							"value": "na",
+							"label": "Tidak berlaku"
+						}
+					]
+				},
+				{
+					"id": "ventilation",
+					"label": "Ventilasi area kerja tertutup",
+					"kind": "choice",
+					"options": [
+						{
+							"value": "yes",
+							"label": "Ya"
+						},
+						{
+							"value": "no",
+							"label": "Tidak"
+						},
+						{
+							"value": "na",
+							"label": "Tidak berlaku"
+						}
+					]
+				},
+				{
+					"id": "negative",
+					"label": "Tekanan negatif dan HEPA berfungsi",
+					"kind": "choice",
+					"options": [
+						{
+							"value": "yes",
+							"label": "Ya"
+						},
+						{
+							"value": "no",
+							"label": "Tidak"
+						},
+						{
+							"value": "na",
+							"label": "Tidak berlaku"
+						}
+					]
+				},
+				{
+					"id": "mat",
+					"label": "Keset debu bersih",
+					"kind": "choice",
+					"options": [
+						{
+							"value": "yes",
+							"label": "Ya"
+						},
+						{
+							"value": "no",
+							"label": "Tidak"
+						},
+						{
+							"value": "na",
+							"label": "Tidak berlaku"
+						}
+					]
+				},
+				{
+					"id": "route",
+					"label": "Jalur pekerja dan puing dipatuhi",
+					"kind": "choice",
+					"options": [
+						{
+							"value": "yes",
+							"label": "Ya"
+						},
+						{
+							"value": "no",
+							"label": "Tidak"
+						},
+						{
+							"value": "na",
+							"label": "Tidak berlaku"
+						}
+					]
+				},
+				{
+					"id": "debris",
+					"label": "Puing diangkut dalam wadah tertutup",
+					"kind": "choice",
+					"options": [
+						{
+							"value": "yes",
+							"label": "Ya"
+						},
+						{
+							"value": "no",
+							"label": "Tidak"
+						},
+						{
+							"value": "na",
+							"label": "Tidak berlaku"
+						}
+					]
+				},
+				{
+					"id": "clothing",
+					"label": "Pekerja memakai pelindung dan melepasnya saat keluar",
+					"kind": "choice",
+					"options": [
+						{
+							"value": "yes",
+							"label": "Ya"
+						},
+						{
+							"value": "no",
+							"label": "Tidak"
+						},
+						{
+							"value": "na",
+							"label": "Tidak berlaku"
+						}
+					]
+				},
+				{
+					"id": "clean",
+					"label": "Area sekitar bebas debu",
+					"kind": "choice",
+					"options": [
+						{
+							"value": "yes",
+							"label": "Ya"
+						},
+						{
+							"value": "no",
+							"label": "Tidak"
+						},
+						{
+							"value": "na",
+							"label": "Tidak berlaku"
+						}
+					]
+				},
+				{
+					"id": "signage",
+					"label": "Rambu terpasang",
+					"kind": "choice",
+					"options": [
+						{
+							"value": "yes",
+							"label": "Ya"
+						},
+						{
+							"value": "no",
+							"label": "Tidak"
+						},
+						{
+							"value": "na",
+							"label": "Tidak berlaku"
+						}
+					]
+				},
+				{
+					"id": "finding",
+					"label": "Temuan dan tindakan perbaikan",
+					"kind": "long_text",
+					"optional": true
+				},
+				{
+					"id": "contractor_on_site",
+					"label": "Wakil kontraktor di lokasi",
+					"kind": "text",
+					"optional": true
+				}
+			]
+		}
+	],
+	"alerts": [
+		{
+			"when": {
+				"any": [
+					{
+						"item": "barrier",
+						"is": "no"
+					},
+					{
+						"item": "negative",
+						"is": "no"
+					}
+				]
+			},
+			"label": "Pembatas atau tekanan negatif gagal",
+			"level": "critical",
+			"advice": "Hentikan pekerjaan sampai diperbaiki."
+		}
+	],
+	"scope": "facility",
+	"measures": [
+		{
+			"id": "compliance",
+			"label": "Kepatuhan",
+			"count": [
+				"barrier",
+				"door",
+				"ventilation",
+				"negative",
+				"mat",
+				"route",
+				"debris",
+				"clothing",
+				"clean",
+				"signage"
+			],
+			"of": [
+				"barrier",
+				"door",
+				"ventilation",
+				"negative",
+				"mat",
+				"route",
+				"debris",
+				"clothing",
+				"clean",
+				"signage"
+			],
+			"per": 100,
+			"unit": "%"
+		}
+	]
+}

@@ -180,3 +180,102 @@ async fn surveillance_adds_up_to_rates(pool: PgPool) {
     let unknown = admin.get(&format!("{path}&by=shoe_size")).await;
     assert_eq!(unknown.body["error"]["code"], "quality.unknown_question");
 }
+
+#[sqlx::test(migrator = "rosela_db::MIGRATOR")]
+async fn building_work_is_followed_per_project(pool: PgPool) {
+    let (_app, router) = app(pool.clone()).await;
+    let mut admin = Client::new(router);
+    let f = setup_and_login(&mut admin).await;
+    let mut nurse = user_with_role(&mut admin, &f, "perawat", "nurse").await;
+    let base = format!("/api/v1/facilities/{f}/quality");
+    let projects = format!("{base}/projects");
+    let day = |ago: i32| {
+        let pool = pool.clone();
+        async move {
+            sqlx::query_scalar::<_, String>(
+                "SELECT ((now() AT TIME ZONE 'Asia/Jakarta')::date - $1)::text",
+            )
+            .bind(ago)
+            .fetch_one(&pool)
+            .await
+            .unwrap()
+        }
+    };
+    let body = json!({
+        "name": "Renovasi ruang anak", "location": "Lantai 2", "contractor": "PT Contoh Bangun",
+        "starts_on": day(10).await, "status": "running", "icra_every_days": 3,
+        "pcra_every_days": 14
+    });
+    let res = nurse.post(&projects, body.clone()).await;
+    assert_eq!(res.status, StatusCode::FORBIDDEN);
+    let mut often = body.clone();
+    often["icra_every_days"] = json!(0);
+    let res = admin.post(&projects, often).await;
+    assert_eq!(res.body["error"]["code"], "quality.interval_invalid");
+    let res = admin.post(&projects, body.clone()).await;
+    assert_eq!(res.status, StatusCode::CREATED, "{}", res.body);
+    // The first rounds were due on the first day.
+    assert_eq!(res.body["icra_rounds"]["overdue"], true);
+    let project = id(&res);
+
+    let round = |on: String, project: Value| {
+        json!({
+            "form": "icra_monitoring", "occurred_on": on, "project_id": project,
+            "answers": {
+                "barrier": "yes", "door": "yes", "ventilation": "yes", "negative": "no",
+                "mat": "na", "route": "yes", "debris": "yes", "clothing": "yes", "clean": "yes",
+                "signage": "yes"
+            }
+        })
+    };
+    let records = format!("{base}/records");
+    let res = nurse.post(&records, round(day(2).await, Value::Null)).await;
+    assert_eq!(res.body["error"]["code"], "quality.project_mismatch");
+    let mut stray = incident(&day(2).await);
+    stray["project_id"] = json!(project);
+    let res = nurse.post(&records, stray).await;
+    assert_eq!(res.body["error"]["code"], "quality.project_mismatch");
+    let res = nurse
+        .post(&records, round(day(2).await, json!(project)))
+        .await;
+    assert_eq!(res.status, StatusCode::CREATED, "{}", res.body);
+    assert_eq!(res.body["project_name"], "Renovasi ruang anak");
+    let record = id(&res);
+
+    // Whoever records sees where the project stands.
+    let res = nurse.get(&projects).await;
+    let p = &res.body["items"][0];
+    assert_eq!(p["icra_rounds"]["count"], 1);
+    assert_eq!(p["icra_rounds"]["overdue"], false);
+    assert_eq!(p["icra_rounds"]["compliance"], 88.89);
+    assert_eq!(p["pcra_rounds"]["overdue"], true);
+    let res = admin
+        .get(&format!(
+            "{records}?category=construction&project_id={project}&from={}",
+            day(30).await
+        ))
+        .await;
+    assert_eq!(res.body["items"].as_array().unwrap().len(), 1);
+    let moved = sqlx::query("UPDATE quality.record SET project_id = NULL WHERE id = $1::uuid")
+        .bind(&record)
+        .execute(&pool)
+        .await;
+    assert!(moved.is_err(), "a record left its project");
+
+    // A record entered in error no longer counts; no round is due once done.
+    let res = nurse
+        .post(
+            &format!("{records}/{record}/void"),
+            json!({ "reason": "Salah proyek" }),
+        )
+        .await;
+    assert_eq!(res.status, StatusCode::OK, "{}", res.body);
+    let mut done = body;
+    done["status"] = json!("finished");
+    let res = admin
+        .send("PUT", &format!("{projects}/{project}"), Some(done), true)
+        .await;
+    assert_eq!(res.status, StatusCode::OK, "{}", res.body);
+    assert_eq!(res.body["icra_rounds"]["count"], 0);
+    assert_eq!(res.body["icra_rounds"]["next_on"], Value::Null);
+}

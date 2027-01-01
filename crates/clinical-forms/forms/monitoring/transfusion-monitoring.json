@@ -1,0 +1,305 @@
+{
+	"code": "transfusion_monitoring",
+	"title": "Pemantauan transfusi dan reaksinya",
+	"category": "monitoring",
+	"group": "Transfusi",
+	"series": true,
+	"sources": [
+		{
+			"citation": "Permenkes No. 91 Tahun 2015 tentang Standar Pelayanan Transfusi Darah"
+		},
+		{
+			"citation": "CDC National Healthcare Safety Network. Biovigilance Component Hemovigilance Module Surveillance Protocol",
+			"url": "https://www.cdc.gov/nhsn/pdfs/biovigilance/bv-hv-protocol-current.pdf"
+		}
+	],
+	"sections": [
+		{
+			"title": "Kantong",
+			"items": [
+				{
+					"id": "bag",
+					"label": "Nomor kantong",
+					"kind": "text"
+				},
+				{
+					"id": "component",
+					"label": "Komponen",
+					"kind": "choice",
+					"options": [
+						{
+							"value": "whole",
+							"label": "Darah lengkap (WB)"
+						},
+						{
+							"value": "prc",
+							"label": "PRC"
+						},
+						{
+							"value": "leucoreduced",
+							"label": "PRC leukoreduksi"
+						},
+						{
+							"value": "tc",
+							"label": "Trombosit (TC)"
+						},
+						{
+							"value": "ffp",
+							"label": "FFP"
+						},
+						{
+							"value": "cryo",
+							"label": "Kriopresipitat"
+						},
+						{
+							"value": "other",
+							"label": "Lainnya"
+						}
+					]
+				},
+				{
+					"id": "two_checks",
+					"label": "Identitas pasien dan kantong diperiksa dua petugas",
+					"kind": "yes_no"
+				},
+				{
+					"id": "moment",
+					"label": "Saat pemantauan",
+					"kind": "choice",
+					"options": [
+						{
+							"value": "before",
+							"label": "Sebelum transfusi"
+						},
+						{
+							"value": "minute_15",
+							"label": "15 menit pertama"
+						},
+						{
+							"value": "hourly",
+							"label": "Setiap jam"
+						},
+						{
+							"value": "end",
+							"label": "Selesai"
+						},
+						{
+							"value": "after",
+							"label": "1 sampai 4 jam setelahnya"
+						}
+					]
+				}
+			]
+		},
+		{
+			"title": "Tanda vital",
+			"items": [
+				{
+					"id": "temperature_before",
+					"label": "Suhu sebelum transfusi",
+					"kind": "number",
+					"unit": "°C",
+					"min": 25,
+					"max": 45,
+					"decimals": 1
+				},
+				{
+					"id": "temperature",
+					"label": "Suhu sekarang",
+					"kind": "number",
+					"unit": "°C",
+					"min": 25,
+					"max": 45,
+					"vital": "temperature",
+					"decimals": 1
+				},
+				{
+					"id": "rise",
+					"label": "Kenaikan suhu",
+					"kind": "calculated",
+					"formula": "difference",
+					"from": ["temperature", "temperature_before"],
+					"unit": "°C",
+					"decimals": 1
+				},
+				{
+					"id": "systolic",
+					"label": "Tekanan darah sistolik",
+					"kind": "number",
+					"unit": "mmHg",
+					"min": 30,
+					"max": 300,
+					"vital": "systolic",
+					"optional": true
+				},
+				{
+					"id": "diastolic",
+					"label": "Tekanan darah diastolik",
+					"kind": "number",
+					"unit": "mmHg",
+					"min": 10,
+					"max": 200,
+					"vital": "diastolic",
+					"optional": true
+				},
+				{
+					"id": "pulse",
+					"label": "Nadi",
+					"kind": "number",
+					"unit": "x/menit",
+					"min": 10,
+					"max": 300,
+					"vital": "pulse",
+					"optional": true
+				},
+				{
+					"id": "respiratory_rate",
+					"label": "Pernapasan",
+					"kind": "number",
+					"unit": "x/menit",
+					"min": 2,
+					"max": 150,
+					"vital": "respiratory_rate",
+					"optional": true
+				},
+				{
+					"id": "spo2",
+					"label": "Saturasi oksigen",
+					"kind": "number",
+					"unit": "%",
+					"min": 30,
+					"max": 100,
+					"vital": "spo2",
+					"optional": true
+				}
+			]
+		},
+		{
+			"title": "Reaksi",
+			"items": [
+				{
+					"id": "signs",
+					"label": "Tanda reaksi",
+					"kind": "multi",
+					"options": [
+						{
+							"value": "none",
+							"label": "Tidak ada"
+						},
+						{
+							"value": "chills",
+							"label": "Menggigil"
+						},
+						{
+							"value": "itch",
+							"label": "Gatal atau urtikaria"
+						},
+						{
+							"value": "flush",
+							"label": "Kemerahan"
+						},
+						{
+							"value": "dyspnoea",
+							"label": "Sesak"
+						},
+						{
+							"value": "chest_pain",
+							"label": "Nyeri dada atau punggung"
+						},
+						{
+							"value": "hypotension",
+							"label": "Tekanan darah turun"
+						},
+						{
+							"value": "dark_urine",
+							"label": "Urine gelap"
+						},
+						{
+							"value": "nausea",
+							"label": "Mual atau muntah"
+						},
+						{
+							"value": "swelling",
+							"label": "Bengkak wajah"
+						}
+					]
+				},
+				{
+					"id": "action",
+					"label": "Tindakan",
+					"kind": "long_text",
+					"show_if": {
+						"not": {
+							"item": "signs",
+							"is": "none"
+						}
+					},
+					"optional": true
+				},
+				{
+					"id": "stopped",
+					"label": "Transfusi dihentikan",
+					"kind": "yes_no"
+				},
+				{
+					"id": "reported",
+					"label": "Dilaporkan ke bank darah",
+					"kind": "yes_no",
+					"optional": true
+				},
+				{
+					"id": "note",
+					"label": "Keterangan",
+					"kind": "long_text",
+					"optional": true
+				}
+			]
+		}
+	],
+	"alerts": [
+		{
+			"when": {
+				"item": "signs",
+				"any_of": ["dyspnoea", "chest_pain", "hypotension", "dark_urine", "swelling"]
+			},
+			"label": "Tanda reaksi transfusi berat",
+			"level": "critical",
+			"advice": "Hentikan transfusi, pertahankan jalur infus dengan cairan garam fisiologis, panggil dokter, periksa ulang identitas, dan kirim kantong ke bank darah."
+		},
+		{
+			"when": {
+				"all": [
+					{
+						"item": "rise",
+						"gte": 1
+					},
+					{
+						"item": "temperature",
+						"gte": 38
+					}
+				]
+			},
+			"label": "Demam, suhu naik 1 °C atau lebih",
+			"level": "high",
+			"advice": "Hentikan transfusi dan panggil dokter untuk menilai reaksi hemolitik atau infeksi."
+		},
+		{
+			"when": {
+				"item": "signs",
+				"any_of": ["itch", "flush", "chills"]
+			},
+			"label": "Tanda reaksi ringan",
+			"level": "moderate",
+			"advice": "Hentikan sementara dan laporkan ke dokter."
+		},
+		{
+			"when": {
+				"item": "two_checks",
+				"is": false
+			},
+			"label": "Identitas belum diperiksa dua petugas",
+			"level": "critical",
+			"advice": "Jangan mulai transfusi sebelum diperiksa."
+		}
+	]
+}

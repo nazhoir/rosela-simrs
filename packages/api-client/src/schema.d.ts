@@ -5044,6 +5044,41 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/facilities/{facility_id}/quality/projects": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Building work, with where each project stands */
+        get: operations["listProjects"];
+        put?: never;
+        /** Adds a project */
+        post: operations["createProject"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/facilities/{facility_id}/quality/projects/{project_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Changes a project */
+        put: operations["updateProject"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/facilities/{facility_id}/quality/records": {
         parameters: {
             query?: never;
@@ -10617,7 +10652,7 @@ export interface components {
             min?: number | null;
         };
         /** @enum {string} */
-        FormCategory: "screening" | "assessment" | "monitoring" | "examination" | "perioperative" | "criteria" | "care" | "consent" | "letter" | "incident" | "audit" | "surveillance" | "sanitation";
+        FormCategory: "screening" | "assessment" | "monitoring" | "examination" | "perioperative" | "criteria" | "care" | "consent" | "letter" | "incident" | "audit" | "surveillance" | "sanitation" | "construction";
         /** @description What answers come to, without saving them. */
         FormCheck: {
             /** @description The answers as they would be saved, with calculated ones. */
@@ -13479,6 +13514,47 @@ export interface components {
             }[];
         };
         /** @description Wrapper for list responses, leaving room for a cursor later. */
+        List_Project: {
+            items: {
+                contractor?: string | null;
+                /**
+                 * Format: date
+                 * @description The planned end.
+                 */
+                ends_on?: string | null;
+                /** @description The class of the latest infection control assessment. */
+                icra?: string | null;
+                icra_closing?: string | null;
+                /**
+                 * Format: int32
+                 * @description Days between two rounds for infection control.
+                 */
+                icra_every_days?: number | null;
+                icra_level?: null | components["schemas"]["FormLevel"];
+                icra_rounds: components["schemas"]["ProjectRounds"];
+                /** Format: uuid */
+                id: string;
+                location: string;
+                name: string;
+                note?: string | null;
+                pcra?: string | null;
+                pcra_closing?: string | null;
+                /**
+                 * Format: int32
+                 * @description Days between two rounds for safety.
+                 */
+                pcra_every_days?: number | null;
+                pcra_level?: null | components["schemas"]["FormLevel"];
+                pcra_rounds: components["schemas"]["ProjectRounds"];
+                /** Format: date */
+                starts_on: string;
+                status: components["schemas"]["ProjectStatus"];
+                /** Format: uuid */
+                unit_id?: string | null;
+                unit_name?: string | null;
+            }[];
+        };
+        /** @description Wrapper for list responses, leaving room for a cursor later. */
         List_QualityEntry: {
             items: {
                 /** @description The answers, to show the main ones in a list. */
@@ -13498,6 +13574,9 @@ export interface components {
                 occurred_on: string;
                 outcome?: string | null;
                 patient_name?: string | null;
+                /** Format: uuid */
+                project_id?: string | null;
+                project_name?: string | null;
                 status: components["schemas"]["QualityStatus"];
                 title: string;
                 /** Format: uuid */
@@ -15937,6 +16016,89 @@ export interface components {
              */
             tariff_id?: string | null;
         };
+        Project: {
+            contractor?: string | null;
+            /**
+             * Format: date
+             * @description The planned end.
+             */
+            ends_on?: string | null;
+            /** @description The class of the latest infection control assessment. */
+            icra?: string | null;
+            icra_closing?: string | null;
+            /**
+             * Format: int32
+             * @description Days between two rounds for infection control.
+             */
+            icra_every_days?: number | null;
+            icra_level?: null | components["schemas"]["FormLevel"];
+            icra_rounds: components["schemas"]["ProjectRounds"];
+            /** Format: uuid */
+            id: string;
+            location: string;
+            name: string;
+            note?: string | null;
+            pcra?: string | null;
+            pcra_closing?: string | null;
+            /**
+             * Format: int32
+             * @description Days between two rounds for safety.
+             */
+            pcra_every_days?: number | null;
+            pcra_level?: null | components["schemas"]["FormLevel"];
+            pcra_rounds: components["schemas"]["ProjectRounds"];
+            /** Format: date */
+            starts_on: string;
+            status: components["schemas"]["ProjectStatus"];
+            /** Format: uuid */
+            unit_id?: string | null;
+            unit_name?: string | null;
+        };
+        ProjectInput: {
+            contractor?: string | null;
+            /**
+             * Format: date
+             * @description The planned end.
+             */
+            ends_on?: string | null;
+            /**
+             * Format: int32
+             * @description Days between two rounds for infection control.
+             */
+            icra_every_days?: number | null;
+            location: string;
+            name: string;
+            note?: string | null;
+            /**
+             * Format: int32
+             * @description Days between two rounds for safety.
+             */
+            pcra_every_days?: number | null;
+            /** Format: date */
+            starts_on: string;
+            status: components["schemas"]["ProjectStatus"];
+            /** Format: uuid */
+            unit_id?: string | null;
+        };
+        /** @description The rounds of one kind on a project. */
+        ProjectRounds: {
+            /**
+             * Format: double
+             * @description Per cent of the criteria that were met.
+             */
+            compliance?: number | null;
+            count: number;
+            /** Format: date */
+            last_on?: string | null;
+            /**
+             * Format: date
+             * @description When the next is due, while the work runs.
+             */
+            next_on?: string | null;
+            overdue: boolean;
+        };
+        /** @enum {string} */
+        ProjectStatus: "planned" | "running" | "stopped" | "finished";
         /**
          * @description The goods a purchase was for.
          * @enum {string}
@@ -15960,6 +16122,9 @@ export interface components {
             occurred_on: string;
             outcome?: string | null;
             patient_name?: string | null;
+            /** Format: uuid */
+            project_id?: string | null;
+            project_name?: string | null;
             status: components["schemas"]["QualityStatus"];
             title: string;
             /** Format: uuid */
@@ -15979,6 +16144,11 @@ export interface components {
              * @description The patient an incident or an infection is about.
              */
             patient_id?: string | null;
+            /**
+             * Format: uuid
+             * @description The building work, for a form of the category `construction`.
+             */
+            project_id?: string | null;
             /** Format: uuid */
             unit_id?: string | null;
         };
@@ -32597,6 +32767,142 @@ export interface operations {
             };
         };
     };
+    listProjects: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                facility_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["List_Project"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    createProject: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                facility_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ProjectInput"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Project"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    updateProject: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                facility_id: string;
+                project_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ProjectInput"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Project"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
     listQualityRecords: {
         parameters: {
             query?: {
@@ -32605,6 +32911,7 @@ export interface operations {
                 /** @description First day (`YYYY-MM-DD`); the first of this month by default. */
                 from?: string;
                 level?: components["schemas"]["FormLevel"];
+                project_id?: string;
                 /** @description Last day; today by default. At most 366 days after `from`. */
                 to?: string;
                 unit_id?: string;

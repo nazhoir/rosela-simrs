@@ -1,0 +1,26 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO quality.project (id, facility_id, name, location, unit_id, contractor,\n                starts_on, ends_on, status, icra_every_days, pcra_every_days, note, created_by)\n         VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13)",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid",
+        "Text",
+        "Text",
+        "Uuid",
+        "Text",
+        "Date",
+        "Date",
+        "Text",
+        "Int2",
+        "Int2",
+        "Text",
+        "Uuid"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "983e8c1d2c67bb60908b045405bc0b26eeebd7de27cb20da8edcfcb4a40396f9"
+}

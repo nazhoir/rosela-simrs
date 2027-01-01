@@ -121,7 +121,13 @@ export const categories = [
 ] as const;
 
 /** Kinds of records about the facility instead of a visit. */
-export const qualityCategories = ['incident', 'audit', 'surveillance', 'sanitation'] as const;
+export const qualityCategories = [
+	'incident',
+	'audit',
+	'surveillance',
+	'sanitation',
+	'construction'
+] as const;
 
 /** A moment as a `datetime-local` input holds it, in the time of this device. */
 export function localInput(moment: Date): string {

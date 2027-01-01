@@ -39,6 +39,7 @@ pub mod pivot;
 pub mod planning;
 pub mod portal;
 pub mod portal_message;
+pub mod project;
 pub mod quality;
 pub mod queue;
 pub mod radiology;

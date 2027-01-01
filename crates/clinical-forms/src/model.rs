@@ -34,6 +34,8 @@ pub enum Category {
     Surveillance,
     /// Water, waste and pests.
     Sanitation,
+    /// Building work and what it does to safety and infections.
+    Construction,
 }
 
 /// What a record of the form belongs to.
@@ -49,7 +51,7 @@ pub enum Scope {
 }
 
 impl Category {
-    pub const ALL: [Category; 13] = [
+    pub const ALL: [Category; 14] = [
         Category::Screening,
         Category::Assessment,
         Category::Monitoring,
@@ -63,6 +65,7 @@ impl Category {
         Category::Audit,
         Category::Surveillance,
         Category::Sanitation,
+        Category::Construction,
     ];
 
     pub fn as_str(self) -> &'static str {
@@ -80,6 +83,7 @@ impl Category {
             Category::Audit => "audit",
             Category::Surveillance => "surveillance",
             Category::Sanitation => "sanitation",
+            Category::Construction => "construction",
         }
     }
 
