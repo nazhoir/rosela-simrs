@@ -15,6 +15,14 @@
 			"csp": "default-src 'self'; connect-src 'self' https: http://127.0.0.1:* ipc: http://ipc.localhost; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self'"
 		}
 	},
+	"plugins": {
+		"updater": {
+			"pubkey": "",
+			"endpoints": [],
+			"requireSignedVersion": true,
+			"windows": { "installMode": "passive" }
+		}
+	},
 	"bundle": {
 		"active": true,
 		"targets": "all",

@@ -430,7 +430,7 @@
 					href: '/(app)/settings/update',
 					label: t('nav.system_update'),
 					icon: 'update',
-					perm: 'core.system.update'
+					perm: ['core.system.update', 'device:desktop']
 				},
 				{ href: '/(app)/audit', label: t('nav.audit'), icon: 'audit', perm: 'audit.event.read' },
 				{
@@ -475,17 +475,16 @@
 			perm: string | readonly string[] | null;
 		}[];
 	}[];
+	function allowed(perm: string): boolean {
+		if (perm === 'device:desktop') return device.isDesktop();
+		if (perm === 'device:local') return desktop.isLocal && session.can('iam.user.manage');
+		return session.can(perm);
+	}
 	const visible = $derived(
 		groups
 			.map((g) => ({
 				...g,
-				items: g.items.filter((i) =>
-					i.perm === 'device:desktop'
-						? device.isDesktop()
-						: i.perm === 'device:local'
-							? desktop.isLocal && session.can('iam.user.manage')
-							: !i.perm || [i.perm].flat().some((p) => session.can(p))
-				)
+				items: g.items.filter((i) => !i.perm || [i.perm].flat().some(allowed))
 			}))
 			.filter((g) => g.items.length > 0)
 	);

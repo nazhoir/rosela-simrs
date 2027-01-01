@@ -3,7 +3,11 @@
 <script lang="ts">
 	import { t } from '@rosela/i18n';
 	import { session } from '#lib/session.svelte.js';
+	import AppUpdateCard from '#lib/components/app-update-card.svelte';
 	import ServerUpdateCard from '#lib/components/server-update-card.svelte';
+	import { desktop } from '#lib/desktop.js';
+
+	const admin = $derived(session.can('core.system.update'));
 </script>
 
 <div>
@@ -14,6 +18,10 @@
 	</p>
 </div>
 
-{#if session.can('core.system.update')}
+{#if admin && !desktop.isLocal}
 	<ServerUpdateCard />
+{/if}
+<!-- In the single-PC mode the app holds the server and all its data. -->
+{#if desktop.present && (admin || !desktop.isLocal)}
+	<AppUpdateCard />
 {/if}
