@@ -18,6 +18,7 @@ pub mod envlab;
 pub mod error;
 pub mod facility;
 pub mod fee;
+pub mod filing;
 pub mod finance;
 pub mod hr;
 pub mod ids;

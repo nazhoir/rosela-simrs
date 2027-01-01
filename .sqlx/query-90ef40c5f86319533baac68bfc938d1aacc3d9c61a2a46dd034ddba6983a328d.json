@@ -1,0 +1,16 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO filing.folder (patient_id, facility_id, updated_by)\n         SELECT p.id, p.facility_id, $3 FROM patient.patient p\n         JOIN core.facility h ON h.id = p.facility_id\n         WHERE p.facility_id = $1 AND (p.created_at AT TIME ZONE h.time_zone)::date <= $2\n         ON CONFLICT (patient_id) DO NOTHING",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Date",
+        "Uuid"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "90ef40c5f86319533baac68bfc938d1aacc3d9c61a2a46dd034ddba6983a328d"
+}

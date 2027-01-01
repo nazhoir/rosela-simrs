@@ -19,6 +19,7 @@ pub mod emr;
 pub mod envlab;
 pub mod fee;
 pub mod fhir;
+pub mod filing;
 pub mod finance;
 pub mod forms;
 pub mod hr;

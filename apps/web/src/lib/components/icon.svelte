@@ -33,6 +33,7 @@
 		bpjs: 'M12 3l8 3v6c0 4.5-3.4 8.3-8 9-4.6-.7-8-4.5-8-9V6zM12 8v8M8 12h8',
 		pharmacy: 'M7 3h10v4H7zM6 7h12v14H6zM10 14h4M12 12v4',
 		letters: 'M4 6h16v12H4zM4 7l8 6 8-6',
+		paper_records: 'M3 6h6l2 2h10v11H3zM3 11h18',
 		parking: 'M5 3h14v18H5zM10 17V8h3a2.5 2.5 0 0 1 0 5h-3',
 		water: 'M3 8c3-3 6 3 9 0s6 3 9 0M3 13c3-3 6 3 9 0s6 3 9 0M3 18c3-3 6 3 9 0s6 3 9 0',
 		blood: 'M12 3s6.5 7 6.5 11.5a6.5 6.5 0 0 1-13 0C5.5 10 12 3 12 3Z',

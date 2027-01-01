@@ -1,0 +1,71 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT d.id, d.number, d.destroyed_on, d.method, d.team, d.kept, d.keep_years,\n                  u.display_name AS recorded_by,\n                  (SELECT count(*) FROM filing.disposal_folder i\n                   WHERE i.disposal_id = d.id) AS \"folders!\"\n           FROM filing.disposal d JOIN iam.user_account u ON u.id = d.recorded_by\n           WHERE d.facility_id = $1 AND ($2::uuid IS NULL OR d.id = $2)\n           ORDER BY d.destroyed_on DESC, d.number DESC LIMIT 500",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 1,
+        "name": "number",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 2,
+        "name": "destroyed_on",
+        "type_info": "Date"
+      },
+      {
+        "ordinal": 3,
+        "name": "method",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 4,
+        "name": "team",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 5,
+        "name": "kept",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 6,
+        "name": "keep_years",
+        "type_info": "Int2"
+      },
+      {
+        "ordinal": 7,
+        "name": "recorded_by",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 8,
+        "name": "folders!",
+        "type_info": "Int8"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      true,
+      false,
+      false,
+      null
+    ]
+  },
+  "hash": "9e2514006f7460e08ed4b51c4770e19bbffab62a99f95af22d432d861d0866a6"
+}

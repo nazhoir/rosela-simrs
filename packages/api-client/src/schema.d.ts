@@ -5379,6 +5379,247 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/facilities/{facility_id}/paper-records/completeness": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Which parts of the record each visit has */
+        get: operations["listRecordCompleteness"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/facilities/{facility_id}/paper-records/disposals": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Minutes of folders destroyed */
+        get: operations["listFolderDisposals"];
+        put?: never;
+        /** Records that folders were destroyed */
+        post: operations["createFolderDisposal"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/facilities/{facility_id}/paper-records/disposals/{disposal_id}/folders": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The folders destroyed under some minutes */
+        get: operations["listDisposedFolders"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/facilities/{facility_id}/paper-records/folders": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Folders found by a word, or due for a step of retention */
+        get: operations["listRecordFolders"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/facilities/{facility_id}/paper-records/folders/{patient_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Says where the folder of a patient is kept */
+        put: operations["updateRecordFolder"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/facilities/{facility_id}/paper-records/folders/register": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Registers a folder for every patient who has none */
+        post: operations["registerRecordFolders"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/facilities/{facility_id}/paper-records/folders/retire": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Takes folders off the active shelves */
+        post: operations["retireRecordFolders"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/facilities/{facility_id}/paper-records/loans": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Open loans, or those that began in a period */
+        get: operations["listFolderLoans"];
+        put?: never;
+        /** Lends a folder */
+        post: operations["createFolderLoan"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/facilities/{facility_id}/paper-records/loans/{loan_id}/return": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Takes back a folder that was lent */
+        post: operations["returnFolderLoan"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/facilities/{facility_id}/paper-records/retention": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** How long folders are kept */
+        get: operations["getFolderRetention"];
+        /** Sets how long folders are kept */
+        put: operations["updateFolderRetention"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/facilities/{facility_id}/paper-records/summary": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** What happened to the folders of a period, by clinic */
+        get: operations["summarizeRecordFolders"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/facilities/{facility_id}/paper-records/visits": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Visits of a day or period, and where the folder is */
+        get: operations["listVisitFolders"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/facilities/{facility_id}/paper-records/visits/{visit_id}/moves": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Records where the folder went for a visit */
+        post: operations["moveRecordFolder"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/facilities/{facility_id}/paper-records/visits/{visit_id}/moves/undo": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Takes back the latest move of a visit */
+        post: operations["undoRecordFolderMove"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/facilities/{facility_id}/parking/cards": {
         parameters: {
             query?: never;
@@ -12547,6 +12788,13 @@ export interface components {
             /** Format: uuid */
             store_id: string;
         };
+        DisposedFolder: {
+            full_name: string;
+            /** Format: date */
+            last_visit: string;
+            mrn: string;
+            place?: string | null;
+        };
         /**
          * @description How an emergency visit ends.
          * @enum {string}
@@ -13712,6 +13960,114 @@ export interface components {
             has_accounts: boolean;
             /** @description Invoices not journalised yet, and why. */
             pending: components["schemas"]["PendingPosting"][];
+        };
+        FolderDisposal: {
+            /** Format: date */
+            destroyed_on: string;
+            /** Format: int64 */
+            folders: number;
+            /** Format: uuid */
+            id: string;
+            /**
+             * Format: int32
+             * @description The rule at the time.
+             */
+            keep_years: number;
+            /** @description What was taken out of the folders and kept. */
+            kept?: string | null;
+            method: string;
+            /** @description Of the minutes. */
+            number: string;
+            recorded_by: string;
+            team: string;
+        };
+        FolderDisposalInput: {
+            /** Format: date */
+            destroyed_on: string;
+            kept?: string | null;
+            method: string;
+            number: string;
+            patient_ids: string[];
+            team: string;
+        };
+        FolderLoan: {
+            borrower: string;
+            /** Format: date */
+            due_on: string;
+            full_name: string;
+            /** Format: uuid */
+            id: string;
+            is_late: boolean;
+            /** Format: date-time */
+            lent_at: string;
+            lent_by: string;
+            mrn: string;
+            /** Format: uuid */
+            patient_id: string;
+            purpose: string;
+            return_note?: string | null;
+            /** Format: date-time */
+            returned_at?: string | null;
+            returned_by?: string | null;
+            unit?: string | null;
+        };
+        FolderLoanInput: {
+            borrower: string;
+            /** Format: date */
+            due_on: string;
+            /** Format: uuid */
+            patient_id: string;
+            purpose: string;
+            /** Format: uuid */
+            unit_id?: string | null;
+        };
+        FolderLoanReturn: {
+            note?: string | null;
+        };
+        /**
+         * @description Where the folder went for a visit.
+         * @enum {string}
+         */
+        FolderMove: "sent" | "received" | "to_ward" | "returned" | "missing";
+        FolderMoveInput: {
+            kind: components["schemas"]["FolderMove"];
+            note?: string | null;
+        };
+        FoldersChanged: {
+            /** Format: int64 */
+            folders: number;
+        };
+        /** @enum {string} */
+        FolderStatus: "active" | "inactive" | "destroyed";
+        /**
+         * @description What happened to the folders of a clinic's visits in a period. Times are
+         *     in minutes.
+         */
+        FolderSummary: {
+            /** Format: double */
+            away_average?: number | null;
+            /** Format: int64 */
+            missing: number;
+            /**
+             * Format: int64
+             * @description Still away.
+             */
+            out: number;
+            /** Format: double */
+            prepare_average?: number | null;
+            /** Format: double */
+            prepare_median?: number | null;
+            /** Format: int64 */
+            received: number;
+            /** Format: int64 */
+            returned: number;
+            /** Format: int64 */
+            sent: number;
+            /** Format: int64 */
+            to_ward: number;
+            unit: string;
+            /** Format: int64 */
+            visits: number;
         };
         FollowUp: {
             author_name: string;
@@ -16300,6 +16656,16 @@ export interface components {
             }[];
         };
         /** @description Wrapper for list responses, leaving room for a cursor later. */
+        List_DisposedFolder: {
+            items: {
+                full_name: string;
+                /** Format: date */
+                last_visit: string;
+                mrn: string;
+                place?: string | null;
+            }[];
+        };
+        /** @description Wrapper for list responses, leaving room for a cursor later. */
         List_DocumentKind: {
             items: {
                 /** Format: uuid */
@@ -16756,6 +17122,82 @@ export interface components {
                 purpose: string;
                 /** @description The FHIR resource types the party may read. */
                 resource_types: string[];
+            }[];
+        };
+        /** @description Wrapper for list responses, leaving room for a cursor later. */
+        List_FolderDisposal: {
+            items: {
+                /** Format: date */
+                destroyed_on: string;
+                /** Format: int64 */
+                folders: number;
+                /** Format: uuid */
+                id: string;
+                /**
+                 * Format: int32
+                 * @description The rule at the time.
+                 */
+                keep_years: number;
+                /** @description What was taken out of the folders and kept. */
+                kept?: string | null;
+                method: string;
+                /** @description Of the minutes. */
+                number: string;
+                recorded_by: string;
+                team: string;
+            }[];
+        };
+        /** @description Wrapper for list responses, leaving room for a cursor later. */
+        List_FolderLoan: {
+            items: {
+                borrower: string;
+                /** Format: date */
+                due_on: string;
+                full_name: string;
+                /** Format: uuid */
+                id: string;
+                is_late: boolean;
+                /** Format: date-time */
+                lent_at: string;
+                lent_by: string;
+                mrn: string;
+                /** Format: uuid */
+                patient_id: string;
+                purpose: string;
+                return_note?: string | null;
+                /** Format: date-time */
+                returned_at?: string | null;
+                returned_by?: string | null;
+                unit?: string | null;
+            }[];
+        };
+        /** @description Wrapper for list responses, leaving room for a cursor later. */
+        List_FolderSummary: {
+            items: {
+                /** Format: double */
+                away_average?: number | null;
+                /** Format: int64 */
+                missing: number;
+                /**
+                 * Format: int64
+                 * @description Still away.
+                 */
+                out: number;
+                /** Format: double */
+                prepare_average?: number | null;
+                /** Format: double */
+                prepare_median?: number | null;
+                /** Format: int64 */
+                received: number;
+                /** Format: int64 */
+                returned: number;
+                /** Format: int64 */
+                sent: number;
+                /** Format: int64 */
+                to_ward: number;
+                unit: string;
+                /** Format: int64 */
+                visits: number;
             }[];
         };
         /** @description Wrapper for list responses, leaving room for a cursor later. */
@@ -18066,6 +18508,52 @@ export interface components {
             }[];
         };
         /** @description Wrapper for list responses, leaving room for a cursor later. */
+        List_RecordCompleteness: {
+            items: {
+                diagnosis: boolean;
+                discharge_summary?: boolean | null;
+                doctor?: string | null;
+                full_name: string;
+                medical: boolean;
+                mrn: string;
+                note: boolean;
+                nursing: boolean;
+                payer: components["schemas"]["Payer"];
+                procedure: boolean;
+                /** Format: date-time */
+                registered_at: string;
+                triage?: boolean | null;
+                unit: string;
+                /** Format: uuid */
+                visit_id: string;
+            }[];
+        };
+        /** @description Wrapper for list responses, leaving room for a cursor later. */
+        List_RecordFolder: {
+            items: {
+                /** @description Where it went, while it is away for a visit. */
+                away_to?: string | null;
+                /** Format: date */
+                birth_date: string;
+                /** @description Who borrowed it. */
+                borrower?: string | null;
+                full_name: string;
+                hold_reason?: string | null;
+                /** Format: date */
+                last_visit: string;
+                mrn: string;
+                /** Format: uuid */
+                patient_id: string;
+                place?: string | null;
+                /**
+                 * Format: int64
+                 * @description Documents scanned into the electronic record.
+                 */
+                scans: number;
+                status?: null | components["schemas"]["FolderStatus"];
+            }[];
+        };
+        /** @description Wrapper for list responses, leaving room for a cursor later. */
         List_Referral: {
             items: {
                 /** @description `primary_referral` or `hospital_referral`. */
@@ -18909,6 +19397,45 @@ export interface components {
                 unit_name: string;
                 /** Format: date */
                 visit_date: string;
+            }[];
+        };
+        /** @description Wrapper for list responses, leaving room for a cursor later. */
+        List_VisitFolder: {
+            items: {
+                borrower?: string | null;
+                folder_status?: null | components["schemas"]["FolderStatus"];
+                full_name: string;
+                is_inpatient: boolean;
+                /** Format: date-time */
+                last_at?: string | null;
+                last_by?: string | null;
+                last_move?: null | components["schemas"]["FolderMove"];
+                last_note?: string | null;
+                mrn: string;
+                /** @description What can be recorded next. */
+                next: components["schemas"]["FolderMove"][];
+                /** Format: uuid */
+                patient_id: string;
+                payer: components["schemas"]["Payer"];
+                place?: string | null;
+                /**
+                 * Format: int64
+                 * @description From registration until the folder left the record room.
+                 */
+                prepare_minutes?: number | null;
+                /** Format: date-time */
+                received_at?: string | null;
+                /** Format: date-time */
+                registered_at: string;
+                /** Format: date-time */
+                returned_at?: string | null;
+                /** Format: date-time */
+                sent_at?: string | null;
+                /** Format: date-time */
+                to_ward_at?: string | null;
+                unit: string;
+                /** Format: uuid */
+                visit_id: string;
             }[];
         };
         /** @description Wrapper for list responses, leaving room for a cursor later. */
@@ -21257,6 +21784,57 @@ export interface components {
             /** @description Bank payments confirmed that day that no statement line matches yet. */
             unmatched_payments: components["schemas"]["BankPayment"][];
         };
+        /** @description What the record of a visit holds. None where the part does not apply. */
+        RecordCompleteness: {
+            diagnosis: boolean;
+            discharge_summary?: boolean | null;
+            doctor?: string | null;
+            full_name: string;
+            medical: boolean;
+            mrn: string;
+            note: boolean;
+            nursing: boolean;
+            payer: components["schemas"]["Payer"];
+            procedure: boolean;
+            /** Format: date-time */
+            registered_at: string;
+            triage?: boolean | null;
+            unit: string;
+            /** Format: uuid */
+            visit_id: string;
+        };
+        RecordFolder: {
+            /** @description Where it went, while it is away for a visit. */
+            away_to?: string | null;
+            /** Format: date */
+            birth_date: string;
+            /** @description Who borrowed it. */
+            borrower?: string | null;
+            full_name: string;
+            hold_reason?: string | null;
+            /** Format: date */
+            last_visit: string;
+            mrn: string;
+            /** Format: uuid */
+            patient_id: string;
+            place?: string | null;
+            /**
+             * Format: int64
+             * @description Documents scanned into the electronic record.
+             */
+            scans: number;
+            status?: null | components["schemas"]["FolderStatus"];
+        };
+        RecordFolderInput: {
+            /** @description Why the folder may not be destroyed. */
+            hold_reason?: string | null;
+            /**
+             * @description On the active shelves, or taken off them. Active starts a new folder
+             *     for a patient whose folder was destroyed.
+             */
+            is_active: boolean;
+            place?: string | null;
+        };
         RecoveryCodes: {
             /** @description Shown once. Each code works one time. */
             codes: string[];
@@ -21296,6 +21874,13 @@ export interface components {
         ReferralReason: "none" | "time" | "age" | "complication" | "comorbidity";
         RefreshRequest: {
             refresh_token: string;
+        };
+        RegisterFolders: {
+            /**
+             * Format: date
+             * @description Patients registered up to this day.
+             */
+            until: string;
         };
         /** @description The newest release the registry reported (only with the update check on). */
         ReleaseInfo: {
@@ -21378,6 +21963,23 @@ export interface components {
         ResultsInput: {
             correction_reason?: string | null;
             items: components["schemas"]["ResultInput"][];
+        };
+        RetentionSetting: {
+            /**
+             * Format: int32
+             * @description Years without a visit before a folder leaves the active shelves.
+             */
+            active_years: number;
+            /**
+             * Format: int32
+             * @description Years without a visit before a folder may be destroyed.
+             */
+            keep_years: number;
+        };
+        RetireFolders: {
+            patient_ids: string[];
+            /** @description Where they go; empty leaves the place as it is. */
+            place?: string | null;
         };
         ReturnedDrug: {
             /** Format: date-time */
@@ -23513,6 +24115,42 @@ export interface components {
         };
         VisitCancel: {
             reason: string;
+        };
+        VisitFolder: {
+            borrower?: string | null;
+            folder_status?: null | components["schemas"]["FolderStatus"];
+            full_name: string;
+            is_inpatient: boolean;
+            /** Format: date-time */
+            last_at?: string | null;
+            last_by?: string | null;
+            last_move?: null | components["schemas"]["FolderMove"];
+            last_note?: string | null;
+            mrn: string;
+            /** @description What can be recorded next. */
+            next: components["schemas"]["FolderMove"][];
+            /** Format: uuid */
+            patient_id: string;
+            payer: components["schemas"]["Payer"];
+            place?: string | null;
+            /**
+             * Format: int64
+             * @description From registration until the folder left the record room.
+             */
+            prepare_minutes?: number | null;
+            /** Format: date-time */
+            received_at?: string | null;
+            /** Format: date-time */
+            registered_at: string;
+            /** Format: date-time */
+            returned_at?: string | null;
+            /** Format: date-time */
+            sent_at?: string | null;
+            /** Format: date-time */
+            to_ward_at?: string | null;
+            unit: string;
+            /** Format: uuid */
+            visit_id: string;
         };
         /** @description The Inhealth side of a visit. */
         VisitInhealth: {
@@ -39576,6 +40214,757 @@ export interface operations {
                 };
             };
             422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    listRecordCompleteness: {
+        parameters: {
+            query?: {
+                /** @description Without dates: today. */
+                from?: string;
+                /**
+                 * @description Only visits that lack a note, a nursing assessment or a diagnosis, a
+                 *     triage at the emergency department or a summary after admission.
+                 */
+                incomplete?: boolean;
+                payer?: "self_pay" | "bpjs";
+                to?: string;
+                unit_id?: string;
+            };
+            header?: never;
+            path: {
+                facility_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["List_RecordCompleteness"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    listFolderDisposals: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                facility_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["List_FolderDisposal"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    createFolderDisposal: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                facility_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["FolderDisposalInput"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FolderDisposal"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    listDisposedFolders: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                disposal_id: string;
+                facility_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["List_DisposedFolder"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    listRecordFolders: {
+        parameters: {
+            query?: {
+                group?: "to_inactive" | "to_destroy" | "held" | "destroyed";
+                /** @description Medical record number, name or place. */
+                q?: string;
+            };
+            header?: never;
+            path: {
+                facility_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["List_RecordFolder"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    updateRecordFolder: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                facility_id: string;
+                patient_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RecordFolderInput"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RecordFolder"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    registerRecordFolders: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                facility_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RegisterFolders"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FoldersChanged"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    retireRecordFolders: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                facility_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RetireFolders"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FoldersChanged"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    listFolderLoans: {
+        parameters: {
+            query?: {
+                from?: string;
+                to?: string;
+            };
+            header?: never;
+            path: {
+                facility_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["List_FolderLoan"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    createFolderLoan: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                facility_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["FolderLoanInput"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FolderLoan"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    returnFolderLoan: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                facility_id: string;
+                loan_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["FolderLoanReturn"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FolderLoan"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    getFolderRetention: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                facility_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RetentionSetting"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    updateFolderRetention: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                facility_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RetentionSetting"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RetentionSetting"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    summarizeRecordFolders: {
+        parameters: {
+            query?: {
+                from?: string;
+                to?: string;
+            };
+            header?: never;
+            path: {
+                facility_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["List_FolderSummary"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    listVisitFolders: {
+        parameters: {
+            query?: {
+                /** @description Without dates: today. */
+                from?: string;
+                /** @description Medical record number or name. */
+                q?: string;
+                state?: "waiting" | "out" | "returned" | "missing";
+                to?: string;
+                unit_id?: string;
+            };
+            header?: never;
+            path: {
+                facility_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["List_VisitFolder"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    moveRecordFolder: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                facility_id: string;
+                visit_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["FolderMoveInput"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VisitFolder"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    undoRecordFolderMove: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                facility_id: string;
+                visit_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VisitFolder"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            409: {
                 headers: {
                     [name: string]: unknown;
                 };

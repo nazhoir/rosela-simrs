@@ -25,6 +25,7 @@ pub mod events;
 pub mod facilities;
 pub mod fee;
 pub mod fhir_api;
+pub mod filing;
 pub mod finance;
 pub mod followup;
 pub mod forms;

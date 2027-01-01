@@ -62,6 +62,12 @@
 					perm: 'patient.patient.read'
 				},
 				{
+					href: '/(app)/paper-records',
+					label: t('nav.paper_records'),
+					icon: 'paper_records',
+					perm: 'filing.folder.read'
+				},
+				{
 					href: '/(app)/appointments',
 					label: t('nav.appointments'),
 					icon: 'schedules',

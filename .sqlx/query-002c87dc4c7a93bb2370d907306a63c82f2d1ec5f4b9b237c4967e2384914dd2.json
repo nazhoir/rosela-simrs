@@ -1,0 +1,28 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT active_years, keep_years FROM filing.setting WHERE facility_id = $1",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "active_years",
+        "type_info": "Int2"
+      },
+      {
+        "ordinal": 1,
+        "name": "keep_years",
+        "type_info": "Int2"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false,
+      false
+    ]
+  },
+  "hash": "002c87dc4c7a93bb2370d907306a63c82f2d1ec5f4b9b237c4967e2384914dd2"
+}

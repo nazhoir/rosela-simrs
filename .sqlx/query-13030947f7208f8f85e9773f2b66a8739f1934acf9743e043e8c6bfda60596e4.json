@@ -1,0 +1,92 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT p.id AS patient_id, p.mrn, p.full_name, p.birth_date, f.status AS \"status?\",\n                  f.place, f.hold_reason, l.last_visit AS \"last_visit!\",\n                  (SELECT count(*) FROM emr.file s\n                   WHERE s.patient_id = p.id AND s.removed_at IS NULL) AS \"scans!\",\n                  m.kind AS \"last_move?\", m.unit AS \"moved_to?\", b.borrower AS \"borrower?\"\n           FROM patient.patient p\n           JOIN core.facility h ON h.id = p.facility_id\n           LEFT JOIN filing.folder f ON f.patient_id = p.id\n           LEFT JOIN filing.loan b ON b.patient_id = p.id AND b.returned_at IS NULL\n           LEFT JOIN LATERAL (\n               SELECT m.kind, u.name AS unit FROM filing.movement m\n               JOIN visit.visit v ON v.id = m.visit_id JOIN core.unit u ON u.id = v.unit_id\n               WHERE m.patient_id = p.id AND m.undone_at IS NULL\n               ORDER BY m.moved_at DESC, m.id DESC LIMIT 1) m ON true\n           CROSS JOIN LATERAL (\n               SELECT coalesce(max(greatest(v.visit_date, CASE WHEN a.visit_id IS NOT NULL\n                          THEN (coalesce(a.discharged_at, now()) AT TIME ZONE h.time_zone)::date END)),\n                      (p.created_at AT TIME ZONE h.time_zone)::date) AS last_visit\n               FROM visit.visit v LEFT JOIN inpatient.admission a ON a.visit_id = v.id\n               WHERE v.patient_id = p.id AND v.status NOT IN ('cancelled', 'skipped')) l\n           WHERE p.facility_id = $1 AND ($2::uuid IS NULL OR p.id = $2)\n             AND ($3::text IS NULL OR p.full_name ILIKE $3 OR p.mrn ILIKE $3\n                  OR replace(p.mrn, '-', '') ILIKE $3 OR f.place ILIKE $3)\n             AND CASE $4::text\n                 WHEN 'to_inactive' THEN f.status = 'active' AND l.last_visit <= $5\n                 WHEN 'to_destroy' THEN f.status IN ('active', 'inactive')\n                      AND f.hold_reason IS NULL AND b.id IS NULL AND l.last_visit <= $5\n                      AND coalesce(m.kind, 'returned') NOT IN ('sent', 'received', 'to_ward')\n                 WHEN 'held' THEN f.hold_reason IS NOT NULL\n                 WHEN 'destroyed' THEN f.status = 'destroyed'\n                 ELSE true END\n           ORDER BY CASE WHEN $4 IS NULL THEN NULL ELSE l.last_visit END, p.mrn LIMIT 500",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "patient_id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 1,
+        "name": "mrn",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 2,
+        "name": "full_name",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 3,
+        "name": "birth_date",
+        "type_info": "Date"
+      },
+      {
+        "ordinal": 4,
+        "name": "status?",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 5,
+        "name": "place",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 6,
+        "name": "hold_reason",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 7,
+        "name": "last_visit!",
+        "type_info": "Date"
+      },
+      {
+        "ordinal": 8,
+        "name": "scans!",
+        "type_info": "Int8"
+      },
+      {
+        "ordinal": 9,
+        "name": "last_move?",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 10,
+        "name": "moved_to?",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 11,
+        "name": "borrower?",
+        "type_info": "Text"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid",
+        "Text",
+        "Text",
+        "Date"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      true,
+      true,
+      null,
+      null,
+      false,
+      false,
+      false
+    ]
+  },
+  "hash": "13030947f7208f8f85e9773f2b66a8739f1934acf9743e043e8c6bfda60596e4"
+}

@@ -1,0 +1,24 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT t.visit_id FROM (\n             SELECT DISTINCT ON (m.visit_id) m.visit_id, m.kind FROM filing.movement m\n             WHERE m.facility_id = $1 AND m.patient_id = $2 AND m.undone_at IS NULL\n             ORDER BY m.visit_id, m.moved_at DESC, m.id DESC) t\n         WHERE t.visit_id <> $3 AND t.kind IN ('sent', 'received', 'to_ward')",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "visit_id",
+        "type_info": "Uuid"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid",
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false
+    ]
+  },
+  "hash": "0697ca97e52560a49a5420e00d408b12499c8163d7a83ccda6618478a5f1c5c4"
+}

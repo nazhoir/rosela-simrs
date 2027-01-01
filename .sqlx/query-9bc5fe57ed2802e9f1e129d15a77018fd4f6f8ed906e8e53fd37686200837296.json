@@ -1,0 +1,136 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT v.id AS visit_id, v.patient_id, p.mrn, p.full_name, u.name AS unit, v.payer,\n                  v.registered_at, (a.visit_id IS NOT NULL) AS \"is_inpatient!\",\n                  f.status AS \"folder_status?\", f.place AS \"place?\",\n                  m.sent_at, m.received_at, m.to_ward_at, m.returned_at,\n                  l.kind AS \"last_move?\", l.moved_at AS \"last_at?\", l.by_name AS \"last_by?\",\n                  l.note AS \"last_note?\", b.borrower AS \"borrower?\"\n           FROM visit.visit v\n           JOIN patient.patient p ON p.id = v.patient_id\n           JOIN core.unit u ON u.id = v.unit_id\n           LEFT JOIN inpatient.admission a ON a.visit_id = v.id\n           LEFT JOIN filing.folder f ON f.patient_id = v.patient_id\n           LEFT JOIN filing.loan b ON b.patient_id = v.patient_id AND b.returned_at IS NULL\n           CROSS JOIN LATERAL (\n               SELECT min(x.moved_at) FILTER (WHERE x.kind = 'sent') AS sent_at,\n                      min(x.moved_at) FILTER (WHERE x.kind = 'received') AS received_at,\n                      min(x.moved_at) FILTER (WHERE x.kind = 'to_ward') AS to_ward_at,\n                      max(x.moved_at) FILTER (WHERE x.kind = 'returned') AS returned_at\n               FROM filing.movement x WHERE x.visit_id = v.id AND x.undone_at IS NULL) m\n           LEFT JOIN LATERAL (\n               SELECT x.kind, x.moved_at, x.note, w.display_name AS by_name\n               FROM filing.movement x JOIN iam.user_account w ON w.id = x.moved_by\n               WHERE x.visit_id = v.id AND x.undone_at IS NULL\n               ORDER BY x.moved_at DESC, x.id DESC LIMIT 1) l ON true\n           WHERE v.facility_id = $1 AND v.status NOT IN ('cancelled', 'skipped')\n             AND ($2::uuid IS NULL OR v.id = $2)\n             AND ($3::date IS NULL OR v.visit_date BETWEEN $3 AND $4)\n             AND ($5::uuid IS NULL OR v.unit_id = $5)\n             AND ($6::text IS NULL OR p.full_name ILIKE $6 OR p.mrn ILIKE $6\n                  OR replace(p.mrn, '-', '') ILIKE $6)\n             AND CASE $7::text\n                 WHEN 'waiting' THEN l.kind IS NULL\n                 WHEN 'out' THEN l.kind IN ('sent', 'received', 'to_ward')\n                 WHEN 'returned' THEN l.kind = 'returned'\n                 WHEN 'missing' THEN l.kind = 'missing'\n                 ELSE true END\n           ORDER BY v.registered_at, v.id LIMIT 1000",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "visit_id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 1,
+        "name": "patient_id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 2,
+        "name": "mrn",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 3,
+        "name": "full_name",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 4,
+        "name": "unit",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 5,
+        "name": "payer",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 6,
+        "name": "registered_at",
+        "type_info": "Timestamptz"
+      },
+      {
+        "ordinal": 7,
+        "name": "is_inpatient!",
+        "type_info": "Bool"
+      },
+      {
+        "ordinal": 8,
+        "name": "folder_status?",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 9,
+        "name": "place?",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 10,
+        "name": "sent_at",
+        "type_info": "Timestamptz"
+      },
+      {
+        "ordinal": 11,
+        "name": "received_at",
+        "type_info": "Timestamptz"
+      },
+      {
+        "ordinal": 12,
+        "name": "to_ward_at",
+        "type_info": "Timestamptz"
+      },
+      {
+        "ordinal": 13,
+        "name": "returned_at",
+        "type_info": "Timestamptz"
+      },
+      {
+        "ordinal": 14,
+        "name": "last_move?",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 15,
+        "name": "last_at?",
+        "type_info": "Timestamptz"
+      },
+      {
+        "ordinal": 16,
+        "name": "last_by?",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 17,
+        "name": "last_note?",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 18,
+        "name": "borrower?",
+        "type_info": "Text"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid",
+        "Date",
+        "Date",
+        "Uuid",
+        "Text",
+        "Text"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      null,
+      false,
+      true,
+      null,
+      null,
+      null,
+      null,
+      false,
+      false,
+      false,
+      true,
+      false
+    ]
+  },
+  "hash": "9bc5fe57ed2802e9f1e129d15a77018fd4f6f8ed906e8e53fd37686200837296"
+}

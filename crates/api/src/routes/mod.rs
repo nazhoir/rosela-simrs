@@ -22,6 +22,7 @@ pub mod events;
 pub mod facilities;
 pub mod fee;
 pub mod fhir_api;
+pub mod filing;
 pub mod finance;
 pub mod forms;
 pub mod health;
@@ -111,6 +112,7 @@ pub fn v1() -> Router<App> {
         events::routes(),
         facilities::routes(),
         fhir_api::routes(),
+        filing::routes(),
         finance::routes(),
         forms::routes(),
         health::routes(),

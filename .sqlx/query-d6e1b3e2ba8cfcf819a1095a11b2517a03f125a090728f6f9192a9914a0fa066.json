@@ -1,0 +1,17 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE filing.loan SET returned_at = now(), returned_by = $3, return_note = $4\n         WHERE facility_id = $1 AND id = $2 AND returned_at IS NULL",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid",
+        "Uuid",
+        "Text"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "d6e1b3e2ba8cfcf819a1095a11b2517a03f125a090728f6f9192a9914a0fa066"
+}

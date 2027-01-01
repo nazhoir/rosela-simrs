@@ -1,0 +1,24 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "WITH last AS (\n             SELECT patient_id, moved_at, moved_by, kind FROM filing.movement\n             WHERE facility_id = $1 AND visit_id = $2 AND undone_at IS NULL\n             ORDER BY moved_at DESC, id DESC LIMIT 1)\n         UPDATE filing.movement m SET undone_at = now(), undone_by = $3 FROM last\n         WHERE m.facility_id = $1 AND m.patient_id = last.patient_id\n           AND m.moved_at = last.moved_at AND m.moved_by = last.moved_by AND m.undone_at IS NULL\n         RETURNING m.kind",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "kind",
+        "type_info": "Text"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid",
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false
+    ]
+  },
+  "hash": "be7cb2216b4faa315fc554bddd60b9602c5ad6aadefbb27b54e6b21bfd23cd79"
+}
