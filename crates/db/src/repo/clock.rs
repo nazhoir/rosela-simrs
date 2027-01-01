@@ -274,11 +274,25 @@ pub struct OpenPunch {
     pub today: Date,
 }
 
-/// Scans nobody looked at yet, oldest first. Locks them, so two machines
-/// that send at once do not settle the same ones.
+/// One at a time per facility until the transaction ends. Two machines that
+/// send at once would otherwise work out the same day without each other's
+/// scans.
+pub async fn lock_settling(c: &mut PgConnection, facility_id: Uuid) -> sqlx::Result<()> {
+    sqlx::query!(
+        "SELECT 1 AS locked FROM (SELECT pg_advisory_xact_lock(hashtextextended(
+             'hr.punch:' || ($1::uuid)::text, 0))) AS l",
+        facility_id
+    )
+    .fetch_one(c)
+    .await?;
+    Ok(())
+}
+
+/// Scans nobody looked at yet, oldest first, of everyone or of one employee.
 pub async fn open_punches(
     c: &mut PgConnection,
     facility_id: Uuid,
+    employee_id: Option<Uuid>,
     limit: i64,
 ) -> sqlx::Result<Vec<OpenPunch>> {
     sqlx::query_as!(
@@ -287,8 +301,10 @@ pub async fn open_punches(
                   (p.punched_at AT TIME ZONE f.time_zone)::date AS "today!"
            FROM hr.punch p JOIN core.facility f ON f.id = p.facility_id
            WHERE p.facility_id = $1 AND NOT p.settled AND p.employee_id IS NOT NULL
-           ORDER BY p.punched_at, p.id LIMIT $2 FOR UPDATE OF p"#,
+             AND ($2::uuid IS NULL OR p.employee_id = $2)
+           ORDER BY p.punched_at, p.id LIMIT $3"#,
         facility_id,
+        employee_id,
         limit
     )
     .fetch_all(c)

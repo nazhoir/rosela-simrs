@@ -1,6 +1,6 @@
 {
   "db_name": "PostgreSQL",
-  "query": "SELECT p.id, p.employee_id AS \"employee_id!\", p.punched_at AS at,\n                  (p.punched_at AT TIME ZONE f.time_zone)::date AS \"today!\"\n           FROM hr.punch p JOIN core.facility f ON f.id = p.facility_id\n           WHERE p.facility_id = $1 AND NOT p.settled AND p.employee_id IS NOT NULL\n           ORDER BY p.punched_at, p.id LIMIT $2 FOR UPDATE OF p",
+  "query": "SELECT p.id, p.employee_id AS \"employee_id!\", p.punched_at AS at,\n                  (p.punched_at AT TIME ZONE f.time_zone)::date AS \"today!\"\n           FROM hr.punch p JOIN core.facility f ON f.id = p.facility_id\n           WHERE p.facility_id = $1 AND NOT p.settled AND p.employee_id IS NOT NULL\n             AND ($2::uuid IS NULL OR p.employee_id = $2)\n           ORDER BY p.punched_at, p.id LIMIT $3",
   "describe": {
     "columns": [
       {
@@ -27,6 +27,7 @@
     "parameters": {
       "Left": [
         "Uuid",
+        "Uuid",
         "Int8"
       ]
     },
@@ -37,5 +38,5 @@
       null
     ]
   },
-  "hash": "e0a0af20bf1d06a7f8caf9efe1c7d8d654c07e633df24feec689b586c485fa61"
+  "hash": "051f8622b620baf03f36fd63ba8ababa6b61786d1937c3148e8245368b717383"
 }

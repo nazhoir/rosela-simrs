@@ -55,9 +55,10 @@ async fn log(
 // ----- scans into attendance ------------------------------------------------------
 
 /// Finds the day of scans nobody looked at yet and works out those days.
-/// True when more are waiting.
-async fn settle(tx: &mut Tx, facility: Uuid) -> AppResult<bool> {
-    let open = repo::open_punches(tx, facility, SETTLE as i64).await?;
+/// True when more are waiting. With an employee, only theirs.
+async fn settle(tx: &mut Tx, facility: Uuid, employee: Option<Uuid>) -> AppResult<bool> {
+    repo::lock_settling(tx, facility).await?;
+    let open = repo::open_punches(tx, facility, employee, SETTLE as i64).await?;
     let more = open.len() == SETTLE;
     let mut by_person = open;
     by_person.sort_by_key(|p| (p.employee_id, p.at));
@@ -170,7 +171,7 @@ fn taken(e: rosela_db::sqlx::Error, code: &'static str) -> AppError {
 async fn settle_all(app: &App, facility: Uuid) -> AppResult<()> {
     for _ in 0..20 {
         let mut tx = app.facility_tx(facility).await?;
-        let more = settle(&mut tx, facility).await?;
+        let more = settle(&mut tx, facility, None).await?;
         tx.commit().await?;
         if !more {
             break;
@@ -418,7 +419,7 @@ pub async fn receive_log(
 /// Settles a part of what a machine sent before.
 pub async fn settle_some(app: &App, m: &MachineRow) -> AppResult<()> {
     let mut tx = app.facility_tx(m.facility_id).await?;
-    settle(&mut tx, m.facility_id).await?;
+    settle(&mut tx, m.facility_id, None).await?;
     tx.commit().await?;
     Ok(())
 }
@@ -438,7 +439,7 @@ pub async fn scan_card(app: &App, d: &DeviceSelf, code: &str) -> AppResult<CardS
     let same = last.is_some_and(|(at, _)| (now - at).abs() < SAME_SCAN);
     if !same {
         repo::add_card_punch(&mut tx, d.facility_id, d.id, employee, now).await?;
-        settle(&mut tx, d.facility_id).await?;
+        settle(&mut tx, d.facility_id, Some(employee)).await?;
     }
     let scan = repo::last_punch(&mut tx, d.facility_id, employee).await?;
     let mut out = CardScanned {
