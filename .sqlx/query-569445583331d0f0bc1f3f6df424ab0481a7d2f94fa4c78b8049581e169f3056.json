@@ -1,0 +1,61 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT p.id, e.full_name AS \"employee_name?\", p.pin, p.source,\n                  coalesce(m.name, d.name, '') AS \"place!\", p.punched_at, p.day\n           FROM hr.punch p\n           JOIN core.facility f ON f.id = p.facility_id\n           LEFT JOIN core.employee e ON e.id = p.employee_id\n           LEFT JOIN hr.clock_machine m ON m.id = p.machine_id\n           LEFT JOIN iam.device d ON d.id = p.device_id\n           WHERE p.facility_id = $1\n             AND (p.punched_at AT TIME ZONE f.time_zone)::date BETWEEN $2 AND $3\n             AND (NOT $4 OR p.day IS NULL)\n           ORDER BY p.punched_at DESC LIMIT 1000",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 1,
+        "name": "employee_name?",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 2,
+        "name": "pin",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 3,
+        "name": "source",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 4,
+        "name": "place!",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 5,
+        "name": "punched_at",
+        "type_info": "Timestamptz"
+      },
+      {
+        "ordinal": 6,
+        "name": "day",
+        "type_info": "Date"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Date",
+        "Date",
+        "Bool"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      true,
+      false,
+      null,
+      false,
+      true
+    ]
+  },
+  "hash": "569445583331d0f0bc1f3f6df424ab0481a7d2f94fa4c78b8049581e169f3056"
+}

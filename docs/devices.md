@@ -43,6 +43,9 @@ USB barcode scanners need no setup: they type like a keyboard and end with Enter
 registration page, a scan anywhere outside a field (a patient card, a BPJS card) fills the search
 and looks the patient up. A scan into a field works as typing.
 
+Staff can also clock in with the barcode of a card at a paired **attendance station**, see
+[attendance-devices.md](attendance-devices.md).
+
 ## Where a kiosk or display stands
 
 Under **Perangkat** (Administrasi) an admin chooses, for each kiosk and queue display, the units it

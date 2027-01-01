@@ -1,0 +1,53 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT e.id AS employee_id, e.employee_number, e.full_name, e.profession AS \"profession?\",\n                  i.card_code AS \"card_code?\", i.machine_pin AS \"machine_pin?\"\n           FROM core.employee e LEFT JOIN hr.clock_identity i ON i.employee_id = e.id\n           WHERE e.facility_id = $1 AND e.is_active AND ($2::uuid IS NULL OR e.id = $2)\n           ORDER BY e.full_name",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "employee_id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 1,
+        "name": "employee_number",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 2,
+        "name": "full_name",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 3,
+        "name": "profession?",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 4,
+        "name": "card_code?",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 5,
+        "name": "machine_pin?",
+        "type_info": "Text"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false,
+      true,
+      true
+    ]
+  },
+  "hash": "485f01821423119ea98bfebf80d23dc912e28da898c2f2c38cc83d91d017d107"
+}

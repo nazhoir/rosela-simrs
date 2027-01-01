@@ -155,6 +155,7 @@ pub mod codes {
     pub const HR_RECORD: &str = "hr.attendance.record";
     pub const HR_READ: &str = "hr.attendance.read";
     pub const ROSTER_MANAGE: &str = "hr.roster.manage";
+    pub const CLOCK_MANAGE: &str = "hr.clock.manage";
     pub const PERSONNEL_READ: &str = "hr.personnel.read";
     pub const PERSONNEL_MANAGE: &str = "hr.personnel.manage";
     pub const PAYROLL_MANAGE: &str = "hr.payroll.manage";
@@ -313,6 +314,7 @@ pub mod codes {
         HR_RECORD,
         HR_READ,
         ROSTER_MANAGE,
+        CLOCK_MANAGE,
         PERSONNEL_READ,
         PERSONNEL_MANAGE,
         PAYROLL_MANAGE,

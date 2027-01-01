@@ -280,7 +280,8 @@ pub async fn get_attendance(
     .await
 }
 
-/// The attendance an employee has not clocked out of yet.
+/// The attendance an employee has not clocked out of yet. One left open for
+/// a day was forgotten and is for HR to correct.
 pub async fn open_attendance(
     c: &mut PgConnection,
     facility_id: Uuid,
@@ -288,7 +289,9 @@ pub async fn open_attendance(
 ) -> sqlx::Result<Option<Uuid>> {
     sqlx::query_scalar!(
         "SELECT id FROM hr.attendance
-         WHERE facility_id = $1 AND employee_id = $2 AND clock_out_at IS NULL",
+         WHERE facility_id = $1 AND employee_id = $2 AND clock_out_at IS NULL
+           AND clock_in_at > now() - interval '24 hours'
+         ORDER BY clock_in_at DESC LIMIT 1",
         facility_id,
         employee_id
     )
@@ -311,9 +314,7 @@ pub async fn clock_in(
         "INSERT INTO hr.attendance (id, facility_id, employee_id, day, shift_id, clock_in_at,
                 late_minutes, source, note)
          SELECT $1, $2, $3, $4, s.id, now(),
-                COALESCE(GREATEST(0, floor(extract(epoch FROM
-                    now() - (($4::date + s.starts_at) AT TIME ZONE f.time_zone)) / 60)::int
-                    - s.grace_minutes), 0),
+                hr.late_minutes(s.id, $2, $4, now()),
                 $5, $6
          FROM core.facility f
          LEFT JOIN hr.roster r ON r.employee_id = $3 AND r.day = $4
@@ -347,15 +348,10 @@ pub async fn set_times(
         "UPDATE hr.attendance a SET
              clock_in_at = COALESCE($3, a.clock_in_at),
              clock_out_at = COALESCE($4, now()),
-             late_minutes = COALESCE((SELECT GREATEST(0, floor(extract(epoch FROM
-                 COALESCE($3, a.clock_in_at) - ((a.day + s.starts_at) AT TIME ZONE f.time_zone))
-                 / 60)::int - s.grace_minutes)
-                 FROM hr.shift s, core.facility f WHERE s.id = a.shift_id AND f.id = a.facility_id), 0),
-             early_minutes = COALESCE((SELECT GREATEST(0, ceil(extract(epoch FROM
-                 ((a.day + s.ends_at + CASE WHEN s.ends_at <= s.starts_at THEN interval '1 day'
-                                            ELSE interval '0' END) AT TIME ZONE f.time_zone)
-                 - COALESCE($4, now())) / 60)::int)
-                 FROM hr.shift s, core.facility f WHERE s.id = a.shift_id AND f.id = a.facility_id), 0),
+             late_minutes = hr.late_minutes(a.shift_id, a.facility_id, a.day,
+                 COALESCE($3, a.clock_in_at)),
+             early_minutes = hr.early_minutes(a.shift_id, a.facility_id, a.day,
+                 COALESCE($4, now())),
              correction = COALESCE($5, a.correction),
              corrected_by = COALESCE($6, a.corrected_by)
          WHERE a.facility_id = $1 AND a.id = $2

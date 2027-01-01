@@ -51,6 +51,7 @@ pub fn router(app: App) -> Router {
             axum::routing::get(routes::sso_provider::discovery),
         )
         .nest("/fhir/r4", routes::fhir_api::fhir_routes())
+        .nest("/iclock", routes::clock::machine_routes())
         .nest(
             "/api/v1",
             routes::v1().layer(axum::middleware::from_fn(error::uniform_rejections)),

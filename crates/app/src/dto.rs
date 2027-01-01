@@ -676,6 +676,8 @@ pub enum DeviceKind {
     Kiosk,
     /// Screen that calls queue numbers.
     QueueDisplay,
+    /// Where staff scan their card to clock in and out.
+    AttendanceStation,
 }
 
 impl DeviceKind {
@@ -683,6 +685,7 @@ impl DeviceKind {
         match self {
             DeviceKind::Kiosk => "kiosk",
             DeviceKind::QueueDisplay => "queue_display",
+            DeviceKind::AttendanceStation => "attendance_station",
         }
     }
 
@@ -690,6 +693,7 @@ impl DeviceKind {
         match value {
             "kiosk" => Some(DeviceKind::Kiosk),
             "queue_display" => Some(DeviceKind::QueueDisplay),
+            "attendance_station" => Some(DeviceKind::AttendanceStation),
             _ => None,
         }
     }
@@ -833,6 +837,7 @@ mod cashier;
 mod checkup;
 mod claim;
 mod clinical;
+mod clock;
 mod consultation;
 mod drug_claim;
 mod emergency;
@@ -891,6 +896,7 @@ pub use cashier::*;
 pub use checkup::*;
 pub use claim::*;
 pub use clinical::*;
+pub use clock::*;
 pub use consultation::*;
 pub use drug_claim::*;
 pub use emergency::*;

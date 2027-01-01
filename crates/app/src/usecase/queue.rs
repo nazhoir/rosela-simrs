@@ -348,7 +348,7 @@ pub async fn call_next(
 
 // ----- devices -----------------------------------------------------------------
 
-fn require_kind(d: &DeviceSelf, kind: DeviceKind) -> AppResult<()> {
+pub(crate) fn require_kind(d: &DeviceSelf, kind: DeviceKind) -> AppResult<()> {
     if d.kind == kind {
         Ok(())
     } else {

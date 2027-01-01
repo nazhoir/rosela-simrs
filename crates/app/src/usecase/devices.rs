@@ -38,6 +38,7 @@ pub fn placeable(kind: DeviceKind) -> &'static [UnitKind] {
             UnitKind::Pharmacy,
             UnitKind::Laboratory,
         ],
+        DeviceKind::AttendanceStation => &[],
     }
 }
 
@@ -118,7 +119,7 @@ async fn find(c: &mut rosela_db::PgConnection, facility: Uuid, id: Uuid) -> AppR
 }
 
 /// Checks a placement: active units of the facility of a kind the device
-/// can serve, each once. A kiosk has no mode to choose.
+/// can serve, each once. Only a display has a mode to choose.
 async fn checked_units(
     c: &mut rosela_db::PgConnection,
     facility: Uuid,
@@ -126,7 +127,7 @@ async fn checked_units(
     mode: DeviceMode,
     unit_ids: &[Uuid],
 ) -> AppResult<Vec<Uuid>> {
-    if kind == DeviceKind::Kiosk && mode != DeviceMode::DisplayVoice {
+    if kind != DeviceKind::QueueDisplay && mode != DeviceMode::DisplayVoice {
         return Err(AppError::invalid("mode", "device.mode_not_for_kiosk"));
     }
     let mut ids = unit_ids.to_vec();

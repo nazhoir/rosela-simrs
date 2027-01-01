@@ -1,0 +1,18 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO hr.clock_identity (employee_id, facility_id, card_code, machine_pin, updated_by)\n         VALUES ($1, $2, $3, $4, $5)\n         ON CONFLICT (employee_id) DO UPDATE SET card_code = EXCLUDED.card_code,\n             machine_pin = EXCLUDED.machine_pin, updated_at = now(), updated_by = EXCLUDED.updated_by",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid",
+        "Text",
+        "Text",
+        "Uuid"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "ecab2684609ec7b60c573394ea130eb405008e56aed5b908fe3de0355446d139"
+}

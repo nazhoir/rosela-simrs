@@ -16,6 +16,7 @@ pub mod cashier;
 pub mod checkup;
 pub mod claim;
 pub mod clinical;
+pub mod clock;
 pub mod consultation;
 pub mod devices;
 pub mod drug_claim;

@@ -1,0 +1,29 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT e.id, e.full_name FROM hr.clock_identity i JOIN core.employee e ON e.id = i.employee_id\n         WHERE i.facility_id = $1 AND i.card_code = $2 AND e.is_active",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 1,
+        "name": "full_name",
+        "type_info": "Text"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Text"
+      ]
+    },
+    "nullable": [
+      false,
+      false
+    ]
+  },
+  "hash": "551245ff7a8312105555f8b053de82999218bc287c589420098f0f4e9a77d6a3"
+}

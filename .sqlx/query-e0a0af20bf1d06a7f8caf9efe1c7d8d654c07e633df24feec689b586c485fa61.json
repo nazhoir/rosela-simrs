@@ -1,0 +1,41 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT p.id, p.employee_id AS \"employee_id!\", p.punched_at AS at,\n                  (p.punched_at AT TIME ZONE f.time_zone)::date AS \"today!\"\n           FROM hr.punch p JOIN core.facility f ON f.id = p.facility_id\n           WHERE p.facility_id = $1 AND NOT p.settled AND p.employee_id IS NOT NULL\n           ORDER BY p.punched_at, p.id LIMIT $2 FOR UPDATE OF p",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 1,
+        "name": "employee_id!",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 2,
+        "name": "at",
+        "type_info": "Timestamptz"
+      },
+      {
+        "ordinal": 3,
+        "name": "today!",
+        "type_info": "Date"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Int8"
+      ]
+    },
+    "nullable": [
+      false,
+      true,
+      false,
+      null
+    ]
+  },
+  "hash": "e0a0af20bf1d06a7f8caf9efe1c7d8d654c07e633df24feec689b586c485fa61"
+}

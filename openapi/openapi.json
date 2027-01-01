@@ -933,6 +933,72 @@
         }
       }
     },
+    "/api/v1/devices/attendance/scan": {
+      "post": {
+        "tags": [
+          "devices"
+        ],
+        "summary": "A card scanned at a paired attendance station",
+        "operationId": "stationScan",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CardScan"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CardScanned"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "device": []
+          }
+        ]
+      }
+    },
     "/api/v1/devices/display/beds": {
       "get": {
         "tags": [
@@ -15613,6 +15679,626 @@
             }
           },
           "422": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/facilities/{facility_id}/hr/clock/machines": {
+      "get": {
+        "tags": [
+          "hr"
+        ],
+        "summary": "Attendance machines",
+        "operationId": "listClockMachines",
+        "parameters": [
+          {
+            "name": "facility_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/List_ClockMachine"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "hr"
+        ],
+        "summary": "Registers an attendance machine",
+        "operationId": "createClockMachine",
+        "parameters": [
+          {
+            "name": "facility_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ClockMachineInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ClockMachine"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/facilities/{facility_id}/hr/clock/machines/{machine_id}": {
+      "put": {
+        "tags": [
+          "hr"
+        ],
+        "summary": "Changes an attendance machine",
+        "operationId": "updateClockMachine",
+        "parameters": [
+          {
+            "name": "facility_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "machine_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ClockMachineInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ClockMachine"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/facilities/{facility_id}/hr/clock/machines/{machine_id}/log": {
+      "post": {
+        "tags": [
+          "hr"
+        ],
+        "summary": "Reads an attendance log taken from a machine",
+        "operationId": "importClockLog",
+        "parameters": [
+          {
+            "name": "facility_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "machine_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ClockLogInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ClockLogRead"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/facilities/{facility_id}/hr/clock/punches": {
+      "get": {
+        "tags": [
+          "hr"
+        ],
+        "summary": "Scans of cards and machines",
+        "operationId": "listClockPunches",
+        "parameters": [
+          {
+            "name": "facility_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "from",
+            "in": "query",
+            "description": "Without dates: this month.",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          },
+          {
+            "name": "to",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          },
+          {
+            "name": "open",
+            "in": "query",
+            "description": "Only what counts for no day.",
+            "required": false,
+            "schema": {
+              "type": "boolean"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/List_ClockPunch"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/facilities/{facility_id}/hr/clock/staff": {
+      "get": {
+        "tags": [
+          "hr"
+        ],
+        "summary": "Cards and machine numbers of the staff",
+        "operationId": "listClockIdentities",
+        "parameters": [
+          {
+            "name": "facility_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/List_ClockIdentity"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/facilities/{facility_id}/hr/clock/staff/{employee_id}/card": {
+      "post": {
+        "tags": [
+          "hr"
+        ],
+        "summary": "Issues a new attendance card, or ends the one there is",
+        "operationId": "updateClockCard",
+        "parameters": [
+          {
+            "name": "facility_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "employee_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ClockCardInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ClockIdentity"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/facilities/{facility_id}/hr/clock/staff/{employee_id}/pin": {
+      "put": {
+        "tags": [
+          "hr"
+        ],
+        "summary": "Sets the number of an employee in the attendance machines",
+        "operationId": "updateClockPin",
+        "parameters": [
+          {
+            "name": "facility_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "employee_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ClockPinInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ClockIdentity"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/facilities/{facility_id}/hr/clock/unknown-pins": {
+      "get": {
+        "tags": [
+          "hr"
+        ],
+        "summary": "Numbers machines sent that belong to nobody",
+        "operationId": "listUnknownClockPins",
+        "parameters": [
+          {
+            "name": "facility_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/List_UnknownPin"
+                }
+              }
+            }
+          },
+          "403": {
             "description": "",
             "content": {
               "application/json": {
@@ -51252,6 +51938,67 @@
           }
         }
       },
+      "CardScan": {
+        "type": "object",
+        "required": [
+          "code"
+        ],
+        "properties": {
+          "code": {
+            "type": "string"
+          }
+        }
+      },
+      "CardScanResult": {
+        "type": "string",
+        "enum": [
+          "clocked_in",
+          "clocked_out",
+          "again",
+          "kept"
+        ]
+      },
+      "CardScanned": {
+        "type": "object",
+        "description": "What the station shows after a scan.",
+        "required": [
+          "result",
+          "employee_name",
+          "late_minutes"
+        ],
+        "properties": {
+          "clock_in_at": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
+          "clock_out_at": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
+          "employee_name": {
+            "type": "string"
+          },
+          "late_minutes": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "result": {
+            "$ref": "#/components/schemas/CardScanResult"
+          },
+          "shift_code": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        }
+      },
       "CareClass": {
         "type": "string",
         "description": "The care class of a room (kelas perawatan).",
@@ -52839,6 +53586,59 @@
           }
         }
       },
+      "ClockCardInput": {
+        "type": "object",
+        "required": [
+          "issue"
+        ],
+        "properties": {
+          "issue": {
+            "type": "boolean",
+            "description": "A new card, which ends the old one; or none any more."
+          }
+        }
+      },
+      "ClockIdentity": {
+        "type": "object",
+        "description": "What an employee is known by at a station and at a machine.",
+        "required": [
+          "employee_id",
+          "employee_number",
+          "full_name"
+        ],
+        "properties": {
+          "card_code": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "In the barcode of the card."
+          },
+          "employee_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "employee_number": {
+            "type": "string"
+          },
+          "full_name": {
+            "type": "string"
+          },
+          "machine_pin": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "The number of the employee in the machines."
+          },
+          "profession": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        }
+      },
       "ClockInput": {
         "type": "object",
         "required": [
@@ -52856,11 +53656,182 @@
           }
         }
       },
+      "ClockLogInput": {
+        "type": "object",
+        "required": [
+          "content"
+        ],
+        "properties": {
+          "content": {
+            "type": "string",
+            "description": "The text of the attendance log taken from the machine."
+          }
+        }
+      },
+      "ClockLogRead": {
+        "type": "object",
+        "required": [
+          "lines",
+          "added",
+          "unreadable"
+        ],
+        "properties": {
+          "added": {
+            "type": "integer",
+            "format": "int64",
+            "description": "New ones; the rest were there already, too old or in the future.",
+            "minimum": 0
+          },
+          "lines": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "unreadable": {
+            "type": "integer",
+            "minimum": 0
+          }
+        }
+      },
+      "ClockMachine": {
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "serial_number",
+          "since",
+          "is_active"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "is_active": {
+            "type": "boolean"
+          },
+          "last_seen_at": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
+          "name": {
+            "type": "string"
+          },
+          "network": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "The address or network it may send from; none for anywhere."
+          },
+          "serial_number": {
+            "type": "string"
+          },
+          "since": {
+            "type": "string",
+            "format": "date",
+            "description": "Older records in the machine are left alone."
+          }
+        }
+      },
+      "ClockMachineInput": {
+        "type": "object",
+        "required": [
+          "name",
+          "serial_number",
+          "since",
+          "is_active"
+        ],
+        "properties": {
+          "is_active": {
+            "type": "boolean"
+          },
+          "name": {
+            "type": "string"
+          },
+          "network": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "serial_number": {
+            "type": "string"
+          },
+          "since": {
+            "type": "string",
+            "format": "date"
+          }
+        }
+      },
+      "ClockPinInput": {
+        "type": "object",
+        "properties": {
+          "machine_pin": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Empty takes the number away."
+          }
+        }
+      },
+      "ClockPunch": {
+        "type": "object",
+        "required": [
+          "id",
+          "source",
+          "place",
+          "punched_at"
+        ],
+        "properties": {
+          "day": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date",
+            "description": "The day it counts for; none when it fits no shift."
+          },
+          "employee_name": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "None while the number belongs to nobody."
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "pin": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "place": {
+            "type": "string",
+            "description": "The name of the machine or the station."
+          },
+          "punched_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "source": {
+            "$ref": "#/components/schemas/ClockSource"
+          }
+        }
+      },
       "ClockSource": {
         "type": "string",
         "enum": [
           "web",
-          "mobile"
+          "mobile",
+          "card",
+          "machine"
         ]
       },
       "CloseInput": {
@@ -54528,7 +55499,8 @@
         "type": "string",
         "enum": [
           "kiosk",
-          "queue_display"
+          "queue_display",
+          "attendance_station"
         ]
       },
       "DeviceMode": {
@@ -67429,6 +68401,174 @@
           }
         }
       },
+      "List_ClockIdentity": {
+        "type": "object",
+        "description": "Wrapper for list responses, leaving room for a cursor later.",
+        "required": [
+          "items"
+        ],
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "description": "What an employee is known by at a station and at a machine.",
+              "required": [
+                "employee_id",
+                "employee_number",
+                "full_name"
+              ],
+              "properties": {
+                "card_code": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "description": "In the barcode of the card."
+                },
+                "employee_id": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "employee_number": {
+                  "type": "string"
+                },
+                "full_name": {
+                  "type": "string"
+                },
+                "machine_pin": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "description": "The number of the employee in the machines."
+                },
+                "profession": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      },
+      "List_ClockMachine": {
+        "type": "object",
+        "description": "Wrapper for list responses, leaving room for a cursor later.",
+        "required": [
+          "items"
+        ],
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "id",
+                "name",
+                "serial_number",
+                "since",
+                "is_active"
+              ],
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "is_active": {
+                  "type": "boolean"
+                },
+                "last_seen_at": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "format": "date-time"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "network": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "description": "The address or network it may send from; none for anywhere."
+                },
+                "serial_number": {
+                  "type": "string"
+                },
+                "since": {
+                  "type": "string",
+                  "format": "date",
+                  "description": "Older records in the machine are left alone."
+                }
+              }
+            }
+          }
+        }
+      },
+      "List_ClockPunch": {
+        "type": "object",
+        "description": "Wrapper for list responses, leaving room for a cursor later.",
+        "required": [
+          "items"
+        ],
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "id",
+                "source",
+                "place",
+                "punched_at"
+              ],
+              "properties": {
+                "day": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "format": "date",
+                  "description": "The day it counts for; none when it fits no shift."
+                },
+                "employee_name": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "description": "None while the number belongs to nobody."
+                },
+                "id": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "pin": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "place": {
+                  "type": "string",
+                  "description": "The name of the machine or the station."
+                },
+                "punched_at": {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                "source": {
+                  "$ref": "#/components/schemas/ClockSource"
+                }
+              }
+            }
+          }
+        }
+      },
       "List_CodedName": {
         "type": "object",
         "description": "Wrapper for list responses, leaving room for a cursor later.",
@@ -77598,6 +78738,39 @@
                 },
                 "unit_name": {
                   "type": "string"
+                }
+              }
+            }
+          }
+        }
+      },
+      "List_UnknownPin": {
+        "type": "object",
+        "description": "Wrapper for list responses, leaving room for a cursor later.",
+        "required": [
+          "items"
+        ],
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "pin",
+                "punches",
+                "last_at"
+              ],
+              "properties": {
+                "last_at": {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                "pin": {
+                  "type": "string"
+                },
+                "punches": {
+                  "type": "integer",
+                  "format": "int64"
                 }
               }
             }
@@ -92791,6 +93964,27 @@
           },
           "unit_name": {
             "type": "string"
+          }
+        }
+      },
+      "UnknownPin": {
+        "type": "object",
+        "required": [
+          "pin",
+          "punches",
+          "last_at"
+        ],
+        "properties": {
+          "last_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "pin": {
+            "type": "string"
+          },
+          "punches": {
+            "type": "integer",
+            "format": "int64"
           }
         }
       },
