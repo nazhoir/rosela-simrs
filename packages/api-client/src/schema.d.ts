@@ -13859,6 +13859,8 @@ export interface components {
             level?: null | components["schemas"]["FormLevel"];
             /** Format: date-time */
             observed_at: string;
+            /** @description The visit's number in the system the record was imported from. */
+            old_reference?: string | null;
             /**
              * @description The conclusion; empty while a draft is incomplete, and for a form
              *     that only records what was found.
@@ -13875,8 +13877,11 @@ export interface components {
             signed_at?: string | null;
             status: components["schemas"]["FormStatus"];
             title: string;
-            /** Format: uuid */
-            visit_id: string;
+            /**
+             * Format: uuid
+             * @description Empty when the record was imported and its visit was not.
+             */
+            visit_id?: string | null;
         };
         /** @enum {string} */
         FormFormula: "bmi" | "pack_years" | "sum" | "difference" | "mean_pressure";
@@ -14021,8 +14026,11 @@ export interface components {
             replaces?: string | null;
             result: components["schemas"]["FormResult"];
             signatures: components["schemas"]["FormSignature"][];
-            unit_name: string;
-            /** Format: date */
+            unit_name?: string | null;
+            /**
+             * Format: date
+             * @description Of the visit, or the day an imported record was made.
+             */
             visit_date: string;
             void_reason?: string | null;
             /** Format: date-time */
@@ -14050,6 +14058,7 @@ export interface components {
             id: string;
             level?: null | components["schemas"]["FormLevel"];
             mrn: string;
+            old_reference?: string | null;
             outcome?: string | null;
             /** Format: uuid */
             patient_id: string;
@@ -14058,11 +14067,11 @@ export interface components {
             /** Format: date-time */
             signed_at?: string | null;
             title: string;
-            unit_name: string;
+            unit_name?: string | null;
             /** Format: date */
             visit_date: string;
             /** Format: uuid */
-            visit_id: string;
+            visit_id?: string | null;
         };
         FormResult: {
             alerts: components["schemas"]["FormOutcome"][];
@@ -16764,6 +16773,8 @@ export interface components {
                 level?: null | components["schemas"]["FormLevel"];
                 /** Format: date-time */
                 observed_at: string;
+                /** @description The visit's number in the system the record was imported from. */
+                old_reference?: string | null;
                 /**
                  * @description The conclusion; empty while a draft is incomplete, and for a form
                  *     that only records what was found.
@@ -16780,8 +16791,11 @@ export interface components {
                 signed_at?: string | null;
                 status: components["schemas"]["FormStatus"];
                 title: string;
-                /** Format: uuid */
-                visit_id: string;
+                /**
+                 * Format: uuid
+                 * @description Empty when the record was imported and its visit was not.
+                 */
+                visit_id?: string | null;
             }[];
         };
         /** @description Wrapper for list responses, leaving room for a cursor later. */

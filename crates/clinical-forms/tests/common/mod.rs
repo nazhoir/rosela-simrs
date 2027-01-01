@@ -98,6 +98,11 @@ impl Case {
     }
 
     #[track_caller]
+    pub fn concludes(&self, change: Value, label: &str) {
+        assert_eq!(self.conclusion(change.clone()).0, label, "{change}");
+    }
+
+    #[track_caller]
     pub fn expect(&self, change: Value, score: i32, level: Level) {
         self.level(change.clone(), level);
         let r = self.clone().set(change.clone()).run();

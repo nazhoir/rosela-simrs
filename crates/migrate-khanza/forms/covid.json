@@ -1,0 +1,75 @@
+{
+	"code": "covid",
+	"title": "Surat keterangan pemeriksaan Covid-19",
+	"category": "letter",
+	"group": "Surat keterangan",
+	"author": "doctor",
+	"sources": [
+		{
+			"citation": "Data yang dipindahkan dari SIMRS-Khanza"
+		}
+	],
+	"sections": [
+		{
+			"title": "Pemeriksaan",
+			"items": [
+				{
+					"id": "igm",
+					"label": "IgM",
+					"kind": "choice",
+					"options": [
+						{
+							"value": "reactive",
+							"label": "Reaktif"
+						},
+						{
+							"value": "nonreactive",
+							"label": "Nonreaktif"
+						}
+					],
+					"optional": true
+				},
+				{
+					"id": "igg",
+					"label": "IgG",
+					"kind": "choice",
+					"options": [
+						{
+							"value": "reactive",
+							"label": "Reaktif"
+						},
+						{
+							"value": "nonreactive",
+							"label": "Nonreaktif"
+						}
+					],
+					"optional": true
+				},
+				{
+					"id": "healthy",
+					"label": "Dinyatakan sehat",
+					"kind": "yes_no",
+					"optional": true
+				},
+				{
+					"id": "unhealthy",
+					"label": "Dinyatakan tidak sehat",
+					"kind": "yes_no",
+					"optional": true
+				},
+				{
+					"id": "valid_from",
+					"label": "Berlaku mulai",
+					"kind": "date",
+					"optional": true
+				},
+				{
+					"id": "valid_to",
+					"label": "Berlaku sampai",
+					"kind": "date",
+					"optional": true
+				}
+			]
+		}
+	]
+}

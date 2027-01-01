@@ -18,12 +18,14 @@ use uuid::Uuid;
 
 const SOURCE: &str = "khanza";
 const IMPORT_USER: &str = "khanza-import";
+/// Stands for the author where the old data names none.
+pub(crate) const IMPORTED_BY: &str = "Impor SIMRS-Khanza";
 const NOT_IN_ICD10: &str = "the ICD-10 code is not in Rosela's ICD-10 list";
 
-type Tgt<T> = Result<T, Error>;
+pub(crate) type Tgt<T> = Result<T, Error>;
 
 /// The outcome of one row: imported, or why it was refused.
-type Imported = Result<(), &'static str>;
+pub(crate) type Imported = Result<(), &'static str>;
 
 /// The visit an examination belongs to and when it was done.
 struct ExamOf {
@@ -32,23 +34,23 @@ struct ExamOf {
     at: OffsetDateTime,
 }
 
-fn tgt(e: sqlx::Error) -> Error {
+pub(crate) fn tgt(e: sqlx::Error) -> Error {
     Error::Target(e)
 }
 
-fn src(e: sqlx::Error) -> Error {
+pub(crate) fn src(e: sqlx::Error) -> Error {
     Error::Source(e)
 }
 
 pub(crate) struct Importer<'a> {
     pool: &'a PgPool,
-    opts: Options,
+    pub(crate) opts: Options,
     tx: Option<Transaction<'static, Postgres>>,
-    offset: UtcOffset,
-    import_user: Uuid,
-    report: ImportReport,
+    pub(crate) offset: UtcOffset,
+    pub(crate) import_user: Uuid,
+    pub(crate) report: ImportReport,
     payers: HashMap<String, String>,
-    staff: HashMap<String, String>,
+    pub(crate) staff: HashMap<String, String>,
     /// Visits of payers that Rosela does not know yet.
     other_insurers: u64,
 }
@@ -92,7 +94,7 @@ impl<'a> Importer<'a> {
         Ok(me)
     }
 
-    fn c(&mut self) -> &mut PgConnection {
+    pub(crate) fn c(&mut self) -> &mut PgConnection {
         self.tx.as_deref_mut().expect("transaction is open")
     }
 
@@ -108,7 +110,7 @@ impl<'a> Importer<'a> {
     }
 
     /// Keeps the work so far in a real run.
-    async fn checkpoint(&mut self) -> Tgt<()> {
+    pub(crate) async fn checkpoint(&mut self) -> Tgt<()> {
         if self.opts.apply {
             if let Some(tx) = self.tx.take() {
                 tx.commit().await.map_err(tgt)?;
@@ -143,7 +145,7 @@ impl<'a> Importer<'a> {
         Ok(id)
     }
 
-    async fn known(&mut self, entity: &str, key: &str) -> Tgt<Option<Uuid>> {
+    pub(crate) async fn known(&mut self, entity: &str, key: &str) -> Tgt<Option<Uuid>> {
         let f = self.opts.facility_id;
         sqlx::query_scalar(
             "SELECT target_id FROM integration.import_key
@@ -159,7 +161,7 @@ impl<'a> Importer<'a> {
     }
 
     /// Counts a row that was read; false when an earlier run imported it.
-    async fn is_new(&mut self, entity: &'static str, key: &str) -> Tgt<bool> {
+    pub(crate) async fn is_new(&mut self, entity: &'static str, key: &str) -> Tgt<bool> {
         self.report.count(entity).read += 1;
         if self.known(entity, key).await?.is_some() {
             self.report.count(entity).already += 1;
@@ -168,7 +170,7 @@ impl<'a> Importer<'a> {
         Ok(true)
     }
 
-    async fn remember(&mut self, entity: &str, key: &str, id: Uuid) -> Tgt<()> {
+    pub(crate) async fn remember(&mut self, entity: &str, key: &str, id: Uuid) -> Tgt<()> {
         let f = self.opts.facility_id;
         sqlx::query(
             "INSERT INTO integration.import_key (facility_id, source, entity, source_key, target_id)
@@ -201,6 +203,7 @@ impl<'a> Importer<'a> {
                 Stage::Patients => self.patients(my).await?,
                 Stage::Encounters => self.encounters(my).await?,
                 Stage::MedicalRecords => self.medical_records(my).await?,
+                Stage::Covid19 => self.covid19(my).await?,
             }
             self.checkpoint().await?;
         }
@@ -836,7 +839,7 @@ impl<'a> Importer<'a> {
             .as_deref()
             .and_then(|a| self.staff.get(a.trim()))
             .cloned()
-            .unwrap_or_else(|| "Impor SIMRS-Khanza".to_owned());
+            .unwrap_or_else(|| IMPORTED_BY.to_owned());
         let id = Uuid::now_v7();
         sqlx::query(
             "INSERT INTO emr.progress_note
@@ -953,12 +956,12 @@ impl<'a> Importer<'a> {
     }
 }
 
-fn parse_date(v: Option<&str>) -> Option<Date> {
+pub(crate) fn parse_date(v: Option<&str>) -> Option<Date> {
     let t = v?.trim();
     Date::parse(t.get(..10)?, format_description!("[year]-[month]-[day]")).ok()
 }
 
-fn parse_time(v: Option<&str>) -> Option<Time> {
+pub(crate) fn parse_time(v: Option<&str>) -> Option<Time> {
     let t = v?.trim();
     Time::parse(t.get(..8)?, format_description!("[hour]:[minute]:[second]")).ok()
 }

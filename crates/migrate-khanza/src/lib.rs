@@ -16,6 +16,7 @@
 //! a copy of the real database first: [`source::connect`] refuses a
 //! database that lacks a table or column the importer reads.
 
+mod covid;
 pub mod map;
 pub mod source;
 mod target;
@@ -36,13 +37,16 @@ pub enum Stage {
     /// Diagnoses, vital signs, examination notes (as signed CPPT) and
     /// allergies.
     MedicalRecords,
+    /// Covid-19 screenings, cases, care and certificates.
+    Covid19,
 }
 
-pub const STAGES: [Stage; 4] = [
+pub const STAGES: [Stage; 5] = [
     Stage::Master,
     Stage::Patients,
     Stage::Encounters,
     Stage::MedicalRecords,
+    Stage::Covid19,
 ];
 
 impl Stage {
@@ -52,6 +56,7 @@ impl Stage {
             "patients" => Some(Stage::Patients),
             "encounters" => Some(Stage::Encounters),
             "medical_records" | "medical-records" => Some(Stage::MedicalRecords),
+            "covid19" | "covid-19" => Some(Stage::Covid19),
             _ => None,
         }
     }

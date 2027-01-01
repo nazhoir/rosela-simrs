@@ -1,0 +1,199 @@
+{
+	"code": "covid19_treatment",
+	"title": "Perawatan pasien Covid-19",
+	"category": "care",
+	"group": "Covid-19",
+	"sources": [
+		{
+			"citation": "Data yang dipindahkan dari SIMRS-Khanza"
+		}
+	],
+	"sections": [
+		{
+			"title": "Penjaminan",
+			"items": [
+				{
+					"id": "case_status",
+					"label": "Status kasus",
+					"kind": "choice",
+					"options": [
+						{
+							"value": "odp",
+							"label": "ODP"
+						},
+						{
+							"value": "pdp",
+							"label": "PDP"
+						},
+						{
+							"value": "otg",
+							"label": "OTG"
+						},
+						{
+							"value": "suspected",
+							"label": "Suspek"
+						},
+						{
+							"value": "probable",
+							"label": "Probable"
+						},
+						{
+							"value": "confirmed",
+							"label": "Konfirmasi"
+						},
+						{
+							"value": "close_contact",
+							"label": "Kontak erat"
+						},
+						{
+							"value": "discarded",
+							"label": "Discarded (bukan kasus)"
+						}
+					],
+					"optional": true
+				},
+				{
+					"id": "guarantee_no",
+					"label": "Nomor jaminan",
+					"kind": "text",
+					"hint": "NIK, paspor, KITAS atau nomor kartu JKN yang dipakai untuk jaminan.",
+					"optional": true
+				},
+				{
+					"id": "claim_no",
+					"label": "Nomor klaim Covid-19",
+					"kind": "text",
+					"optional": true
+				},
+				{
+					"id": "comorbid",
+					"label": "Ada penyakit penyerta atau komplikasi",
+					"kind": "yes_no",
+					"optional": true
+				}
+			]
+		},
+		{
+			"title": "Lama rawat menurut jenis ruang",
+			"hint": "Isi jumlah harinya. Ruang yang tidak dipakai boleh dikosongkan.",
+			"items": [
+				{
+					"id": "days_icu_ventilator",
+					"label": "ICU dengan ventilator",
+					"kind": "number",
+					"unit": "hari",
+					"min": 0,
+					"max": 730,
+					"optional": true
+				},
+				{
+					"id": "days_icu",
+					"label": "ICU tanpa ventilator",
+					"kind": "number",
+					"unit": "hari",
+					"min": 0,
+					"max": 730,
+					"optional": true
+				},
+				{
+					"id": "days_negative_ventilator",
+					"label": "Isolasi tekanan negatif dengan ventilator",
+					"kind": "number",
+					"unit": "hari",
+					"min": 0,
+					"max": 730,
+					"optional": true
+				},
+				{
+					"id": "days_negative",
+					"label": "Isolasi tekanan negatif tanpa ventilator",
+					"kind": "number",
+					"unit": "hari",
+					"min": 0,
+					"max": 730,
+					"optional": true
+				},
+				{
+					"id": "days_isolation_ventilator",
+					"label": "Isolasi tanpa tekanan negatif dengan ventilator",
+					"kind": "number",
+					"unit": "hari",
+					"min": 0,
+					"max": 730,
+					"optional": true
+				},
+				{
+					"id": "days_isolation",
+					"label": "Isolasi tanpa tekanan negatif, tanpa ventilator",
+					"kind": "number",
+					"unit": "hari",
+					"min": 0,
+					"max": 730,
+					"optional": true
+				},
+				{
+					"id": "days_total",
+					"label": "Jumlah hari",
+					"kind": "calculated",
+					"unit": "hari",
+					"formula": "sum",
+					"from": [
+						"days_icu_ventilator",
+						"days_icu",
+						"days_negative_ventilator",
+						"days_negative",
+						"days_isolation_ventilator",
+						"days_isolation"
+					]
+				}
+			]
+		},
+		{
+			"title": "Pemulasaraan jenazah",
+			"items": [
+				{
+					"id": "body_care",
+					"label": "Pemulasaraan jenazah",
+					"kind": "yes_no",
+					"optional": true
+				},
+				{
+					"id": "body_bag",
+					"label": "Kantong jenazah",
+					"kind": "yes_no",
+					"optional": true
+				},
+				{
+					"id": "coffin",
+					"label": "Peti jenazah",
+					"kind": "yes_no",
+					"optional": true
+				},
+				{
+					"id": "plastic_wrap",
+					"label": "Plastik erat",
+					"kind": "yes_no",
+					"optional": true
+				},
+				{
+					"id": "body_disinfection",
+					"label": "Desinfeksi jenazah",
+					"kind": "yes_no",
+					"optional": true
+				},
+				{
+					"id": "hearse",
+					"label": "Mobil jenazah",
+					"kind": "yes_no",
+					"optional": true
+				},
+				{
+					"id": "hearse_disinfection",
+					"label": "Desinfeksi mobil jenazah",
+					"kind": "yes_no",
+					"optional": true
+				}
+			]
+		}
+	]
+}

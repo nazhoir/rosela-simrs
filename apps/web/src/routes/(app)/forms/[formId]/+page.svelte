@@ -9,7 +9,7 @@
 	import { resolve } from '$app/paths';
 	import { page } from '$app/state';
 	import { api } from '#lib/api.js';
-	import { ageText, answerText, toTyped } from '#lib/clinical-forms.js';
+	import { ageText, answerText, placeOf, toTyped } from '#lib/clinical-forms.js';
 	import ClinicalFormEditor from '#lib/components/clinical-form-editor.svelte';
 	import ClinicalFormResult from '#lib/components/clinical-form-result.svelte';
 	import ClinicalFormSources from '#lib/components/clinical-form-sources.svelte';
@@ -117,7 +117,7 @@
 				)} · {ageText(r.age_months)} ({formatDate(r.patient.birth_date)})
 			</p>
 			<p class="text-sm text-muted-foreground">
-				{r.unit_name}, {formatDate(r.visit_date)} · {t(`form.status.${r.status}`)}
+				{placeOf(r)}, {formatDate(r.visit_date)} · {t(`form.status.${r.status}`)}
 				{#if r.series}· diamati {formatDateTime(r.observed_at)}{/if}
 			</p>
 		</div>
@@ -139,12 +139,14 @@
 					</Button>
 				{/if}
 				<Button variant="outline" onclick={() => window.print()}>Cetak</Button>
-				<Button
-					variant="outline"
-					href={resolve('/(app)/forms/visit/[visitId]', { visitId: r.visit_id })}
-				>
-					Formulir kunjungan ini
-				</Button>
+				{#if r.visit_id}
+					<Button
+						variant="outline"
+						href={resolve('/(app)/forms/visit/[visitId]', { visitId: r.visit_id })}
+					>
+						Formulir kunjungan ini
+					</Button>
+				{/if}
 			</div>
 		{/if}
 	</div>
@@ -171,7 +173,14 @@
 		</Alert>
 	{/if}
 
-	{#if editing}
+	{#if !r.visit_id}
+		<Alert>
+			Dipindahkan dari sistem lama (no. {r.old_reference}). Isinya tampil seperti aslinya dan tidak
+			bisa diubah.
+		</Alert>
+	{/if}
+
+	{#if editing && r.visit_id}
 		<ClinicalFormEditor
 			visitId={r.visit_id}
 			definition={r.definition}

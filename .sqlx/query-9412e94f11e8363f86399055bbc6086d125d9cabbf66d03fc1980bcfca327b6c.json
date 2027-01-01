@@ -1,6 +1,6 @@
 {
   "db_name": "PostgreSQL",
-  "query": "SELECT id, facility_id, visit_id, patient_id, form_code, category, definition, answers,\n                result, outcome, level, status, author_id, author_name, author_profession,\n                observed_at, created_at, updated_at, signed_at, replaces, replaced_by, correction_reason,\n                voided_at, voided_by_name, void_reason, number, signatures\n             FROM emr.form_record WHERE facility_id = $1 AND visit_id = $2 AND (status <> 'draft' OR author_id = $3)\n         ORDER BY created_at DESC, id DESC",
+  "query": "SELECT id, facility_id, visit_id, old_reference, patient_id, form_code, category, definition, answers,\n                result, outcome, level, status, author_id, author_name, author_profession,\n                observed_at, created_at, updated_at, signed_at, replaces, replaced_by, correction_reason,\n                voided_at, voided_by_name, void_reason, number, signatures\n             FROM emr.form_record WHERE facility_id = $1 AND patient_id = $2 AND status = 'signed' AND replaced_by IS NULL\n           AND ($3::text IS NULL OR form_code = $3)\n         ORDER BY signed_at DESC, id DESC LIMIT 500",
   "describe": {
     "columns": [
       {
@@ -20,121 +20,126 @@
       },
       {
         "ordinal": 3,
+        "name": "old_reference",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 4,
         "name": "patient_id",
         "type_info": "Uuid"
       },
       {
-        "ordinal": 4,
+        "ordinal": 5,
         "name": "form_code",
         "type_info": "Text"
       },
       {
-        "ordinal": 5,
+        "ordinal": 6,
         "name": "category",
         "type_info": "Text"
       },
       {
-        "ordinal": 6,
+        "ordinal": 7,
         "name": "definition",
         "type_info": "Text"
       },
       {
-        "ordinal": 7,
+        "ordinal": 8,
         "name": "answers",
         "type_info": "Jsonb"
       },
       {
-        "ordinal": 8,
+        "ordinal": 9,
         "name": "result",
         "type_info": "Jsonb"
       },
       {
-        "ordinal": 9,
+        "ordinal": 10,
         "name": "outcome",
         "type_info": "Text"
       },
       {
-        "ordinal": 10,
+        "ordinal": 11,
         "name": "level",
         "type_info": "Text"
       },
       {
-        "ordinal": 11,
+        "ordinal": 12,
         "name": "status",
         "type_info": "Text"
       },
       {
-        "ordinal": 12,
+        "ordinal": 13,
         "name": "author_id",
         "type_info": "Uuid"
       },
       {
-        "ordinal": 13,
+        "ordinal": 14,
         "name": "author_name",
         "type_info": "Text"
       },
       {
-        "ordinal": 14,
+        "ordinal": 15,
         "name": "author_profession",
         "type_info": "Text"
       },
       {
-        "ordinal": 15,
+        "ordinal": 16,
         "name": "observed_at",
         "type_info": "Timestamptz"
       },
       {
-        "ordinal": 16,
+        "ordinal": 17,
         "name": "created_at",
         "type_info": "Timestamptz"
       },
       {
-        "ordinal": 17,
+        "ordinal": 18,
         "name": "updated_at",
         "type_info": "Timestamptz"
       },
       {
-        "ordinal": 18,
+        "ordinal": 19,
         "name": "signed_at",
         "type_info": "Timestamptz"
       },
       {
-        "ordinal": 19,
+        "ordinal": 20,
         "name": "replaces",
         "type_info": "Uuid"
       },
       {
-        "ordinal": 20,
+        "ordinal": 21,
         "name": "replaced_by",
         "type_info": "Uuid"
       },
       {
-        "ordinal": 21,
+        "ordinal": 22,
         "name": "correction_reason",
         "type_info": "Text"
       },
       {
-        "ordinal": 22,
+        "ordinal": 23,
         "name": "voided_at",
         "type_info": "Timestamptz"
       },
       {
-        "ordinal": 23,
+        "ordinal": 24,
         "name": "voided_by_name",
         "type_info": "Text"
       },
       {
-        "ordinal": 24,
+        "ordinal": 25,
         "name": "void_reason",
         "type_info": "Text"
       },
       {
-        "ordinal": 25,
+        "ordinal": 26,
         "name": "number",
         "type_info": "Text"
       },
       {
-        "ordinal": 26,
+        "ordinal": 27,
         "name": "signatures",
         "type_info": "Jsonb"
       }
@@ -143,13 +148,14 @@
       "Left": [
         "Uuid",
         "Uuid",
-        "Uuid"
+        "Text"
       ]
     },
     "nullable": [
       false,
       false,
-      false,
+      true,
+      true,
       false,
       false,
       false,
@@ -176,5 +182,5 @@
       false
     ]
   },
-  "hash": "83b8e0a4cd1e20c115a59038c96e9f97b8b4ade69bb1ea8f16f5deb1098fa83b"
+  "hash": "9412e94f11e8363f86399055bbc6086d125d9cabbf66d03fc1980bcfca327b6c"
 }

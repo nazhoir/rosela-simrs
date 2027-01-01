@@ -534,3 +534,110 @@ async fn letters_are_numbered_and_consents_are_signed(pool: PgPool) {
     let res = clerk.get(&format!("{forms}/glucose/series")).await;
     assert_eq!(res.status, StatusCode::FORBIDDEN);
 }
+
+/// A record from another system whose visit was not brought over: it is
+/// read, listed and counted like the others, and stays as it came.
+#[sqlx::test(migrator = "rosela_db::MIGRATOR")]
+async fn an_imported_form_needs_no_visit(pool: PgPool) {
+    let Fixture {
+        mut admin,
+        f,
+        patient,
+        visit,
+    } = fixture(&pool).await;
+    let base = format!("/api/v1/facilities/{f}");
+    let case = json!({
+        "case_status": "confirmed", "nationality": "indonesian", "source": "unknown",
+        "primary_diagnosis": "u07_1", "comorbid": false, "severity": "severe",
+        "care": "icu", "isolation": "negative_pressure", "ending": "recovered",
+        "ended_on": "2021-07-20"
+    });
+    let here = post_ok(
+        &mut admin,
+        &format!("{base}/visits/{visit}/forms"),
+        json!({ "form": "covid19_case", "answers": case, "sign": true }),
+    )
+    .await;
+    assert_eq!(here["outcome"], "Konfirmasi");
+    assert!(here["old_reference"].is_null());
+    let old: uuid::Uuid = sqlx::query_scalar(
+        "INSERT INTO emr.form_record (id, facility_id, old_reference, patient_id, form_code,
+                category, definition, answers, result, outcome, level, status, author_id,
+                author_name, observed_at, signed_at)
+         SELECT gen_random_uuid(), facility_id, '2021/07/01/000009', patient_id, form_code,
+                category, definition, answers, result, outcome, level, status, author_id,
+                'Petugas Lama', '2021-07-01 03:00+00', '2021-07-01 03:00+00'
+         FROM emr.form_record WHERE id = $1::uuid RETURNING id",
+    )
+    .bind(here["id"].as_str().unwrap())
+    .fetch_one(&pool)
+    .await
+    .unwrap();
+
+    let path = format!("{base}/forms/{old}");
+    let res = admin.get(&path).await;
+    assert_eq!(res.status, StatusCode::OK, "{}", res.body);
+    assert!(res.body["visit_id"].is_null() && res.body["unit_name"].is_null());
+    assert_eq!(res.body["old_reference"], "2021/07/01/000009");
+    assert_eq!(res.body["visit_date"], "2021-07-01");
+    assert_eq!(res.body["editable"], false);
+    assert!(
+        res.body["asked"]
+            .as_array()
+            .unwrap()
+            .contains(&json!("severity"))
+    );
+    let list = admin.get(&format!("{base}/patients/{patient}/forms")).await;
+    assert_eq!(list.body["items"].as_array().unwrap().len(), 2);
+
+    let res = admin
+        .get(&format!(
+            "{base}/forms?category=care&form=covid19_case&from=2021-07-01&to=2021-07-31"
+        ))
+        .await;
+    assert_eq!(res.body["total"], 1, "{}", res.body);
+    assert_eq!(res.body["items"][0]["old_reference"], "2021/07/01/000009");
+    assert_eq!(res.body["items"][0]["visit_date"], "2021-07-01");
+
+    let res = admin
+        .post(
+            &format!("{base}/reports/pivot"),
+            json!({
+                "dataset": "form_answers", "from": "2021-07-01", "to": "2021-07-31",
+                "rows": ["answer", "unit", "care", "age_group"], "measures": ["patients"],
+                "filters": [
+                    { "dimension": "clinical_form", "values": ["Register kasus Covid-19"] },
+                    { "dimension": "question", "values": ["Status kasus"] }
+                ]
+            }),
+        )
+        .await;
+    assert_eq!(res.status, StatusCode::OK, "{}", res.body);
+    assert_eq!(res.body["rows"][0]["labels"][0], "Konfirmasi");
+    assert!(res.body["rows"][0]["labels"][1].is_null(), "{}", res.body);
+    assert!(res.body["rows"][0]["labels"][2].is_null(), "{}", res.body);
+
+    // Even its author cannot correct it once it has no visit.
+    sqlx::query("ALTER TABLE emr.form_record DISABLE TRIGGER keep_signed_form")
+        .execute(&pool)
+        .await
+        .unwrap();
+    sqlx::query("UPDATE emr.form_record SET signed_at = now() WHERE id = $1")
+        .bind(old)
+        .execute(&pool)
+        .await
+        .unwrap();
+    let res = admin
+        .post(
+            &format!("{path}/correct"),
+            json!({ "answers": case, "reason": "Salah" }),
+        )
+        .await;
+    assert_eq!(res.body["error"]["code"], "form.not_correctable");
+    // A record has a visit or an old number.
+    let none = sqlx::query("UPDATE emr.form_record SET old_reference = NULL WHERE id = $1")
+        .bind(old)
+        .execute(&pool)
+        .await;
+    assert!(none.is_err());
+}

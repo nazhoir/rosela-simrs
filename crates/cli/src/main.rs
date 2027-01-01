@@ -73,7 +73,8 @@ enum Command {
         #[arg(long)]
         apply: bool,
         /// Run only these stages (master, patients, encounters,
-        /// medical_records); each needs the ones before it. All by default.
+        /// medical_records, covid19); each needs the ones before it. All by
+        /// default.
         #[arg(long = "stage", value_name = "STAGE")]
         stages: Vec<String>,
         /// Write the refused rows to this CSV file.

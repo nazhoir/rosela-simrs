@@ -158,3 +158,8 @@ export function dailyTotals(
 		})
 		.filter((d) => d.totals.length > 0);
 }
+
+/** Where a record was made: the unit, or its number in the old system. */
+export function placeOf(r: { unit_name?: string | null; old_reference?: string | null }): string {
+	return r.unit_name ?? `Data lama no. ${r.old_reference ?? '-'}`;
+}

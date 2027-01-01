@@ -161,7 +161,11 @@ async fn the_ready_made_reports_work(pool: PgPool) {
     .unwrap();
     assert!(presets.len() > 100);
     let (mut titles, mut questions) = (BTreeSet::new(), BTreeSet::new());
-    for code in ["patient_classification", "tuberculosis_case"] {
+    for code in [
+        "patient_classification",
+        "tuberculosis_case",
+        "covid19_case",
+    ] {
         let form = admin
             .get(&format!("/api/v1/clinical-forms/{code}"))
             .await
