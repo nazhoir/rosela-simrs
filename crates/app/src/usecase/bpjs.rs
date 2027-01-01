@@ -200,12 +200,12 @@ pub async fn set_doctor_code(
 
 // ----- calling VClaim ------------------------------------------------------------
 
-struct Connection {
-    client: Client,
+pub(super) struct Connection {
+    pub client: Client,
     ppk_code: String,
 }
 
-async fn connect(app: &App, facility: Uuid) -> AppResult<Connection> {
+pub(super) async fn connect(app: &App, facility: Uuid) -> AppResult<Connection> {
     let mut tx = app.facility_tx(facility).await?;
     let s = repo::get_setting(&mut tx, facility)
         .await?
@@ -226,7 +226,7 @@ async fn connect(app: &App, facility: Uuid) -> AppResult<Connection> {
     })
 }
 
-fn upstream(e: client::Error) -> AppError {
+pub(super) fn upstream(e: client::Error) -> AppError {
     match e {
         client::Error::Refused { message, .. } => AppError::Refused {
             code: "bpjs.refused",
@@ -242,7 +242,7 @@ fn upstream(e: client::Error) -> AppError {
 }
 
 /// "Not found" answers of VClaim lists (code 201) are empty lists.
-fn not_found(e: &client::Error) -> bool {
+pub(super) fn not_found(e: &client::Error) -> bool {
     matches!(e, client::Error::Refused { code, .. } if code == "201")
 }
 
@@ -438,10 +438,16 @@ pub async fn of_visit(
         .filter(|c| c.visit_id != visit_id)
         .map(control_dto)
         .collect();
+    let issued = super::bpjs_letter::letters_in(&mut tx, facility, visit_id).await?;
+    let orders =
+        super::bpjs_letter::open_admission_orders(&mut tx, facility, v.patient_id, v.visit_date)
+            .await?;
     Ok(VisitBpjs {
         sep: sep.map(sep_dto),
         control_letters: letters.into_iter().map(control_dto).collect(),
         open_control_letters: open,
+        letters: issued,
+        open_admission_orders: orders,
     })
 }
 

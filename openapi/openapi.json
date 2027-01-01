@@ -4837,6 +4837,305 @@
         }
       }
     },
+    "/api/v1/facilities/{facility_id}/bpjs/letters/{letter_id}/delete": {
+      "post": {
+        "tags": [
+          "bpjs"
+        ],
+        "summary": "Deletes a letter at BPJS and here",
+        "operationId": "deleteBpjsLetter",
+        "parameters": [
+          {
+            "name": "facility_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "letter_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SepDeleteInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": ""
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/facilities/{facility_id}/bpjs/lookups": {
+      "get": {
+        "tags": [
+          "bpjs"
+        ],
+        "summary": "What can be asked of BPJS",
+        "operationId": "listBpjsLookups",
+        "parameters": [
+          {
+            "name": "facility_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/List_BpjsLookupInfo"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/facilities/{facility_id}/bpjs/lookups/{lookup}": {
+      "get": {
+        "tags": [
+          "bpjs"
+        ],
+        "summary": "Asks BPJS and answers with a table",
+        "operationId": "askBpjs",
+        "parameters": [
+          {
+            "name": "facility_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "lookup",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/BpjsLookup"
+            }
+          },
+          {
+            "name": "keyword",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "number",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "card",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "date",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          },
+          {
+            "name": "from",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          },
+          {
+            "name": "to",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          },
+          {
+            "name": "month",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          },
+          {
+            "name": "year",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          },
+          {
+            "name": "service",
+            "in": "query",
+            "description": "1 inpatient, 2 outpatient.",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "claim_status",
+            "in": "query",
+            "description": "1 being verified, 2 pending, 3 paid.",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "level",
+            "in": "query",
+            "description": "1 primary care, 2 hospital.",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "polyclinic",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "area",
+            "in": "query",
+            "description": "The code of a province or a regency.",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BpjsTable"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/facilities/{facility_id}/bpjs/mappings": {
       "get": {
         "tags": [
@@ -4980,6 +5279,138 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/List_Referral"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/facilities/{facility_id}/bpjs/services": {
+      "get": {
+        "tags": [
+          "bpjs"
+        ],
+        "summary": "The gateways beside VClaim; secrets are never returned",
+        "operationId": "listBpjsServices",
+        "parameters": [
+          {
+            "name": "facility_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/List_BpjsServiceSettings"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/facilities/{facility_id}/bpjs/services/{service}": {
+      "put": {
+        "tags": [
+          "bpjs"
+        ],
+        "summary": "Saves a gateway; secrets are kept when left empty",
+        "operationId": "saveBpjsService",
+        "parameters": [
+          {
+            "name": "facility_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "service",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/BpjsService"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BpjsServiceInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/List_BpjsServiceSettings"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
                 }
               }
             }
@@ -33363,6 +33794,391 @@
         }
       }
     },
+    "/api/v1/facilities/{facility_id}/visits/{visit_id}/bpjs/admission-orders": {
+      "post": {
+        "tags": [
+          "bpjs"
+        ],
+        "summary": "Issues an order letter for admission (SPRI) at BPJS",
+        "operationId": "createAdmissionOrder",
+        "parameters": [
+          {
+            "name": "facility_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "visit_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AdmissionOrderInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BpjsLetter"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/facilities/{facility_id}/visits/{visit_id}/bpjs/back-referrals": {
+      "post": {
+        "tags": [
+          "bpjs"
+        ],
+        "summary": "Enrols the patient in the back-referral programme (PRB)",
+        "operationId": "createBackReferral",
+        "parameters": [
+          {
+            "name": "facility_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "visit_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BackReferralInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BpjsLetter"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/facilities/{facility_id}/visits/{visit_id}/bpjs/care-history": {
+      "post": {
+        "tags": [
+          "bpjs"
+        ],
+        "summary": "Where the care history of the participant (i-Care) opens",
+        "operationId": "openCareHistory",
+        "parameters": [
+          {
+            "name": "facility_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "visit_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CareHistoryLink"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/facilities/{facility_id}/visits/{visit_id}/bpjs/referrals": {
+      "post": {
+        "tags": [
+          "bpjs"
+        ],
+        "summary": "Refers the patient to another facility at BPJS",
+        "operationId": "createBpjsReferral",
+        "parameters": [
+          {
+            "name": "facility_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "visit_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BpjsReferralInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BpjsLetter"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/facilities/{facility_id}/visits/{visit_id}/bpjs/special-referrals": {
+      "post": {
+        "tags": [
+          "bpjs"
+        ],
+        "summary": "Extends the primary care referral for dialysis and the like",
+        "operationId": "createSpecialReferral",
+        "parameters": [
+          {
+            "name": "facility_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "visit_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SpecialReferralInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BpjsLetter"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/facilities/{facility_id}/visits/{visit_id}/call": {
       "post": {
         "tags": [
@@ -38169,6 +38985,37 @@
           }
         }
       },
+      "AdmissionOrderInput": {
+        "type": "object",
+        "description": "An order letter for admission (SPRI).",
+        "required": [
+          "planned_date",
+          "unit_id",
+          "practitioner_id"
+        ],
+        "properties": {
+          "card_number": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Needed only when the visit has no SEP."
+          },
+          "planned_date": {
+            "type": "string",
+            "format": "date"
+          },
+          "practitioner_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "unit_id": {
+            "type": "string",
+            "format": "uuid",
+            "description": "The unit whose BPJS polyclinic code names the specialty."
+          }
+        }
+      },
       "AdmissionOrigin": {
         "type": "string",
         "description": "Where the patient came from.",
@@ -40046,6 +40893,79 @@
           }
         }
       },
+      "BackReferralDrug": {
+        "type": "object",
+        "description": "One medicine of the back-referral programme.",
+        "required": [
+          "code",
+          "name",
+          "times",
+          "each",
+          "quantity"
+        ],
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "each": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "name": {
+            "type": "string"
+          },
+          "quantity": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "times": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Times a day and how many each time."
+          }
+        }
+      },
+      "BackReferralInput": {
+        "type": "object",
+        "description": "Program rujuk balik. Codes come from the references of BPJS.",
+        "required": [
+          "programme_code",
+          "programme_name",
+          "drugs"
+        ],
+        "properties": {
+          "advice": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "drugs": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/BackReferralDrug"
+            }
+          },
+          "email": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "note": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "programme_code": {
+            "type": "string"
+          },
+          "programme_name": {
+            "type": "string"
+          }
+        }
+      },
       "BagKind": {
         "type": "string",
         "enum": [
@@ -41522,6 +42442,271 @@
           "production"
         ]
       },
+      "BpjsLetter": {
+        "type": "object",
+        "description": "A letter BPJS issued for a visit besides the SEP and the control letter.",
+        "required": [
+          "id",
+          "kind",
+          "number",
+          "card_number",
+          "content",
+          "created_by_name",
+          "created_at"
+        ],
+        "properties": {
+          "card_number": {
+            "type": "string"
+          },
+          "content": {
+            "$ref": "#/components/schemas/BpjsLetterContent"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "created_by_name": {
+            "type": "string"
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "kind": {
+            "$ref": "#/components/schemas/LetterKind"
+          },
+          "number": {
+            "type": "string"
+          },
+          "planned_date": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date"
+          }
+        }
+      },
+      "BpjsLetterContent": {
+        "oneOf": [
+          {
+            "type": "object",
+            "required": [
+              "poli_code",
+              "doctor_name",
+              "kind"
+            ],
+            "properties": {
+              "doctor_name": {
+                "type": "string"
+              },
+              "kind": {
+                "type": "string",
+                "enum": [
+                  "admission_order"
+                ]
+              },
+              "poli_code": {
+                "type": "string"
+              }
+            }
+          },
+          {
+            "type": "object",
+            "required": [
+              "to_code",
+              "to_name",
+              "extent",
+              "diagnosis_code",
+              "kind"
+            ],
+            "properties": {
+              "diagnosis_code": {
+                "type": "string"
+              },
+              "extent": {
+                "$ref": "#/components/schemas/ReferralExtent"
+              },
+              "kind": {
+                "type": "string",
+                "enum": [
+                  "referral"
+                ]
+              },
+              "note": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "poli_code": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "to_code": {
+                "type": "string"
+              },
+              "to_name": {
+                "type": "string"
+              }
+            }
+          },
+          {
+            "type": "object",
+            "required": [
+              "referral_number",
+              "diagnoses",
+              "procedures",
+              "kind"
+            ],
+            "properties": {
+              "diagnoses": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                },
+                "description": "The first is the primary diagnosis."
+              },
+              "kind": {
+                "type": "string",
+                "enum": [
+                  "special_referral"
+                ]
+              },
+              "procedures": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "reference": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "description": "The id BPJS deletes it by."
+              },
+              "referral_number": {
+                "type": "string",
+                "description": "The primary care referral it extends."
+              }
+            }
+          },
+          {
+            "type": "object",
+            "required": [
+              "programme_code",
+              "programme_name",
+              "drugs",
+              "kind"
+            ],
+            "properties": {
+              "advice": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "drugs": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/BackReferralDrug"
+                }
+              },
+              "kind": {
+                "type": "string",
+                "enum": [
+                  "back_referral"
+                ]
+              },
+              "note": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "programme_code": {
+                "type": "string"
+              },
+              "programme_name": {
+                "type": "string"
+              }
+            }
+          }
+        ],
+        "description": "What a letter says, by kind."
+      },
+      "BpjsLookup": {
+        "type": "string",
+        "enum": [
+          "sep",
+          "sep_internal",
+          "service_history",
+          "visits",
+          "claims",
+          "accident_claims",
+          "accident_supplement",
+          "accidents",
+          "fingerprints",
+          "fingerprint",
+          "primary_referral",
+          "hospital_referral",
+          "primary_referrals_of_card",
+          "hospital_referrals_of_card",
+          "primary_referrals_of_day",
+          "hospital_referrals_of_day",
+          "outgoing_referrals",
+          "special_referrals",
+          "control_letter",
+          "control_letters",
+          "back_referrals",
+          "back_referral_candidates",
+          "back_referral_diagnoses",
+          "back_referral_drugs",
+          "diagnoses",
+          "procedures",
+          "polyclinics",
+          "facilities",
+          "doctors",
+          "dpjp",
+          "specialties",
+          "care_classes",
+          "wards",
+          "discharge_ways",
+          "after_discharge",
+          "provinces",
+          "regencies",
+          "districts",
+          "queue_polyclinics",
+          "queue_doctors",
+          "queue_schedules",
+          "bookings"
+        ]
+      },
+      "BpjsLookupInfo": {
+        "type": "object",
+        "required": [
+          "lookup",
+          "group",
+          "params"
+        ],
+        "properties": {
+          "group": {
+            "$ref": "#/components/schemas/LookupGroup"
+          },
+          "lookup": {
+            "$ref": "#/components/schemas/BpjsLookup"
+          },
+          "params": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/LookupParam"
+            }
+          }
+        }
+      },
       "BpjsMapping": {
         "type": "object",
         "required": [
@@ -41564,6 +42749,170 @@
               "$ref": "#/components/schemas/BpjsMapping"
             },
             "description": "Polyclinics and emergency units with their BPJS polyclinic code."
+          }
+        }
+      },
+      "BpjsReferralInput": {
+        "type": "object",
+        "required": [
+          "to_code",
+          "to_name",
+          "extent",
+          "planned_date",
+          "diagnosis_code"
+        ],
+        "properties": {
+          "diagnosis_code": {
+            "type": "string",
+            "description": "ICD-10."
+          },
+          "extent": {
+            "$ref": "#/components/schemas/ReferralExtent"
+          },
+          "note": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "planned_date": {
+            "type": "string",
+            "format": "date"
+          },
+          "poli_code": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "to_code": {
+            "type": "string",
+            "description": "The BPJS code and name of the facility."
+          },
+          "to_name": {
+            "type": "string"
+          }
+        }
+      },
+      "BpjsService": {
+        "type": "string",
+        "description": "Gateways beside VClaim, the online queue and Aplicares.",
+        "enum": [
+          "icare",
+          "pcare",
+          "pharmacy"
+        ]
+      },
+      "BpjsServiceInput": {
+        "type": "object",
+        "description": "Secrets are kept when left empty.",
+        "required": [
+          "enabled",
+          "base_url"
+        ],
+        "properties": {
+          "base_url": {
+            "type": "string"
+          },
+          "cons_id": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "enabled": {
+            "type": "boolean"
+          },
+          "password": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "ppk_code": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "secret": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "user_key": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "username": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        }
+      },
+      "BpjsServiceSettings": {
+        "type": "object",
+        "required": [
+          "service",
+          "configured",
+          "enabled",
+          "base_url",
+          "has_secret",
+          "has_user_key",
+          "has_password"
+        ],
+        "properties": {
+          "base_url": {
+            "type": "string"
+          },
+          "configured": {
+            "type": "boolean"
+          },
+          "cons_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Empty when the VClaim consumer id is used."
+          },
+          "enabled": {
+            "type": "boolean"
+          },
+          "has_password": {
+            "type": "boolean"
+          },
+          "has_secret": {
+            "type": "boolean"
+          },
+          "has_user_key": {
+            "type": "boolean"
+          },
+          "ppk_code": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "service": {
+            "$ref": "#/components/schemas/BpjsService"
+          },
+          "updated_at": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
+          "username": {
+            "type": [
+              "string",
+              "null"
+            ]
           }
         }
       },
@@ -41660,6 +43009,31 @@
           }
         }
       },
+      "BpjsTable": {
+        "type": "object",
+        "description": "An answer of BPJS as a table; columns keep the names BPJS uses.",
+        "required": [
+          "columns",
+          "rows"
+        ],
+        "properties": {
+          "columns": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "rows": {
+            "type": "array",
+            "items": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      },
       "CallNext": {
         "type": "object",
         "required": [
@@ -41737,6 +43111,18 @@
           "hcu",
           "isolation"
         ]
+      },
+      "CareHistoryLink": {
+        "type": "object",
+        "description": "Where the participant's care history opens, at BPJS.",
+        "required": [
+          "url"
+        ],
+        "properties": {
+          "url": {
+            "type": "string"
+          }
+        }
       },
       "CareKind": {
         "type": "string",
@@ -52965,6 +54351,16 @@
           }
         }
       },
+      "LetterKind": {
+        "type": "string",
+        "description": "What BPJS issues for a visit besides the SEP and the control letter.",
+        "enum": [
+          "admission_order",
+          "referral",
+          "special_referral",
+          "back_referral"
+        ]
+      },
       "LetterRemoval": {
         "type": "object",
         "required": [
@@ -54811,6 +56207,113 @@
                 "waiting": {
                   "type": "integer",
                   "format": "int64"
+                }
+              }
+            }
+          }
+        }
+      },
+      "List_BpjsLookupInfo": {
+        "type": "object",
+        "description": "Wrapper for list responses, leaving room for a cursor later.",
+        "required": [
+          "items"
+        ],
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "lookup",
+                "group",
+                "params"
+              ],
+              "properties": {
+                "group": {
+                  "$ref": "#/components/schemas/LookupGroup"
+                },
+                "lookup": {
+                  "$ref": "#/components/schemas/BpjsLookup"
+                },
+                "params": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/LookupParam"
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "List_BpjsServiceSettings": {
+        "type": "object",
+        "description": "Wrapper for list responses, leaving room for a cursor later.",
+        "required": [
+          "items"
+        ],
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "service",
+                "configured",
+                "enabled",
+                "base_url",
+                "has_secret",
+                "has_user_key",
+                "has_password"
+              ],
+              "properties": {
+                "base_url": {
+                  "type": "string"
+                },
+                "configured": {
+                  "type": "boolean"
+                },
+                "cons_id": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "description": "Empty when the VClaim consumer id is used."
+                },
+                "enabled": {
+                  "type": "boolean"
+                },
+                "has_password": {
+                  "type": "boolean"
+                },
+                "has_secret": {
+                  "type": "boolean"
+                },
+                "has_user_key": {
+                  "type": "boolean"
+                },
+                "ppk_code": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "service": {
+                  "$ref": "#/components/schemas/BpjsService"
+                },
+                "updated_at": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "format": "date-time"
+                },
+                "username": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
                 }
               }
             }
@@ -63717,6 +65220,35 @@
           "mfa_required"
         ]
       },
+      "LookupGroup": {
+        "type": "string",
+        "enum": [
+          "claims",
+          "referrals",
+          "prb",
+          "references",
+          "queue"
+        ]
+      },
+      "LookupParam": {
+        "type": "string",
+        "description": "What a question needs to be told.",
+        "enum": [
+          "keyword",
+          "number",
+          "card",
+          "date",
+          "from",
+          "to",
+          "month",
+          "year",
+          "service",
+          "claim_status",
+          "level",
+          "polyclinic",
+          "area"
+        ]
+      },
       "MaritalStatus": {
         "type": "string",
         "enum": [
@@ -70684,6 +72216,15 @@
           "out"
         ]
       },
+      "ReferralExtent": {
+        "type": "string",
+        "description": "`tipeRujukan` of VClaim.",
+        "enum": [
+          "full",
+          "partial",
+          "return"
+        ]
+      },
       "ReferralKind": {
         "type": "string",
         "enum": [
@@ -72933,6 +74474,28 @@
           "finish": {
             "type": "boolean",
             "description": "Also finish the examination: the visit leaves the queue and the\nprescription goes to the pharmacy. Needs a primary diagnosis."
+          }
+        }
+      },
+      "SpecialReferralInput": {
+        "type": "object",
+        "required": [
+          "diagnoses"
+        ],
+        "properties": {
+          "diagnoses": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "ICD-10 codes, the primary diagnosis first."
+          },
+          "procedures": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "ICD-9-CM codes."
           }
         }
       },
@@ -76533,7 +78096,9 @@
         "description": "The BPJS side of a visit.",
         "required": [
           "control_letters",
-          "open_control_letters"
+          "open_control_letters",
+          "letters",
+          "open_admission_orders"
         ],
         "properties": {
           "control_letters": {
@@ -76541,6 +78106,20 @@
             "items": {
               "$ref": "#/components/schemas/ControlLetter"
             }
+          },
+          "letters": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/BpjsLetter"
+            },
+            "description": "Order letters for admission, referrals and back-referrals."
+          },
+          "open_admission_orders": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/BpjsLetter"
+            },
+            "description": "Order letters for admission of this patient for today or later."
           },
           "open_control_letters": {
             "type": "array",

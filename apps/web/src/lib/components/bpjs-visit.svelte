@@ -7,6 +7,7 @@
 	import { errorText, formatDateTime, t } from '@rosela/i18n';
 	import { Badge, Button, Card, Dialog, Field, Input, Select, Textarea } from '@rosela/ui';
 	import { api } from '#lib/api.js';
+	import BpjsLetters from '#lib/components/bpjs-letters.svelte';
 	import FormActions from '#lib/components/form-actions.svelte';
 	import FormError from '#lib/components/form-error.svelte';
 	import { formatDate } from '#lib/format.js';
@@ -221,6 +222,9 @@
 		{:else if data}
 			<p class="text-sm text-muted-foreground">Belum ada SEP untuk kunjungan ini.</p>
 		{/if}
+		{#if data}
+			<BpjsLetters {visitId} {data} {inpatient} {units} {doctors} onchanged={load} />
+		{/if}
 		{#if data?.sep}
 			<p class="text-xs text-muted-foreground">Dibuat {formatDateTime(data.sep.created_at)}</p>
 		{/if}
@@ -274,6 +278,16 @@
 					<p class="text-sm text-muted-foreground">
 						Rujukan diambil dari SEP kunjungan asal pasien (IGD atau poliklinik).
 					</p>
+					{#each data?.open_admission_orders ?? [] as o (o.id)}
+						<Button
+							variant={controlNumber === o.number ? 'secondary' : 'ghost'}
+							class="h-auto justify-start text-left whitespace-normal"
+							onclick={() => (controlNumber = o.number)}
+						>
+							<strong class="font-mono">{o.number}</strong>
+							{o.planned_date ? formatDate(o.planned_date) : ''}
+						</Button>
+					{/each}
 					<Field label="Nomor surat perintah rawat inap (SPRI)" id="spri-number">
 						<Input id="spri-number" bind:value={controlNumber} />
 					</Field>

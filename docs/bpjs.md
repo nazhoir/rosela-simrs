@@ -61,14 +61,14 @@ visit's queue entry and not retried. Emergency visits are not in the online queu
 service answers in BPJS's envelope (`metadata.code` 200, 201 for a refusal, 202 for a patient not
 known here, and a message the patient reads):
 
-| Call | Path | What it does |
-| --- | --- | --- |
-| Token | `GET /token` with `x-username`, `x-password` | A token valid for one hour |
-| Queue status | `POST /antrean/status` | Total, waiting, called and quota of a doctor's schedule on a day |
-| Take a number | `POST /antrean` | Books a JKN visit on the schedule for today or up to 90 days ahead; refuses a second booking for the same day and polyclinic and a full quota; a patient with no record here gets code 202 and registers at the desk |
-| Remaining | `POST /antrean/sisa` | Patients ahead, the number called and the estimated wait |
-| Cancel | `POST /antrean/batal` | Cancels a booking not yet with the doctor |
-| Check-in | `POST /antrean/checkin` | Accepted on the booked day |
+| Call          | Path                                         | What it does                                                                                                                                                                                                         |
+| ------------- | -------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Token         | `GET /token` with `x-username`, `x-password` | A token valid for one hour                                                                                                                                                                                           |
+| Queue status  | `POST /antrean/status`                       | Total, waiting, called and quota of a doctor's schedule on a day                                                                                                                                                     |
+| Take a number | `POST /antrean`                              | Books a JKN visit on the schedule for today or up to 90 days ahead; refuses a second booking for the same day and polyclinic and a full quota; a patient with no record here gets code 202 and registers at the desk |
+| Remaining     | `POST /antrean/sisa`                         | Patients ahead, the number called and the estimated wait                                                                                                                                                             |
+| Cancel        | `POST /antrean/batal`                        | Cancels a booking not yet with the doctor                                                                                                                                                                            |
+| Check-in      | `POST /antrean/checkin`                      | Accepted on the booked day                                                                                                                                                                                           |
 
 Other calls carry `x-username` and `x-token`. Quotas are per schedule (Rosela does not split JKN
 and non-JKN quotas); a schedule without a quota reports 999. The estimate assumes 10 minutes per
@@ -83,8 +83,40 @@ the VClaim 2.0 and Antrean field names follow how bridging libraries in use desc
 only against a mock server in the tests. Check them against the TrustMark documentation and the
 VClaim catalogue BPJS gives the facility, in the development environment, before production.
 
-Not done yet: SEP for inpatients, updating a SEP, the claim to INA-CBG (E-Klaim), Aplicares and
-PRB (back-referral) letters.
+Not done yet: updating a SEP.
+
+## Letters BPJS issues for a visit
+
+Besides the SEP and the control letter, the BPJS card of a visit issues these. Each is asked of
+BPJS first and kept here with its number (`integration.bpjs_letter`); deleting one with a reason
+deletes it at BPJS too. They need the permission of control letters (`bpjs.control.create`).
+
+| Letter                            | VClaim call                 | What it needs                                                                                                    |
+| --------------------------------- | --------------------------- | ---------------------------------------------------------------------------------------------------------------- |
+| Order letter for admission (SPRI) | `RencanaKontrol/InsertSPRI` | The day, the polyclinic or specialty and the doctor. Before there is a SEP, the card number                      |
+| Referral out                      | `Rujukan/2.0/insert`        | A SEP, the facility from the reference of BPJS, the kind (full, partial, back to primary care) and the diagnosis |
+| Special referral                  | `Rujukan/Khusus/insert`     | A SEP that rests on a referral; the diagnoses (the first is the primary one) and procedures                      |
+| Back-referral programme (PRB)     | `PRB/insert`                | A SEP, the programme, and its medicines with how often, how much at once and how many                            |
+
+An order letter for admission is offered when the SEP of the stay is made, from its day until a
+week after it.
+
+## Asking BPJS
+
+**Cari di BPJS** answers questions from the reference, monitoring and search calls of VClaim and
+Antrean: diagnoses, procedures, facilities, doctors, wards, regions, referrals in and out, SEPs and
+their claims, the back-referral programme, the queue of a day. The answer is shown as a table with
+the field names BPJS uses and is not kept. A question about one participant is written in the audit
+trail. The list of questions, with their paths and parameters, is one table in
+`crates/domain/src/bpjs_lookup.rs`; a new one is a line there and its label in `packages/i18n`.
+
+## Care history (i-Care)
+
+With i-Care set in **Layanan BPJS lain**, whoever reads the medical record opens the participant's
+care history from a visit with a SEP. BPJS answers with an address of its own page, valid for a
+short time; Rosela opens it in a new tab and keeps nothing. It asks with the DPJP code of the doctor
+of the SEP. i-Care has its own address and user key; the consumer id and secret are those of VClaim
+unless others are filled in.
 
 ## Bed availability (Aplicares)
 
@@ -118,7 +150,8 @@ An inpatient stay of a BPJS participant gets its own SEP on the Rawat inap page,
 DPJP. Its basis is usually **Rawat inap (SPRI)**: the referral is the SEP of the emergency or
 outpatient visit the patient came from (`asalRujukan` 2, the hospital's own PPK code) and the
 number of the admission order letter (SPRI) goes into `skdp.noSurat`. A direct admission uses a
-primary care or hospital referral instead. The SPRI itself is issued in VClaim for now.
+primary care or hospital referral instead. The order letters issued here are offered; one issued
+elsewhere can be typed.
 
 ## INA-CBG claims (E-Klaim)
 

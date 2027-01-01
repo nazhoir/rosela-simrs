@@ -1,0 +1,17 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE integration.bpjs_letter SET deleted_at = now(), deleted_by = $3, delete_reason = $4\n         WHERE facility_id = $1 AND id = $2 AND deleted_at IS NULL",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid",
+        "Uuid",
+        "Text"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "1f3608a665faa72b3eb9dcde20a01d9f454cbb6bf94076a01bc42bade04c08a9"
+}

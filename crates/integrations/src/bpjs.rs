@@ -30,6 +30,12 @@ pub enum Service {
     VClaim,
     Antrean,
     Aplicares,
+    /// The care history of a participant (i-Care).
+    Icare,
+    /// Primary care facilities.
+    Pcare,
+    /// Apotek Online.
+    Pharmacy,
 }
 
 /// Credentials of one facility for one service.
@@ -141,6 +147,8 @@ pub struct Client {
     cons_id: String,
     secret: String,
     user_key: String,
+    /// `X-authorization` of PCare.
+    authorization: Option<String>,
 }
 
 impl std::fmt::Debug for Client {
@@ -169,7 +177,18 @@ impl Client {
             cons_id: config.cons_id.trim().to_owned(),
             secret: config.secret.clone(),
             user_key: config.user_key.clone(),
+            authorization: None,
         })
+    }
+
+    /// Signs in as a user of the facility, which PCare asks for with every
+    /// request besides the signature.
+    #[must_use]
+    pub fn signed_in(mut self, username: &str, password: &str) -> Self {
+        // The code PCare gives to every bridging application.
+        let plain = format!("{username}:{password}:095");
+        self.authorization = Some(format!("Basic {}", STANDARD.encode(plain)));
+        self
     }
 
     fn url(&self, path: &str) -> Result<url::Url, Error> {
@@ -203,11 +222,15 @@ impl Client {
                 signature(&self.cons_id, &self.secret, &timestamp),
             )
             .header("user_key", &self.user_key);
+        if let Some(a) = &self.authorization {
+            req = req.header("X-authorization", a);
+        }
         if let Some(b) = body {
             // VClaim reads the JSON text with a form content type.
             let kind = match self.service {
-                Service::VClaim => "Application/x-www-form-urlencoded",
-                Service::Antrean | Service::Aplicares => "application/json",
+                Service::VClaim | Service::Pharmacy => "Application/x-www-form-urlencoded",
+                Service::Pcare => "text/plain",
+                Service::Antrean | Service::Aplicares | Service::Icare => "application/json",
             };
             req = req.header("Content-Type", kind).body(b.to_string());
         }
@@ -235,7 +258,10 @@ impl Client {
             serde_json::Value::Number(n) => n.to_string(),
             _ => String::new(),
         };
-        let ok = code == "200" || (self.service == Service::Aplicares && code == "1");
+        let ok = code == "200"
+            || (self.service == Service::Aplicares && code == "1")
+            // PCare answers 201 to what it created.
+            || (self.service == Service::Pcare && code == "201");
         if !ok {
             return Err(Error::Refused {
                 code,
