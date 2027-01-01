@@ -4256,6 +4256,78 @@
 	},
 	{
 		"group": "Surveilans",
+		"title": "Status kasus Covid-19",
+		"dataset": "form_answers",
+		"rows": ["answer"],
+		"column": "month",
+		"measures": ["patients"],
+		"filters": [
+			{
+				"dimension": "clinical_form",
+				"values": ["Register kasus Covid-19"]
+			},
+			{
+				"dimension": "question",
+				"values": ["Status kasus"]
+			}
+		]
+	},
+	{
+		"group": "Surveilans",
+		"title": "Status akhir pasien Covid-19",
+		"dataset": "form_answers",
+		"rows": ["answer"],
+		"column": "month",
+		"measures": ["patients"],
+		"filters": [
+			{
+				"dimension": "clinical_form",
+				"values": ["Register kasus Covid-19"]
+			},
+			{
+				"dimension": "question",
+				"values": ["Status akhir"]
+			}
+		]
+	},
+	{
+		"group": "Surveilans",
+		"title": "Kasus Covid-19 menurut umur",
+		"dataset": "form_answers",
+		"rows": ["age_group"],
+		"column": "answer",
+		"measures": ["patients"],
+		"filters": [
+			{
+				"dimension": "clinical_form",
+				"values": ["Register kasus Covid-19"]
+			},
+			{
+				"dimension": "question",
+				"values": ["Status kasus"]
+			}
+		]
+	},
+	{
+		"group": "Surveilans",
+		"title": "Derajat penyakit Covid-19",
+		"dataset": "form_answers",
+		"rows": ["answer"],
+		"column": "month",
+		"measures": ["patients"],
+		"filters": [
+			{
+				"dimension": "clinical_form",
+				"values": ["Register kasus Covid-19"]
+			},
+			{
+				"dimension": "question",
+				"values": ["Derajat penyakit"]
+			}
+		]
+	},
+	{
+		"group": "Surveilans",
 		"title": "Jawaban formulir klinis",
 		"dataset": "form_answers",
 		"rows": ["clinical_form", "question", "answer"],

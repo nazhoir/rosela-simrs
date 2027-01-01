@@ -31,7 +31,7 @@ roselactl import-khanza --facility RSC --rejects refused.csv --apply   # import
 
 Without `--apply` nothing is kept: the run does everything in a transaction that is rolled back
 and prints what would be imported and refused. `--stage` runs only some stages (`master`,
-`patients`, `encounters`, `medical_records`), each of which needs the ones before it. The
+`patients`, `encounters`, `medical_records`, `covid19`), each of which needs the ones before it. The
 refused rows go to the CSV file with their old key and the reason, for the medical records team.
 A real run commits page by page, so a stopped run can simply be started again. It is recorded in
 the audit log.
@@ -48,6 +48,8 @@ what is missing when the database has another layout.
 | encounters      | `reg_periksa` (outpatient)            | finished or cancelled visits on their old date and time, with doctor and payer (BPJS or self-pay), marked as imported                                               |
 | medical_records | `diagnosa_pasien`, `pemeriksaan_ralan` | coded diagnoses (first priority as the primary one), vital signs within plausible ranges, the examination as a signed CPPT note with its author's name, allergies |
 
+| covid19 | `deteksi_dini_corona`, `pasien_corona` with `diagnosa_corona`, `perawatan_corona` with `inacbg_noklaim_corona`, `surat_keterangan_covid` | signed clinical forms: screening, case register, care of Covid-19 patients, certificate (see below) |
+
 Refused, with the reason in the CSV file: patients without a valid birth date or record number,
 or whose NIK or record number is already taken; visits of refused patients, a second visit to the
 same polyclinic on the same day, and inpatient stays; diagnoses with codes outside Rosela's
@@ -57,6 +59,24 @@ Patients without a valid NIK are imported with the reason "Belum tercatat di dat
 desk can complete it at the next visit. Visits of other insurers count as self-pay (the report
 gives their number). Imported entries are recorded under an account that cannot sign in; each
 note keeps its original author's name.
+
+## Covid-19 records
+
+They are found in the patient's forms, in the form register and in the reports about Covid-19,
+next to new ones. The words of the time (ODP, PDP, OTG) stay as they were.
+
+- Inpatient stays are not imported, and most of these patients were inpatients. Their records are
+  imported all the same and carry the old registration number instead of a visit. The report
+  counts them.
+- A case belongs to a patient and not to a registration. It is linked to the registration on the
+  day of admission, or else carries the record number.
+- The old program always stored a date of first symptoms and of arrival. They are left out where
+  the record has no symptom or no journey.
+- The address, phone number and identity number that were reported with a case are kept on the
+  case. They do not change the patient's own data.
+- A database from before the pandemic lacks these tables. The report says which were not there.
+
+Records of refused patients are refused too. Imported forms cannot be changed.
 
 ## Not imported yet
 

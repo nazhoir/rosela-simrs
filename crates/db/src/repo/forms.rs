@@ -41,7 +41,10 @@ pub async fn definition(
 pub struct RecordRow {
     pub id: Uuid,
     pub facility_id: Uuid,
-    pub visit_id: Uuid,
+    /// Empty when the record was imported and its visit was not.
+    pub visit_id: Option<Uuid>,
+    /// The visit's number in the system the record was imported from.
+    pub old_reference: Option<String>,
     pub patient_id: Uuid,
     pub form_code: String,
     pub category: String,
@@ -195,7 +198,7 @@ macro_rules! select_record {
     ($rest:literal, $($arg:expr),+ $(,)?) => {
         sqlx::query_as!(
             RecordRow,
-            "SELECT id, facility_id, visit_id, patient_id, form_code, category, definition, answers,
+            "SELECT id, facility_id, visit_id, old_reference, patient_id, form_code, category, definition, answers,
                 result, outcome, level, status, author_id, author_name, author_profession,
                 observed_at, created_at, updated_at, signed_at, replaces, replaced_by, correction_reason,
                 voided_at, voided_by_name, void_reason, number, signatures
@@ -285,14 +288,16 @@ pub struct RegisterFilter<'a> {
 #[derive(Debug, Clone)]
 pub struct RegisterRow {
     pub id: Uuid,
-    pub visit_id: Uuid,
+    pub visit_id: Option<Uuid>,
+    pub old_reference: Option<String>,
     pub patient_id: Uuid,
     pub mrn: String,
     pub patient_name: String,
     pub sex: String,
     pub birth_date: Date,
+    /// Of the visit, or the day an imported record was made.
     pub visit_date: Date,
-    pub unit_name: String,
+    pub unit_name: Option<String>,
     pub form_code: String,
     pub outcome: Option<String>,
     pub level: Option<String>,
@@ -308,18 +313,22 @@ pub async fn register(
 ) -> sqlx::Result<Vec<RegisterRow>> {
     sqlx::query_as!(
         RegisterRow,
-        "SELECT r.id, r.visit_id, r.patient_id, p.mrn, p.full_name AS patient_name, p.sex,
-                p.birth_date, v.visit_date, u.name AS unit_name, r.form_code, r.outcome, r.level,
-                r.author_name, r.signed_at
+        r#"SELECT r.id, r.visit_id, r.old_reference, r.patient_id, p.mrn,
+                p.full_name AS patient_name, p.sex, p.birth_date,
+                coalesce(v.visit_date, (r.observed_at AT TIME ZONE f.time_zone)::date)
+                    AS "visit_date!",
+                u.name AS "unit_name?", r.form_code, r.outcome, r.level, r.author_name,
+                r.signed_at
          FROM emr.form_record r
          JOIN patient.patient p ON p.id = r.patient_id
-         JOIN visit.visit v ON v.id = r.visit_id
-         JOIN core.unit u ON u.id = v.unit_id
+         JOIN core.facility f ON f.id = r.facility_id
+         LEFT JOIN visit.visit v ON v.id = r.visit_id
+         LEFT JOIN core.unit u ON u.id = v.unit_id
          WHERE r.facility_id = $1 AND r.status = 'signed' AND r.replaced_by IS NULL
            AND r.signed_at >= core.day_start($1, $2) AND r.signed_at < core.day_start($1, $3::date + 1)
            AND r.category = $4
            AND ($5::text IS NULL OR r.form_code = $5) AND ($6::text IS NULL OR r.level = $6)
-         ORDER BY r.signed_at DESC, r.id DESC LIMIT $7",
+         ORDER BY r.signed_at DESC, r.id DESC LIMIT $7"#,
         f.facility_id,
         f.from,
         f.to,

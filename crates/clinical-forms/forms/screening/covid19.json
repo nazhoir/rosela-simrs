@@ -1,0 +1,529 @@
+{
+	"code": "covid19",
+	"title": "Deteksi dini Covid-19",
+	"category": "screening",
+	"group": "Penyakit menular",
+	"description": "Menilai apakah pasien termasuk kasus suspek, probable atau konfirmasi. Kasusnya dicatat di Register kasus Covid-19.",
+	"sources": [
+		{
+			"citation": "WHO COVID-19: case definitions, updated in Public health surveillance for COVID-19, 22 Juli 2022 (WHO/2019-nCoV/Surveillance_Case_Definition/2022.1)",
+			"url": "https://www.who.int/publications/i/item/WHO-2019-nCoV-Surveillance_Case_Definition-2022-1"
+		},
+		{
+			"citation": "PAHO/WHO, Case definitions for COVID-19 surveillance, 2022",
+			"url": "https://www.paho.org/en/case-definitions-covid-19-surveillance"
+		},
+		{
+			"citation": "Surat Edaran Dirjen Penanggulangan Penyakit Kemenkes No. SR.03.01/C/1422/2025 tentang kewaspadaan terhadap peningkatan kasus Covid-19, 23 Mei 2025",
+			"url": "https://infeksiemerging.kemkes.go.id/document/download/73Ly"
+		}
+	],
+	"sections": [
+		{
+			"title": "Gejala yang baru timbul",
+			"items": [
+				{
+					"id": "fever",
+					"label": "Demam atau riwayat demam",
+					"kind": "yes_no"
+				},
+				{
+					"id": "cough",
+					"label": "Batuk",
+					"kind": "yes_no"
+				},
+				{
+					"id": "fatigue",
+					"label": "Lemas",
+					"kind": "yes_no"
+				},
+				{
+					"id": "headache",
+					"label": "Sakit kepala",
+					"kind": "yes_no"
+				},
+				{
+					"id": "myalgia",
+					"label": "Nyeri otot",
+					"kind": "yes_no"
+				},
+				{
+					"id": "sore_throat",
+					"label": "Nyeri tenggorokan",
+					"kind": "yes_no"
+				},
+				{
+					"id": "coryza",
+					"label": "Pilek",
+					"kind": "yes_no"
+				},
+				{
+					"id": "dyspnoea",
+					"label": "Sesak napas",
+					"kind": "yes_no"
+				},
+				{
+					"id": "gastrointestinal",
+					"label": "Tidak nafsu makan, mual atau diare",
+					"kind": "yes_no"
+				},
+				{
+					"id": "onset_date",
+					"label": "Tanggal gejala pertama timbul",
+					"kind": "date",
+					"show_if": {
+						"yes_count": [
+							"fever",
+							"cough",
+							"fatigue",
+							"headache",
+							"myalgia",
+							"sore_throat",
+							"coryza",
+							"dyspnoea",
+							"gastrointestinal"
+						],
+						"gte": 1
+					}
+				},
+				{
+					"id": "sari",
+					"label": "Infeksi pernapasan akut berat: demam dan batuk, timbul dalam 10 hari terakhir, dan perlu rawat inap",
+					"kind": "yes_no"
+				}
+			]
+		},
+		{
+			"title": "Riwayat",
+			"items": [
+				{
+					"id": "previous_illness",
+					"label": "Riwayat penyakit",
+					"kind": "text",
+					"optional": true
+				},
+				{
+					"id": "previous_visit",
+					"label": "Pernah berobat untuk keluhan ini di",
+					"kind": "text",
+					"optional": true
+				}
+			]
+		},
+		{
+			"title": "Paparan dalam 14 hari sebelum gejala",
+			"items": [
+				{
+					"id": "contact_case",
+					"label": "Kontak erat dengan kasus probable atau konfirmasi Covid-19",
+					"kind": "yes_no"
+				},
+				{
+					"id": "cluster",
+					"label": "Terkait dengan klaster Covid-19",
+					"kind": "yes_no"
+				},
+				{
+					"id": "health_facility",
+					"label": "Bekerja di atau mengunjungi fasilitas kesehatan yang merawat pasien Covid-19",
+					"kind": "yes_no"
+				},
+				{
+					"id": "travel",
+					"label": "Bepergian ke luar negeri atau ke daerah yang sedang banyak kasus",
+					"kind": "yes_no"
+				},
+				{
+					"id": "travel_area",
+					"label": "Negara atau daerah asal",
+					"kind": "text",
+					"show_if": {
+						"item": "travel",
+						"is": true
+					}
+				},
+				{
+					"id": "arrival_date",
+					"label": "Tanggal tiba",
+					"kind": "date",
+					"show_if": {
+						"item": "travel",
+						"is": true
+					}
+				}
+			]
+		},
+		{
+			"title": "Pemeriksaan",
+			"items": [
+				{
+					"id": "naat",
+					"label": "RT-PCR atau TCM",
+					"kind": "choice",
+					"options": [
+						{
+							"value": "not_done",
+							"label": "Belum diperiksa"
+						},
+						{
+							"value": "waiting",
+							"label": "Menunggu hasil"
+						},
+						{
+							"value": "negative",
+							"label": "Negatif"
+						},
+						{
+							"value": "positive",
+							"label": "Positif"
+						}
+					]
+				},
+				{
+					"id": "antigen",
+					"label": "Rapid antigen",
+					"kind": "choice",
+					"options": [
+						{
+							"value": "not_done",
+							"label": "Belum diperiksa"
+						},
+						{
+							"value": "waiting",
+							"label": "Menunggu hasil"
+						},
+						{
+							"value": "negative",
+							"label": "Negatif"
+						},
+						{
+							"value": "positive",
+							"label": "Positif"
+						}
+					]
+				},
+				{
+					"id": "test_date",
+					"label": "Tanggal pengambilan spesimen",
+					"kind": "date",
+					"show_if": {
+						"any": [
+							{
+								"item": "naat",
+								"any_of": ["negative", "positive"]
+							},
+							{
+								"item": "antigen",
+								"any_of": ["negative", "positive"]
+							}
+						]
+					}
+				},
+				{
+					"id": "laboratory",
+					"label": "Hasil laboratorium lain",
+					"kind": "long_text",
+					"optional": true
+				},
+				{
+					"id": "radiology",
+					"label": "Hasil radiologi",
+					"kind": "long_text",
+					"optional": true
+				}
+			]
+		},
+		{
+			"title": "Tindak lanjut",
+			"items": [
+				{
+					"id": "follow_up",
+					"label": "Tindak lanjut",
+					"kind": "choice",
+					"options": [
+						{
+							"value": "outpatient",
+							"label": "Rawat jalan"
+						},
+						{
+							"value": "home_isolation",
+							"label": "Isolasi mandiri"
+						},
+						{
+							"value": "inpatient",
+							"label": "Rawat inap"
+						},
+						{
+							"value": "referred",
+							"label": "Dirujuk"
+						},
+						{
+							"value": "none",
+							"label": "Tidak perlu tindak lanjut"
+						}
+					]
+				},
+				{
+					"id": "note",
+					"label": "Catatan",
+					"kind": "long_text",
+					"optional": true
+				}
+			]
+		}
+	],
+	"conclusions": [
+		{
+			"when": {
+				"any": [
+					{
+						"item": "naat",
+						"is": "positive"
+					},
+					{
+						"all": [
+							{
+								"item": "antigen",
+								"is": "positive"
+							},
+							{
+								"any": [
+									{
+										"any": [
+											{
+												"all": [
+													{
+														"item": "fever",
+														"is": true
+													},
+													{
+														"item": "cough",
+														"is": true
+													}
+												]
+											},
+											{
+												"yes_count": [
+													"fever",
+													"cough",
+													"fatigue",
+													"headache",
+													"myalgia",
+													"sore_throat",
+													"coryza",
+													"dyspnoea",
+													"gastrointestinal"
+												],
+												"gte": 3
+											}
+										]
+									},
+									{
+										"any": [
+											{
+												"item": "contact_case",
+												"is": true
+											},
+											{
+												"item": "cluster",
+												"is": true
+											}
+										]
+									}
+								]
+							}
+						]
+					}
+				]
+			},
+			"label": "Konfirmasi Covid-19",
+			"level": "high",
+			"advice": "Isi Register kasus Covid-19. Hasil spesimen dan kasusnya dilaporkan lewat aplikasi Kemenkes yang berlaku."
+		},
+		{
+			"when": {
+				"all": [
+					{
+						"any": [
+							{
+								"all": [
+									{
+										"item": "fever",
+										"is": true
+									},
+									{
+										"item": "cough",
+										"is": true
+									}
+								]
+							},
+							{
+								"yes_count": [
+									"fever",
+									"cough",
+									"fatigue",
+									"headache",
+									"myalgia",
+									"sore_throat",
+									"coryza",
+									"dyspnoea",
+									"gastrointestinal"
+								],
+								"gte": 3
+							}
+						]
+					},
+					{
+						"any": [
+							{
+								"item": "contact_case",
+								"is": true
+							},
+							{
+								"item": "cluster",
+								"is": true
+							}
+						]
+					}
+				]
+			},
+			"label": "Probable Covid-19",
+			"level": "high",
+			"advice": "Terapkan kewaspadaan transmisi dan periksa RT-PCR atau TCM."
+		},
+		{
+			"when": {
+				"any": [
+					{
+						"any": [
+							{
+								"all": [
+									{
+										"item": "fever",
+										"is": true
+									},
+									{
+										"item": "cough",
+										"is": true
+									}
+								]
+							},
+							{
+								"yes_count": [
+									"fever",
+									"cough",
+									"fatigue",
+									"headache",
+									"myalgia",
+									"sore_throat",
+									"coryza",
+									"dyspnoea",
+									"gastrointestinal"
+								],
+								"gte": 3
+							}
+						]
+					},
+					{
+						"any": [
+							{
+								"item": "contact_case",
+								"is": true
+							},
+							{
+								"item": "cluster",
+								"is": true
+							}
+						]
+					},
+					{
+						"item": "sari",
+						"is": true
+					},
+					{
+						"item": "antigen",
+						"is": "positive"
+					}
+				]
+			},
+			"label": "Suspek Covid-19",
+			"level": "moderate",
+			"advice": "Terapkan kewaspadaan transmisi dan periksa RT-PCR, TCM atau antigen."
+		},
+		{
+			"when": {
+				"otherwise": true
+			},
+			"label": "Tidak memenuhi kriteria kasus Covid-19",
+			"level": "normal"
+		}
+	],
+	"alerts": [
+		{
+			"when": {
+				"all": [
+					{
+						"item": "naat",
+						"is": "negative"
+					},
+					{
+						"any": [
+							{
+								"any": [
+									{
+										"all": [
+											{
+												"item": "fever",
+												"is": true
+											},
+											{
+												"item": "cough",
+												"is": true
+											}
+										]
+									},
+									{
+										"yes_count": [
+											"fever",
+											"cough",
+											"fatigue",
+											"headache",
+											"myalgia",
+											"sore_throat",
+											"coryza",
+											"dyspnoea",
+											"gastrointestinal"
+										],
+										"gte": 3
+									}
+								]
+							},
+							{
+								"any": [
+									{
+										"item": "contact_case",
+										"is": true
+									},
+									{
+										"item": "cluster",
+										"is": true
+									}
+								]
+							},
+							{
+								"item": "sari",
+								"is": true
+							},
+							{
+								"item": "antigen",
+								"is": "positive"
+							}
+						]
+					}
+				]
+			},
+			"label": "RT-PCR atau TCM negatif. Kriteria di atas tidak memperhitungkan hasil negatif, jadi dokter yang memutuskan status kasusnya.",
+			"level": "low"
+		}
+	]
+}

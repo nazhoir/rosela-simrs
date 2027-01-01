@@ -127,7 +127,10 @@ pub struct FormVoid {
 #[derive(Debug, Serialize, ToSchema)]
 pub struct FormEntry {
     pub id: Uuid,
-    pub visit_id: Uuid,
+    /// Empty when the record was imported and its visit was not.
+    pub visit_id: Option<Uuid>,
+    /// The visit's number in the system the record was imported from.
+    pub old_reference: Option<String>,
     pub form: String,
     pub title: String,
     pub category: Category,
@@ -157,7 +160,8 @@ pub struct FormRecord {
     #[serde(flatten)]
     pub entry: FormEntry,
     pub patient: PatientSummary,
-    pub unit_name: String,
+    pub unit_name: Option<String>,
+    /// Of the visit, or the day an imported record was made.
     #[serde(with = "iso_date")]
     #[schema(value_type = String, format = Date)]
     pub visit_date: Date,
@@ -236,7 +240,8 @@ pub struct FormRecap {
 #[derive(Debug, Serialize, ToSchema)]
 pub struct FormRegisterEntry {
     pub id: Uuid,
-    pub visit_id: Uuid,
+    pub visit_id: Option<Uuid>,
+    pub old_reference: Option<String>,
     pub patient_id: Uuid,
     pub mrn: String,
     pub patient_name: String,
@@ -245,7 +250,7 @@ pub struct FormRegisterEntry {
     #[serde(with = "iso_date")]
     #[schema(value_type = String, format = Date)]
     pub visit_date: Date,
-    pub unit_name: String,
+    pub unit_name: Option<String>,
     pub form: String,
     pub title: String,
     pub outcome: Option<String>,

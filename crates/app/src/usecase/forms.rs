@@ -325,6 +325,7 @@ fn entry(r: &RecordRow, title: String, viewer: Uuid) -> FormEntry {
     FormEntry {
         id: r.id,
         visit_id: r.visit_id,
+        old_reference: r.old_reference.clone(),
         form: r.form_code.clone(),
         title,
         category: Category::parse(&r.category).unwrap_or(Category::Screening),
@@ -340,6 +341,12 @@ fn entry(r: &RecordRow, title: String, viewer: Uuid) -> FormEntry {
         signed_at: r.signed_at,
         replaced_by: r.replaced_by,
     }
+}
+
+/// The visit of a record to be changed. One imported without its visit was
+/// written elsewhere and stays as it came.
+fn visit_of(r: &RecordRow) -> AppResult<Uuid> {
+    r.visit_id.ok_or(AppError::Conflict("form.not_correctable"))
 }
 
 /// The author may still change a draft, or correct or void a signed form
@@ -368,9 +375,14 @@ async fn detail(tx: &mut Tx, p: &Principal, facility: Uuid, id: Uuid) -> AppResu
         .await?
         .filter(|r| r.status != "draft" || r.author_id == me)
         .ok_or(AppError::NotFound("form.record_not_found"))?;
-    let v = visits::get(tx, facility, r.visit_id)
-        .await?
-        .ok_or(AppError::NotFound("visit.not_found"))?;
+    let v = match r.visit_id {
+        Some(id) => Some(
+            visits::get(tx, facility, id)
+                .await?
+                .ok_or(AppError::NotFound("visit.not_found"))?,
+        ),
+        None => None,
+    };
     let pat = patient::get(tx, facility, r.patient_id)
         .await?
         .ok_or(AppError::NotFound("patient.not_found"))?;
@@ -382,16 +394,24 @@ async fn detail(tx: &mut Tx, p: &Principal, facility: Uuid, id: Uuid) -> AppResu
         serde_json::from_value(r.result.clone()).context("a stored form result")?;
     let answers: Answers =
         serde_json::from_value(r.answers.clone()).context("stored form answers")?;
-    let asked = catalogue::evaluate(&definition, &answers, subject(&v))
+    let on = match &v {
+        Some(v) => v.visit_date,
+        None => core::facility_date(tx, facility, r.observed_at).await?,
+    };
+    let seen = Subject {
+        age_months: months_on(pat.birth_date, on),
+        sex: &pat.sex,
+    };
+    let asked = catalogue::evaluate(&definition, &answers, seen)
         .map(|c| c.asked.into_iter().map(str::to_owned).collect())
         .unwrap_or_default();
-    let letter = if definition.letter.is_some() {
+    let letter = if let (Some(_), Some(v)) = (&definition.letter, &v) {
         let f = core::get_facility(tx, facility)
             .await?
             .ok_or(AppError::NotFound("core.facility_not_found"))?;
         let written = r.signed_at.unwrap_or(r.updated_at).date();
-        let facts = facts(&v, &pat, &f, &r.author_name, written);
-        catalogue::render(&definition, &answers, subject(&v), &facts)
+        let facts = facts(v, &pat, &f, &r.author_name, written);
+        catalogue::render(&definition, &answers, seen, &facts)
     } else {
         Vec::new()
     };
@@ -401,13 +421,14 @@ async fn detail(tx: &mut Tx, p: &Principal, facility: Uuid, id: Uuid) -> AppResu
         letter,
         signatures: serde_json::from_value(r.signatures.clone()).context("stored signatures")?,
         entry: entry(&r, definition.title.clone(), me),
+        age_months: seen.age_months,
         patient: patient_summary(pat),
-        age_months: months_on(v.birth_date, v.visit_date),
-        visit_date: v.visit_date,
+        visit_date: on,
         editable: changeable(&r, me).is_ok()
             && may_fill(p, facility, &definition).is_ok()
-            && (r.status == "signed" || editable(&v)),
-        unit_name: v.unit_name,
+            && v.as_ref()
+                .is_some_and(|v| r.status == "signed" || editable(v)),
+        unit_name: v.map(|v| v.unit_name),
         definition,
         answers,
         result,
@@ -456,7 +477,8 @@ pub async fn create(
     let mut row = RecordRow {
         id: Uuid::now_v7(),
         facility_id: facility,
-        visit_id,
+        visit_id: Some(visit_id),
+        old_reference: None,
         patient_id: v.patient_id,
         form_code: form.code.clone(),
         category: form.category.as_str().into(),
@@ -509,7 +531,7 @@ pub async fn update(
     if row.status != "draft" {
         return Err(AppError::Conflict("form.already_signed"));
     }
-    let v = visit_for_change(&mut tx, facility, row.visit_id).await?;
+    let v = visit_for_change(&mut tx, facility, visit_of(&row)?).await?;
     let form = definition_of(&mut tx, &row).await?;
     may_fill(p, facility, &form)?;
     fill(
@@ -561,7 +583,7 @@ pub async fn correct(
     if old.status != "signed" {
         return Err(AppError::Conflict("form.not_correctable"));
     }
-    let v = visits::get(&mut tx, facility, old.visit_id)
+    let v = visits::get(&mut tx, facility, visit_of(&old)?)
         .await?
         .ok_or(AppError::NotFound("visit.not_found"))?;
     let form = definition_of(&mut tx, &old).await?;
@@ -749,6 +771,7 @@ pub async fn register(
         .map(|r| FormRegisterEntry {
             id: r.id,
             visit_id: r.visit_id,
+            old_reference: r.old_reference,
             patient_id: r.patient_id,
             mrn: r.mrn,
             patient_name: r.patient_name,

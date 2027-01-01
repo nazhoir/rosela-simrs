@@ -8,7 +8,7 @@
 	import { resolve } from '$app/paths';
 	import { api } from '#lib/api.js';
 	import { downloadCsv, toCsv } from '#lib/browser.js';
-	import { categories, levelTone } from '#lib/clinical-forms.js';
+	import { categories, levelTone, placeOf } from '#lib/clinical-forms.js';
 	import FormError from '#lib/components/form-error.svelte';
 	import { formatDate, monthStart, sexShort, today } from '#lib/format.js';
 	import { session } from '#lib/session.svelte.js';
@@ -80,7 +80,7 @@
 					i.patient_name,
 					sexShort(i.sex),
 					i.age_years,
-					i.unit_name,
+					placeOf(i),
 					i.title,
 					i.outcome,
 					i.level ? t(`form.level.${i.level}`) : '',
@@ -163,7 +163,7 @@
 						{i.mrn} · {sexShort(i.sex)} · {i.age_years} th
 					</span>
 				</Table.Cell>
-				<Table.Cell class="px-3 py-2">{i.unit_name}</Table.Cell>
+				<Table.Cell class="px-3 py-2">{placeOf(i)}</Table.Cell>
 				<Table.Cell class="px-3 py-2">
 					<a
 						class="text-primary underline"

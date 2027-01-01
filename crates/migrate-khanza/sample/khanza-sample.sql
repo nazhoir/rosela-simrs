@@ -118,6 +118,93 @@ CREATE TABLE databarang (
     status enum('0','1') NOT NULL DEFAULT '1'
 );
 
+CREATE TABLE deteksi_dini_corona (
+    no_rawat varchar(17) PRIMARY KEY,
+    tanggal date NOT NULL,
+    nip varchar(20),
+    gejala_demam enum('Ya','Tidak'),
+    gejala_batuk enum('Ya','Tidak'),
+    gejala_sesak enum('Ya','Tidak'),
+    gejala_tanggal_pertama date,
+    gejala_riwayat_sakit varchar(50),
+    gejala_riwayat_periksa varchar(50),
+    faktor_riwayat_perjalanan enum('Ya','Tidak') NOT NULL,
+    faktor_asal_daerah varchar(50) NOT NULL,
+    faktor_tanggal_kedatangan date NOT NULL,
+    faktor_paparan_kontakpositif enum('Ya','Tidak') NOT NULL,
+    faktor_paparan_kontakpdp enum('Ya','Tidak') NOT NULL,
+    faktor_paparan_faskespositif enum('Ya','Tidak') NOT NULL,
+    faktor_paparan_perjalananln enum('Ya','Tidak') NOT NULL,
+    faktor_paparan_pasarhewan enum('Ya','Tidak') NOT NULL,
+    kesimpulan enum('ODP','PDP','OTG','Bukan ketiganya') NOT NULL,
+    tindak_lanjut enum('Rujuk','Rawat Inap','Rawat Jalan') NOT NULL
+);
+
+CREATE TABLE pasien_corona (
+    no_pengenal varchar(20),
+    no_rkm_medis varchar(15) PRIMARY KEY,
+    inisial varchar(15),
+    tgl_masuk date,
+    nama_kewarganegaraan varchar(25),
+    sumber_penularan varchar(40),
+    nm_kelurahan varchar(20),
+    nm_kecamatan varchar(20),
+    nm_kabupaten varchar(20),
+    nm_propinsi varchar(20),
+    tgl_keluar date,
+    nama_statuskeluar varchar(40),
+    tgl_lapor datetime,
+    nama_statusrawat varchar(40),
+    nama_statusisolasi varchar(100),
+    email varchar(50),
+    notelp varchar(40),
+    sebab_kematian varchar(60),
+    nama_jenis_pasien varchar(40) NOT NULL
+);
+
+CREATE TABLE diagnosa_corona (
+    no_rkm_medis varchar(15) NOT NULL,
+    kode_icd varchar(10) NOT NULL,
+    nama_penyakit varchar(200),
+    status enum('Primer','Sekunder'),
+    PRIMARY KEY (no_rkm_medis, kode_icd)
+);
+
+CREATE TABLE perawatan_corona (
+    no_rawat varchar(17) PRIMARY KEY,
+    pemulasaraan_jenazah enum('Tidak','Ya'),
+    kantong_jenazah enum('Tidak','Ya'),
+    peti_jenazah enum('Tidak','Ya'),
+    plastik_erat enum('Tidak','Ya'),
+    desinfektan_jenazah enum('Tidak','Ya'),
+    mobil_jenazah enum('Tidak','Ya'),
+    desinfektan_mobil_jenazah enum('Tidak','Ya'),
+    covid19_status_cd enum('ODP','PDP','Positif'),
+    nomor_kartu_t varchar(30),
+    episodes1 int,
+    episodes2 int,
+    episodes3 int,
+    episodes4 int,
+    episodes5 int,
+    episodes6 int,
+    covid19_cc_ind enum('Tidak','Ya')
+);
+
+CREATE TABLE inacbg_noklaim_corona (no_rawat varchar(17) PRIMARY KEY, no_klaim varchar(40));
+
+CREATE TABLE surat_keterangan_covid (
+    no_surat varchar(17) PRIMARY KEY,
+    no_rawat varchar(17),
+    kd_dokter varchar(20),
+    nip varchar(20),
+    igm enum('REAKTIF','NON REAKTIF'),
+    igg enum('REAKTIF','NON REAKTIF'),
+    sehat enum('X','V'),
+    tidaksehat enum('X','V'),
+    berlakumulai date,
+    berlakuselsai date
+);
+
 INSERT INTO propinsi VALUES (33, 'JAWA TENGAH');
 INSERT INTO kabupaten VALUES (3301, 'KABUPATEN CONTOH');
 INSERT INTO kecamatan VALUES (330101, 'KECAMATAN CONTOH');
@@ -187,3 +274,35 @@ INSERT INTO databarang VALUES
     ('B0001', 'Amlodipin 10 mg', 'TAB', 1500, '1'),
     ('B0002', 'Sirup Batuk Contoh', 'BTL', 12000, '1'),
     ('B0003', 'Obat Lama', 'TAB', 500, '0');
+
+INSERT INTO deteksi_dini_corona VALUES
+    -- An outpatient visit that is imported.
+    ('2024/05/02/000002', '2024-05-02', 'P001', 'Tidak', 'Ya', 'Tidak', '2024-04-30', '-', '',
+     'Tidak', '-', '2024-05-02', 'Tidak', 'Tidak', 'Tidak', 'Tidak', 'Tidak', 'ODP', 'Rawat Jalan'),
+    -- An inpatient stay, which is not.
+    ('2024/05/02/000004', '2024-05-02', 'X999', 'Ya', 'Ya', 'Ya', '2024-04-28', 'Hipertensi', 'Klinik Contoh',
+     'Ya', 'Kota Lain', '2024-04-25', 'Ya', 'Tidak', 'Tidak', 'Tidak', 'Tidak', 'PDP', 'Rawat Inap'),
+    -- A patient that was rejected.
+    ('2024/05/02/000003', '2024-05-02', 'P001', 'Tidak', 'Tidak', 'Tidak', NULL, '', '',
+     'Tidak', '', '2024-05-02', 'Tidak', 'Tidak', 'Tidak', 'Tidak', 'Tidak', 'Bukan ketiganya', 'Rawat Jalan');
+
+INSERT INTO pasien_corona VALUES
+    ('3301010101700001', '000001', 'B.C.', '2024-05-02', 'WNI', 'Kontak erat', 'DESA CONTOH', 'KECAMATAN CONTOH',
+     'KABUPATEN CONTOH', 'JAWA TENGAH', '2024-05-12', 'Meninggal', '2024-05-03 10:30:00', 'Rawat Inap',
+     'Ruang isolasi', '', '081200000001', 'Gagal napas', 'Konfirmasi'),
+    -- A kind that Rosela does not know, and no registration on that day.
+    ('-', '000003', 'A.C.', '2021-03-02', 'WNI', '', '', '', '', '', NULL, '', NULL, '', '', '', '', '', 'Jenis Lain');
+INSERT INTO diagnosa_corona VALUES
+    ('000001', 'U07.1', 'COVID-19, virus identified', 'Primer'),
+    ('000001', 'I10', 'Essential (primary) hypertension', 'Sekunder');
+
+INSERT INTO perawatan_corona VALUES
+    ('2024/05/02/000004', 'Ya', 'Ya', 'Ya', 'Ya', 'Ya', 'Tidak', 'Tidak', 'Positif', '3301010101700001',
+     3, 0, 0, 7, 0, 0, 'Ya');
+INSERT INTO inacbg_noklaim_corona VALUES ('2024/05/02/000004', 'CV-CONTOH-1'),
+    -- A claim number alone.
+    ('2024/05/02/000001', 'CV-CONTOH-2');
+
+INSERT INTO surat_keterangan_covid VALUES
+    ('SKC/2024/05/0001', '2024/05/02/000002', 'D001', 'P001', 'NON REAKTIF', 'REAKTIF', 'V', 'X',
+     '2024-05-02', '2024-05-16');

@@ -47,7 +47,7 @@ published cut-off.
 
 | Category | Forms |
 | --- | --- |
-| `screening` | 35 screenings |
+| `screening` | 36 screenings |
 | `assessment` | Medical assessment for each speciality, nursing assessment for each kind of care, risk of falls, pressure injury and suicide, pain, function, special needs, physiotherapy, speech therapy, need for social aid |
 | `monitoring` | NEWS2, PEWS, MEOWS and WHO danger signs of the newborn; observation sheets, fluid balance, glucose, transfusion, nursing notes |
 | `examination` | ECG, echocardiography, treadmill, spirometry, ultrasound, slit lamp, OCT, ENT endoscopy |
@@ -56,7 +56,7 @@ published cut-off.
 | `consent` | General, inpatient and procedure consent, refusal of advice, discharge against advice, privacy, second opinion, no resuscitation and others, 18 in all |
 | `letter` | Sick leave, health, pregnancy, drug and TB test, fit to fly, referral, birth, death and others, 17 in all |
 | `incident`, `audit`, `surveillance`, `sanitation`, `construction` | Records about the facility, 35 in all: see [quality and safety](quality.md) |
-| `care` | Education, case management, discharge planning, hand-over, delivery note, pharmacy counselling, register of tuberculosis cases, haemodialysis, rehabilitation |
+| `care` | Education, case management, discharge planning, hand-over, delivery note, pharmacy counselling, registers of tuberculosis and Covid-19 cases, care of Covid-19 patients, haemodialysis, rehabilitation |
 
 The entry and discharge criteria are a starting point: each hospital sets its own. The scores of
 Morse, Humpty Dumpty, Edmonson, Braden and MoCA-INA are recorded without the wording of the
@@ -65,6 +65,24 @@ instruments (`licensed`). The absconding risk form is not a validated scale and 
 A form without a score or rule has no conclusion; its most serious alert then stands in the lists.
 `observed_at` says when an observation was made, which may be before it was entered, but not before
 the visit nor in the future.
+
+## Covid-19
+
+Claims for Covid-19 to the Ministry of Health ended on 31 August 2023, but the disease is still
+watched: circular SR.03.01/C/1422/2025 of 23 May 2025 asks facilities to report specimen results
+through All Record Tc-19, and cases of ILI, SARI, pneumonia and Covid-19 through SKDR.
+
+- `covid19` classifies a patient by the case definitions of the WHO of 22 July 2022. Travel and
+  visits to health facilities are recorded but decide nothing.
+- `covid19_case` is the case register, filled again when something changes. **Susun laporan** has
+  counts by status, outcome, age and severity.
+- `covid19_treatment` keeps the days in each kind of room, the guarantee and claim numbers and
+  what was done with the body.
+
+Nothing is sent from Rosela yet. The RS Online guide of 27 January 2026 still asks for the data of
+patients with Covid-19, but leaves its list of variables out, and no public description of an
+interface to All Record Tc-19 or SKDR was found. Staff enter the data there and write the day in
+the case register.
 
 ## Letters and consents
 

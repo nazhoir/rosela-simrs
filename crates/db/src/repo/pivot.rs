@@ -381,7 +381,8 @@ const VISIT: &[Dimension] = &[
     coded(
         "care",
         "CASE WHEN ad.visit_id IS NOT NULL THEN 'inpatient'
-              WHEN u.kind = 'emergency' THEN 'emergency' ELSE 'outpatient' END",
+              WHEN u.kind = 'emergency' THEN 'emergency'
+              WHEN u.kind IS NOT NULL THEN 'outpatient' END",
         "unit.kind",
         &["outpatient", "emergency", "inpatient"],
     ),
@@ -939,9 +940,9 @@ pub const DATASETS: &[Dataset] = &[
     Dataset {
         code: "form_answers",
         // One line per option chosen. The questions and options come from the
-        // definition the form was filled with.
-        from: of_visit!(
-            "(SELECT r.id, r.facility_id, r.visit_id, r.signed_at, r.author_name, r.outcome,
+        // definition the form was filled with. An imported form may have no
+        // visit; the day it was made then stands for the day of the visit.
+        from: "(SELECT r.id, r.facility_id, r.visit_id, r.patient_id, r.observed_at, r.signed_at, r.author_name, r.outcome,
                      r.level, d.definition ->> 'title' AS form, i ->> 'label' AS question,
                      coalesce(o ->> 'label', CASE a WHEN 'true' THEN 'Ya' ELSE 'Tidak' END)
                          AS answer
@@ -954,8 +955,16 @@ pub const DATASETS: &[Dataset] = &[
                   ON i ? 'options' AND (a = o -> 'value' OR a @> jsonb_build_array(o -> 'value'))
               WHERE r.status = 'signed' AND r.replaced_by IS NULL
                 AND (o IS NOT NULL OR jsonb_typeof(a) = 'boolean')) fa
-             JOIN visit.visit v ON v.id = fa.visit_id"
-        ),
+             JOIN patient.patient p ON p.id = fa.patient_id
+             JOIN core.facility f ON f.id = fa.facility_id
+             LEFT JOIN visit.visit vv ON vv.id = fa.visit_id
+             CROSS JOIN LATERAL (
+                 SELECT vv.id, vv.unit_id, vv.practitioner_id, vv.payer, fa.patient_id,
+                        coalesce(vv.visit_date, (fa.observed_at AT TIME ZONE f.time_zone)::date)
+                            AS visit_date) v
+             LEFT JOIN core.unit u ON u.id = v.unit_id
+             LEFT JOIN core.employee doc ON doc.id = v.practitioner_id
+             LEFT JOIN inpatient.admission ad ON ad.visit_id = v.id",
         facility: "fa.facility_id",
         day: "(fa.signed_at AT TIME ZONE f.time_zone)::date",
         at: Some("fa.signed_at"),

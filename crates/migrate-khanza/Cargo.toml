@@ -14,6 +14,7 @@ workspace = true
 
 [dependencies]
 rosela-audit.workspace = true
+rosela-clinical-forms.workspace = true
 rosela-db.workspace = true
 rosela-domain.workspace = true
 csv.workspace = true

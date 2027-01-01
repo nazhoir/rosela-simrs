@@ -154,6 +154,7 @@ async fn the_sample_imports_once_and_a_dry_run_keeps_nothing(pool: PgPool) {
             .await
             .unwrap();
     assert_eq!(primary, "I10");
+    covid19_is_kept(&pool, &r).await;
     let audited: i64 = sqlx::query_scalar(
         "SELECT count(*) FROM audit.event WHERE action = 'migration.khanza.import'",
     )
@@ -167,11 +168,126 @@ async fn the_sample_imports_once_and_a_dry_run_keeps_nothing(pool: PgPool) {
     assert_eq!(count(&again, "patient"), (0, 3, 2));
     assert_eq!(count(&again, "visit").0, 0);
     assert_eq!(count(&again, "examination").0, 0);
+    assert_eq!(count(&again, "Covid-19 screening"), (0, 2, 1));
+    assert_eq!(count(&again, "Covid-19 case"), (0, 2, 0));
 
     // One stage alone.
     opts.stages = vec![Stage::Patients];
     let one = run(&src, &pool, &opts).await.unwrap();
     assert!(one.counts.iter().all(|c| c.entity.starts_with("patient")));
+    drop_db(&admin, &url).await;
+}
+
+/// Covid-19 records become signed forms, also those of stays that are not
+/// imported.
+async fn covid19_is_kept(pool: &PgPool, r: &rosela_migrate_khanza::ImportReport) {
+    assert_eq!(
+        count(r, "Covid-19 screening"),
+        (2, 0, 1),
+        "{:?}",
+        r.rejected
+    );
+    assert_eq!(count(r, "Covid-19 case"), (2, 0, 0), "{:?}", r.rejected);
+    assert_eq!(count(r, "Covid-19 care"), (2, 0, 0), "{:?}", r.rejected);
+    assert_eq!(count(r, "Covid-19 certificate"), (1, 0, 0));
+    let n = count(r, "Covid-19 records without an imported visit").0;
+    assert_eq!(n, 4);
+
+    type Kept = (
+        Option<Uuid>,
+        Option<String>,
+        serde_json::Value,
+        Option<String>,
+        Option<String>,
+        String,
+        String,
+    );
+    let all: Vec<Kept> = sqlx::query_as(
+        "SELECT visit_id, old_reference, answers, outcome, level, author_name,
+                to_char(signed_at AT TIME ZONE 'Asia/Jakarta', 'YYYY-MM-DD HH24:MI')
+         FROM emr.form_record r JOIN patient.patient p ON p.id = r.patient_id
+         ORDER BY form_code, p.mrn, old_reference",
+    )
+    .fetch_all(pool)
+    .await
+    .unwrap();
+    let [letter, inpatient, outpatient, died, other, claim_only, care] = all.as_slice() else {
+        panic!("{all:?}");
+    };
+    assert_eq!(letter.2["igg"], "reactive");
+    assert_eq!(letter.2["healthy"], true);
+    assert_eq!(letter.2.get("unhealthy"), None);
+
+    assert_eq!(inpatient.0, None);
+    assert_eq!(inpatient.1.as_deref(), Some("2024/05/02/000004"));
+    assert_eq!(inpatient.2["previous_visit"], "Klinik Contoh");
+    assert_eq!(inpatient.2["arrival_date"], "2024-04-25");
+    assert_eq!(
+        inpatient.3.as_deref(),
+        Some("PDP (pasien dalam pengawasan)")
+    );
+    assert_eq!(inpatient.4.as_deref(), Some("high"));
+    // The employee is not in the old list.
+    assert_eq!(inpatient.5, "Impor SIMRS-Khanza");
+
+    assert!(outpatient.0.is_some());
+    assert_eq!(outpatient.2["respiratory"], true);
+    // He did not travel, so the date the old program filled in is left out.
+    assert_eq!(outpatient.2.get("arrival_date"), None);
+    assert_eq!(outpatient.5, "Ns. Perawat Contoh");
+    assert_eq!(outpatient.6, "2024-05-02 00:00");
+
+    assert_eq!(died.3.as_deref(), Some("Meninggal"));
+    assert_eq!(died.2["case_status"], "confirmed");
+    assert_eq!(
+        died.2["diagnoses"],
+        serde_json::json!([
+            "U07.1 COVID-19, virus identified (primer)",
+            "I10 Essential (primary) hypertension (sekunder)"
+        ])
+    );
+    assert_eq!(died.6, "2024-05-03 10:30");
+    assert_eq!(other.1.as_deref(), Some("000003"));
+    assert_eq!(other.3.as_deref(), Some("Kasus dari data lama"));
+    assert_eq!(other.2["patient_kind"], "Jenis Lain");
+
+    assert_eq!(claim_only.2, serde_json::json!({"claim_no": "CV-CONTOH-2"}));
+    assert_eq!(care.2["days_total"], 10);
+    assert_eq!(care.2["body_bag"], true);
+    assert_eq!(care.2["claim_no"], "CV-CONTOH-1");
+
+    // What was imported cannot be changed afterwards.
+    let err = sqlx::query("UPDATE emr.form_record SET old_reference = 'x'")
+        .execute(pool)
+        .await
+        .unwrap_err();
+    assert!(err.to_string().contains("signed form"), "{err}");
+}
+
+/// A database from before the pandemic has none of the tables.
+#[sqlx::test(migrator = "rosela_db::MIGRATOR")]
+async fn covid19_tables_may_be_missing(pool: PgPool) {
+    let Ok(admin) = std::env::var("ROSELA_TEST_KHANZA_URL") else {
+        return;
+    };
+    let url = sample(&admin).await;
+    let db = sqlx::MySqlPool::connect(&url).await.unwrap();
+    for t in ["deteksi_dini_corona", "pasien_corona", "diagnosa_corona"] {
+        db.execute(format!("DROP TABLE {t}").as_str())
+            .await
+            .unwrap();
+    }
+    let opts = Options {
+        facility_id: facility(&pool).await,
+        apply: true,
+        stages: STAGES.to_vec(),
+    };
+    let src = source::connect(&url).await.unwrap();
+    let r = run(&src, &pool, &opts).await.unwrap();
+    assert_eq!(count(&r, "Covid-19 screening"), (0, 0, 0));
+    assert_eq!(count(&r, "Covid-19 care").0, 2);
+    let note = "no table pasien_corona, diagnosa_corona.";
+    assert!(r.notes.iter().any(|n| n.ends_with(note)), "{:?}", r.notes);
     drop_db(&admin, &url).await;
 }
 

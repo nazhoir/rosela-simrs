@@ -3070,6 +3070,7 @@ version = "0.1.0"
 dependencies = [
  "csv",
  "rosela-audit",
+ "rosela-clinical-forms",
  "rosela-db",
  "rosela-domain",
  "rust_decimal",

@@ -1,0 +1,190 @@
+{
+	"code": "covid19",
+	"title": "Deteksi dini Covid-19",
+	"category": "screening",
+	"group": "Penyakit menular",
+	"sources": [
+		{
+			"citation": "Data yang dipindahkan dari SIMRS-Khanza"
+		}
+	],
+	"sections": [
+		{
+			"title": "Gejala",
+			"items": [
+				{
+					"id": "fever",
+					"label": "Demam atau riwayat demam",
+					"kind": "yes_no",
+					"optional": true
+				},
+				{
+					"id": "respiratory",
+					"label": "Batuk, pilek atau nyeri tenggorokan",
+					"kind": "yes_no",
+					"optional": true
+				},
+				{
+					"id": "dyspnoea",
+					"label": "Sesak napas",
+					"kind": "yes_no",
+					"optional": true
+				},
+				{
+					"id": "onset_date",
+					"label": "Tanggal gejala pertama timbul",
+					"kind": "date",
+					"optional": true
+				},
+				{
+					"id": "previous_illness",
+					"label": "Riwayat penyakit",
+					"kind": "text",
+					"optional": true
+				},
+				{
+					"id": "previous_visit",
+					"label": "Pernah berobat untuk keluhan ini di",
+					"kind": "text",
+					"optional": true
+				}
+			]
+		},
+		{
+			"title": "Paparan dalam 14 hari sebelum gejala",
+			"items": [
+				{
+					"id": "travel",
+					"label": "Bepergian ke luar negeri atau daerah terjangkit",
+					"kind": "yes_no",
+					"optional": true
+				},
+				{
+					"id": "travel_area",
+					"label": "Negara atau daerah asal",
+					"kind": "text",
+					"optional": true
+				},
+				{
+					"id": "arrival_date",
+					"label": "Tanggal tiba",
+					"kind": "date",
+					"optional": true
+				},
+				{
+					"id": "contact_case",
+					"label": "Kontak erat dengan kasus konfirmasi Covid-19",
+					"kind": "yes_no",
+					"optional": true
+				},
+				{
+					"id": "contact_suspected",
+					"label": "Kontak dengan PDP",
+					"kind": "yes_no",
+					"optional": true
+				},
+				{
+					"id": "health_facility",
+					"label": "Bekerja di atau mengunjungi fasilitas kesehatan yang merawat pasien Covid-19",
+					"kind": "yes_no",
+					"optional": true
+				},
+				{
+					"id": "affected_area",
+					"label": "Riwayat perjalanan ke wilayah dengan kasus konfirmasi",
+					"kind": "yes_no",
+					"optional": true
+				},
+				{
+					"id": "animal_market",
+					"label": "Mengunjungi pasar hewan",
+					"kind": "yes_no",
+					"optional": true
+				}
+			]
+		},
+		{
+			"title": "Kesimpulan",
+			"items": [
+				{
+					"id": "old_conclusion",
+					"label": "Kesimpulan di data lama",
+					"kind": "choice",
+					"options": [
+						{
+							"value": "odp",
+							"label": "ODP"
+						},
+						{
+							"value": "pdp",
+							"label": "PDP"
+						},
+						{
+							"value": "otg",
+							"label": "OTG"
+						},
+						{
+							"value": "none",
+							"label": "Bukan ketiganya"
+						}
+					],
+					"optional": true
+				},
+				{
+					"id": "follow_up",
+					"label": "Tindak lanjut",
+					"kind": "choice",
+					"options": [
+						{
+							"value": "outpatient",
+							"label": "Rawat jalan"
+						},
+						{
+							"value": "inpatient",
+							"label": "Rawat inap"
+						},
+						{
+							"value": "referred",
+							"label": "Dirujuk"
+						}
+					],
+					"optional": true
+				}
+			]
+		}
+	],
+	"conclusions": [
+		{
+			"when": {
+				"item": "old_conclusion",
+				"is": "pdp"
+			},
+			"label": "PDP (pasien dalam pengawasan)",
+			"level": "high"
+		},
+		{
+			"when": {
+				"item": "old_conclusion",
+				"is": "odp"
+			},
+			"label": "ODP (orang dalam pemantauan)",
+			"level": "moderate"
+		},
+		{
+			"when": {
+				"item": "old_conclusion",
+				"is": "otg"
+			},
+			"label": "OTG (orang tanpa gejala)",
+			"level": "low"
+		},
+		{
+			"when": {
+				"item": "old_conclusion",
+				"is": "none"
+			},
+			"label": "Bukan ODP, PDP atau OTG",
+			"level": "normal"
+		}
+	]
+}

@@ -58198,7 +58198,6 @@
         "description": "A record in a list.",
         "required": [
           "id",
-          "visit_id",
           "form",
           "title",
           "category",
@@ -58250,6 +58249,13 @@
             "type": "string",
             "format": "date-time"
           },
+          "old_reference": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "The visit's number in the system the record was imported from."
+          },
           "outcome": {
             "type": [
               "string",
@@ -58283,8 +58289,12 @@
             "type": "string"
           },
           "visit_id": {
-            "type": "string",
-            "format": "uuid"
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid",
+            "description": "Empty when the record was imported and its visit was not."
           }
         }
       },
@@ -58664,7 +58674,6 @@
             "type": "object",
             "required": [
               "patient",
-              "unit_name",
               "visit_date",
               "age_months",
               "definition",
@@ -58742,11 +58751,15 @@
                 }
               },
               "unit_name": {
-                "type": "string"
+                "type": [
+                  "string",
+                  "null"
+                ]
               },
               "visit_date": {
                 "type": "string",
-                "format": "date"
+                "format": "date",
+                "description": "Of the visit, or the day an imported record was made."
               },
               "void_reason": {
                 "type": [
@@ -58814,14 +58827,12 @@
         "type": "object",
         "required": [
           "id",
-          "visit_id",
           "patient_id",
           "mrn",
           "patient_name",
           "sex",
           "age_years",
           "visit_date",
-          "unit_name",
           "form",
           "title",
           "author_name"
@@ -58854,6 +58865,12 @@
           "mrn": {
             "type": "string"
           },
+          "old_reference": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
           "outcome": {
             "type": [
               "string",
@@ -58881,14 +58898,20 @@
             "type": "string"
           },
           "unit_name": {
-            "type": "string"
+            "type": [
+              "string",
+              "null"
+            ]
           },
           "visit_date": {
             "type": "string",
             "format": "date"
           },
           "visit_id": {
-            "type": "string",
+            "type": [
+              "string",
+              "null"
+            ],
             "format": "uuid"
           }
         }
@@ -68249,7 +68272,6 @@
               "description": "A record in a list.",
               "required": [
                 "id",
-                "visit_id",
                 "form",
                 "title",
                 "category",
@@ -68301,6 +68323,13 @@
                   "type": "string",
                   "format": "date-time"
                 },
+                "old_reference": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "description": "The visit's number in the system the record was imported from."
+                },
                 "outcome": {
                   "type": [
                     "string",
@@ -68334,8 +68363,12 @@
                   "type": "string"
                 },
                 "visit_id": {
-                  "type": "string",
-                  "format": "uuid"
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "format": "uuid",
+                  "description": "Empty when the record was imported and its visit was not."
                 }
               }
             }

@@ -1,0 +1,279 @@
+{
+	"code": "covid19_case",
+	"title": "Register kasus Covid-19",
+	"category": "care",
+	"group": "Covid-19",
+	"series": true,
+	"sources": [
+		{
+			"citation": "Data yang dipindahkan dari SIMRS-Khanza"
+		}
+	],
+	"sections": [
+		{
+			"title": "Kasus",
+			"items": [
+				{
+					"id": "case_status",
+					"label": "Status kasus",
+					"kind": "choice",
+					"options": [
+						{
+							"value": "odp",
+							"label": "ODP"
+						},
+						{
+							"value": "pdp",
+							"label": "PDP"
+						},
+						{
+							"value": "otg",
+							"label": "OTG"
+						},
+						{
+							"value": "suspected",
+							"label": "Suspek"
+						},
+						{
+							"value": "probable",
+							"label": "Probable"
+						},
+						{
+							"value": "confirmed",
+							"label": "Konfirmasi"
+						},
+						{
+							"value": "close_contact",
+							"label": "Kontak erat"
+						},
+						{
+							"value": "discarded",
+							"label": "Discarded (bukan kasus)"
+						}
+					],
+					"optional": true
+				},
+				{
+					"id": "patient_kind",
+					"label": "Jenis pasien di data lama",
+					"kind": "text",
+					"optional": true
+				},
+				{
+					"id": "initials",
+					"label": "Inisial",
+					"kind": "text",
+					"optional": true
+				},
+				{
+					"id": "identity_no",
+					"label": "Nomor KTP atau paspor",
+					"kind": "text",
+					"optional": true
+				},
+				{
+					"id": "nationality",
+					"label": "Kewarganegaraan",
+					"kind": "text",
+					"optional": true
+				},
+				{
+					"id": "source",
+					"label": "Sumber penularan",
+					"kind": "text",
+					"optional": true
+				},
+				{
+					"id": "address",
+					"label": "Alamat",
+					"kind": "text",
+					"optional": true
+				},
+				{
+					"id": "phone",
+					"label": "Telepon",
+					"kind": "text",
+					"optional": true
+				},
+				{
+					"id": "email",
+					"label": "Email",
+					"kind": "text",
+					"optional": true
+				},
+				{
+					"id": "reported_on",
+					"label": "Tanggal dilaporkan",
+					"kind": "date",
+					"optional": true
+				}
+			]
+		},
+		{
+			"title": "Diagnosis",
+			"items": [
+				{
+					"id": "diagnoses",
+					"label": "Diagnosis",
+					"kind": "phrases",
+					"optional": true
+				}
+			]
+		},
+		{
+			"title": "Perawatan",
+			"items": [
+				{
+					"id": "admitted_on",
+					"label": "Tanggal masuk",
+					"kind": "date",
+					"optional": true
+				},
+				{
+					"id": "care",
+					"label": "Status perawatan",
+					"kind": "text",
+					"optional": true
+				},
+				{
+					"id": "isolation",
+					"label": "Status isolasi",
+					"kind": "text",
+					"optional": true
+				}
+			]
+		},
+		{
+			"title": "Hasil akhir",
+			"items": [
+				{
+					"id": "ending",
+					"label": "Status akhir",
+					"kind": "choice",
+					"options": [
+						{
+							"value": "in_care",
+							"label": "Masih dirawat atau diisolasi"
+						},
+						{
+							"value": "recovered",
+							"label": "Sembuh atau selesai isolasi"
+						},
+						{
+							"value": "against_advice",
+							"label": "Pulang atas permintaan sendiri"
+						},
+						{
+							"value": "referred",
+							"label": "Dirujuk"
+						},
+						{
+							"value": "died",
+							"label": "Meninggal"
+						}
+					],
+					"optional": true
+				},
+				{
+					"id": "old_ending",
+					"label": "Status keluar di data lama",
+					"kind": "text",
+					"optional": true
+				},
+				{
+					"id": "ended_on",
+					"label": "Tanggal keluar",
+					"kind": "date",
+					"optional": true
+				},
+				{
+					"id": "death_cause",
+					"label": "Sebab kematian",
+					"kind": "text",
+					"optional": true
+				}
+			]
+		}
+	],
+	"conclusions": [
+		{
+			"when": {
+				"item": "ending",
+				"is": "died"
+			},
+			"label": "Meninggal",
+			"level": "critical"
+		},
+		{
+			"when": {
+				"item": "case_status",
+				"is": "confirmed"
+			},
+			"label": "Konfirmasi",
+			"level": "high"
+		},
+		{
+			"when": {
+				"item": "case_status",
+				"is": "probable"
+			},
+			"label": "Probable",
+			"level": "high"
+		},
+		{
+			"when": {
+				"item": "case_status",
+				"is": "suspected"
+			},
+			"label": "Suspek",
+			"level": "moderate"
+		},
+		{
+			"when": {
+				"item": "case_status",
+				"is": "close_contact"
+			},
+			"label": "Kontak erat",
+			"level": "low"
+		},
+		{
+			"when": {
+				"item": "case_status",
+				"is": "discarded"
+			},
+			"label": "Discarded",
+			"level": "normal"
+		},
+		{
+			"when": {
+				"item": "case_status",
+				"is": "pdp"
+			},
+			"label": "PDP (pasien dalam pengawasan)",
+			"level": "high"
+		},
+		{
+			"when": {
+				"item": "case_status",
+				"is": "odp"
+			},
+			"label": "ODP (orang dalam pemantauan)",
+			"level": "moderate"
+		},
+		{
+			"when": {
+				"item": "case_status",
+				"is": "otg"
+			},
+			"label": "OTG (orang tanpa gejala)",
+			"level": "low"
+		},
+		{
+			"when": {
+				"otherwise": true
+			},
+			"label": "Kasus dari data lama",
+			"level": "moderate"
+		}
+	]
+}

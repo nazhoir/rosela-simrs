@@ -336,6 +336,66 @@ fn tuberculosis() {
     c.level(json!({"hiv": true}), Moderate);
 }
 
+/// The case definitions of the WHO, 22 July 2022.
+#[test]
+fn covid19() {
+    let c = filled("covid19", adult(40, "female"));
+    c.level(json!({}), Normal);
+    // Fever and cough, or any three symptoms.
+    c.level(json!({"fever": true}), Normal);
+    c.level(json!({"fever": true, "headache": true}), Normal);
+    c.concludes(json!({"fever": true, "cough": true}), "Suspek Covid-19");
+    let three = json!({"coryza": true, "headache": true, "fatigue": true});
+    c.concludes(three, "Suspek Covid-19");
+    c.concludes(json!({"contact_case": true}), "Suspek Covid-19");
+    c.concludes(json!({"sari": true}), "Suspek Covid-19");
+    // Travel alone is recorded and decides nothing.
+    c.level(
+        json!({"travel": true, "travel_area": "Kota Contoh", "arrival_date": "2026-01-01"}),
+        Normal,
+    );
+    c.concludes(
+        json!({"fever": true, "cough": true, "cluster": true}),
+        "Probable Covid-19",
+    );
+    // A positive NAAT is enough; a rapid test needs symptoms or contact.
+    c.concludes(json!({"naat": "positive"}), "Konfirmasi Covid-19");
+    c.concludes(json!({"antigen": "positive"}), "Suspek Covid-19");
+    c.concludes(
+        json!({"antigen": "positive", "contact_case": true}),
+        "Konfirmasi Covid-19",
+    );
+    // A negative NAAT leaves the criteria standing and says so.
+    let r = c
+        .clone()
+        .set(json!({"fever": true, "cough": true, "naat": "negative"}))
+        .run();
+    assert_eq!(r.result.conclusion.unwrap().label, "Suspek Covid-19");
+    assert_eq!(r.result.alerts.len(), 1);
+}
+
+#[test]
+fn covid19_case_and_care() {
+    let c = filled("covid19_case", adult(40, "male"));
+    c.concludes(json!({}), "Suspek");
+    c.concludes(json!({"case_status": "confirmed"}), "Konfirmasi");
+    c.concludes(
+        json!({"case_status": "confirmed", "ending": "died",
+               "died_on": "2026-01-03", "death_cause": "Gagal napas"}),
+        "Meninggal",
+    );
+    let c = filled("covid19_treatment", adult(40, "male"));
+    let r = c
+        .clone()
+        .set(json!({"days_icu_ventilator": 3, "days_negative": 7}))
+        .run();
+    assert_eq!(r.answers["days_total"], 10);
+    // What was done with the body is asked only after a death.
+    assert!(!r.asked.contains(&"body_bag"));
+    let r = c.clone().set(json!({"died": true})).run();
+    assert!(r.asked.contains(&"body_bag"));
+}
+
 #[test]
 fn blood_pressure() {
     let c = filled("hypertension", adult(50, "male"));
