@@ -86,16 +86,13 @@
 		busy = true;
 		const patient_ids = picked;
 		if (dialog === 'rule') {
-			const { error } = await api.PUT(
-				'/api/v1/facilities/{facility_id}/paper-records/retention',
-				{
-					params,
-					body: {
-						active_years: Number(years.active_years),
-						keep_years: Number(years.keep_years)
-					}
+			const { error } = await api.PUT('/api/v1/facilities/{facility_id}/paper-records/retention', {
+				params,
+				body: {
+					active_years: Number(years.active_years),
+					keep_years: Number(years.keep_years)
 				}
-			);
+			});
 			await finish(error, 'Masa simpan disimpan.');
 		} else if (dialog === 'retire') {
 			const { data, error } = await api.POST(
@@ -154,9 +151,9 @@
 		{/if}
 	{/if}
 	<p class="mt-1 text-sm text-muted-foreground">
-		Permenkes 24 Tahun 2022 pasal 39 mewajibkan data rekam medis elektronik disimpan paling singkat 25
-		tahun sejak kunjungan terakhir. Aturan itu tidak menyebut berkas kertas, jadi angkanya diatur di
-		sini.
+		Permenkes 24 Tahun 2022 pasal 39 mewajibkan data rekam medis elektronik disimpan paling singkat
+		25 tahun sejak kunjungan terakhir. Aturan itu tidak menyebut berkas kertas, jadi angkanya diatur
+		di sini.
 	</p>
 	{#if manages}
 		<div class="mt-3 flex flex-wrap gap-2">

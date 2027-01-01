@@ -141,8 +141,10 @@
 							? 'danger'
 							: r.last_move === 'returned'
 								? 'success'
-								: 'primary'}>{t(`filing.move.${r.last_move}`)}</Badge
+								: 'primary'}
 					>
+						{t(`filing.move.${r.last_move}`)}
+					</Badge>
 					<p class="text-xs text-muted-foreground">
 						{formatDateTime(r.last_at!)}, {r.last_by}
 						{#if r.prepare_minutes != null}· siap dalam {r.prepare_minutes} menit{/if}
@@ -160,16 +162,20 @@
 								size="sm"
 								variant={i === 0 ? 'default' : 'outline'}
 								disabled={busy === r.visit_id}
-								onclick={() => move(r, kind)}>{actions[kind]}</Button
+								onclick={() => move(r, kind)}
 							>
+								{actions[kind]}
+							</Button>
 						{/each}
 						{#if r.last_move}
 							<Button
 								size="sm"
 								variant="ghost"
 								disabled={busy === r.visit_id}
-								onclick={() => undo(r)}>Urungkan</Button
+								onclick={() => undo(r)}
 							>
+								Urungkan
+							</Button>
 						{/if}
 					</div>
 				{/if}

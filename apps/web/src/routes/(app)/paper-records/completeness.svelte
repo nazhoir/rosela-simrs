@@ -98,8 +98,8 @@
 		<Button variant="outline" disabled={!rows.length} onclick={save}>Unduh CSV</Button>
 	</div>
 	<p class="mb-3 text-sm text-muted-foreground">
-		Lengkap berarti ada CPPT, asesmen keperawatan dan diagnosis, ditambah triase untuk IGD dan resume
-		pulang untuk rawat inap. Asesmen medis dan prosedur ditampilkan tanpa ikut dinilai.
+		Lengkap berarti ada CPPT, asesmen keperawatan dan diagnosis, ditambah triase untuk IGD dan
+		resume pulang untuk rawat inap. Asesmen medis dan prosedur ditampilkan tanpa ikut dinilai.
 		{#if rows.length === 1000}Hanya 1.000 kunjungan pertama yang ditampilkan.{/if}
 	</p>
 	<DataTable

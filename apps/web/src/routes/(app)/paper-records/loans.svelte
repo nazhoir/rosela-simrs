@@ -147,8 +147,10 @@
 							note = '';
 							failure = null;
 							returning = l;
-						}}>Terima kembali</Button
+						}}
 					>
+						Terima kembali
+					</Button>
 				{/if}
 			</Table.Cell>
 		{/snippet}
