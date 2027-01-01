@@ -47,6 +47,7 @@ hex = "0.4"
 hmac = "0.13"
 # BPJS responses are LZ-String compressed.
 lz-str = "0.2"
+md-5 = "0.10"
 # Single sign-on (OpenID Connect, authorization code flow with PKCE).
 openidconnect = { version = "4", default-features = false, features = ["reqwest", "rustls-tls"] }
 http = "1"

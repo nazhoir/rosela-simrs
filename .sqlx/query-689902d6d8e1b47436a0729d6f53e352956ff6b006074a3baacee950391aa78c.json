@@ -1,0 +1,19 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE integration.sirs_room SET status = $3,\n                capacity = coalesce($4, capacity), occupied = coalesce($5, occupied),\n                sent_at = CASE WHEN $6::text IS NULL THEN now() ELSE sent_at END, last_error = $6\n         WHERE facility_id = $1 AND room_id = $2",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid",
+        "Text",
+        "Int4",
+        "Int4",
+        "Text"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "689902d6d8e1b47436a0729d6f53e352956ff6b006074a3baacee950391aa78c"
+}

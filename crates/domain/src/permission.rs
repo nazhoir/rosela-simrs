@@ -108,6 +108,8 @@ pub mod codes {
     pub const ER_TRIAGE: &str = "emergency.triage.record";
     pub const ER_DISPOSITION: &str = "emergency.disposition.record";
     pub const BPJS_MANAGE: &str = "integration.bpjs.manage";
+    /// Sisrute and SIRS Online.
+    pub const KEMKES_MANAGE: &str = "integration.kemkes.manage";
     pub const PCARE_MANAGE: &str = "bpjs.pcare.manage";
     pub const BPJS_PARTICIPANT_READ: &str = "bpjs.participant.read";
     pub const BPJS_SEP_MANAGE: &str = "bpjs.sep.manage";
@@ -261,6 +263,7 @@ pub mod codes {
         ER_TRIAGE,
         ER_DISPOSITION,
         BPJS_MANAGE,
+        KEMKES_MANAGE,
         PCARE_MANAGE,
         BPJS_PARTICIPANT_READ,
         BPJS_SEP_MANAGE,

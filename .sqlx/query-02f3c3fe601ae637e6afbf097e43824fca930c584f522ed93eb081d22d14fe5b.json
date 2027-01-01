@@ -1,0 +1,20 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO integration.kemkes_service\n                (facility_id, service, enabled, base_url, user_code, password, updated_by)\n         VALUES ($1, $2, $3, $4, $5, $6, $7)\n         ON CONFLICT (facility_id, service) DO UPDATE SET enabled = $3, base_url = $4,\n                user_code = $5, password = $6, updated_by = $7, updated_at = now()",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Text",
+        "Bool",
+        "Text",
+        "Text",
+        "Bytea",
+        "Uuid"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "02f3c3fe601ae637e6afbf097e43824fca930c584f522ed93eb081d22d14fe5b"
+}

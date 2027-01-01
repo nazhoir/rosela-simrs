@@ -1,0 +1,185 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT r.id AS referral_id, r.visit_id, r.direction, r.other_facility, r.diagnosis,\n                  r.reason, p.mrn, p.nik, sep.card_number AS \"card_number?\", p.full_name, p.sex,\n                  p.birth_date, p.birth_place, p.address, p.phone,\n                  e.full_name AS \"doctor_name?\", e.nik AS \"doctor_nik?\",\n                  vs.systolic AS \"systolic?\", vs.diastolic AS \"diastolic?\", vs.pulse AS \"pulse?\",\n                  vs.temperature AS \"temperature?\", vs.respiratory_rate AS \"respiratory_rate?\",\n                  n.subjective AS \"subjective?\", n.objective AS \"objective?\", n.plan AS \"plan?\",\n                  (SELECT string_agg(a.substance, ', ' ORDER BY a.substance)\n                   FROM emr.allergy a\n                   WHERE a.patient_id = p.id AND a.removed_at IS NULL) AS allergies,\n                  s.number AS \"sisrute_number?\",\n                  (s.cancelled_at IS NOT NULL) AS \"cancelled!\"\n           FROM visit.referral r\n           JOIN visit.visit v ON v.id = r.visit_id\n           JOIN patient.patient p ON p.id = v.patient_id\n           LEFT JOIN core.employee e ON e.id = v.practitioner_id\n           LEFT JOIN integration.sisrute_referral s ON s.referral_id = r.id\n           LEFT JOIN LATERAL (\n               SELECT card_number FROM integration.bpjs_sep\n               WHERE visit_id = v.id LIMIT 1) sep ON true\n           LEFT JOIN LATERAL (\n               SELECT * FROM emr.vital_sign\n               WHERE visit_id = v.id AND replaced_by IS NULL\n               ORDER BY recorded_at DESC LIMIT 1) vs ON true\n           LEFT JOIN LATERAL (\n               SELECT * FROM emr.progress_note\n               WHERE visit_id = v.id AND status = 'signed' AND replaced_by IS NULL\n               ORDER BY created_at DESC LIMIT 1) n ON true\n           WHERE r.facility_id = $1 AND r.id = $2 AND r.voided_at IS NULL",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "referral_id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 1,
+        "name": "visit_id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 2,
+        "name": "direction",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 3,
+        "name": "other_facility",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 4,
+        "name": "diagnosis",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 5,
+        "name": "reason",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 6,
+        "name": "mrn",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 7,
+        "name": "nik",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 8,
+        "name": "card_number?",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 9,
+        "name": "full_name",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 10,
+        "name": "sex",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 11,
+        "name": "birth_date",
+        "type_info": "Date"
+      },
+      {
+        "ordinal": 12,
+        "name": "birth_place",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 13,
+        "name": "address",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 14,
+        "name": "phone",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 15,
+        "name": "doctor_name?",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 16,
+        "name": "doctor_nik?",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 17,
+        "name": "systolic?",
+        "type_info": "Int2"
+      },
+      {
+        "ordinal": 18,
+        "name": "diastolic?",
+        "type_info": "Int2"
+      },
+      {
+        "ordinal": 19,
+        "name": "pulse?",
+        "type_info": "Int2"
+      },
+      {
+        "ordinal": 20,
+        "name": "temperature?",
+        "type_info": "Numeric"
+      },
+      {
+        "ordinal": 21,
+        "name": "respiratory_rate?",
+        "type_info": "Int2"
+      },
+      {
+        "ordinal": 22,
+        "name": "subjective?",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 23,
+        "name": "objective?",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 24,
+        "name": "plan?",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 25,
+        "name": "allergies",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 26,
+        "name": "sisrute_number?",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 27,
+        "name": "cancelled!",
+        "type_info": "Bool"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      true,
+      false,
+      true,
+      false,
+      false,
+      false,
+      false,
+      true,
+      true,
+      true,
+      false,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      null,
+      false,
+      null
+    ]
+  },
+  "hash": "26f3d3d13368dd0499d7f345d950af54859ec0e3c98ecc84a776814ddd564689"
+}

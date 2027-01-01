@@ -6,6 +6,7 @@
 - [Phase 3: inpatient care and hospital management, progress](phase-3.md)
 - [Pathology and microbiology: specimens, reports and the antibiogram](lab-studies.md)
 - [SATUSEHAT: connecting a facility and what is sent](satusehat.md)
+- [Sisrute and SIRS Online](kemkes.md)
 - [BPJS VClaim: connecting a facility, SEP and control letters](bpjs.md)
 - [Bank payments: virtual accounts, QRIS and reconciliation over SNAP BI](payments.md)
 - [Deposits, receivables, bills to guarantors and cashier shifts](receivables.md)
