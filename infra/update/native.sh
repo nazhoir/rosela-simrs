@@ -51,6 +51,21 @@ validate_caddyfile() {
 	)
 }
 
+# Caddy lets users in and the worker sends messages out, so neither may run
+# before the update is over, not even when the server starts again halfway.
+close() {
+	for unit in caddy rosela-worker; do
+		mkdir -p "$units/$unit.service.d"
+		printf '[Unit]\n# An update is running or has to be repaired (docs/updates.md).\nConditionPathExists=/nonexistent\n' \
+			>"$units/$unit.service.d/rosela-update.conf"
+	done
+	systemctl daemon-reload
+}
+allow() {
+	rm -f "$units/$1.service.d/rosela-update.conf"
+	systemctl daemon-reload
+}
+
 case "${1:?a verb}" in
 prepare)
 	[ -d "$ROSELA_PREFIX/bin" ] && [ -f "$ROSELA_ETC/rosela.env" ] ||
@@ -82,6 +97,7 @@ backup)
 	runuser -u postgres -- "$ROSELA_PREFIX/bin/rosela-backup" diff
 	;;
 stop)
+	close
 	# Caddy first: nobody can start something that would be cut off.
 	systemctl stop caddy
 	systemctl stop rosela.target rosela-api rosela-worker rosela-web rosela-migrate
@@ -123,16 +139,19 @@ migrate)
 	ctl upgrade
 	;;
 start-core)
-	systemctl start rosela-api rosela-web
+	# Restart: after a power cut the system may have started the old ones.
+	systemctl restart rosela-api rosela-web
 	;;
 before-open)
 	validate_caddyfile "$caddyfile"
 	;;
 open)
+	allow caddy
 	systemctl start caddy
 	;;
 background)
-	systemctl start rosela.target
+	allow rosela-worker
+	systemctl start rosela.target rosela-worker
 	# The agent itself is replaced too; this update runs in its own unit.
 	systemctl try-restart --no-block rosela-updater.service
 	;;
@@ -170,7 +189,10 @@ restore-database)
 	systemctl start rosela-backup.timer
 	;;
 start-old)
-	systemctl start rosela.target
+	systemctl restart rosela-api rosela-web
+	allow rosela-worker
+	systemctl start rosela.target rosela-worker
+	allow caddy
 	systemctl start caddy
 	# After a power cut the new agent may be the one that is running.
 	systemctl try-restart --no-block rosela-updater.service

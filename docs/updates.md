@@ -34,7 +34,8 @@ also restored to the moment after the stop (point-in-time restore with pgBackRes
 work in between, so no work is lost.
 
 The work is done by a process of its own, not by the API that is being replaced. Its state is saved
-before each step: after a power cut it goes on where it was within a minute of the server starting.
+before each step: after a power cut it goes on where it was within a minute of the server starting,
+and users stay out until it is over.
 
 ## The update agent
 
@@ -114,7 +115,13 @@ for the step that failed, solve its cause (a full disk, most likely), then:
    `infra/native/install.sh --files-only`.
 2. Restore the database to the time in `restore_target` in `update.json` next to the log:
    `infra/restore.sh --target "…"`, or `sudo rosela-restore --target "…"`.
-3. Start the rest: `docker compose up -d`, or `sudo systemctl start rosela.target caddy`.
+3. Start the rest: `docker compose up -d`, or without Docker
+
+   ```sh
+   sudo rm /etc/systemd/system/{caddy,rosela-worker}.service.d/rosela-update.conf
+   sudo systemctl daemon-reload
+   sudo systemctl start rosela.target caddy
+   ```
 
 ## Versions of the apps
 

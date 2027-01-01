@@ -157,6 +157,14 @@ export const guides: Guide[] = [
 						route: '/(app)/settings/local-server',
 						action: 'Buka Data dan cadangan',
 						perm: 'device:local'
+					},
+					{
+						id: 'admin.update',
+						title: 'Perbarui Rosela bila ada versi baru',
+						body: 'Tekan Periksa pembaruan, baca catatan rilisnya, lalu pilih kapan server berhenti. Pilih jam yang sepi: semua fasyankes di server ini berhenti beberapa menit.',
+						route: '/(app)/settings/update',
+						action: 'Buka Pembaruan sistem',
+						perm: 'core.system.update'
 					}
 				]
 			}
