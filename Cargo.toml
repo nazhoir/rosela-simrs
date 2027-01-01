@@ -26,6 +26,7 @@ rosela-local-kv = { path = "crates/local-kv" }
 rosela-migrate-khanza = { path = "crates/migrate-khanza" }
 rosela-payments-core = { path = "crates/payments-core" }
 rosela-payments-snap = { path = "crates/payments-snap" }
+rosela-release = { path = "crates/release" }
 rosela-telemetry = { path = "crates/telemetry" }
 rosela-terminology = { path = "crates/terminology" }
 rosela-worker = { path = "crates/worker" }
@@ -52,12 +53,15 @@ md-5 = "0.10"
 # Single sign-on (OpenID Connect, authorization code flow with PKCE).
 openidconnect = { version = "4", default-features = false, features = ["reqwest", "rustls-tls"] }
 http = "1"
+# Checks the signature of the release manifest (the format Tauri signs with).
+minisign-verify = "0.2"
 rand = "0.9"
 # RSA signature of the SNAP BI access token request (constant-time signing).
 ring = "0.17"
 # HTTP client of the integrations (SATUSEHAT); TLS certificates always verified.
 reqwest = { version = "0.12", default-features = false, features = ["rustls-tls", "json"] }
 redis = { version = "1.8", default-features = false, features = ["tokio-comp", "connection-manager", "streams", "aio"] }
+semver = { version = "1", features = ["serde"] }
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 sha2 = "0.11"

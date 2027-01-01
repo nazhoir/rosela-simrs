@@ -3,7 +3,13 @@
 Pushing a tag that starts with `v` runs `.github/workflows/release.yml`. It builds the server
 images (`rosela-api`, `rosela-web`, `rosela-postgres`) for GHCR and the desktop installers for
 Linux, Windows and macOS, and attaches the installers to a GitHub release for that tag. What it
-does with the release and the images depends on the kind of tag.
+does with the release and the images depends on the kind of tag. The tag's version is stamped into
+everything that is built: the API, `roselactl`, the web app and the desktop app.
+
+The run also attaches what servers and installed apps update themselves from: the server package
+without Docker (`rosela-server-...-linux-x86_64.tar.gz`), the files of the Compose installation
+(`rosela-compose-...tar.gz`) and, once the release key is set up, the signed description of the
+release (`latest.json` and `latest.json.sig`). See [The release key](#the-release-key) below.
 
 | Tag | GitHub release | Release notes | Image tags |
 | --- | --- | --- | --- |
@@ -51,14 +57,66 @@ git push origin v0.4.0
 When the workflow finishes, open the draft under **Releases**, edit the generated notes and
 publish it. The images are already tagged `:v0.4.0` and `:latest` by then.
 
+## The release key
+
+Installations only install a release that carries the project's signature. This needs one key
+pair, made once by the person who owns the project, on their own computer:
+
+```sh
+cd apps/desktop
+bunx tauri signer generate -w ~/rosela-release.key   # asks for a password
+```
+
+Keep `rosela-release.key` and its password somewhere safe, with a copy in a second place. **If
+they are lost, no installation can be updated with the button any more**: every one has to be
+updated by hand to a build with a new key. Anyone who has both can make an update that every
+installation accepts, so never commit them or send them to anyone.
+
+On GitHub, under **Settings > Secrets and variables > Actions**:
+
+| Kind | Name | Value |
+| --- | --- | --- |
+| Secret | `TAURI_SIGNING_PRIVATE_KEY` | The contents of `rosela-release.key` |
+| Secret | `TAURI_SIGNING_PRIVATE_KEY_PASSWORD` | Its password |
+| Variable | `ROSELA_UPDATE_PUBLIC_KEY` | The contents of `rosela-release.key.pub` |
+
+The public key is compiled into the builds, so a release made before these were set cannot
+update itself; the first one made afterwards has to be installed by hand.
+
+Only the `sign` job of the release workflow reads the secrets. It signs each desktop installer and
+`latest.json`, which lists the installers, the image digests and the checksums of the server
+packages, and checks the result against the public key before uploading it. Without the key the
+workflow publishes the release as before, with a warning.
+
+### Where installations download from
+
+An installation downloads without signing in, so releases and images have to be public:
+
+- **Releases.** Either this repository is public, or the releases are copied to another, public
+  repository: create one with at least a README, set the variable `ROSELA_RELEASES_REPO` to its
+  name (`owner/name`), and the secret `ROSELA_RELEASES_TOKEN` to a fine-grained token with
+  **Contents: read and write** on that repository only. The source stays private that way; only the
+  release notes and the installers are copied.
+- **Images** (Docker installations). On GitHub, open each package (`rosela-api`, `rosela-web`,
+  `rosela-postgres`) and set its visibility to public under **Package settings**. Packages stay
+  private otherwise, even when the repository is public.
+
+### Who gets which release
+
+There is no setting for this. A stable installation is only offered stable releases
+(`releases/latest`, which GitHub moves when a draft is published). An installation of a test build
+is offered the next test build or stable release, whichever is newest, through a rolling
+pre-release named `channel-beta` that the workflow makes and moves.
+
+A release that needs steps by hand on a server (a new major version of PostgreSQL, for example)
+sets `update_from` in `infra/release.json` to the oldest version that can move to it with the button.
+Older ones are then told to read the release notes instead. Set it back to `null` once it no longer
+applies.
+
 ## Notes
 
-- The desktop installers carry the version in `apps/desktop/src-tauri/tauri.conf.json`, not the
-  tag. Windows MSI only accepts a numeric pre-release part (`0.4.0-1`), so keep that file on a
-  plain version, or a numeric suffix, when tagging a beta.
-- The desktop app has no auto-updater yet. When one is added, its update feed must be read from
-  the latest stable release (`releases/latest/download/latest.json`), which never includes a
-  pre-release, so stable users are not offered beta builds.
+- Windows Installer (`.msi`) only knows numbers, so `v0.4.0-beta.3` is version `0.4.0.3` there. The app
+  itself and every other installer carry the full version.
 - A beta that turns out broken: fix it on `main` and make the next beta (`v0.4.0-beta.2`) rather than
   reusing the tag, so testers can tell the builds apart.
 - A tag that has to be redone: delete the release and the tag on GitHub, then tag again. Image

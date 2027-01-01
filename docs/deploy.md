@@ -8,7 +8,7 @@ the distribution's packages and systemd, see [deploy-native.md](deploy-native.md
 cp infra/.env.example infra/.env
 # Set POSTGRES_PASSWORD and ROSELA_DB_RUNTIME_PASSWORD (openssl rand -hex 24 each),
 # ROSELA_BACKUP_PASSPHRASE (openssl rand -base64 48) and ROSELA_DATA_KEY:
-docker run --rm --entrypoint roselactl ghcr.io/OWNER/rosela-api gen-key
+docker run --rm --entrypoint roselactl ghcr.io/nazhoir/rosela-api gen-key
 docker compose -f infra/compose.yaml --env-file infra/.env up -d
 docker compose -f infra/compose.yaml logs api | grep setup_token
 ```

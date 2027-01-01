@@ -49,7 +49,7 @@ x-rosela-env: &rosela-env
 
 services:
   postgres:
-    image: ${ROSELA_REGISTRY:-ghcr.io/OWNER}/rosela-postgres:${ROSELA_VERSION:-latest}
+    image: ${ROSELA_REGISTRY:-ghcr.io/nazhoir}/rosela-postgres:${ROSELA_VERSION:-latest}
     build: { context: .., dockerfile: infra/docker/postgres.Dockerfile }
     restart: unless-stopped
     environment:
@@ -67,7 +67,7 @@ services:
       retries: 20
 
   backup:
-    image: ${ROSELA_REGISTRY:-ghcr.io/OWNER}/rosela-postgres:${ROSELA_VERSION:-latest}
+    image: ${ROSELA_REGISTRY:-ghcr.io/nazhoir}/rosela-postgres:${ROSELA_VERSION:-latest}
     restart: unless-stopped
     user: postgres
     entrypoint: ['rosela-backup-loop']
@@ -99,7 +99,7 @@ services:
       retries: 20
 
   migrate:
-    image: ${ROSELA_REGISTRY:-ghcr.io/OWNER}/rosela-api:${ROSELA_VERSION:-latest}
+    image: ${ROSELA_REGISTRY:-ghcr.io/nazhoir}/rosela-api:${ROSELA_VERSION:-latest}
     build: { context: .., dockerfile: infra/docker/api.Dockerfile }
     command: ['migrate']
     environment:
@@ -111,7 +111,7 @@ services:
       postgres: { condition: service_healthy }
 
   api:
-    image: ${ROSELA_REGISTRY:-ghcr.io/OWNER}/rosela-api:${ROSELA_VERSION:-latest}
+    image: ${ROSELA_REGISTRY:-ghcr.io/nazhoir}/rosela-api:${ROSELA_VERSION:-latest}
     restart: unless-stopped
     command: ['serve']
     environment: *rosela-env
@@ -120,7 +120,7 @@ services:
       redis: { condition: service_healthy }
 
   worker:
-    image: ${ROSELA_REGISTRY:-ghcr.io/OWNER}/rosela-api:${ROSELA_VERSION:-latest}
+    image: ${ROSELA_REGISTRY:-ghcr.io/nazhoir}/rosela-api:${ROSELA_VERSION:-latest}
     restart: unless-stopped
     command: ['worker']
     environment: *rosela-env
@@ -129,7 +129,7 @@ services:
       redis: { condition: service_healthy }
 
   web:
-    image: ${ROSELA_REGISTRY:-ghcr.io/OWNER}/rosela-web:${ROSELA_VERSION:-latest}
+    image: ${ROSELA_REGISTRY:-ghcr.io/nazhoir}/rosela-web:${ROSELA_VERSION:-latest}
     build: { context: .., dockerfile: infra/docker/web.Dockerfile }
     restart: unless-stopped
     environment:

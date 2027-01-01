@@ -23,4 +23,4 @@ pub use error::{AppError, AppResult};
 pub use state::{App, RequestMeta};
 
 /// Version reported by the API and in update checks.
-pub const VERSION: &str = env!("CARGO_PKG_VERSION");
+pub use rosela_release::VERSION;

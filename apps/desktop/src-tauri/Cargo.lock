@@ -3060,6 +3060,12 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "68354c5c6bd36d73ff3feceb05efa59b6acb7626617f4962be322a825e61f79a"
 
 [[package]]
+name = "minisign-verify"
+version = "0.2.5"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "22f9645cb765ea72b8111f36c522475d2daa0d22c957a9826437e97534bc4e9e"
+
+[[package]]
 name = "miniz_oxide"
 version = "0.8.9"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -4429,6 +4435,7 @@ dependencies = [
  "rosela-integrations",
  "rosela-payments-core",
  "rosela-payments-snap",
+ "rosela-release",
  "rosela-telemetry",
  "rust_decimal",
  "serde",
@@ -4594,6 +4601,19 @@ dependencies = [
 ]
 
 [[package]]
+name = "rosela-release"
+version = "0.1.0"
+dependencies = [
+ "base64 0.23.1",
+ "minisign-verify",
+ "reqwest 0.12.28",
+ "semver",
+ "serde",
+ "serde_json",
+ "thiserror 2.0.24",
+]
+
+[[package]]
 name = "rosela-standalone"
 version = "0.1.0"
 dependencies = [
@@ -4622,6 +4642,7 @@ dependencies = [
 name = "rosela-telemetry"
 version = "0.1.0"
 dependencies = [
+ "semver",
  "serde",
  "serde_json",
  "utoipa",

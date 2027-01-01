@@ -5,6 +5,13 @@ FROM rust:1-bookworm AS build
 WORKDIR /src
 # Queries are checked against the committed .sqlx/ data; no database needed.
 ENV SQLX_OFFLINE=true
+# Stamped by the release workflow; empty in a build from source.
+ARG ROSELA_RELEASE_VERSION=
+ARG ROSELA_UPDATE_PUBLIC_KEY=
+ARG ROSELA_UPDATE_FEED=
+ENV ROSELA_RELEASE_VERSION=$ROSELA_RELEASE_VERSION \
+    ROSELA_UPDATE_PUBLIC_KEY=$ROSELA_UPDATE_PUBLIC_KEY \
+    ROSELA_UPDATE_FEED=$ROSELA_UPDATE_FEED
 COPY . .
 RUN cargo build --locked --release -p rosela-api -p rosela-cli
 

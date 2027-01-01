@@ -4,6 +4,9 @@
 FROM oven/bun:1 AS build
 WORKDIR /src
 COPY . .
+# Stamped by the release workflow; empty in a build from source.
+ARG ROSELA_RELEASE_VERSION=
+ENV VITE_ROSELA_VERSION=$ROSELA_RELEASE_VERSION
 RUN bun install --frozen-lockfile --filter '@rosela/web' \
  && bun run --cwd apps/web build
 

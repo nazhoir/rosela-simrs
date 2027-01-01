@@ -1,0 +1,34 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Makes a published release reachable for installations: copies it to the
+# public releases repository, when one is set, and moves the update channel of
+# the test builds (scripts/release/publish.ts). Runs when a maintainer
+# publishes a stable draft, and from release.yml for a test build. A release
+# without a signed manifest is left alone.
+name: Release published
+
+on:
+  release:
+    types: [published]
+  workflow_call:
+    inputs:
+      tag: { type: string, required: true }
+    secrets:
+      ROSELA_RELEASES_TOKEN: { required: false }
+
+permissions:
+  contents: write
+
+jobs:
+  publish:
+    # The channel release itself is not a version.
+    if: startsWith(inputs.tag || github.event.release.tag_name, 'v')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: oven-sh/setup-bun@v2
+      - run: bun scripts/release/publish.ts "$TAG"
+        env:
+          TAG: ${{ inputs.tag || github.event.release.tag_name }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          ROSELA_RELEASES_REPO: ${{ vars.ROSELA_RELEASES_REPO }}
+          ROSELA_RELEASES_TOKEN: ${{ secrets.ROSELA_RELEASES_TOKEN }}
