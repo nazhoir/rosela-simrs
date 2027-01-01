@@ -8,12 +8,14 @@
 //! - two ways to run, chosen on first start and kept on this computer
 //!   (`mode.json`): connect to the hospital's server, or the single-PC
 //!   mode, where the app runs the server and its database itself
-//!   (`local.rs`), for a small practice with one computer.
+//!   (`local.rs`), for a small practice with one computer;
+//! - updates of the app itself (`update.rs`).
 //!
 //! The web app learns the mode and the API address from
 //! `window.__ROSELA_DESKTOP__`, set before its scripts run.
 
 mod local;
+mod update;
 
 use rosela_escpos::{Printer, print, test_page};
 use serde::{Deserialize, Serialize};
@@ -201,6 +203,9 @@ fn setup(app: &mut tauri::App) -> Result<(), Box<dyn std::error::Error>> {
     let handle = app.handle().clone();
     init_logging(&handle);
     let mode = read_mode(&handle);
+    app.manage(update::Progress::default());
+    // A single-PC update is only done once its server runs.
+    update::settle(&handle, mode != Some(Mode::Local));
     exit_on_signal(handle.clone());
     let api_url = match &mode {
         Some(Mode::Local) => {
@@ -212,6 +217,8 @@ fn setup(app: &mut tauri::App) -> Result<(), Box<dyn std::error::Error>> {
         Some(Mode::Remote { server_url }) => Some(server_url.clone()),
         None => None,
     };
+    // The release's version: the workflow stamps it into tauri.conf.json.
+    let version = handle.package_info().version.to_string();
     let boot = Boot {
         mode: mode.as_ref().map(|m| match m {
             Mode::Local => "local",
@@ -219,7 +226,7 @@ fn setup(app: &mut tauri::App) -> Result<(), Box<dyn std::error::Error>> {
         }),
         api_url,
         default_server_url: option_env!("VITE_ROSELA_API_URL"),
-        version: env!("CARGO_PKG_VERSION"),
+        version: &version,
     };
     let script = format!(
         "window.__ROSELA_DESKTOP__ = Object.freeze({});",
@@ -245,6 +252,11 @@ pub fn run() {
             }
         }))
         .plugin(tauri_plugin_dialog::init())
+        .plugin(
+            tauri_plugin_updater::Builder::new()
+                .pubkey(rosela_release::PUBLIC_KEY.unwrap_or_default())
+                .build(),
+        )
         .setup(setup)
         .invoke_handler(tauri::generate_handler![
             get_printer,
@@ -259,7 +271,11 @@ pub fn run() {
             local::local_restore,
             local::local_settings,
             local::local_save_settings,
-            local::local_pick_backup_dir
+            local::local_pick_backup_dir,
+            update::app_update_status,
+            update::app_update_check,
+            update::app_update_install,
+            update::app_update_go_back
         ])
         .build(tauri::generate_context!())
         .expect("error while building Rosela-SIMRS desktop");

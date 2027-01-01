@@ -1,4 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
+import { t } from '@rosela/i18n';
+
 /**
  * The desktop app's mode and its single-PC server. The desktop shell sets
  * `window.__ROSELA_DESKTOP__` before this code runs: the mode chosen on
@@ -90,6 +92,47 @@ export const localServer = {
 		invoke()('local_save_settings', { settings }) as Promise<void>,
 	pickBackupDir: () => invoke()('local_pick_backup_dir') as Promise<string | null>
 };
+
+export type AppUpdateRecord = {
+	from: string;
+	to: string;
+	outcome: 'installing' | 'going_back' | 'done' | 'failed' | 'went_back';
+	backup: string | null;
+	error: string | null;
+};
+
+export type AppUpdateStatus = {
+	version: string;
+	/** False in a build that cannot check releases. */
+	available: boolean;
+	step: 'downloading' | 'backing_up' | 'installing' | null;
+	progress: number | null;
+	last: AppUpdateRecord | null;
+	can_go_back: boolean;
+};
+
+export type AppUpdateOffer = { version: string; page: string };
+
+/**
+ * Updates of the desktop app itself (`update.rs`). A refused call throws
+ * `{ code, detail }`; `reasonOf` gives its text.
+ */
+export const appUpdate = {
+	status: () => invoke()('app_update_status') as Promise<AppUpdateStatus>,
+	/** The server's version, when one is given, or the newest; null when up to date. */
+	check: (serverVersion: string | null) =>
+		invoke()('app_update_check', { serverVersion }) as Promise<AppUpdateOffer | null>,
+	/** Ends with a restart of the app. */
+	install: (version: string) => invoke()('app_update_install', { version }) as Promise<void>,
+	/** Puts the version before the last update back, with the data of then. */
+	goBack: () => invoke()('app_update_go_back') as Promise<void>
+};
+
+/** The text of a failed update call. */
+export function reasonOf(error: unknown): string {
+	const code = (error as { code?: unknown } | null)?.code;
+	return typeof code === 'string' ? t(`system.update.reason.${code}`) : String(error);
+}
 
 /** Readable size of a backup file. */
 export function formatSize(bytes: number): string {

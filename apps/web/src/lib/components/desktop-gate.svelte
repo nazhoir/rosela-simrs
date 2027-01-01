@@ -10,13 +10,25 @@
 	import type { Snippet } from 'svelte';
 	import { onMount } from 'svelte';
 	import Brand from '#lib/components/brand.svelte';
-	import { desktop, localServer, restartApp, type LocalStatus } from '#lib/desktop.js';
+	import {
+		appUpdate,
+		desktop,
+		localServer,
+		reasonOf,
+		restartApp,
+		type AppUpdateStatus,
+		type LocalStatus
+	} from '#lib/desktop.js';
 
 	let { children }: { children: Snippet } = $props();
 
 	const onModePage = $derived(page.url.pathname.startsWith('/desktop'));
 	let status = $state<LocalStatus | null>(null);
 	let waited = $state(0);
+	/** Set when the server does not start after an update of the app. */
+	let update = $state<AppUpdateStatus | null>(null);
+	let goingBack = $state(false);
+	let failure = $state<string | null>(null);
 
 	onMount(() => {
 		if (desktop.needsMode && !onModePage) goto(resolve('/desktop'));
@@ -29,7 +41,10 @@
 				} catch {
 					status = null;
 				}
-				if (status && status.state !== 'starting') return;
+				if (status && status.state !== 'starting') {
+					if (status.state === 'failed') update = await appUpdate.status().catch(() => null);
+					return;
+				}
 				waited += 1;
 				await new Promise((r) => setTimeout(r, 500));
 			}
@@ -39,6 +54,17 @@
 			stopped = true;
 		};
 	});
+
+	async function goBack() {
+		failure = null;
+		goingBack = true;
+		try {
+			await appUpdate.goBack();
+		} catch (e) {
+			failure = reasonOf(e);
+		}
+		goingBack = false;
+	}
 
 	const ready = $derived(!desktop.isLocal || status?.state === 'ready');
 </script>
@@ -72,8 +98,25 @@
 						<p class="text-sm text-muted-foreground">
 							Data tetap aman di {status.data_dir}. Catatan lengkap ada di folder logs di dalamnya.
 						</p>
+						{#if update?.can_go_back && update.last}
+							<Alert>
+								Ini terjadi setelah aplikasi diperbarui ke versi {update.last.to}. Anda bisa kembali
+								ke versi {update.last.from}; data dikembalikan dari cadangan yang dibuat sesaat
+								sebelum pembaruan.
+							</Alert>
+							{#if failure}<Alert tone="danger">{failure}</Alert>{/if}
+							<Button loading={goingBack} onclick={goBack}>
+								Kembali ke versi {update.last.from}
+							</Button>
+						{/if}
 						<div class="flex flex-wrap gap-2">
-							<Button onclick={() => restartApp()}>Coba lagi</Button>
+							<Button
+								variant={update?.can_go_back ? 'outline' : 'default'}
+								disabled={goingBack}
+								onclick={() => restartApp()}
+							>
+								Coba lagi
+							</Button>
 							<Button variant="outline" href={resolve('/desktop')}>Pilih cara lain</Button>
 						</div>
 					</div>

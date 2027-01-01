@@ -78,9 +78,11 @@ Without the app, `rosela-standalone` does the same from a terminal (see below):
 
 A new version of the app applies its migrations at start, after the same checks as
 `roselactl upgrade`: it refuses a database that a newer release migrated, and refuses to migrate
-when the audit log chain is broken. Back up before updating (the daily backup at the last close
-usually is that backup). Automatic app updates (the Tauri updater) need the project's update key
-and are not set up yet.
+when the audit log chain is broken.
+
+An admin updates under **Pembaruan sistem**, which backs up first and can go back to the version
+before: see [updates.md](updates.md#the-desktop-app). Installing a newer installer over the app works
+too; then make a backup yourself first.
 
 ## Building the app
 

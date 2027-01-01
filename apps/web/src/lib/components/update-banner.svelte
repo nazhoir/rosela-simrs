@@ -4,6 +4,7 @@
      is left to the user, who may be in the middle of a form. -->
 <script lang="ts">
 	import { Alert, Button } from '@rosela/ui';
+	import { resolve } from '$app/paths';
 	import { onMount } from 'svelte';
 	import { poll } from '#lib/browser.js';
 	import { formatTime } from '#lib/format.js';
@@ -27,6 +28,18 @@
 		{:else}
 			<strong>Server segera berhenti beberapa menit untuk diperbarui.</strong> Simpan pekerjaan Anda sekarang.
 		{/if}
+	</Alert>
+{:else if serverUpdate.appOffer}
+	<Alert>
+		<div class="flex flex-wrap items-center justify-between gap-3">
+			<span>
+				Server sudah memakai versi {serverUpdate.appOffer.version}. Aplikasi di komputer ini masih
+				bisa dipakai, tetapi sebaiknya ikut diperbarui.
+			</span>
+			<Button size="sm" variant="outline" href={resolve('/(app)/settings/update')}>
+				Perbarui aplikasi
+			</Button>
+		</div>
 	</Alert>
 {:else if serverUpdate.newVersion}
 	<Alert tone="success">

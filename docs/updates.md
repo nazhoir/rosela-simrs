@@ -7,6 +7,9 @@ If the new version does not work, the old one comes back with the data as it was
 Releases have to be signed and public for this: see [releasing.md](releasing.md#the-release-key).
 The scripts (`infra/upgrade.sh`, `infra/native/upgrade.sh`) keep working and need neither.
 
+The same page updates [the desktop app](#the-desktop-app), and with it the server of the single-PC
+mode.
+
 ## Who can do it
 
 The permission `core.system.update`, which only the role _Admin sistem_ has. Because an update stops
@@ -122,6 +125,29 @@ for the step that failed, solve its cause (a full disk, most likely), then:
    sudo systemctl daemon-reload
    sudo systemctl start rosela.target caddy
    ```
+
+## The desktop app
+
+The page has a second card in the desktop app. What it updates to depends on how the app runs:
+
+- **Connected to a server**, it moves to the server's version, never past it. When the server is
+  newer, a notice says so after signing in. The app keeps working until then, and a server that is
+  older than the app does too. Anyone who uses the computer can do this; the system may ask for
+  permission to install.
+- **Single-PC mode**: it moves to the newest release, which brings the server and the database changes
+  inside it. Only for the role _Admin sistem_. The server is stopped and backed up first (the backup
+  is in the list under **Data dan cadangan**).
+
+The app reads the same signed description as the servers. Tauri's updater downloads the installer and
+checks its signature, which covers the version too, and the installer has to be one that the signed
+description lists. On Windows the installer runs by itself and starts the app again; a `.deb` or
+`.rpm` asks for an administrator's password; an AppImage or a macOS app replaces itself, so it has to
+be in a folder that the user can write to.
+
+If a single-PC server does not start after an update, the app offers **Kembali ke versi …**: it
+downloads the installer of the version before, puts the backup back and installs that version. This
+needs the internet. By hand it is the same: install the old version, then restore the backup whose
+time is just before the update.
 
 ## Versions of the apps
 

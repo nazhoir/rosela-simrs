@@ -48,6 +48,19 @@ impl Local {
             }
         }
     }
+
+    /// Stops the server, when it runs, and backs the data up, for an update
+    /// of the app. The app has to start again afterwards.
+    pub async fn stop_and_back_up(&self) -> Result<BackupInfo, String> {
+        if let Some(server) = self.take_server().await {
+            server.stop().await.map_err(|e| format!("{e:#}"))?;
+        }
+        let inst = self.installation();
+        tauri::async_runtime::spawn_blocking(move || inst.backup())
+            .await
+            .map_err(|e| e.to_string())?
+            .map_err(|e| format!("{e:#}"))
+    }
 }
 
 /// The installation's folder: the app's local data folder (not the roaming
@@ -97,7 +110,10 @@ pub fn launch(app: &AppHandle) -> Result<Local, String> {
         let local = handle.state::<Local>();
         let mut phase = local.phase.lock().await;
         *phase = match started {
-            Ok(server) => Phase::Ready(Box::new(server)),
+            Ok(server) => {
+                crate::update::settle(&handle, true);
+                Phase::Ready(Box::new(server))
+            }
             Err(err) => {
                 tracing::error!(error = ?err, "single-PC server did not start");
                 Phase::Failed(format!("{err:#}"))
@@ -190,7 +206,13 @@ pub async fn local_backup_now(app: AppHandle) -> Result<BackupInfo, String> {
 /// restarts the app.
 #[tauri::command]
 pub async fn local_restore(app: AppHandle, file_name: String) -> Result<(), String> {
-    let local = local(&app)?;
+    restore_backup(&app, &file_name).await?;
+    app.restart()
+}
+
+/// Stops the server and puts a backup back. The server stays stopped.
+pub async fn restore_backup(app: &AppHandle, file_name: &str) -> Result<(), String> {
+    let local = local(app)?;
     let inst = local.installation();
     let backup = inst
         .list_backups()
@@ -204,9 +226,7 @@ pub async fn local_restore(app: AppHandle, file_name: String) -> Result<(), Stri
     tauri::async_runtime::spawn_blocking(move || inst.restore(&backup.path))
         .await
         .map_err(|e| e.to_string())?
-        // The server stays stopped; the app offers to restart.
-        .map_err(|e| format!("{e:#}"))?;
-    app.restart()
+        .map_err(|e| format!("{e:#}"))
 }
 
 #[tauri::command]
