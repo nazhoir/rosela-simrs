@@ -1053,7 +1053,11 @@ pub async fn send_report(
         );
         match followup::content(&mut tx, facility, &v, kind, order_id, &context).await? {
             followup::Content::Bundle(b) => b,
-            followup::Content::Nothing => return Ok(Outcome::Done),
+            followup::Content::Nothing => {
+                repo::drop_report(&mut tx, facility, key.0, order_id).await?;
+                tx.commit().await?;
+                return Ok(Outcome::Done);
+            }
             followup::Content::Missing(problem) => {
                 drop(tx);
                 return stop("failed", problem).await;

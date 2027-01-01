@@ -217,7 +217,7 @@ async fn claims_from_record_to_bpjs(pool: PgPool) {
             &api(&format!("tariffs/{reg}")),
             Some(
                 json!({ "name": "Administrasi rawat jalan", "amount": "25000",
-                        "claim_category": "support" }),
+                        "claim_category": "support", "kptl_code": "KP001" }),
             ),
             true,
         )
@@ -227,6 +227,7 @@ async fn claims_from_record_to_bpjs(pool: PgPool) {
         "{}",
         res.body
     );
+    assert_eq!(res.body["tariff"]["kptl_code"], "KP001");
 
     // An outpatient BPJS visit with its SEP.
     let res = admin

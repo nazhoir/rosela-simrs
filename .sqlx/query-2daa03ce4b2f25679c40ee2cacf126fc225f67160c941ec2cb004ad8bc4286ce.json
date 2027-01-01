@@ -1,0 +1,71 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT d.id AS drug_id, d.kfa_code AS \"kfa_code!\", min(i.drug_name) AS \"name!\",\n                  min(i.unit) AS \"unit!\", sum(m.quantity) AS \"quantity!\",\n                  (array_agg(m.dose ORDER BY m.given_at DESC))[1] AS \"dose!\",\n                  (array_agg(m.route ORDER BY m.given_at DESC))[1] AS \"route!\",\n                  min(m.given_at) AS \"first_at!\", max(m.given_at) AS \"last_at!\"\n           FROM emr.medication_dose m\n           JOIN pharmacy.dispense_item i ON i.id = m.dispense_item_id\n           JOIN pharmacy.drug d ON d.id = i.drug_id AND d.kfa_code IS NOT NULL\n           WHERE m.facility_id = $1 AND m.visit_id = $2 AND m.status = 'given'\n             AND m.cancelled_at IS NULL\n           GROUP BY d.id, d.kfa_code\n           ORDER BY min(m.given_at)",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "drug_id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 1,
+        "name": "kfa_code!",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 2,
+        "name": "name!",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 3,
+        "name": "unit!",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 4,
+        "name": "quantity!",
+        "type_info": "Numeric"
+      },
+      {
+        "ordinal": 5,
+        "name": "dose!",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 6,
+        "name": "route!",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 7,
+        "name": "first_at!",
+        "type_info": "Timestamptz"
+      },
+      {
+        "ordinal": 8,
+        "name": "last_at!",
+        "type_info": "Timestamptz"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false,
+      true,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null
+    ]
+  },
+  "hash": "2daa03ce4b2f25679c40ee2cacf126fc225f67160c941ec2cb004ad8bc4286ce"
+}

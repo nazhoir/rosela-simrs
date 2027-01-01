@@ -54,4 +54,7 @@ pub struct TariffInput {
     /// Where it goes in an INA-CBG claim; without one the kind of charge decides.
     #[serde(default)]
     pub claim_category: Option<TariffCategory>,
+    /// Code in KPTL, the ministry's classification of procedures and services.
+    #[serde(default)]
+    pub kptl_code: Option<String>,
 }

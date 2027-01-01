@@ -33,13 +33,14 @@ use uuid::Uuid;
 const DOCTORS: [&str; 3] = ["doctor", "specialist", "dentist"];
 
 /// The parts of a visit that go once each.
-const OF_THE_VISIT: [ReportKind; 6] = [
+const OF_THE_VISIT: [ReportKind; 7] = [
     ReportKind::Allergies,
     ReportKind::Impression,
     ReportKind::CarePlan,
     ReportKind::Coverage,
     ReportKind::Summary,
     ReportKind::Diets,
+    ReportKind::Statement,
 ];
 
 /// What became of the content of a follow-up.
@@ -79,7 +80,8 @@ pub(crate) async fn after_visit(tx: &mut Tx, facility: Uuid, v: &VisitView) -> A
     Ok(())
 }
 
-/// Queues the drugs just handed over.
+/// Queues the drugs just handed over, with the review before it and how the
+/// patient takes them.
 pub(crate) async fn dispensed(
     tx: &mut Tx,
     facility: Uuid,
@@ -87,15 +89,14 @@ pub(crate) async fn dispensed(
     visit_id: Uuid,
 ) -> AppResult<()> {
     if extended(tx, facility).await? {
-        satusehat::queue_report(
-            tx,
-            facility,
-            ReportKind::Dispense.as_str(),
-            prescription_id,
-            visit_id,
-            false,
-        )
-        .await?;
+        for kind in [
+            ReportKind::Review,
+            ReportKind::Dispense,
+            ReportKind::Statement,
+        ] {
+            let kind = kind.as_str();
+            satusehat::queue_report(tx, facility, kind, prescription_id, visit_id, false).await?;
+        }
     }
     Ok(())
 }
@@ -222,6 +223,7 @@ async fn has_content(
         ReportKind::Summary => doctors_note(tx, facility, v.id).await?.is_some(),
         ReportKind::Coverage => true,
         ReportKind::Diets => !diets(tx, facility, v.id).await?.is_empty(),
+        ReportKind::Statement => !repo::drugs_given(tx, facility, v.id).await?.is_empty(),
         _ => false,
     })
 }
@@ -272,17 +274,85 @@ async fn dispense(
     if items.is_empty() {
         return Ok(None);
     }
-    let pharmacist_ihs = match emr::employee_of_user(tx, facility, d.dispensed_by).await? {
+    Ok(Some(shape::Dispense {
+        handed_over_at: d.dispensed_at,
+        pharmacist_ihs: ihs_of(tx, facility, d.dispensed_by).await?,
+        items,
+    }))
+}
+
+/// The SATUSEHAT id of the employee behind an account, when it is known.
+async fn ihs_of(tx: &mut Tx, facility: Uuid, user: Uuid) -> AppResult<Option<String>> {
+    Ok(match emr::employee_of_user(tx, facility, user).await? {
         Some((id, ..)) => core::get_employee(tx, facility, id)
             .await?
             .and_then(|e| e.ihs_number),
         None => None,
+    })
+}
+
+async fn review(
+    tx: &mut Tx,
+    facility: Uuid,
+    prescription_id: Uuid,
+) -> AppResult<Option<shape::Review>> {
+    let Some(r) = pharmacy::review_of(tx, facility, prescription_id).await? else {
+        return Ok(None);
     };
-    Ok(Some(shape::Dispense {
-        handed_over_at: d.dispensed_at,
-        pharmacist_ihs,
-        items,
+    Ok(Some(shape::Review {
+        id: r.id,
+        reviewed_at: r.reviewed_at,
+        pharmacist_ihs: ihs_of(tx, facility, r.reviewed_by).await?,
+        note: r.note,
     }))
+}
+
+/// What the patient takes: the drugs given during a stay, or those handed
+/// over to an outpatient, who takes them at home.
+async fn taken(
+    tx: &mut Tx,
+    facility: Uuid,
+    v: &VisitView,
+    order_id: Uuid,
+    class: EncounterClass,
+) -> AppResult<Vec<shape::Taken>> {
+    if order_id == v.id {
+        return Ok(repo::drugs_given(tx, facility, v.id)
+            .await?
+            .into_iter()
+            .map(|g| shape::Taken {
+                id: format!("{}-{}", v.id, g.drug_id),
+                medication: fhir::Medication {
+                    kfa_code: g.kfa_code,
+                    name: g.name,
+                    dose: g.dose,
+                    frequency: g.route,
+                    quantity: g.quantity,
+                    unit: g.unit,
+                },
+                from: g.first_at,
+                until: Some(g.last_at),
+            })
+            .collect());
+    }
+    if class == EncounterClass::Inpatient {
+        // Each dose is recorded, so the stay itself says what was taken.
+        return Ok(Vec::new());
+    }
+    Ok(dispense(tx, facility, v, order_id)
+        .await?
+        .map(|d| {
+            d.items
+                .into_iter()
+                .map(|i| shape::Taken {
+                    id: i.id.to_string(),
+                    medication: i.medication,
+                    from: d.handed_over_at,
+                    until: None,
+                })
+                .collect()
+        })
+        .unwrap_or_default())
 }
 
 /// The MedicationRequest SATUSEHAT made for each prescribed item. They were
@@ -404,6 +474,13 @@ pub(crate) async fn content(
         ReportKind::Dispense => dispense(tx, facility, v, order_id)
             .await?
             .map(|d| shape::dispense(c, &d)),
+        ReportKind::Review => review(tx, facility, order_id)
+            .await?
+            .map(|r| shape::review(c, &r)),
+        ReportKind::Statement => {
+            let list = taken(tx, facility, v, order_id, c.class).await?;
+            (!list.is_empty()).then(|| shape::statements(c, &list))
+        }
         ReportKind::Immunization => {
             return immunization(tx, facility, v, order_id, c).await;
         }

@@ -554,3 +554,65 @@ pub async fn set_term(
     }
     Ok(())
 }
+
+/// A drug given during a visit, all its doses together.
+#[derive(Debug, Clone)]
+pub struct GivenDrug {
+    pub drug_id: Uuid,
+    pub kfa_code: String,
+    pub name: String,
+    pub unit: String,
+    pub quantity: rust_decimal::Decimal,
+    /// As written on the last dose.
+    pub dose: String,
+    pub route: String,
+    pub first_at: OffsetDateTime,
+    pub last_at: OffsetDateTime,
+}
+
+/// The drugs with a KFA code whose doses were recorded on a visit.
+pub async fn drugs_given(
+    c: &mut PgConnection,
+    facility_id: Uuid,
+    visit_id: Uuid,
+) -> sqlx::Result<Vec<GivenDrug>> {
+    sqlx::query_as!(
+        GivenDrug,
+        r#"SELECT d.id AS drug_id, d.kfa_code AS "kfa_code!", min(i.drug_name) AS "name!",
+                  min(i.unit) AS "unit!", sum(m.quantity) AS "quantity!",
+                  (array_agg(m.dose ORDER BY m.given_at DESC))[1] AS "dose!",
+                  (array_agg(m.route ORDER BY m.given_at DESC))[1] AS "route!",
+                  min(m.given_at) AS "first_at!", max(m.given_at) AS "last_at!"
+           FROM emr.medication_dose m
+           JOIN pharmacy.dispense_item i ON i.id = m.dispense_item_id
+           JOIN pharmacy.drug d ON d.id = i.drug_id AND d.kfa_code IS NOT NULL
+           WHERE m.facility_id = $1 AND m.visit_id = $2 AND m.status = 'given'
+             AND m.cancelled_at IS NULL
+           GROUP BY d.id, d.kfa_code
+           ORDER BY min(m.given_at)"#,
+        facility_id,
+        visit_id
+    )
+    .fetch_all(c)
+    .await
+}
+
+/// Takes a follow-up off the list when it turned out to say nothing, such as
+/// drugs without a KFA code.
+pub async fn drop_report(
+    c: &mut PgConnection,
+    facility_id: Uuid,
+    kind: &str,
+    order_id: Uuid,
+) -> sqlx::Result<()> {
+    sqlx::query!(
+        "DELETE FROM integration.satusehat_report
+         WHERE facility_id = $1 AND kind = $2 AND order_id = $3 AND status = 'queued'",
+        facility_id,
+        kind,
+        order_id
+    )
+    .execute(c)
+    .await?;
+    Ok(())
+}
