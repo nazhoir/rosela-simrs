@@ -10,6 +10,7 @@ pub mod cashier;
 pub mod claim;
 pub mod consultation;
 pub mod core;
+pub mod drug_claim;
 pub mod emergency;
 pub mod emr;
 pub mod envlab;

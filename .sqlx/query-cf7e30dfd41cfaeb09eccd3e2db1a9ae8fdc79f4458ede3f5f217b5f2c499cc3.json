@@ -1,0 +1,102 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT x.prescription_id, p.full_name AS patient_name, p.mrn, p.phone, x.sep_number,\n                x.claim_number, x.kind, x.repeatable, x.handed_on,\n                i.items AS \"items!\", i.unsent AS \"unsent!\", i.amount AS \"amount!\",\n                (x.handed_on + i.days) AS runs_out_on,\n                EXISTS (SELECT 1 FROM integration.drug_claim y\n                        JOIN visit.visit w ON w.id = y.visit_id\n                        WHERE y.facility_id = $1 AND w.patient_id = v.patient_id\n                          AND y.kind = x.kind AND y.handed_on > x.handed_on) AS \"repeated!\"\n         FROM integration.drug_claim x\n         JOIN visit.visit v ON v.id = x.visit_id\n         JOIN patient.patient p ON p.id = v.patient_id\n         CROSS JOIN LATERAL (\n             SELECT count(*) AS items, count(*) FILTER (WHERE ci.state <> 'sent') AS unsent,\n                    COALESCE(sum(ci.quantity * di.unit_price), 0) AS amount,\n                    max(ci.days) AS days\n             FROM integration.drug_claim_item ci\n             JOIN pharmacy.dispense_item di ON di.id = ci.dispense_item_id\n             WHERE ci.prescription_id = x.prescription_id) i\n         WHERE x.facility_id = $1 AND x.handed_on BETWEEN $2 AND $3\n         ORDER BY x.handed_on DESC, x.created_at DESC",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "prescription_id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 1,
+        "name": "patient_name",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 2,
+        "name": "mrn",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 3,
+        "name": "phone",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 4,
+        "name": "sep_number",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 5,
+        "name": "claim_number",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 6,
+        "name": "kind",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 7,
+        "name": "repeatable",
+        "type_info": "Bool"
+      },
+      {
+        "ordinal": 8,
+        "name": "handed_on",
+        "type_info": "Date"
+      },
+      {
+        "ordinal": 9,
+        "name": "items!",
+        "type_info": "Int8"
+      },
+      {
+        "ordinal": 10,
+        "name": "unsent!",
+        "type_info": "Int8"
+      },
+      {
+        "ordinal": 11,
+        "name": "amount!",
+        "type_info": "Numeric"
+      },
+      {
+        "ordinal": 12,
+        "name": "runs_out_on",
+        "type_info": "Date"
+      },
+      {
+        "ordinal": 13,
+        "name": "repeated!",
+        "type_info": "Bool"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Date",
+        "Date"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      true,
+      false,
+      false,
+      false,
+      false,
+      false,
+      null,
+      null,
+      null,
+      null,
+      null
+    ]
+  },
+  "hash": "cf7e30dfd41cfaeb09eccd3e2db1a9ae8fdc79f4458ede3f5f217b5f2c499cc3"
+}

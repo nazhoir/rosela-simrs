@@ -13,6 +13,8 @@ code_enum! {
         Pcare => "pcare",
         /// The online queue of primary care facilities.
         PrimaryQueue => "primary_queue",
+        /// Apotek Online.
+        Pharmacy => "pharmacy",
     }
 }
 
@@ -26,6 +28,7 @@ code_enum! {
         Queue => "queue",
         Primary => "primary",
         PrimaryReferences => "primary_references",
+        Pharmacy => "pharmacy",
     }
 }
 
@@ -53,6 +56,8 @@ code_enum! {
         FacilityType => "facility_type",
         Special => "special",
         Club => "club",
+        DrugKind => "drug_kind",
+        DrugClaimStatus => "drug_claim_status",
     }
 }
 
@@ -128,6 +133,18 @@ code_enum! {
         PcareClubs => "pcare_clubs",
         PrimaryQueuePolyclinics => "primary_queue_polyclinics",
         PrimaryQueueDoctors => "primary_queue_doctors",
+        PharmacyDpho => "pharmacy_dpho",
+        PharmacyDrugs => "pharmacy_drugs",
+        PharmacyPolyclinics => "pharmacy_polyclinics",
+        PharmacyFacilities => "pharmacy_facilities",
+        PharmacySpecialties => "pharmacy_specialties",
+        PharmacySettings => "pharmacy_settings",
+        PharmacySep => "pharmacy_sep",
+        PharmacyClaims => "pharmacy_claims",
+        PharmacyServices => "pharmacy_services",
+        PharmacyHistory => "pharmacy_history",
+        PharmacyBackReferrals => "pharmacy_back_referrals",
+        PharmacyPrescriptions => "pharmacy_prescriptions",
     }
 }
 
@@ -218,6 +235,18 @@ impl BpjsLookup {
             BpjsLookup::PcareClubs => (W::Pcare, G::PrimaryReferences, &[P::Club], "kelompok/club/{club}", false),
             BpjsLookup::PrimaryQueuePolyclinics => (W::PrimaryQueue, G::Queue, &[P::Date], "ref/poli/tanggal/{date}", false),
             BpjsLookup::PrimaryQueueDoctors => (W::PrimaryQueue, G::Queue, &[P::Polyclinic, P::Date], "ref/dokter/kodepoli/{polyclinic}/tanggal/{date}", false),
+            BpjsLookup::PharmacyDpho => (W::Pharmacy, G::Pharmacy, &[], "referensi/dpho", false),
+            BpjsLookup::PharmacyDrugs => (W::Pharmacy, G::Pharmacy, &[P::DrugKind, P::Date, P::Keyword], "referensi/obat/{drug_kind}/{date}/{keyword}", false),
+            BpjsLookup::PharmacyPolyclinics => (W::Pharmacy, G::Pharmacy, &[P::Keyword], "referensi/poli/{keyword}", false),
+            BpjsLookup::PharmacyFacilities => (W::Pharmacy, G::Pharmacy, &[P::Level, P::Keyword], "referensi/ppk/{level}/{keyword}", false),
+            BpjsLookup::PharmacySpecialties => (W::Pharmacy, G::Pharmacy, &[], "referensi/spesialistik", false),
+            BpjsLookup::PharmacySettings => (W::Pharmacy, G::Pharmacy, &[P::Number], "referensi/settingppk/read/{number}", false),
+            BpjsLookup::PharmacySep => (W::Pharmacy, G::Pharmacy, &[P::Number], "sep/{number}", true),
+            BpjsLookup::PharmacyClaims => (W::Pharmacy, G::Pharmacy, &[P::Month, P::Year, P::DrugKind, P::DrugClaimStatus], "monitoring/klaim/{month}/{year}/{drug_kind}/{drug_claim_status}", true),
+            BpjsLookup::PharmacyServices => (W::Pharmacy, G::Pharmacy, &[P::Number], "pelayanan/obat/daftar/{number}", true),
+            BpjsLookup::PharmacyHistory => (W::Pharmacy, G::Pharmacy, &[P::From, P::To, P::Card], "riwayatobat/{from}/{to}/{card}", true),
+            BpjsLookup::PharmacyBackReferrals => (W::Pharmacy, G::Pharmacy, &[P::Year, P::Month], "Prb/rekappeserta/tahun/{year}/bulan/{month}", true),
+            BpjsLookup::PharmacyPrescriptions => (W::Pharmacy, G::Pharmacy, &[P::DrugKind, P::From, P::To], "daftarresep", true),
         };
         Route { gateway, group, params, path, patients }
     }
@@ -231,6 +260,10 @@ mod tests {
     fn every_path_uses_its_parameters() {
         for lookup in BpjsLookup::ALL {
             let r = lookup.route();
+            if *lookup == BpjsLookup::PharmacyPrescriptions {
+                // Asked with a body.
+                continue;
+            }
             assert_eq!(
                 r.path.matches('{').count(),
                 r.params.len(),

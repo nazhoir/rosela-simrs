@@ -21,7 +21,8 @@
 		'prb',
 		'queue',
 		'primary',
-		'primary_references'
+		'primary_references',
+		'pharmacy'
 	];
 	let all = $state<Schemas['BpjsLookupInfo'][]>([]);
 	let group = $state<Schemas['LookupGroup']>('references');
@@ -50,7 +51,9 @@
 		subspecialty: '',
 		facility_type: '',
 		special: '',
-		club: '01'
+		club: '01',
+		drug_kind: '2',
+		drug_claim_status: '1'
 	});
 	const choices: Partial<Record<Schemas['LookupParam'], string[]>> = {
 		service: ['1', '2'],
@@ -59,7 +62,9 @@
 		care: ['10', '20', '50'],
 		inpatient: ['false', 'true'],
 		allergy: ['01', '02', '03'],
-		club: ['01', '02']
+		club: ['01', '02'],
+		drug_kind: ['0', '1', '2', '3'],
+		drug_claim_status: ['0', '1']
 	};
 	const inGroup = $derived(all.filter((x) => x.group === group));
 	const params = $derived(all.find((x) => x.lookup === lookup)?.params ?? []);

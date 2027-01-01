@@ -24,7 +24,7 @@
 
 	const facility_id = session.facilityId!;
 	/** Gateways that something here uses already. */
-	const used: Schemas['BpjsService'][] = ['icare', 'pcare', 'primary_queue'];
+	const used: Schemas['BpjsService'][] = ['icare', 'pcare', 'primary_queue', 'pharmacy'];
 	let services = $state<Schemas['BpjsServiceSettings'][]>([]);
 	let editing = $state<Schemas['BpjsServiceSettings'] | null>(null);
 	let failure = $state<string | null>(null);
@@ -125,6 +125,15 @@
 			drug: 'pcare_drugs',
 			procedure: 'pcare_procedures'
 		}}
+	/>
+{/if}
+
+{#if services.some((s) => s.service === 'pharmacy' && s.configured)}
+	<Codes
+		service="pharmacy"
+		title="Padanan obat Apotek Online"
+		description="Hanya obat yang punya kode yang bisa diklaim."
+		lookups={{ drug: 'pharmacy_dpho' }}
 	/>
 {/if}
 

@@ -15,6 +15,7 @@ pub mod claim;
 pub mod clinical;
 pub mod consultation;
 pub mod devices;
+pub mod drug_claim;
 pub mod emergency;
 pub mod envlab;
 pub mod events;

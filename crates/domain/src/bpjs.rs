@@ -101,6 +101,17 @@ code_enum! {
     }
 }
 
+code_enum! {
+    /// Something sent to a BPJS service after the visit it belongs to.
+    pub enum SentState {
+        Sent => "sent",
+        /// BPJS said no; its words are kept.
+        Refused => "refused",
+        /// It has no code there.
+        Unmapped => "unmapped",
+    }
+}
+
 /// One medicine of the back-referral programme.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, ToSchema)]
 pub struct BackReferralDrug {

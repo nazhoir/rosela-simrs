@@ -57,6 +57,7 @@ async fn answer_call(
         .trim_start_matches("/antrean/")
         .trim_start_matches("/icare/")
         .trim_start_matches("/pcare/")
+        .trim_start_matches("/apotek/")
         .to_owned();
     let body: Value = serde_json::from_slice(&body).unwrap_or(Value::Null);
     m.calls
@@ -207,6 +208,20 @@ async fn answer_call(
                 ..,
             ],
         ) => answer(&headers, "200", None),
+        ("POST", ["sjpresep", "v3", "insert"]) => answer(
+            &headers,
+            "200",
+            Some(json!({ "noApotik": format!("0301A0010127A{:06}", next()) })),
+        ),
+        ("POST", ["obatnonracikan" | "obatracikan", "v3", "insert"]) => {
+            answer(&headers, "200", None)
+        }
+        ("DELETE", ["hapusresep"]) => answer(&headers, "200", None),
+        ("POST", ["daftarresep"]) => answer(
+            &headers,
+            "200",
+            Some(json!([{ "NORESEP": "00001", "NAMA": "LINA CONTOH" }])),
+        ),
         _ => StatusCode::NOT_FOUND.into_response(),
     }
 }

@@ -1,0 +1,23 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO integration.drug_claim (prescription_id, facility_id, visit_id, sep_number,\n             claim_number, receipt_number, kind, repeatable, handed_on, created_by)\n         VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10)",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid",
+        "Uuid",
+        "Text",
+        "Text",
+        "Text",
+        "Text",
+        "Bool",
+        "Date",
+        "Uuid"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "4164c39cb513bc7a0a478061a1e042a13117b02904cb8af5be8d3f669a3ba725"
+}

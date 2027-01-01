@@ -42,16 +42,6 @@ impl PrimaryCare {
 }
 
 code_enum! {
-    pub enum PcareItemState {
-        Sent => "sent",
-        /// BPJS said no; its words are kept.
-        Refused => "refused",
-        /// The procedure has no PCare code.
-        Unmapped => "unmapped",
-    }
-}
-
-code_enum! {
     /// Why a case that primary care could treat is referred (TACC).
     pub enum ReferralReason {
         None => "none",
@@ -107,6 +97,55 @@ impl ActivityKind {
             ActivityKind::Both => "11",
         }
     }
+}
+
+code_enum! {
+    /// Why Apotek Online pays for a medicine besides the visit's package.
+    pub enum DrugClaimKind {
+        /// The back-referral programme (PRB).
+        BackReferral => "back_referral",
+        /// Chronic disease that is not stable yet.
+        Chronic => "chronic",
+        Chemotherapy => "chemotherapy",
+    }
+}
+
+/// Days of a chronic medicine that the package of the visit pays for; only
+/// what lasts longer is claimed.
+const PACKAGE_DAYS: i32 = 7;
+
+impl DrugClaimKind {
+    /// `KDJNSOBAT`.
+    pub fn pharmacy_code(self) -> &'static str {
+        match self {
+            DrugClaimKind::BackReferral => "1",
+            DrugClaimKind::Chronic => "2",
+            DrugClaimKind::Chemotherapy => "3",
+        }
+    }
+
+    /// How many of what was handed over are claimed, as a proposal.
+    pub fn claimed(self, handed: i32, a_day: Decimal) -> i32 {
+        match self {
+            DrugClaimKind::Chronic => {
+                let packaged = (a_day * Decimal::from(PACKAGE_DAYS)).ceil();
+                (handed - packaged.to_i32().unwrap_or(0)).max(0)
+            }
+            _ => handed,
+        }
+    }
+}
+
+/// How many days so many last, at least one.
+pub fn supply_days(quantity: i32, a_day: Decimal) -> i32 {
+    if a_day <= Decimal::ZERO {
+        return 1;
+    }
+    (Decimal::from(quantity) / a_day)
+        .ceil()
+        .to_i32()
+        .unwrap_or(1)
+        .max(1)
 }
 
 /// `kdPrognosa` for the prognosis of a note.
@@ -255,5 +294,16 @@ mod tests {
     fn a_day_is_written_backwards() {
         let d = Date::from_calendar_date(2027, time::Month::January, 5).unwrap();
         assert_eq!(pcare_day(d), "05-01-2027");
+    }
+
+    #[test]
+    fn the_package_pays_a_week_of_chronic_medicine() {
+        let a_day = Decimal::TWO;
+        assert_eq!(DrugClaimKind::Chronic.claimed(60, a_day), 46);
+        assert_eq!(DrugClaimKind::Chronic.claimed(10, a_day), 0);
+        assert_eq!(DrugClaimKind::BackReferral.claimed(60, a_day), 60);
+        assert_eq!(supply_days(46, a_day), 23);
+        assert_eq!(supply_days(5, a_day), 3);
+        assert_eq!(supply_days(5, Decimal::ZERO), 1);
     }
 }

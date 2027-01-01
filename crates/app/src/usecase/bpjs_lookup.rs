@@ -108,6 +108,8 @@ fn param(q: &BpjsLookupQuery, p: LookupParam, gateway: LookupGateway) -> AppResu
         LookupParam::Inpatient => one_of(&q.inpatient, &["true", "false"])?,
         LookupParam::Allergy => one_of(&q.allergy, &["01", "02", "03"])?,
         LookupParam::Club => one_of(&q.club, &["01", "02"])?,
+        LookupParam::DrugKind => one_of(&q.drug_kind, &["0", "1", "2", "3"])?,
+        LookupParam::DrugClaimStatus => one_of(&q.drug_claim_status, &["0", "1"])?,
         LookupParam::Specialty => segment(&text(&q.specialty, 20)?),
         LookupParam::Subspecialty => segment(&text(&q.subspecialty, 20)?),
         LookupParam::FacilityType => segment(&text(&q.facility_type, 20)?),
@@ -132,6 +134,7 @@ pub async fn ask(
             &param(q, *x, route.gateway)?,
         );
     }
+    let mut facility_code = String::new();
     let client = match route.gateway {
         LookupGateway::Vclaim => bpjs::connect(app, facility).await?.client,
         LookupGateway::Antrean => jkn::connect(app, facility).await?,
@@ -140,13 +143,34 @@ pub async fn ask(
                 .await?
                 .0
         }
+        LookupGateway::Pharmacy => {
+            let (client, code) =
+                bpjs_service::connect(app, facility, BpjsService::Pharmacy).await?;
+            facility_code = code;
+            client
+        }
         LookupGateway::PrimaryQueue => {
             bpjs_service::connect(app, facility, BpjsService::PrimaryQueue)
                 .await?
                 .0
         }
     };
-    let answer = match client.get(&path).await {
+    let asked = match lookup {
+        // The one question with a body.
+        BpjsLookup::PharmacyPrescriptions => {
+            let say = |x| param(q, x, route.gateway);
+            let body = serde_json::json!({
+                "kdppk": facility_code,
+                "KdJnsObat": say(LookupParam::DrugKind)?,
+                "JnsTgl": "TGLPELSJP",
+                "TglMulai": format!("{} 00:00:00", say(LookupParam::From)?),
+                "TglAkhir": format!("{} 23:59:59", say(LookupParam::To)?),
+            });
+            client.post(&path, &body).await
+        }
+        _ => client.get(&path).await,
+    };
+    let answer = match asked {
         Ok(v) => v,
         Err(e) if bpjs::not_found(&e) => Value::Null,
         Err(e) => return Err(bpjs::upstream(e)),

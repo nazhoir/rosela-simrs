@@ -5360,6 +5360,78 @@
         }
       }
     },
+    "/api/v1/facilities/{facility_id}/bpjs/drug-claims": {
+      "get": {
+        "tags": [
+          "bpjs"
+        ],
+        "summary": "Claims by the day of the handover, with when the medicines run out",
+        "operationId": "listDrugClaims",
+        "parameters": [
+          {
+            "name": "facility_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "from",
+            "in": "query",
+            "description": "First day (`YYYY-MM-DD`); the first of this month by default.",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          },
+          {
+            "name": "to",
+            "in": "query",
+            "description": "Last day (`YYYY-MM-DD`); today by default.",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/List_DrugClaimEntry"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/facilities/{facility_id}/bpjs/letters/{letter_id}/delete": {
       "post": {
         "tags": [
@@ -5679,6 +5751,24 @@
           {
             "name": "special",
             "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "drug_kind",
+            "in": "query",
+            "description": "Apotek Online: 1 back-referral programme, 2 chronic, 3 chemotherapy;\n0 for all where BPJS allows it.",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "drug_claim_status",
+            "in": "query",
+            "description": "Apotek Online: 0 not verified, 1 verified.",
             "required": false,
             "schema": {
               "type": "string"
@@ -24536,6 +24626,227 @@
             }
           },
           "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/facilities/{facility_id}/pharmacy/prescriptions/{prescription_id}/bpjs-claim": {
+      "get": {
+        "tags": [
+          "bpjs"
+        ],
+        "summary": "The prescription at Apotek Online",
+        "operationId": "getDrugClaim",
+        "parameters": [
+          {
+            "name": "facility_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "prescription_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PrescriptionClaim"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "bpjs"
+        ],
+        "summary": "Claims the medicines handed over, or sends again what is missing",
+        "operationId": "sendDrugClaim",
+        "parameters": [
+          {
+            "name": "facility_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "prescription_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DrugClaimInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PrescriptionClaim"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/facilities/{facility_id}/pharmacy/prescriptions/{prescription_id}/bpjs-claim/delete": {
+      "post": {
+        "tags": [
+          "bpjs"
+        ],
+        "summary": "Deletes the claim at Apotek Online and here",
+        "operationId": "deleteDrugClaim",
+        "parameters": [
+          {
+            "name": "facility_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "prescription_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SepDeleteInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PrescriptionClaim"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "422": {
             "description": "",
             "content": {
               "application/json": {
@@ -43614,7 +43925,19 @@
           "pcare_blood_facilities",
           "pcare_clubs",
           "primary_queue_polyclinics",
-          "primary_queue_doctors"
+          "primary_queue_doctors",
+          "pharmacy_dpho",
+          "pharmacy_drugs",
+          "pharmacy_polyclinics",
+          "pharmacy_facilities",
+          "pharmacy_specialties",
+          "pharmacy_settings",
+          "pharmacy_sep",
+          "pharmacy_claims",
+          "pharmacy_services",
+          "pharmacy_history",
+          "pharmacy_back_referrals",
+          "pharmacy_prescriptions"
         ]
       },
       "BpjsLookupInfo": {
@@ -45203,6 +45526,48 @@
           },
           "total": {
             "type": "string"
+          }
+        }
+      },
+      "ClaimableMedicine": {
+        "type": "object",
+        "description": "A medicine handed over that could be claimed.",
+        "required": [
+          "id",
+          "name",
+          "quantity",
+          "a_day",
+          "chronic_quantity"
+        ],
+        "properties": {
+          "a_day": {
+            "type": "string",
+            "description": "How many a day, read from the prescription.",
+            "example": "3"
+          },
+          "chronic_quantity": {
+            "type": "integer",
+            "format": "int32",
+            "description": "How many to claim as chronic medicine; the package pays the first\nweek."
+          },
+          "code": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Its code at Apotek Online."
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "description": "The item handed over."
+          },
+          "name": {
+            "type": "string"
+          },
+          "quantity": {
+            "type": "integer",
+            "format": "int32"
           }
         }
       },
@@ -48506,6 +48871,200 @@
             "type": "string"
           }
         }
+      },
+      "DrugClaim": {
+        "type": "object",
+        "required": [
+          "claim_number",
+          "receipt_number",
+          "kind",
+          "repeatable",
+          "items"
+        ],
+        "properties": {
+          "claim_number": {
+            "type": "string"
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DrugClaimItem"
+            }
+          },
+          "kind": {
+            "$ref": "#/components/schemas/DrugClaimKind"
+          },
+          "receipt_number": {
+            "type": "string"
+          },
+          "repeatable": {
+            "type": "boolean"
+          }
+        }
+      },
+      "DrugClaimEntry": {
+        "type": "object",
+        "description": "A claim in the list.",
+        "required": [
+          "prescription_id",
+          "patient_name",
+          "mrn",
+          "sep_number",
+          "claim_number",
+          "kind",
+          "repeatable",
+          "handed_on",
+          "items",
+          "unsent",
+          "amount",
+          "repeated"
+        ],
+        "properties": {
+          "amount": {
+            "type": "string",
+            "description": "At the pharmacy's own prices.",
+            "example": "150000.00"
+          },
+          "claim_number": {
+            "type": "string"
+          },
+          "handed_on": {
+            "type": "string",
+            "format": "date"
+          },
+          "items": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "kind": {
+            "$ref": "#/components/schemas/DrugClaimKind"
+          },
+          "mrn": {
+            "type": "string"
+          },
+          "patient_name": {
+            "type": "string"
+          },
+          "phone": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "prescription_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "repeatable": {
+            "type": "boolean"
+          },
+          "repeated": {
+            "type": "boolean",
+            "description": "The patient has a later claim of the same kind."
+          },
+          "runs_out_on": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date"
+          },
+          "sep_number": {
+            "type": "string"
+          },
+          "unsent": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Items BPJS does not have yet."
+          }
+        }
+      },
+      "DrugClaimInput": {
+        "type": "object",
+        "required": [
+          "kind",
+          "repeatable",
+          "items"
+        ],
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DrugClaimItemInput"
+            }
+          },
+          "kind": {
+            "$ref": "#/components/schemas/DrugClaimKind"
+          },
+          "repeatable": {
+            "type": "boolean",
+            "description": "May be handed over again without a new prescription (iterasi)."
+          }
+        }
+      },
+      "DrugClaimItem": {
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "quantity",
+          "days",
+          "state"
+        ],
+        "properties": {
+          "days": {
+            "type": "integer",
+            "format": "int32",
+            "description": "How many days it lasts."
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "message": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "What BPJS said when it refused."
+          },
+          "name": {
+            "type": "string"
+          },
+          "quantity": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "state": {
+            "$ref": "#/components/schemas/SentState"
+          }
+        }
+      },
+      "DrugClaimItemInput": {
+        "type": "object",
+        "required": [
+          "id",
+          "quantity"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "quantity": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
+      },
+      "DrugClaimKind": {
+        "type": "string",
+        "description": "Why Apotek Online pays for a medicine besides the visit's package.",
+        "enum": [
+          "back_referral",
+          "chronic",
+          "chemotherapy"
+        ]
       },
       "DrugClass": {
         "type": "string",
@@ -58864,6 +59423,95 @@
           }
         }
       },
+      "List_DrugClaimEntry": {
+        "type": "object",
+        "description": "Wrapper for list responses, leaving room for a cursor later.",
+        "required": [
+          "items"
+        ],
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "description": "A claim in the list.",
+              "required": [
+                "prescription_id",
+                "patient_name",
+                "mrn",
+                "sep_number",
+                "claim_number",
+                "kind",
+                "repeatable",
+                "handed_on",
+                "items",
+                "unsent",
+                "amount",
+                "repeated"
+              ],
+              "properties": {
+                "amount": {
+                  "type": "string",
+                  "description": "At the pharmacy's own prices.",
+                  "example": "150000.00"
+                },
+                "claim_number": {
+                  "type": "string"
+                },
+                "handed_on": {
+                  "type": "string",
+                  "format": "date"
+                },
+                "items": {
+                  "type": "integer",
+                  "format": "int64"
+                },
+                "kind": {
+                  "$ref": "#/components/schemas/DrugClaimKind"
+                },
+                "mrn": {
+                  "type": "string"
+                },
+                "patient_name": {
+                  "type": "string"
+                },
+                "phone": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "prescription_id": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "repeatable": {
+                  "type": "boolean"
+                },
+                "repeated": {
+                  "type": "boolean",
+                  "description": "The patient has a later claim of the same kind."
+                },
+                "runs_out_on": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "format": "date"
+                },
+                "sep_number": {
+                  "type": "string"
+                },
+                "unsent": {
+                  "type": "integer",
+                  "format": "int64",
+                  "description": "Items BPJS does not have yet."
+                }
+              }
+            }
+          }
+        }
+      },
       "List_EmergencyVisit": {
         "type": "object",
         "description": "Wrapper for list responses, leaving room for a cursor later.",
@@ -66350,7 +66998,8 @@
           "references",
           "queue",
           "primary",
-          "primary_references"
+          "primary_references",
+          "pharmacy"
         ]
       },
       "LookupParam": {
@@ -66377,7 +67026,9 @@
           "subspecialty",
           "facility_type",
           "special",
-          "club"
+          "club",
+          "drug_kind",
+          "drug_claim_status"
         ]
       },
       "MappedKind": {
@@ -70200,17 +70851,9 @@
             "type": "string"
           },
           "state": {
-            "$ref": "#/components/schemas/PcareItemState"
+            "$ref": "#/components/schemas/SentState"
           }
         }
-      },
-      "PcareItemState": {
-        "type": "string",
-        "enum": [
-          "sent",
-          "refused",
-          "unmapped"
-        ]
       },
       "PcareParticipant": {
         "type": "object",
@@ -71793,6 +72436,36 @@
           "visit_id": {
             "type": "string",
             "format": "uuid"
+          }
+        }
+      },
+      "PrescriptionClaim": {
+        "type": "object",
+        "description": "A prescription at Apotek Online.",
+        "required": [
+          "available",
+          "medicines"
+        ],
+        "properties": {
+          "available": {
+            "type": "boolean",
+            "description": "The facility uses Apotek Online and the medicines of this visit with\na SEP were handed over."
+          },
+          "claim": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/DrugClaim"
+              }
+            ]
+          },
+          "medicines": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ClaimableMedicine"
+            }
           }
         }
       },
@@ -75495,6 +76168,15 @@
             "format": "date-time"
           }
         }
+      },
+      "SentState": {
+        "type": "string",
+        "description": "Something sent to a BPJS service after the visit it belongs to.",
+        "enum": [
+          "sent",
+          "refused",
+          "unmapped"
+        ]
       },
       "Sep": {
         "type": "object",

@@ -182,6 +182,28 @@ Codes are in `integration.bpjs_code`, visits in `integration.pcare_visit`. Paths
 follow the PCare catalogue as bridging applications use it and were checked only against a mock
 server.
 
+## Apotek Online
+
+Medicines BPJS pays for besides the package of a visit are claimed at Apotek Online. Set it in
+**Layanan BPJS lain** (address, user key and the pharmacy's own code) and give the drugs their
+codes in **Padanan obat Apotek Online**.
+
+- Once a prescription of a visit with a SEP is handed over, **Klaim obat** on the pharmacy page
+  registers it (`sjpresep/v3/insert`) with the kind of claim: chronic, back-referral programme or
+  chemotherapy, and whether it may be repeated without a new prescription (iterasi).
+- Then each medicine is sent (`obatnonracikan/v3/insert`, or `obatracikan/v3/insert` for a part of a
+  compounded one) with how many are claimed and how many days they last. For chronic medicine
+  Rosela proposes what is left after seven days, which the package pays; the pharmacist can change
+  it, but not above what was handed over.
+- A medicine without a code is not sent and is shown as such; **Kirim obat yang belum** sends what
+  BPJS does not have yet. Deleting a claim (`hapusresep`) leaves the handover as it is.
+- **Klaim obat BPJS** lists claims by the day of the handover, with their value at the pharmacy's
+  own prices and the day the medicines run out. **Menunggu iterasi** shows repeatable ones the
+  patient has not come back for, the most urgent first.
+
+Paths and field names follow the Apotek Online catalogue as bridging applications use it and were
+checked only against a mock server.
+
 ## INA-CBG claims (E-Klaim)
 
 Claims are grouped with the hospital's own E-Klaim installation (the INA-CBG grouper from the

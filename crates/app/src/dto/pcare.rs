@@ -2,9 +2,8 @@
 //! PCare, for primary care facilities.
 
 use super::iso_date;
-use rosela_domain::pcare::{
-    ActivityKind, ClubKind, Examination, MappedKind, PcareItemState, PrimaryCare,
-};
+use rosela_domain::bpjs::SentState;
+use rosela_domain::pcare::{ActivityKind, ClubKind, Examination, MappedKind, PrimaryCare};
 use rust_decimal::Decimal;
 use serde::{Deserialize, Serialize};
 use time::{Date, OffsetDateTime};
@@ -55,7 +54,7 @@ pub struct PcareRegistration {
 pub struct PcareItem {
     pub kind: MappedKind,
     pub name: String,
-    pub state: PcareItemState,
+    pub state: SentState,
     /// What BPJS said when it refused.
     pub message: Option<String>,
 }

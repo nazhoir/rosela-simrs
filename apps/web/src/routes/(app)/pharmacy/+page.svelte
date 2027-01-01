@@ -20,6 +20,7 @@
 	} from '@rosela/ui';
 	import { resolve } from '$app/paths';
 	import { api } from '#lib/api.js';
+	import DrugClaim from '#lib/components/drug-claim.svelte';
 	import FormActions from '#lib/components/form-actions.svelte';
 	import FormError from '#lib/components/form-error.svelte';
 	import StatusFilter from '#lib/components/status-filter.svelte';
@@ -446,6 +447,11 @@
 						</Button>
 					</div>
 				</Card>
+				{#if canDispense}
+					{#key rx.entry.prescription_id}
+						<DrugClaim prescriptionId={rx.entry.prescription_id} />
+					{/key}
+				{/if}
 			{/if}
 		{:else}
 			<Empty.Root class="border bg-card print:hidden">

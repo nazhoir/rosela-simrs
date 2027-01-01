@@ -1,0 +1,65 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT prescription_id, visit_id, sep_number, claim_number, receipt_number, kind,\n                repeatable, handed_on\n         FROM integration.drug_claim WHERE facility_id = $1 AND prescription_id = $2",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "prescription_id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 1,
+        "name": "visit_id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 2,
+        "name": "sep_number",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 3,
+        "name": "claim_number",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 4,
+        "name": "receipt_number",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 5,
+        "name": "kind",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 6,
+        "name": "repeatable",
+        "type_info": "Bool"
+      },
+      {
+        "ordinal": 7,
+        "name": "handed_on",
+        "type_info": "Date"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false
+    ]
+  },
+  "hash": "327bd8df25bcc2d502fad23d83df57e145a894d94b4ae9b22fad105d5da4d4cc"
+}

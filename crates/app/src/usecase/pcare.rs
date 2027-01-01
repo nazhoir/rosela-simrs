@@ -19,12 +19,11 @@ use rosela_auth::authz::Principal;
 use rosela_db::repo::emr::{self, NoteRow, VitalSignRow};
 use rosela_db::repo::pcare::{self as repo, PcareItemRow, PcareVisitRow};
 use rosela_db::repo::{bpjs as settings, core, visit as visits};
-use rosela_domain::bpjs::{BpjsService, check_card};
+use rosela_domain::bpjs::{BpjsService, SentState, check_card};
 use rosela_domain::emr::Prognosis;
 use rosela_domain::ids::FacilityId;
 use rosela_domain::pcare::{
-    Examination, MappedKind, PcareItemState, PcareReferral, PrimaryCare, pcare_day, prognosis_code,
-    signa,
+    Examination, MappedKind, PcareReferral, PrimaryCare, pcare_day, prognosis_code, signa,
 };
 use rosela_domain::permission::codes;
 use rosela_domain::visit::VisitStatus;
@@ -81,7 +80,7 @@ async fn state_in(
             Some(PcareItem {
                 kind: MappedKind::parse(&i.kind)?,
                 name: i.name,
-                state: PcareItemState::parse(&i.state)?,
+                state: SentState::parse(&i.state)?,
                 message: i.message,
             })
         })
@@ -526,15 +525,13 @@ async fn send_items(
             _ => ("obat/kunjungan", "kdObatSK"),
         };
         let (state, number, message) = match &w.body {
-            None => (PcareItemState::Unmapped, None, None),
+            None => (SentState::Unmapped, None, None),
             Some(body) => match client.post(path, body).await.map_err(upstream) {
                 Ok(answer) => match created(&answer, field) {
-                    Some(n) => (PcareItemState::Sent, Some(n), None),
-                    None => (PcareItemState::Refused, None, None),
+                    Some(n) => (SentState::Sent, Some(n), None),
+                    None => (SentState::Refused, None, None),
                 },
-                Err(AppError::Refused { message, .. }) => {
-                    (PcareItemState::Refused, None, Some(message))
-                }
+                Err(AppError::Refused { message, .. }) => (SentState::Refused, None, Some(message)),
                 // The gateway is gone: the rest waits for the next try.
                 Err(e) => return Err(e),
             },

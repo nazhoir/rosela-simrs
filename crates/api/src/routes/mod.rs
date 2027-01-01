@@ -12,6 +12,7 @@ pub mod claim;
 pub mod clinical;
 pub mod consultation;
 pub mod devices;
+pub mod drug_claim;
 pub mod emergency;
 pub mod envlab;
 pub mod events;
@@ -92,6 +93,7 @@ pub fn v1() -> Router<App> {
         claim::routes(),
         clinical::routes(),
         devices::routes(),
+        drug_claim::routes(),
         emergency::routes(),
         events::routes(),
         facilities::routes(),
