@@ -490,7 +490,7 @@ pub fn capability(app: &App) -> FhirResult<Value> {
         "status": "active",
         "date": OffsetDateTime::now_utc().date().to_string(),
         "kind": "instance",
-        "software": { "name": "Rosela-SIMRS", "version": env!("CARGO_PKG_VERSION") },
+        "software": { "name": "Rosela-SIMRS", "version": crate::VERSION },
         "implementation": { "description": "Rosela-SIMRS FHIR API", "url": base },
         "fhirVersion": "4.0.1",
         "format": ["json"],

@@ -108,7 +108,7 @@ pub async fn upgrade(config: &Config, dry_run: bool) -> anyhow::Result<UpgradeRe
     };
     drop(conn);
     let mut report = UpgradeReport {
-        version: env!("CARGO_PKG_VERSION"),
+        version: crate::VERSION,
         pending,
         audit_events,
         applied: false,

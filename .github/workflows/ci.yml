@@ -199,6 +199,8 @@ jobs:
         run: bun scripts/check-boundaries.ts
       - name: Every error code has Indonesian text
         run: bun scripts/check-i18n.ts
+      - name: Release scripts
+        run: bun test scripts/release
 
   desktop:
     needs: changes

@@ -114,16 +114,15 @@ pub fn facility_ref(installation_id: Uuid, facility_id: Uuid) -> Uuid {
     Uuid::new_v5(&installation_id, facility_id.as_bytes())
 }
 
-/// True when `latest` is a newer `major.minor.patch` than `current`.
+/// True when `latest` is a newer version than `current`, by SemVer: a test
+/// build (`0.2.0-beta.1`) comes before its release (`0.2.0`).
 pub fn is_newer(latest: &str, current: &str) -> bool {
-    fn parts(v: &str) -> Option<(u64, u64, u64)> {
-        let core = v.trim().trim_start_matches('v');
-        let core = core.split(['-', '+']).next()?;
-        let mut it = core.split('.').map(|p| p.parse::<u64>().ok());
-        Some((it.next()??, it.next()??, it.next()??))
-    }
-    match (parts(latest), parts(current)) {
-        (Some(l), Some(c)) => l > c,
+    let parse = |v: &str| {
+        let v = v.trim();
+        semver::Version::parse(v.strip_prefix('v').unwrap_or(v)).ok()
+    };
+    match (parse(latest), parse(current)) {
+        (Some(latest), Some(current)) => latest > current,
         _ => false,
     }
 }
@@ -343,6 +342,9 @@ mod tests {
         assert!(is_newer("0.2.0", "0.1.9"));
         assert!(is_newer("v1.0.0", "0.9.0-rc.1"));
         assert!(!is_newer("0.1.0", "0.1.0"));
+        assert!(is_newer("0.2.0", "0.2.0-beta.2"));
+        assert!(is_newer("0.2.0-beta.10", "0.2.0-beta.9"));
+        assert!(!is_newer("0.2.0-beta.1", "0.2.0"));
         assert!(!is_newer("garbage", "0.1.0"));
         let i = Uuid::from_u128(1);
         let f = Uuid::from_u128(2);

@@ -21,6 +21,7 @@
 	import { desktop } from '#lib/desktop.js';
 	import { device } from '#lib/device.js';
 	import { session } from '#lib/session.svelte.js';
+	import { appVersion } from '#lib/version.js';
 
 	let { children } = $props();
 
@@ -525,7 +526,7 @@
 				</nav>
 			</Sidebar.Content>
 			<Sidebar.Footer class="border-t border-sidebar-border px-4 py-3">
-				<p class="text-xs text-muted-foreground">Rosela-SIMRS 0.1</p>
+				<p class="text-xs text-muted-foreground">Rosela-SIMRS {appVersion}</p>
 			</Sidebar.Footer>
 		</Sidebar.Root>
 

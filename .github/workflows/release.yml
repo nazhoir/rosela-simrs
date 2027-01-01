@@ -10,6 +10,10 @@
 # keeps pointing at the last stable release. A stable tag (v0.4.0) still
 # creates a draft release for the maintainer to write and publish, and moves
 # `latest`. See docs/releasing.md.
+#
+# The tag's version is stamped into everything that is built. The last job
+# signs the release, so that installations can update themselves to it; it is
+# the only job that sees the signing key.
 name: Release
 
 on:
@@ -20,17 +24,29 @@ permissions:
   contents: write
   packages: write
 
+env:
+  # Compiled into the builds: how they check a release, and where they look
+  # for one. Repository variables; see "The update button" in docs/releasing.md.
+  ROSELA_UPDATE_PUBLIC_KEY: ${{ vars.ROSELA_UPDATE_PUBLIC_KEY }}
+  ROSELA_UPDATE_FEED: https://github.com/${{ vars.ROSELA_RELEASES_REPO || github.repository }}/releases
+
 jobs:
   release:
     runs-on: ubuntu-latest
     outputs:
       id: ${{ steps.create.outputs.id }}
       prerelease: ${{ steps.kind.outputs.prerelease }}
+      version: ${{ steps.kind.outputs.version }}
     steps:
       - id: kind
         env:
           TAG: ${{ github.ref_name }}
         run: |
+          if ! [[ "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.-]+)?$ ]]; then
+            echo "$TAG is not a version such as v0.4.0 or v0.4.0-beta.1" >&2
+            exit 1
+          fi
+          echo "version=${TAG#v}" >> "$GITHUB_OUTPUT"
           if [[ "$TAG" == *-* ]]; then
             echo "prerelease=true" >> "$GITHUB_OUTPUT"
           else
@@ -90,16 +106,53 @@ jobs:
           registry: ghcr.io
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
-      - uses: docker/build-push-action@v7
+      - id: build
+        uses: docker/build-push-action@v7
         with:
           context: .
           file: infra/docker/${{ matrix.image }}.Dockerfile
+          build-args: |
+            ROSELA_RELEASE_VERSION=${{ needs.release.outputs.version }}
+            ROSELA_UPDATE_PUBLIC_KEY=${{ env.ROSELA_UPDATE_PUBLIC_KEY }}
+            ROSELA_UPDATE_FEED=${{ env.ROSELA_UPDATE_FEED }}
           platforms: linux/amd64,linux/arm64
           push: true
           # `latest` only for a stable tag; the empty line for a pre-release is ignored.
           tags: |
             ghcr.io/${{ github.repository_owner }}/rosela-${{ matrix.image }}:${{ github.ref_name }}
             ${{ needs.release.outputs.prerelease == 'false' && format('ghcr.io/{0}/rosela-{1}:latest', github.repository_owner, matrix.image) || '' }}
+      # The signed manifest names the images by digest.
+      - env:
+          DIGEST: ${{ steps.build.outputs.digest }}
+        run: echo "$DIGEST" > "rosela-${{ matrix.image }}"
+      - uses: actions/upload-artifact@v7
+        with:
+          name: digest-${{ matrix.image }}
+          path: rosela-${{ matrix.image }}
+          retention-days: 7
+
+  # What servers download: the package for a server without Docker (built on
+  # the oldest supported C library) and the files of the Compose installation.
+  server:
+    needs: release
+    runs-on: ubuntu-22.04
+    env:
+      VERSION: ${{ needs.release.outputs.version }}
+      ROSELA_RELEASE_VERSION: ${{ needs.release.outputs.version }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: oven-sh/setup-bun@v2
+      - run: infra/native/build.sh
+      - run: |
+          name="rosela-server-$VERSION-linux-x86_64"
+          tar --owner=0 --group=0 --transform "s,^,$name/," -czf "$name.tar.gz" \
+            dist/rosela infra LICENSE NOTICE
+          tar --owner=0 --group=0 --exclude=infra/native -czf "rosela-compose-$VERSION.tar.gz" infra
+      - env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: ${{ github.ref_name }}
+        run: gh release upload "$TAG" --clobber rosela-server-*.tar.gz rosela-compose-*.tar.gz
 
   desktop:
     needs: release
@@ -122,15 +175,93 @@ jobs:
       - run: bun run fetch-postgres
         working-directory: apps/desktop
         shell: bash
-      # Code signing (Windows certificate, Apple notarisation) and the Tauri
-      # updater key are configured as repository secrets before the first release.
+      # The app's version is the tag's.
+      - run: bun scripts/release/stamp.ts "$TAG"
+        shell: bash
+        env:
+          TAG: ${{ github.ref_name }}
+      # Code signing (Windows certificate, Apple notarisation) is configured as
+      # repository secrets before the first stable release.
       # The installers go to the release made above, draft or pre-release alike.
       - uses: tauri-apps/tauri-action@v0
         env:
           SQLX_OFFLINE: 'true'
+          ROSELA_RELEASE_VERSION: ${{ needs.release.outputs.version }}
+          VITE_ROSELA_VERSION: ${{ needs.release.outputs.version }}
           # tauri-action uploads the installers to the release with this token.
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         with:
           projectPath: apps/desktop
           tauriScript: bunx tauri
           releaseId: ${{ needs.release.outputs.id }}
+      # An update on macOS replaces the app bundle; the .dmg is only for people.
+      - if: startsWith(matrix.platform, 'macos')
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: ${{ github.ref_name }}
+          VERSION: ${{ needs.release.outputs.version }}
+          COPYFILE_DISABLE: '1'
+        run: |
+          arch=$([[ "$(uname -m)" == arm64 ]] && echo aarch64 || echo x64)
+          file="Rosela-SIMRS_${VERSION}_${arch}.app.tar.gz"
+          tar -C apps/desktop/src-tauri/target/release/bundle/macos -czf "$file" Rosela-SIMRS.app
+          gh release upload "$TAG" --clobber "$file"
+
+  # Signs the installers and the description of the release. Without the
+  # signing key the release is published as before, but no installation can
+  # update itself to it. A missing installer does not hold back the servers;
+  # a missing image or server package does.
+  sign:
+    needs: [release, images, server, desktop]
+    if: ${{ !cancelled() && needs.images.result == 'success' && needs.server.result == 'success' }}
+    runs-on: ubuntu-latest
+    outputs:
+      signed: ${{ steps.key.outputs.present }}
+    env:
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      TAG: ${{ github.ref_name }}
+    steps:
+      - id: key
+        env:
+          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+        run: |
+          if [[ -n "$TAURI_SIGNING_PRIVATE_KEY" && -n "$ROSELA_UPDATE_PUBLIC_KEY" ]]; then
+            echo "present=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "present=false" >> "$GITHUB_OUTPUT"
+            echo "::warning::No release key: this release cannot be installed with the update button. See docs/releasing.md."
+          fi
+      - if: steps.key.outputs.present == 'true'
+        uses: actions/checkout@v7
+      - if: steps.key.outputs.present == 'true'
+        uses: oven-sh/setup-bun@v2
+      - if: steps.key.outputs.present == 'true'
+        run: bun install --frozen-lockfile --filter '@rosela/desktop'
+      - if: steps.key.outputs.present == 'true'
+        uses: actions/download-artifact@v7
+        with:
+          pattern: digest-*
+          path: digests
+          merge-multiple: true
+      - if: steps.key.outputs.present == 'true'
+        env:
+          VERSION: ${{ needs.release.outputs.version }}
+          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
+        run: |
+          gh release download "$TAG" --repo "$GITHUB_REPOSITORY" --dir assets
+          bun scripts/release/manifest.ts --version "$VERSION" --base "$ROSELA_UPDATE_FEED" \
+            --assets "$PWD/assets" --digests "$PWD/digests"
+          cargo test --locked -q -p rosela-release --test published
+          gh release upload "$TAG" --repo "$GITHUB_REPOSITORY" --clobber assets/latest.json assets/latest.json.sig
+
+  # A stable release is a draft until a maintainer publishes it, which runs
+  # release-published.yml; a test build is public already.
+  publish:
+    needs: [release, sign]
+    if: ${{ !cancelled() && needs.sign.outputs.signed == 'true' && needs.release.outputs.prerelease == 'true' }}
+    uses: ./.github/workflows/release-published.yml
+    with:
+      tag: ${{ github.ref_name }}
+    secrets:
+      ROSELA_RELEASES_TOKEN: ${{ secrets.ROSELA_RELEASES_TOKEN }}

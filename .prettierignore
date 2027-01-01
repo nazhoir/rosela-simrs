@@ -12,3 +12,4 @@ packages/tokens/theme.css
 apps/mobile/expo-env.d.ts
 bun.lock
 *.md
+crates/release/tests/data/

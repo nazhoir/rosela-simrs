@@ -11,7 +11,7 @@ use std::path::{Path, PathBuf};
 #[derive(Parser)]
 #[command(
     name = "roselactl",
-    version,
+    version = rosela_app::VERSION,
     about = "Rosela-SIMRS administration tool"
 )]
 struct Cli {

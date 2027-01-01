@@ -17,6 +17,7 @@ cd "$root"
 echo "Building the API, worker and roselactl..."
 SQLX_OFFLINE=true cargo build --locked --release -p rosela-api -p rosela-cli
 echo "Building the web app..."
+export VITE_ROSELA_VERSION="${ROSELA_RELEASE_VERSION:-}"
 bun install --frozen-lockfile --filter '@rosela/web'
 bun run --cwd apps/web build
 
@@ -28,4 +29,6 @@ cp "$(command -v bun)" "$out/bin/bun"
 cp -R apps/web/build/. "$out/web/"
 chmod 755 "$out/bin/"*
 git rev-parse --short HEAD >"$out/REVISION" 2>/dev/null || echo unknown >"$out/REVISION"
-echo "Release ready in $out (revision $(cat "$out/REVISION"))."
+# The release workflow sets ROSELA_RELEASE_VERSION; roselactl knows the rest.
+"$out/bin/roselactl" --version | cut -d' ' -f2 >"$out/VERSION"
+echo "Release ready in $out (version $(cat "$out/VERSION"), revision $(cat "$out/REVISION"))."

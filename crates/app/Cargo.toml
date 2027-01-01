@@ -21,6 +21,7 @@ rosela-domain.workspace = true
 rosela-integrations.workspace = true
 rosela-payments-core.workspace = true
 rosela-payments-snap.workspace = true
+rosela-release.workspace = true
 rosela-telemetry.workspace = true
 anyhow.workspace = true
 base64.workspace = true
