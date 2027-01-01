@@ -224,3 +224,25 @@ async fn diets_meals_and_screening(pool: PgPool) {
     assert_eq!(res.body["orders"].as_array().unwrap().len(), 2);
     assert_eq!(res.body["meals"].as_array().unwrap().len(), 1);
 }
+
+#[sqlx::test(migrator = "rosela_db::MIGRATOR")]
+async fn the_kitchen_sets_when_it_serves(pool: PgPool) {
+    let (_app, router) = app(pool.clone()).await;
+    let mut admin = Client::new(router);
+    let f = setup_and_login(&mut admin).await;
+    let mut nurse = user_with_role(&mut admin, &f, "perawat", "nurse").await;
+    let url = format!("/api/v1/facilities/{f}/nutrition/meal-times");
+    let times = |at: &str| Some(json!({ "items": [{ "meal": "breakfast", "at": at }] }));
+    let refused = nurse.send("PUT", &url, times("07:00"), true).await;
+    assert_eq!(refused.status, StatusCode::FORBIDDEN);
+    let wrong = admin.send("PUT", &url, times("25:00"), true).await;
+    assert_eq!(wrong.body["error"]["code"], "nutrition.meal_time_invalid");
+    admin.send("PUT", &url, times("06:30"), true).await;
+    let set = admin.send("PUT", &url, times("07:00"), true).await;
+    assert_eq!(set.status, StatusCode::OK, "{}", set.body);
+    let seen = nurse.get(&url).await;
+    assert_eq!(
+        seen.body["items"],
+        json!([{ "meal": "breakfast", "at": "07:00" }])
+    );
+}

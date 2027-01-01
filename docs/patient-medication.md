@@ -36,6 +36,9 @@ was handed over.
 The rules, fees and methods are on the drug list and need
 `pharmacy.drug.manage`.
 
+The value added tax that is part of the prices is kept as a percentage. It never changes a price; the reports
+show how much of the sales and of the purchases it was, at the percentage that holds now.
+
 ## Doses
 
 The page of a visit's drugs shows what was handed over, given, returned and

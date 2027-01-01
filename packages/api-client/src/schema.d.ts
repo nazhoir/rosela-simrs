@@ -4984,6 +4984,24 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/facilities/{facility_id}/nutrition/meal-times": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** When the kitchen serves each meal */
+        get: operations["listMealTimes"];
+        /** Sets when the kitchen serves */
+        put: operations["setMealTimes"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/facilities/{facility_id}/parking/cards": {
         parameters: {
             query?: never;
@@ -12279,6 +12297,11 @@ export interface components {
              * @example 150000.00
              */
             service_fee: string;
+            /**
+             * @description The value added tax in the prices, counted in reports only.
+             * @example 11.00
+             */
+            vat_percent: string;
         };
         DrugPricingInput: {
             methods?: components["schemas"]["CompoundingMethodInput"][];
@@ -12289,6 +12312,11 @@ export interface components {
             rules?: components["schemas"]["DrugPriceRuleInput"][];
             /** @example 150000.00 */
             service_fee: string;
+            /**
+             * @description The value added tax in the prices; zero when left out.
+             * @example 11.00
+             */
+            vat_percent?: string | null;
         };
         DrugReturnInput: {
             items?: components["schemas"]["ReturnedItem"][];
@@ -16325,6 +16353,14 @@ export interface components {
             }[];
         };
         /** @description Wrapper for list responses, leaving room for a cursor later. */
+        List_MealTime: {
+            items: {
+                /** @description Such as "07:00", in the time of the facility. */
+                at: string;
+                meal: components["schemas"]["Meal"];
+            }[];
+        };
+        /** @description Wrapper for list responses, leaving room for a cursor later. */
         List_ParkingCard: {
             items: {
                 barcode: string;
@@ -17686,6 +17722,7 @@ export interface components {
                  * @example 150000.00
                  */
                 amount: string;
+                claim_category?: null | components["schemas"]["TariffCategory"];
                 code: string;
                 /** Format: uuid */
                 facility_id: string;
@@ -17949,6 +17986,15 @@ export interface components {
         };
         /** @enum {string} */
         MealStatus: "served" | "refused" | "not_served";
+        /** @description When the kitchen serves a meal. */
+        MealTime: {
+            /** @description Such as "07:00", in the time of the facility. */
+            at: string;
+            meal: components["schemas"]["Meal"];
+        };
+        MealTimesInput: {
+            items: components["schemas"]["MealTime"][];
+        };
         MessageInput: {
             body: string;
         };
@@ -18099,6 +18145,7 @@ export interface components {
         NewTariff: {
             /** @example 150000.00 */
             amount: string;
+            claim_category?: null | components["schemas"]["TariffCategory"];
             code: string;
             name: string;
         };
@@ -21758,6 +21805,7 @@ export interface components {
              * @example 150000.00
              */
             amount: string;
+            claim_category?: null | components["schemas"]["TariffCategory"];
             code: string;
             /** Format: uuid */
             facility_id: string;
@@ -21780,6 +21828,7 @@ export interface components {
         TariffInput: {
             /** @example 150000.00 */
             amount: string;
+            claim_category?: null | components["schemas"]["TariffCategory"];
             is_active?: boolean;
             name: string;
             prices?: components["schemas"]["TariffPrice"][];
@@ -37012,6 +37061,84 @@ export interface operations {
                 };
             };
             403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    listMealTimes: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                facility_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["List_MealTime"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    setMealTimes: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                facility_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MealTimesInput"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["List_MealTime"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            422: {
                 headers: {
                     [name: string]: unknown;
                 };

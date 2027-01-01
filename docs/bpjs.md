@@ -230,3 +230,8 @@ and the hospital's INA-CBG tariff code.
 - Method names, field names and the encryption follow the published E-Klaim web service manual
   and were checked only against a mock server in the tests. Check them in the hospital's own
   E-Klaim test installation before the first real claim.
+
+The charges of a visit go to the tariff groups of E-Klaim by their kind: a procedure is non-surgical, a
+room is a room. A tariff that belongs elsewhere, such as nursing care, blood or rehabilitation, gets its
+group on the page **Tarif**. The report "Reklasifikasi tagihan per kunjungan" shows the charges of BPJS
+visits in the same groups.

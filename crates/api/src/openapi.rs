@@ -290,6 +290,8 @@ use utoipa::openapi::security::{ApiKey, ApiKeyValue, HttpAuthScheme, HttpBuilder
         routes::payments::fetch_statement,
         routes::payments::match_line,
     routes::forms::catalogue, routes::forms::correct, routes::forms::create, routes::forms::create_phrase, routes::forms::definition, routes::forms::evaluate, routes::forms::patient_forms, routes::forms::phrases, routes::forms::record, routes::forms::register, routes::forms::series, routes::forms::update, routes::forms::update_phrase, routes::forms::visit_forms, routes::forms::void, routes::lab_study::antibiogram, routes::lab_study::cancel, routes::lab_study::create_exam, routes::lab_study::list, routes::lab_study::list_exams, routes::lab_study::order, routes::lab_study::receive, routes::lab_study::report, routes::lab_study::study, routes::lab_study::terms, routes::lab_study::update_exam, routes::lab_study::visit_studies,
+        routes::nutrition::meal_times,
+        routes::nutrition::set_meal_times,
         routes::nutrition::list_diets,
         routes::nutrition::create_diet,
         routes::nutrition::update_diet,

@@ -3,7 +3,7 @@
 //! served, malnutrition screening and nutrition care notes.
 
 use sqlx::PgConnection;
-use time::{Date, OffsetDateTime};
+use time::{Date, OffsetDateTime, Time};
 use uuid::Uuid;
 
 #[derive(Debug, Clone)]
@@ -461,4 +461,39 @@ pub async fn care_notes_of(
     )
     .fetch_all(c)
     .await
+}
+
+// ----- when the kitchen serves ----------------------------------------------------------
+
+/// The meals that have a time, as "07:00".
+pub async fn meal_times(
+    c: &mut PgConnection,
+    facility_id: Uuid,
+) -> sqlx::Result<Vec<(String, String)>> {
+    let rows = sqlx::query!(
+        r#"SELECT meal, to_char(serves_at, 'HH24:MI') AS "at!" FROM nutrition.meal_time
+           WHERE facility_id = $1 ORDER BY serves_at"#,
+        facility_id
+    )
+    .fetch_all(c)
+    .await?;
+    Ok(rows.into_iter().map(|r| (r.meal, r.at)).collect())
+}
+
+pub async fn set_meal_time(
+    c: &mut PgConnection,
+    facility_id: Uuid,
+    meal: &str,
+    at: Time,
+) -> sqlx::Result<()> {
+    sqlx::query!(
+        "INSERT INTO nutrition.meal_time (facility_id, meal, serves_at) VALUES ($1, $2, $3)
+         ON CONFLICT (facility_id, meal) DO UPDATE SET serves_at = EXCLUDED.serves_at",
+        facility_id,
+        meal,
+        at
+    )
+    .execute(c)
+    .await?;
+    Ok(())
 }

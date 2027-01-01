@@ -33,6 +33,7 @@
 	let round_to = $state('0');
 	let packaging_fee = $state('0');
 	let service_fee = $state('0');
+	let vat_percent = $state('0');
 	let rules = $state<
 		{
 			care: Schemas['PriceCare'] | '';
@@ -61,6 +62,7 @@
 				round_to = plain(data.round_to);
 				packaging_fee = plain(data.packaging_fee);
 				service_fee = plain(data.service_fee);
+				vat_percent = plain(data.vat_percent);
 				rules = data.rules.map((r) => ({
 					care: r.care ?? '',
 					payer: r.payer ?? '',
@@ -83,6 +85,7 @@
 				round_to: money(round_to),
 				packaging_fee: money(packaging_fee),
 				service_fee: money(service_fee),
+				vat_percent: money(vat_percent),
 				rules: rules.map((r) => ({
 					care: r.care || undefined,
 					payer: r.payer || undefined,
@@ -117,6 +120,13 @@
 			</Field>
 			<Field label="Bulatkan harga ke atas (Rp)" id="round_to" hint="0 berarti tidak dibulatkan.">
 				<Input id="round_to" bind:value={round_to} inputmode="decimal" />
+			</Field>
+			<Field
+				label="PPN dalam harga (%)"
+				id="vat_percent"
+				hint="Tidak menambah harga. Dipakai laporan PPN obat."
+			>
+				<Input id="vat_percent" bind:value={vat_percent} inputmode="decimal" />
 			</Field>
 		</div>
 

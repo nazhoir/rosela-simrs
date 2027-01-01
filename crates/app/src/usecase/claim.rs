@@ -21,7 +21,7 @@ use rosela_auth::authz::Principal;
 use rosela_db::repo::claim::{self as repo, ClaimData, ClaimRow, SettingRow};
 use rosela_db::repo::inpatient::{self, AdmissionRow};
 use rosela_db::repo::visit::{self as visits, VisitView};
-use rosela_db::repo::{bpjs, emr};
+use rosela_db::repo::{bpjs, core, emr};
 use rosela_domain::billing::LineKind;
 use rosela_domain::bpjs::SepService;
 use rosela_domain::claim::{self as domain, CareKind, ClaimStatus, TariffCategory};
@@ -32,7 +32,7 @@ use rosela_domain::visit::{Payer, VisitStatus};
 use rosela_integrations::eklaim::{self, EklaimConfig};
 use rust_decimal::Decimal;
 use serde_json::{Map, Value, json};
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, HashMap};
 use std::str::FromStr;
 use time::{Date, OffsetDateTime};
 use uuid::Uuid;
@@ -328,6 +328,14 @@ async fn tariff_sums(
     facility: Uuid,
     charged: &[VisitView],
 ) -> AppResult<BTreeMap<&'static str, Decimal>> {
+    let own: HashMap<Uuid, TariffCategory> = core::list_tariffs(tx, facility)
+        .await?
+        .into_iter()
+        .filter_map(|t| {
+            let category = TariffCategory::parse(t.claim_category.as_deref()?)?;
+            Some((t.id, category))
+        })
+        .collect();
     let mut sums: BTreeMap<&'static str, Decimal> = BTreeMap::new();
     for v in charged {
         let (lines, _) = billing::charges(tx, facility, v).await?;
@@ -337,9 +345,11 @@ async fn tariff_sums(
             if kind == LineKind::Discount {
                 continue;
             }
-            *sums
-                .entry(TariffCategory::of_line(kind).as_str())
-                .or_default() += l.amount;
+            let category = l
+                .tariff_id
+                .and_then(|id| own.get(&id).copied())
+                .unwrap_or_else(|| TariffCategory::of_line(kind));
+            *sums.entry(category.as_str()).or_default() += l.amount;
         }
     }
     Ok(sums)

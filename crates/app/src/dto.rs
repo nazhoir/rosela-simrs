@@ -2,6 +2,7 @@
 //! Request and response shapes shared with the API's OpenAPI schema. Field
 //! names are English; user-facing text lives in `@rosela/i18n`.
 
+use rosela_domain::claim::TariffCategory;
 pub use rosela_domain::facility::SupportService;
 use rosela_domain::facility::{FacilityKind, FacilityTimeZone, PractitionerKind, UnitKind};
 use rust_decimal::Decimal;
@@ -442,6 +443,8 @@ pub struct Tariff {
     #[serde(with = "rust_decimal::serde::str")]
     pub amount: Decimal,
     pub is_active: bool,
+    /// Where it goes in an INA-CBG claim; without one the kind of charge decides.
+    pub claim_category: Option<TariffCategory>,
 }
 
 #[derive(Debug, Deserialize, ToSchema)]
@@ -451,6 +454,9 @@ pub struct NewTariff {
     #[schema(value_type = String, example = "150000.00")]
     #[serde(with = "rust_decimal::serde::str")]
     pub amount: Decimal,
+    /// Where it goes in an INA-CBG claim; without one the kind of charge decides.
+    #[serde(default)]
+    pub claim_category: Option<TariffCategory>,
 }
 
 // ----- terminology -----------------------------------------------------------
