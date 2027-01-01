@@ -98,6 +98,9 @@ pub mod codes {
     pub const LETTER_READ: &str = "office.letter.read";
     pub const LETTER_MANAGE: &str = "office.letter.manage";
     pub const PARKING_MANAGE: &str = "office.parking.manage";
+    pub const FOLDER_READ: &str = "filing.folder.read";
+    pub const FOLDER_MANAGE: &str = "filing.folder.manage";
+    pub const RETENTION_MANAGE: &str = "filing.retention.manage";
     pub const BLOOD_READ: &str = "blood.stock.read";
     pub const BLOOD_MANAGE: &str = "blood.bank.manage";
     pub const RAD_EXAM_MANAGE: &str = "radiology.exam.manage";
@@ -256,6 +259,9 @@ pub mod codes {
         LETTER_READ,
         LETTER_MANAGE,
         PARKING_MANAGE,
+        FOLDER_READ,
+        FOLDER_MANAGE,
+        RETENTION_MANAGE,
         BLOOD_READ,
         BLOOD_MANAGE,
         RAD_EXAM_MANAGE,

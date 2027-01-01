@@ -1,0 +1,16 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO filing.folder (patient_id, facility_id, updated_by) VALUES ($1, $2, $3)\n         ON CONFLICT (patient_id) DO UPDATE SET status = 'active',\n             place = CASE WHEN folder.status = 'destroyed' THEN NULL ELSE folder.place END,\n             updated_at = now(), updated_by = EXCLUDED.updated_by\n             WHERE folder.status <> 'active'",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid",
+        "Uuid"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "61258e4b0bef46d6063608a3a12d5a25ac4d7a952b5051a0ae7de9c00bb499d5"
+}

@@ -1,0 +1,41 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT p.mrn, p.full_name, i.last_visit, i.place\n         FROM filing.disposal_folder i JOIN patient.patient p ON p.id = i.patient_id\n         WHERE i.facility_id = $1 AND i.disposal_id = $2 ORDER BY p.mrn",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "mrn",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 1,
+        "name": "full_name",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 2,
+        "name": "last_visit",
+        "type_info": "Date"
+      },
+      {
+        "ordinal": 3,
+        "name": "place",
+        "type_info": "Text"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      true
+    ]
+  },
+  "hash": "89fa22391bfba04e3b6ddb5c7a299dceb0a9c8d3a4d68c1410d6f087e909ba50"
+}

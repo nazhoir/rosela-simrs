@@ -1,0 +1,17 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO filing.setting (facility_id, active_years, keep_years, updated_by)\n         VALUES ($1, $2, $3, $4)\n         ON CONFLICT (facility_id) DO UPDATE SET active_years = EXCLUDED.active_years,\n             keep_years = EXCLUDED.keep_years, updated_at = now(), updated_by = EXCLUDED.updated_by",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Int2",
+        "Int2",
+        "Uuid"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "e5243525c1ccf6a3acd5df905a95188f55e407dc30df1c8b5a1cfc85ad051af8"
+}

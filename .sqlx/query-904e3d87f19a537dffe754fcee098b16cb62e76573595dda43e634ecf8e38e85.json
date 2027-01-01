@@ -1,0 +1,105 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT t.visit_id AS \"visit_id!\", t.mrn AS \"mrn!\", t.full_name AS \"full_name!\",\n                  t.unit AS \"unit!\", t.doctor AS \"doctor?\", t.payer AS \"payer!\",\n                  t.registered_at AS \"registered_at!\", t.triage AS \"triage?\", t.note AS \"note!\",\n                  t.nursing AS \"nursing!\", t.medical AS \"medical!\", t.diagnosis AS \"diagnosis!\",\n                  t.procedure AS \"procedure!\", t.discharge_summary AS \"discharge_summary?\"\n           FROM (\n               SELECT v.id AS visit_id, p.mrn, p.full_name, u.name AS unit, e.full_name AS doctor,\n                      v.payer, v.registered_at,\n                      CASE WHEN r.visit_id IS NOT NULL THEN r.triaged_at IS NOT NULL END AS triage,\n                      EXISTS (SELECT 1 FROM emr.progress_note n\n                              WHERE n.visit_id = v.id AND n.status = 'signed') AS note,\n                      EXISTS (SELECT 1 FROM emr.form_record q WHERE q.visit_id = v.id\n                              AND q.status = 'signed' AND q.category = 'assessment'\n                              AND q.form_code LIKE 'nursing\\_%') AS nursing,\n                      EXISTS (SELECT 1 FROM emr.form_record q WHERE q.visit_id = v.id\n                              AND q.status = 'signed' AND q.category = 'assessment'\n                              AND q.form_code LIKE 'medical\\_%') AS medical,\n                      EXISTS (SELECT 1 FROM emr.diagnosis d\n                              WHERE d.visit_id = v.id AND d.removed_at IS NULL) AS diagnosis,\n                      EXISTS (SELECT 1 FROM emr.procedure o\n                              WHERE o.visit_id = v.id AND o.removed_at IS NULL) AS procedure,\n                      CASE WHEN a.visit_id IS NOT NULL\n                           THEN a.hospital_course IS NOT NULL END AS discharge_summary\n               FROM visit.visit v\n               JOIN patient.patient p ON p.id = v.patient_id\n               JOIN core.unit u ON u.id = v.unit_id\n               LEFT JOIN core.employee e ON e.id = v.practitioner_id\n               LEFT JOIN emergency.arrival r ON r.visit_id = v.id\n               LEFT JOIN inpatient.admission a ON a.visit_id = v.id\n               WHERE v.facility_id = $1 AND v.visit_date BETWEEN $2 AND $3\n                 AND v.status NOT IN ('cancelled', 'skipped')\n                 AND ($4::uuid IS NULL OR v.unit_id = $4)\n                 AND ($5::text IS NULL OR v.payer = $5)) t\n           WHERE NOT $6 OR NOT (t.note AND t.nursing AND t.diagnosis AND coalesce(t.triage, true)\n                                AND coalesce(t.discharge_summary, true))\n           ORDER BY t.registered_at, t.visit_id LIMIT 1000",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "visit_id!",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 1,
+        "name": "mrn!",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 2,
+        "name": "full_name!",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 3,
+        "name": "unit!",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 4,
+        "name": "doctor?",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 5,
+        "name": "payer!",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 6,
+        "name": "registered_at!",
+        "type_info": "Timestamptz"
+      },
+      {
+        "ordinal": 7,
+        "name": "triage?",
+        "type_info": "Bool"
+      },
+      {
+        "ordinal": 8,
+        "name": "note!",
+        "type_info": "Bool"
+      },
+      {
+        "ordinal": 9,
+        "name": "nursing!",
+        "type_info": "Bool"
+      },
+      {
+        "ordinal": 10,
+        "name": "medical!",
+        "type_info": "Bool"
+      },
+      {
+        "ordinal": 11,
+        "name": "diagnosis!",
+        "type_info": "Bool"
+      },
+      {
+        "ordinal": 12,
+        "name": "procedure!",
+        "type_info": "Bool"
+      },
+      {
+        "ordinal": 13,
+        "name": "discharge_summary?",
+        "type_info": "Bool"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Date",
+        "Date",
+        "Uuid",
+        "Text",
+        "Bool"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null
+    ]
+  },
+  "hash": "904e3d87f19a537dffe754fcee098b16cb62e76573595dda43e634ecf8e38e85"
+}

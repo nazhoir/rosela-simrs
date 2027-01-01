@@ -1,0 +1,18 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO filing.disposal_folder (disposal_id, patient_id, facility_id, last_visit, place)\n         VALUES ($1, $2, $3, $4, $5)",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid",
+        "Uuid",
+        "Date",
+        "Text"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "da06798c98255208d6f9ec3e80bb7f96739d21b310c41d5154a1de1f5246c36f"
+}

@@ -1,0 +1,19 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO filing.folder (patient_id, facility_id, status, place, hold_reason, updated_by)\n         VALUES ($1, $2, $3, $4, $5, $6)\n         ON CONFLICT (patient_id) DO UPDATE SET status = EXCLUDED.status, place = EXCLUDED.place,\n             hold_reason = EXCLUDED.hold_reason, updated_at = now(), updated_by = EXCLUDED.updated_by",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid",
+        "Text",
+        "Text",
+        "Text",
+        "Uuid"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "fa64bdfa118afec70948686395fb667d3a7a68dd5c4159be7c383a6a9a86e455"
+}

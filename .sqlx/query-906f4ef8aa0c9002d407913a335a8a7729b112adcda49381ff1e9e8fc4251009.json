@@ -1,0 +1,103 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT l.id, l.patient_id, p.mrn, p.full_name, l.borrower, l.unit_id,\n                  u.name AS \"unit?\", l.purpose, l.lent_at, a.display_name AS lent_by, l.due_on,\n                  l.returned_at, b.display_name AS \"returned_by?\", l.return_note\n           FROM filing.loan l\n           JOIN patient.patient p ON p.id = l.patient_id\n           JOIN core.facility h ON h.id = l.facility_id\n           JOIN iam.user_account a ON a.id = l.lent_by\n           LEFT JOIN iam.user_account b ON b.id = l.returned_by\n           LEFT JOIN core.unit u ON u.id = l.unit_id\n           WHERE l.facility_id = $1\n             AND CASE WHEN $2::uuid IS NOT NULL THEN l.id = $2\n                      WHEN $3::date IS NULL THEN l.returned_at IS NULL\n                      ELSE (l.lent_at AT TIME ZONE h.time_zone)::date BETWEEN $3 AND $4 END\n           ORDER BY (l.returned_at IS NOT NULL), l.due_on, l.lent_at LIMIT 1000",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 1,
+        "name": "patient_id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 2,
+        "name": "mrn",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 3,
+        "name": "full_name",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 4,
+        "name": "borrower",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 5,
+        "name": "unit_id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 6,
+        "name": "unit?",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 7,
+        "name": "purpose",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 8,
+        "name": "lent_at",
+        "type_info": "Timestamptz"
+      },
+      {
+        "ordinal": 9,
+        "name": "lent_by",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 10,
+        "name": "due_on",
+        "type_info": "Date"
+      },
+      {
+        "ordinal": 11,
+        "name": "returned_at",
+        "type_info": "Timestamptz"
+      },
+      {
+        "ordinal": 12,
+        "name": "returned_by?",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 13,
+        "name": "return_note",
+        "type_info": "Text"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid",
+        "Date",
+        "Date"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      true,
+      false,
+      false,
+      false,
+      false,
+      false,
+      true,
+      false,
+      true
+    ]
+  },
+  "hash": "906f4ef8aa0c9002d407913a335a8a7729b112adcda49381ff1e9e8fc4251009"
+}

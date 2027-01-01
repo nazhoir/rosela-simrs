@@ -24792,6 +24792,1241 @@
         }
       }
     },
+    "/api/v1/facilities/{facility_id}/paper-records/completeness": {
+      "get": {
+        "tags": [
+          "filing"
+        ],
+        "summary": "Which parts of the record each visit has",
+        "operationId": "listRecordCompleteness",
+        "parameters": [
+          {
+            "name": "facility_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "from",
+            "in": "query",
+            "description": "Without dates: today.",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          },
+          {
+            "name": "to",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          },
+          {
+            "name": "unit_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "payer",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "description": "Who pays: the patient, or BPJS Kesehatan (JKN) under a SEP.",
+              "enum": [
+                "self_pay",
+                "bpjs"
+              ]
+            }
+          },
+          {
+            "name": "incomplete",
+            "in": "query",
+            "description": "Only visits that lack a note, a nursing assessment or a diagnosis, a\ntriage at the emergency department or a summary after admission.",
+            "required": false,
+            "schema": {
+              "type": "boolean"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/List_RecordCompleteness"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/facilities/{facility_id}/paper-records/disposals": {
+      "get": {
+        "tags": [
+          "filing"
+        ],
+        "summary": "Minutes of folders destroyed",
+        "operationId": "listFolderDisposals",
+        "parameters": [
+          {
+            "name": "facility_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/List_FolderDisposal"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "filing"
+        ],
+        "summary": "Records that folders were destroyed",
+        "operationId": "createFolderDisposal",
+        "parameters": [
+          {
+            "name": "facility_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FolderDisposalInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FolderDisposal"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/facilities/{facility_id}/paper-records/disposals/{disposal_id}/folders": {
+      "get": {
+        "tags": [
+          "filing"
+        ],
+        "summary": "The folders destroyed under some minutes",
+        "operationId": "listDisposedFolders",
+        "parameters": [
+          {
+            "name": "facility_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "disposal_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/List_DisposedFolder"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/facilities/{facility_id}/paper-records/folders": {
+      "get": {
+        "tags": [
+          "filing"
+        ],
+        "summary": "Folders found by a word, or due for a step of retention",
+        "operationId": "listRecordFolders",
+        "parameters": [
+          {
+            "name": "facility_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "q",
+            "in": "query",
+            "description": "Medical record number, name or place.",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "group",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "description": "Which folders the retention list shows.",
+              "enum": [
+                "to_inactive",
+                "to_destroy",
+                "held",
+                "destroyed"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/List_RecordFolder"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/facilities/{facility_id}/paper-records/folders/register": {
+      "post": {
+        "tags": [
+          "filing"
+        ],
+        "summary": "Registers a folder for every patient who has none",
+        "operationId": "registerRecordFolders",
+        "parameters": [
+          {
+            "name": "facility_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RegisterFolders"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FoldersChanged"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/facilities/{facility_id}/paper-records/folders/retire": {
+      "post": {
+        "tags": [
+          "filing"
+        ],
+        "summary": "Takes folders off the active shelves",
+        "operationId": "retireRecordFolders",
+        "parameters": [
+          {
+            "name": "facility_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RetireFolders"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FoldersChanged"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/facilities/{facility_id}/paper-records/folders/{patient_id}": {
+      "put": {
+        "tags": [
+          "filing"
+        ],
+        "summary": "Says where the folder of a patient is kept",
+        "operationId": "updateRecordFolder",
+        "parameters": [
+          {
+            "name": "facility_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "patient_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RecordFolderInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RecordFolder"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/facilities/{facility_id}/paper-records/loans": {
+      "get": {
+        "tags": [
+          "filing"
+        ],
+        "summary": "Open loans, or those that began in a period",
+        "operationId": "listFolderLoans",
+        "parameters": [
+          {
+            "name": "facility_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "from",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          },
+          {
+            "name": "to",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/List_FolderLoan"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "filing"
+        ],
+        "summary": "Lends a folder",
+        "operationId": "createFolderLoan",
+        "parameters": [
+          {
+            "name": "facility_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FolderLoanInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FolderLoan"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/facilities/{facility_id}/paper-records/loans/{loan_id}/return": {
+      "post": {
+        "tags": [
+          "filing"
+        ],
+        "summary": "Takes back a folder that was lent",
+        "operationId": "returnFolderLoan",
+        "parameters": [
+          {
+            "name": "facility_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "loan_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FolderLoanReturn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FolderLoan"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/facilities/{facility_id}/paper-records/retention": {
+      "get": {
+        "tags": [
+          "filing"
+        ],
+        "summary": "How long folders are kept",
+        "operationId": "getFolderRetention",
+        "parameters": [
+          {
+            "name": "facility_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RetentionSetting"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "filing"
+        ],
+        "summary": "Sets how long folders are kept",
+        "operationId": "updateFolderRetention",
+        "parameters": [
+          {
+            "name": "facility_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RetentionSetting"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RetentionSetting"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/facilities/{facility_id}/paper-records/summary": {
+      "get": {
+        "tags": [
+          "filing"
+        ],
+        "summary": "What happened to the folders of a period, by clinic",
+        "operationId": "summarizeRecordFolders",
+        "parameters": [
+          {
+            "name": "facility_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "from",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          },
+          {
+            "name": "to",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/List_FolderSummary"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/facilities/{facility_id}/paper-records/visits": {
+      "get": {
+        "tags": [
+          "filing"
+        ],
+        "summary": "Visits of a day or period, and where the folder is",
+        "operationId": "listVisitFolders",
+        "parameters": [
+          {
+            "name": "facility_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "from",
+            "in": "query",
+            "description": "Without dates: today.",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          },
+          {
+            "name": "to",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          },
+          {
+            "name": "unit_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "q",
+            "in": "query",
+            "description": "Medical record number or name.",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "state",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "description": "Where the folder of a visit stands, for lists.",
+              "enum": [
+                "waiting",
+                "out",
+                "returned",
+                "missing"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/List_VisitFolder"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/facilities/{facility_id}/paper-records/visits/{visit_id}/moves": {
+      "post": {
+        "tags": [
+          "filing"
+        ],
+        "summary": "Records where the folder went for a visit",
+        "operationId": "moveRecordFolder",
+        "parameters": [
+          {
+            "name": "facility_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "visit_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FolderMoveInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VisitFolder"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/facilities/{facility_id}/paper-records/visits/{visit_id}/moves/undo": {
+      "post": {
+        "tags": [
+          "filing"
+        ],
+        "summary": "Takes back the latest move of a visit",
+        "operationId": "undoRecordFolderMove",
+        "parameters": [
+          {
+            "name": "facility_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "visit_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VisitFolder"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/facilities/{facility_id}/parking/cards": {
       "get": {
         "tags": [
@@ -54040,6 +55275,32 @@
           }
         }
       },
+      "DisposedFolder": {
+        "type": "object",
+        "required": [
+          "mrn",
+          "full_name",
+          "last_visit"
+        ],
+        "properties": {
+          "full_name": {
+            "type": "string"
+          },
+          "last_visit": {
+            "type": "string",
+            "format": "date"
+          },
+          "mrn": {
+            "type": "string"
+          },
+          "place": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        }
+      },
       "Disposition": {
         "type": "string",
         "description": "How an emergency visit ends.",
@@ -57813,6 +59074,333 @@
               "$ref": "#/components/schemas/PendingPosting"
             },
             "description": "Invoices not journalised yet, and why."
+          }
+        }
+      },
+      "FolderDisposal": {
+        "type": "object",
+        "required": [
+          "id",
+          "number",
+          "destroyed_on",
+          "method",
+          "team",
+          "keep_years",
+          "recorded_by",
+          "folders"
+        ],
+        "properties": {
+          "destroyed_on": {
+            "type": "string",
+            "format": "date"
+          },
+          "folders": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "keep_years": {
+            "type": "integer",
+            "format": "int32",
+            "description": "The rule at the time."
+          },
+          "kept": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "What was taken out of the folders and kept."
+          },
+          "method": {
+            "type": "string"
+          },
+          "number": {
+            "type": "string",
+            "description": "Of the minutes."
+          },
+          "recorded_by": {
+            "type": "string"
+          },
+          "team": {
+            "type": "string"
+          }
+        }
+      },
+      "FolderDisposalInput": {
+        "type": "object",
+        "required": [
+          "number",
+          "destroyed_on",
+          "method",
+          "team",
+          "patient_ids"
+        ],
+        "properties": {
+          "destroyed_on": {
+            "type": "string",
+            "format": "date"
+          },
+          "kept": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "method": {
+            "type": "string"
+          },
+          "number": {
+            "type": "string"
+          },
+          "patient_ids": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          "team": {
+            "type": "string"
+          }
+        }
+      },
+      "FolderLoan": {
+        "type": "object",
+        "required": [
+          "id",
+          "patient_id",
+          "mrn",
+          "full_name",
+          "borrower",
+          "purpose",
+          "lent_at",
+          "lent_by",
+          "due_on",
+          "is_late"
+        ],
+        "properties": {
+          "borrower": {
+            "type": "string"
+          },
+          "due_on": {
+            "type": "string",
+            "format": "date"
+          },
+          "full_name": {
+            "type": "string"
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "is_late": {
+            "type": "boolean"
+          },
+          "lent_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "lent_by": {
+            "type": "string"
+          },
+          "mrn": {
+            "type": "string"
+          },
+          "patient_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "purpose": {
+            "type": "string"
+          },
+          "return_note": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "returned_at": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
+          "returned_by": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "unit": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        }
+      },
+      "FolderLoanInput": {
+        "type": "object",
+        "required": [
+          "patient_id",
+          "borrower",
+          "purpose",
+          "due_on"
+        ],
+        "properties": {
+          "borrower": {
+            "type": "string"
+          },
+          "due_on": {
+            "type": "string",
+            "format": "date"
+          },
+          "patient_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "purpose": {
+            "type": "string"
+          },
+          "unit_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
+          }
+        }
+      },
+      "FolderLoanReturn": {
+        "type": "object",
+        "properties": {
+          "note": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        }
+      },
+      "FolderMove": {
+        "type": "string",
+        "description": "Where the folder went for a visit.",
+        "enum": [
+          "sent",
+          "received",
+          "to_ward",
+          "returned",
+          "missing"
+        ]
+      },
+      "FolderMoveInput": {
+        "type": "object",
+        "required": [
+          "kind"
+        ],
+        "properties": {
+          "kind": {
+            "$ref": "#/components/schemas/FolderMove"
+          },
+          "note": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        }
+      },
+      "FolderStatus": {
+        "type": "string",
+        "enum": [
+          "active",
+          "inactive",
+          "destroyed"
+        ]
+      },
+      "FolderSummary": {
+        "type": "object",
+        "description": "What happened to the folders of a clinic's visits in a period. Times are\nin minutes.",
+        "required": [
+          "unit",
+          "visits",
+          "sent",
+          "received",
+          "to_ward",
+          "returned",
+          "missing",
+          "out"
+        ],
+        "properties": {
+          "away_average": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "format": "double"
+          },
+          "missing": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "out": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Still away."
+          },
+          "prepare_average": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "format": "double"
+          },
+          "prepare_median": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "format": "double"
+          },
+          "received": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "returned": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "sent": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "to_ward": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "unit": {
+            "type": "string"
+          },
+          "visits": {
+            "type": "integer",
+            "format": "int64"
+          }
+        }
+      },
+      "FoldersChanged": {
+        "type": "object",
+        "required": [
+          "folders"
+        ],
+        "properties": {
+          "folders": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 0
           }
         }
       },
@@ -66717,6 +68305,44 @@
           }
         }
       },
+      "List_DisposedFolder": {
+        "type": "object",
+        "description": "Wrapper for list responses, leaving room for a cursor later.",
+        "required": [
+          "items"
+        ],
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "mrn",
+                "full_name",
+                "last_visit"
+              ],
+              "properties": {
+                "full_name": {
+                  "type": "string"
+                },
+                "last_visit": {
+                  "type": "string",
+                  "format": "date"
+                },
+                "mrn": {
+                  "type": "string"
+                },
+                "place": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      },
       "List_DocumentKind": {
         "type": "object",
         "description": "Wrapper for list responses, leaving room for a cursor later.",
@@ -68252,6 +69878,239 @@
                     "type": "string"
                   },
                   "description": "The FHIR resource types the party may read."
+                }
+              }
+            }
+          }
+        }
+      },
+      "List_FolderDisposal": {
+        "type": "object",
+        "description": "Wrapper for list responses, leaving room for a cursor later.",
+        "required": [
+          "items"
+        ],
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "id",
+                "number",
+                "destroyed_on",
+                "method",
+                "team",
+                "keep_years",
+                "recorded_by",
+                "folders"
+              ],
+              "properties": {
+                "destroyed_on": {
+                  "type": "string",
+                  "format": "date"
+                },
+                "folders": {
+                  "type": "integer",
+                  "format": "int64"
+                },
+                "id": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "keep_years": {
+                  "type": "integer",
+                  "format": "int32",
+                  "description": "The rule at the time."
+                },
+                "kept": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "description": "What was taken out of the folders and kept."
+                },
+                "method": {
+                  "type": "string"
+                },
+                "number": {
+                  "type": "string",
+                  "description": "Of the minutes."
+                },
+                "recorded_by": {
+                  "type": "string"
+                },
+                "team": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      },
+      "List_FolderLoan": {
+        "type": "object",
+        "description": "Wrapper for list responses, leaving room for a cursor later.",
+        "required": [
+          "items"
+        ],
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "id",
+                "patient_id",
+                "mrn",
+                "full_name",
+                "borrower",
+                "purpose",
+                "lent_at",
+                "lent_by",
+                "due_on",
+                "is_late"
+              ],
+              "properties": {
+                "borrower": {
+                  "type": "string"
+                },
+                "due_on": {
+                  "type": "string",
+                  "format": "date"
+                },
+                "full_name": {
+                  "type": "string"
+                },
+                "id": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "is_late": {
+                  "type": "boolean"
+                },
+                "lent_at": {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                "lent_by": {
+                  "type": "string"
+                },
+                "mrn": {
+                  "type": "string"
+                },
+                "patient_id": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "purpose": {
+                  "type": "string"
+                },
+                "return_note": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "returned_at": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "format": "date-time"
+                },
+                "returned_by": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "unit": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      },
+      "List_FolderSummary": {
+        "type": "object",
+        "description": "Wrapper for list responses, leaving room for a cursor later.",
+        "required": [
+          "items"
+        ],
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "description": "What happened to the folders of a clinic's visits in a period. Times are\nin minutes.",
+              "required": [
+                "unit",
+                "visits",
+                "sent",
+                "received",
+                "to_ward",
+                "returned",
+                "missing",
+                "out"
+              ],
+              "properties": {
+                "away_average": {
+                  "type": [
+                    "number",
+                    "null"
+                  ],
+                  "format": "double"
+                },
+                "missing": {
+                  "type": "integer",
+                  "format": "int64"
+                },
+                "out": {
+                  "type": "integer",
+                  "format": "int64",
+                  "description": "Still away."
+                },
+                "prepare_average": {
+                  "type": [
+                    "number",
+                    "null"
+                  ],
+                  "format": "double"
+                },
+                "prepare_median": {
+                  "type": [
+                    "number",
+                    "null"
+                  ],
+                  "format": "double"
+                },
+                "received": {
+                  "type": "integer",
+                  "format": "int64"
+                },
+                "returned": {
+                  "type": "integer",
+                  "format": "int64"
+                },
+                "sent": {
+                  "type": "integer",
+                  "format": "int64"
+                },
+                "to_ward": {
+                  "type": "integer",
+                  "format": "int64"
+                },
+                "unit": {
+                  "type": "string"
+                },
+                "visits": {
+                  "type": "integer",
+                  "format": "int64"
                 }
               }
             }
@@ -72893,6 +74752,175 @@
           }
         }
       },
+      "List_RecordCompleteness": {
+        "type": "object",
+        "description": "Wrapper for list responses, leaving room for a cursor later.",
+        "required": [
+          "items"
+        ],
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "description": "What the record of a visit holds. None where the part does not apply.",
+              "required": [
+                "visit_id",
+                "mrn",
+                "full_name",
+                "unit",
+                "payer",
+                "registered_at",
+                "note",
+                "nursing",
+                "medical",
+                "diagnosis",
+                "procedure"
+              ],
+              "properties": {
+                "diagnosis": {
+                  "type": "boolean"
+                },
+                "discharge_summary": {
+                  "type": [
+                    "boolean",
+                    "null"
+                  ]
+                },
+                "doctor": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "full_name": {
+                  "type": "string"
+                },
+                "medical": {
+                  "type": "boolean"
+                },
+                "mrn": {
+                  "type": "string"
+                },
+                "note": {
+                  "type": "boolean"
+                },
+                "nursing": {
+                  "type": "boolean"
+                },
+                "payer": {
+                  "$ref": "#/components/schemas/Payer"
+                },
+                "procedure": {
+                  "type": "boolean"
+                },
+                "registered_at": {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                "triage": {
+                  "type": [
+                    "boolean",
+                    "null"
+                  ]
+                },
+                "unit": {
+                  "type": "string"
+                },
+                "visit_id": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            }
+          }
+        }
+      },
+      "List_RecordFolder": {
+        "type": "object",
+        "description": "Wrapper for list responses, leaving room for a cursor later.",
+        "required": [
+          "items"
+        ],
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "patient_id",
+                "mrn",
+                "full_name",
+                "birth_date",
+                "last_visit",
+                "scans"
+              ],
+              "properties": {
+                "away_to": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "description": "Where it went, while it is away for a visit."
+                },
+                "birth_date": {
+                  "type": "string",
+                  "format": "date"
+                },
+                "borrower": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "description": "Who borrowed it."
+                },
+                "full_name": {
+                  "type": "string"
+                },
+                "hold_reason": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "last_visit": {
+                  "type": "string",
+                  "format": "date"
+                },
+                "mrn": {
+                  "type": "string"
+                },
+                "patient_id": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "place": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "scans": {
+                  "type": "integer",
+                  "format": "int64",
+                  "description": "Documents scanned into the electronic record."
+                },
+                "status": {
+                  "oneOf": [
+                    {
+                      "type": "null"
+                    },
+                    {
+                      "$ref": "#/components/schemas/FolderStatus",
+                      "description": "None when the patient has no registered folder."
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        }
+      },
       "List_Referral": {
         "type": "object",
         "description": "Wrapper for list responses, leaving room for a cursor later.",
@@ -75710,6 +77738,155 @@
                 "visit_date": {
                   "type": "string",
                   "format": "date"
+                }
+              }
+            }
+          }
+        }
+      },
+      "List_VisitFolder": {
+        "type": "object",
+        "description": "Wrapper for list responses, leaving room for a cursor later.",
+        "required": [
+          "items"
+        ],
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "visit_id",
+                "patient_id",
+                "mrn",
+                "full_name",
+                "unit",
+                "payer",
+                "registered_at",
+                "is_inpatient",
+                "next"
+              ],
+              "properties": {
+                "borrower": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "folder_status": {
+                  "oneOf": [
+                    {
+                      "type": "null"
+                    },
+                    {
+                      "$ref": "#/components/schemas/FolderStatus"
+                    }
+                  ]
+                },
+                "full_name": {
+                  "type": "string"
+                },
+                "is_inpatient": {
+                  "type": "boolean"
+                },
+                "last_at": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "format": "date-time"
+                },
+                "last_by": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "last_move": {
+                  "oneOf": [
+                    {
+                      "type": "null"
+                    },
+                    {
+                      "$ref": "#/components/schemas/FolderMove"
+                    }
+                  ]
+                },
+                "last_note": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "mrn": {
+                  "type": "string"
+                },
+                "next": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/FolderMove"
+                  },
+                  "description": "What can be recorded next."
+                },
+                "patient_id": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "payer": {
+                  "$ref": "#/components/schemas/Payer"
+                },
+                "place": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "prepare_minutes": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ],
+                  "format": "int64",
+                  "description": "From registration until the folder left the record room."
+                },
+                "received_at": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "format": "date-time"
+                },
+                "registered_at": {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                "returned_at": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "format": "date-time"
+                },
+                "sent_at": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "format": "date-time"
+                },
+                "to_ward_at": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "format": "date-time"
+                },
+                "unit": {
+                  "type": "string"
+                },
+                "visit_id": {
+                  "type": "string",
+                  "format": "uuid"
                 }
               }
             }
@@ -83443,6 +85620,176 @@
           }
         }
       },
+      "RecordCompleteness": {
+        "type": "object",
+        "description": "What the record of a visit holds. None where the part does not apply.",
+        "required": [
+          "visit_id",
+          "mrn",
+          "full_name",
+          "unit",
+          "payer",
+          "registered_at",
+          "note",
+          "nursing",
+          "medical",
+          "diagnosis",
+          "procedure"
+        ],
+        "properties": {
+          "diagnosis": {
+            "type": "boolean"
+          },
+          "discharge_summary": {
+            "type": [
+              "boolean",
+              "null"
+            ]
+          },
+          "doctor": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "full_name": {
+            "type": "string"
+          },
+          "medical": {
+            "type": "boolean"
+          },
+          "mrn": {
+            "type": "string"
+          },
+          "note": {
+            "type": "boolean"
+          },
+          "nursing": {
+            "type": "boolean"
+          },
+          "payer": {
+            "$ref": "#/components/schemas/Payer"
+          },
+          "procedure": {
+            "type": "boolean"
+          },
+          "registered_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "triage": {
+            "type": [
+              "boolean",
+              "null"
+            ]
+          },
+          "unit": {
+            "type": "string"
+          },
+          "visit_id": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      },
+      "RecordFolder": {
+        "type": "object",
+        "required": [
+          "patient_id",
+          "mrn",
+          "full_name",
+          "birth_date",
+          "last_visit",
+          "scans"
+        ],
+        "properties": {
+          "away_to": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Where it went, while it is away for a visit."
+          },
+          "birth_date": {
+            "type": "string",
+            "format": "date"
+          },
+          "borrower": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Who borrowed it."
+          },
+          "full_name": {
+            "type": "string"
+          },
+          "hold_reason": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "last_visit": {
+            "type": "string",
+            "format": "date"
+          },
+          "mrn": {
+            "type": "string"
+          },
+          "patient_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "place": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "scans": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Documents scanned into the electronic record."
+          },
+          "status": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/FolderStatus",
+                "description": "None when the patient has no registered folder."
+              }
+            ]
+          }
+        }
+      },
+      "RecordFolderInput": {
+        "type": "object",
+        "required": [
+          "is_active"
+        ],
+        "properties": {
+          "hold_reason": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Why the folder may not be destroyed."
+          },
+          "is_active": {
+            "type": "boolean",
+            "description": "On the active shelves, or taken off them. Active starts a new folder\nfor a patient whose folder was destroyed."
+          },
+          "place": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        }
+      },
       "RecoveryCodes": {
         "type": "object",
         "required": [
@@ -83566,6 +85913,19 @@
         "properties": {
           "refresh_token": {
             "type": "string"
+          }
+        }
+      },
+      "RegisterFolders": {
+        "type": "object",
+        "required": [
+          "until"
+        ],
+        "properties": {
+          "until": {
+            "type": "string",
+            "format": "date",
+            "description": "Patients registered up to this day."
           }
         }
       },
@@ -83824,6 +86184,47 @@
             "items": {
               "$ref": "#/components/schemas/ResultInput"
             }
+          }
+        }
+      },
+      "RetentionSetting": {
+        "type": "object",
+        "required": [
+          "active_years",
+          "keep_years"
+        ],
+        "properties": {
+          "active_years": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Years without a visit before a folder leaves the active shelves."
+          },
+          "keep_years": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Years without a visit before a folder may be destroyed."
+          }
+        }
+      },
+      "RetireFolders": {
+        "type": "object",
+        "required": [
+          "patient_ids"
+        ],
+        "properties": {
+          "patient_ids": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          "place": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Where they go; empty leaves the place as it is."
           }
         }
       },
@@ -90795,6 +93196,143 @@
         "properties": {
           "reason": {
             "type": "string"
+          }
+        }
+      },
+      "VisitFolder": {
+        "type": "object",
+        "required": [
+          "visit_id",
+          "patient_id",
+          "mrn",
+          "full_name",
+          "unit",
+          "payer",
+          "registered_at",
+          "is_inpatient",
+          "next"
+        ],
+        "properties": {
+          "borrower": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "folder_status": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/FolderStatus"
+              }
+            ]
+          },
+          "full_name": {
+            "type": "string"
+          },
+          "is_inpatient": {
+            "type": "boolean"
+          },
+          "last_at": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
+          "last_by": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "last_move": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/FolderMove"
+              }
+            ]
+          },
+          "last_note": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "mrn": {
+            "type": "string"
+          },
+          "next": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/FolderMove"
+            },
+            "description": "What can be recorded next."
+          },
+          "patient_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "payer": {
+            "$ref": "#/components/schemas/Payer"
+          },
+          "place": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "prepare_minutes": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int64",
+            "description": "From registration until the folder left the record room."
+          },
+          "received_at": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
+          "registered_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "returned_at": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
+          "sent_at": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
+          "to_ward_at": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
+          "unit": {
+            "type": "string"
+          },
+          "visit_id": {
+            "type": "string",
+            "format": "uuid"
           }
         }
       },

@@ -1,0 +1,23 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT patient_id FROM filing.folder WHERE facility_id = $1 AND patient_id = ANY($2)\n         ORDER BY patient_id FOR UPDATE",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "patient_id",
+        "type_info": "Uuid"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "UuidArray"
+      ]
+    },
+    "nullable": [
+      false
+    ]
+  },
+  "hash": "ce9c58c0711594c052bcb8e18f77d5ccb3705b28e2f461ac5866d7a776f5602d"
+}

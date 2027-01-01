@@ -1,0 +1,84 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "WITH way AS (\n               SELECT v.id, v.unit_id, v.registered_at,\n                      min(x.moved_at) FILTER (WHERE x.kind = 'sent') AS sent_at,\n                      max(x.moved_at) FILTER (WHERE x.kind = 'returned') AS returned_at,\n                      bool_or(x.kind = 'received') AS received,\n                      bool_or(x.kind = 'to_ward') AS to_ward,\n                      (array_agg(x.kind ORDER BY x.moved_at DESC, x.id DESC))[1] AS last\n               FROM visit.visit v\n               LEFT JOIN filing.movement x ON x.visit_id = v.id AND x.undone_at IS NULL\n               WHERE v.facility_id = $1 AND v.visit_date BETWEEN $2 AND $3\n                 AND v.status NOT IN ('cancelled', 'skipped')\n               GROUP BY v.id)\n           SELECT u.name AS unit, count(*) AS \"visits!\", count(w.sent_at) AS \"sent!\",\n                  count(*) FILTER (WHERE w.received) AS \"received!\",\n                  count(*) FILTER (WHERE w.to_ward) AS \"to_ward!\",\n                  count(*) FILTER (WHERE w.last = 'returned') AS \"returned!\",\n                  count(*) FILTER (WHERE w.last = 'missing') AS \"missing!\",\n                  count(*) FILTER (WHERE w.last IN ('sent', 'received', 'to_ward')) AS \"out!\",\n                  avg(extract(epoch FROM w.sent_at - w.registered_at) / 60)::float8 AS prepare_average,\n                  percentile_cont(0.5) WITHIN GROUP (\n                      ORDER BY extract(epoch FROM w.sent_at - w.registered_at)::float8 / 60)\n                      AS prepare_median,\n                  (avg(extract(epoch FROM w.returned_at - w.sent_at) / 60)\n                      FILTER (WHERE w.last = 'returned'))::float8 AS away_average\n           FROM way w JOIN core.unit u ON u.id = w.unit_id\n           GROUP BY u.id, u.name ORDER BY u.name",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "unit",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 1,
+        "name": "visits!",
+        "type_info": "Int8"
+      },
+      {
+        "ordinal": 2,
+        "name": "sent!",
+        "type_info": "Int8"
+      },
+      {
+        "ordinal": 3,
+        "name": "received!",
+        "type_info": "Int8"
+      },
+      {
+        "ordinal": 4,
+        "name": "to_ward!",
+        "type_info": "Int8"
+      },
+      {
+        "ordinal": 5,
+        "name": "returned!",
+        "type_info": "Int8"
+      },
+      {
+        "ordinal": 6,
+        "name": "missing!",
+        "type_info": "Int8"
+      },
+      {
+        "ordinal": 7,
+        "name": "out!",
+        "type_info": "Int8"
+      },
+      {
+        "ordinal": 8,
+        "name": "prepare_average",
+        "type_info": "Float8"
+      },
+      {
+        "ordinal": 9,
+        "name": "prepare_median",
+        "type_info": "Float8"
+      },
+      {
+        "ordinal": 10,
+        "name": "away_average",
+        "type_info": "Float8"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Date",
+        "Date"
+      ]
+    },
+    "nullable": [
+      false,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null
+    ]
+  },
+  "hash": "1b20bd159140933928bb151f0b9e6457baf48746a97c77c40348fef5c2f7423b"
+}
