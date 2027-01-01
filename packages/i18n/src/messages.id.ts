@@ -617,6 +617,9 @@ export const messages = {
 	'visit.appointment_not_found': 'Janji temu tidak ditemukan.',
 	'visit.appointment_phone': 'Isi nomor HP supaya pasien bisa dihubungi kalau jadwal berubah.',
 	'visit.appointment_day': 'Pilih hari ini atau sesudahnya, paling lama satu tahun ke depan.',
+	'visit.checkup_not_found': 'Pemesanan MCU ini tidak ada.',
+	'visit.checkup_people': 'Isi 1 sampai 500 peserta.',
+	'visit.checkup_not_arrived': 'Hasil hanya untuk peserta yang sudah datang.',
 	'visit.appointment_schedule': 'Dokter ini tidak praktik di hari itu.',
 	'visit.appointment_exists': 'Pasien sudah punya janji temu di poli dan hari itu.',
 	'visit.appointment_closed': 'Janji temu ini sudah selesai atau dibatalkan.',
@@ -647,6 +650,7 @@ export const messages = {
 	// Navigation: outpatient services
 	'nav.registration': 'Pendaftaran',
 	'nav.appointments': 'Janji temu',
+	'nav.checkups': 'MCU perusahaan',
 	'nav.referrals': 'Rujukan',
 	'nav.portal_messages': 'Pesan pasien',
 	'nav.life_events': 'Kelahiran dan kematian',

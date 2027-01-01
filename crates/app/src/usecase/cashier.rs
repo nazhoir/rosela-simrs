@@ -253,11 +253,12 @@ fn guarantor_dto(g: GuarantorRow) -> Guarantor {
 
 pub async fn guarantors(app: &App, p: &Principal, facility: Uuid) -> AppResult<Vec<Guarantor>> {
     let f = FacilityId(facility);
-    // Whoever bills or sells to a guarantor picks one.
+    // Whoever bills, sells to or books for a guarantor picks one.
     let may = [
         codes::RECEIVABLE_READ,
         codes::GUARANTOR_MANAGE,
         codes::SALE_MANAGE,
+        codes::VISIT_MANAGE,
     ];
     if !may.iter().any(|c| p.can(f, c)) {
         p.require(f, codes::INVOICE_READ)?;

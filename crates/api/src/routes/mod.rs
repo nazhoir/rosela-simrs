@@ -8,6 +8,7 @@ pub mod blood;
 pub mod bpjs;
 pub mod cashbook;
 pub mod cashier;
+pub mod checkup;
 pub mod claim;
 pub mod clinical;
 pub mod consultation;
@@ -74,6 +75,7 @@ pub fn v1() -> Router<App> {
         audit::routes(),
         auth::routes(),
         billing::routes(),
+        checkup::routes(),
         office::routes(),
         envlab::routes(),
         blood::routes(),

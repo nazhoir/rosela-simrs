@@ -7,6 +7,7 @@ pub mod blood;
 pub mod bpjs;
 pub mod cashbook;
 pub mod cashier;
+pub mod checkup;
 pub mod claim;
 pub mod consultation;
 pub mod core;

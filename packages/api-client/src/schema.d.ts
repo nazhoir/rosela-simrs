@@ -1795,6 +1795,75 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/facilities/{facility_id}/checkups": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Check-ups booked by companies */
+        get: operations["listCheckups"];
+        put?: never;
+        /** Books a check-up for the people of a company */
+        post: operations["createCheckup"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/facilities/{facility_id}/checkups/{checkup_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** A check-up with its people */
+        get: operations["getCheckup"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/facilities/{facility_id}/checkups/{checkup_id}/people": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Adds people to a check-up */
+        post: operations["addCheckupPeople"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/facilities/{facility_id}/checkups/{checkup_id}/people/{appointment_id}/results": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** The results of a person are ready, or not after all */
+        post: operations["setCheckupResults"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/facilities/{facility_id}/claims": {
         parameters: {
             query?: never;
@@ -10835,6 +10904,77 @@ export interface components {
             items: components["schemas"]["ChecklistItem"][];
             phase: components["schemas"]["ChecklistPhase"];
         };
+        Checkup: {
+            /** Format: int64 */
+            arrived: number;
+            created_by_name: string;
+            /** Format: date */
+            day: string;
+            /** Format: uuid */
+            guarantor_id: string;
+            guarantor_name: string;
+            /** Format: uuid */
+            id: string;
+            note?: string | null;
+            number: string;
+            /**
+             * Format: int64
+             * @description Without who was cancelled.
+             */
+            people: number;
+            /**
+             * Format: int64
+             * @description Whose results are ready.
+             */
+            ready: number;
+            /** Format: uuid */
+            unit_id: string;
+            unit_name: string;
+        };
+        CheckupDetail: {
+            checkup: components["schemas"]["Checkup"];
+            list: components["schemas"]["CheckupPerson"][];
+        };
+        CheckupInput: {
+            /** Format: date */
+            day: string;
+            /** Format: uuid */
+            guarantor_id: string;
+            note?: string | null;
+            people: components["schemas"]["CheckupPersonInput"][];
+            /** Format: uuid */
+            unit_id: string;
+        };
+        CheckupPeopleInput: {
+            people: components["schemas"]["CheckupPersonInput"][];
+        };
+        CheckupPerson: {
+            /** @description The person's number at the company. */
+            employee_no?: string | null;
+            full_name: string;
+            /**
+             * Format: uuid
+             * @description The appointment of the person.
+             */
+            id: string;
+            mrn?: string | null;
+            /** Format: uuid */
+            patient_id?: string | null;
+            phone?: string | null;
+            /** Format: date-time */
+            results_at?: string | null;
+            status: components["schemas"]["AppointmentStatus"];
+            /** Format: uuid */
+            visit_id?: string | null;
+        };
+        CheckupPersonInput: {
+            employee_no?: string | null;
+            full_name: string;
+            phone?: string | null;
+        };
+        CheckupResults: {
+            ready: boolean;
+        };
         Claim: {
             /** Format: date */
             admitted_on: string;
@@ -14929,6 +15069,36 @@ export interface components {
             items: {
                 items: components["schemas"]["ChecklistItem"][];
                 phase: components["schemas"]["ChecklistPhase"];
+            }[];
+        };
+        /** @description Wrapper for list responses, leaving room for a cursor later. */
+        List_Checkup: {
+            items: {
+                /** Format: int64 */
+                arrived: number;
+                created_by_name: string;
+                /** Format: date */
+                day: string;
+                /** Format: uuid */
+                guarantor_id: string;
+                guarantor_name: string;
+                /** Format: uuid */
+                id: string;
+                note?: string | null;
+                number: string;
+                /**
+                 * Format: int64
+                 * @description Without who was cancelled.
+                 */
+                people: number;
+                /**
+                 * Format: int64
+                 * @description Whose results are ready.
+                 */
+                ready: number;
+                /** Format: uuid */
+                unit_id: string;
+                unit_name: string;
             }[];
         };
         /** @description Wrapper for list responses, leaving room for a cursor later. */
@@ -26667,6 +26837,243 @@ export interface operations {
                 };
             };
             403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    listCheckups: {
+        parameters: {
+            query?: {
+                from?: string;
+                guarantor_id?: string;
+                to?: string;
+            };
+            header?: never;
+            path: {
+                facility_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["List_Checkup"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    createCheckup: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                facility_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CheckupInput"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CheckupDetail"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    getCheckup: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                checkup_id: string;
+                facility_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CheckupDetail"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    addCheckupPeople: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                checkup_id: string;
+                facility_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CheckupPeopleInput"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CheckupDetail"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    setCheckupResults: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                appointment_id: string;
+                checkup_id: string;
+                facility_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CheckupResults"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CheckupDetail"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            404: {
                 headers: {
                     [name: string]: unknown;
                 };

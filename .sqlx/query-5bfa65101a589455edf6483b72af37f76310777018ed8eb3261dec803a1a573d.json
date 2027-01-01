@@ -1,0 +1,71 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT a.id, a.patient_id, p.mrn AS \"mrn?\",\n                  coalesce(p.full_name, a.full_name) AS \"full_name!\",\n                  coalesce(a.phone, p.phone) AS phone, a.employee_no, a.status, a.visit_id,\n                  a.results_at\n           FROM visit.appointment a\n           LEFT JOIN patient.patient p ON p.id = a.patient_id\n           WHERE a.facility_id = $1 AND a.checkup_id = $2\n           ORDER BY a.status = 'cancelled', 4",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 1,
+        "name": "patient_id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 2,
+        "name": "mrn?",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 3,
+        "name": "full_name!",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 4,
+        "name": "phone",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 5,
+        "name": "employee_no",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 6,
+        "name": "status",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 7,
+        "name": "visit_id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 8,
+        "name": "results_at",
+        "type_info": "Timestamptz"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false,
+      true,
+      false,
+      null,
+      null,
+      true,
+      false,
+      true,
+      true
+    ]
+  },
+  "hash": "5bfa65101a589455edf6483b72af37f76310777018ed8eb3261dec803a1a573d"
+}
