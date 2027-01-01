@@ -24,6 +24,7 @@ pub mod inpatient;
 pub mod jkn;
 pub mod lab;
 pub mod lab_study;
+pub mod life_event;
 pub mod medication;
 pub mod nutrition;
 pub mod patients;
@@ -64,6 +65,7 @@ pub fn v1() -> Router<App> {
         auth::routes(),
         billing::routes(),
         consultation::routes(),
+        life_event::routes(),
         planning::routes(),
         sale::routes(),
         medication::routes(),

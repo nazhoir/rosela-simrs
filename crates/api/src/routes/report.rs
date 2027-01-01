@@ -9,7 +9,7 @@ use axum::routing::{get, post};
 use axum::{Json, Router};
 use rosela_app::App;
 use rosela_app::dto::{
-    InpatientReport, List, MorbidityQuery, MorbidityReport, OutpatientReport, PivotQuery,
+    BedCount, InpatientReport, List, MorbidityQuery, MorbidityReport, OutpatientReport, PivotQuery,
     PivotReport, ReportDataset, ReportQuery,
 };
 use rosela_app::usecase::{pivot, report as uc};
@@ -21,6 +21,7 @@ pub fn routes() -> Router<App> {
             "/facilities/{facility_id}/reports/inpatient",
             get(inpatient),
         )
+        .route("/facilities/{facility_id}/reports/beds", get(beds))
         .route(
             "/facilities/{facility_id}/reports/morbidity",
             get(morbidity),
@@ -46,6 +47,20 @@ pub async fn inpatient(
     Ok(Json(
         uc::inpatient(&app, &a.principal, facility_id, &q).await?,
     ))
+}
+
+/// The beds of each ward and care class as they are now
+#[utoipa::path(get, path = "/api/v1/facilities/{facility_id}/reports/beds", operation_id = "bedReport", tag = "reports",
+    params(("facility_id" = Uuid, Path)),
+    responses((status = 200, body = List<BedCount>), (status = 403, body = ErrorBody)))]
+pub async fn beds(
+    State(app): State<App>,
+    a: Auth,
+    Path(facility_id): Path<Uuid>,
+) -> ApiResult<Json<List<BedCount>>> {
+    Ok(Json(List {
+        items: uc::beds(&app, &a.principal, facility_id).await?,
+    }))
 }
 
 /// Cases by ICD-10 code, age group and sex

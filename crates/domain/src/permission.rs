@@ -24,6 +24,8 @@ pub mod codes {
     pub const SCHEDULE_MANAGE: &str = "core.schedule.manage";
     pub const PATIENT_READ: &str = "patient.patient.read";
     pub const PATIENT_MANAGE: &str = "patient.patient.manage";
+    pub const BIRTH_MANAGE: &str = "patient.birth.manage";
+    pub const DEATH_MANAGE: &str = "patient.death.manage";
     pub const VISIT_READ: &str = "visit.visit.read";
     pub const VISIT_MANAGE: &str = "visit.visit.manage";
     pub const REFERRAL_MANAGE: &str = "visit.referral.manage";
@@ -33,6 +35,7 @@ pub mod codes {
     pub const CONSULTATION_REQUEST: &str = "emr.consultation.request";
     pub const CONSULTATION_ANSWER: &str = "emr.consultation.answer";
     pub const FILE_MANAGE: &str = "emr.file.manage";
+    pub const IMMUNIZATION_WRITE: &str = "emr.immunization.write";
     pub const VITAL_RECORD: &str = "emr.vital.record";
     pub const NOTE_WRITE: &str = "emr.note.write";
     pub const FORM_RECORD: &str = "emr.form.record";
@@ -153,6 +156,8 @@ pub mod codes {
         SCHEDULE_MANAGE,
         PATIENT_READ,
         PATIENT_MANAGE,
+        BIRTH_MANAGE,
+        DEATH_MANAGE,
         VISIT_READ,
         VISIT_MANAGE,
         REFERRAL_MANAGE,
@@ -162,6 +167,7 @@ pub mod codes {
         CONSULTATION_REQUEST,
         CONSULTATION_ANSWER,
         FILE_MANAGE,
+        IMMUNIZATION_WRITE,
         VITAL_RECORD,
         NOTE_WRITE,
         FORM_RECORD,

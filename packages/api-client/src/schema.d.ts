@@ -1025,6 +1025,40 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/facilities/{facility_id}/births": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Births of a period */
+        get: operations["listBirths"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/facilities/{facility_id}/births/{birth_id}/void": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Takes back a birth */
+        post: operations["voidBirth"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/facilities/{facility_id}/bpjs/antrean": {
         parameters: {
             query?: never;
@@ -1682,6 +1716,23 @@ export interface paths {
         get?: never;
         /** Changes a creditor */
         put: operations["updateCreditor"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/facilities/{facility_id}/deaths": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Deaths of a period */
+        get: operations["listDeaths"];
+        put?: never;
         post?: never;
         delete?: never;
         options?: never;
@@ -2756,6 +2807,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/facilities/{facility_id}/immunizations/{immunization_id}/remove": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Takes back an immunisation */
+        post: operations["removeImmunization"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/facilities/{facility_id}/inpatient/admissions": {
         parameters: {
             query?: never;
@@ -3601,6 +3669,41 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/facilities/{facility_id}/patients/{patient_id}/death": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Whether and when a patient died */
+        get: operations["getPatientDeath"];
+        /** Records a death, or completes its causes */
+        put: operations["savePatientDeath"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/facilities/{facility_id}/patients/{patient_id}/death/remove": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Takes back a death recorded by mistake */
+        post: operations["removePatientDeath"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/facilities/{facility_id}/patients/{patient_id}/deposit": {
         parameters: {
             query?: never;
@@ -3664,6 +3767,41 @@ export interface paths {
         };
         /** The signed forms of a patient over all visits, newest first */
         get: operations["listPatientForms"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/facilities/{facility_id}/patients/{patient_id}/immunizations": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Immunisations of a patient */
+        get: operations["listImmunizations"];
+        put?: never;
+        /** Records an immunisation */
+        post: operations["recordImmunization"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/facilities/{facility_id}/patients/{patient_id}/overview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The finished visits of a patient with diagnoses, procedures and drugs (recorded in the audit log) */
+        get: operations["getPatientOverview"];
         put?: never;
         post?: never;
         delete?: never;
@@ -4872,6 +5010,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/facilities/{facility_id}/reports/beds": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The beds of each ward and care class as they are now */
+        get: operations["bedReport"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/facilities/{facility_id}/reports/datasets": {
         parameters: {
             query?: never;
@@ -5778,6 +5933,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/facilities/{facility_id}/vaccines": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Vaccines to pick from */
+        get: operations["listVaccines"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/facilities/{facility_id}/visits": {
         parameters: {
             query?: never;
@@ -5841,6 +6013,24 @@ export interface paths {
         post?: never;
         /** Takes an extra charge or a discount off again */
         delete: operations["removeAdjustment"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/facilities/{facility_id}/visits/{visit_id}/births": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Births in a visit of the mother */
+        get: operations["listVisitBirths"];
+        put?: never;
+        /** Records a birth and makes the record of the child */
+        post: operations["recordBirth"];
+        delete?: never;
         options?: never;
         head?: never;
         patch?: never;
@@ -7774,6 +7964,19 @@ export interface components {
             /** Format: int64 */
             occupied: number;
         };
+        /** @description Beds of a ward in one care class, as they are now (RL 1.3). */
+        BedCount: {
+            /** Format: int64 */
+            beds: number;
+            care_class: components["schemas"]["CareClass"];
+            /** Format: int64 */
+            occupied: number;
+            /** Format: int64 */
+            out_of_use: number;
+            /** Format: uuid */
+            unit_id: string;
+            unit_name: string;
+        };
         BedInput: {
             code: string;
         };
@@ -7834,6 +8037,95 @@ export interface components {
          * @enum {string}
          */
         BillingWait: "examination" | "pharmacy";
+        Birth: {
+            /** Format: int32 */
+            apgar_1?: number | null;
+            /** Format: int32 */
+            apgar_5?: number | null;
+            /** Format: int32 */
+            apgar_10?: number | null;
+            /** Format: uuid */
+            attendant_id?: string | null;
+            attendant_name?: string | null;
+            /** Format: int32 */
+            birth_order: number;
+            /** Format: date-time */
+            born_at: string;
+            /**
+             * Format: uuid
+             * @description The record of a child born alive.
+             */
+            child_id?: string | null;
+            child_mrn?: string | null;
+            child_name?: string | null;
+            /** Format: int32 */
+            child_number?: number | null;
+            complication?: string | null;
+            delivery: components["schemas"]["Delivery"];
+            father_name?: string | null;
+            /** Format: int32 */
+            gestation_weeks?: number | null;
+            /** @example 49.5 */
+            head_cm?: string | null;
+            /** Format: uuid */
+            id: string;
+            /** @example 49.5 */
+            length_cm?: string | null;
+            /** Format: uuid */
+            mother_id: string;
+            mother_mrn: string;
+            mother_name: string;
+            note?: string | null;
+            outcome: components["schemas"]["BirthOutcome"];
+            /** Format: date-time */
+            recorded_at: string;
+            recorded_by_name: string;
+            sex: components["schemas"]["Sex"];
+            /** Format: uuid */
+            visit_id: string;
+            /** Format: int32 */
+            weight_g?: number | null;
+        };
+        BirthInput: {
+            /** Format: int32 */
+            apgar_1?: number | null;
+            /** Format: int32 */
+            apgar_5?: number | null;
+            /** Format: int32 */
+            apgar_10?: number | null;
+            /** Format: uuid */
+            attendant_id?: string | null;
+            /**
+             * Format: int32
+             * @description Which of a multiple birth; 1 when left out.
+             */
+            birth_order?: number | null;
+            /** Format: date-time */
+            born_at: string;
+            /**
+             * Format: int32
+             * @description Which child of the mother.
+             */
+            child_number?: number | null;
+            complication?: string | null;
+            delivery: components["schemas"]["Delivery"];
+            father_name?: string | null;
+            /** Format: int32 */
+            gestation_weeks?: number | null;
+            /** @example 49.5 */
+            head_cm?: string | null;
+            /** @example 49.5 */
+            length_cm?: string | null;
+            note?: string | null;
+            outcome: components["schemas"]["BirthOutcome"];
+            /** @description More than one child in this birth. */
+            several?: boolean;
+            sex: components["schemas"]["Sex"];
+            /** Format: int32 */
+            weight_g?: number | null;
+        };
+        /** @enum {string} */
+        BirthOutcome: "live" | "stillborn";
         /** @description One bed on the board. */
         BoardBed: {
             bed_code: string;
@@ -8665,8 +8957,54 @@ export interface components {
             /** Format: int64 */
             visits: number;
         };
+        Death: {
+            antecedent_cause?: string | null;
+            /** Format: date */
+            birth_date: string;
+            /** Format: date-time */
+            died_at: string;
+            immediate_cause?: string | null;
+            mrn: string;
+            note?: string | null;
+            other_conditions?: string | null;
+            /** Format: uuid */
+            patient_id: string;
+            patient_name: string;
+            place: components["schemas"]["DeathPlace"];
+            /** Format: date-time */
+            recorded_at: string;
+            recorded_by_name: string;
+            sex: components["schemas"]["Sex"];
+            underlying_cause?: string | null;
+            /** @description ICD-10 of the underlying cause. */
+            underlying_code?: string | null;
+            unit_name?: string | null;
+            /** Format: uuid */
+            visit_id?: string | null;
+        };
+        DeathInput: {
+            antecedent_cause?: string | null;
+            /** Format: date-time */
+            died_at: string;
+            immediate_cause?: string | null;
+            note?: string | null;
+            other_conditions?: string | null;
+            place: components["schemas"]["DeathPlace"];
+            underlying_cause?: string | null;
+            underlying_code?: string | null;
+            /** Format: uuid */
+            visit_id?: string | null;
+        };
+        /** @description When a patient died, or nothing. */
+        DeathOf: {
+            death?: null | components["schemas"]["Death"];
+        };
+        /** @enum {string} */
+        DeathPlace: "here" | "before_arrival" | "home" | "other_facility" | "other";
         /** @enum {string} */
         Debtor: "patient" | "guarantor" | "bpjs" | "person";
+        /** @enum {string} */
+        Delivery: "spontaneous" | "assisted_breech" | "vacuum" | "forceps" | "caesarean";
         /** @description One time a deposit went up or down. */
         Deposit: {
             /**
@@ -9025,6 +9363,12 @@ export interface components {
          * @enum {string}
          */
         DoseStatus: "given" | "held" | "refused" | "missed";
+        /**
+         * @description How the modality states the dose: air kerma, dose length product,
+         *     dose area product or an effective dose.
+         * @enum {string}
+         */
+        DoseUnit: "mgy" | "mgy_cm" | "gy_cm2" | "mgy_cm2" | "msv";
         Drug: {
             category?: string | null;
             code: string;
@@ -9299,6 +9643,30 @@ export interface components {
             params: {
                 [key: string]: string;
             };
+        };
+        /** @description The settings and radiation dose of an exam with X-rays. */
+        Exposure: {
+            /**
+             * @description The dose, in `dose_unit`; both or neither.
+             * @example 0.35
+             */
+            dose?: string | null;
+            dose_unit?: null | components["schemas"]["DoseUnit"];
+            /**
+             * Format: int32
+             * @description How many exposures.
+             */
+            exposures?: number | null;
+            /**
+             * @description Tube current and time, mAs.
+             * @example 12.5
+             */
+            tube_charge?: string | null;
+            /**
+             * @description Tube voltage, kV.
+             * @example 70
+             */
+            tube_voltage?: string | null;
         };
         Facility: {
             /** @description The letterhead of what the facility gives out. */
@@ -10144,6 +10512,36 @@ export interface components {
         Icd10Code: {
             code: string;
             display: string;
+        };
+        Immunization: {
+            batch_no?: string | null;
+            /** Format: int32 */
+            dose_number?: number | null;
+            /** @description Given somewhere else and copied from a card. */
+            elsewhere: boolean;
+            given_by?: string | null;
+            /** Format: date */
+            given_on: string;
+            /** Format: uuid */
+            id: string;
+            reaction?: string | null;
+            /** Format: date-time */
+            recorded_at: string;
+            recorded_by_name: string;
+            site?: string | null;
+            vaccine: string;
+        };
+        ImmunizationInput: {
+            batch_no?: string | null;
+            /** Format: int32 */
+            dose_number?: number | null;
+            elsewhere?: boolean;
+            given_by?: string | null;
+            /** Format: date */
+            given_on: string;
+            reaction?: string | null;
+            site?: string | null;
+            vaccine: string;
         };
         IncomeStatement: {
             expense: components["schemas"]["BalanceRow"][];
@@ -10996,6 +11394,73 @@ export interface components {
             }[];
         };
         /** @description Wrapper for list responses, leaving room for a cursor later. */
+        List_BedCount: {
+            items: {
+                /** Format: int64 */
+                beds: number;
+                care_class: components["schemas"]["CareClass"];
+                /** Format: int64 */
+                occupied: number;
+                /** Format: int64 */
+                out_of_use: number;
+                /** Format: uuid */
+                unit_id: string;
+                unit_name: string;
+            }[];
+        };
+        /** @description Wrapper for list responses, leaving room for a cursor later. */
+        List_Birth: {
+            items: {
+                /** Format: int32 */
+                apgar_1?: number | null;
+                /** Format: int32 */
+                apgar_5?: number | null;
+                /** Format: int32 */
+                apgar_10?: number | null;
+                /** Format: uuid */
+                attendant_id?: string | null;
+                attendant_name?: string | null;
+                /** Format: int32 */
+                birth_order: number;
+                /** Format: date-time */
+                born_at: string;
+                /**
+                 * Format: uuid
+                 * @description The record of a child born alive.
+                 */
+                child_id?: string | null;
+                child_mrn?: string | null;
+                child_name?: string | null;
+                /** Format: int32 */
+                child_number?: number | null;
+                complication?: string | null;
+                delivery: components["schemas"]["Delivery"];
+                father_name?: string | null;
+                /** Format: int32 */
+                gestation_weeks?: number | null;
+                /** @example 49.5 */
+                head_cm?: string | null;
+                /** Format: uuid */
+                id: string;
+                /** @example 49.5 */
+                length_cm?: string | null;
+                /** Format: uuid */
+                mother_id: string;
+                mother_mrn: string;
+                mother_name: string;
+                note?: string | null;
+                outcome: components["schemas"]["BirthOutcome"];
+                /** Format: date-time */
+                recorded_at: string;
+                recorded_by_name: string;
+                sex: components["schemas"]["Sex"];
+                /** Format: uuid */
+                visit_id: string;
+                /** Format: int32 */
+                weight_g?: number | null;
+            }[];
+        };
+        /** @description Wrapper for list responses, leaving room for a cursor later. */
         List_BoardBed: {
             items: {
                 bed_code: string;
@@ -11220,6 +11685,34 @@ export interface components {
                 is_active: boolean;
                 name: string;
                 phone?: string | null;
+            }[];
+        };
+        /** @description Wrapper for list responses, leaving room for a cursor later. */
+        List_Death: {
+            items: {
+                antecedent_cause?: string | null;
+                /** Format: date */
+                birth_date: string;
+                /** Format: date-time */
+                died_at: string;
+                immediate_cause?: string | null;
+                mrn: string;
+                note?: string | null;
+                other_conditions?: string | null;
+                /** Format: uuid */
+                patient_id: string;
+                patient_name: string;
+                place: components["schemas"]["DeathPlace"];
+                /** Format: date-time */
+                recorded_at: string;
+                recorded_by_name: string;
+                sex: components["schemas"]["Sex"];
+                underlying_cause?: string | null;
+                /** @description ICD-10 of the underlying cause. */
+                underlying_code?: string | null;
+                unit_name?: string | null;
+                /** Format: uuid */
+                visit_id?: string | null;
             }[];
         };
         /** @description Wrapper for list responses, leaving room for a cursor later. */
@@ -11618,6 +12111,27 @@ export interface components {
             items: {
                 code: string;
                 display: string;
+            }[];
+        };
+        /** @description Wrapper for list responses, leaving room for a cursor later. */
+        List_Immunization: {
+            items: {
+                batch_no?: string | null;
+                /** Format: int32 */
+                dose_number?: number | null;
+                /** @description Given somewhere else and copied from a card. */
+                elsewhere: boolean;
+                given_by?: string | null;
+                /** Format: date */
+                given_on: string;
+                /** Format: uuid */
+                id: string;
+                reaction?: string | null;
+                /** Format: date-time */
+                recorded_at: string;
+                recorded_by_name: string;
+                site?: string | null;
+                vaccine: string;
             }[];
         };
         /** @description Wrapper for list responses, leaving room for a cursor later. */
@@ -12246,6 +12760,7 @@ export interface components {
                 /** @description Earlier reports an addendum followed, newest first. */
                 earlier_reports: components["schemas"]["RadiologyReport"][];
                 exam_name: string;
+                exposure?: null | components["schemas"]["Exposure"];
                 /** Format: uuid */
                 id: string;
                 modality: components["schemas"]["Modality"];
@@ -12706,6 +13221,10 @@ export interface components {
                 /** @description The units this store dispenses for. */
                 unit_ids: string[];
             }[];
+        };
+        /** @description Wrapper for list responses, leaving room for a cursor later. */
+        List_String: {
+            items: string[];
         };
         /** @description Wrapper for list responses, leaving room for a cursor later. */
         List_Study: {
@@ -13451,6 +13970,20 @@ export interface components {
             total: number;
             units: components["schemas"]["UnitVisits"][];
         };
+        /** @description One finished visit in the overview of a patient. */
+        OverviewVisit: {
+            /** @description Code and name, the primary one first. */
+            diagnoses: string[];
+            drugs: string[];
+            inpatient: boolean;
+            practitioner_name?: string | null;
+            procedures: string[];
+            unit_name: string;
+            /** Format: date */
+            visit_date: string;
+            /** Format: uuid */
+            visit_id: string;
+        };
         /** @description The part of an invoice that stays owed. */
         OwedInput: {
             /** @example 150000.00 */
@@ -13650,6 +14183,13 @@ export interface components {
             religion?: null | components["schemas"]["Religion"];
             sex: components["schemas"]["Sex"];
             village?: string | null;
+        };
+        /** @description The course of a patient's care on one page, for whoever sees them next. */
+        PatientOverview: {
+            allergies: components["schemas"]["Allergy"][];
+            patient: components["schemas"]["PatientSummary"];
+            /** @description The latest finished visits, newest first, at most a hundred. */
+            visits: components["schemas"]["OverviewVisit"][];
         };
         /** @description The reference for some patients: a sex, an age, or both. */
         PatientRange: {
@@ -14017,6 +14557,7 @@ export interface components {
             reason: string;
         };
         PerformInput: {
+            exposure?: null | components["schemas"]["Exposure"];
             /** @description Contrast, exposure or anything the radiologist should know. */
             note?: string | null;
             /** @description DICOM Study Instance UID, when the modality or PACS shows it. */
@@ -14563,6 +15104,7 @@ export interface components {
             /** @description Earlier reports an addendum followed, newest first. */
             earlier_reports: components["schemas"]["RadiologyReport"][];
             exam_name: string;
+            exposure?: null | components["schemas"]["Exposure"];
             /** Format: uuid */
             id: string;
             modality: components["schemas"]["Modality"];
@@ -18880,6 +19422,94 @@ export interface operations {
             };
         };
     };
+    listBirths: {
+        parameters: {
+            query?: {
+                from?: string;
+                to?: string;
+            };
+            header?: never;
+            path: {
+                facility_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["List_Birth"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    voidBirth: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                birth_id: string;
+                facility_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["VisitCancel"];
+            };
+        };
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
     getAntreanSettings: {
         parameters: {
             query?: never;
@@ -20914,6 +21544,38 @@ export interface operations {
                 };
             };
             422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    listDeaths: {
+        parameters: {
+            query?: {
+                from?: string;
+                to?: string;
+            };
+            header?: never;
+            path: {
+                facility_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["List_Death"];
+                };
+            };
+            403: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -24216,6 +24878,62 @@ export interface operations {
             };
         };
     };
+    removeImmunization: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                facility_id: string;
+                immunization_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["VisitCancel"];
+            };
+        };
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
     listAdmissions: {
         parameters: {
             query?: {
@@ -26600,6 +27318,158 @@ export interface operations {
             };
         };
     };
+    getPatientDeath: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                facility_id: string;
+                patient_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DeathOf"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    savePatientDeath: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                facility_id: string;
+                patient_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DeathInput"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Death"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    removePatientDeath: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                facility_id: string;
+                patient_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["VisitCancel"];
+            };
+        };
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
     getPatientDeposit: {
         parameters: {
             query?: never;
@@ -26893,6 +27763,140 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["List_FormEntry"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    listImmunizations: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                facility_id: string;
+                patient_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["List_Immunization"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    recordImmunization: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                facility_id: string;
+                patient_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ImmunizationInput"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["List_Immunization"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    getPatientOverview: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                facility_id: string;
+                patient_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PatientOverview"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
                 };
             };
             404: {
@@ -30351,6 +31355,35 @@ export interface operations {
             };
         };
     };
+    bedReport: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                facility_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["List_BedCount"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
     listReportDatasets: {
         parameters: {
             query?: never;
@@ -32882,6 +33915,35 @@ export interface operations {
             };
         };
     };
+    listVaccines: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                facility_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["List_String"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
     listVisits: {
         parameters: {
             query?: {
@@ -33110,6 +34172,102 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["List_Adjustment"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    listVisitBirths: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                facility_id: string;
+                visit_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["List_Birth"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    recordBirth: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                facility_id: string;
+                visit_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["BirthInput"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Birth"];
                 };
             };
             403: {

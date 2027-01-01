@@ -378,6 +378,31 @@ pub struct HistoryVisit {
     pub primary_display: Option<String>,
 }
 
+/// One finished visit in the overview of a patient.
+#[derive(Debug, Serialize, ToSchema)]
+pub struct OverviewVisit {
+    pub visit_id: Uuid,
+    #[schema(value_type = String, format = Date)]
+    #[serde(with = "iso_date")]
+    pub visit_date: Date,
+    pub unit_name: String,
+    pub practitioner_name: Option<String>,
+    pub inpatient: bool,
+    /// Code and name, the primary one first.
+    pub diagnoses: Vec<String>,
+    pub procedures: Vec<String>,
+    pub drugs: Vec<String>,
+}
+
+/// The course of a patient's care on one page, for whoever sees them next.
+#[derive(Debug, Serialize, ToSchema)]
+pub struct PatientOverview {
+    pub patient: PatientSummary,
+    pub allergies: Vec<Allergy>,
+    /// The latest finished visits, newest first, at most a hundred.
+    pub visits: Vec<OverviewVisit>,
+}
+
 /// Everything the examination screen shows. Opening it is recorded in the
 /// audit log.
 #[derive(Debug, Serialize, ToSchema)]

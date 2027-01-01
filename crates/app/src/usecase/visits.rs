@@ -10,8 +10,8 @@ use crate::{App, AppError, AppResult, RequestMeta};
 use rosela_auth::authz::Principal;
 use rosela_db::PgConnection;
 use rosela_db::repo::core;
-use rosela_db::repo::planning;
 use rosela_db::repo::visit::{self as repo, VisitView};
+use rosela_db::repo::{life_event, planning};
 use rosela_domain::facility::UnitKind;
 use rosela_domain::ids::FacilityId;
 use rosela_domain::patient::Sex;
@@ -93,6 +93,12 @@ pub(crate) async fn register_in(
     rosela_db::repo::patient::get(tx, facility, input.patient_id)
         .await?
         .ok_or(AppError::NotFound("patient.not_found"))?;
+    if life_event::died_at(tx, facility, input.patient_id)
+        .await?
+        .is_some()
+    {
+        return Err(AppError::Conflict("patient.deceased"));
+    }
     let unit = core::get_unit(tx, facility, input.unit_id)
         .await?
         .filter(|u| u.is_active)

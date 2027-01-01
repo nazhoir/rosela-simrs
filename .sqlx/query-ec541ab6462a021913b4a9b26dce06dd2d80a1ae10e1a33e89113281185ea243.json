@@ -1,0 +1,188 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT b.id, b.visit_id, v.patient_id AS mother_id, m.mrn AS mother_mrn,\n                  m.full_name AS mother_name, b.child_id, k.mrn AS \"child_mrn?\",\n                  k.full_name AS \"child_name?\", b.outcome, b.born_at, b.sex, b.delivery,\n                  b.gestation_weeks, b.child_number, b.birth_order, b.weight_g, b.length_cm,\n                  b.head_cm, b.apgar_1, b.apgar_5, b.apgar_10, b.father_name, b.attendant_id,\n                  e.full_name AS \"attendant_name?\", b.complication, b.note,\n                  u.display_name AS recorded_by_name, b.recorded_at\n           FROM patient.birth b\n           JOIN core.facility f ON f.id = b.facility_id\n           JOIN visit.visit v ON v.id = b.visit_id\n           JOIN patient.patient m ON m.id = v.patient_id\n           JOIN iam.user_account u ON u.id = b.recorded_by\n           LEFT JOIN patient.patient k ON k.id = b.child_id\n           LEFT JOIN core.employee e ON e.id = b.attendant_id\n           WHERE b.facility_id = $1 AND b.voided_at IS NULL AND ($2::uuid IS NULL OR b.id = $2)\n             AND ($3::uuid IS NULL OR b.visit_id = $3)\n             AND ($4::date IS NULL OR (b.born_at AT TIME ZONE f.time_zone)::date >= $4)\n             AND ($5::date IS NULL OR (b.born_at AT TIME ZONE f.time_zone)::date <= $5)\n           ORDER BY b.born_at DESC, b.birth_order DESC LIMIT 2000",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 1,
+        "name": "visit_id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 2,
+        "name": "mother_id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 3,
+        "name": "mother_mrn",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 4,
+        "name": "mother_name",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 5,
+        "name": "child_id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 6,
+        "name": "child_mrn?",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 7,
+        "name": "child_name?",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 8,
+        "name": "outcome",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 9,
+        "name": "born_at",
+        "type_info": "Timestamptz"
+      },
+      {
+        "ordinal": 10,
+        "name": "sex",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 11,
+        "name": "delivery",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 12,
+        "name": "gestation_weeks",
+        "type_info": "Int2"
+      },
+      {
+        "ordinal": 13,
+        "name": "child_number",
+        "type_info": "Int2"
+      },
+      {
+        "ordinal": 14,
+        "name": "birth_order",
+        "type_info": "Int2"
+      },
+      {
+        "ordinal": 15,
+        "name": "weight_g",
+        "type_info": "Int4"
+      },
+      {
+        "ordinal": 16,
+        "name": "length_cm",
+        "type_info": "Numeric"
+      },
+      {
+        "ordinal": 17,
+        "name": "head_cm",
+        "type_info": "Numeric"
+      },
+      {
+        "ordinal": 18,
+        "name": "apgar_1",
+        "type_info": "Int2"
+      },
+      {
+        "ordinal": 19,
+        "name": "apgar_5",
+        "type_info": "Int2"
+      },
+      {
+        "ordinal": 20,
+        "name": "apgar_10",
+        "type_info": "Int2"
+      },
+      {
+        "ordinal": 21,
+        "name": "father_name",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 22,
+        "name": "attendant_id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 23,
+        "name": "attendant_name?",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 24,
+        "name": "complication",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 25,
+        "name": "note",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 26,
+        "name": "recorded_by_name",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 27,
+        "name": "recorded_at",
+        "type_info": "Timestamptz"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid",
+        "Uuid",
+        "Date",
+        "Date"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      true,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      true,
+      true,
+      false,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      false,
+      true,
+      true,
+      false,
+      false
+    ]
+  },
+  "hash": "ec541ab6462a021913b4a9b26dce06dd2d80a1ae10e1a33e89113281185ea243"
+}

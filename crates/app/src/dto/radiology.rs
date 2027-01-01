@@ -4,7 +4,8 @@
 use super::iso_date;
 use rosela_domain::lab::Priority;
 use rosela_domain::patient::Sex;
-use rosela_domain::radiology::{Modality, RadiologyStatus};
+use rosela_domain::radiology::{DoseUnit, Modality, RadiologyStatus};
+use rust_decimal::Decimal;
 use serde::{Deserialize, Serialize};
 use time::{Date, OffsetDateTime};
 use utoipa::{IntoParams, ToSchema};
@@ -106,6 +107,8 @@ pub struct RadiologyOrder {
     pub performed_by_name: Option<String>,
     pub study_instance_uid: Option<String>,
     pub performed_note: Option<String>,
+    /// What the modality stated, when it was written down.
+    pub exposure: Option<Exposure>,
     pub cancelled_reason: Option<String>,
     /// The report in force.
     pub report: Option<RadiologyReport>,
@@ -113,6 +116,28 @@ pub struct RadiologyOrder {
     pub earlier_reports: Vec<RadiologyReport>,
     /// Opens the study in the facility's PACS viewer, when one is set up.
     pub viewer_link: Option<String>,
+}
+
+/// The settings and radiation dose of an exam with X-rays.
+#[derive(Debug, Clone, Default, Serialize, Deserialize, ToSchema)]
+pub struct Exposure {
+    /// Tube voltage, kV.
+    #[schema(value_type = Option<String>, example = "70")]
+    #[serde(default, with = "rust_decimal::serde::str_option")]
+    pub tube_voltage: Option<Decimal>,
+    /// Tube current and time, mAs.
+    #[schema(value_type = Option<String>, example = "12.5")]
+    #[serde(default, with = "rust_decimal::serde::str_option")]
+    pub tube_charge: Option<Decimal>,
+    /// How many exposures.
+    #[serde(default)]
+    pub exposures: Option<i16>,
+    /// The dose, in `dose_unit`; both or neither.
+    #[schema(value_type = Option<String>, example = "0.35")]
+    #[serde(default, with = "rust_decimal::serde::str_option")]
+    pub dose: Option<Decimal>,
+    #[serde(default)]
+    pub dose_unit: Option<DoseUnit>,
 }
 
 #[derive(Debug, Deserialize, ToSchema)]
@@ -123,6 +148,8 @@ pub struct PerformInput {
     /// Contrast, exposure or anything the radiologist should know.
     #[serde(default)]
     pub note: Option<String>,
+    #[serde(default)]
+    pub exposure: Option<Exposure>,
 }
 
 #[derive(Debug, Deserialize, ToSchema)]

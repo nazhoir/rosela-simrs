@@ -27,6 +27,21 @@
 		perform: session.can('radiology.exam.perform'),
 		report: session.can('radiology.report.write')
 	};
+
+	const number = (v: string) => Number(v).toLocaleString('id-ID', { maximumFractionDigits: 4 });
+	/** The settings and dose in one line. */
+	function exposed(x: Schemas['Exposure']) {
+		return [
+			x.tube_voltage ? `${number(x.tube_voltage)} kV` : null,
+			x.tube_charge ? `${number(x.tube_charge)} mAs` : null,
+			x.exposures ? `${x.exposures} pajanan` : null,
+			x.dose && x.dose_unit
+				? `dosis ${number(x.dose)} ${t(`radiology.dose_unit.${x.dose_unit}`)}`
+				: null
+		]
+			.filter(Boolean)
+			.join(' · ');
+	}
 </script>
 
 <Card>
@@ -71,6 +86,9 @@
 			Dikerjakan {current.performed_by_name}, {formatDateTime(current.performed_at)}
 			{current.performed_note ? `· ${current.performed_note}` : ''}
 		</p>
+		{#if current.exposure}
+			<p class="text-sm text-muted-foreground">{exposed(current.exposure)}</p>
+		{/if}
 	{/if}
 </Card>
 

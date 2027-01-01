@@ -6,8 +6,8 @@
 
 use super::lookup;
 use crate::dto::{
-    InpatientReport, MorbidityQuery, MorbidityReport, MorbidityRow, OutpatientReport, ReportQuery,
-    UnitVisits, WardCensus,
+    BedCount, InpatientReport, MorbidityQuery, MorbidityReport, MorbidityRow, OutpatientReport,
+    ReportQuery, UnitVisits, WardCensus,
 };
 use crate::state::Tx;
 use crate::usecase::statistics::MAX_DAYS;
@@ -15,6 +15,7 @@ use crate::{App, AppError, AppResult};
 use rosela_auth::authz::Principal;
 use rosela_db::repo::report as repo;
 use rosela_domain::ids::FacilityId;
+use rosela_domain::inpatient::CareClass;
 use rosela_domain::permission::codes;
 use rosela_domain::report::{self as domain, AgeGroup, Census, MorbidityCare};
 use std::collections::BTreeMap;
@@ -61,6 +62,24 @@ fn census_dto(unit_id: Option<Uuid>, unit_name: String, c: &Census, days: i64) -
         gdr: round(i.gdr),
         ndr: round(i.ndr),
     }
+}
+
+/// How many beds each ward has, by care class.
+pub async fn beds(app: &App, p: &Principal, facility: Uuid) -> AppResult<Vec<BedCount>> {
+    p.require(FacilityId(facility), codes::REPORT_STATISTICS)?;
+    let mut tx = app.facility_tx(facility).await?;
+    Ok(repo::beds(&mut tx, facility)
+        .await?
+        .into_iter()
+        .map(|b| BedCount {
+            unit_id: b.unit_id,
+            unit_name: b.unit_name,
+            care_class: CareClass::parse(&b.care_class).unwrap_or(CareClass::Class3),
+            beds: b.beds,
+            occupied: b.occupied,
+            out_of_use: b.out_of_use,
+        })
+        .collect())
 }
 
 pub async fn inpatient(

@@ -1,0 +1,17 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE patient.birth SET voided_at = now(), voided_by = $4, void_reason = $3\n         WHERE facility_id = $1 AND id = $2 AND voided_at IS NULL",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid",
+        "Text",
+        "Uuid"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "ad182284486c6eb8fb55641fc982e62287c8d33fae741f6c6f2e55f5cd6d496c"
+}

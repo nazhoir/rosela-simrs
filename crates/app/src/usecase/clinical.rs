@@ -9,8 +9,8 @@
 use super::{audit, audit_for, lookup, validate};
 use crate::dto::{
     Allergy, AllergyInput, ClinicalRecord, Compound, Diagnosis, DiagnosisInput, HistoryVisit, Note,
-    NoteCorrection, NoteInput, PatientSummary, Prescription, PrescriptionInput, PrescriptionItem,
-    Procedure, ProcedureInput, Visit,
+    NoteCorrection, NoteInput, OverviewVisit, PatientOverview, PatientSummary, Prescription,
+    PrescriptionInput, PrescriptionItem, Procedure, ProcedureInput, Visit,
 };
 use crate::events::{Event, Topic};
 use crate::state::Tx;
@@ -254,6 +254,50 @@ pub async fn record(
             })
             .collect(),
         editable: can_edit,
+    })
+}
+
+/// The visits of a patient with what was found, done and prescribed.
+pub async fn patient_overview(
+    app: &App,
+    meta: &RequestMeta,
+    p: &Principal,
+    facility: Uuid,
+    patient_id: Uuid,
+) -> AppResult<PatientOverview> {
+    p.require(FacilityId(facility), codes::EMR_READ)?;
+    let mut tx = app.facility_tx(facility).await?;
+    let pat = patient::get(&mut tx, facility, patient_id)
+        .await?
+        .ok_or(AppError::NotFound("patient.not_found"))?;
+    let allergies = emr::allergies_of(&mut tx, facility, patient_id).await?;
+    let visits = emr::overview_of(&mut tx, facility, patient_id, 100).await?;
+    let r = audit_for(
+        meta,
+        p,
+        facility,
+        "emr.overview.read",
+        "patient",
+        patient_id,
+    );
+    rosela_db::repo::audit::append(&mut tx, &r).await?;
+    tx.commit().await?;
+    Ok(PatientOverview {
+        patient: patient_summary(pat),
+        allergies: allergies.into_iter().map(allergy_dto).collect(),
+        visits: visits
+            .into_iter()
+            .map(|v| OverviewVisit {
+                visit_id: v.visit_id,
+                visit_date: v.visit_date,
+                unit_name: v.unit_name,
+                practitioner_name: v.practitioner_name,
+                inpatient: v.inpatient,
+                diagnoses: v.diagnoses,
+                procedures: v.procedures,
+                drugs: v.drugs,
+            })
+            .collect(),
     })
 }
 

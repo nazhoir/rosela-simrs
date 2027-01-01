@@ -1,0 +1,66 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT v.id AS visit_id, v.visit_date, u.name AS unit_name,\n                  e.full_name AS \"practitioner_name?\", u.kind = 'inpatient' AS \"inpatient!\",\n                  ARRAY(SELECT d.code || ' ' || d.display FROM emr.diagnosis d\n                        WHERE d.visit_id = v.id AND d.removed_at IS NULL\n                        ORDER BY d.kind <> 'primary', d.recorded_at) AS \"diagnoses!\",\n                  ARRAY(SELECT x.display FROM emr.procedure x\n                        WHERE x.visit_id = v.id AND x.removed_at IS NULL\n                        ORDER BY x.recorded_at) AS \"procedures!\",\n                  ARRAY(SELECT DISTINCT i.drug_name || ' ' || i.dose || ', ' || i.frequency\n                        FROM emr.prescription_item i\n                        JOIN emr.prescription rx ON rx.id = i.prescription_id\n                        WHERE rx.visit_id = v.id AND rx.status NOT IN ('draft', 'cancelled')\n                          AND i.removed_at IS NULL AND i.compound_id IS NULL\n                        UNION\n                        SELECT k.name || ' ' || k.dose || ', ' || k.frequency\n                        FROM emr.prescription_compound k\n                        JOIN emr.prescription rx ON rx.id = k.prescription_id\n                        WHERE rx.visit_id = v.id AND k.removed_at IS NULL AND rx.status NOT IN ('draft', 'cancelled')\n                        ORDER BY 1) AS \"drugs!\"\n           FROM visit.visit v\n           JOIN core.unit u ON u.id = v.unit_id\n           LEFT JOIN core.employee e ON e.id = v.practitioner_id\n           WHERE v.facility_id = $1 AND v.patient_id = $2 AND v.status = 'finished'\n           ORDER BY v.visit_date DESC, v.registered_at DESC\n           LIMIT $3",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "visit_id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 1,
+        "name": "visit_date",
+        "type_info": "Date"
+      },
+      {
+        "ordinal": 2,
+        "name": "unit_name",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 3,
+        "name": "practitioner_name?",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 4,
+        "name": "inpatient!",
+        "type_info": "Bool"
+      },
+      {
+        "ordinal": 5,
+        "name": "diagnoses!",
+        "type_info": "TextArray"
+      },
+      {
+        "ordinal": 6,
+        "name": "procedures!",
+        "type_info": "TextArray"
+      },
+      {
+        "ordinal": 7,
+        "name": "drugs!",
+        "type_info": "TextArray"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid",
+        "Int8"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false,
+      null,
+      null,
+      null,
+      null
+    ]
+  },
+  "hash": "d155dba50b3c6c1f8024b58b215fcf687bc02f1d7b02d79e790b61a3db241693"
+}

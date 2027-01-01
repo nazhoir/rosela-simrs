@@ -20,7 +20,7 @@ use rosela_db::repo::planning::{
     self as repo, AppointmentFilter, AppointmentRow, NewAppointment, NewReferral, ReferralFilter,
     ReferralRow,
 };
-use rosela_db::repo::{core, patient, visit};
+use rosela_db::repo::{core, life_event, patient, visit};
 use rosela_domain::facility::UnitKind;
 use rosela_domain::ids::FacilityId;
 use rosela_domain::patient::normalize_phone;
@@ -119,6 +119,9 @@ async fn check(
     };
     let full_name = match input.patient_id {
         Some(id) => {
+            if life_event::died_at(tx, facility, id).await?.is_some() {
+                return Err(AppError::Conflict("patient.deceased"));
+            }
             patient::get(tx, facility, id)
                 .await?
                 .ok_or(AppError::NotFound("patient.not_found"))?

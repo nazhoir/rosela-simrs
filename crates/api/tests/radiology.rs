@@ -203,13 +203,25 @@ async fn a_radiology_order_from_order_to_report(pool: PgPool) {
         )
         .await;
     assert_eq!(res.body["error"]["code"], "radiology.uid_invalid");
+    // A dose without its unit says nothing.
     let res = radiographer
         .post(
             &format!("{one}/perform"),
-            json!({ "study_instance_uid": "1.2.840.113619.2.55.3", "note": "Inspirasi cukup" }),
+            json!({ "exposure": { "dose": "0.35" } }),
+        )
+        .await;
+    assert_eq!(res.body["error"]["code"], "radiology.dose_unit");
+    let res = radiographer
+        .post(
+            &format!("{one}/perform"),
+            json!({ "study_instance_uid": "1.2.840.113619.2.55.3", "note": "Inspirasi cukup",
+                    "exposure": { "tube_voltage": "70", "tube_charge": "12.5", "exposures": 1,
+                                  "dose": "0.35", "dose_unit": "mgy" } }),
         )
         .await;
     assert_eq!(res.body["status"], "performed", "{}", res.body);
+    assert_eq!(res.body["exposure"]["dose_unit"], "mgy");
+    assert_eq!(res.body["exposure"]["tube_charge"], "12.50");
     assert_eq!(
         res.body["viewer_link"],
         format!("http://pacs.rs.local/viewer?accession={accession}")

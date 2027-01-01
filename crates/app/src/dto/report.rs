@@ -4,6 +4,7 @@
 //! outpatient visits by new and returning patients.
 
 use super::iso_date;
+use rosela_domain::inpatient::CareClass;
 use rosela_domain::report::{AgeGroup, MorbidityCare};
 use serde::{Deserialize, Serialize};
 use time::Date;
@@ -33,6 +34,17 @@ pub struct MorbidityQuery {
     #[serde(default, with = "iso_date::option")]
     #[param(value_type = Option<String>, format = Date)]
     pub to: Option<Date>,
+}
+
+/// Beds of a ward in one care class, as they are now (RL 1.3).
+#[derive(Debug, Serialize, ToSchema)]
+pub struct BedCount {
+    pub unit_id: Uuid,
+    pub unit_name: String,
+    pub care_class: CareClass,
+    pub beds: i64,
+    pub occupied: i64,
+    pub out_of_use: i64,
 }
 
 /// The census of a ward, or of the hospital when `unit_id` is empty.

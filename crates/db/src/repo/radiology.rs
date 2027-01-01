@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 //! Radiology: examinations, orders, reports and the PACS viewer setting.
 
+use rust_decimal::Decimal;
 use sqlx::PgConnection;
 use time::{Date, OffsetDateTime};
 use uuid::Uuid;
@@ -167,6 +168,11 @@ pub struct OrderRow {
     pub performed_by_name: Option<String>,
     pub study_instance_uid: Option<String>,
     pub performed_note: Option<String>,
+    pub tube_voltage: Option<Decimal>,
+    pub tube_charge: Option<Decimal>,
+    pub exposures: Option<i16>,
+    pub dose: Option<Decimal>,
+    pub dose_unit: Option<String>,
     pub cancelled_reason: Option<String>,
 }
 
@@ -185,6 +191,7 @@ pub async fn orders(
                 o.body_part, o.loinc_code, o.ordered_by, a.display_name AS ordered_by_name,
                 o.ordered_at, o.priority, o.clinical_note, o.status, o.performed_at,
                 pa.display_name AS \"performed_by_name?\", o.study_instance_uid, o.performed_note,
+                o.tube_voltage, o.tube_charge, o.exposures, o.dose, o.dose_unit,
                 o.cancelled_reason
          FROM radiology.order o
          JOIN visit.visit v ON v.id = o.visit_id
@@ -223,6 +230,16 @@ pub async fn lock_status(
     .await
 }
 
+/// The settings and dose of an exam with X-rays.
+#[derive(Debug, Clone, Copy, Default)]
+pub struct ExposureRow<'a> {
+    pub tube_voltage: Option<Decimal>,
+    pub tube_charge: Option<Decimal>,
+    pub exposures: Option<i16>,
+    pub dose: Option<Decimal>,
+    pub dose_unit: Option<&'a str>,
+}
+
 pub async fn set_performed(
     c: &mut PgConnection,
     facility_id: Uuid,
@@ -230,16 +247,23 @@ pub async fn set_performed(
     user: Uuid,
     study_uid: Option<&str>,
     note: Option<&str>,
+    x: &ExposureRow<'_>,
 ) -> sqlx::Result<()> {
     sqlx::query!(
         "UPDATE radiology.order SET status = 'performed', performed_at = now(), performed_by = $3,
-                study_instance_uid = $4, performed_note = $5
+                study_instance_uid = $4, performed_note = $5, tube_voltage = $6, tube_charge = $7,
+                exposures = $8, dose = $9, dose_unit = $10
          WHERE facility_id = $1 AND id = $2",
         facility_id,
         id,
         user,
         study_uid,
-        note
+        note,
+        x.tube_voltage,
+        x.tube_charge,
+        x.exposures,
+        x.dose,
+        x.dose_unit
     )
     .execute(c)
     .await?;

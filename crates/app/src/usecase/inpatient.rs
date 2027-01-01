@@ -23,7 +23,7 @@ use rosela_db::repo::inpatient::{
     self as repo, AdmissionRow, BedListRow, BedRow, Discharge as DischargeRow, RoomRow, StayRow,
 };
 use rosela_db::repo::visit::{self as visits, VisitView};
-use rosela_db::repo::{core, patient};
+use rosela_db::repo::{core, life_event, patient};
 use rosela_domain::emergency::Disposition;
 use rosela_domain::facility::UnitKind;
 use rosela_domain::ids::FacilityId;
@@ -902,6 +902,9 @@ pub async fn discharge(
     .await?
     {
         return Err(AppError::Conflict("inpatient.discharged"));
+    }
+    if let Some(at) = time_of_death {
+        life_event::died_in_visit(&mut tx, facility, visit_id, at, "here", p.user_id.0).await?;
     }
     leave_bed(&mut tx, facility, visit_id).await?;
     if !visits::set_status(
