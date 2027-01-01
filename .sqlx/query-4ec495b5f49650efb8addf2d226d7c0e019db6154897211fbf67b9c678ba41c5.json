@@ -1,6 +1,6 @@
 {
   "db_name": "PostgreSQL",
-  "query": "SELECT id, facility_id, visit_id, patient_id, author_id, author_name, author_profession,\n                subjective, objective, assessment, plan, status, created_at, updated_at, signed_at,\n                replaces, replaced_by, correction_reason\n         FROM emr.progress_note WHERE facility_id = $1 AND id = $2",
+  "query": "SELECT id, facility_id, visit_id, patient_id, author_id, author_name, author_profession,\n                subjective, objective, assessment, plan, prognosis, status, created_at, updated_at, signed_at,\n                replaces, replaced_by, correction_reason\n         FROM emr.progress_note WHERE facility_id = $1 AND id = $2",
   "describe": {
     "columns": [
       {
@@ -60,36 +60,41 @@
       },
       {
         "ordinal": 11,
-        "name": "status",
+        "name": "prognosis",
         "type_info": "Text"
       },
       {
         "ordinal": 12,
+        "name": "status",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 13,
         "name": "created_at",
         "type_info": "Timestamptz"
       },
       {
-        "ordinal": 13,
+        "ordinal": 14,
         "name": "updated_at",
         "type_info": "Timestamptz"
       },
       {
-        "ordinal": 14,
+        "ordinal": 15,
         "name": "signed_at",
         "type_info": "Timestamptz"
       },
       {
-        "ordinal": 15,
+        "ordinal": 16,
         "name": "replaces",
         "type_info": "Uuid"
       },
       {
-        "ordinal": 16,
+        "ordinal": 17,
         "name": "replaced_by",
         "type_info": "Uuid"
       },
       {
-        "ordinal": 17,
+        "ordinal": 18,
         "name": "correction_reason",
         "type_info": "Text"
       }
@@ -112,6 +117,7 @@
       true,
       true,
       true,
+      true,
       false,
       false,
       false,
@@ -121,5 +127,5 @@
       true
     ]
   },
-  "hash": "53c99e467a504e08c1914e43c9cc4c0e492b5b241f4e3edf58eb6453f399c89b"
+  "hash": "4ec495b5f49650efb8addf2d226d7c0e019db6154897211fbf67b9c678ba41c5"
 }

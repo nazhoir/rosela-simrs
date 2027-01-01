@@ -1,0 +1,17 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO integration.satusehat_report (order_id, facility_id, kind, visit_id)\n         VALUES ($1, $2, $3, $4)\n         ON CONFLICT (order_id, kind) DO UPDATE SET status = 'queued', report_id = NULL,\n                problem = NULL, detail = NULL, updated_at = now()",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid",
+        "Text",
+        "Uuid"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "3f449f57556010347d7871cdbc2dfb5241c1760cdeb6f066a81adf31019a2abd"
+}

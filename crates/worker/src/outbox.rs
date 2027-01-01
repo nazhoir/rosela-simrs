@@ -77,8 +77,8 @@ impl Handler for SatusehatEncounter {
     }
 }
 
-/// `satusehat.diagnostic_report`: sends a validated laboratory order or a
-/// reported radiology study once its visit is in SATUSEHAT.
+/// `satusehat.diagnostic_report`: sends a report or another follow-up of a
+/// visit that is in SATUSEHAT.
 pub struct SatusehatReport;
 
 impl Handler for SatusehatReport {
@@ -87,7 +87,8 @@ impl Handler for SatusehatReport {
             let facility = facility_of(message)?;
             let order = id_of(message, "order_id")?;
             let corrected = message.payload["corrected"].as_bool().unwrap_or(false);
-            settled(satusehat::send_report(app, facility, order, corrected).await)
+            let kind = message.payload["kind"].as_str().unwrap_or_default();
+            settled(satusehat::send_report(app, facility, kind, order, corrected).await)
         })
     }
 }

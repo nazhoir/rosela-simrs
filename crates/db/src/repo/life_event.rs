@@ -348,6 +348,8 @@ pub struct ImmunizationRow {
     pub elsewhere: bool,
     pub given_by: Option<String>,
     pub reaction: Option<String>,
+    pub expires_on: Option<Date>,
+    pub programme: Option<String>,
     pub recorded_by_name: String,
     pub recorded_at: OffsetDateTime,
 }
@@ -360,7 +362,8 @@ pub async fn immunizations(
     sqlx::query_as!(
         ImmunizationRow,
         "SELECT i.id, i.vaccine, i.given_on, i.dose_number, i.batch_no, i.site, i.elsewhere,
-                i.given_by, i.reaction, u.display_name AS recorded_by_name, i.recorded_at
+                i.given_by, i.reaction, i.expires_on, i.programme,
+                u.display_name AS recorded_by_name, i.recorded_at
          FROM emr.immunization i JOIN iam.user_account u ON u.id = i.recorded_by
          WHERE i.facility_id = $1 AND i.patient_id = $2 AND i.removed_at IS NULL
          ORDER BY i.given_on, i.recorded_at",
@@ -383,6 +386,8 @@ pub struct NewImmunization<'a> {
     pub elsewhere: bool,
     pub given_by: Option<&'a str>,
     pub reaction: Option<&'a str>,
+    pub expires_on: Option<Date>,
+    pub programme: Option<&'a str>,
 }
 
 pub async fn insert_immunization(
@@ -393,8 +398,8 @@ pub async fn insert_immunization(
 ) -> sqlx::Result<()> {
     sqlx::query!(
         "INSERT INTO emr.immunization (id, facility_id, patient_id, vaccine, given_on, dose_number,
-                batch_no, site, elsewhere, given_by, reaction, recorded_by)
-         VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12)",
+                batch_no, site, elsewhere, given_by, reaction, recorded_by, expires_on, programme)
+         VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14)",
         i.id,
         facility_id,
         i.patient_id,
@@ -406,7 +411,9 @@ pub async fn insert_immunization(
         i.elsewhere,
         i.given_by,
         i.reaction,
-        by
+        by,
+        i.expires_on,
+        i.programme
     )
     .execute(c)
     .await?;

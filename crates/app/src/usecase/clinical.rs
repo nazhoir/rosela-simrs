@@ -26,8 +26,8 @@ use rosela_db::repo::emr::{
 use rosela_db::repo::visit::{self as visits, VisitView};
 use rosela_db::repo::{patient, pharmacy, terminology};
 use rosela_domain::emr::{
-    AllergySeverity, CORRECTION_WINDOW_HOURS, CaseStatus, DiagnosisKind, NoteStatus,
-    PrescriptionStatus, Route,
+    AllergyCategory, AllergySeverity, CORRECTION_WINDOW_HOURS, CaseStatus, DiagnosisKind,
+    NoteStatus, PrescriptionStatus, Prognosis, Route,
 };
 use rosela_domain::ids::FacilityId;
 use rosela_domain::medication::PrescriptionPurpose;
@@ -76,6 +76,7 @@ fn note_dto(n: NoteRow, viewer: Uuid) -> Note {
         objective: n.objective,
         assessment: n.assessment,
         plan: n.plan,
+        prognosis: n.prognosis.as_deref().and_then(Prognosis::parse),
         status: NoteStatus::parse(&n.status).unwrap_or(NoteStatus::Draft),
         created_at: n.created_at,
         updated_at: n.updated_at,
@@ -123,6 +124,7 @@ pub(crate) fn allergy_dto(a: AllergyRow) -> Allergy {
         substance: a.substance,
         reaction: a.reaction,
         severity: a.severity.as_deref().and_then(AllergySeverity::parse),
+        category: a.category.as_deref().and_then(AllergyCategory::parse),
         recorded_at: a.recorded_at,
     }
 }
@@ -302,6 +304,7 @@ pub async fn patient_overview(
 }
 
 struct Soap {
+    prognosis: Option<String>,
     subjective: Option<String>,
     objective: Option<String>,
     assessment: Option<String>,
@@ -310,6 +313,7 @@ struct Soap {
 
 fn soap(input: &NoteInput) -> AppResult<Soap> {
     Ok(Soap {
+        prognosis: input.prognosis.map(|p| p.as_str().to_owned()),
         subjective: validate::optional("subjective", input.subjective.as_deref(), 10_000)?,
         objective: validate::optional("objective", input.objective.as_deref(), 10_000)?,
         assessment: validate::optional("assessment", input.assessment.as_deref(), 10_000)?,
@@ -349,6 +353,7 @@ pub async fn save_draft(
             n.objective = text.objective;
             n.assessment = text.assessment;
             n.plan = text.plan;
+            n.prognosis = text.prognosis;
             emr::update_draft(&mut tx, &n).await?;
             n.id
         }
@@ -367,6 +372,7 @@ pub async fn save_draft(
                 objective: text.objective,
                 assessment: text.assessment,
                 plan: text.plan,
+                prognosis: text.prognosis,
                 status: NoteStatus::Draft.as_str().into(),
                 created_at: now,
                 updated_at: now,
@@ -494,6 +500,7 @@ pub async fn sign(
         objective: draft.objective.clone(),
         assessment: draft.assessment.clone(),
         plan: draft.plan.clone(),
+        prognosis: None,
     }
     .is_empty();
     if empty {
@@ -582,6 +589,7 @@ pub async fn correct(
         objective: text.objective,
         assessment: text.assessment,
         plan: text.plan,
+        prognosis: text.prognosis,
         created_at: now,
         updated_at: now,
         signed_at: Some(now),
@@ -808,6 +816,7 @@ pub async fn add_allergy(
         substance: validate::required("substance", &input.substance, 200)?,
         reaction: validate::optional("reaction", input.reaction.as_deref(), 300)?,
         severity: input.severity.map(|s| s.as_str().to_owned()),
+        category: input.category.map(|c| c.as_str().to_owned()),
         recorded_at: OffsetDateTime::now_utc(),
         recorded_by: p.user_id.0,
     };

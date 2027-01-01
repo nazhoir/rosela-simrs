@@ -24,6 +24,8 @@
 	import FormError from '#lib/components/form-error.svelte';
 	import { formatTime } from '#lib/format.js';
 	import { session } from '#lib/session.svelte.js';
+	import FollowUps from './follow-ups.svelte';
+	import Terms from './terms.svelte';
 
 	const facility_id = session.facilityId!;
 	const canManage = session.can('integration.satusehat.manage');
@@ -36,7 +38,8 @@
 		base_url: '',
 		organization_id: '',
 		client_id: '',
-		client_secret: ''
+		client_secret: '',
+		extended: false
 	});
 	let editing = $state(false);
 	/** The unit whose Location is being changed. */
@@ -80,7 +83,8 @@
 			base_url: settings.base_url,
 			organization_id: settings.organization_id,
 			client_id: settings.client_id,
-			client_secret: ''
+			client_secret: '',
+			extended: settings.extended
 		};
 		editing = true;
 	}
@@ -168,7 +172,8 @@
 		<h1 class="text-2xl font-extrabold">SATUSEHAT</h1>
 		<p class="text-sm text-muted-foreground">
 			Kunjungan rawat jalan dikirim otomatis setelah pemeriksaan selesai: Encounter, diagnosis,
-			tanda vital, tindakan dan resep obat yang punya kode KFA.
+			tanda vital, tindakan dan resep obat yang punya kode KFA. Hasil penunjang dan data lanjutan
+			menyusul setelah kunjungannya terkirim.
 		</p>
 	</div>
 </div>
@@ -206,7 +211,8 @@
 				['Alamat autentikasi', settings.auth_url],
 				['Alamat FHIR', settings.base_url],
 				['Client ID', settings.client_id],
-				['Client secret', settings.has_secret ? 'Tersimpan' : null]
+				['Client secret', settings.has_secret ? 'Tersimpan' : null],
+				['Data lanjutan', settings.extended ? 'Ikut dikirim' : 'Tidak dikirim']
 			]}
 		/>
 		{#if settings.updated_at}
@@ -311,6 +317,10 @@
 	</div>
 </Card>
 
+<FollowUps />
+
+{#if settings?.extended}<Terms {canManage} />{/if}
+
 <Dialog
 	bind:open={editing}
 	title="Koneksi SATUSEHAT"
@@ -321,6 +331,16 @@
 		<label class="flex items-center gap-2 text-sm">
 			<Checkbox bind:checked={form.enabled} />
 			Kirim kunjungan yang selesai ke SATUSEHAT
+		</label>
+		<label class="flex items-start gap-2 text-sm">
+			<Checkbox bind:checked={form.extended} disabled={!form.enabled} />
+			<span>
+				Kirim juga data lanjutan
+				<span class="block text-muted-foreground">
+					Alergi, penilaian dan prognosis, rencana, penjamin, resume medis, obat yang diserahkan,
+					imunisasi dan diet. Isi catatan dokter ikut terkirim.
+				</span>
+			</span>
 		</label>
 		<div class="grid gap-4 sm:grid-cols-2">
 			<Field label="Lingkungan" id="environment">

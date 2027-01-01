@@ -560,6 +560,7 @@ pub async fn dispense(
         &takes,
     )
     .await?;
+    super::followup::dispensed(&mut tx, facility, id, rx.visit_id).await?;
     let mut r = rx_audit(meta, p, facility, "pharmacy.prescription.dispense", id);
     r.details = serde_json::json!({ "items": items.len() });
     rosela_db::repo::audit::append(&mut tx, &r).await?;

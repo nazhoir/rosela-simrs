@@ -1,6 +1,6 @@
 {
   "db_name": "PostgreSQL",
-  "query": "SELECT facility_id, enabled, environment, auth_url, base_url, organization_id,\n                client_id, client_secret, updated_at\n         FROM integration.satusehat_setting WHERE facility_id = $1",
+  "query": "SELECT facility_id, enabled, environment, auth_url, base_url, organization_id,\n                client_id, client_secret, extended, updated_at\n         FROM integration.satusehat_setting WHERE facility_id = $1",
   "describe": {
     "columns": [
       {
@@ -45,6 +45,11 @@
       },
       {
         "ordinal": 8,
+        "name": "extended",
+        "type_info": "Bool"
+      },
+      {
+        "ordinal": 9,
         "name": "updated_at",
         "type_info": "Timestamptz"
       }
@@ -63,8 +68,9 @@
       false,
       false,
       false,
+      false,
       false
     ]
   },
-  "hash": "e02189b048476ed69055a6f6f72c578b766c2c0f8cdc4e7a00eeeb2593f85dca"
+  "hash": "a62c63f50637af5f3a3d002d1ecebba4828cbd58d92fc901f997631ece169068"
 }

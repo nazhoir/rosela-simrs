@@ -1,53 +1,54 @@
 {
   "db_name": "PostgreSQL",
-  "query": "SELECT id, facility_id, patient_id, substance, reaction, severity, recorded_at, recorded_by\n         FROM emr.allergy\n         WHERE facility_id = $1 AND patient_id = $2 AND removed_at IS NULL\n         ORDER BY recorded_at",
+  "query": "SELECT order_id, kind, visit_id, status, report_id, problem, detail, sent_at\n         FROM integration.satusehat_report WHERE facility_id = $1 AND order_id = $2 AND kind = $3",
   "describe": {
     "columns": [
       {
         "ordinal": 0,
-        "name": "id",
+        "name": "order_id",
         "type_info": "Uuid"
       },
       {
         "ordinal": 1,
-        "name": "facility_id",
-        "type_info": "Uuid"
+        "name": "kind",
+        "type_info": "Text"
       },
       {
         "ordinal": 2,
-        "name": "patient_id",
+        "name": "visit_id",
         "type_info": "Uuid"
       },
       {
         "ordinal": 3,
-        "name": "substance",
+        "name": "status",
         "type_info": "Text"
       },
       {
         "ordinal": 4,
-        "name": "reaction",
+        "name": "report_id",
         "type_info": "Text"
       },
       {
         "ordinal": 5,
-        "name": "severity",
+        "name": "problem",
         "type_info": "Text"
       },
       {
         "ordinal": 6,
-        "name": "recorded_at",
-        "type_info": "Timestamptz"
+        "name": "detail",
+        "type_info": "Text"
       },
       {
         "ordinal": 7,
-        "name": "recorded_by",
-        "type_info": "Uuid"
+        "name": "sent_at",
+        "type_info": "Timestamptz"
       }
     ],
     "parameters": {
       "Left": [
         "Uuid",
-        "Uuid"
+        "Uuid",
+        "Text"
       ]
     },
     "nullable": [
@@ -57,9 +58,9 @@
       false,
       true,
       true,
-      false,
-      false
+      true,
+      true
     ]
   },
-  "hash": "630200e1536e3669f33e6d27cea5fa008dc0e4b4fc6b42df2e87cc89a5e5628d"
+  "hash": "ad1a02d7ea8f14faf76efaec1a7ed5373565c72226cd33943c345cf7ac68df89"
 }

@@ -28,6 +28,29 @@ code_enum! {
 }
 
 code_enum! {
+    /// What kind of thing a patient reacts to.
+    pub enum AllergyCategory {
+        Medication => "medication",
+        Food => "food",
+        Environment => "environment",
+        /// Vaccines, serum and blood products.
+        Biologic => "biologic",
+    }
+}
+
+code_enum! {
+    /// How the doctor expects the illness to go.
+    pub enum Prognosis {
+        Good => "good",
+        /// Dubia et bonam.
+        Fair => "fair",
+        /// Dubia et malam.
+        Guarded => "guarded",
+        Poor => "poor",
+    }
+}
+
+code_enum! {
     pub enum NoteStatus {
         Draft => "draft",
         Signed => "signed",

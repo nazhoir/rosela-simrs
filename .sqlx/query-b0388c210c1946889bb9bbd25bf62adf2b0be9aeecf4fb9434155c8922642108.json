@@ -1,0 +1,16 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "DELETE FROM integration.satusehat_term\n                 WHERE facility_id = $1 AND kind = $2 AND local = $3",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Text",
+        "Text"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "b0388c210c1946889bb9bbd25bf62adf2b0be9aeecf4fb9434155c8922642108"
+}

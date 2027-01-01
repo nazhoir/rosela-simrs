@@ -5,7 +5,7 @@
 <script lang="ts">
 	import type { Schemas } from '@rosela/api-client';
 	import { errorText, t } from '@rosela/i18n';
-	import { Badge, Button, Card, Field, Textarea } from '@rosela/ui';
+	import { Badge, Button, Card, Field, Select, Textarea } from '@rosela/ui';
 	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
 	import { page } from '$app/state';
@@ -31,7 +31,15 @@
 	const facility_id = session.facilityId!;
 	const visit_id = $derived(page.params.visitId!);
 	let rec = $state<Schemas['ClinicalRecord'] | null>(null);
-	let soap = $state({ subjective: '', objective: '', assessment: '', plan: '' });
+	const prognoses: Schemas['Prognosis'][] = ['good', 'fair', 'guarded', 'poor'];
+	const emptySoap = {
+		subjective: '',
+		objective: '',
+		assessment: '',
+		plan: '',
+		prognosis: '' as Schemas['Prognosis'] | ''
+	};
+	let soap = $state({ ...emptySoap });
 	let prescription = $state<Prescription>();
 	let savedAt = $state<string | null>(null);
 	let dirty = $state(false);
@@ -72,7 +80,8 @@
 				subjective: draft.subjective ?? '',
 				objective: draft.objective ?? '',
 				assessment: draft.assessment ?? '',
-				plan: draft.plan ?? ''
+				plan: draft.plan ?? '',
+				prognosis: draft.prognosis ?? ''
 			};
 			savedAt = draft.updated_at;
 		}
@@ -93,7 +102,10 @@
 		if (!dirty || !can.note || !rec?.editable) return true;
 		const { data, error } = await api.PUT(
 			'/api/v1/facilities/{facility_id}/visits/{visit_id}/note',
-			{ params: { path: { facility_id, visit_id } }, body: soap }
+			{
+				params: { path: { facility_id, visit_id } },
+				body: { ...soap, prognosis: soap.prognosis || undefined }
+			}
 		);
 		if (!data) {
 			failure = errorText(error);
@@ -128,7 +140,7 @@
 		}
 		if (finish) goto(resolve('/(app)/queue'));
 		else {
-			soap = { subjective: '', objective: '', assessment: '', plan: '' };
+			soap = { ...emptySoap };
 			savedAt = null;
 			await load(visit_id);
 		}
@@ -246,6 +258,12 @@
 					</div>
 					<Field label="A · Assessment" id="a">
 						<Textarea id="a" bind:value={soap.assessment} oninput={edited} rows={2} />
+					</Field>
+					<Field label="Prognosis (opsional)" id="prognosis">
+						<Select id="prognosis" bind:value={soap.prognosis} onchange={edited}>
+							<option value="">Belum ditulis</option>
+							{#each prognoses as x (x)}<option value={x}>{t(`prognosis.${x}`)}</option>{/each}
+						</Select>
 					</Field>
 					<Field label="P · Plan" id="p">
 						<Textarea id="p" bind:value={soap.plan} oninput={edited} rows={3} />

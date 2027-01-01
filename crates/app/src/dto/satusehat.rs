@@ -2,7 +2,9 @@
 //! Shapes of the SATUSEHAT settings and submissions.
 
 use super::iso_date;
-use rosela_domain::integration::{SatusehatEnvironment, SubmissionProblem, SubmissionStatus};
+use rosela_domain::integration::{
+    ReportKind, SatusehatEnvironment, SubmissionProblem, SubmissionStatus, TermKind,
+};
 use serde::{Deserialize, Serialize};
 use time::{Date, OffsetDateTime};
 use utoipa::{IntoParams, ToSchema};
@@ -19,6 +21,9 @@ pub struct SatusehatSettings {
     pub organization_id: String,
     pub client_id: String,
     pub has_secret: bool,
+    /// Also send what follows a visit: allergies, assessment, plan,
+    /// coverage, summary, medicines handed over, immunisations and diets.
+    pub extended: bool,
     #[serde(with = "time::serde::rfc3339::option")]
     pub updated_at: Option<OffsetDateTime>,
     pub locations: Vec<SatusehatLocation>,
@@ -43,6 +48,8 @@ pub struct SatusehatSettingsInput {
     /// Leave empty to keep the stored secret.
     #[serde(default)]
     pub client_secret: Option<String>,
+    #[serde(default)]
+    pub extended: bool,
 }
 
 #[derive(Debug, Deserialize, ToSchema)]
@@ -85,4 +92,57 @@ pub struct Submission {
     pub queued_at: OffsetDateTime,
     #[serde(with = "time::serde::rfc3339::option")]
     pub sent_at: Option<OffsetDateTime>,
+}
+
+/// What followed a visit: a report or another part of the record.
+#[derive(Debug, Serialize, ToSchema)]
+pub struct SatusehatFollowUp {
+    /// The order, prescription, immunisation or visit it is about.
+    pub order_id: Uuid,
+    pub kind: ReportKind,
+    pub status: SubmissionStatus,
+    pub attempts: i32,
+    pub problem: Option<SubmissionProblem>,
+    /// SATUSEHAT's own answer, for the operator.
+    pub detail: Option<String>,
+    pub mrn: String,
+    pub patient_name: String,
+    pub queue_code: String,
+    /// False while it waits for the visit itself to be sent.
+    pub visit_sent: bool,
+    #[serde(with = "time::serde::rfc3339::option")]
+    pub sent_at: Option<OffsetDateTime>,
+}
+
+/// A vaccine or a diet of this facility and its code at SATUSEHAT.
+#[derive(Debug, Serialize, ToSchema)]
+pub struct SatusehatTerm {
+    pub kind: TermKind,
+    /// The vaccine as written on records, or the id of the diet.
+    pub local: String,
+    pub name: String,
+    pub code: Option<String>,
+}
+
+#[derive(Debug, Serialize, ToSchema)]
+pub struct DietTermOption {
+    pub code: String,
+    pub name: String,
+}
+
+#[derive(Debug, Serialize, ToSchema)]
+pub struct SatusehatTerms {
+    pub items: Vec<SatusehatTerm>,
+    /// The diets SATUSEHAT has a code for.
+    pub diets: Vec<DietTermOption>,
+}
+
+#[derive(Debug, Deserialize, ToSchema)]
+pub struct SatusehatTermInput {
+    pub kind: TermKind,
+    pub local: String,
+    /// The KFA product code of a vaccine, or the code of a diet; empty to
+    /// forget it.
+    #[serde(default)]
+    pub code: Option<String>,
 }

@@ -1,47 +1,52 @@
 {
   "db_name": "PostgreSQL",
-  "query": "SELECT order_id, kind, visit_id, status, report_id, problem, detail, sent_at\n         FROM integration.satusehat_report WHERE facility_id = $1 AND order_id = $2",
+  "query": "SELECT id, facility_id, patient_id, substance, reaction, severity, category, recorded_at,\n                recorded_by\n         FROM emr.allergy\n         WHERE facility_id = $1 AND patient_id = $2 AND removed_at IS NULL\n         ORDER BY recorded_at",
   "describe": {
     "columns": [
       {
         "ordinal": 0,
-        "name": "order_id",
+        "name": "id",
         "type_info": "Uuid"
       },
       {
         "ordinal": 1,
-        "name": "kind",
-        "type_info": "Text"
+        "name": "facility_id",
+        "type_info": "Uuid"
       },
       {
         "ordinal": 2,
-        "name": "visit_id",
+        "name": "patient_id",
         "type_info": "Uuid"
       },
       {
         "ordinal": 3,
-        "name": "status",
+        "name": "substance",
         "type_info": "Text"
       },
       {
         "ordinal": 4,
-        "name": "report_id",
+        "name": "reaction",
         "type_info": "Text"
       },
       {
         "ordinal": 5,
-        "name": "problem",
+        "name": "severity",
         "type_info": "Text"
       },
       {
         "ordinal": 6,
-        "name": "detail",
+        "name": "category",
         "type_info": "Text"
       },
       {
         "ordinal": 7,
-        "name": "sent_at",
+        "name": "recorded_at",
         "type_info": "Timestamptz"
+      },
+      {
+        "ordinal": 8,
+        "name": "recorded_by",
+        "type_info": "Uuid"
       }
     ],
     "parameters": {
@@ -58,8 +63,9 @@
       true,
       true,
       true,
-      true
+      false,
+      false
     ]
   },
-  "hash": "af84b392084610d6822bc66c00cf4e4ab00ef3ea194a469cb22716246a7f062b"
+  "hash": "b9bc30b3ab3f7f0b469ebe0a49c92b8208ca24f9c17cda29075b664389f27de0"
 }

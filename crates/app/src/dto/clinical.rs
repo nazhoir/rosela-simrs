@@ -4,8 +4,8 @@
 
 use super::{PatientSummary, Visit, VitalSigns, iso_date};
 use rosela_domain::emr::{
-    AllergySeverity, CaseStatus, DiagnosisKind, DrugClass, DrugForm, DrugKind, NoteStatus,
-    PrescriptionStatus, Route,
+    AllergyCategory, AllergySeverity, CaseStatus, DiagnosisKind, DrugClass, DrugForm, DrugKind,
+    NoteStatus, PrescriptionStatus, Prognosis, Route,
 };
 use rosela_domain::medication::PrescriptionPurpose;
 use rosela_domain::visit::Payer;
@@ -21,6 +21,7 @@ pub struct Allergy {
     pub substance: String,
     pub reaction: Option<String>,
     pub severity: Option<AllergySeverity>,
+    pub category: Option<AllergyCategory>,
     #[serde(with = "time::serde::rfc3339")]
     pub recorded_at: OffsetDateTime,
 }
@@ -33,6 +34,9 @@ pub struct AllergyInput {
     pub reaction: Option<String>,
     #[serde(default)]
     pub severity: Option<AllergySeverity>,
+    /// What it is; allergies without one stay out of SATUSEHAT.
+    #[serde(default)]
+    pub category: Option<AllergyCategory>,
 }
 
 /// Why an entry is set aside. It stays in the record.
@@ -54,6 +58,7 @@ pub struct Note {
     pub objective: Option<String>,
     pub assessment: Option<String>,
     pub plan: Option<String>,
+    pub prognosis: Option<Prognosis>,
     pub status: NoteStatus,
     #[serde(with = "time::serde::rfc3339")]
     pub created_at: OffsetDateTime,
@@ -79,6 +84,8 @@ pub struct NoteInput {
     pub assessment: Option<String>,
     #[serde(default)]
     pub plan: Option<String>,
+    #[serde(default)]
+    pub prognosis: Option<Prognosis>,
 }
 
 #[derive(Debug, Deserialize, ToSchema)]

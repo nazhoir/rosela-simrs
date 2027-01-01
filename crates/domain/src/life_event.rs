@@ -31,6 +31,26 @@ code_enum! {
     }
 }
 
+code_enum! {
+    /// Why a vaccine was given: part of the national programme, or chosen.
+    pub enum VaccineProgramme {
+        /// The basic series of the first year.
+        Basic => "basic",
+        /// Boosters before the second birthday.
+        Toddler => "toddler",
+        /// Given at primary school.
+        School => "school",
+        /// Women of childbearing age.
+        Women => "women",
+        /// Campaigns and outbreaks.
+        Additional => "additional",
+        /// For travellers and pilgrims.
+        Special => "special",
+        /// Paid for by the patient's own choice.
+        Elective => "elective",
+    }
+}
+
 /// Vaccines offered to pick from; any other name can be typed.
 pub const VACCINES: [&str; 25] = [
     "HB-0",

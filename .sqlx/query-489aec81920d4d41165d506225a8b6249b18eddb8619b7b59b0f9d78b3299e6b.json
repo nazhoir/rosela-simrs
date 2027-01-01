@@ -1,0 +1,24 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT v.id FROM visit.visit v\n         JOIN integration.satusehat_submission s ON s.visit_id = v.id\n         WHERE v.facility_id = $1 AND v.patient_id = $2 AND v.visit_date = $3\n         ORDER BY v.registered_at DESC LIMIT 1",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid",
+        "Date"
+      ]
+    },
+    "nullable": [
+      false
+    ]
+  },
+  "hash": "489aec81920d4d41165d506225a8b6249b18eddb8619b7b59b0f9d78b3299e6b"
+}

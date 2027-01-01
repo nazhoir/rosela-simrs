@@ -2,7 +2,7 @@
 //! Births, deaths and immunisations.
 
 use super::iso_date;
-use rosela_domain::life_event::{BirthOutcome, DeathPlace, Delivery};
+use rosela_domain::life_event::{BirthOutcome, DeathPlace, Delivery, VaccineProgramme};
 use rosela_domain::patient::Sex;
 use rust_decimal::Decimal;
 use serde::{Deserialize, Serialize};
@@ -165,6 +165,10 @@ pub struct Immunization {
     pub elsewhere: bool,
     pub given_by: Option<String>,
     pub reaction: Option<String>,
+    #[schema(value_type = Option<String>, format = Date)]
+    #[serde(with = "iso_date::option")]
+    pub expires_on: Option<Date>,
+    pub programme: Option<VaccineProgramme>,
     pub recorded_by_name: String,
     #[serde(with = "time::serde::rfc3339")]
     pub recorded_at: OffsetDateTime,
@@ -188,4 +192,10 @@ pub struct ImmunizationInput {
     pub given_by: Option<String>,
     #[serde(default)]
     pub reaction: Option<String>,
+    /// The expiry date on the vial.
+    #[schema(value_type = Option<String>, format = Date)]
+    #[serde(default, with = "iso_date::option")]
+    pub expires_on: Option<Date>,
+    #[serde(default)]
+    pub programme: Option<VaccineProgramme>,
 }

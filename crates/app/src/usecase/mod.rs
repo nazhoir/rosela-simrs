@@ -19,6 +19,7 @@ pub mod facilities;
 pub mod fee;
 pub mod fhir_api;
 pub mod finance;
+pub mod followup;
 pub mod forms;
 pub mod hr;
 pub mod idempotency;
