@@ -13,6 +13,7 @@ mod code_enum;
 pub mod consultation;
 pub mod emergency;
 pub mod emr;
+pub mod envlab;
 pub mod error;
 pub mod facility;
 pub mod fee;

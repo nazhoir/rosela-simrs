@@ -1,0 +1,19 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE envlab.test SET result = $4, meets = $5,\n                tested_at = CASE WHEN $4::text IS NULL THEN NULL ELSE now() END,\n                tested_by = CASE WHEN $4::text IS NULL THEN NULL ELSE $6::uuid END\n         WHERE facility_id = $1 AND request_id = $2 AND parameter_id = $3\n           AND result IS DISTINCT FROM $4",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid",
+        "Uuid",
+        "Text",
+        "Bool",
+        "Uuid"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "dc624037a407b65cdf37041db5938ff465c4ca60865b7613d91408efda05f50d"
+}

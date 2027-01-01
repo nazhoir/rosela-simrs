@@ -1,0 +1,17 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE envlab.request SET status = 'refused', refuse_reason = $3, decided_at = now(),\n                decided_by = $4\n         WHERE facility_id = $1 AND id = $2",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid",
+        "Text",
+        "Uuid"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "305e07b5922e8e27831ae0f4f88426e1854b74fb44aab59b77c45093dcb86c05"
+}

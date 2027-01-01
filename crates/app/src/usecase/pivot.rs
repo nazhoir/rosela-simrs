@@ -30,6 +30,11 @@ fn may_count(p: &Principal, f: FacilityId, d: &Dataset) -> bool {
         Audience::Supplies => p.can(f, codes::SUPPLY_READ),
         Audience::Assets => p.can(f, codes::ASSET_READ),
         Audience::Blood => p.can(f, codes::BLOOD_MANAGE),
+        Audience::EnvironmentLab => {
+            p.can(f, codes::ENVLAB_MANAGE)
+                || p.can(f, codes::ENVLAB_VALIDATE)
+                || p.can(f, codes::FINANCE_REPORT)
+        }
         Audience::Fees => p.can(f, codes::FEE_READ) || p.can(f, codes::FINANCE_REPORT),
         Audience::Payables => p.can(f, codes::PAYABLE_READ) || p.can(f, codes::FINANCE_REPORT),
         Audience::Receivables => {
@@ -125,6 +130,7 @@ pub async fn report(
             Audience::Supplies => codes::SUPPLY_READ,
             Audience::Assets => codes::ASSET_READ,
             Audience::Blood => codes::BLOOD_MANAGE,
+            Audience::EnvironmentLab => codes::ENVLAB_MANAGE,
             Audience::Receivables => codes::RECEIVABLE_MANAGE,
             Audience::Payables => codes::PAYABLE_READ,
             Audience::Fees => codes::FEE_READ,

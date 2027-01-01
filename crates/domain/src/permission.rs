@@ -91,6 +91,9 @@ pub mod codes {
     pub const LAB_ORDER_READ: &str = "lab.order.read";
     pub const LAB_RESULT_WRITE: &str = "lab.result.write";
     pub const LAB_RESULT_VALIDATE: &str = "lab.result.validate";
+    pub const ENVLAB_MANAGE: &str = "envlab.sample.manage";
+    pub const ENVLAB_VALIDATE: &str = "envlab.result.validate";
+    pub const ENVLAB_PAYMENT: &str = "envlab.payment.record";
     pub const BLOOD_READ: &str = "blood.stock.read";
     pub const BLOOD_MANAGE: &str = "blood.bank.manage";
     pub const RAD_EXAM_MANAGE: &str = "radiology.exam.manage";
@@ -230,6 +233,9 @@ pub mod codes {
         LAB_ORDER_READ,
         LAB_RESULT_WRITE,
         LAB_RESULT_VALIDATE,
+        ENVLAB_MANAGE,
+        ENVLAB_VALIDATE,
+        ENVLAB_PAYMENT,
         BLOOD_READ,
         BLOOD_MANAGE,
         RAD_EXAM_MANAGE,

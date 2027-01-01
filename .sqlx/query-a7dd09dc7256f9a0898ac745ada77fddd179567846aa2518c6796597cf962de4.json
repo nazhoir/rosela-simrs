@@ -1,0 +1,18 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO envlab.sample_kind (id, facility_id, name, standard, is_active)\n         VALUES ($1, $2, $3, $4, $5)\n         ON CONFLICT (id) DO UPDATE SET name = EXCLUDED.name, standard = EXCLUDED.standard,\n             is_active = EXCLUDED.is_active",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid",
+        "Text",
+        "Text",
+        "Bool"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "a7dd09dc7256f9a0898ac745ada77fddd179567846aa2518c6796597cf962de4"
+}

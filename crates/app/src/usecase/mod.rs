@@ -13,6 +13,7 @@ pub mod clinical;
 pub mod consultation;
 pub mod devices;
 pub mod emergency;
+pub mod envlab;
 pub mod events;
 pub mod facilities;
 pub mod fee;

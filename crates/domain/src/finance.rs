@@ -67,6 +67,9 @@ code_enum! {
         /// Salaries paid for a month.
         Payroll => "payroll",
         PayrollVoid => "payroll_void",
+        /// Tests of environmental samples paid by a customer.
+        EnvTest => "env_test",
+        EnvTestVoid => "env_test_void",
     }
 }
 
