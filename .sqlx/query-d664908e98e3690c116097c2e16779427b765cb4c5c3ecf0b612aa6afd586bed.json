@@ -1,0 +1,142 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT e.id, e.employee_number, e.full_name, e.profession, e.is_active,\n                  p.sex AS \"sex?\", p.education AS \"education?\", u.name AS \"unit_name?\",\n                  p.division AS \"division?\", p.position AS \"position?\",\n                  p.position_group AS \"position_group?\", p.position_level AS \"position_level?\",\n                  p.employment AS \"employment?\", p.tax_status AS \"tax_status?\",\n                  p.risk_group AS \"risk_group?\", p.emergency_group AS \"emergency_group?\",\n                  p.joined_on AS \"joined_on?\", p.left_on AS \"left_on?\",\n                  p.registration_until AS \"registration_until?\",\n                  p.licence_until AS \"licence_until?\",\n                  (SELECT count(*) FROM hr.document_kind k\n                   WHERE k.facility_id = e.facility_id AND k.is_required AND k.is_active\n                     AND NOT EXISTS (SELECT FROM hr.document d\n                                     WHERE d.employee_id = e.id AND d.kind_id = k.id\n                                       AND d.removed_at IS NULL)) AS \"missing_documents!\"\n           FROM core.employee e\n           LEFT JOIN hr.profile p ON p.employee_id = e.id\n           LEFT JOIN core.unit u ON u.id = p.unit_id\n           WHERE e.facility_id = $1\n           ORDER BY e.is_active DESC, e.full_name, e.id",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 1,
+        "name": "employee_number",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 2,
+        "name": "full_name",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 3,
+        "name": "profession",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 4,
+        "name": "is_active",
+        "type_info": "Bool"
+      },
+      {
+        "ordinal": 5,
+        "name": "sex?",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 6,
+        "name": "education?",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 7,
+        "name": "unit_name?",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 8,
+        "name": "division?",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 9,
+        "name": "position?",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 10,
+        "name": "position_group?",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 11,
+        "name": "position_level?",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 12,
+        "name": "employment?",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 13,
+        "name": "tax_status?",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 14,
+        "name": "risk_group?",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 15,
+        "name": "emergency_group?",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 16,
+        "name": "joined_on?",
+        "type_info": "Date"
+      },
+      {
+        "ordinal": 17,
+        "name": "left_on?",
+        "type_info": "Date"
+      },
+      {
+        "ordinal": 18,
+        "name": "registration_until?",
+        "type_info": "Date"
+      },
+      {
+        "ordinal": 19,
+        "name": "licence_until?",
+        "type_info": "Date"
+      },
+      {
+        "ordinal": 20,
+        "name": "missing_documents!",
+        "type_info": "Int8"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      true,
+      true,
+      false,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      null
+    ]
+  },
+  "hash": "d664908e98e3690c116097c2e16779427b765cb4c5c3ecf0b612aa6afd586bed"
+}

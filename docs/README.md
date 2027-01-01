@@ -11,6 +11,7 @@
 - [Deposits, receivables, bills to guarantors and cashier shifts](receivables.md)
 - [Payables, the cash book and budgets](payables.md)
 - [Medical service fees](medical-fees.md)
+- [Files of employees and payroll](personnel-payroll.md)
 - [Desktop counter, kiosk and their devices](devices.md)
 - [Reports: counting records by anything, ready-made reports](reports.md)
 - [The pharmacy store: requests, grants, returns, planning](pharmacy-store.md)

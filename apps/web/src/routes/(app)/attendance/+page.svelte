@@ -10,6 +10,7 @@
 	import FormError from '#lib/components/form-error.svelte';
 	import { formatDate, formatTime } from '#lib/format.js';
 	import { session } from '#lib/session.svelte.js';
+	import Payslips from './payslips.svelte';
 
 	const facility_id = session.facilityId!;
 	let data = $state<Schemas['MyAttendance'] | null>(null);
@@ -207,6 +208,7 @@
 			</ul>
 		</Card>
 	</div>
+	<Payslips />
 {/if}
 
 <Dialog

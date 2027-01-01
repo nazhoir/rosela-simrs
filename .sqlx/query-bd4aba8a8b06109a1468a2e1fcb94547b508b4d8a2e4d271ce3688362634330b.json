@@ -1,0 +1,15 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO hr.payslip_line (id, facility_id, payslip_id, kind, name, amount, position)\n         SELECT gen_random_uuid(), s.facility_id, s.id, i.kind, i.name, i.amount, i.position\n         FROM hr.payslip s JOIN hr.pay_item i ON i.employee_id = s.employee_id\n         WHERE s.facility_id = $1 AND s.payroll_id = $2",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "bd4aba8a8b06109a1468a2e1fcb94547b508b4d8a2e4d271ce3688362634330b"
+}

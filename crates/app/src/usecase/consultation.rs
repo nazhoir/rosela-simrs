@@ -297,6 +297,33 @@ pub async fn files(
     Ok(rows.into_iter().map(file_dto).collect())
 }
 
+/// A scanned document as it was sent, checked and hashed.
+pub(crate) struct Scan {
+    pub content: Vec<u8>,
+    pub media_type: &'static str,
+    pub sha256: String,
+}
+
+/// Reads a document sent in Base64: a PDF or a picture, not too large.
+pub(crate) fn scanned(base64: &str) -> AppResult<Scan> {
+    let content = STANDARD
+        .decode(base64.as_bytes())
+        .map_err(|_| AppError::invalid("content", "emr.file_unreadable"))?;
+    if content.len() > MAX_FILE_SIZE {
+        return Err(AppError::invalid("content", "emr.file_too_large"));
+    }
+    let media_type = media_type(&content).ok_or(AppError::invalid("content", "emr.file_kind"))?;
+    let sha256 = Sha256::digest(&content)
+        .iter()
+        .map(|b| format!("{b:02x}"))
+        .collect();
+    Ok(Scan {
+        content,
+        media_type,
+        sha256,
+    })
+}
+
 pub async fn add_file(
     app: &App,
     meta: &RequestMeta,
@@ -307,17 +334,7 @@ pub async fn add_file(
 ) -> AppResult<PatientFile> {
     p.require(FacilityId(facility), codes::FILE_MANAGE)?;
     let title = validate::required("title", &input.title, 200)?;
-    let content = STANDARD
-        .decode(input.content.as_bytes())
-        .map_err(|_| AppError::invalid("content", "emr.file_unreadable"))?;
-    if content.len() > MAX_FILE_SIZE {
-        return Err(AppError::invalid("content", "emr.file_too_large"));
-    }
-    let media = media_type(&content).ok_or(AppError::invalid("content", "emr.file_kind"))?;
-    let sha256 = Sha256::digest(&content)
-        .iter()
-        .map(|b| format!("{b:02x}"))
-        .collect::<String>();
+    let scan = scanned(&input.content)?;
     let mut tx = app.facility_tx(facility).await?;
     patient::get(&mut tx, facility, patient_id)
         .await?
@@ -335,10 +352,10 @@ pub async fn add_file(
         visit_id: input.visit_id,
         category: input.category.as_str(),
         title: &title,
-        media_type: media,
-        sha256: &sha256,
+        media_type: scan.media_type,
+        sha256: &scan.sha256,
     };
-    if !repo::insert_file(&mut tx, facility, &new, &content, p.user_id.0).await? {
+    if !repo::insert_file(&mut tx, facility, &new, &scan.content, p.user_id.0).await? {
         return Err(AppError::Conflict("emr.file_exists"));
     }
     let mut r = audit_for(meta, p, facility, "emr.file.create", "file", id);

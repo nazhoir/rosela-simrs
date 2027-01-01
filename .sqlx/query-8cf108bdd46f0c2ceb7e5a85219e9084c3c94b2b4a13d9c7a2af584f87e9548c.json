@@ -1,0 +1,23 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO hr.document (id, facility_id, employee_id, kind_id, title, media_type, size,\n                                  sha256, valid_until, uploaded_by)\n         VALUES ($1, $2, $3, $4, $5, $6, length($7::bytea), $8, $9, $10)\n         ON CONFLICT (employee_id, sha256) WHERE removed_at IS NULL DO NOTHING",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid",
+        "Uuid",
+        "Uuid",
+        "Text",
+        "Text",
+        "Bytea",
+        "Text",
+        "Date",
+        "Uuid"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "8cf108bdd46f0c2ceb7e5a85219e9084c3c94b2b4a13d9c7a2af584f87e9548c"
+}

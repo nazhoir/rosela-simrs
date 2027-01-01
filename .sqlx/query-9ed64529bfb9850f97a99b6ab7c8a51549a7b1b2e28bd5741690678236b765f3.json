@@ -1,0 +1,107 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT r.id, r.number, r.month, r.title, r.status, u.display_name AS created_by_name,\n                  r.paid_on, b.display_name AS \"paid_by_name?\", r.method,\n                  a.name AS \"account_name?\", r.reference, r.void_reason,\n                  t.employees AS \"employees!\", t.earnings AS \"earnings!\",\n                  t.deductions AS \"deductions!\"\n           FROM hr.payroll r\n           JOIN iam.user_account u ON u.id = r.created_by\n           LEFT JOIN iam.user_account b ON b.id = r.paid_by\n           LEFT JOIN finance.account a ON a.id = r.account_id\n           CROSS JOIN LATERAL (\n               SELECT count(DISTINCT s.id) AS employees,\n                      coalesce(sum(l.amount) FILTER (WHERE l.kind = 'earning'), 0) AS earnings,\n                      coalesce(sum(l.amount) FILTER (WHERE l.kind = 'deduction'), 0) AS deductions\n               FROM hr.payslip s LEFT JOIN hr.payslip_line l ON l.payslip_id = s.id\n               WHERE s.payroll_id = r.id) t\n           WHERE r.facility_id = $1 AND ($2::uuid IS NULL OR r.id = $2)\n           ORDER BY r.month DESC, r.created_at DESC\n           LIMIT 240",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 1,
+        "name": "number",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 2,
+        "name": "month",
+        "type_info": "Date"
+      },
+      {
+        "ordinal": 3,
+        "name": "title",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 4,
+        "name": "status",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 5,
+        "name": "created_by_name",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 6,
+        "name": "paid_on",
+        "type_info": "Date"
+      },
+      {
+        "ordinal": 7,
+        "name": "paid_by_name?",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 8,
+        "name": "method",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 9,
+        "name": "account_name?",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 10,
+        "name": "reference",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 11,
+        "name": "void_reason",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 12,
+        "name": "employees!",
+        "type_info": "Int8"
+      },
+      {
+        "ordinal": 13,
+        "name": "earnings!",
+        "type_info": "Numeric"
+      },
+      {
+        "ordinal": 14,
+        "name": "deductions!",
+        "type_info": "Numeric"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      true,
+      false,
+      true,
+      false,
+      true,
+      true,
+      null,
+      null,
+      null
+    ]
+  },
+  "hash": "9ed64529bfb9850f97a99b6ab7c8a51549a7b1b2e28bd5741690678236b765f3"
+}

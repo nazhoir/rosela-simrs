@@ -32,6 +32,7 @@ pub mod passkeys;
 pub mod patients;
 pub mod payable;
 pub mod payments;
+pub mod personnel;
 pub mod pharmacy;
 pub mod phrases;
 pub mod pivot;

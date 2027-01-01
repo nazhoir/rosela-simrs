@@ -1,0 +1,18 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO hr.pay_item (id, facility_id, employee_id, kind, name, amount, position)\n         SELECT gen_random_uuid(), $1, $2, l.kind, l.name, l.amount, l.n\n         FROM unnest($3::text[], $4::text[], $5::numeric[]) WITH ORDINALITY\n              AS l (kind, name, amount, n)",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid",
+        "TextArray",
+        "TextArray",
+        "NumericArray"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "99d835fc38e448c1f1c86051bf9a49d0747b25924ec901527f891f1b1804426f"
+}

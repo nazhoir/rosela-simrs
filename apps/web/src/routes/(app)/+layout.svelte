@@ -247,6 +247,18 @@
 					perm: 'hr.attendance.read'
 				},
 				{
+					href: '/(app)/personnel',
+					label: t('nav.personnel'),
+					icon: 'users',
+					perm: 'hr.personnel.read'
+				},
+				{
+					href: '/(app)/payroll',
+					label: t('nav.payroll'),
+					icon: 'cashier',
+					perm: 'hr.payroll.manage'
+				},
+				{
 					href: '/(app)/finance',
 					label: t('nav.finance'),
 					icon: 'finance',

@@ -28,6 +28,7 @@ pub mod outbox;
 pub mod patient;
 pub mod payable;
 pub mod payments;
+pub mod personnel;
 pub mod pharmacy;
 pub mod phrases;
 pub mod pivot;
