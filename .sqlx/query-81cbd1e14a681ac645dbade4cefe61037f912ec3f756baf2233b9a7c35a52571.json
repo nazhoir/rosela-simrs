@@ -1,0 +1,18 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO office.parking_card (id, facility_id, number, barcode, is_active)\n         SELECT $1, $2, $3, $4, $5\n         WHERE NOT EXISTS (SELECT FROM office.parking_card\n                           WHERE facility_id = $2 AND id <> $1\n                             AND (lower(number) = lower($3) OR lower(barcode) = lower($4)))\n         ON CONFLICT (id) DO UPDATE SET number = EXCLUDED.number, barcode = EXCLUDED.barcode,\n             is_active = EXCLUDED.is_active",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid",
+        "Text",
+        "Text",
+        "Bool"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "81cbd1e14a681ac645dbade4cefe61037f912ec3f756baf2233b9a7c35a52571"
+}

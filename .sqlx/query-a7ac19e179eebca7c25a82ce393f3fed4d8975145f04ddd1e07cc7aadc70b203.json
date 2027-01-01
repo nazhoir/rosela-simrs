@@ -1,0 +1,105 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT s.id, s.number, k.number AS \"card_number?\", s.plate, r.name AS rate, s.unit,\n                  s.price, s.entered_at, u.display_name AS entered_by_name, s.left_at,\n                  l.display_name AS \"left_by_name?\", s.units, s.amount, s.note\n           FROM office.parking_stay s\n           JOIN office.parking_rate r ON r.id = s.rate_id\n           JOIN iam.user_account u ON u.id = s.entered_by\n           JOIN core.facility f ON f.id = s.facility_id\n           LEFT JOIN office.parking_card k ON k.id = s.card_id\n           LEFT JOIN iam.user_account l ON l.id = s.left_by\n           WHERE s.facility_id = $1 AND ($2::uuid IS NULL OR s.id = $2)\n             AND ($3::text IS NULL\n                  OR lower($3) IN (lower(s.number), lower(k.number), lower(k.barcode))\n                  OR s.plate = upper(regexp_replace($3, '\\s', '', 'g')))\n             AND (NOT $4 OR s.left_at IS NULL)\n             AND ($5::date IS NULL\n                  OR (s.left_at AT TIME ZONE f.time_zone)::date BETWEEN $5 AND $6)\n           ORDER BY s.entered_at DESC LIMIT 2000",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 1,
+        "name": "number",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 2,
+        "name": "card_number?",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 3,
+        "name": "plate",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 4,
+        "name": "rate",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 5,
+        "name": "unit",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 6,
+        "name": "price",
+        "type_info": "Numeric"
+      },
+      {
+        "ordinal": 7,
+        "name": "entered_at",
+        "type_info": "Timestamptz"
+      },
+      {
+        "ordinal": 8,
+        "name": "entered_by_name",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 9,
+        "name": "left_at",
+        "type_info": "Timestamptz"
+      },
+      {
+        "ordinal": 10,
+        "name": "left_by_name?",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 11,
+        "name": "units",
+        "type_info": "Int4"
+      },
+      {
+        "ordinal": 12,
+        "name": "amount",
+        "type_info": "Numeric"
+      },
+      {
+        "ordinal": 13,
+        "name": "note",
+        "type_info": "Text"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid",
+        "Text",
+        "Bool",
+        "Date",
+        "Date"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      true,
+      false,
+      true,
+      true,
+      true
+    ]
+  },
+  "hash": "a7ac19e179eebca7c25a82ce393f3fed4d8975145f04ddd1e07cc7aadc70b203"
+}

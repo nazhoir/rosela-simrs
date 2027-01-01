@@ -1,0 +1,28 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT DISTINCT v.field AS \"field!\", v.word AS \"word!\"\n           FROM office.letter l\n           CROSS JOIN LATERAL (VALUES ('classification', l.classification), ('room', l.room),\n                                      ('cabinet', l.cabinet), ('shelf', l.shelf),\n                                      ('folder', l.folder)) AS v (field, word)\n           WHERE l.facility_id = $1 AND l.removed_at IS NULL AND v.word IS NOT NULL\n             AND l.secrecy <> 'confidential'\n           ORDER BY 1, 2",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "field!",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 1,
+        "name": "word!",
+        "type_info": "Text"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      null,
+      null
+    ]
+  },
+  "hash": "42f416544b8ecb0d8e547d3ef0dc1be8aa51e8b09983099312dc78ac403e9279"
+}

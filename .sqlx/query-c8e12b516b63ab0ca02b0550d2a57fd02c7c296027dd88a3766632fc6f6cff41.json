@@ -1,0 +1,179 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT l.id, l.direction, l.number, l.letter_no, l.letter_on, l.handled_on, l.sender,\n                  l.recipient, l.subject, l.classification, l.secrecy, l.urgency, l.attachments,\n                  l.copies_to, l.reply_by, l.replied_on, l.reply_id, r.number AS \"reply_number?\",\n                  l.room, l.cabinet, l.shelf, l.folder, l.status, l.note, l.media_type,\n                  u.display_name AS created_by_name\n           FROM office.letter l\n           JOIN iam.user_account u ON u.id = l.created_by\n           LEFT JOIN office.letter r ON r.id = l.reply_id\n           WHERE l.facility_id = $1 AND l.removed_at IS NULL\n             AND ($2::uuid IS NULL OR l.id = $2)\n             AND ($3::text IS NULL OR l.direction = $3)\n             AND ($4::date IS NULL OR l.handled_on BETWEEN $4 AND $5)\n             AND ($6::text IS NULL OR l.number ILIKE $6 OR l.letter_no ILIKE $6\n                  OR l.sender ILIKE $6 OR l.recipient ILIKE $6 OR l.subject ILIKE $6\n                  OR l.classification ILIKE $6)\n             AND (NOT $7 OR (l.reply_by IS NOT NULL AND l.replied_on IS NULL))\n             AND ($8 OR l.secrecy <> 'confidential')\n           ORDER BY l.handled_on DESC, l.number DESC LIMIT 1000",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 1,
+        "name": "direction",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 2,
+        "name": "number",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 3,
+        "name": "letter_no",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 4,
+        "name": "letter_on",
+        "type_info": "Date"
+      },
+      {
+        "ordinal": 5,
+        "name": "handled_on",
+        "type_info": "Date"
+      },
+      {
+        "ordinal": 6,
+        "name": "sender",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 7,
+        "name": "recipient",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 8,
+        "name": "subject",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 9,
+        "name": "classification",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 10,
+        "name": "secrecy",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 11,
+        "name": "urgency",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 12,
+        "name": "attachments",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 13,
+        "name": "copies_to",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 14,
+        "name": "reply_by",
+        "type_info": "Date"
+      },
+      {
+        "ordinal": 15,
+        "name": "replied_on",
+        "type_info": "Date"
+      },
+      {
+        "ordinal": 16,
+        "name": "reply_id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 17,
+        "name": "reply_number?",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 18,
+        "name": "room",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 19,
+        "name": "cabinet",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 20,
+        "name": "shelf",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 21,
+        "name": "folder",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 22,
+        "name": "status",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 23,
+        "name": "note",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 24,
+        "name": "media_type",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 25,
+        "name": "created_by_name",
+        "type_info": "Text"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid",
+        "Text",
+        "Date",
+        "Date",
+        "Text",
+        "Bool",
+        "Bool"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      true,
+      false,
+      false,
+      true,
+      true,
+      true,
+      true,
+      true,
+      false,
+      true,
+      true,
+      true,
+      true,
+      false,
+      true,
+      true,
+      false
+    ]
+  },
+  "hash": "c8e12b516b63ab0ca02b0550d2a57fd02c7c296027dd88a3766632fc6f6cff41"
+}

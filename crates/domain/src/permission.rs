@@ -94,6 +94,9 @@ pub mod codes {
     pub const ENVLAB_MANAGE: &str = "envlab.sample.manage";
     pub const ENVLAB_VALIDATE: &str = "envlab.result.validate";
     pub const ENVLAB_PAYMENT: &str = "envlab.payment.record";
+    pub const LETTER_READ: &str = "office.letter.read";
+    pub const LETTER_MANAGE: &str = "office.letter.manage";
+    pub const PARKING_MANAGE: &str = "office.parking.manage";
     pub const BLOOD_READ: &str = "blood.stock.read";
     pub const BLOOD_MANAGE: &str = "blood.bank.manage";
     pub const RAD_EXAM_MANAGE: &str = "radiology.exam.manage";
@@ -236,6 +239,9 @@ pub mod codes {
         ENVLAB_MANAGE,
         ENVLAB_VALIDATE,
         ENVLAB_PAYMENT,
+        LETTER_READ,
+        LETTER_MANAGE,
+        PARKING_MANAGE,
         BLOOD_READ,
         BLOOD_MANAGE,
         RAD_EXAM_MANAGE,

@@ -4525,5 +4525,26 @@
 		"dataset": "env_payments",
 		"rows": ["day", "customer", "pay_method"],
 		"measures": ["samples", "value"]
+	},
+	{
+		"group": "Parkir",
+		"title": "Pendapatan parkir per hari",
+		"dataset": "parking",
+		"rows": ["day"],
+		"measures": ["vehicles", "value"]
+	},
+	{
+		"group": "Parkir",
+		"title": "Pendapatan parkir per tarif",
+		"dataset": "parking",
+		"rows": ["parking_rate"],
+		"measures": ["vehicles", "value"]
+	},
+	{
+		"group": "Parkir",
+		"title": "Pendapatan parkir per petugas",
+		"dataset": "parking",
+		"rows": ["officer", "day"],
+		"measures": ["vehicles", "value"]
 	}
 ]

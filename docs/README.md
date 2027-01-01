@@ -21,6 +21,7 @@
 - [Around a visit: appointments, referrals, consultations, scanned documents](visit-planning.md)
 - [Blood bank](blood-bank.md)
 - [Environmental laboratory](environment-lab.md)
+- [Letters and car park](office.md)
 - [Births, deaths, immunisations and the medical résumé](life-events.md)
 - [Patient portal](patient-portal.md)
 - [Supplies and purchasing: requests, orders, receipts, stock](supplies.md)

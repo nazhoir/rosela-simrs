@@ -19116,6 +19116,525 @@
         }
       }
     },
+    "/api/v1/facilities/{facility_id}/letters": {
+      "get": {
+        "tags": [
+          "office"
+        ],
+        "summary": "Letters of a period, or found by a word",
+        "operationId": "listLetters",
+        "parameters": [
+          {
+            "name": "facility_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "direction",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "$ref": "#/components/schemas/LetterDirection"
+            }
+          },
+          {
+            "name": "q",
+            "in": "query",
+            "description": "In numbers, names, subject or classification, over all years.",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "unanswered",
+            "in": "query",
+            "description": "An answer is owed.",
+            "required": false,
+            "schema": {
+              "type": "boolean"
+            }
+          },
+          {
+            "name": "from",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          },
+          {
+            "name": "to",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/List_Letter"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "office"
+        ],
+        "summary": "Registers a letter",
+        "operationId": "createLetter",
+        "parameters": [
+          {
+            "name": "facility_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LetterInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Letter"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/facilities/{facility_id}/letters/words": {
+      "get": {
+        "tags": [
+          "office"
+        ],
+        "summary": "Words used before to file letters",
+        "operationId": "listLetterWords",
+        "parameters": [
+          {
+            "name": "facility_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LetterWords"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/facilities/{facility_id}/letters/{letter_id}": {
+      "put": {
+        "tags": [
+          "office"
+        ],
+        "summary": "Changes a letter",
+        "operationId": "updateLetter",
+        "parameters": [
+          {
+            "name": "facility_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "letter_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LetterInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Letter"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/facilities/{facility_id}/letters/{letter_id}/remove": {
+      "post": {
+        "tags": [
+          "office"
+        ],
+        "summary": "Takes a letter out of the archive",
+        "operationId": "removeLetter",
+        "parameters": [
+          {
+            "name": "facility_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "letter_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LetterRemoval"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": ""
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/facilities/{facility_id}/letters/{letter_id}/scan": {
+      "get": {
+        "tags": [
+          "office"
+        ],
+        "summary": "Opens the scan of a letter",
+        "operationId": "openLetterScan",
+        "parameters": [
+          {
+            "name": "facility_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "letter_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The scan",
+            "content": {
+              "application/octet-stream": {}
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "office"
+        ],
+        "summary": "Keeps the scan of a letter",
+        "operationId": "saveLetterScan",
+        "parameters": [
+          {
+            "name": "facility_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "letter_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LetterScan"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Letter"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/facilities/{facility_id}/notes/{note_id}/correct": {
       "post": {
         "tags": [
@@ -19405,6 +19924,641 @@
             }
           },
           "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/facilities/{facility_id}/parking/cards": {
+      "get": {
+        "tags": [
+          "office"
+        ],
+        "summary": "Cards with a barcode",
+        "operationId": "listParkingCards",
+        "parameters": [
+          {
+            "name": "facility_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/List_ParkingCard"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "office"
+        ],
+        "summary": "Adds a card",
+        "operationId": "createParkingCard",
+        "parameters": [
+          {
+            "name": "facility_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ParkingCardInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ParkingCard"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/facilities/{facility_id}/parking/cards/{card_id}": {
+      "put": {
+        "tags": [
+          "office"
+        ],
+        "summary": "Changes a card",
+        "operationId": "updateParkingCard",
+        "parameters": [
+          {
+            "name": "facility_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "card_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ParkingCardInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ParkingCard"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/facilities/{facility_id}/parking/rates": {
+      "get": {
+        "tags": [
+          "office"
+        ],
+        "summary": "What parking costs",
+        "operationId": "listParkingRates",
+        "parameters": [
+          {
+            "name": "facility_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/List_ParkingRate"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "office"
+        ],
+        "summary": "Adds a rate",
+        "operationId": "createParkingRate",
+        "parameters": [
+          {
+            "name": "facility_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ParkingRateInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ParkingRate"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/facilities/{facility_id}/parking/rates/{rate_id}": {
+      "put": {
+        "tags": [
+          "office"
+        ],
+        "summary": "Changes a rate",
+        "operationId": "updateParkingRate",
+        "parameters": [
+          {
+            "name": "facility_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "rate_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ParkingRateInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ParkingRate"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/facilities/{facility_id}/parking/stays": {
+      "get": {
+        "tags": [
+          "office"
+        ],
+        "summary": "Vehicles inside, or that left in a period",
+        "operationId": "listParkingStays",
+        "parameters": [
+          {
+            "name": "facility_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "inside",
+            "in": "query",
+            "description": "Vehicles that are still there; the period is then left out.",
+            "required": false,
+            "schema": {
+              "type": "boolean"
+            }
+          },
+          {
+            "name": "code",
+            "in": "query",
+            "description": "Ticket, card, barcode or plate.",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "from",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          },
+          {
+            "name": "to",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/List_ParkingStay"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "office"
+        ],
+        "summary": "Lets a vehicle in",
+        "operationId": "createParkingStay",
+        "parameters": [
+          {
+            "name": "facility_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ParkingEntry"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ParkingStay"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/facilities/{facility_id}/parking/stays/{stay_id}/leave": {
+      "post": {
+        "tags": [
+          "office"
+        ],
+        "summary": "Lets a vehicle out",
+        "operationId": "leaveParking",
+        "parameters": [
+          {
+            "name": "facility_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "stay_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ParkingStay"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "422": {
             "description": "",
             "content": {
               "application/json": {
@@ -51245,6 +52399,372 @@
           }
         }
       },
+      "Letter": {
+        "type": "object",
+        "required": [
+          "id",
+          "number",
+          "direction",
+          "letter_no",
+          "letter_on",
+          "handled_on",
+          "sender",
+          "recipient",
+          "subject",
+          "secrecy",
+          "urgency",
+          "status",
+          "created_by_name"
+        ],
+        "properties": {
+          "attachments": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "cabinet": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "classification": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "copies_to": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "created_by_name": {
+            "type": "string"
+          },
+          "direction": {
+            "$ref": "#/components/schemas/LetterDirection"
+          },
+          "folder": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "handled_on": {
+            "type": "string",
+            "format": "date",
+            "description": "When it came in or was sent."
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "letter_no": {
+            "type": "string",
+            "description": "The number on the letter itself."
+          },
+          "letter_on": {
+            "type": "string",
+            "format": "date"
+          },
+          "media_type": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Of the scan; none without one."
+          },
+          "note": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "number": {
+            "type": "string",
+            "description": "In the register of the facility."
+          },
+          "recipient": {
+            "type": "string"
+          },
+          "replied_on": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date"
+          },
+          "reply_by": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date"
+          },
+          "reply_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid",
+            "description": "The letter in the archive that answers this one."
+          },
+          "reply_number": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "room": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "secrecy": {
+            "$ref": "#/components/schemas/LetterSecrecy"
+          },
+          "sender": {
+            "type": "string"
+          },
+          "shelf": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "status": {
+            "$ref": "#/components/schemas/LetterStatus"
+          },
+          "subject": {
+            "type": "string"
+          },
+          "urgency": {
+            "$ref": "#/components/schemas/LetterUrgency"
+          }
+        }
+      },
+      "LetterDirection": {
+        "type": "string",
+        "enum": [
+          "incoming",
+          "outgoing"
+        ]
+      },
+      "LetterInput": {
+        "type": "object",
+        "required": [
+          "direction",
+          "letter_no",
+          "letter_on",
+          "handled_on",
+          "sender",
+          "recipient",
+          "subject",
+          "secrecy",
+          "urgency",
+          "status"
+        ],
+        "properties": {
+          "attachments": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "cabinet": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "classification": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "copies_to": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "direction": {
+            "$ref": "#/components/schemas/LetterDirection"
+          },
+          "folder": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "handled_on": {
+            "type": "string",
+            "format": "date",
+            "description": "When it came in or was sent."
+          },
+          "letter_no": {
+            "type": "string",
+            "description": "The number on the letter itself."
+          },
+          "letter_on": {
+            "type": "string",
+            "format": "date"
+          },
+          "note": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "recipient": {
+            "type": "string"
+          },
+          "replied_on": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date"
+          },
+          "reply_by": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date"
+          },
+          "reply_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid",
+            "description": "The letter in the archive that answers this one."
+          },
+          "room": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "secrecy": {
+            "$ref": "#/components/schemas/LetterSecrecy"
+          },
+          "sender": {
+            "type": "string"
+          },
+          "shelf": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "status": {
+            "$ref": "#/components/schemas/LetterStatus"
+          },
+          "subject": {
+            "type": "string"
+          },
+          "urgency": {
+            "$ref": "#/components/schemas/LetterUrgency"
+          }
+        }
+      },
+      "LetterRemoval": {
+        "type": "object",
+        "required": [
+          "reason"
+        ],
+        "properties": {
+          "reason": {
+            "type": "string"
+          }
+        }
+      },
+      "LetterScan": {
+        "type": "object",
+        "required": [
+          "content"
+        ],
+        "properties": {
+          "content": {
+            "type": "string",
+            "description": "A PDF or a picture in Base64."
+          }
+        }
+      },
+      "LetterSecrecy": {
+        "type": "string",
+        "enum": [
+          "ordinary",
+          "restricted",
+          "confidential"
+        ]
+      },
+      "LetterStatus": {
+        "type": "string",
+        "enum": [
+          "new",
+          "in_progress",
+          "done"
+        ]
+      },
+      "LetterUrgency": {
+        "type": "string",
+        "enum": [
+          "normal",
+          "soon",
+          "immediate"
+        ]
+      },
+      "LetterWords": {
+        "type": "object",
+        "description": "Words used before for how letters are filed and where they are kept.",
+        "required": [
+          "classification",
+          "room",
+          "cabinet",
+          "shelf",
+          "folder"
+        ],
+        "properties": {
+          "cabinet": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "classification": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "folder": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "room": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "shelf": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      },
       "LineKind": {
         "type": "string",
         "enum": [
@@ -56663,6 +58183,166 @@
           }
         }
       },
+      "List_Letter": {
+        "type": "object",
+        "description": "Wrapper for list responses, leaving room for a cursor later.",
+        "required": [
+          "items"
+        ],
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "id",
+                "number",
+                "direction",
+                "letter_no",
+                "letter_on",
+                "handled_on",
+                "sender",
+                "recipient",
+                "subject",
+                "secrecy",
+                "urgency",
+                "status",
+                "created_by_name"
+              ],
+              "properties": {
+                "attachments": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "cabinet": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "classification": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "copies_to": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "created_by_name": {
+                  "type": "string"
+                },
+                "direction": {
+                  "$ref": "#/components/schemas/LetterDirection"
+                },
+                "folder": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "handled_on": {
+                  "type": "string",
+                  "format": "date",
+                  "description": "When it came in or was sent."
+                },
+                "id": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "letter_no": {
+                  "type": "string",
+                  "description": "The number on the letter itself."
+                },
+                "letter_on": {
+                  "type": "string",
+                  "format": "date"
+                },
+                "media_type": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "description": "Of the scan; none without one."
+                },
+                "note": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "number": {
+                  "type": "string",
+                  "description": "In the register of the facility."
+                },
+                "recipient": {
+                  "type": "string"
+                },
+                "replied_on": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "format": "date"
+                },
+                "reply_by": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "format": "date"
+                },
+                "reply_id": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "format": "uuid",
+                  "description": "The letter in the archive that answers this one."
+                },
+                "reply_number": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "room": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "secrecy": {
+                  "$ref": "#/components/schemas/LetterSecrecy"
+                },
+                "sender": {
+                  "type": "string"
+                },
+                "shelf": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "status": {
+                  "$ref": "#/components/schemas/LetterStatus"
+                },
+                "subject": {
+                  "type": "string"
+                },
+                "urgency": {
+                  "$ref": "#/components/schemas/LetterUrgency"
+                }
+              }
+            }
+          }
+        }
+      },
       "List_MealListEntry": {
         "type": "object",
         "description": "Wrapper for list responses, leaving room for a cursor later.",
@@ -56782,6 +58462,178 @@
                 },
                 "ward_name": {
                   "type": "string"
+                }
+              }
+            }
+          }
+        }
+      },
+      "List_ParkingCard": {
+        "type": "object",
+        "description": "Wrapper for list responses, leaving room for a cursor later.",
+        "required": [
+          "items"
+        ],
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "id",
+                "number",
+                "barcode",
+                "is_active",
+                "in_use"
+              ],
+              "properties": {
+                "barcode": {
+                  "type": "string"
+                },
+                "id": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "in_use": {
+                  "type": "boolean"
+                },
+                "is_active": {
+                  "type": "boolean"
+                },
+                "number": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      },
+      "List_ParkingRate": {
+        "type": "object",
+        "description": "Wrapper for list responses, leaving room for a cursor later.",
+        "required": [
+          "items"
+        ],
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "id",
+                "name",
+                "unit",
+                "price",
+                "is_active"
+              ],
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "is_active": {
+                  "type": "boolean"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "price": {
+                  "type": "string",
+                  "description": "For each hour or day that began.",
+                  "example": "150000.00"
+                },
+                "unit": {
+                  "$ref": "#/components/schemas/ParkingUnit"
+                }
+              }
+            }
+          }
+        }
+      },
+      "List_ParkingStay": {
+        "type": "object",
+        "description": "Wrapper for list responses, leaving room for a cursor later.",
+        "required": [
+          "items"
+        ],
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "id",
+                "number",
+                "plate",
+                "rate",
+                "unit",
+                "price",
+                "entered_at",
+                "entered_by_name",
+                "units",
+                "amount"
+              ],
+              "properties": {
+                "amount": {
+                  "type": "string",
+                  "example": "150000.00"
+                },
+                "card_number": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "entered_at": {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                "entered_by_name": {
+                  "type": "string"
+                },
+                "id": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "left_at": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "format": "date-time"
+                },
+                "left_by_name": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "note": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "number": {
+                  "type": "string"
+                },
+                "plate": {
+                  "type": "string"
+                },
+                "price": {
+                  "type": "string",
+                  "example": "150000.00"
+                },
+                "rate": {
+                  "type": "string"
+                },
+                "unit": {
+                  "$ref": "#/components/schemas/ParkingUnit"
+                },
+                "units": {
+                  "type": "integer",
+                  "format": "int64",
+                  "description": "Hours or days that count, up to now for a vehicle inside."
                 }
               }
             }
@@ -62804,6 +64656,223 @@
             "type": "string"
           }
         }
+      },
+      "ParkingCard": {
+        "type": "object",
+        "required": [
+          "id",
+          "number",
+          "barcode",
+          "is_active",
+          "in_use"
+        ],
+        "properties": {
+          "barcode": {
+            "type": "string"
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "in_use": {
+            "type": "boolean"
+          },
+          "is_active": {
+            "type": "boolean"
+          },
+          "number": {
+            "type": "string"
+          }
+        }
+      },
+      "ParkingCardInput": {
+        "type": "object",
+        "required": [
+          "number"
+        ],
+        "properties": {
+          "barcode": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "The number, unless the card says something else."
+          },
+          "is_active": {
+            "type": "boolean"
+          },
+          "number": {
+            "type": "string"
+          }
+        }
+      },
+      "ParkingEntry": {
+        "type": "object",
+        "required": [
+          "plate",
+          "rate_id"
+        ],
+        "properties": {
+          "card": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Number or barcode of the card handed out."
+          },
+          "note": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "plate": {
+            "type": "string"
+          },
+          "rate_id": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      },
+      "ParkingRate": {
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "unit",
+          "price",
+          "is_active"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "is_active": {
+            "type": "boolean"
+          },
+          "name": {
+            "type": "string"
+          },
+          "price": {
+            "type": "string",
+            "description": "For each hour or day that began.",
+            "example": "150000.00"
+          },
+          "unit": {
+            "$ref": "#/components/schemas/ParkingUnit"
+          }
+        }
+      },
+      "ParkingRateInput": {
+        "type": "object",
+        "required": [
+          "name",
+          "unit",
+          "price"
+        ],
+        "properties": {
+          "is_active": {
+            "type": "boolean"
+          },
+          "name": {
+            "type": "string"
+          },
+          "price": {
+            "type": "string",
+            "description": "For each hour or day that began.",
+            "example": "150000.00"
+          },
+          "unit": {
+            "$ref": "#/components/schemas/ParkingUnit"
+          }
+        }
+      },
+      "ParkingStay": {
+        "type": "object",
+        "required": [
+          "id",
+          "number",
+          "plate",
+          "rate",
+          "unit",
+          "price",
+          "entered_at",
+          "entered_by_name",
+          "units",
+          "amount"
+        ],
+        "properties": {
+          "amount": {
+            "type": "string",
+            "example": "150000.00"
+          },
+          "card_number": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "entered_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "entered_by_name": {
+            "type": "string"
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "left_at": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
+          "left_by_name": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "note": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "number": {
+            "type": "string"
+          },
+          "plate": {
+            "type": "string"
+          },
+          "price": {
+            "type": "string",
+            "example": "150000.00"
+          },
+          "rate": {
+            "type": "string"
+          },
+          "unit": {
+            "$ref": "#/components/schemas/ParkingUnit"
+          },
+          "units": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Hours or days that count, up to now for a vehicle inside."
+          }
+        }
+      },
+      "ParkingUnit": {
+        "type": "string",
+        "enum": [
+          "hour",
+          "day"
+        ]
       },
       "Participant": {
         "type": "object",

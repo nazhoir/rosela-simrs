@@ -29,6 +29,7 @@ pub mod lab_study;
 pub mod life_event;
 pub mod medication;
 pub mod nutrition;
+pub mod office;
 pub mod patients;
 pub mod payable;
 pub mod payments;
@@ -69,6 +70,7 @@ pub fn v1() -> Router<App> {
         audit::routes(),
         auth::routes(),
         billing::routes(),
+        office::routes(),
         envlab::routes(),
         blood::routes(),
         project::routes(),

@@ -29,6 +29,7 @@ pub mod life_event;
 pub mod medication;
 pub mod nik;
 pub mod nutrition;
+pub mod office;
 pub mod patient;
 pub mod permission;
 pub mod portal;
