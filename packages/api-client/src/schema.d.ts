@@ -496,6 +496,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/devices/attendance/scan": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** A card scanned at a paired attendance station */
+        post: operations["stationScan"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/devices/display/beds": {
         parameters: {
             query?: never;
@@ -3502,6 +3519,143 @@ export interface paths {
         put?: never;
         /** Takes out a step entered by mistake */
         post: operations["removeCareerEntry"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/facilities/{facility_id}/hr/clock/machines": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Attendance machines */
+        get: operations["listClockMachines"];
+        put?: never;
+        /** Registers an attendance machine */
+        post: operations["createClockMachine"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/facilities/{facility_id}/hr/clock/machines/{machine_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Changes an attendance machine */
+        put: operations["updateClockMachine"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/facilities/{facility_id}/hr/clock/machines/{machine_id}/log": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Reads an attendance log taken from a machine */
+        post: operations["importClockLog"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/facilities/{facility_id}/hr/clock/punches": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Scans of cards and machines */
+        get: operations["listClockPunches"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/facilities/{facility_id}/hr/clock/staff": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Cards and machine numbers of the staff */
+        get: operations["listClockIdentities"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/facilities/{facility_id}/hr/clock/staff/{employee_id}/card": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Issues a new attendance card, or ends the one there is */
+        post: operations["updateClockCard"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/facilities/{facility_id}/hr/clock/staff/{employee_id}/pin": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Sets the number of an employee in the attendance machines */
+        put: operations["updateClockPin"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/facilities/{facility_id}/hr/clock/unknown-pins": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Numbers machines sent that belong to nobody */
+        get: operations["listUnknownClockPins"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -11579,6 +11733,23 @@ export interface components {
         CancelOrderInput: {
             reason: string;
         };
+        CardScan: {
+            code: string;
+        };
+        /** @description What the station shows after a scan. */
+        CardScanned: {
+            /** Format: date-time */
+            clock_in_at?: string | null;
+            /** Format: date-time */
+            clock_out_at?: string | null;
+            employee_name: string;
+            /** Format: int32 */
+            late_minutes: number;
+            result: components["schemas"]["CardScanResult"];
+            shift_code?: string | null;
+        };
+        /** @enum {string} */
+        CardScanResult: "clocked_in" | "clocked_out" | "again" | "kept";
         /**
          * @description The care class of a room (kelas perawatan).
          * @enum {string}
@@ -12077,12 +12248,86 @@ export interface components {
             /** @description Newest first; the first is the current entry. */
             vitals: components["schemas"]["VitalSigns"][];
         };
+        ClockCardInput: {
+            /** @description A new card, which ends the old one; or none any more. */
+            issue: boolean;
+        };
+        /** @description What an employee is known by at a station and at a machine. */
+        ClockIdentity: {
+            /** @description In the barcode of the card. */
+            card_code?: string | null;
+            /** Format: uuid */
+            employee_id: string;
+            employee_number: string;
+            full_name: string;
+            /** @description The number of the employee in the machines. */
+            machine_pin?: string | null;
+            profession?: string | null;
+        };
         ClockInput: {
             note?: string | null;
             source: components["schemas"]["ClockSource"];
         };
+        ClockLogInput: {
+            /** @description The text of the attendance log taken from the machine. */
+            content: string;
+        };
+        ClockLogRead: {
+            /**
+             * Format: int64
+             * @description New ones; the rest were there already, too old or in the future.
+             */
+            added: number;
+            lines: number;
+            unreadable: number;
+        };
+        ClockMachine: {
+            /** Format: uuid */
+            id: string;
+            is_active: boolean;
+            /** Format: date-time */
+            last_seen_at?: string | null;
+            name: string;
+            /** @description The address or network it may send from; none for anywhere. */
+            network?: string | null;
+            serial_number: string;
+            /**
+             * Format: date
+             * @description Older records in the machine are left alone.
+             */
+            since: string;
+        };
+        ClockMachineInput: {
+            is_active: boolean;
+            name: string;
+            network?: string | null;
+            serial_number: string;
+            /** Format: date */
+            since: string;
+        };
+        ClockPinInput: {
+            /** @description Empty takes the number away. */
+            machine_pin?: string | null;
+        };
+        ClockPunch: {
+            /**
+             * Format: date
+             * @description The day it counts for; none when it fits no shift.
+             */
+            day?: string | null;
+            /** @description None while the number belongs to nobody. */
+            employee_name?: string | null;
+            /** Format: uuid */
+            id: string;
+            pin?: string | null;
+            /** @description The name of the machine or the station. */
+            place: string;
+            /** Format: date-time */
+            punched_at: string;
+            source: components["schemas"]["ClockSource"];
+        };
         /** @enum {string} */
-        ClockSource: "web" | "mobile";
+        ClockSource: "web" | "mobile" | "card" | "machine";
         CloseInput: {
             /** Format: date */
             closed_to: string;
@@ -12565,7 +12810,7 @@ export interface components {
             units: components["schemas"]["DeviceUnit"][];
         };
         /** @enum {string} */
-        DeviceKind: "kiosk" | "queue_display";
+        DeviceKind: "kiosk" | "queue_display" | "attendance_station";
         /**
          * @description What a queue display does with a call. A kiosk always uses `display_voice`.
          * @enum {string}
@@ -16414,6 +16659,59 @@ export interface components {
             }[];
         };
         /** @description Wrapper for list responses, leaving room for a cursor later. */
+        List_ClockIdentity: {
+            items: {
+                /** @description In the barcode of the card. */
+                card_code?: string | null;
+                /** Format: uuid */
+                employee_id: string;
+                employee_number: string;
+                full_name: string;
+                /** @description The number of the employee in the machines. */
+                machine_pin?: string | null;
+                profession?: string | null;
+            }[];
+        };
+        /** @description Wrapper for list responses, leaving room for a cursor later. */
+        List_ClockMachine: {
+            items: {
+                /** Format: uuid */
+                id: string;
+                is_active: boolean;
+                /** Format: date-time */
+                last_seen_at?: string | null;
+                name: string;
+                /** @description The address or network it may send from; none for anywhere. */
+                network?: string | null;
+                serial_number: string;
+                /**
+                 * Format: date
+                 * @description Older records in the machine are left alone.
+                 */
+                since: string;
+            }[];
+        };
+        /** @description Wrapper for list responses, leaving room for a cursor later. */
+        List_ClockPunch: {
+            items: {
+                /**
+                 * Format: date
+                 * @description The day it counts for; none when it fits no shift.
+                 */
+                day?: string | null;
+                /** @description None while the number belongs to nobody. */
+                employee_name?: string | null;
+                /** Format: uuid */
+                id: string;
+                pin?: string | null;
+                /** @description The name of the machine or the station. */
+                place: string;
+                /** Format: date-time */
+                punched_at: string;
+                source: components["schemas"]["ClockSource"];
+            }[];
+        };
+        /** @description Wrapper for list responses, leaving room for a cursor later. */
         List_CodedName: {
             items: {
                 code: string;
@@ -19352,6 +19650,16 @@ export interface components {
                 /** Format: uuid */
                 unit_id: string;
                 unit_name: string;
+            }[];
+        };
+        /** @description Wrapper for list responses, leaving room for a cursor later. */
+        List_UnknownPin: {
+            items: {
+                /** Format: date-time */
+                last_at: string;
+                pin: string;
+                /** Format: int64 */
+                punches: number;
             }[];
         };
         /** @description Wrapper for list responses, leaving room for a cursor later. */
@@ -23992,6 +24300,13 @@ export interface components {
             unit_kind: string;
             unit_name: string;
         };
+        UnknownPin: {
+            /** Format: date-time */
+            last_at: string;
+            pin: string;
+            /** Format: int64 */
+            punches: number;
+        };
         UpdateCheckPayload: {
             /** Format: uuid */
             installation_id: string;
@@ -25095,6 +25410,53 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["FormDefinition"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    stationScan: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CardScan"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CardScanned"];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
                 };
             };
             404: {
@@ -34348,6 +34710,401 @@ export interface operations {
                 };
             };
             422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    listClockMachines: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                facility_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["List_ClockMachine"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    createClockMachine: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                facility_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ClockMachineInput"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ClockMachine"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    updateClockMachine: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                facility_id: string;
+                machine_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ClockMachineInput"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ClockMachine"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    importClockLog: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                facility_id: string;
+                machine_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ClockLogInput"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ClockLogRead"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    listClockPunches: {
+        parameters: {
+            query?: {
+                /** @description Without dates: this month. */
+                from?: string;
+                /** @description Only what counts for no day. */
+                open?: boolean;
+                to?: string;
+            };
+            header?: never;
+            path: {
+                facility_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["List_ClockPunch"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    listClockIdentities: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                facility_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["List_ClockIdentity"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    updateClockCard: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                employee_id: string;
+                facility_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ClockCardInput"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ClockIdentity"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    updateClockPin: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                employee_id: string;
+                facility_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ClockPinInput"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ClockIdentity"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    listUnknownClockPins: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                facility_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["List_UnknownPin"];
+                };
+            };
+            403: {
                 headers: {
                     [name: string]: unknown;
                 };

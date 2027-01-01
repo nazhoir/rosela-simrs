@@ -1,0 +1,29 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT a.clock_in_at, a.clock_out_at FROM hr.attendance a\n         JOIN core.facility f ON f.id = a.facility_id\n         WHERE a.employee_id = $1 AND a.day = $2::date - 1 AND a.shift_id IS NULL\n           AND (a.clock_in_at AT TIME ZONE f.time_zone)::time >= time '14:00'",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "clock_in_at",
+        "type_info": "Timestamptz"
+      },
+      {
+        "ordinal": 1,
+        "name": "clock_out_at",
+        "type_info": "Timestamptz"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Date"
+      ]
+    },
+    "nullable": [
+      false,
+      true
+    ]
+  },
+  "hash": "4567fcd1680fc3b09c10530dc04c1d3c470ddb4c0f65baf59ac36186ea759008"
+}

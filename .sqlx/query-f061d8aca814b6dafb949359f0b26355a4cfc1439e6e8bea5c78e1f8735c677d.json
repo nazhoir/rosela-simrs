@@ -1,0 +1,35 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT r.day, (r.day + s.starts_at) AT TIME ZONE f.time_zone AS \"starts_at!\",\n                  (r.day + s.ends_at + CASE WHEN s.ends_at <= s.starts_at THEN interval '1 day'\n                                            ELSE interval '0' END) AT TIME ZONE f.time_zone AS \"ends_at!\"\n           FROM hr.roster r JOIN hr.shift s ON s.id = r.shift_id\n           JOIN core.facility f ON f.id = r.facility_id\n           WHERE r.employee_id = $1 AND r.day BETWEEN $2::date - 1 AND $2::date + 1",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "day",
+        "type_info": "Date"
+      },
+      {
+        "ordinal": 1,
+        "name": "starts_at!",
+        "type_info": "Timestamptz"
+      },
+      {
+        "ordinal": 2,
+        "name": "ends_at!",
+        "type_info": "Timestamptz"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Date"
+      ]
+    },
+    "nullable": [
+      false,
+      null,
+      null
+    ]
+  },
+  "hash": "f061d8aca814b6dafb949359f0b26355a4cfc1439e6e8bea5c78e1f8735c677d"
+}

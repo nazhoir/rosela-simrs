@@ -1,0 +1,22 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT 1 AS locked FROM (SELECT pg_advisory_xact_lock(hashtextextended(\n             'hr.punch:' || ($1::uuid)::text, 0))) AS l",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "locked",
+        "type_info": "Int4"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      null
+    ]
+  },
+  "hash": "c6901343968231a79e5f9a3ec7e5e4e7c0f5e2ea2c95e9da884d8c719a011eb3"
+}

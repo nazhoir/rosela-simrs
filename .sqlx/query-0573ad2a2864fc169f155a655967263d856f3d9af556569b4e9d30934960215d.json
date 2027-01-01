@@ -1,0 +1,18 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO hr.punch (id, facility_id, source, machine_id, pin, employee_id, punched_at)\n         SELECT gen_random_uuid(), f.id, 'machine', $2, t.pin, i.employee_id, t.at AT TIME ZONE f.time_zone\n         FROM unnest($3::text[], $4::timestamp[]) AS t (pin, at)\n         JOIN core.facility f ON f.id = $1\n         LEFT JOIN hr.clock_identity i ON i.facility_id = f.id AND i.machine_pin = t.pin\n         WHERE t.at >= $5::date AND t.at AT TIME ZONE f.time_zone < now() + interval '1 hour'\n         ON CONFLICT (machine_id, pin, punched_at) DO NOTHING",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid",
+        "TextArray",
+        "TimestampArray",
+        "Date"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "0573ad2a2864fc169f155a655967263d856f3d9af556569b4e9d30934960215d"
+}

@@ -11,6 +11,7 @@ pub mod cashbook;
 pub mod cashier;
 pub mod checkup;
 pub mod claim;
+pub mod clock;
 pub mod consultation;
 pub mod core;
 pub mod drug_claim;

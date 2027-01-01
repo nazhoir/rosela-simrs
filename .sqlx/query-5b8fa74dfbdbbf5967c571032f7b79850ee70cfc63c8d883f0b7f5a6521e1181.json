@@ -1,0 +1,16 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE hr.punch SET employee_id = $3\n         WHERE facility_id = $1 AND pin = $2 AND employee_id IS NULL",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Text",
+        "Uuid"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "5b8fa74dfbdbbf5967c571032f7b79850ee70cfc63c8d883f0b7f5a6521e1181"
+}

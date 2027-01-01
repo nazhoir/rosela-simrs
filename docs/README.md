@@ -26,6 +26,7 @@
 - [Blood bank](blood-bank.md)
 - [Environmental laboratory](environment-lab.md)
 - [Paper medical record folders](paper-records.md)
+- [Attendance by card and by attendance machine](attendance-devices.md)
 - [Letters and car park](office.md)
 - [Births, deaths, immunisations and the medical résumé](life-events.md)
 - [Patient portal](patient-portal.md)

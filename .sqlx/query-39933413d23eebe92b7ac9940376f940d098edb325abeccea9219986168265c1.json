@@ -1,0 +1,23 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT id FROM hr.attendance\n         WHERE facility_id = $1 AND employee_id = $2 AND clock_out_at IS NULL\n           AND clock_in_at > now() - interval '24 hours'\n         ORDER BY clock_in_at DESC LIMIT 1",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false
+    ]
+  },
+  "hash": "39933413d23eebe92b7ac9940376f940d098edb325abeccea9219986168265c1"
+}

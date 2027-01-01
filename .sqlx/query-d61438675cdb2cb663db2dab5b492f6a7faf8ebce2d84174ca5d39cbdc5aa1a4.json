@@ -1,0 +1,17 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO hr.punch (id, facility_id, source, device_id, employee_id, punched_at)\n         VALUES (gen_random_uuid(), $1, 'card', $2, $3, $4)",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid",
+        "Uuid",
+        "Timestamptz"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "d61438675cdb2cb663db2dab5b492f6a7faf8ebce2d84174ca5d39cbdc5aa1a4"
+}

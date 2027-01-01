@@ -12,7 +12,12 @@
 	onMount(() => device.load());
 
 	// Each kind of device has one screen; the API refuses it the other one.
-	const home = $derived(device.me?.kind === 'queue_display' ? '/display' : '/');
+	const homes = {
+		kiosk: '/',
+		queue_display: '/display',
+		attendance_station: '/attendance'
+	} as const;
+	const home = $derived(homes[device.me?.kind ?? 'kiosk']);
 	const atHome = $derived(page.route.id === home);
 	$effect(() => {
 		if (device.me && !atHome) void goto(resolve(home), { replaceState: true });

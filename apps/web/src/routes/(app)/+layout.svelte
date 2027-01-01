@@ -283,6 +283,12 @@
 					perm: 'hr.attendance.read'
 				},
 				{
+					href: '/(app)/clock-devices',
+					label: t('nav.clock_devices'),
+					icon: 'clock_devices',
+					perm: 'hr.clock.manage'
+				},
+				{
 					href: '/(app)/personnel',
 					label: t('nav.personnel'),
 					icon: 'users',

@@ -13,6 +13,7 @@ pub mod cashier;
 pub mod checkup;
 pub mod claim;
 pub mod clinical;
+pub mod clock;
 pub mod consultation;
 pub mod devices;
 pub mod drug_claim;
@@ -117,6 +118,7 @@ pub fn v1() -> Router<App> {
         forms::routes(),
         health::routes(),
         hr::routes(),
+        clock::routes(),
         inpatient::routes(),
         jkn::routes(),
         lab::routes(),

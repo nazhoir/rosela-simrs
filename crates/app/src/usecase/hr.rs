@@ -394,6 +394,9 @@ pub async fn clock_in(
     let mut tx = app.facility_tx(facility).await?;
     let e = me(&mut tx, p, facility).await?;
     let note = validate::optional("note", input.note.as_deref(), 200)?;
+    if !matches!(input.source, ClockSource::Web | ClockSource::Mobile) {
+        return Err(AppError::invalid("source", "common.request_invalid"));
+    }
     if repo::open_attendance(&mut tx, facility, e.id)
         .await?
         .is_some()

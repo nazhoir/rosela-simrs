@@ -1,0 +1,71 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT id, facility_id, name, serial_number, network::text AS \"network?\", since, is_active,\n                  last_stamp, last_seen_at\n           FROM hr.clock_machine WHERE facility_id = $1 AND ($2::uuid IS NULL OR id = $2)\n           ORDER BY name",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 1,
+        "name": "facility_id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 2,
+        "name": "name",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 3,
+        "name": "serial_number",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 4,
+        "name": "network?",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 5,
+        "name": "since",
+        "type_info": "Date"
+      },
+      {
+        "ordinal": 6,
+        "name": "is_active",
+        "type_info": "Bool"
+      },
+      {
+        "ordinal": 7,
+        "name": "last_stamp",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 8,
+        "name": "last_seen_at",
+        "type_info": "Timestamptz"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false,
+      null,
+      false,
+      false,
+      true,
+      true
+    ]
+  },
+  "hash": "2228bcf0af6be844c0c15b403336f90599557078e1b1ab6d04b28c3dcdb1b42c"
+}

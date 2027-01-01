@@ -1,0 +1,71 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE hr.clock_machine m SET last_seen_at = now()\n           FROM core.facility f\n           WHERE m.serial_number = $1 AND m.is_active AND f.id = m.facility_id AND f.is_active\n             AND (m.network IS NULL OR ($2::text)::inet <<= m.network)\n           RETURNING m.id, m.facility_id, m.name, m.serial_number, m.network::text AS \"network?\",\n                     m.since, m.is_active, m.last_stamp, m.last_seen_at",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 1,
+        "name": "facility_id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 2,
+        "name": "name",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 3,
+        "name": "serial_number",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 4,
+        "name": "network?",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 5,
+        "name": "since",
+        "type_info": "Date"
+      },
+      {
+        "ordinal": 6,
+        "name": "is_active",
+        "type_info": "Bool"
+      },
+      {
+        "ordinal": 7,
+        "name": "last_stamp",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 8,
+        "name": "last_seen_at",
+        "type_info": "Timestamptz"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Text",
+        "Text"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false,
+      null,
+      false,
+      false,
+      true,
+      true
+    ]
+  },
+  "hash": "3b346945ba0dfbec4420b7cb47078e253f1d0e9119680bc4179d426198df3ac3"
+}

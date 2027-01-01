@@ -10,6 +10,7 @@ pub mod blood;
 pub mod bpjs;
 pub mod bpjs_lookup;
 pub mod claim;
+pub mod clock;
 mod code_enum;
 pub mod consultation;
 pub mod emergency;

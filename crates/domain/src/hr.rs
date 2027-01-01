@@ -31,6 +31,10 @@ code_enum! {
     pub enum ClockSource {
         Web => "web",
         Mobile => "mobile",
+        /// A card scanned at a station.
+        Card => "card",
+        /// An attendance machine, by fingerprint, face, card or PIN.
+        Machine => "machine",
     }
 }
 

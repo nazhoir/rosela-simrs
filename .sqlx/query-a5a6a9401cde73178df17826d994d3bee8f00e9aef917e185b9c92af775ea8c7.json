@@ -1,0 +1,21 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO hr.clock_machine (id, facility_id, name, serial_number, network, since, is_active,\n                created_by)\n         VALUES ($1, $2, $3, $4, ($5::text)::inet, $6, $7, $8)\n         ON CONFLICT (id) DO UPDATE SET name = EXCLUDED.name, serial_number = EXCLUDED.serial_number,\n             network = EXCLUDED.network, since = EXCLUDED.since, is_active = EXCLUDED.is_active,\n             -- Another machine, or older records wanted: it starts over.\n             last_stamp = CASE WHEN clock_machine.serial_number = EXCLUDED.serial_number\n                                AND clock_machine.since <= EXCLUDED.since\n                               THEN clock_machine.last_stamp END",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid",
+        "Text",
+        "Text",
+        "Text",
+        "Date",
+        "Bool",
+        "Uuid"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "a5a6a9401cde73178df17826d994d3bee8f00e9aef917e185b9c92af775ea8c7"
+}

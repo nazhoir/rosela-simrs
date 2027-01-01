@@ -33,7 +33,8 @@
 	/** Unit kinds each device kind can serve; the API checks the same. */
 	const PLACEABLE: Record<Kind, Schemas['UnitKind'][]> = {
 		kiosk: ['outpatient', 'cashier', 'pharmacy', 'laboratory'],
-		queue_display: ['outpatient', 'cashier', 'pharmacy', 'laboratory']
+		queue_display: ['outpatient', 'cashier', 'pharmacy', 'laboratory'],
+		attendance_station: []
 	};
 	const MODES: Mode[] = ['display_voice', 'voice_only', 'display_only'];
 
@@ -89,7 +90,7 @@
 			body: {
 				name: name.trim(),
 				kind,
-				mode: kind === 'kiosk' ? 'display_voice' : placement.mode,
+				mode: kind === 'queue_display' ? placement.mode : 'display_voice',
 				unit_ids: placement.unit_ids.filter((id) => allowed.has(id))
 			}
 		});
@@ -170,23 +171,25 @@
 			</Select>
 		</Field>
 	{/if}
-	<FieldSet class="grid gap-2 sm:col-span-full">
-		<FieldLegend class="mb-1.5 text-sm font-medium">{t('devices.units')}</FieldLegend>
-		<p class="text-sm text-muted-foreground">{t('devices.units_help')}</p>
-		<div class="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
-			{#each choices(k) as u (u.id)}
-				<label class="flex items-center gap-2 text-sm">
-					<Checkbox
-						checked={p.unit_ids.includes(u.id)}
-						onCheckedChange={(checked) => {
-							p.unit_ids = toggle(p.unit_ids, u.id, checked);
-						}}
-					/>
-					{u.name}
-				</label>
-			{/each}
-		</div>
-	</FieldSet>
+	{#if PLACEABLE[k].length}
+		<FieldSet class="grid gap-2 sm:col-span-full">
+			<FieldLegend class="mb-1.5 text-sm font-medium">{t('devices.units')}</FieldLegend>
+			<p class="text-sm text-muted-foreground">{t('devices.units_help')}</p>
+			<div class="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
+				{#each choices(k) as u (u.id)}
+					<label class="flex items-center gap-2 text-sm">
+						<Checkbox
+							checked={p.unit_ids.includes(u.id)}
+							onCheckedChange={(checked) => {
+								p.unit_ids = toggle(p.unit_ids, u.id, checked);
+							}}
+						/>
+						{u.name}
+					</label>
+				{/each}
+			</div>
+		</FieldSet>
+	{/if}
 {/snippet}
 
 <div class="flex flex-wrap items-start justify-between gap-3">
@@ -212,6 +215,7 @@
 				<Select id="kind" bind:value={kind}>
 					<option value="kiosk">{t('devices.kind.kiosk')}</option>
 					<option value="queue_display">{t('devices.kind.queue_display')}</option>
+					<option value="attendance_station">{t('devices.kind.attendance_station')}</option>
 				</Select>
 			</Field>
 			{@render placementFields(kind, placement, 'new')}
@@ -272,16 +276,20 @@
 					<span class="block text-xs text-muted-foreground">{t(`devices.mode.${d.mode}`)}</span>
 				{/if}
 			</Table.Cell>
-			<Table.Cell class="px-3 py-2 text-muted-foreground">{unitNames(d)}</Table.Cell>
+			<Table.Cell class="px-3 py-2 text-muted-foreground">
+				{PLACEABLE[d.kind].length ? unitNames(d) : '–'}
+			</Table.Cell>
 			<Table.Cell class="px-3 py-2">
 				<Badge tone={tone(d.status)}>{t(`devices.status.${d.status}`)}</Badge>
 			</Table.Cell>
 			<Table.Cell class="px-3 py-2 text-muted-foreground">{time(d.last_seen_at)}</Table.Cell>
 			<Table.Cell class="px-3 py-2 text-right whitespace-nowrap">
 				{#if d.status !== 'revoked'}
-					<Button variant="ghost" size="sm" onclick={() => edit(d)}>
-						{t('devices.edit_placement')}
-					</Button>
+					{#if PLACEABLE[d.kind].length}
+						<Button variant="ghost" size="sm" onclick={() => edit(d)}>
+							{t('devices.edit_placement')}
+						</Button>
+					{/if}
 					<Button variant="ghost" size="sm" onclick={() => renew(d)}>
 						{t('devices.new_code')}
 					</Button>
