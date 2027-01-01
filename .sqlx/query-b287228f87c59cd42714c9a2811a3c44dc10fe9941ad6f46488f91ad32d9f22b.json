@@ -1,0 +1,16 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE blood.bag b SET status = 'issued', issue_id = $2, price = k.price\n         FROM blood.component k\n         WHERE k.id = b.component_id AND b.facility_id = $1 AND b.id = ANY($3)",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid",
+        "UuidArray"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "b287228f87c59cd42714c9a2811a3c44dc10fe9941ad6f46488f91ad32d9f22b"
+}

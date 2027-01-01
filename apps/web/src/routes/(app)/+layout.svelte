@@ -159,6 +159,12 @@
 					perm: 'lab.order.read'
 				},
 				{
+					href: '/(app)/blood',
+					label: t('nav.blood'),
+					icon: 'blood',
+					perm: 'blood.stock.read'
+				},
+				{
 					href: '/(app)/radiology',
 					label: t('nav.radiology'),
 					icon: 'radiology',

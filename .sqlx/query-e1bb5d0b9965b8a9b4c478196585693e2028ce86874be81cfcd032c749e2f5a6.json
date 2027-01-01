@@ -1,0 +1,28 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO blood.donation (id, facility_id, number, donor_id, donated_on, kind, place,\n                bag_kind, volume_ml, weight_kg, haemoglobin, systolic, diastolic, exception,\n                created_by)\n         VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15)",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid",
+        "Text",
+        "Uuid",
+        "Date",
+        "Text",
+        "Text",
+        "Text",
+        "Int2",
+        "Numeric",
+        "Numeric",
+        "Int2",
+        "Int2",
+        "Text",
+        "Uuid"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "e1bb5d0b9965b8a9b4c478196585693e2028ce86874be81cfcd032c749e2f5a6"
+}

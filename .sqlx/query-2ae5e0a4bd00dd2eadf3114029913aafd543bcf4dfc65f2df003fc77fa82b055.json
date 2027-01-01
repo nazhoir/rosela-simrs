@@ -1,0 +1,177 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT o.id, o.number, o.donor_id, d.number AS donor_number, d.full_name AS donor_name,\n                  d.blood_group, d.rhesus, o.donated_on, o.kind, o.place, o.bag_kind, o.volume_ml,\n                  o.weight_kg, o.haemoglobin, o.systolic, o.diastolic, o.exception, o.hiv, o.hbsag,\n                  o.hcv, o.syphilis, o.malaria, t.display_name AS \"tested_by_name?\", o.status,\n                  o.reject_reason, u.display_name AS created_by_name\n           FROM blood.donation o\n           JOIN blood.donor d ON d.id = o.donor_id\n           JOIN iam.user_account u ON u.id = o.created_by\n           LEFT JOIN iam.user_account t ON t.id = o.tested_by\n           WHERE o.facility_id = $1 AND ($2::uuid IS NULL OR o.id = $2)\n             AND ($3::uuid IS NULL OR o.donor_id = $3) AND ($4::text IS NULL OR o.status = $4)\n             AND ($5::date IS NULL OR o.donated_on BETWEEN $5 AND $6)\n           ORDER BY o.donated_on DESC, o.number DESC LIMIT 2000",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 1,
+        "name": "number",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 2,
+        "name": "donor_id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 3,
+        "name": "donor_number",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 4,
+        "name": "donor_name",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 5,
+        "name": "blood_group",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 6,
+        "name": "rhesus",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 7,
+        "name": "donated_on",
+        "type_info": "Date"
+      },
+      {
+        "ordinal": 8,
+        "name": "kind",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 9,
+        "name": "place",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 10,
+        "name": "bag_kind",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 11,
+        "name": "volume_ml",
+        "type_info": "Int2"
+      },
+      {
+        "ordinal": 12,
+        "name": "weight_kg",
+        "type_info": "Numeric"
+      },
+      {
+        "ordinal": 13,
+        "name": "haemoglobin",
+        "type_info": "Numeric"
+      },
+      {
+        "ordinal": 14,
+        "name": "systolic",
+        "type_info": "Int2"
+      },
+      {
+        "ordinal": 15,
+        "name": "diastolic",
+        "type_info": "Int2"
+      },
+      {
+        "ordinal": 16,
+        "name": "exception",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 17,
+        "name": "hiv",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 18,
+        "name": "hbsag",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 19,
+        "name": "hcv",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 20,
+        "name": "syphilis",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 21,
+        "name": "malaria",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 22,
+        "name": "tested_by_name?",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 23,
+        "name": "status",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 24,
+        "name": "reject_reason",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 25,
+        "name": "created_by_name",
+        "type_info": "Text"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid",
+        "Uuid",
+        "Text",
+        "Date",
+        "Date"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      true,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      true,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      true,
+      false
+    ]
+  },
+  "hash": "2ae5e0a4bd00dd2eadf3114029913aafd543bcf4dfc65f2df003fc77fa82b055"
+}

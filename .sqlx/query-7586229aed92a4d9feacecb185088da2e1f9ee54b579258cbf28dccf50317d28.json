@@ -1,0 +1,23 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE blood.donation SET hiv = $3, hbsag = $4, hcv = $5, syphilis = $6, malaria = $7,\n                status = $8, reject_reason = $9, tested_at = now(), tested_by = $10\n         WHERE facility_id = $1 AND id = $2",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid",
+        "Text",
+        "Text",
+        "Text",
+        "Text",
+        "Text",
+        "Text",
+        "Text",
+        "Uuid"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "7586229aed92a4d9feacecb185088da2e1f9ee54b579258cbf28dccf50317d28"
+}

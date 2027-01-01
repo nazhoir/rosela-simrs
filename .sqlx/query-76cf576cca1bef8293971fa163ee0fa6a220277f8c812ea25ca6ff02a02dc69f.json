@@ -1,0 +1,109 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT d.id, d.number, d.full_name, d.nik, d.sex, d.birth_date, d.blood_group,\n                  d.rhesus, d.phone, d.address, d.deferred, d.deferred_until, d.defer_reason,\n                  x.n AS \"donations!\", x.last AS \"last_donation?\"\n           FROM blood.donor d\n           CROSS JOIN LATERAL (SELECT count(*) AS n, max(o.donated_on) AS last\n                               FROM blood.donation o WHERE o.donor_id = d.id) x\n           WHERE d.facility_id = $1 AND ($2::uuid IS NULL OR d.id = $2)\n             AND ($3::text IS NULL OR d.full_name ILIKE '%' || $3 || '%' OR d.number ILIKE $3 || '%'\n                  OR d.nik = $3 OR d.phone = $3)\n             AND (NOT $4 OR d.deferred)\n           ORDER BY d.full_name, d.id LIMIT 200",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 1,
+        "name": "number",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 2,
+        "name": "full_name",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 3,
+        "name": "nik",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 4,
+        "name": "sex",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 5,
+        "name": "birth_date",
+        "type_info": "Date"
+      },
+      {
+        "ordinal": 6,
+        "name": "blood_group",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 7,
+        "name": "rhesus",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 8,
+        "name": "phone",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 9,
+        "name": "address",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 10,
+        "name": "deferred",
+        "type_info": "Bool"
+      },
+      {
+        "ordinal": 11,
+        "name": "deferred_until",
+        "type_info": "Date"
+      },
+      {
+        "ordinal": 12,
+        "name": "defer_reason",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 13,
+        "name": "donations!",
+        "type_info": "Int8"
+      },
+      {
+        "ordinal": 14,
+        "name": "last_donation?",
+        "type_info": "Date"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid",
+        "Text",
+        "Bool"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      true,
+      false,
+      false,
+      false,
+      false,
+      true,
+      true,
+      false,
+      true,
+      true,
+      null,
+      null
+    ]
+  },
+  "hash": "76cf576cca1bef8293971fa163ee0fa6a220277f8c812ea25ca6ff02a02dc69f"
+}

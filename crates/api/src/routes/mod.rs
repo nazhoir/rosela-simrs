@@ -4,6 +4,7 @@ pub mod asset;
 pub mod audit;
 pub mod auth;
 pub mod billing;
+pub mod blood;
 pub mod bpjs;
 pub mod cashbook;
 pub mod cashier;
@@ -67,6 +68,7 @@ pub fn v1() -> Router<App> {
         audit::routes(),
         auth::routes(),
         billing::routes(),
+        blood::routes(),
         project::routes(),
         consultation::routes(),
         personnel::routes(),

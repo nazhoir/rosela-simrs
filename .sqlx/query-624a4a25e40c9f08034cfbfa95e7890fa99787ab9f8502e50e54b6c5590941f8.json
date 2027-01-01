@@ -1,0 +1,122 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT i.id, i.number, i.visit_id, p.mrn AS \"mrn?\", i.recipient, i.destination,\n                  i.blood_group, i.rhesus, i.crossmatch, i.received_by, i.exception, i.note,\n                  i.total, i.adjustment_id, i.issued_at, u.display_name AS issued_by_name,\n                  i.void_reason\n           FROM blood.issue i\n           JOIN iam.user_account u ON u.id = i.issued_by\n           JOIN core.facility f ON f.id = i.facility_id\n           LEFT JOIN visit.visit v ON v.id = i.visit_id\n           LEFT JOIN patient.patient p ON p.id = v.patient_id\n           WHERE i.facility_id = $1 AND ($2::uuid IS NULL OR i.id = $2)\n             AND ($3::uuid IS NULL OR i.visit_id = $3)\n             AND ($4::date IS NULL\n                  OR (i.issued_at AT TIME ZONE f.time_zone)::date BETWEEN $4 AND $5)\n           ORDER BY i.issued_at DESC LIMIT 2000",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 1,
+        "name": "number",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 2,
+        "name": "visit_id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 3,
+        "name": "mrn?",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 4,
+        "name": "recipient",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 5,
+        "name": "destination",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 6,
+        "name": "blood_group",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 7,
+        "name": "rhesus",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 8,
+        "name": "crossmatch",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 9,
+        "name": "received_by",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 10,
+        "name": "exception",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 11,
+        "name": "note",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 12,
+        "name": "total",
+        "type_info": "Numeric"
+      },
+      {
+        "ordinal": 13,
+        "name": "adjustment_id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 14,
+        "name": "issued_at",
+        "type_info": "Timestamptz"
+      },
+      {
+        "ordinal": 15,
+        "name": "issued_by_name",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 16,
+        "name": "void_reason",
+        "type_info": "Text"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid",
+        "Uuid",
+        "Date",
+        "Date"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      true,
+      false,
+      false,
+      true,
+      false,
+      false,
+      false,
+      false,
+      true,
+      true,
+      false,
+      true,
+      false,
+      false,
+      true
+    ]
+  },
+  "hash": "624a4a25e40c9f08034cfbfa95e7890fa99787ab9f8502e50e54b6c5590941f8"
+}
