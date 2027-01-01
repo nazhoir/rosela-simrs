@@ -10,6 +10,9 @@ code_enum! {
     pub enum LookupGateway {
         Vclaim => "vclaim",
         Antrean => "antrean",
+        Pcare => "pcare",
+        /// The online queue of primary care facilities.
+        PrimaryQueue => "primary_queue",
     }
 }
 
@@ -21,6 +24,8 @@ code_enum! {
         Prb => "prb",
         References => "references",
         Queue => "queue",
+        Primary => "primary",
+        PrimaryReferences => "primary_references",
     }
 }
 
@@ -40,6 +45,14 @@ code_enum! {
         Level => "level",
         Polyclinic => "polyclinic",
         Area => "area",
+        Care => "care",
+        Inpatient => "inpatient",
+        Allergy => "allergy",
+        Specialty => "specialty",
+        Subspecialty => "subspecialty",
+        FacilityType => "facility_type",
+        Special => "special",
+        Club => "club",
     }
 }
 
@@ -87,6 +100,34 @@ code_enum! {
         QueueDoctors => "queue_doctors",
         QueueSchedules => "queue_schedules",
         Bookings => "bookings",
+        PcareParticipant => "pcare_participant",
+        PcareReferral => "pcare_referral",
+        PcareVisitsOfCard => "pcare_visits_of_card",
+        PcareRegistrations => "pcare_registrations",
+        PcareVisitDrugs => "pcare_visit_drugs",
+        PcareVisitProcedures => "pcare_visit_procedures",
+        PcareActivities => "pcare_activities",
+        PcareActivityParticipants => "pcare_activity_participants",
+        PcareDiagnoses => "pcare_diagnoses",
+        PcareDrugs => "pcare_drugs",
+        PcareProcedures => "pcare_procedures",
+        PcareDoctors => "pcare_doctors",
+        PcarePolyclinics => "pcare_polyclinics",
+        PcareConsciousness => "pcare_consciousness",
+        PcareDischarges => "pcare_discharges",
+        PcarePrognoses => "pcare_prognoses",
+        PcareAllergies => "pcare_allergies",
+        PcareProviders => "pcare_providers",
+        PcareSpecialists => "pcare_specialists",
+        PcareSubspecialists => "pcare_subspecialists",
+        PcareFacilityTypes => "pcare_facility_types",
+        PcareSpecialCases => "pcare_special_cases",
+        PcareReferralFacilities => "pcare_referral_facilities",
+        PcareSpecialFacilities => "pcare_special_facilities",
+        PcareBloodFacilities => "pcare_blood_facilities",
+        PcareClubs => "pcare_clubs",
+        PrimaryQueuePolyclinics => "primary_queue_polyclinics",
+        PrimaryQueueDoctors => "primary_queue_doctors",
     }
 }
 
@@ -149,6 +190,34 @@ impl BpjsLookup {
             BpjsLookup::QueueDoctors => (W::Antrean, G::Queue, &[], "ref/dokter", false),
             BpjsLookup::QueueSchedules => (W::Antrean, G::Queue, &[P::Polyclinic, P::Date], "jadwaldokter/kodepoli/{polyclinic}/tanggal/{date}", false),
             BpjsLookup::Bookings => (W::Antrean, G::Queue, &[P::Date], "antrean/pendaftaran/tanggal/{date}", true),
+            BpjsLookup::PcareParticipant => (W::Pcare, G::Primary, &[P::Card], "peserta/{card}", true),
+            BpjsLookup::PcareReferral => (W::Pcare, G::Primary, &[P::Number], "kunjungan/rujukan/{number}", true),
+            BpjsLookup::PcareVisitsOfCard => (W::Pcare, G::Primary, &[P::Card], "kunjungan/peserta/{card}", true),
+            BpjsLookup::PcareRegistrations => (W::Pcare, G::Primary, &[P::Date], "pendaftaran/tglDaftar/{date}/0/500", true),
+            BpjsLookup::PcareVisitDrugs => (W::Pcare, G::Primary, &[P::Number], "obat/kunjungan/{number}", true),
+            BpjsLookup::PcareVisitProcedures => (W::Pcare, G::Primary, &[P::Number], "tindakan/kunjungan/{number}", true),
+            BpjsLookup::PcareActivities => (W::Pcare, G::Primary, &[P::Date], "kelompok/kegiatan/{date}", false),
+            BpjsLookup::PcareActivityParticipants => (W::Pcare, G::Primary, &[P::Number], "kelompok/peserta/{number}", true),
+            BpjsLookup::PcareDiagnoses => (W::Pcare, G::PrimaryReferences, &[P::Keyword], "diagnosa/{keyword}/0/500", false),
+            BpjsLookup::PcareDrugs => (W::Pcare, G::PrimaryReferences, &[P::Keyword], "obat/dpho/{keyword}/0/500", false),
+            BpjsLookup::PcareProcedures => (W::Pcare, G::PrimaryReferences, &[P::Care], "tindakan/kdTkp/{care}/0/500", false),
+            BpjsLookup::PcareDoctors => (W::Pcare, G::PrimaryReferences, &[], "dokter/0/500", false),
+            BpjsLookup::PcarePolyclinics => (W::Pcare, G::PrimaryReferences, &[], "poli/fktp/0/500", false),
+            BpjsLookup::PcareConsciousness => (W::Pcare, G::PrimaryReferences, &[], "kesadaran", false),
+            BpjsLookup::PcareDischarges => (W::Pcare, G::PrimaryReferences, &[P::Inpatient], "statuspulang/rawatInap/{inpatient}", false),
+            BpjsLookup::PcarePrognoses => (W::Pcare, G::PrimaryReferences, &[], "prognosa", false),
+            BpjsLookup::PcareAllergies => (W::Pcare, G::PrimaryReferences, &[P::Allergy], "alergi/jenis/{allergy}", false),
+            BpjsLookup::PcareProviders => (W::Pcare, G::PrimaryReferences, &[], "provider/0/500", false),
+            BpjsLookup::PcareSpecialists => (W::Pcare, G::PrimaryReferences, &[], "spesialis", false),
+            BpjsLookup::PcareSubspecialists => (W::Pcare, G::PrimaryReferences, &[P::Specialty], "spesialis/{specialty}/subspesialis", false),
+            BpjsLookup::PcareFacilityTypes => (W::Pcare, G::PrimaryReferences, &[], "spesialis/sarana", false),
+            BpjsLookup::PcareSpecialCases => (W::Pcare, G::PrimaryReferences, &[], "spesialis/khusus", false),
+            BpjsLookup::PcareReferralFacilities => (W::Pcare, G::PrimaryReferences, &[P::Subspecialty, P::FacilityType, P::Date], "spesialis/rujuk/subspesialis/{subspecialty}/sarana/{facility_type}/tglEstRujuk/{date}", false),
+            BpjsLookup::PcareSpecialFacilities => (W::Pcare, G::PrimaryReferences, &[P::Special, P::Card, P::Date], "spesialis/rujuk/khusus/{special}/noKartu/{card}/tglEstRujuk/{date}", true),
+            BpjsLookup::PcareBloodFacilities => (W::Pcare, G::PrimaryReferences, &[P::Special, P::Subspecialty, P::Card, P::Date], "spesialis/rujuk/khusus/{special}/subspesialis/{subspecialty}/noKartu/{card}/tglEstRujuk/{date}", true),
+            BpjsLookup::PcareClubs => (W::Pcare, G::PrimaryReferences, &[P::Club], "kelompok/club/{club}", false),
+            BpjsLookup::PrimaryQueuePolyclinics => (W::PrimaryQueue, G::Queue, &[P::Date], "ref/poli/tanggal/{date}", false),
+            BpjsLookup::PrimaryQueueDoctors => (W::PrimaryQueue, G::Queue, &[P::Polyclinic, P::Date], "ref/dokter/kodepoli/{polyclinic}/tanggal/{date}", false),
         };
         Route { gateway, group, params, path, patients }
     }

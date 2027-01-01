@@ -1285,6 +1285,75 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/facilities/{facility_id}/bpjs/activities": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Group activities of the chronic disease programme */
+        get: operations["listPcareActivities"];
+        put?: never;
+        /** Records a group activity at PCare */
+        post: operations["createPcareActivity"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/facilities/{facility_id}/bpjs/activities/{activity_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Deletes a group activity at PCare and here */
+        delete: operations["deletePcareActivity"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/facilities/{facility_id}/bpjs/activities/{activity_id}/participants": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Adds a participant by card number */
+        post: operations["addPcareParticipant"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/facilities/{facility_id}/bpjs/activities/{activity_id}/participants/{card_number}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Removes a participant */
+        delete: operations["removePcareParticipant"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/facilities/{facility_id}/bpjs/antrean": {
         parameters: {
             query?: never;
@@ -1347,6 +1416,40 @@ export interface paths {
         put?: never;
         /** Sends every room to BPJS again */
         post: operations["sendAplicaresRooms"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/facilities/{facility_id}/bpjs/codes/{service}/{kind}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Doctors, polyclinics, drugs or tariffs with their code at a BPJS service */
+        get: operations["listServiceCodes"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/facilities/{facility_id}/bpjs/codes/{service}/{kind}/{local_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Sets or removes the code of one of them */
+        put: operations["setServiceCode"];
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -7367,6 +7470,74 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/facilities/{facility_id}/visits/{visit_id}/bpjs/pcare": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The visit at PCare */
+        get: operations["getPcareVisit"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/facilities/{facility_id}/visits/{visit_id}/bpjs/pcare/cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Cancels the visit at PCare */
+        post: operations["cancelAtPcare"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/facilities/{facility_id}/visits/{visit_id}/bpjs/pcare/examination": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Sends the examination with its medicines and procedures, or corrects it */
+        post: operations["sendToPcare"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/facilities/{facility_id}/visits/{visit_id}/bpjs/pcare/registration": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Registers the visit at PCare */
+        post: operations["registerAtPcare"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/facilities/{facility_id}/visits/{visit_id}/bpjs/referrals": {
         parameters: {
             query?: never;
@@ -8608,6 +8779,8 @@ export interface components {
         };
         /** @enum {string} */
         AccountKind: "asset" | "liability" | "equity" | "revenue" | "expense";
+        /** @enum {string} */
+        ActivityKind: "exercise" | "education" | "both";
         /** @description A charge or discount added by hand to what a visit owes. */
         Adjustment: {
             /** @example 150000.00 */
@@ -9828,7 +10001,7 @@ export interface components {
             programme_name: string;
         };
         /** @enum {string} */
-        BpjsLookup: "sep" | "sep_internal" | "service_history" | "visits" | "claims" | "accident_claims" | "accident_supplement" | "accidents" | "fingerprints" | "fingerprint" | "primary_referral" | "hospital_referral" | "primary_referrals_of_card" | "hospital_referrals_of_card" | "primary_referrals_of_day" | "hospital_referrals_of_day" | "outgoing_referrals" | "special_referrals" | "control_letter" | "control_letters" | "back_referrals" | "back_referral_candidates" | "back_referral_diagnoses" | "back_referral_drugs" | "diagnoses" | "procedures" | "polyclinics" | "facilities" | "doctors" | "dpjp" | "specialties" | "care_classes" | "wards" | "discharge_ways" | "after_discharge" | "provinces" | "regencies" | "districts" | "queue_polyclinics" | "queue_doctors" | "queue_schedules" | "bookings";
+        BpjsLookup: "sep" | "sep_internal" | "service_history" | "visits" | "claims" | "accident_claims" | "accident_supplement" | "accidents" | "fingerprints" | "fingerprint" | "primary_referral" | "hospital_referral" | "primary_referrals_of_card" | "hospital_referrals_of_card" | "primary_referrals_of_day" | "hospital_referrals_of_day" | "outgoing_referrals" | "special_referrals" | "control_letter" | "control_letters" | "back_referrals" | "back_referral_candidates" | "back_referral_diagnoses" | "back_referral_drugs" | "diagnoses" | "procedures" | "polyclinics" | "facilities" | "doctors" | "dpjp" | "specialties" | "care_classes" | "wards" | "discharge_ways" | "after_discharge" | "provinces" | "regencies" | "districts" | "queue_polyclinics" | "queue_doctors" | "queue_schedules" | "bookings" | "pcare_participant" | "pcare_referral" | "pcare_visits_of_card" | "pcare_registrations" | "pcare_visit_drugs" | "pcare_visit_procedures" | "pcare_activities" | "pcare_activity_participants" | "pcare_diagnoses" | "pcare_drugs" | "pcare_procedures" | "pcare_doctors" | "pcare_polyclinics" | "pcare_consciousness" | "pcare_discharges" | "pcare_prognoses" | "pcare_allergies" | "pcare_providers" | "pcare_specialists" | "pcare_subspecialists" | "pcare_facility_types" | "pcare_special_cases" | "pcare_referral_facilities" | "pcare_special_facilities" | "pcare_blood_facilities" | "pcare_clubs" | "primary_queue_polyclinics" | "primary_queue_doctors";
         BpjsLookupInfo: {
             group: components["schemas"]["LookupGroup"];
             lookup: components["schemas"]["BpjsLookup"];
@@ -9862,7 +10035,7 @@ export interface components {
          * @description Gateways beside VClaim, the online queue and Aplicares.
          * @enum {string}
          */
-        BpjsService: "icare" | "pcare" | "pharmacy";
+        BpjsService: "icare" | "pcare" | "primary_queue" | "pharmacy";
         /** @description Secrets are kept when left empty. */
         BpjsServiceInput: {
             base_url: string;
@@ -10355,6 +10528,11 @@ export interface components {
             counted_cash: string;
             note?: string | null;
         };
+        /**
+         * @description The disease a group of the chronic disease programme is about.
+         * @enum {string}
+         */
+        ClubKind: "diabetes" | "hypertension";
         /** @description A bill to a guarantor or BPJS for several receivables. */
         Collection: {
             /** @example 150000.00 */
@@ -11816,6 +11994,24 @@ export interface components {
             params: {
                 [key: string]: string;
             };
+        };
+        /**
+         * @description What PCare needs of an examination that the record does not hold in its
+         *     codes.
+         */
+        Examination: {
+            air_allergy_code: string;
+            /** @description Codes of the references of PCare. */
+            consciousness_code: string;
+            discharge_code: string;
+            drug_allergy_code: string;
+            food_allergy_code: string;
+            /** @description Sent on to another polyclinic here. */
+            internal_poli_code?: string | null;
+            other_therapy?: string | null;
+            prognosis_code: string;
+            referral?: null | components["schemas"]["PcareReferral"];
+            supplies?: string | null;
         };
         /** @description The settings and radiation dose of an exam with X-rays. */
         Exposure: {
@@ -15286,6 +15482,26 @@ export interface components {
             }[];
         };
         /** @description Wrapper for list responses, leaving room for a cursor later. */
+        List_PcareActivity: {
+            items: {
+                club_kind: components["schemas"]["ClubKind"];
+                club_name: string;
+                /** @example 150000.00 */
+                cost: string;
+                /** Format: date */
+                held_on: string;
+                /** Format: uuid */
+                id: string;
+                kind: components["schemas"]["ActivityKind"];
+                location: string;
+                note?: string | null;
+                number: string;
+                participants: components["schemas"]["PcareParticipant"][];
+                speaker: string;
+                topic: string;
+            }[];
+        };
+        /** @description Wrapper for list responses, leaving room for a cursor later. */
         List_PendingAdmission: {
             items: {
                 /** @description The ward the emergency doctor wrote down. */
@@ -15872,6 +16088,17 @@ export interface components {
                 kind: components["schemas"]["NotificationKind"];
                 /** Format: date-time */
                 read_at?: string | null;
+            }[];
+        };
+        /** @description Wrapper for list responses, leaving room for a cursor later. */
+        List_ServiceCode: {
+            items: {
+                code?: string | null;
+                /** @description What BPJS calls it. */
+                code_name?: string | null;
+                /** Format: uuid */
+                id: string;
+                name: string;
             }[];
         };
         /** @description Wrapper for list responses, leaving room for a cursor later. */
@@ -16502,12 +16729,17 @@ export interface components {
         /** @enum {string} */
         LoginStatus: "ok" | "mfa_required";
         /** @enum {string} */
-        LookupGroup: "claims" | "referrals" | "prb" | "references" | "queue";
+        LookupGroup: "claims" | "referrals" | "prb" | "references" | "queue" | "primary" | "primary_references";
         /**
          * @description What a question needs to be told.
          * @enum {string}
          */
-        LookupParam: "keyword" | "number" | "card" | "date" | "from" | "to" | "month" | "year" | "service" | "claim_status" | "level" | "polyclinic" | "area";
+        LookupParam: "keyword" | "number" | "card" | "date" | "from" | "to" | "month" | "year" | "service" | "claim_status" | "level" | "polyclinic" | "area" | "care" | "inpatient" | "allergy" | "specialty" | "subspecialty" | "facility_type" | "special" | "club";
+        /**
+         * @description What has a code at a BPJS service.
+         * @enum {string}
+         */
+        MappedKind: "doctor" | "polyclinic" | "drug" | "procedure";
         /** @enum {string} */
         MaritalStatus: "single" | "married" | "divorced" | "widowed";
         MatchInput: {
@@ -17601,6 +17833,105 @@ export interface components {
             lines?: components["schemas"]["PayLine"][];
             note?: string | null;
         };
+        /** @description A group activity of the chronic disease programme (Prolanis). */
+        PcareActivity: {
+            club_kind: components["schemas"]["ClubKind"];
+            club_name: string;
+            /** @example 150000.00 */
+            cost: string;
+            /** Format: date */
+            held_on: string;
+            /** Format: uuid */
+            id: string;
+            kind: components["schemas"]["ActivityKind"];
+            location: string;
+            note?: string | null;
+            number: string;
+            participants: components["schemas"]["PcareParticipant"][];
+            speaker: string;
+            topic: string;
+        };
+        PcareActivityInput: {
+            club_code: string;
+            club_kind: components["schemas"]["ClubKind"];
+            club_name: string;
+            /** @example 150000.00 */
+            cost?: string | null;
+            /** Format: date */
+            held_on: string;
+            kind: components["schemas"]["ActivityKind"];
+            location: string;
+            note?: string | null;
+            speaker: string;
+            topic: string;
+        };
+        PcareItem: {
+            kind: components["schemas"]["MappedKind"];
+            /** @description What BPJS said when it refused. */
+            message?: string | null;
+            name: string;
+            state: components["schemas"]["PcareItemState"];
+        };
+        /** @enum {string} */
+        PcareItemState: "sent" | "refused" | "unmapped";
+        PcareParticipant: {
+            card_number: string;
+            full_name: string;
+        };
+        PcareParticipantInput: {
+            card_number: string;
+        };
+        /** @description A referral to a hospital. */
+        PcareReferral: {
+            facility_type_code?: string | null;
+            note?: string | null;
+            /** Format: date */
+            planned_date: string;
+            provider_code: string;
+            provider_name: string;
+            reason: components["schemas"]["ReferralReason"];
+            reason_note?: string | null;
+            /**
+             * @description Dialysis, thalassaemia, haemophilia and the like, instead of a
+             *     subspecialty.
+             */
+            special_code?: string | null;
+            /** @description By subspecialty, with the kind of facility it needs. */
+            subspecialty_code?: string | null;
+        };
+        PcareRegistration: {
+            card_number: string;
+            care: components["schemas"]["PrimaryCare"];
+            poli_code: string;
+            /** @description The queue number PCare gave. */
+            queue_number: string;
+            /** Format: date */
+            registered_on: string;
+            sick: boolean;
+        };
+        PcareRegistrationInput: {
+            card_number: string;
+            care: components["schemas"]["PrimaryCare"];
+            complaint?: string | null;
+            /** @description Not a healthy visit, such as a check-up or counselling. */
+            sick: boolean;
+            /** Format: int32 */
+            waist_cm?: number | null;
+        };
+        /** @description A visit at PCare. */
+        PcareVisit: {
+            /** @description The facility uses PCare. */
+            available: boolean;
+            examination?: null | components["schemas"]["Examination"];
+            items: components["schemas"]["PcareItem"][];
+            registration?: null | components["schemas"]["PcareRegistration"];
+            /** Format: date-time */
+            sent_at?: string | null;
+            /** @description The prognosis of the last signed note, as a PCare code. */
+            suggested_prognosis?: string | null;
+            /** @description The visit's number at BPJS, once the examination is sent. */
+            visit_number?: string | null;
+        };
         /**
          * @description An emergency patient whose disposition was "admitted" and who has no
          *     bed yet.
@@ -18081,6 +18412,11 @@ export interface components {
          * @enum {string}
          */
         PriceCare: "outpatient" | "emergency" | "inpatient" | "sale";
+        /**
+         * @description Where the care is given (`kdTkp`).
+         * @enum {string}
+         */
+        PrimaryCare: "outpatient" | "inpatient" | "preventive";
         /** @enum {string} */
         Priority: "routine" | "urgent";
         Procedure: {
@@ -18622,6 +18958,11 @@ export interface components {
         ReferralExtent: "full" | "partial" | "return";
         /** @enum {string} */
         ReferralKind: "surgical" | "non_surgical" | "obstetric" | "child" | "other";
+        /**
+         * @description Why a case that primary care could treat is referred (TACC).
+         * @enum {string}
+         */
+        ReferralReason: "none" | "time" | "age" | "complication" | "comorbidity";
         RefreshRequest: {
             refresh_token: string;
         };
@@ -19234,6 +19575,20 @@ export interface components {
             day: string;
             meal: components["schemas"]["Meal"];
             status: components["schemas"]["MealStatus"];
+        };
+        /** @description Something here and its code at a BPJS service. */
+        ServiceCode: {
+            code?: string | null;
+            /** @description What BPJS calls it. */
+            code_name?: string | null;
+            /** Format: uuid */
+            id: string;
+            name: string;
+        };
+        ServiceCodeInput: {
+            /** @description Empty removes the mapping. */
+            code?: string | null;
+            name?: string | null;
         };
         /** @description The doctor responsible for a supporting service, named on its reports. */
         ServiceLead: {
@@ -23738,6 +24093,230 @@ export interface operations {
             };
         };
     };
+    listPcareActivities: {
+        parameters: {
+            query?: {
+                /** @description First day (`YYYY-MM-DD`); the first of this month by default. */
+                from?: string;
+                /** @description Last day (`YYYY-MM-DD`); today by default. */
+                to?: string;
+            };
+            header?: never;
+            path: {
+                facility_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["List_PcareActivity"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    createPcareActivity: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                facility_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PcareActivityInput"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PcareActivity"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    deletePcareActivity: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                activity_id: string;
+                facility_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    addPcareParticipant: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                activity_id: string;
+                facility_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PcareParticipantInput"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PcareActivity"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    removePcareParticipant: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                activity_id: string;
+                card_number: string;
+                facility_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PcareActivity"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
     getAntreanSettings: {
         parameters: {
             query?: never;
@@ -23936,6 +24515,98 @@ export interface operations {
             };
         };
     };
+    listServiceCodes: {
+        parameters: {
+            query?: {
+                /** @description Part of the name, or the code. */
+                q?: string;
+            };
+            header?: never;
+            path: {
+                facility_id: string;
+                kind: components["schemas"]["MappedKind"];
+                service: components["schemas"]["BpjsService"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["List_ServiceCode"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    setServiceCode: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                facility_id: string;
+                kind: components["schemas"]["MappedKind"];
+                local_id: string;
+                service: components["schemas"]["BpjsService"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ServiceCodeInput"];
+            };
+        };
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
     setBpjsDoctorCode: {
         parameters: {
             query?: never;
@@ -24066,13 +24737,22 @@ export interface operations {
     askBpjs: {
         parameters: {
             query?: {
+                /** @description PCare: 01 food, 02 air, 03 medicine. */
+                allergy?: string;
                 /** @description The code of a province or a regency. */
                 area?: string;
                 card?: string;
+                /** @description PCare: 10 outpatient, 20 inpatient, 50 health promotion. */
+                care?: string;
                 /** @description 1 being verified, 2 pending, 3 paid. */
                 claim_status?: string;
+                /** @description PCare: 01 diabetes, 02 hypertension. */
+                club?: string;
                 date?: string;
+                facility_type?: string;
                 from?: string;
+                /** @description PCare: `true` or `false`. */
+                inpatient?: string;
                 keyword?: string;
                 /** @description 1 primary care, 2 hospital. */
                 level?: string;
@@ -24081,6 +24761,10 @@ export interface operations {
                 polyclinic?: string;
                 /** @description 1 inpatient, 2 outpatient. */
                 service?: string;
+                special?: string;
+                /** @description Codes of the references of PCare. */
+                specialty?: string;
+                subspecialty?: string;
                 to?: string;
                 year?: number;
             };
@@ -42288,6 +42972,194 @@ export interface operations {
                 };
             };
             409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    getPcareVisit: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                facility_id: string;
+                visit_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PcareVisit"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    cancelAtPcare: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                facility_id: string;
+                visit_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SepDeleteInput"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PcareVisit"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    sendToPcare: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                facility_id: string;
+                visit_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Examination"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PcareVisit"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    registerAtPcare: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                facility_id: string;
+                visit_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PcareRegistrationInput"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PcareVisit"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            422: {
                 headers: {
                     [name: string]: unknown;
                 };

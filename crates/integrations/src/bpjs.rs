@@ -300,6 +300,11 @@ impl Client {
         self.call(http::Method::PUT, path, Some(body)).await
     }
 
+    /// A DELETE that says everything in its path.
+    pub async fn remove(&self, path: &str) -> Result<serde_json::Value, Error> {
+        self.call(http::Method::DELETE, path, None).await
+    }
+
     pub async fn delete(
         &self,
         path: &str,

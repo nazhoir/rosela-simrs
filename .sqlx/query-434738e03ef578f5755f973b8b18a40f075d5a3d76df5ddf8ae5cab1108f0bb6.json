@@ -1,0 +1,15 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "DELETE FROM integration.pcare_item WHERE facility_id = $1 AND visit_id = $2",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "434738e03ef578f5755f973b8b18a40f075d5a3d76df5ddf8ae5cab1108f0bb6"
+}

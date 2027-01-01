@@ -5,13 +5,14 @@
 //! screen only shows it; nothing is stored. [`BpjsLookup`] says where a
 //! question goes.
 
-use super::{audit_for, bpjs, jkn, validate};
+use super::{audit_for, bpjs, bpjs_service, jkn, validate};
 use crate::dto::{BpjsLookupInfo, BpjsLookupQuery, BpjsTable};
 use crate::{App, AppError, AppResult, RequestMeta};
 use rosela_auth::authz::Principal;
-use rosela_domain::bpjs::check_card;
+use rosela_domain::bpjs::{BpjsService, check_card};
 use rosela_domain::bpjs_lookup::{BpjsLookup, LookupGateway, LookupParam};
 use rosela_domain::ids::FacilityId;
+use rosela_domain::pcare::pcare_day;
 use rosela_domain::permission::codes;
 use serde_json::Value;
 use uuid::Uuid;
@@ -49,14 +50,17 @@ pub(crate) fn segment(value: &str) -> String {
     out
 }
 
-fn param(q: &BpjsLookupQuery, p: LookupParam) -> AppResult<String> {
+fn param(q: &BpjsLookupQuery, p: LookupParam, gateway: LookupGateway) -> AppResult<String> {
     let field = p.as_str();
     let text = |v: &Option<String>, max: usize| {
         validate::required(field, v.as_deref().unwrap_or_default(), max)
     };
     let day = |d: Option<time::Date>| {
-        d.map(|d| d.to_string())
-            .ok_or(AppError::invalid(field, "common.required"))
+        d.map(|d| match gateway {
+            LookupGateway::Pcare => pcare_day(d),
+            _ => d.to_string(),
+        })
+        .ok_or(AppError::invalid(field, "common.required"))
     };
     let one_of = |v: &Option<String>, allowed: &[&str]| {
         v.as_deref()
@@ -100,6 +104,14 @@ fn param(q: &BpjsLookupQuery, p: LookupParam) -> AppResult<String> {
         LookupParam::Level => one_of(&q.level, &["1", "2"])?,
         LookupParam::Polyclinic => segment(&text(&q.polyclinic, 10)?),
         LookupParam::Area => segment(&text(&q.area, 10)?),
+        LookupParam::Care => one_of(&q.care, &["10", "20", "50"])?,
+        LookupParam::Inpatient => one_of(&q.inpatient, &["true", "false"])?,
+        LookupParam::Allergy => one_of(&q.allergy, &["01", "02", "03"])?,
+        LookupParam::Club => one_of(&q.club, &["01", "02"])?,
+        LookupParam::Specialty => segment(&text(&q.specialty, 20)?),
+        LookupParam::Subspecialty => segment(&text(&q.subspecialty, 20)?),
+        LookupParam::FacilityType => segment(&text(&q.facility_type, 20)?),
+        LookupParam::Special => segment(&text(&q.special, 20)?),
     })
 }
 
@@ -115,11 +127,24 @@ pub async fn ask(
     let route = lookup.route();
     let mut path = route.path.to_owned();
     for x in route.params {
-        path = path.replace(&format!("{{{}}}", x.as_str()), &param(q, *x)?);
+        path = path.replace(
+            &format!("{{{}}}", x.as_str()),
+            &param(q, *x, route.gateway)?,
+        );
     }
     let client = match route.gateway {
         LookupGateway::Vclaim => bpjs::connect(app, facility).await?.client,
         LookupGateway::Antrean => jkn::connect(app, facility).await?,
+        LookupGateway::Pcare => {
+            bpjs_service::connect(app, facility, BpjsService::Pcare)
+                .await?
+                .0
+        }
+        LookupGateway::PrimaryQueue => {
+            bpjs_service::connect(app, facility, BpjsService::PrimaryQueue)
+                .await?
+                .0
+        }
     };
     let answer = match client.get(&path).await {
         Ok(v) => v,

@@ -108,6 +108,7 @@ pub mod codes {
     pub const ER_TRIAGE: &str = "emergency.triage.record";
     pub const ER_DISPOSITION: &str = "emergency.disposition.record";
     pub const BPJS_MANAGE: &str = "integration.bpjs.manage";
+    pub const PCARE_MANAGE: &str = "bpjs.pcare.manage";
     pub const BPJS_PARTICIPANT_READ: &str = "bpjs.participant.read";
     pub const BPJS_SEP_MANAGE: &str = "bpjs.sep.manage";
     pub const BPJS_CONTROL_CREATE: &str = "bpjs.control.create";
@@ -253,6 +254,7 @@ pub mod codes {
         ER_TRIAGE,
         ER_DISPOSITION,
         BPJS_MANAGE,
+        PCARE_MANAGE,
         BPJS_PARTICIPANT_READ,
         BPJS_SEP_MANAGE,
         BPJS_CONTROL_CREATE,

@@ -1,0 +1,24 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO integration.pcare_visit (visit_id, facility_id, card_number, registered_on,\n             poli_code, care, sick, complaint, waist_cm, queue_number, registered_by)\n         VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11)",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid",
+        "Text",
+        "Date",
+        "Text",
+        "Text",
+        "Bool",
+        "Text",
+        "Int2",
+        "Text",
+        "Uuid"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "a900c9f4493631695b64c289749d1c9c04f7f839f6be76c30242437d302de295"
+}

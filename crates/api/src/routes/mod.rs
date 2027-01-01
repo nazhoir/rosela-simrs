@@ -33,6 +33,7 @@ pub mod office;
 pub mod patients;
 pub mod payable;
 pub mod payments;
+pub mod pcare;
 pub mod personnel;
 pub mod pharmacy;
 pub mod planning;
@@ -75,6 +76,7 @@ pub fn v1() -> Router<App> {
         blood::routes(),
         project::routes(),
         consultation::routes(),
+        pcare::routes(),
         personnel::routes(),
         portal_message::routes(),
         life_event::routes(),

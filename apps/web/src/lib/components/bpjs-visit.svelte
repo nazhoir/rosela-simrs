@@ -12,6 +12,7 @@
 	import FormError from '#lib/components/form-error.svelte';
 	import { formatDate } from '#lib/format.js';
 	import { activeDoctors, activeUnits } from '#lib/reference.js';
+	import PcareVisit from '#lib/components/pcare-visit.svelte';
 	import { session } from '#lib/session.svelte.js';
 
 	let {
@@ -229,6 +230,7 @@
 			<p class="text-xs text-muted-foreground">Dibuat {formatDateTime(data.sep.created_at)}</p>
 		{/if}
 	</div>
+	<PcareVisit {visitId} card={data?.sep?.card_number} />
 </Card>
 
 <Dialog

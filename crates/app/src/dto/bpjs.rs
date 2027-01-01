@@ -327,6 +327,27 @@ pub struct BpjsLookupQuery {
     /// The code of a province or a regency.
     #[serde(default)]
     pub area: Option<String>,
+    /// PCare: 10 outpatient, 20 inpatient, 50 health promotion.
+    #[serde(default)]
+    pub care: Option<String>,
+    /// PCare: `true` or `false`.
+    #[serde(default)]
+    pub inpatient: Option<String>,
+    /// PCare: 01 food, 02 air, 03 medicine.
+    #[serde(default)]
+    pub allergy: Option<String>,
+    /// Codes of the references of PCare.
+    #[serde(default)]
+    pub specialty: Option<String>,
+    #[serde(default)]
+    pub subspecialty: Option<String>,
+    #[serde(default)]
+    pub facility_type: Option<String>,
+    #[serde(default)]
+    pub special: Option<String>,
+    /// PCare: 01 diabetes, 02 hypertension.
+    #[serde(default)]
+    pub club: Option<String>,
 }
 
 /// An answer of BPJS as a table; columns keep the names BPJS uses.

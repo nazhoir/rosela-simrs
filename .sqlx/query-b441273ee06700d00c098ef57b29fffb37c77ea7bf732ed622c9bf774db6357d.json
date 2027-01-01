@@ -1,0 +1,44 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT x.id AS \"id!\", x.name AS \"name!\", m.code AS \"code?\", m.name AS code_name\n         FROM (\n             SELECT 'doctor' AS kind, e.id, e.full_name AS name FROM core.employee e\n             WHERE e.facility_id = $1 AND e.is_active\n               AND e.practitioner_kind IN ('doctor', 'specialist', 'dentist')\n             UNION ALL\n             SELECT 'polyclinic', u.id, u.name FROM core.unit u\n             WHERE u.facility_id = $1 AND u.is_active AND u.kind IN ('outpatient', 'emergency')\n             UNION ALL\n             SELECT 'drug', d.id, concat_ws(' ', d.name, d.strength) FROM pharmacy.drug d\n             WHERE d.facility_id = $1 AND d.is_active\n             UNION ALL\n             SELECT 'procedure', t.id, t.name FROM core.tariff t\n             WHERE t.facility_id = $1 AND t.is_active\n         ) x\n         LEFT JOIN integration.bpjs_code m ON m.facility_id = $1 AND m.service = $2\n             AND m.kind = x.kind AND m.local_id = x.id\n         WHERE x.kind = $3 AND ($4 = '' OR x.name ILIKE '%' || $4 || '%' OR m.code = $4)\n         ORDER BY (m.code IS NOT NULL), x.name\n         LIMIT $5",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id!",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 1,
+        "name": "name!",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 2,
+        "name": "code?",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 3,
+        "name": "code_name",
+        "type_info": "Text"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Text",
+        "Text",
+        "Text",
+        "Int8"
+      ]
+    },
+    "nullable": [
+      null,
+      null,
+      false,
+      true
+    ]
+  },
+  "hash": "b441273ee06700d00c098ef57b29fffb37c77ea7bf732ed622c9bf774db6357d"
+}

@@ -153,6 +153,35 @@ number of the admission order letter (SPRI) goes into `skdp.noSurat`. A direct a
 primary care or hospital referral instead. The order letters issued here are offered; one issued
 elsewhere can be typed.
 
+## PCare, for primary care facilities
+
+Clinics and puskesmas report JKN visits to PCare instead of issuing a SEP. Set **PCare** in
+**Layanan BPJS lain**: its address, the user key, and the user name and password of the facility's
+PCare account (sent as `X-authorization`; all secrets are encrypted). Then give each polyclinic and
+doctor its PCare code in **Padanan kode PCare**, and drugs and tariffs where there is one.
+
+- **Registration.** The BPJS card of a visit registers it (`pendaftaran`) with the last vital signs
+  and keeps the queue number. PCare must know the participant as active.
+- **Examination.** **Kirim pemeriksaan** sends the record (`kunjungan/V1`): complaint and plan from
+  the last signed note, vital signs, up to three diagnoses, and what PCare wants in its own codes
+  (consciousness, way of discharge, prognosis, allergies), chosen from its references. A referral to
+  a hospital, with its TACC reason, goes along.
+- **Medicines and procedures.** Then each medicine handed over (`obat/kunjungan`) and each procedure
+  (`tindakan`) is sent. A medicine without a code goes by its name, as one outside DPHO; a procedure
+  without a code is not sent and is shown as such. The doses a day are read from the prescription
+  ("3 x 1"); what cannot be read counts as one.
+- **Sending again** corrects the examination, sends what was refused or missing and deletes there
+  what is no longer in the record. Cancelling deletes the examination and the registration.
+- **Kegiatan Prolanis** records group activities for diabetes and hypertension
+  (`kelompok/kegiatan`) and who came (`kelompok/peserta`).
+- The references, registrations of a day and history of a participant are questions in **Cari di
+  BPJS**, and so are the polyclinics and doctors of the queue for primary care (**Antrean Online
+  FKTP**, a gateway of its own). Taking part in that queue is not there yet.
+
+Codes are in `integration.bpjs_code`, visits in `integration.pcare_visit`. Paths and field names
+follow the PCare catalogue as bridging applications use it and were checked only against a mock
+server.
+
 ## INA-CBG claims (E-Klaim)
 
 Claims are grouped with the hospital's own E-Klaim installation (the INA-CBG grouper from the

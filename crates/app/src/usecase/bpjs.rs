@@ -241,9 +241,9 @@ pub(super) fn upstream(e: client::Error) -> AppError {
     }
 }
 
-/// "Not found" answers of VClaim lists (code 201) are empty lists.
+/// "Not found" answers (201 at VClaim, 204 at PCare) are empty lists.
 pub(super) fn not_found(e: &client::Error) -> bool {
-    matches!(e, client::Error::Refused { code, .. } if code == "201")
+    matches!(e, client::Error::Refused { code, .. } if code == "201" || code == "204")
 }
 
 pub(super) fn text(v: &Value) -> Option<String> {

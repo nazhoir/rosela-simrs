@@ -1,0 +1,17 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO integration.pcare_participant (activity_id, facility_id, card_number,\n                                                    full_name)\n         VALUES ($1, $2, $3, $4) ON CONFLICT (activity_id, card_number) DO NOTHING",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid",
+        "Text",
+        "Text"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "320c809a8fa15481adb16ba39bd3c786dd1263cc157f6a2866ca06cf71301788"
+}

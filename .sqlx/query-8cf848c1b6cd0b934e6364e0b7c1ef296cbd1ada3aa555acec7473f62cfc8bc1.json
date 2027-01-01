@@ -1,0 +1,16 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "DELETE FROM integration.pcare_participant\n         WHERE facility_id = $1 AND activity_id = $2 AND card_number = $3",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid",
+        "Text"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "8cf848c1b6cd0b934e6364e0b7c1ef296cbd1ada3aa555acec7473f62cfc8bc1"
+}

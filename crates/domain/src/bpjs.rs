@@ -94,6 +94,8 @@ code_enum! {
         Icare => "icare",
         /// Primary care facilities.
         Pcare => "pcare",
+        /// The online queue of primary care facilities.
+        PrimaryQueue => "primary_queue",
         /// Apotek Online.
         Pharmacy => "pharmacy",
     }

@@ -334,6 +334,12 @@
 					perm: 'integration.satusehat.read'
 				},
 				{
+					href: '/(app)/prolanis',
+					label: t('nav.prolanis'),
+					icon: 'employees',
+					perm: 'bpjs.pcare.manage'
+				},
+				{
 					href: '/(app)/bpjs-lookup',
 					label: t('nav.bpjs_lookup'),
 					icon: 'bpjs',

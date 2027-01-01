@@ -20,10 +20,11 @@
 	import FormError from '#lib/components/form-error.svelte';
 	import { given } from '#lib/forms.js';
 	import { session } from '#lib/session.svelte.js';
+	import Codes from './codes.svelte';
 
 	const facility_id = session.facilityId!;
 	/** Gateways that something here uses already. */
-	const used: Schemas['BpjsService'][] = ['icare'];
+	const used: Schemas['BpjsService'][] = ['icare', 'pcare', 'primary_queue'];
 	let services = $state<Schemas['BpjsServiceSettings'][]>([]);
 	let editing = $state<Schemas['BpjsServiceSettings'] | null>(null);
 	let failure = $state<string | null>(null);
@@ -112,6 +113,20 @@
 		{/snippet}
 	</DataTable>
 </Card>
+
+{#if services.some((s) => s.service === 'pcare' && s.configured)}
+	<Codes
+		service="pcare"
+		title="Padanan kode PCare"
+		description="Untuk FKTP. Obat tanpa kode dikirim dengan namanya; tindakan tanpa kode tidak dikirim."
+		lookups={{
+			polyclinic: 'pcare_polyclinics',
+			doctor: 'pcare_doctors',
+			drug: 'pcare_drugs',
+			procedure: 'pcare_procedures'
+		}}
+	/>
+{/if}
 
 <Dialog
 	open={!!editing}

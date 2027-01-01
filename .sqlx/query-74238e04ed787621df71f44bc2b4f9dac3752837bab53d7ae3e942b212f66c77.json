@@ -1,0 +1,47 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT p.id, p.display AS name, m.code AS \"code?\",\n                COALESCE(t.amount, 0) * p.quantity AS \"amount!\", p.note\n         FROM emr.procedure p\n         LEFT JOIN core.tariff t ON t.id = p.tariff_id\n         LEFT JOIN integration.bpjs_code m ON m.facility_id = $1 AND m.service = 'pcare'\n             AND m.kind = 'procedure' AND m.local_id = p.tariff_id\n         WHERE p.facility_id = $1 AND p.visit_id = $2 AND p.removed_at IS NULL\n         ORDER BY p.recorded_at",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 1,
+        "name": "name",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 2,
+        "name": "code?",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 3,
+        "name": "amount!",
+        "type_info": "Numeric"
+      },
+      {
+        "ordinal": 4,
+        "name": "note",
+        "type_info": "Text"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      null,
+      true
+    ]
+  },
+  "hash": "74238e04ed787621df71f44bc2b4f9dac3752837bab53d7ae3e942b212f66c77"
+}

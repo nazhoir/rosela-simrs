@@ -180,6 +180,7 @@ pub(crate) async fn connect(
     let kind = match service {
         BpjsService::Icare => Service::Icare,
         BpjsService::Pcare => Service::Pcare,
+        BpjsService::PrimaryQueue => Service::Antrean,
         BpjsService::Pharmacy => Service::Pharmacy,
     };
     let mut c = Client::new(kind, &config)
