@@ -12,6 +12,15 @@ code_enum! {
     }
 }
 
+code_enum! {
+    /// What a patient writes about.
+    pub enum ConversationKind {
+        Question => "question",
+        Complaint => "complaint",
+        Suggestion => "suggestion",
+    }
+}
+
 /// An activation code as typed by the patient, normalised before it is
 /// compared: lower case, without spaces or dashes.
 pub fn normalize_code(code: &str) -> String {

@@ -1,0 +1,20 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE portal.announcement SET title = $3, body = $4, starts_on = $5, ends_on = $6,\n                updated_by = $7, updated_at = now()\n         WHERE facility_id = $1 AND id = $2 AND removed_at IS NULL",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid",
+        "Text",
+        "Text",
+        "Date",
+        "Date",
+        "Uuid"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "e5e87ff3292a77676f135c4a516cd8dc9b4cee9289154e2c7df063f57eecd7a7"
+}

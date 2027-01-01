@@ -1,7 +1,8 @@
 <!-- SPDX-License-Identifier: AGPL-3.0-or-later -->
 <!-- The patient portal: activation with the code from the registration
      desk, sign-in with the medical record number, and the patient's own
-     visits, laboratory results, radiology reports and invoices. -->
+     visits, laboratory results, radiology reports and invoices, the
+     announcements of the facility and messages to it. -->
 <script lang="ts">
 	import type { Schemas } from '@rosela/api-client';
 	import { errorText, formatDateTime, formatRupiah, t } from '@rosela/i18n';
@@ -9,11 +10,12 @@
 	import { onMount } from 'svelte';
 	import { api, setCsrfToken } from '#lib/api.js';
 	import Brand from '#lib/components/brand.svelte';
+	import PortalMessages from '#lib/components/portal-messages.svelte';
 	import FormError from '#lib/components/form-error.svelte';
 	import ThemeToggle from '#lib/components/theme-toggle.svelte';
 	import { formatDate } from '#lib/format.js';
 
-	type Tab = 'visits' | 'lab' | 'radiology' | 'invoices';
+	type Tab = 'visits' | 'lab' | 'radiology' | 'invoices' | 'messages';
 	let mode = $state<'login' | 'activate'>('login');
 	let facilities = $state<Schemas['PortalFacility'][]>([]);
 	let form = $state({ facility_id: '', mrn: '', birth_date: '', code: '', password: '' });
@@ -23,6 +25,7 @@
 	let lab = $state<Schemas['PortalLabOrder'][]>([]);
 	let radiology = $state<Schemas['PortalRadiologyReport'][]>([]);
 	let invoices = $state<Schemas['PortalInvoice'][]>([]);
+	let announcements = $state<Schemas['PortalAnnouncement'][]>([]);
 	let failure = $state<string | null>(null);
 	let busy = $state(false);
 	let ready = $state(false);
@@ -32,16 +35,18 @@
 		if (res.data) {
 			me = res.data;
 			setCsrfToken(res.data.csrf_token);
-			const [v, l, r, i] = await Promise.all([
+			const [v, l, r, i, a] = await Promise.all([
 				api.GET('/api/v1/portal/visits'),
 				api.GET('/api/v1/portal/lab-results'),
 				api.GET('/api/v1/portal/radiology-reports'),
-				api.GET('/api/v1/portal/invoices')
+				api.GET('/api/v1/portal/invoices'),
+				api.GET('/api/v1/portal/announcements')
 			]);
 			visits = v.data?.items ?? [];
 			lab = l.data?.items ?? [];
 			radiology = r.data?.items ?? [];
 			invoices = i.data?.items ?? [];
+			announcements = a.data?.items ?? [];
 		} else me = null;
 	}
 
@@ -83,7 +88,8 @@
 		{ key: 'visits', label: 'Kunjungan' },
 		{ key: 'lab', label: 'Hasil laboratorium' },
 		{ key: 'radiology', label: 'Hasil radiologi' },
-		{ key: 'invoices', label: 'Tagihan' }
+		{ key: 'invoices', label: 'Tagihan' },
+		{ key: 'messages', label: 'Pesan' }
 	];
 	const flagTone = (f: string | null | undefined) =>
 		!f || f === 'normal' ? 'neutral' : f.startsWith('critical') ? 'danger' : 'primary';
@@ -165,6 +171,11 @@
 				</div>
 				<Button variant="outline" size="sm" onclick={logout}>Keluar</Button>
 			</div>
+			{#each announcements as a (a.id)}
+				<Card title={a.title} description={formatDate(a.starts_on)}>
+					<p class="text-sm whitespace-pre-line">{a.body}</p>
+				</Card>
+			{/each}
 			<div class="flex flex-wrap gap-1.5">
 				{#each tabs as x (x.key)}
 					<Button
@@ -236,6 +247,8 @@
 				{:else}
 					<p class="text-sm text-muted-foreground">Belum ada hasil radiologi.</p>
 				{/each}
+			{:else if tab === 'messages'}
+				<PortalMessages />
 			{:else}
 				<Card title="Tagihan">
 					<ul class="grid gap-2 text-sm">
