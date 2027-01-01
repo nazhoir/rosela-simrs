@@ -1,0 +1,17 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE visit.referral SET voided_at = now(), voided_by = $4, void_reason = $3\n         WHERE facility_id = $1 AND id = $2 AND voided_at IS NULL",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid",
+        "Text",
+        "Uuid"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "d28c25bd7b71c2324e660fb76bbe4cd45aec06afeb776d2538f22f159a3b9f64"
+}

@@ -10,6 +10,7 @@ use crate::{App, AppError, AppResult, RequestMeta};
 use rosela_auth::authz::Principal;
 use rosela_db::PgConnection;
 use rosela_db::repo::core;
+use rosela_db::repo::planning;
 use rosela_db::repo::visit::{self as repo, VisitView};
 use rosela_domain::facility::UnitKind;
 use rosela_domain::ids::FacilityId;
@@ -100,6 +101,12 @@ pub(crate) async fn register_in(
         return Err(AppError::invalid("unit_id", "visit.unit_not_outpatient"));
     }
     let (day, weekday) = core::facility_today(tx, facility).await?;
+    // Whoever had an appointment today takes the place it held.
+    let appointment =
+        planning::open_appointment(tx, facility, input.patient_id, unit.id, day).await?;
+    if let Some(id) = appointment {
+        planning::release(tx, facility, id).await?;
+    }
     let mut practitioner = input.practitioner_id;
     if let Some(schedule_id) = input.schedule_id {
         let s = core::lock_schedule(tx, facility, schedule_id)
@@ -149,6 +156,9 @@ pub(crate) async fn register_in(
         registered_device: device,
     };
     repo::insert(tx, &row).await?;
+    if let Some(id) = appointment {
+        planning::mark_arrived(tx, id, row.patient_id, row.schedule_id, row.id).await?;
+    }
     repo::get(tx, facility, row.id)
         .await?
         .ok_or(AppError::NotFound("visit.not_found"))

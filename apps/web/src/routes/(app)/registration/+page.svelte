@@ -28,10 +28,21 @@
 
 	// What earlier staff wanted whoever registers this patient to know.
 	let note = $state<string | null>(null);
+	/** An appointment for today: it holds the place, so it is used first. */
+	let appointment = $state<Schemas['Appointment'] | null>(null);
 	$effect(() => {
 		note = null;
+		appointment = null;
 		if (!patient || patient.isNew) return;
 		const patient_id = patient.id;
+		api
+			.GET('/api/v1/facilities/{facility_id}/appointments', {
+				params: { path: { facility_id }, query: { q: patient.mrn } }
+			})
+			.then(({ data }) => {
+				if (patient?.id === patient_id)
+					appointment = data?.items.find((a) => a.status === 'booked') ?? null;
+			});
 		api
 			.GET('/api/v1/facilities/{facility_id}/patients/{patient_id}/details', {
 				params: { path: { facility_id, patient_id } }
@@ -276,6 +287,16 @@
 					</p>
 				{/if}
 				{#if note}<Alert role="status">{note}</Alert>{/if}
+				{#if appointment}
+					<Alert role="status">
+						Pasien punya janji temu hari ini di {appointment.unit_name}{appointment.practitioner_name
+							? ` dengan ${appointment.practitioner_name}`
+							: ''}.
+						<a class="text-primary underline" href={resolve('/(app)/appointments')}>
+							Buka janji temu
+						</a>
+					</Alert>
+				{/if}
 				<form class="grid gap-3 sm:grid-cols-[1fr_12rem_auto] sm:items-end" onsubmit={search}>
 					<Field label="No. RM, NIK atau nama" id="q">
 						<Input id="q" bind:value={q} autocomplete="off" />

@@ -1,0 +1,79 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT f.id, f.patient_id, f.visit_id, f.category, f.title, f.media_type, f.size,\n                f.uploaded_at, f.uploaded_by, u.display_name AS uploaded_by_name\n         FROM emr.file f JOIN iam.user_account u ON u.id = f.uploaded_by\n         WHERE f.facility_id = $1 AND f.removed_at IS NULL\n           AND ($2::uuid IS NULL OR f.patient_id = $2) AND ($3::uuid IS NULL OR f.id = $3)\n           AND ($4::uuid IS NULL OR f.uploaded_by = $4)\n         ORDER BY f.uploaded_at DESC LIMIT 500",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 1,
+        "name": "patient_id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 2,
+        "name": "visit_id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 3,
+        "name": "category",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 4,
+        "name": "title",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 5,
+        "name": "media_type",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 6,
+        "name": "size",
+        "type_info": "Int4"
+      },
+      {
+        "ordinal": 7,
+        "name": "uploaded_at",
+        "type_info": "Timestamptz"
+      },
+      {
+        "ordinal": 8,
+        "name": "uploaded_by",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 9,
+        "name": "uploaded_by_name",
+        "type_info": "Text"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid",
+        "Uuid",
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      true,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false
+    ]
+  },
+  "hash": "ed4b874a9bbcbc4157b80fdde3d41afebb0dd8e3536fa9977fe478fe198fdbc4"
+}

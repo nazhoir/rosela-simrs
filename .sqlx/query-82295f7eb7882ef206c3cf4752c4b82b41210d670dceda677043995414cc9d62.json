@@ -1,6 +1,6 @@
 {
   "db_name": "PostgreSQL",
-  "query": "SELECT s.id, s.unit_id, u.name AS unit_name, s.employee_id, e.full_name AS employee_name,\n                  s.weekday, s.starts_at, s.ends_at, s.quota, s.is_active,\n                  e.is_active AS employee_active,\n                  (SELECT count(*) FROM visit.visit v\n                   WHERE v.schedule_id = s.id AND v.visit_date = $3\n                     AND v.status NOT IN ('cancelled'))::bigint AS \"booked!\"\n           FROM core.practice_schedule s\n           JOIN core.unit u ON u.id = s.unit_id\n           JOIN core.employee e ON e.id = s.employee_id\n           WHERE s.facility_id = $1 AND ($2::smallint IS NULL OR s.weekday = $2)\n           ORDER BY s.weekday, u.name, s.starts_at",
+  "query": "SELECT s.id, s.unit_id, u.name AS unit_name, s.employee_id, e.full_name AS employee_name,\n                  s.weekday, s.starts_at, s.ends_at, s.quota, s.is_active,\n                  e.is_active AS employee_active,\n                  ((SELECT count(*) FROM visit.visit v\n                    WHERE v.schedule_id = s.id AND v.visit_date = $3\n                      AND v.status NOT IN ('cancelled'))\n                   + (SELECT count(*) FROM visit.appointment a\n                      WHERE a.schedule_id = s.id AND a.day = $3\n                        AND a.status = 'booked'))::bigint AS \"booked!\"\n           FROM core.practice_schedule s\n           JOIN core.unit u ON u.id = s.unit_id\n           JOIN core.employee e ON e.id = s.employee_id\n           WHERE s.facility_id = $1 AND ($2::smallint IS NULL OR s.weekday = $2)\n           ORDER BY s.weekday, u.name, s.starts_at",
   "describe": {
     "columns": [
       {
@@ -86,5 +86,5 @@
       null
     ]
   },
-  "hash": "57679e71233d4f016dce836d3cb73a267b258663cd56c2746152ff9e22721873"
+  "hash": "82295f7eb7882ef206c3cf4752c4b82b41210d670dceda677043995414cc9d62"
 }

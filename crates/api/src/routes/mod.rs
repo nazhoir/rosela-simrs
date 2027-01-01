@@ -9,6 +9,7 @@ pub mod cashbook;
 pub mod cashier;
 pub mod claim;
 pub mod clinical;
+pub mod consultation;
 pub mod devices;
 pub mod emergency;
 pub mod events;
@@ -29,6 +30,7 @@ pub mod patients;
 pub mod payable;
 pub mod payments;
 pub mod pharmacy;
+pub mod planning;
 pub mod portal;
 pub mod quality;
 pub mod queue;
@@ -61,6 +63,8 @@ pub fn v1() -> Router<App> {
         audit::routes(),
         auth::routes(),
         billing::routes(),
+        consultation::routes(),
+        planning::routes(),
         sale::routes(),
         medication::routes(),
         store_work::routes(),

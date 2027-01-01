@@ -42,6 +42,41 @@ code_enum! {
     }
 }
 
+code_enum! {
+    pub enum AppointmentStatus {
+        Booked => "booked",
+        Arrived => "arrived",
+        Cancelled => "cancelled",
+        /// Booked for a day that has passed; worked out, not stored.
+        Absent => "absent",
+    }
+}
+
+code_enum! {
+    pub enum ReferralDirection {
+        In => "in",
+        Out => "out",
+    }
+}
+
+code_enum! {
+    pub enum ReferralKind {
+        Surgical => "surgical",
+        NonSurgical => "non_surgical",
+        Obstetric => "obstetric",
+        Child => "child",
+        Other => "other",
+    }
+}
+
+code_enum! {
+    pub enum Transport {
+        Own => "own",
+        OurAmbulance => "our_ambulance",
+        OtherAmbulance => "other_ambulance",
+    }
+}
+
 impl VisitStatus {
     /// True when the visit may move from `self` to `next`.
     pub fn can_move_to(self, next: VisitStatus) -> bool {

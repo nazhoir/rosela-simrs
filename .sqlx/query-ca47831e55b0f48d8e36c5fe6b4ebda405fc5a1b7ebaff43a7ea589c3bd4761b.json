@@ -1,0 +1,25 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT id FROM visit.appointment\n         WHERE facility_id = $1 AND patient_id = $2 AND unit_id = $3 AND day = $4\n           AND status = 'booked'\n         FOR UPDATE",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid",
+        "Uuid",
+        "Date"
+      ]
+    },
+    "nullable": [
+      false
+    ]
+  },
+  "hash": "ca47831e55b0f48d8e36c5fe6b4ebda405fc5a1b7ebaff43a7ea589c3bd4761b"
+}

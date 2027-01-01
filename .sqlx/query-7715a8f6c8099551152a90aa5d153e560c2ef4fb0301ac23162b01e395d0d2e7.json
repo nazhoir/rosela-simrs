@@ -1,0 +1,17 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE visit.appointment SET status = 'arrived', patient_id = $2, schedule_id = $3,\n                visit_id = $4, updated_at = now()\n         WHERE id = $1",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid",
+        "Uuid",
+        "Uuid"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "7715a8f6c8099551152a90aa5d153e560c2ef4fb0301ac23162b01e395d0d2e7"
+}

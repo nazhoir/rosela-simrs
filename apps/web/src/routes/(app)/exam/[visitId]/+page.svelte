@@ -14,9 +14,12 @@
 	import FormError from '#lib/components/form-error.svelte';
 	import LabOrders from '#lib/components/lab-orders.svelte';
 	import LabStudies from '#lib/components/lab-studies.svelte';
+	import PatientFiles from '#lib/components/patient-files.svelte';
 	import RadiologyOrders from '#lib/components/radiology-orders.svelte';
 	import TemplatePicker from '#lib/components/template-picker.svelte';
+	import VisitConsultations from '#lib/components/visit-consultations.svelte';
 	import VisitForms from '#lib/components/visit-forms.svelte';
+	import VisitReferrals from '#lib/components/visit-referrals.svelte';
 	import { formatDate, formatTime, sexShort } from '#lib/format.js';
 	import { session } from '#lib/session.svelte.js';
 	import Allergies from './allergies.svelte';
@@ -42,6 +45,8 @@
 	const vitals = $derived(rec?.vitals[0] ?? null);
 	const activeDx = $derived(rec?.diagnoses.filter((d) => !d.removed_at) ?? []);
 	const hasPrimary = $derived(activeDx.some((d) => d.kind === 'primary'));
+	const primary = $derived(activeDx.find((d) => d.kind === 'primary'));
+	const primaryText = $derived(primary ? `${primary.code} ${primary.display}` : undefined);
 	const open = $derived(
 		!!rec && ['waiting', 'ready', 'called', 'in_exam'].includes(rec.visit.status)
 	);
@@ -292,6 +297,11 @@
 			{#if session.can('radiology.order.read')}
 				<RadiologyOrders visitId={visit_id} {open} />
 			{/if}
+			<VisitConsultations visitId={visit_id} editable={rec.editable} />
+			{#if session.can('visit.referral.manage')}
+				<VisitReferrals visitId={visit_id} diagnosis={primaryText} />
+			{/if}
+			<PatientFiles patientId={rec.patient.id} visitId={visit_id} />
 			{#if rec?.visit.payer === 'bpjs'}
 				<BpjsVisit visitId={visit_id} />
 			{/if}

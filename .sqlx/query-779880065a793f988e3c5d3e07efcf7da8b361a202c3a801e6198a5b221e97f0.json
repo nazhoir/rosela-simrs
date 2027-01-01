@@ -1,0 +1,19 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE emr.consultation SET status = 'answered', answer = $3, answer_diagnosis = $4,\n                answered_at = now(), answered_by = $5, answered_by_name = $6\n         WHERE facility_id = $1 AND id = $2 AND status = 'requested'",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid",
+        "Text",
+        "Text",
+        "Uuid",
+        "Text"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "779880065a793f988e3c5d3e07efcf7da8b361a202c3a801e6198a5b221e97f0"
+}

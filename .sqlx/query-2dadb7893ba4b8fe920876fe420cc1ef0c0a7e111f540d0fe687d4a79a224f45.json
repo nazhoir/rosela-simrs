@@ -1,0 +1,166 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT k.id, k.visit_id, v.patient_id, p.mrn, p.full_name AS patient_name,\n                u.name AS unit_name, k.kind, k.purpose, k.practitioner_id,\n                e.full_name AS practitioner_name, k.urgent, k.question, k.background, k.assessment,\n                k.recommendation, k.status, k.requested_at, k.requested_by, k.requested_by_name,\n                k.answer, k.answer_diagnosis, k.answered_at, k.answered_by_name, k.cancelled_reason\n         FROM emr.consultation k\n         JOIN core.facility f ON f.id = k.facility_id\n         JOIN visit.visit v ON v.id = k.visit_id\n         JOIN core.unit u ON u.id = v.unit_id\n         JOIN patient.patient p ON p.id = v.patient_id\n         JOIN core.employee e ON e.id = k.practitioner_id\n         WHERE k.facility_id = $1 AND ($2::uuid IS NULL OR k.id = $2)\n           AND ($3::uuid IS NULL OR k.visit_id = $3)\n           AND ($4::date IS NULL OR k.status = 'requested'\n                OR (k.requested_at AT TIME ZONE f.time_zone)::date >= $4)\n           AND ($5::date IS NULL OR (k.requested_at AT TIME ZONE f.time_zone)::date <= $5)\n           AND ($6::text IS NULL OR k.status = $6)\n           AND ($7::uuid IS NULL OR EXISTS (\n                SELECT 1 FROM iam.user_employee ue\n                WHERE ue.user_id = $7 AND ue.facility_id = k.facility_id\n                  AND ue.employee_id = k.practitioner_id))\n         ORDER BY (k.status = 'requested') DESC, (k.urgent AND k.status = 'requested') DESC,\n                  k.requested_at DESC\n         LIMIT 500",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 1,
+        "name": "visit_id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 2,
+        "name": "patient_id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 3,
+        "name": "mrn",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 4,
+        "name": "patient_name",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 5,
+        "name": "unit_name",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 6,
+        "name": "kind",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 7,
+        "name": "purpose",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 8,
+        "name": "practitioner_id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 9,
+        "name": "practitioner_name",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 10,
+        "name": "urgent",
+        "type_info": "Bool"
+      },
+      {
+        "ordinal": 11,
+        "name": "question",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 12,
+        "name": "background",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 13,
+        "name": "assessment",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 14,
+        "name": "recommendation",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 15,
+        "name": "status",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 16,
+        "name": "requested_at",
+        "type_info": "Timestamptz"
+      },
+      {
+        "ordinal": 17,
+        "name": "requested_by",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 18,
+        "name": "requested_by_name",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 19,
+        "name": "answer",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 20,
+        "name": "answer_diagnosis",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 21,
+        "name": "answered_at",
+        "type_info": "Timestamptz"
+      },
+      {
+        "ordinal": 22,
+        "name": "answered_by_name",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 23,
+        "name": "cancelled_reason",
+        "type_info": "Text"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid",
+        "Uuid",
+        "Date",
+        "Date",
+        "Text",
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      true,
+      true,
+      true,
+      false,
+      false,
+      false,
+      false,
+      true,
+      true,
+      true,
+      true,
+      true
+    ]
+  },
+  "hash": "2dadb7893ba4b8fe920876fe420cc1ef0c0a7e111f540d0fe687d4a79a224f45"
+}

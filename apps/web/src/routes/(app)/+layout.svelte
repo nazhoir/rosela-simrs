@@ -61,7 +61,25 @@
 					icon: 'registration',
 					perm: 'patient.patient.read'
 				},
+				{
+					href: '/(app)/appointments',
+					label: t('nav.appointments'),
+					icon: 'schedules',
+					perm: 'visit.visit.read'
+				},
+				{
+					href: '/(app)/referrals',
+					label: t('nav.referrals'),
+					icon: 'registry',
+					perm: 'visit.referral.manage'
+				},
 				{ href: '/(app)/queue', label: t('nav.queue'), icon: 'queue', perm: 'visit.visit.read' },
+				{
+					href: '/(app)/consultations',
+					label: t('nav.consultations'),
+					icon: 'bell',
+					perm: 'emr.record.read'
+				},
 				{
 					href: '/(app)/service-queue',
 					label: t('nav.service_queue'),

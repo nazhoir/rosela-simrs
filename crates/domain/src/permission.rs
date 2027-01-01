@@ -26,9 +26,13 @@ pub mod codes {
     pub const PATIENT_MANAGE: &str = "patient.patient.manage";
     pub const VISIT_READ: &str = "visit.visit.read";
     pub const VISIT_MANAGE: &str = "visit.visit.manage";
+    pub const REFERRAL_MANAGE: &str = "visit.referral.manage";
     pub const QUEUE_MANAGE: &str = "visit.queue.manage";
     pub const TICKET_MANAGE: &str = "visit.ticket.manage";
     pub const EMR_READ: &str = "emr.record.read";
+    pub const CONSULTATION_REQUEST: &str = "emr.consultation.request";
+    pub const CONSULTATION_ANSWER: &str = "emr.consultation.answer";
+    pub const FILE_MANAGE: &str = "emr.file.manage";
     pub const VITAL_RECORD: &str = "emr.vital.record";
     pub const NOTE_WRITE: &str = "emr.note.write";
     pub const FORM_RECORD: &str = "emr.form.record";
@@ -151,9 +155,13 @@ pub mod codes {
         PATIENT_MANAGE,
         VISIT_READ,
         VISIT_MANAGE,
+        REFERRAL_MANAGE,
         QUEUE_MANAGE,
         TICKET_MANAGE,
         EMR_READ,
+        CONSULTATION_REQUEST,
+        CONSULTATION_ANSWER,
+        FILE_MANAGE,
         VITAL_RECORD,
         NOTE_WRITE,
         FORM_RECORD,

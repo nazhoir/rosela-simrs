@@ -36,7 +36,14 @@ async fn handle(app: &App, req: Request, next: Next) -> Result<Response, ApiErro
     };
     // Sign-in and setup responses hold tokens; they are never stored.
     let path = req.uri().path();
-    if !unsafe_method || path.starts_with("/api/v1/auth/") || path.starts_with("/api/v1/setup") {
+    // Scanned documents are too large to keep, and the same one twice is
+    // refused anyway.
+    let document = path.ends_with("/files");
+    if !unsafe_method
+        || document
+        || path.starts_with("/api/v1/auth/")
+        || path.starts_with("/api/v1/setup")
+    {
         return Ok(next.run(req).await);
     }
     let key = key

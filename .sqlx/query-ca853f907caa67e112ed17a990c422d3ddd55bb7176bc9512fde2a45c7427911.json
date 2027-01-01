@@ -1,0 +1,135 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT r.id, r.visit_id, v.visit_date, u.name AS unit_name, v.patient_id, p.mrn,\n                p.full_name AS patient_name, r.direction, r.number, r.referred_on, r.other_facility,\n                r.other_address, r.other_doctor, r.kind, r.diagnosis, r.reason, r.transport,\n                by.display_name AS recorded_by_name, r.recorded_at\n         FROM visit.referral r\n         JOIN visit.visit v ON v.id = r.visit_id\n         JOIN core.unit u ON u.id = v.unit_id\n         JOIN patient.patient p ON p.id = v.patient_id\n         JOIN iam.user_account by ON by.id = r.recorded_by\n         WHERE r.facility_id = $1 AND r.voided_at IS NULL AND ($2::uuid IS NULL OR r.id = $2)\n           AND ($3::uuid IS NULL OR r.visit_id = $3)\n           AND ($4::date IS NULL OR r.referred_on >= $4) AND ($5::date IS NULL OR r.referred_on <= $5)\n           AND ($6::text IS NULL OR r.direction = $6)\n         ORDER BY r.referred_on DESC, r.recorded_at DESC LIMIT 2000",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 1,
+        "name": "visit_id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 2,
+        "name": "visit_date",
+        "type_info": "Date"
+      },
+      {
+        "ordinal": 3,
+        "name": "unit_name",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 4,
+        "name": "patient_id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 5,
+        "name": "mrn",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 6,
+        "name": "patient_name",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 7,
+        "name": "direction",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 8,
+        "name": "number",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 9,
+        "name": "referred_on",
+        "type_info": "Date"
+      },
+      {
+        "ordinal": 10,
+        "name": "other_facility",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 11,
+        "name": "other_address",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 12,
+        "name": "other_doctor",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 13,
+        "name": "kind",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 14,
+        "name": "diagnosis",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 15,
+        "name": "reason",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 16,
+        "name": "transport",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 17,
+        "name": "recorded_by_name",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 18,
+        "name": "recorded_at",
+        "type_info": "Timestamptz"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid",
+        "Uuid",
+        "Date",
+        "Date",
+        "Text"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      true,
+      false,
+      false,
+      true,
+      true,
+      false,
+      false,
+      true,
+      true,
+      false,
+      false
+    ]
+  },
+  "hash": "ca853f907caa67e112ed17a990c422d3ddd55bb7176bc9512fde2a45c7427911"
+}

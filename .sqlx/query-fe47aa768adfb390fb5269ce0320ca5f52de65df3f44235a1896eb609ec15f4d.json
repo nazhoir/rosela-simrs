@@ -1,0 +1,27 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO visit.referral (id, facility_id, visit_id, direction, number, referred_on,\n                other_facility, other_address, other_doctor, kind, diagnosis, reason, transport,\n                recorded_by)\n         VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14)\n         ON CONFLICT (visit_id) WHERE direction = 'in' AND voided_at IS NULL DO NOTHING",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid",
+        "Uuid",
+        "Text",
+        "Text",
+        "Date",
+        "Text",
+        "Text",
+        "Text",
+        "Text",
+        "Text",
+        "Text",
+        "Text",
+        "Uuid"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "fe47aa768adfb390fb5269ce0320ca5f52de65df3f44235a1896eb609ec15f4d"
+}

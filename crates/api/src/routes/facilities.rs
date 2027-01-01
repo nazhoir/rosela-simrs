@@ -292,7 +292,7 @@ pub async fn list_schedules(
     Query(q): Query<ScheduleQuery>,
 ) -> ApiResult<Json<List<Schedule>>> {
     Ok(Json(List {
-        items: uc::list_schedules(&app, &a.principal, facility_id, q.today).await?,
+        items: uc::list_schedules(&app, &a.principal, facility_id, &q).await?,
     }))
 }
 

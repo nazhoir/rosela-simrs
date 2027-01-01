@@ -253,8 +253,10 @@ pub async fn count_on_schedule(
     day: Date,
 ) -> sqlx::Result<i64> {
     sqlx::query_scalar!(
-        r#"SELECT count(*) AS "n!" FROM visit.visit
-           WHERE schedule_id = $1 AND visit_date = $2 AND status <> 'cancelled'"#,
+        r#"SELECT (SELECT count(*) FROM visit.visit
+                   WHERE schedule_id = $1 AND visit_date = $2 AND status <> 'cancelled')
+                + (SELECT count(*) FROM visit.appointment
+                   WHERE schedule_id = $1 AND day = $2 AND status = 'booked') AS "n!""#,
         schedule_id,
         day
     )

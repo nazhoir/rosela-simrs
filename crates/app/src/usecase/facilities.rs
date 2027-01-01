@@ -5,8 +5,8 @@ use super::{audit_for, lookup, validate};
 use crate::dto::CallVoice;
 use crate::dto::{
     Employee, EmployeeUpdate, Facility, FacilityIdentity, NewEmployee, NewFacility, NewSchedule,
-    NewTariff, NewUnit, Schedule, ServiceLead, ServiceLeadInput, Tariff, TariffDetail, TariffInput,
-    TariffPrice, TariffShare, Unit, UnitCallVoice,
+    NewTariff, NewUnit, Schedule, ScheduleQuery, ServiceLead, ServiceLeadInput, Tariff,
+    TariffDetail, TariffInput, TariffPrice, TariffShare, Unit, UnitCallVoice,
 };
 use crate::state::Tx;
 use crate::{App, AppError, AppResult, RequestMeta};
@@ -384,22 +384,23 @@ pub async fn list_schedules(
     app: &App,
     p: &Principal,
     facility: Uuid,
-    today_only: bool,
+    q: &ScheduleQuery,
 ) -> AppResult<Vec<Schedule>> {
     let f = FacilityId(facility);
     if !p.can(f, codes::VISIT_READ) {
         p.require(f, codes::EMPLOYEE_READ)?;
     }
     let mut tx = app.facility_tx(facility).await?;
-    let (day, weekday) = core::facility_today(&mut tx, facility).await?;
-    Ok(
-        core::list_schedules(&mut tx, facility, today_only.then_some(weekday), day)
-            .await?
-            .into_iter()
-            .filter(|s| !today_only || (s.is_active && s.employee_active))
-            .map(schedule_dto)
-            .collect(),
-    )
+    let (today, _) = core::facility_today(&mut tx, facility).await?;
+    let one_day = q.today || q.day.is_some();
+    let day = q.day.unwrap_or(today);
+    let weekday = one_day.then_some(i16::from(day.weekday().number_from_monday()));
+    Ok(core::list_schedules(&mut tx, facility, weekday, day)
+        .await?
+        .into_iter()
+        .filter(|s| !one_day || (s.is_active && s.employee_active))
+        .map(schedule_dto)
+        .collect())
 }
 
 pub async fn create_schedule(

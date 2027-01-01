@@ -1,0 +1,23 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO emr.file (id, facility_id, patient_id, visit_id, category, title, media_type,\n                size, sha256, uploaded_by)\n         VALUES ($1, $2, $3, $4, $5, $6, $7, length($8::bytea), $9, $10)\n         ON CONFLICT (patient_id, sha256) WHERE removed_at IS NULL DO NOTHING",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid",
+        "Uuid",
+        "Uuid",
+        "Text",
+        "Text",
+        "Text",
+        "Bytea",
+        "Text",
+        "Uuid"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "42ef96db2c708d8f81706e8c0e7994f53f46dc6bf26846f692db9d67941b2492"
+}

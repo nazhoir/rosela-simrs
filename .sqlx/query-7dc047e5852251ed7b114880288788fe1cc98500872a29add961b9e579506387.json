@@ -1,0 +1,129 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT a.id, a.patient_id, p.mrn AS \"mrn?\", coalesce(p.full_name, a.full_name) AS \"full_name!\",\n                  coalesce(a.phone, p.phone) AS phone, a.unit_id, u.name AS unit_name, a.schedule_id,\n                  a.practitioner_id, e.full_name AS \"practitioner_name?\", a.day, a.payer, a.note,\n                  a.status, a.visit_id, a.cancelled_reason, by.display_name AS created_by_name,\n                  a.created_at\n           FROM visit.appointment a\n           JOIN core.unit u ON u.id = a.unit_id\n           JOIN iam.user_account by ON by.id = a.created_by\n           LEFT JOIN patient.patient p ON p.id = a.patient_id\n           LEFT JOIN core.employee e ON e.id = a.practitioner_id\n           WHERE a.facility_id = $1 AND ($2::uuid IS NULL OR a.id = $2)\n             AND ($3::date IS NULL OR a.day >= $3) AND ($4::date IS NULL OR a.day <= $4)\n             AND ($5::uuid IS NULL OR a.unit_id = $5)\n             AND ($6::text IS NULL OR coalesce(p.full_name, a.full_name) ILIKE '%' || $6 || '%'\n                  OR p.mrn = $6 OR coalesce(a.phone, p.phone) LIKE '%' || $6 || '%')\n           ORDER BY a.day, u.name, a.created_at LIMIT 1000",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 1,
+        "name": "patient_id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 2,
+        "name": "mrn?",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 3,
+        "name": "full_name!",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 4,
+        "name": "phone",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 5,
+        "name": "unit_id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 6,
+        "name": "unit_name",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 7,
+        "name": "schedule_id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 8,
+        "name": "practitioner_id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 9,
+        "name": "practitioner_name?",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 10,
+        "name": "day",
+        "type_info": "Date"
+      },
+      {
+        "ordinal": 11,
+        "name": "payer",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 12,
+        "name": "note",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 13,
+        "name": "status",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 14,
+        "name": "visit_id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 15,
+        "name": "cancelled_reason",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 16,
+        "name": "created_by_name",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 17,
+        "name": "created_at",
+        "type_info": "Timestamptz"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid",
+        "Date",
+        "Date",
+        "Uuid",
+        "Text"
+      ]
+    },
+    "nullable": [
+      false,
+      true,
+      false,
+      null,
+      null,
+      false,
+      false,
+      true,
+      true,
+      false,
+      false,
+      false,
+      true,
+      false,
+      true,
+      true,
+      false,
+      false
+    ]
+  },
+  "hash": "7dc047e5852251ed7b114880288788fe1cc98500872a29add961b9e579506387"
+}

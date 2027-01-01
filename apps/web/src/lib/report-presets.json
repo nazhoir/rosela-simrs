@@ -4213,5 +4213,95 @@
 		"dataset": "form_answers",
 		"rows": ["clinical_form", "question", "answer"],
 		"measures": ["answers", "patients"]
+	},
+	{
+		"group": "Kunjungan",
+		"title": "Janji temu per poli dan status",
+		"dataset": "appointments",
+		"rows": ["unit"],
+		"column": "appointment_status",
+		"measures": ["appointments"]
+	},
+	{
+		"group": "Kunjungan",
+		"title": "Janji temu per dokter per bulan",
+		"dataset": "appointments",
+		"rows": ["doctor"],
+		"column": "month",
+		"measures": ["appointments"]
+	},
+	{
+		"group": "Kunjungan",
+		"title": "Alasan janji temu dibatalkan",
+		"dataset": "appointments",
+		"rows": ["cancelled_reason"],
+		"measures": ["appointments"],
+		"filters": [
+			{
+				"dimension": "appointment_status",
+				"values": ["cancelled"]
+			}
+		]
+	},
+	{
+		"group": "Kunjungan",
+		"title": "Rujukan masuk per fasilitas",
+		"dataset": "referrals",
+		"rows": ["other_facility"],
+		"column": "month",
+		"measures": ["referrals"],
+		"filters": [
+			{
+				"dimension": "referral_direction",
+				"values": ["in"]
+			}
+		]
+	},
+	{
+		"group": "Kunjungan",
+		"title": "Rujukan keluar per fasilitas",
+		"dataset": "referrals",
+		"rows": ["other_facility"],
+		"column": "month",
+		"measures": ["referrals"],
+		"filters": [
+			{
+				"dimension": "referral_direction",
+				"values": ["out"]
+			}
+		]
+	},
+	{
+		"group": "Kunjungan",
+		"title": "Rujukan keluar per diagnosis",
+		"dataset": "referrals",
+		"rows": ["referral_diagnosis", "referral_kind"],
+		"measures": ["referrals"],
+		"filters": [
+			{
+				"dimension": "referral_direction",
+				"values": ["out"]
+			}
+		]
+	},
+	{
+		"group": "Rawat inap",
+		"title": "Konsultasi per dokter yang diminta",
+		"dataset": "consultations",
+		"rows": ["consulted", "consultation_purpose"],
+		"measures": ["consultations", "answer_average"]
+	},
+	{
+		"group": "Rawat inap",
+		"title": "Konsultasi yang belum dijawab",
+		"dataset": "consultations",
+		"rows": ["consulted", "day", "patient"],
+		"measures": ["consultations"],
+		"filters": [
+			{
+				"dimension": "consultation_status",
+				"values": ["requested"]
+			}
+		]
 	}
 ]
