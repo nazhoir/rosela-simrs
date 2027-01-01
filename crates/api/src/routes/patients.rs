@@ -7,7 +7,10 @@ use axum::extract::{Path, Query, State};
 use axum::{Json, Router};
 use http::StatusCode;
 use rosela_app::App;
-use rosela_app::dto::{List, Patient, PatientInput, PatientQuery, PatientSummary, Visit};
+use rosela_app::dto::{
+    List, Patient, PatientDetailValues, PatientDetails, PatientInput, PatientQuery, PatientSummary,
+    Visit,
+};
 use rosela_app::usecase::{patients as uc, visits};
 use uuid::Uuid;
 
@@ -26,6 +29,14 @@ pub fn routes() -> Router<App> {
         .route(
             "/facilities/{facility_id}/patients/{patient_id}/visits",
             get(visits),
+        )
+        .route(
+            "/facilities/{facility_id}/patients/{patient_id}/details",
+            get(details).put(save_details),
+        )
+        .route(
+            "/facilities/{facility_id}/patient-detail-values",
+            get(detail_values),
         )
 }
 
@@ -105,4 +116,48 @@ pub async fn visits(
     Ok(Json(List {
         items: visits::list_for_patient(&app, &a.principal, facility_id, patient_id).await?,
     }))
+}
+
+/// What is recorded about a patient beyond the identity
+#[utoipa::path(get, path = "/api/v1/facilities/{facility_id}/patients/{patient_id}/details", operation_id = "getPatientDetails", tag = "patients",
+    params(("facility_id" = Uuid, Path), ("patient_id" = Uuid, Path)),
+    responses((status = 200, body = PatientDetails), (status = 403, body = ErrorBody)))]
+pub async fn details(
+    State(app): State<App>,
+    a: Auth,
+    Path((facility_id, patient_id)): Path<(Uuid, Uuid)>,
+) -> ApiResult<Json<PatientDetails>> {
+    Ok(Json(
+        uc::details(&app, &a.principal, facility_id, patient_id).await?,
+    ))
+}
+
+/// Records ethnic group, language, disabilities, employer, force and a note
+#[utoipa::path(put, path = "/api/v1/facilities/{facility_id}/patients/{patient_id}/details", operation_id = "savePatientDetails", tag = "patients",
+    params(("facility_id" = Uuid, Path), ("patient_id" = Uuid, Path)), request_body = PatientDetails,
+    responses((status = 200, body = PatientDetails), (status = 403, body = ErrorBody), (status = 404, body = ErrorBody), (status = 422, body = ErrorBody)))]
+pub async fn save_details(
+    State(app): State<App>,
+    Meta(meta): Meta,
+    a: Auth,
+    Path((facility_id, patient_id)): Path<(Uuid, Uuid)>,
+    Json(req): Json<PatientDetails>,
+) -> ApiResult<Json<PatientDetails>> {
+    Ok(Json(
+        uc::save_details(&app, &meta, &a.principal, facility_id, patient_id, &req).await?,
+    ))
+}
+
+/// Values typed before, to pick from
+#[utoipa::path(get, path = "/api/v1/facilities/{facility_id}/patient-detail-values", operation_id = "listPatientDetailValues", tag = "patients",
+    params(("facility_id" = Uuid, Path)),
+    responses((status = 200, body = PatientDetailValues), (status = 403, body = ErrorBody)))]
+pub async fn detail_values(
+    State(app): State<App>,
+    a: Auth,
+    Path(facility_id): Path<Uuid>,
+) -> ApiResult<Json<PatientDetailValues>> {
+    Ok(Json(
+        uc::detail_values(&app, &a.principal, facility_id).await?,
+    ))
 }

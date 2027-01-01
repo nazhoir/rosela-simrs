@@ -44,7 +44,7 @@ pub struct PivotQuery {
     #[serde(with = "iso_date")]
     #[schema(value_type = String, format = Date)]
     pub to: Date,
-    /// Up to five dimensions; a row for each combination.
+    /// Up to eight dimensions; a row for each combination.
     #[serde(default)]
     pub rows: Vec<String>,
     /// A column for each value; without it a column for each measure.

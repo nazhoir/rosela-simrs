@@ -6,7 +6,7 @@
 	import type { Schemas } from '@rosela/api-client';
 	import { patientForm } from '@rosela/forms';
 	import { errorText, t } from '@rosela/i18n';
-	import { Badge, Button, Card, Dialog, Field, Input, RadioGroup } from '@rosela/ui';
+	import { Alert, Badge, Button, Card, Dialog, Field, Input, RadioGroup } from '@rosela/ui';
 	import { onMount } from 'svelte';
 	import { resolve } from '$app/paths';
 	import { api } from '#lib/api.js';
@@ -25,6 +25,21 @@
 	const facility_id = session.facilityId!;
 	let adding = $state(false);
 	let creating = $state(false);
+
+	// What earlier staff wanted whoever registers this patient to know.
+	let note = $state<string | null>(null);
+	$effect(() => {
+		note = null;
+		if (!patient || patient.isNew) return;
+		const patient_id = patient.id;
+		api
+			.GET('/api/v1/facilities/{facility_id}/patients/{patient_id}/details', {
+				params: { path: { facility_id, patient_id } }
+			})
+			.then(({ data }) => {
+				if (patient?.id === patient_id) note = data?.note ?? null;
+			});
+	});
 
 	// Returning patient search.
 	let q = $state('');
@@ -260,6 +275,7 @@
 						<span class="font-mono">{patient.mrn}</span>
 					</p>
 				{/if}
+				{#if note}<Alert role="status">{note}</Alert>{/if}
 				<form class="grid gap-3 sm:grid-cols-[1fr_12rem_auto] sm:items-end" onsubmit={search}>
 					<Field label="No. RM, NIK atau nama" id="q">
 						<Input id="q" bind:value={q} autocomplete="off" />

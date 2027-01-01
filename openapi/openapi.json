@@ -13849,6 +13849,48 @@
         }
       }
     },
+    "/api/v1/facilities/{facility_id}/patient-detail-values": {
+      "get": {
+        "tags": [
+          "patients"
+        ],
+        "summary": "Values typed before, to pick from",
+        "operationId": "listPatientDetailValues",
+        "parameters": [
+          {
+            "name": "facility_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PatientDetailValues"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/facilities/{facility_id}/patients": {
       "get": {
         "tags": [
@@ -14419,6 +14461,136 @@
             }
           },
           "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/facilities/{facility_id}/patients/{patient_id}/details": {
+      "get": {
+        "tags": [
+          "patients"
+        ],
+        "summary": "What is recorded about a patient beyond the identity",
+        "operationId": "getPatientDetails",
+        "parameters": [
+          {
+            "name": "facility_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "patient_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PatientDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "patients"
+        ],
+        "summary": "Records ethnic group, language, disabilities, employer, force and a note",
+        "operationId": "savePatientDetails",
+        "parameters": [
+          {
+            "name": "facility_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "patient_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PatientDetails"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PatientDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "404": {
             "description": "",
             "content": {
               "application/json": {
@@ -34093,6 +34265,17 @@
           }
         }
       },
+      "Disability": {
+        "type": "string",
+        "enum": [
+          "physical",
+          "vision",
+          "hearing",
+          "speech",
+          "intellectual",
+          "mental"
+        ]
+      },
       "Discharge": {
         "type": "object",
         "required": [
@@ -36413,6 +36596,26 @@
             "type": "string"
           }
         }
+      },
+      "Force": {
+        "type": "string",
+        "description": "The armed forces and the police, whose members some facilities serve\nand report apart.",
+        "enum": [
+          "army",
+          "navy",
+          "air_force",
+          "police"
+        ]
+      },
+      "ForceStatus": {
+        "type": "string",
+        "description": "What ties a patient to a force.",
+        "enum": [
+          "active",
+          "retired",
+          "civil_servant",
+          "family"
+        ]
       },
       "FormAnswerError": {
         "type": "object",
@@ -49352,6 +49555,146 @@
           }
         }
       },
+      "PatientDetailValues": {
+        "type": "object",
+        "description": "What was typed before, to pick from and so spell the same.",
+        "required": [
+          "ethnicity",
+          "language",
+          "employer",
+          "force_grade",
+          "force_rank",
+          "force_unit",
+          "force_position"
+        ],
+        "properties": {
+          "employer": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "ethnicity": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "force_grade": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "force_position": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "force_rank": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "force_unit": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "language": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      },
+      "PatientDetails": {
+        "type": "object",
+        "description": "What a facility may record about a patient beyond the identity.",
+        "properties": {
+          "disabilities": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Disability"
+            }
+          },
+          "employer": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "The company or institution the patient belongs to."
+          },
+          "ethnicity": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "force": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/Force"
+              }
+            ]
+          },
+          "force_grade": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "force_position": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "force_rank": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "force_status": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/ForceStatus",
+                "description": "Needed with a force, and only then."
+              }
+            ]
+          },
+          "force_unit": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "language": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "note": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Shown to whoever registers or treats the patient."
+          }
+        }
+      },
       "PatientInput": {
         "type": "object",
         "description": "What registration staff fill in. Identity follows Permenkes 24/2022\narticle 14: a NIK, or the reason there is none.",
@@ -50753,7 +51096,7 @@
             "items": {
               "type": "string"
             },
-            "description": "Up to five dimensions; a row for each combination."
+            "description": "Up to eight dimensions; a row for each combination."
           },
           "to": {
             "type": "string",

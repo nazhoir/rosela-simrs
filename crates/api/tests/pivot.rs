@@ -10,6 +10,7 @@ use http::StatusCode;
 use rosela_db::repo::pivot::DATASETS;
 use serde_json::{Value, json};
 use sqlx::PgPool;
+use std::collections::BTreeSet;
 
 struct Fixture {
     admin: Client,
@@ -159,6 +160,19 @@ async fn the_ready_made_reports_work(pool: PgPool) {
     ))
     .unwrap();
     assert!(presets.len() > 100);
+    let (mut titles, mut questions) = (BTreeSet::new(), BTreeSet::new());
+    for code in ["patient_classification", "tuberculosis_case"] {
+        let form = admin
+            .get(&format!("/api/v1/clinical-forms/{code}"))
+            .await
+            .body;
+        titles.insert(form["title"].as_str().unwrap().to_owned());
+        for section in form["sections"].as_array().unwrap() {
+            for item in section["items"].as_array().unwrap() {
+                questions.insert(item["label"].as_str().unwrap().to_owned());
+            }
+        }
+    }
     for p in presets {
         let known: Vec<_> = p["filters"].as_array().into_iter().flatten().collect();
         for x in known {
@@ -166,7 +180,14 @@ async fn the_ready_made_reports_work(pool: PgPool) {
             let dataset = rosela_db::repo::pivot::dataset(p["dataset"].as_str().unwrap()).unwrap();
             let values = dataset.dimension(code).unwrap().values;
             for v in x["values"].as_array().unwrap() {
-                assert!(values.contains(&v.as_str().unwrap()), "{p}");
+                let v = v.as_str().unwrap();
+                // Forms and their questions go by their own words.
+                let in_a_form = match code {
+                    "clinical_form" => titles.contains(v),
+                    "question" => questions.contains(v),
+                    _ => false,
+                };
+                assert!(values.contains(&v) || in_a_form, "{p}");
             }
         }
         let res = admin
@@ -375,4 +396,177 @@ async fn who_may_count_what(pool: PgPool) {
         let res = admin.post(&path, ask("visits", wrong)).await;
         assert_eq!(res.body["error"]["code"], code, "{}", res.body);
     }
+}
+
+#[sqlx::test(migrator = "rosela_db::MIGRATOR")]
+async fn details_notes_and_answers_are_counted(pool: PgPool) {
+    let Fixture {
+        mut admin, f, path, ..
+    } = fixture(&pool).await;
+    let base = format!("/api/v1/facilities/{f}");
+    let find = |name: &'static str| {
+        let pool = pool.clone();
+        async move {
+            sqlx::query_as::<_, (String, String)>(
+                "SELECT p.id::text, v.id::text FROM patient.patient p
+                 JOIN visit.visit v ON v.patient_id = p.id
+                 WHERE p.full_name = $1 ORDER BY v.visit_date LIMIT 1",
+            )
+            .bind(name)
+            .fetch_one(&pool)
+            .await
+            .unwrap()
+        }
+    };
+    let (budi, visit) = find("Budi Contoh").await;
+    let (tuti, _) = find("Tuti Contoh").await;
+
+    // Nothing is recorded until somebody does.
+    let details = |patient: &str| format!("{base}/patients/{patient}/details");
+    let res = admin.get(&details(&budi)).await;
+    assert_eq!(res.body["ethnicity"], Value::Null);
+    assert_eq!(res.body["disabilities"], json!([]));
+
+    // A force and what ties the patient to it go together.
+    let res = admin
+        .send(
+            "PUT",
+            &details(&budi),
+            Some(json!({ "force": "army" })),
+            true,
+        )
+        .await;
+    assert_eq!(res.body["error"]["code"], "patient.force_status");
+    let body = json!({
+        "ethnicity": " jawa ", "language": "Jawa", "disabilities": ["vision", "hearing", "vision"],
+        "force": "army", "force_status": "active", "force_rank": "Sersan", "force_unit": "Kodim 01",
+        "note": "Panggil dari dekat"
+    });
+    let res = admin.send("PUT", &details(&budi), Some(body), true).await;
+    assert_eq!(res.status, StatusCode::OK, "{}", res.body);
+    assert_eq!(res.body["ethnicity"], "jawa");
+    assert_eq!(res.body["disabilities"], json!(["hearing", "vision"]));
+    // A rank without a force is dropped.
+    let res = admin
+        .send(
+            "PUT",
+            &details(&tuti),
+            Some(
+                json!({ "ethnicity": "Jawa", "disabilities": ["vision"], "force_rank": "Sersan" }),
+            ),
+            true,
+        )
+        .await;
+    assert_eq!(res.body["force_rank"], Value::Null);
+    let res = admin.get(&format!("{base}/patient-detail-values")).await;
+    assert_eq!(res.body["ethnicity"], json!(["Jawa", "jawa"]));
+    assert_eq!(res.body["force_rank"], json!(["Sersan"]));
+    let logged: String = sqlx::query_scalar(
+        "SELECT details::text FROM audit.event WHERE action = 'patient.detail.update' LIMIT 1",
+    )
+    .fetch_one(&pool)
+    .await
+    .unwrap();
+    assert!(!logged.contains("army"));
+
+    sqlx::query(
+        "UPDATE visit.visit SET status = 'in_exam', finished_at = NULL WHERE id = $1::uuid",
+    )
+    .bind(&visit)
+    .execute(&pool)
+    .await
+    .unwrap();
+    let forms = format!("{base}/visits/{visit}/forms");
+    let res = admin
+        .post(
+            &forms,
+            json!({ "form": "patient_classification", "sign": true,
+                    "answers": { "category": "partial" } }),
+        )
+        .await;
+    assert_eq!(res.status, StatusCode::CREATED, "{}", res.body);
+    // Signed on the day of the visit; a signed form is guarded.
+    for sql in [
+        "ALTER TABLE emr.form_record DISABLE TRIGGER keep_signed_form",
+        "UPDATE emr.form_record SET signed_at = '2026-03-02 03:00+00'",
+    ] {
+        sqlx::query(sql).execute(&pool).await.unwrap();
+    }
+
+    let mut count = async |dataset: &str, rest: Value| {
+        let res = admin.post(&path, ask(dataset, rest)).await;
+        assert_eq!(res.status, StatusCode::OK, "{}", res.body);
+        res.body
+    };
+    // Spelled two ways, counted as one.
+    let body = count(
+        "visits",
+        json!({ "rows": ["ethnicity"], "measures": ["visits"] }),
+    )
+    .await;
+    assert_eq!(body["rows"][0]["labels"], json!(["Jawa"]));
+    assert_eq!(body["rows"][0]["values"], json!([2.0]));
+    let body = count(
+        "visits",
+        json!({ "rows": ["disability"], "measures": ["visits"],
+                "filters": [{ "dimension": "disability", "values": ["vision", "several"] }] }),
+    )
+    .await;
+    assert_eq!(body["row_count"], 2);
+    let body = count(
+        "diagnoses",
+        json!({ "rows": ["diagnosis", "force_rank"], "measures": ["cases"],
+                "filters": [{ "dimension": "force", "values": ["army"] }] }),
+    )
+    .await;
+    assert_eq!(body["total"], 1.0);
+    assert_eq!(body["rows"][0]["labels"][1], "Sersan");
+
+    // Every option chosen in a signed form counts under its own words.
+    let body = count(
+        "form_answers",
+        json!({ "rows": ["clinical_form", "question", "answer", "primary_diagnosis"],
+                "measures": ["answers", "forms", "patients"] }),
+    )
+    .await;
+    assert_eq!(
+        body["rows"][0]["labels"],
+        json!([
+            "Klasifikasi pasien rawat inap",
+            "Tingkat perawatan",
+            "Parsial, sebagian dibantu",
+            "I10 Essential (primary) hypertension"
+        ])
+    );
+    assert_eq!(body["totals"], json!([1.0, 1.0, 1.0]));
+}
+
+#[sqlx::test(migrator = "rosela_db::MIGRATOR")]
+async fn notes_are_read_by_those_who_may_open_records(pool: PgPool) {
+    let Fixture {
+        mut admin, f, path, ..
+    } = fixture(&pool).await;
+    sqlx::query(
+        "INSERT INTO emr.progress_note (id, facility_id, visit_id, patient_id, status, subjective,
+                assessment, author_id, author_name, signed_at)
+         SELECT gen_random_uuid(), v.facility_id, v.id, v.patient_id, 'signed', 'Pusing',
+                'Hipertensi', (SELECT id FROM iam.user_account LIMIT 1), 'dr. Contoh',
+                '2026-03-02 03:00+00'
+         FROM visit.visit v JOIN patient.patient p ON p.id = v.patient_id
+         WHERE p.full_name = 'Budi Contoh'",
+    )
+    .execute(&pool)
+    .await
+    .unwrap();
+    let q = json!({ "rows": ["recorded_by", "subjective", "assessment"], "measures": ["notes"] });
+    let res = admin.post(&path, ask("notes", q.clone())).await;
+    assert_eq!(
+        res.body["rows"][0]["labels"],
+        json!(["dr. Contoh", "Pusing", "Hipertensi"])
+    );
+    let mut cashier = user_with_role(&mut admin, &f, "kasir", "cashier").await;
+    assert_eq!(
+        cashier.post(&path, ask("notes", q)).await.status,
+        StatusCode::FORBIDDEN
+    );
 }

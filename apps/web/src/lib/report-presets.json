@@ -3622,5 +3622,596 @@
 		"dataset": "stock",
 		"rows": ["drug_kind", "drug_category"],
 		"measures": ["quantity_in", "quantity_out"]
+	},
+	{
+		"group": "Kunjungan",
+		"title": "Kunjungan per suku",
+		"dataset": "visits",
+		"rows": ["ethnicity"],
+		"measures": ["visits", "patients"],
+		"filters": [
+			{
+				"dimension": "status",
+				"values": ["waiting", "ready", "called", "in_exam", "finished", "skipped"]
+			}
+		]
+	},
+	{
+		"group": "Kunjungan",
+		"title": "Kunjungan per bahasa",
+		"dataset": "visits",
+		"rows": ["language"],
+		"measures": ["visits", "patients"],
+		"filters": [
+			{
+				"dimension": "status",
+				"values": ["waiting", "ready", "called", "in_exam", "finished", "skipped"]
+			}
+		]
+	},
+	{
+		"group": "Kunjungan",
+		"title": "Kunjungan per disabilitas",
+		"dataset": "visits",
+		"rows": ["disability"],
+		"measures": ["visits", "patients"],
+		"filters": [
+			{
+				"dimension": "status",
+				"values": ["waiting", "ready", "called", "in_exam", "finished", "skipped"]
+			}
+		]
+	},
+	{
+		"group": "Kunjungan",
+		"title": "Kunjungan per instansi pasien",
+		"dataset": "visits",
+		"rows": ["employer"],
+		"measures": ["visits", "patients"],
+		"filters": [
+			{
+				"dimension": "status",
+				"values": ["waiting", "ready", "called", "in_exam", "finished", "skipped"]
+			}
+		]
+	},
+	{
+		"group": "TNI dan POLRI",
+		"title": "Kunjungan rawat jalan TNI",
+		"dataset": "visits",
+		"rows": ["force_status", "unit"],
+		"column": "month",
+		"measures": ["visits"],
+		"filters": [
+			{
+				"dimension": "force",
+				"values": ["army", "navy", "air_force"]
+			},
+			{
+				"dimension": "care",
+				"values": ["outpatient"]
+			},
+			{
+				"dimension": "status",
+				"values": ["waiting", "ready", "called", "in_exam", "finished", "skipped"]
+			}
+		]
+	},
+	{
+		"group": "TNI dan POLRI",
+		"title": "TNI dirawat per satuan",
+		"dataset": "admissions",
+		"rows": ["force_unit", "force_status"],
+		"column": "month",
+		"measures": ["admissions"],
+		"filters": [
+			{
+				"dimension": "force",
+				"values": ["army", "navy", "air_force"]
+			}
+		]
+	},
+	{
+		"group": "TNI dan POLRI",
+		"title": "Daftar pasien rawat inap TNI",
+		"dataset": "admissions",
+		"rows": ["day", "patient", "force_status", "force_rank", "force_unit", "ward"],
+		"measures": ["admissions"],
+		"filters": [
+			{
+				"dimension": "force",
+				"values": ["army", "navy", "air_force"]
+			}
+		]
+	},
+	{
+		"group": "TNI dan POLRI",
+		"title": "Penyakit TNI",
+		"dataset": "diagnoses",
+		"rows": ["diagnosis"],
+		"column": "force_status",
+		"measures": ["cases"],
+		"filters": [
+			{
+				"dimension": "force",
+				"values": ["army", "navy", "air_force"]
+			}
+		]
+	},
+	{
+		"group": "TNI dan POLRI",
+		"title": "TNI menurut golongan, pangkat dan jabatan",
+		"dataset": "visits",
+		"rows": ["force_grade", "force_rank", "force_position"],
+		"measures": ["visits", "patients"],
+		"filters": [
+			{
+				"dimension": "force",
+				"values": ["army", "navy", "air_force"]
+			},
+			{
+				"dimension": "status",
+				"values": ["waiting", "ready", "called", "in_exam", "finished", "skipped"]
+			}
+		]
+	},
+	{
+		"group": "TNI dan POLRI",
+		"title": "SOAP rawat jalan TNI",
+		"dataset": "notes",
+		"rows": [
+			"day",
+			"patient",
+			"force_unit",
+			"subjective",
+			"objective",
+			"assessment",
+			"plan",
+			"recorded_by"
+		],
+		"measures": ["notes"],
+		"filters": [
+			{
+				"dimension": "force",
+				"values": ["army", "navy", "air_force"]
+			},
+			{
+				"dimension": "care",
+				"values": ["outpatient"]
+			}
+		]
+	},
+	{
+		"group": "TNI dan POLRI",
+		"title": "SOAP rawat inap TNI",
+		"dataset": "notes",
+		"rows": [
+			"day",
+			"patient",
+			"force_unit",
+			"subjective",
+			"objective",
+			"assessment",
+			"plan",
+			"recorded_by"
+		],
+		"measures": ["notes"],
+		"filters": [
+			{
+				"dimension": "force",
+				"values": ["army", "navy", "air_force"]
+			},
+			{
+				"dimension": "care",
+				"values": ["inpatient"]
+			}
+		]
+	},
+	{
+		"group": "TNI dan POLRI",
+		"title": "Kunjungan rawat jalan POLRI",
+		"dataset": "visits",
+		"rows": ["force_status", "unit"],
+		"column": "month",
+		"measures": ["visits"],
+		"filters": [
+			{
+				"dimension": "force",
+				"values": ["police"]
+			},
+			{
+				"dimension": "care",
+				"values": ["outpatient"]
+			},
+			{
+				"dimension": "status",
+				"values": ["waiting", "ready", "called", "in_exam", "finished", "skipped"]
+			}
+		]
+	},
+	{
+		"group": "TNI dan POLRI",
+		"title": "POLRI dirawat per satuan",
+		"dataset": "admissions",
+		"rows": ["force_unit", "force_status"],
+		"column": "month",
+		"measures": ["admissions"],
+		"filters": [
+			{
+				"dimension": "force",
+				"values": ["police"]
+			}
+		]
+	},
+	{
+		"group": "TNI dan POLRI",
+		"title": "Daftar pasien rawat inap POLRI",
+		"dataset": "admissions",
+		"rows": ["day", "patient", "force_status", "force_rank", "force_unit", "ward"],
+		"measures": ["admissions"],
+		"filters": [
+			{
+				"dimension": "force",
+				"values": ["police"]
+			}
+		]
+	},
+	{
+		"group": "TNI dan POLRI",
+		"title": "Penyakit POLRI",
+		"dataset": "diagnoses",
+		"rows": ["diagnosis"],
+		"column": "force_status",
+		"measures": ["cases"],
+		"filters": [
+			{
+				"dimension": "force",
+				"values": ["police"]
+			}
+		]
+	},
+	{
+		"group": "TNI dan POLRI",
+		"title": "POLRI menurut golongan, pangkat dan jabatan",
+		"dataset": "visits",
+		"rows": ["force_grade", "force_rank", "force_position"],
+		"measures": ["visits", "patients"],
+		"filters": [
+			{
+				"dimension": "force",
+				"values": ["police"]
+			},
+			{
+				"dimension": "status",
+				"values": ["waiting", "ready", "called", "in_exam", "finished", "skipped"]
+			}
+		]
+	},
+	{
+		"group": "TNI dan POLRI",
+		"title": "SOAP rawat jalan POLRI",
+		"dataset": "notes",
+		"rows": [
+			"day",
+			"patient",
+			"force_unit",
+			"subjective",
+			"objective",
+			"assessment",
+			"plan",
+			"recorded_by"
+		],
+		"measures": ["notes"],
+		"filters": [
+			{
+				"dimension": "force",
+				"values": ["police"]
+			},
+			{
+				"dimension": "care",
+				"values": ["outpatient"]
+			}
+		]
+	},
+	{
+		"group": "TNI dan POLRI",
+		"title": "SOAP rawat inap POLRI",
+		"dataset": "notes",
+		"rows": [
+			"day",
+			"patient",
+			"force_unit",
+			"subjective",
+			"objective",
+			"assessment",
+			"plan",
+			"recorded_by"
+		],
+		"measures": ["notes"],
+		"filters": [
+			{
+				"dimension": "force",
+				"values": ["police"]
+			},
+			{
+				"dimension": "care",
+				"values": ["inpatient"]
+			}
+		]
+	},
+	{
+		"group": "Penyakit",
+		"title": "Obat per penyakit",
+		"dataset": "drugs",
+		"rows": ["primary_diagnosis", "drug"],
+		"measures": ["quantity", "patients"]
+	},
+	{
+		"group": "Penyakit",
+		"title": "Tanda vital rawat jalan per penyakit",
+		"dataset": "vitals",
+		"rows": ["primary_diagnosis"],
+		"measures": ["patients", "systolic", "diastolic", "pulse", "respiratory_rate", "temperature"],
+		"filters": [
+			{
+				"dimension": "care",
+				"values": ["outpatient"]
+			}
+		]
+	},
+	{
+		"group": "Rawat inap",
+		"title": "Catatan perkembangan per petugas",
+		"dataset": "notes",
+		"rows": ["recorded_by"],
+		"column": "month",
+		"measures": ["notes"],
+		"filters": [
+			{
+				"dimension": "care",
+				"values": ["inpatient"]
+			}
+		]
+	},
+	{
+		"group": "Rawat inap",
+		"title": "Klasifikasi pasien per hari",
+		"dataset": "form_answers",
+		"rows": ["day"],
+		"column": "answer",
+		"measures": ["forms"],
+		"filters": [
+			{
+				"dimension": "clinical_form",
+				"values": ["Klasifikasi pasien rawat inap"]
+			},
+			{
+				"dimension": "question",
+				"values": ["Tingkat perawatan"]
+			}
+		]
+	},
+	{
+		"group": "Rawat inap",
+		"title": "Klasifikasi pasien per bulan",
+		"dataset": "form_answers",
+		"rows": ["month"],
+		"column": "answer",
+		"measures": ["forms"],
+		"filters": [
+			{
+				"dimension": "clinical_form",
+				"values": ["Klasifikasi pasien rawat inap"]
+			},
+			{
+				"dimension": "question",
+				"values": ["Tingkat perawatan"]
+			}
+		]
+	},
+	{
+		"group": "Rawat inap",
+		"title": "Klasifikasi pasien per ruang",
+		"dataset": "form_answers",
+		"rows": ["unit"],
+		"column": "answer",
+		"measures": ["forms"],
+		"filters": [
+			{
+				"dimension": "clinical_form",
+				"values": ["Klasifikasi pasien rawat inap"]
+			},
+			{
+				"dimension": "question",
+				"values": ["Tingkat perawatan"]
+			}
+		]
+	},
+	{
+		"group": "Surveilans",
+		"title": "Periode laporan TB",
+		"dataset": "form_answers",
+		"rows": ["answer"],
+		"column": "month",
+		"measures": ["patients"],
+		"filters": [
+			{
+				"dimension": "clinical_form",
+				"values": ["Register kasus tuberkulosis"]
+			},
+			{
+				"dimension": "question",
+				"values": ["Periode laporan"]
+			}
+		]
+	},
+	{
+		"group": "Surveilans",
+		"title": "Asal rujukan TB",
+		"dataset": "form_answers",
+		"rows": ["answer"],
+		"column": "month",
+		"measures": ["patients"],
+		"filters": [
+			{
+				"dimension": "clinical_form",
+				"values": ["Register kasus tuberkulosis"]
+			},
+			{
+				"dimension": "question",
+				"values": ["Dirujuk oleh"]
+			}
+		]
+	},
+	{
+		"group": "Surveilans",
+		"title": "Riwayat pengobatan TB",
+		"dataset": "form_answers",
+		"rows": ["answer"],
+		"column": "month",
+		"measures": ["patients"],
+		"filters": [
+			{
+				"dimension": "clinical_form",
+				"values": ["Register kasus tuberkulosis"]
+			},
+			{
+				"dimension": "question",
+				"values": ["Riwayat pengobatan sebelumnya"]
+			}
+		]
+	},
+	{
+		"group": "Surveilans",
+		"title": "Tipe diagnosis TB",
+		"dataset": "form_answers",
+		"rows": ["answer"],
+		"column": "month",
+		"measures": ["patients"],
+		"filters": [
+			{
+				"dimension": "clinical_form",
+				"values": ["Register kasus tuberkulosis"]
+			},
+			{
+				"dimension": "question",
+				"values": ["Tipe diagnosis"]
+			}
+		]
+	},
+	{
+		"group": "Surveilans",
+		"title": "Status HIV pasien TB",
+		"dataset": "form_answers",
+		"rows": ["answer"],
+		"column": "month",
+		"measures": ["patients"],
+		"filters": [
+			{
+				"dimension": "clinical_form",
+				"values": ["Register kasus tuberkulosis"]
+			},
+			{
+				"dimension": "question",
+				"values": ["Status HIV sebelumnya"]
+			}
+		]
+	},
+	{
+		"group": "Surveilans",
+		"title": "Hasil tes HIV pasien TB",
+		"dataset": "form_answers",
+		"rows": ["answer"],
+		"column": "month",
+		"measures": ["patients"],
+		"filters": [
+			{
+				"dimension": "clinical_form",
+				"values": ["Register kasus tuberkulosis"]
+			},
+			{
+				"dimension": "question",
+				"values": ["Hasil tes HIV"]
+			}
+		]
+	},
+	{
+		"group": "Surveilans",
+		"title": "Dasar pengobatan TB anak, skor 5 atau kurang",
+		"dataset": "form_answers",
+		"rows": ["answer"],
+		"column": "month",
+		"measures": ["patients"],
+		"filters": [
+			{
+				"dimension": "clinical_form",
+				"values": ["Register kasus tuberkulosis"]
+			},
+			{
+				"dimension": "question",
+				"values": ["Dasar pengobatan pada skor 5 atau kurang"]
+			}
+		]
+	},
+	{
+		"group": "Surveilans",
+		"title": "Dasar pengobatan TB anak, skor 6 atau lebih",
+		"dataset": "form_answers",
+		"rows": ["answer"],
+		"column": "month",
+		"measures": ["patients"],
+		"filters": [
+			{
+				"dimension": "clinical_form",
+				"values": ["Register kasus tuberkulosis"]
+			},
+			{
+				"dimension": "question",
+				"values": ["Dasar pengobatan pada skor 6 atau lebih"]
+			}
+		]
+	},
+	{
+		"group": "Surveilans",
+		"title": "Sumber obat TB",
+		"dataset": "form_answers",
+		"rows": ["answer"],
+		"column": "month",
+		"measures": ["patients"],
+		"filters": [
+			{
+				"dimension": "clinical_form",
+				"values": ["Register kasus tuberkulosis"]
+			},
+			{
+				"dimension": "question",
+				"values": ["Sumber obat"]
+			}
+		]
+	},
+	{
+		"group": "Surveilans",
+		"title": "Hasil akhir pengobatan TB",
+		"dataset": "form_answers",
+		"rows": ["answer"],
+		"column": "month",
+		"measures": ["patients"],
+		"filters": [
+			{
+				"dimension": "clinical_form",
+				"values": ["Register kasus tuberkulosis"]
+			},
+			{
+				"dimension": "question",
+				"values": ["Hasil akhir pengobatan"]
+			}
+		]
+	},
+	{
+		"group": "Surveilans",
+		"title": "Jawaban formulir klinis",
+		"dataset": "form_answers",
+		"rows": ["clinical_form", "question", "answer"],
+		"measures": ["answers", "patients"]
 	}
 ]

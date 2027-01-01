@@ -4,16 +4,16 @@
 //! the log names the record, not the person.
 
 use super::{audit, audit_for, validate};
-use crate::dto::{Patient, PatientInput, PatientSummary};
+use crate::dto::{Patient, PatientDetailValues, PatientDetails, PatientInput, PatientSummary};
 use crate::{App, AppError, AppResult, RequestMeta};
 use rosela_auth::authz::Principal;
 use rosela_db::repo::core;
-use rosela_db::repo::patient::{self as repo, PatientRow};
+use rosela_db::repo::patient::{self as repo, DetailRow, PatientRow};
 use rosela_domain::ids::FacilityId;
 use rosela_domain::nik::Nik;
 use rosela_domain::patient::{
-    Education, MaritalStatus, NikAbsentReason, Religion, Sex, format_mrn, normalize_mrn,
-    normalize_phone,
+    Disability, Education, Force, ForceStatus, MaritalStatus, NikAbsentReason, Religion, Sex,
+    format_mrn, normalize_mrn, normalize_phone,
 };
 use rosela_domain::permission::codes;
 use time::OffsetDateTime;
@@ -267,6 +267,108 @@ pub async fn get(
     rosela_db::repo::audit::append(&mut tx, &r).await?;
     tx.commit().await?;
     Ok(patient_dto(row))
+}
+
+fn details_dto(d: DetailRow) -> PatientDetails {
+    PatientDetails {
+        ethnicity: d.ethnicity,
+        language: d.language,
+        disabilities: d
+            .disabilities
+            .iter()
+            .filter_map(|x| Disability::parse(x))
+            .collect(),
+        employer: d.employer,
+        force: d.force.as_deref().and_then(Force::parse),
+        force_status: d.force_status.as_deref().and_then(ForceStatus::parse),
+        force_grade: d.force_grade,
+        force_rank: d.force_rank,
+        force_unit: d.force_unit,
+        force_position: d.force_position,
+        note: d.note,
+    }
+}
+
+/// What is recorded about a patient beyond the identity.
+pub async fn details(
+    app: &App,
+    p: &Principal,
+    facility: Uuid,
+    id: Uuid,
+) -> AppResult<PatientDetails> {
+    p.require(FacilityId(facility), codes::PATIENT_READ)?;
+    let mut tx = app.facility_tx(facility).await?;
+    Ok(details_dto(repo::detail(&mut tx, facility, id).await?))
+}
+
+pub async fn save_details(
+    app: &App,
+    meta: &RequestMeta,
+    p: &Principal,
+    facility: Uuid,
+    id: Uuid,
+    input: &PatientDetails,
+) -> AppResult<PatientDetails> {
+    p.require(FacilityId(facility), codes::PATIENT_MANAGE)?;
+    if input.force.is_some() != input.force_status.is_some() {
+        return Err(AppError::invalid("force_status", "patient.force_status"));
+    }
+    let of_force = |field, v: &Option<String>| match input.force {
+        Some(_) => validate::optional(field, v.as_deref(), 100),
+        None => Ok(None),
+    };
+    let mut disabilities: Vec<String> = input
+        .disabilities
+        .iter()
+        .map(|d| d.as_str().to_owned())
+        .collect();
+    disabilities.sort();
+    disabilities.dedup();
+    let row = DetailRow {
+        ethnicity: validate::optional("ethnicity", input.ethnicity.as_deref(), 100)?,
+        language: validate::optional("language", input.language.as_deref(), 100)?,
+        disabilities,
+        employer: validate::optional("employer", input.employer.as_deref(), 200)?,
+        force: input.force.map(|f| f.as_str().to_owned()),
+        force_status: input.force_status.map(|f| f.as_str().to_owned()),
+        force_grade: of_force("force_grade", &input.force_grade)?,
+        force_rank: of_force("force_rank", &input.force_rank)?,
+        force_unit: of_force("force_unit", &input.force_unit)?,
+        force_position: of_force("force_position", &input.force_position)?,
+        note: validate::optional("note", input.note.as_deref(), 1000)?,
+    };
+    let mut tx = app.facility_tx(facility).await?;
+    repo::get(&mut tx, facility, id)
+        .await?
+        .ok_or(AppError::NotFound("patient.not_found"))?;
+    repo::save_detail(&mut tx, facility, id, &row, p.user_id.0).await?;
+    // The log says that it changed, not what: some of it is sensitive.
+    let r = audit_for(meta, p, facility, "patient.detail.update", "patient", id);
+    rosela_db::repo::audit::append(&mut tx, &r).await?;
+    tx.commit().await?;
+    Ok(details_dto(row))
+}
+
+pub async fn detail_values(
+    app: &App,
+    p: &Principal,
+    facility: Uuid,
+) -> AppResult<PatientDetailValues> {
+    p.require(FacilityId(facility), codes::PATIENT_READ)?;
+    let mut tx = app.facility_tx(facility).await?;
+    let mut out = PatientDetailValues::default();
+    for (field, value) in repo::detail_values(&mut tx, facility).await? {
+        match field.as_str() {
+            "ethnicity" => out.ethnicity.push(value),
+            "language" => out.language.push(value),
+            "employer" => out.employer.push(value),
+            "force_grade" => out.force_grade.push(value),
+            "force_rank" => out.force_rank.push(value),
+            "force_unit" => out.force_unit.push(value),
+            _ => out.force_position.push(value),
+        }
+    }
+    Ok(out)
 }
 
 /// Finds patients by medical record number, NIK, or name. A name search

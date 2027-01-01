@@ -9,7 +9,7 @@ There are two kinds:
 ## How a report is made
 
 A dataset is a kind of record (visits, diagnoses, drugs handed out). A report takes one dataset, a
-period, up to five dimensions for the rows, one across, up to eight measures, and filters.
+period, up to eight dimensions for the rows, one across, up to eight measures, and filters.
 
 | Dataset | A record is |
 | --- | --- |
@@ -18,6 +18,8 @@ period, up to five dimensions for the rows, one across, up to eight measures, an
 | `diagnoses` | a diagnosis of a visit, by code, chapter, group or watched disease |
 | `procedures`, `surgeries` | a procedure or operation, with the safety checklist |
 | `laboratory`, `radiology` | a test or exam, with the time until its result |
+| `notes`, `vitals` | a signed progress note, a set of vital signs |
+| `form_answers` | an option chosen in a signed clinical form |
 | `drugs` | a line of a prescription handed out, with what it cost |
 | `stock`, `purchases` | a stock movement, a line of a receipt |
 | `income`, `payments` | a line of an invoice that is not void, a payment |
@@ -45,8 +47,16 @@ To add a ready-made report, add it to `apps/web/src/lib/report-presets.json`. Th
 | `asset.asset.read` | `assets`, `asset_work` |
 | `finance.report.read` | `income`, `payments`, and what drugs cost |
 
-Patients are only named to those who may read patients and, for clinical datasets, medical records.
+Patients are only named, and the words of a note only shown, to those who may read patients and, for
+clinical datasets, medical records. Datasets about money have no disability or diagnosis.
 Opening such a report is in the audit trail (`report.patients.read`).
+
+## Reports from clinical forms
+
+`form_answers` counts every option of every form, by the title of the form, the question and the
+answer as the form had them when it was signed. A register that is only counted by its answers, like
+the one of tuberculosis cases, needs a form and presets, and no table of its own. A corrected or
+voided form no longer counts.
 
 ## Good to know
 

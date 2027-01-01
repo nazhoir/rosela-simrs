@@ -255,6 +255,7 @@ forms![
     "audit/bundle-vap",
     "audit/patient-safety-goals",
     "surveillance/hais-daily",
+    "care/tuberculosis-case",
     "surveillance/hais-case",
     "sanitation/water-utility",
     "sanitation/water-ground",

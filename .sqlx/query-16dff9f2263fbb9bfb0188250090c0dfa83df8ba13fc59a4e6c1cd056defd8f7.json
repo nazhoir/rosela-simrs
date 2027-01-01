@@ -1,0 +1,27 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO patient.detail (patient_id, facility_id, ethnicity, language, disabilities,\n                employer, force, force_status, force_grade, force_rank, force_unit,\n                force_position, note, updated_by)\n         VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14)\n         ON CONFLICT (patient_id) DO UPDATE SET\n             ethnicity = $3, language = $4, disabilities = $5, employer = $6, force = $7,\n             force_status = $8, force_grade = $9, force_rank = $10, force_unit = $11,\n             force_position = $12, note = $13, updated_by = $14, updated_at = now()",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid",
+        "Text",
+        "Text",
+        "TextArray",
+        "Text",
+        "Text",
+        "Text",
+        "Text",
+        "Text",
+        "Text",
+        "Text",
+        "Text",
+        "Uuid"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "16dff9f2263fbb9bfb0188250090c0dfa83df8ba13fc59a4e6c1cd056defd8f7"
+}

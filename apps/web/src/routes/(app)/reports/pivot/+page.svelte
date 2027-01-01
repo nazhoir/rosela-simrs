@@ -251,7 +251,7 @@
 					</Select>
 				</Field>
 			{/each}
-			{#if rows.length < 5}
+			{#if rows.length < 8}
 				<Field label="Tambah baris" id="row-add">
 					<Select
 						id="row-add"
