@@ -2742,6 +2742,306 @@
         }
       }
     },
+    "/api/v1/facilities/{facility_id}/bank-transfers": {
+      "get": {
+        "tags": [
+          "finance"
+        ],
+        "summary": "Payments through the bank, newest first",
+        "operationId": "listBankTransfers",
+        "parameters": [
+          {
+            "name": "facility_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "status",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "description": "Where a payment through the bank stands.",
+              "enum": [
+                "requested",
+                "rejected",
+                "sending",
+                "paid",
+                "failed"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/List_BankTransfer"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "finance"
+        ],
+        "summary": "Asks for debts to be paid through the bank",
+        "operationId": "requestBankTransfer",
+        "parameters": [
+          {
+            "name": "facility_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BankTransferInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BankTransfer"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/facilities/{facility_id}/bank-transfers/{transfer_id}/check": {
+      "post": {
+        "tags": [
+          "finance"
+        ],
+        "summary": "Asks the bank what became of a transfer",
+        "operationId": "checkBankTransfer",
+        "parameters": [
+          {
+            "name": "facility_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "transfer_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BankTransfer"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/facilities/{facility_id}/bank-transfers/{transfer_id}/decision": {
+      "post": {
+        "tags": [
+          "finance"
+        ],
+        "summary": "Approves a transfer, which sends it at once, or turns it down",
+        "operationId": "decideBankTransfer",
+        "parameters": [
+          {
+            "name": "facility_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "transfer_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BankTransferDecision"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BankTransfer"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/facilities/{facility_id}/billing/day": {
       "get": {
         "tags": [
@@ -26984,6 +27284,199 @@
         }
       }
     },
+    "/api/v1/facilities/{facility_id}/payee-accounts": {
+      "get": {
+        "tags": [
+          "finance"
+        ],
+        "summary": "The accounts suppliers and creditors are paid on",
+        "operationId": "listPayeeAccounts",
+        "parameters": [
+          {
+            "name": "facility_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/List_PayeeAccount"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "finance"
+        ],
+        "summary": "Sets the account of a supplier or creditor",
+        "operationId": "savePayeeAccount",
+        "parameters": [
+          {
+            "name": "facility_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PayeeAccountInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PayeeAccount"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/facilities/{facility_id}/payee-accounts/{account_id}/check": {
+      "post": {
+        "tags": [
+          "finance"
+        ],
+        "summary": "Asks the bank whose account it is",
+        "operationId": "checkPayeeAccount",
+        "parameters": [
+          {
+            "name": "facility_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "account_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PayeeAccount"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/facilities/{facility_id}/payments/gateway": {
       "get": {
         "tags": [
@@ -44317,6 +44810,14 @@
           }
         }
       },
+      "AccountHolderKind": {
+        "type": "string",
+        "description": "Whose bank account it is.",
+        "enum": [
+          "person",
+          "business"
+        ]
+      },
       "AccountInput": {
         "type": "object",
         "required": [
@@ -46851,6 +47352,295 @@
             ]
           }
         }
+      },
+      "BankTransfer": {
+        "type": "object",
+        "description": "A payment that goes out through the bank.",
+        "required": [
+          "id",
+          "number",
+          "payee_name",
+          "bank_code",
+          "bank_name",
+          "account_no",
+          "holder_name",
+          "service",
+          "amount",
+          "remark",
+          "status",
+          "reference",
+          "requested_by",
+          "requested_by_name",
+          "requested_at",
+          "lines"
+        ],
+        "properties": {
+          "account_changed_at": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time",
+            "description": "When the account of the payee was last changed; none when it is\nanother account by now."
+          },
+          "account_changed_by_name": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "account_no": {
+            "type": "string"
+          },
+          "amount": {
+            "type": "string",
+            "example": "150000.00"
+          },
+          "bank_code": {
+            "type": "string"
+          },
+          "bank_name": {
+            "type": "string"
+          },
+          "bank_reference": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "checked_name": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "The name the bank gave for this number."
+          },
+          "decided_at": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
+          "decided_by_name": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "decision_note": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "error": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "What the bank said when it refused, or why there is no answer yet."
+          },
+          "finished_at": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
+          "holder_name": {
+            "type": "string"
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "lines": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/BankTransferLine"
+            }
+          },
+          "number": {
+            "type": "string"
+          },
+          "payee_name": {
+            "type": "string"
+          },
+          "purpose": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/BankTransferPurpose"
+              }
+            ]
+          },
+          "reference": {
+            "type": "string",
+            "description": "What the bank knows it by."
+          },
+          "remark": {
+            "type": "string"
+          },
+          "requested_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "requested_by": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "requested_by_name": {
+            "type": "string"
+          },
+          "service": {
+            "$ref": "#/components/schemas/BankTransferService"
+          },
+          "status": {
+            "$ref": "#/components/schemas/BankTransferStatus"
+          }
+        }
+      },
+      "BankTransferDecision": {
+        "type": "object",
+        "required": [
+          "approve"
+        ],
+        "properties": {
+          "approve": {
+            "type": "boolean",
+            "description": "Yes sends the money at once."
+          },
+          "note": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Required for a no."
+          }
+        }
+      },
+      "BankTransferInput": {
+        "type": "object",
+        "description": "Debts to one supplier or creditor to pay through the bank.",
+        "required": [
+          "service",
+          "lines"
+        ],
+        "properties": {
+          "account_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid",
+            "description": "The cash account of the books it is paid from."
+          },
+          "lines": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/BankTransferLineInput"
+            }
+          },
+          "purpose": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/BankTransferPurpose"
+              }
+            ]
+          },
+          "remark": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Shown on the statement of both sides."
+          },
+          "service": {
+            "$ref": "#/components/schemas/BankTransferService",
+            "description": "`internal` for an account at the same bank, and only for that."
+          }
+        }
+      },
+      "BankTransferLine": {
+        "type": "object",
+        "required": [
+          "payable_id",
+          "number",
+          "amount"
+        ],
+        "properties": {
+          "amount": {
+            "type": "string",
+            "example": "150000.00"
+          },
+          "invoice_no": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "number": {
+            "type": "string"
+          },
+          "payable_id": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      },
+      "BankTransferLineInput": {
+        "type": "object",
+        "required": [
+          "payable_id",
+          "amount"
+        ],
+        "properties": {
+          "amount": {
+            "type": "string",
+            "example": "150000.00"
+          },
+          "payable_id": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      },
+      "BankTransferPurpose": {
+        "type": "string",
+        "description": "Why money is sent, as BI-FAST asks.",
+        "enum": [
+          "investment",
+          "wealth",
+          "purchase",
+          "other"
+        ]
+      },
+      "BankTransferService": {
+        "type": "string",
+        "description": "How a payment travels through the bank.",
+        "enum": [
+          "internal",
+          "online",
+          "clearing",
+          "rtgs"
+        ]
+      },
+      "BankTransferStatus": {
+        "type": "string",
+        "description": "Where a payment through the bank stands.",
+        "enum": [
+          "requested",
+          "rejected",
+          "sending",
+          "paid",
+          "failed"
+        ]
       },
       "BasicStatsPayload": {
         "type": "object",
@@ -63167,6 +63957,168 @@
           }
         }
       },
+      "List_BankTransfer": {
+        "type": "object",
+        "description": "Wrapper for list responses, leaving room for a cursor later.",
+        "required": [
+          "items"
+        ],
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "description": "A payment that goes out through the bank.",
+              "required": [
+                "id",
+                "number",
+                "payee_name",
+                "bank_code",
+                "bank_name",
+                "account_no",
+                "holder_name",
+                "service",
+                "amount",
+                "remark",
+                "status",
+                "reference",
+                "requested_by",
+                "requested_by_name",
+                "requested_at",
+                "lines"
+              ],
+              "properties": {
+                "account_changed_at": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "format": "date-time",
+                  "description": "When the account of the payee was last changed; none when it is\nanother account by now."
+                },
+                "account_changed_by_name": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "account_no": {
+                  "type": "string"
+                },
+                "amount": {
+                  "type": "string",
+                  "example": "150000.00"
+                },
+                "bank_code": {
+                  "type": "string"
+                },
+                "bank_name": {
+                  "type": "string"
+                },
+                "bank_reference": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "checked_name": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "description": "The name the bank gave for this number."
+                },
+                "decided_at": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "format": "date-time"
+                },
+                "decided_by_name": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "decision_note": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "error": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "description": "What the bank said when it refused, or why there is no answer yet."
+                },
+                "finished_at": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "format": "date-time"
+                },
+                "holder_name": {
+                  "type": "string"
+                },
+                "id": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "lines": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/BankTransferLine"
+                  }
+                },
+                "number": {
+                  "type": "string"
+                },
+                "payee_name": {
+                  "type": "string"
+                },
+                "purpose": {
+                  "oneOf": [
+                    {
+                      "type": "null"
+                    },
+                    {
+                      "$ref": "#/components/schemas/BankTransferPurpose"
+                    }
+                  ]
+                },
+                "reference": {
+                  "type": "string",
+                  "description": "What the bank knows it by."
+                },
+                "remark": {
+                  "type": "string"
+                },
+                "requested_at": {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                "requested_by": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "requested_by_name": {
+                  "type": "string"
+                },
+                "service": {
+                  "$ref": "#/components/schemas/BankTransferService"
+                },
+                "status": {
+                  "$ref": "#/components/schemas/BankTransferStatus"
+                }
+              }
+            }
+          }
+        }
+      },
       "List_BedAvailability": {
         "type": "object",
         "description": "Wrapper for list responses, leaving room for a cursor later.",
@@ -69499,6 +70451,97 @@
                     "string",
                     "null"
                   ]
+                }
+              }
+            }
+          }
+        }
+      },
+      "List_PayeeAccount": {
+        "type": "object",
+        "description": "Wrapper for list responses, leaving room for a cursor later.",
+        "required": [
+          "items"
+        ],
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "description": "Where a supplier or creditor is paid.",
+              "required": [
+                "id",
+                "payee_name",
+                "bank_code",
+                "bank_name",
+                "account_no",
+                "same_bank",
+                "holder_name",
+                "holder_kind",
+                "updated_at",
+                "updated_by_name"
+              ],
+              "properties": {
+                "account_no": {
+                  "type": "string"
+                },
+                "bank_code": {
+                  "type": "string"
+                },
+                "bank_name": {
+                  "type": "string"
+                },
+                "checked_at": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "format": "date-time"
+                },
+                "checked_name": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "description": "The name the bank gave for this number."
+                },
+                "creditor_id": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "format": "uuid"
+                },
+                "holder_kind": {
+                  "$ref": "#/components/schemas/AccountHolderKind"
+                },
+                "holder_name": {
+                  "type": "string"
+                },
+                "id": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "payee_name": {
+                  "type": "string"
+                },
+                "same_bank": {
+                  "type": "boolean",
+                  "description": "At the bank the facility pays from."
+                },
+                "supplier_id": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "format": "uuid"
+                },
+                "updated_at": {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                "updated_by_name": {
+                  "type": "string"
                 }
               }
             }
@@ -77444,6 +78487,133 @@
           }
         }
       },
+      "PayeeAccount": {
+        "type": "object",
+        "description": "Where a supplier or creditor is paid.",
+        "required": [
+          "id",
+          "payee_name",
+          "bank_code",
+          "bank_name",
+          "account_no",
+          "same_bank",
+          "holder_name",
+          "holder_kind",
+          "updated_at",
+          "updated_by_name"
+        ],
+        "properties": {
+          "account_no": {
+            "type": "string"
+          },
+          "bank_code": {
+            "type": "string"
+          },
+          "bank_name": {
+            "type": "string"
+          },
+          "checked_at": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
+          "checked_name": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "The name the bank gave for this number."
+          },
+          "creditor_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
+          },
+          "holder_kind": {
+            "$ref": "#/components/schemas/AccountHolderKind"
+          },
+          "holder_name": {
+            "type": "string"
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "payee_name": {
+            "type": "string"
+          },
+          "same_bank": {
+            "type": "boolean",
+            "description": "At the bank the facility pays from."
+          },
+          "supplier_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "updated_by_name": {
+            "type": "string"
+          }
+        }
+      },
+      "PayeeAccountInput": {
+        "type": "object",
+        "description": "The account of one supplier or one creditor.",
+        "required": [
+          "bank_code",
+          "bank_name",
+          "account_no",
+          "same_bank",
+          "holder_name",
+          "holder_kind"
+        ],
+        "properties": {
+          "account_no": {
+            "type": "string"
+          },
+          "bank_code": {
+            "type": "string",
+            "description": "Three digits of the national list, or a BIC."
+          },
+          "bank_name": {
+            "type": "string"
+          },
+          "creditor_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
+          },
+          "holder_kind": {
+            "$ref": "#/components/schemas/AccountHolderKind"
+          },
+          "holder_name": {
+            "type": "string"
+          },
+          "same_bank": {
+            "type": "boolean",
+            "description": "At the bank the facility pays from."
+          },
+          "supplier_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
+          }
+        }
+      },
       "Payer": {
         "type": "string",
         "description": "Who pays: the patient, or BPJS Kesehatan (JKN) under a SEP.",
@@ -77578,6 +78748,9 @@
           "qris_enabled": {
             "type": "boolean"
           },
+          "transfer_enabled": {
+            "type": "boolean"
+          },
           "va_enabled": {
             "type": "boolean"
           },
@@ -77602,6 +78775,7 @@
           "va_enabled",
           "qris_enabled",
           "valid_minutes",
+          "transfer_enabled",
           "has_client_secret",
           "has_private_key",
           "has_notify_secret",
@@ -77651,6 +78825,10 @@
           },
           "qris_enabled": {
             "type": "boolean"
+          },
+          "transfer_enabled": {
+            "type": "boolean",
+            "description": "Payments to suppliers go out through this bank too."
           },
           "updated_at": {
             "type": [

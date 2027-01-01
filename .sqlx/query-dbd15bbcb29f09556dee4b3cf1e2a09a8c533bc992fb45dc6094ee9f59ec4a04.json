@@ -1,0 +1,198 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT t.id, t.number, t.supplier_id, t.creditor_id,\n                  coalesce(s.name, c.name, '') AS \"payee_name!\", t.bank_code, t.bank_name,\n                  t.account_no, t.holder_name, t.holder_kind, t.service, t.purpose, t.amount,\n                  t.remark, t.account_id, t.status, t.reference, t.bank_reference, t.error,\n                  t.requested_by, r.display_name AS requested_by_name, t.requested_at,\n                  t.decided_by, d.display_name AS \"decided_by_name?\", t.decided_at, t.decision_note,\n                  t.finished_at, a.checked_name AS \"checked_name?\",\n                  a.updated_at AS \"account_changed_at?\", w.display_name AS \"account_changed_by_name?\"\n           FROM finance.bank_transfer t\n           LEFT JOIN pharmacy.supplier s ON s.id = t.supplier_id\n           LEFT JOIN finance.creditor c ON c.id = t.creditor_id\n           JOIN iam.user_account r ON r.id = t.requested_by\n           LEFT JOIN iam.user_account d ON d.id = t.decided_by\n           LEFT JOIN finance.payee_account a ON a.facility_id = t.facility_id\n               AND (a.supplier_id = t.supplier_id OR a.creditor_id = t.creditor_id)\n               AND a.bank_code = t.bank_code AND a.account_no = t.account_no\n           LEFT JOIN iam.user_account w ON w.id = a.updated_by\n           WHERE t.facility_id = $1\n             AND ($2::uuid IS NULL OR t.id = $2)\n             AND ($3::text IS NULL OR t.status = $3)\n           ORDER BY t.requested_at DESC\n           LIMIT 300",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 1,
+        "name": "number",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 2,
+        "name": "supplier_id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 3,
+        "name": "creditor_id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 4,
+        "name": "payee_name!",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 5,
+        "name": "bank_code",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 6,
+        "name": "bank_name",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 7,
+        "name": "account_no",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 8,
+        "name": "holder_name",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 9,
+        "name": "holder_kind",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 10,
+        "name": "service",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 11,
+        "name": "purpose",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 12,
+        "name": "amount",
+        "type_info": "Numeric"
+      },
+      {
+        "ordinal": 13,
+        "name": "remark",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 14,
+        "name": "account_id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 15,
+        "name": "status",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 16,
+        "name": "reference",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 17,
+        "name": "bank_reference",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 18,
+        "name": "error",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 19,
+        "name": "requested_by",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 20,
+        "name": "requested_by_name",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 21,
+        "name": "requested_at",
+        "type_info": "Timestamptz"
+      },
+      {
+        "ordinal": 22,
+        "name": "decided_by",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 23,
+        "name": "decided_by_name?",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 24,
+        "name": "decided_at",
+        "type_info": "Timestamptz"
+      },
+      {
+        "ordinal": 25,
+        "name": "decision_note",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 26,
+        "name": "finished_at",
+        "type_info": "Timestamptz"
+      },
+      {
+        "ordinal": 27,
+        "name": "checked_name?",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 28,
+        "name": "account_changed_at?",
+        "type_info": "Timestamptz"
+      },
+      {
+        "ordinal": 29,
+        "name": "account_changed_by_name?",
+        "type_info": "Text"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid",
+        "Text"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      true,
+      true,
+      null,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      true,
+      false,
+      false,
+      true,
+      false,
+      false,
+      true,
+      true,
+      false,
+      false,
+      false,
+      true,
+      false,
+      true,
+      true,
+      true,
+      true,
+      false,
+      false
+    ]
+  },
+  "hash": "dbd15bbcb29f09556dee4b3cf1e2a09a8c533bc992fb45dc6094ee9f59ec4a04"
+}

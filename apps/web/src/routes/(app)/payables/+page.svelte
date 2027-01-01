@@ -7,12 +7,16 @@
 	import Creditors from './creditors.svelte';
 	import Lodgings from './lodgings.svelte';
 	import Owed from './owed.svelte';
+	import PayeeAccounts from './payee-accounts.svelte';
 	import Payments from './payments.svelte';
+	import Transfers from './transfers.svelte';
 
 	const views = [
 		['owed', 'Utang'],
 		['lodgings', 'Titip faktur'],
 		['payments', 'Pembayaran'],
+		['transfers', 'Transfer bank'],
+		['accounts', 'Rekening penerima'],
 		['creditors', 'Pemberi utang lain']
 	] as const;
 	let view = $state<(typeof views)[number][0]>('owed');
@@ -32,6 +36,10 @@
 	<Lodgings />
 {:else if view === 'payments'}
 	<Payments />
+{:else if view === 'transfers'}
+	<Transfers />
+{:else if view === 'accounts'}
+	<PayeeAccounts />
 {:else}
 	<Creditors />
 {/if}

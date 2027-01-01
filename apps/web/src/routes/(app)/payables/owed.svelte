@@ -23,6 +23,7 @@
 	import LodgeDialog from './lodge-dialog.svelte';
 	import NewPayable from './new-payable.svelte';
 	import PayDialog from './pay-dialog.svelte';
+	import TransferDialog from './transfer-dialog.svelte';
 	import PayableDialog from './payable-dialog.svelte';
 
 	type Row = Schemas['Payable'];
@@ -37,6 +38,7 @@
 	let failure = $state<string | null>(null);
 	let detail = $state<ReturnType<typeof PayableDialog>>();
 	let paying = $state<ReturnType<typeof PayDialog>>();
+	let sending = $state<ReturnType<typeof TransferDialog>>();
 	let lodging = $state<ReturnType<typeof LodgeDialog>>();
 	let adding = $state<ReturnType<typeof NewPayable>>();
 
@@ -146,6 +148,9 @@
 	<div class="flex flex-wrap items-center gap-3 rounded-lg border bg-card p-3 text-sm">
 		<span>{picked.length} utang ke {first?.owed_to} dipilih</span>
 		<Button size="sm" disabled={!payable} onclick={() => paying?.start(picked)}>Bayar</Button>
+		<Button size="sm" variant="outline" disabled={!payable} onclick={() => sending?.start(picked)}>
+			Transfer lewat bank
+		</Button>
 		<Button
 			size="sm"
 			variant="outline"
@@ -213,5 +218,6 @@
 
 <PayableDialog bind:this={detail} onsaved={load} />
 <PayDialog bind:this={paying} onsaved={load} />
+<TransferDialog bind:this={sending} onsaved={load} />
 <LodgeDialog bind:this={lodging} />
 <NewPayable bind:this={adding} onsaved={load} />

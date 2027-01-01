@@ -1,0 +1,47 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT l.transfer_id, l.payable_id, p.number, p.invoice_no, l.amount\n         FROM finance.bank_transfer_line l\n         JOIN finance.payable p ON p.id = l.payable_id\n         WHERE l.facility_id = $1 AND l.transfer_id = ANY($2)\n         ORDER BY p.number",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "transfer_id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 1,
+        "name": "payable_id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 2,
+        "name": "number",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 3,
+        "name": "invoice_no",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 4,
+        "name": "amount",
+        "type_info": "Numeric"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "UuidArray"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      true,
+      false
+    ]
+  },
+  "hash": "5aacb8848f36eb0ea0b2a89e53e9d7f5776eb9a01b17a744e8cfee0b6b936829"
+}

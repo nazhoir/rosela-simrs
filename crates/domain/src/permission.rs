@@ -74,6 +74,7 @@ pub mod codes {
     pub const PAYABLE_READ: &str = "finance.payable.read";
     pub const PAYABLE_MANAGE: &str = "finance.payable.manage";
     pub const PAYABLE_VALIDATE: &str = "finance.payable.validate";
+    pub const TRANSFER_APPROVE: &str = "finance.transfer.approve";
     pub const FEE_READ: &str = "finance.fee.read";
     pub const FEE_MANAGE: &str = "finance.fee.manage";
     pub const CASH_MANAGE: &str = "finance.cash.manage";
@@ -231,6 +232,7 @@ pub mod codes {
         PAYABLE_READ,
         PAYABLE_MANAGE,
         PAYABLE_VALIDATE,
+        TRANSFER_APPROVE,
         FEE_READ,
         FEE_MANAGE,
         CASH_MANAGE,

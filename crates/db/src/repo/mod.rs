@@ -2,6 +2,7 @@
 pub mod aplicares;
 pub mod asset;
 pub mod audit;
+pub mod bank_transfer;
 pub mod billing;
 pub mod blood;
 pub mod bpjs;

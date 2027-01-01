@@ -95,6 +95,7 @@
 		account_no: '',
 		va_enabled: true,
 		qris_enabled: true,
+		transfer_enabled: false,
 		valid_minutes: 60
 	});
 	let current = $state<Schemas['PaymentGatewaySettings'] | null>(null);
@@ -124,6 +125,7 @@
 			account_no: current.account_no,
 			va_enabled: current.va_enabled,
 			qris_enabled: current.qris_enabled,
+			transfer_enabled: current.transfer_enabled,
 			valid_minutes: current.valid_minutes,
 			client_secret: '',
 			private_key: '',
@@ -314,7 +316,11 @@
 					['Masa berlaku VA dan QRIS', `${current.valid_minutes} menit`],
 					[
 						'Cara bayar',
-						[current.va_enabled && 'Virtual account', current.qris_enabled && 'QRIS dinamis']
+						[
+							current.va_enabled && 'Virtual account',
+							current.qris_enabled && 'QRIS dinamis',
+							current.transfer_enabled && 'Transfer keluar'
+						]
 							.filter(Boolean)
 							.join(', ')
 					]
@@ -396,6 +402,9 @@
 			</label>
 			<label class="flex items-center gap-2 text-sm">
 				<Checkbox bind:checked={form.qris_enabled} /> QRIS dinamis
+			</label>
+			<label class="flex items-center gap-2 text-sm">
+				<Checkbox bind:checked={form.transfer_enabled} /> Transfer keluar ke pemasok
 			</label>
 		</div>
 		<FormActions loading={busy} oncancel={() => (editing = false)} />

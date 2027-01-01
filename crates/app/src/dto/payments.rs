@@ -25,6 +25,8 @@ pub struct PaymentGatewaySettings {
     pub va_enabled: bool,
     pub qris_enabled: bool,
     pub valid_minutes: i32,
+    /// Payments to suppliers go out through this bank too.
+    pub transfer_enabled: bool,
     pub has_client_secret: bool,
     pub has_private_key: bool,
     pub has_notify_secret: bool,
@@ -58,6 +60,8 @@ pub struct PaymentGatewayInput {
     pub va_enabled: bool,
     pub qris_enabled: bool,
     pub valid_minutes: i32,
+    #[serde(default)]
+    pub transfer_enabled: bool,
 }
 
 #[derive(Debug, Deserialize, ToSchema)]

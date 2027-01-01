@@ -953,6 +953,58 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/facilities/{facility_id}/bank-transfers": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Payments through the bank, newest first */
+        get: operations["listBankTransfers"];
+        put?: never;
+        /** Asks for debts to be paid through the bank */
+        post: operations["requestBankTransfer"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/facilities/{facility_id}/bank-transfers/{transfer_id}/check": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Asks the bank what became of a transfer */
+        post: operations["checkBankTransfer"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/facilities/{facility_id}/bank-transfers/{transfer_id}/decision": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Approves a transfer, which sends it at once, or turns it down */
+        post: operations["decideBankTransfer"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/facilities/{facility_id}/billing/day": {
         parameters: {
             query?: never;
@@ -5730,6 +5782,41 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/facilities/{facility_id}/payee-accounts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The accounts suppliers and creditors are paid on */
+        get: operations["listPayeeAccounts"];
+        /** Sets the account of a supplier or creditor */
+        put: operations["savePayeeAccount"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/facilities/{facility_id}/payee-accounts/{account_id}/check": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Asks the bank whose account it is */
+        post: operations["checkPayeeAccount"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/facilities/{facility_id}/payments/gateway": {
         parameters: {
             query?: never;
@@ -9699,6 +9786,11 @@ export interface components {
             kind: components["schemas"]["AccountKind"];
             name: string;
         };
+        /**
+         * @description Whose bank account it is.
+         * @enum {string}
+         */
+        AccountHolderKind: "person" | "business";
         AccountInput: {
             /** @description Ignored when changing an account, like its kind. */
             code: string;
@@ -10497,6 +10589,98 @@ export interface components {
             request_id?: string | null;
             request_reference?: string | null;
         };
+        /** @description A payment that goes out through the bank. */
+        BankTransfer: {
+            /**
+             * Format: date-time
+             * @description When the account of the payee was last changed; none when it is
+             *     another account by now.
+             */
+            account_changed_at?: string | null;
+            account_changed_by_name?: string | null;
+            account_no: string;
+            /** @example 150000.00 */
+            amount: string;
+            bank_code: string;
+            bank_name: string;
+            bank_reference?: string | null;
+            /** @description The name the bank gave for this number. */
+            checked_name?: string | null;
+            /** Format: date-time */
+            decided_at?: string | null;
+            decided_by_name?: string | null;
+            decision_note?: string | null;
+            /** @description What the bank said when it refused, or why there is no answer yet. */
+            error?: string | null;
+            /** Format: date-time */
+            finished_at?: string | null;
+            holder_name: string;
+            /** Format: uuid */
+            id: string;
+            lines: components["schemas"]["BankTransferLine"][];
+            number: string;
+            payee_name: string;
+            purpose?: null | components["schemas"]["BankTransferPurpose"];
+            /** @description What the bank knows it by. */
+            reference: string;
+            remark: string;
+            /** Format: date-time */
+            requested_at: string;
+            /** Format: uuid */
+            requested_by: string;
+            requested_by_name: string;
+            service: components["schemas"]["BankTransferService"];
+            status: components["schemas"]["BankTransferStatus"];
+        };
+        BankTransferDecision: {
+            /** @description Yes sends the money at once. */
+            approve: boolean;
+            /** @description Required for a no. */
+            note?: string | null;
+        };
+        /** @description Debts to one supplier or creditor to pay through the bank. */
+        BankTransferInput: {
+            /**
+             * Format: uuid
+             * @description The cash account of the books it is paid from.
+             */
+            account_id?: string | null;
+            lines: components["schemas"]["BankTransferLineInput"][];
+            purpose?: null | components["schemas"]["BankTransferPurpose"];
+            /** @description Shown on the statement of both sides. */
+            remark?: string | null;
+            /** @description `internal` for an account at the same bank, and only for that. */
+            service: components["schemas"]["BankTransferService"];
+        };
+        BankTransferLine: {
+            /** @example 150000.00 */
+            amount: string;
+            invoice_no?: string | null;
+            number: string;
+            /** Format: uuid */
+            payable_id: string;
+        };
+        BankTransferLineInput: {
+            /** @example 150000.00 */
+            amount: string;
+            /** Format: uuid */
+            payable_id: string;
+        };
+        /**
+         * @description Why money is sent, as BI-FAST asks.
+         * @enum {string}
+         */
+        BankTransferPurpose: "investment" | "wealth" | "purchase" | "other";
+        /**
+         * @description How a payment travels through the bank.
+         * @enum {string}
+         */
+        BankTransferService: "internal" | "online" | "clearing" | "rtgs";
+        /**
+         * @description Where a payment through the bank stands.
+         * @enum {string}
+         */
+        BankTransferStatus: "requested" | "rejected" | "sending" | "paid" | "failed";
         /** @description Counts of one facility, reported as ranges such as `"100-499"`. */
         BasicStatsPayload: {
             active_users_range: string;
@@ -15361,6 +15545,51 @@ export interface components {
             }[];
         };
         /** @description Wrapper for list responses, leaving room for a cursor later. */
+        List_BankTransfer: {
+            items: {
+                /**
+                 * Format: date-time
+                 * @description When the account of the payee was last changed; none when it is
+                 *     another account by now.
+                 */
+                account_changed_at?: string | null;
+                account_changed_by_name?: string | null;
+                account_no: string;
+                /** @example 150000.00 */
+                amount: string;
+                bank_code: string;
+                bank_name: string;
+                bank_reference?: string | null;
+                /** @description The name the bank gave for this number. */
+                checked_name?: string | null;
+                /** Format: date-time */
+                decided_at?: string | null;
+                decided_by_name?: string | null;
+                decision_note?: string | null;
+                /** @description What the bank said when it refused, or why there is no answer yet. */
+                error?: string | null;
+                /** Format: date-time */
+                finished_at?: string | null;
+                holder_name: string;
+                /** Format: uuid */
+                id: string;
+                lines: components["schemas"]["BankTransferLine"][];
+                number: string;
+                payee_name: string;
+                purpose?: null | components["schemas"]["BankTransferPurpose"];
+                /** @description What the bank knows it by. */
+                reference: string;
+                remark: string;
+                /** Format: date-time */
+                requested_at: string;
+                /** Format: uuid */
+                requested_by: string;
+                requested_by_name: string;
+                service: components["schemas"]["BankTransferService"];
+                status: components["schemas"]["BankTransferStatus"];
+            }[];
+        };
+        /** @description Wrapper for list responses, leaving room for a cursor later. */
         List_BedAvailability: {
             items: {
                 /** Format: int64 */
@@ -17159,6 +17388,32 @@ export interface components {
                 payable_id: string;
                 payable_number: string;
                 reference?: string | null;
+            }[];
+        };
+        /** @description Wrapper for list responses, leaving room for a cursor later. */
+        List_PayeeAccount: {
+            items: {
+                account_no: string;
+                bank_code: string;
+                bank_name: string;
+                /** Format: date-time */
+                checked_at?: string | null;
+                /** @description The name the bank gave for this number. */
+                checked_name?: string | null;
+                /** Format: uuid */
+                creditor_id?: string | null;
+                holder_kind: components["schemas"]["AccountHolderKind"];
+                holder_name: string;
+                /** Format: uuid */
+                id: string;
+                payee_name: string;
+                /** @description At the bank the facility pays from. */
+                same_bank: boolean;
+                /** Format: uuid */
+                supplier_id?: string | null;
+                /** Format: date-time */
+                updated_at: string;
+                updated_by_name: string;
             }[];
         };
         /** @description Wrapper for list responses, leaving room for a cursor later. */
@@ -19485,6 +19740,45 @@ export interface components {
         PayableVoid: {
             reason: string;
         };
+        /** @description Where a supplier or creditor is paid. */
+        PayeeAccount: {
+            account_no: string;
+            bank_code: string;
+            bank_name: string;
+            /** Format: date-time */
+            checked_at?: string | null;
+            /** @description The name the bank gave for this number. */
+            checked_name?: string | null;
+            /** Format: uuid */
+            creditor_id?: string | null;
+            holder_kind: components["schemas"]["AccountHolderKind"];
+            holder_name: string;
+            /** Format: uuid */
+            id: string;
+            payee_name: string;
+            /** @description At the bank the facility pays from. */
+            same_bank: boolean;
+            /** Format: uuid */
+            supplier_id?: string | null;
+            /** Format: date-time */
+            updated_at: string;
+            updated_by_name: string;
+        };
+        /** @description The account of one supplier or one creditor. */
+        PayeeAccountInput: {
+            account_no: string;
+            /** @description Three digits of the national list, or a BIC. */
+            bank_code: string;
+            bank_name: string;
+            /** Format: uuid */
+            creditor_id?: string | null;
+            holder_kind: components["schemas"]["AccountHolderKind"];
+            holder_name: string;
+            /** @description At the bank the facility pays from. */
+            same_bank: boolean;
+            /** Format: uuid */
+            supplier_id?: string | null;
+        };
         /**
          * @description Who pays: the patient, or BPJS Kesehatan (JKN) under a SEP.
          * @enum {string}
@@ -19547,6 +19841,7 @@ export interface components {
             /** @description PKCS#8 PEM; empty keeps the stored key. */
             private_key?: string | null;
             qris_enabled: boolean;
+            transfer_enabled?: boolean;
             va_enabled: boolean;
             /** Format: int32 */
             valid_minutes: number;
@@ -19568,6 +19863,8 @@ export interface components {
             /** @description The bank's prefix of the facility's virtual accounts. */
             partner_service_id: string;
             qris_enabled: boolean;
+            /** @description Payments to suppliers go out through this bank too. */
+            transfer_enabled: boolean;
             /** Format: date-time */
             updated_at?: string | null;
             va_enabled: boolean;
@@ -25183,6 +25480,198 @@ export interface operations {
                 };
             };
             502: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    listBankTransfers: {
+        parameters: {
+            query?: {
+                status?: "requested" | "rejected" | "sending" | "paid" | "failed";
+            };
+            header?: never;
+            path: {
+                facility_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["List_BankTransfer"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    requestBankTransfer: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                facility_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["BankTransferInput"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BankTransfer"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    checkBankTransfer: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                facility_id: string;
+                transfer_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BankTransfer"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    decideBankTransfer: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                facility_id: string;
+                transfer_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["BankTransferDecision"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BankTransfer"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            422: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -40425,6 +40914,138 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["PayableDetail"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    listPayeeAccounts: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                facility_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["List_PayeeAccount"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    savePayeeAccount: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                facility_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PayeeAccountInput"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PayeeAccount"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    checkPayeeAccount: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                account_id: string;
+                facility_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PayeeAccount"];
                 };
             };
             403: {
