@@ -1,0 +1,18 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE library.title SET content = $3, media_type = $4, sha256 = $5\n         WHERE facility_id = $1 AND id = $2",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid",
+        "Bytea",
+        "Text",
+        "Text"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "84773224f26816de340c8fc58525278220442c3352c61327b747d02f6ab7bcaf"
+}

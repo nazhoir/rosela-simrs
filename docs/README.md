@@ -18,6 +18,7 @@
 - [Drugs of a patient: compounding, prices, doses, returns](patient-medication.md)
 - [Drugs sold without a visit](drug-sales.md)
 - [The shop](shop.md)
+- [The library](library.md)
 - [Patient details: ethnic group, disability, force, note](patient-details.md)
 - [Around a visit: appointments, referrals, consultations, scanned documents](visit-planning.md)
 - [Blood bank](blood-bank.md)

@@ -1,0 +1,27 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO library.title (id, facility_id, code, kind, name, author, publisher, category,\n                                    published_in, isbn, pages, note, is_active, created_by)\n         VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14)\n         ON CONFLICT (id) DO UPDATE SET code = EXCLUDED.code, kind = EXCLUDED.kind,\n             name = EXCLUDED.name, author = EXCLUDED.author, publisher = EXCLUDED.publisher,\n             category = EXCLUDED.category, published_in = EXCLUDED.published_in,\n             isbn = EXCLUDED.isbn, pages = EXCLUDED.pages, note = EXCLUDED.note,\n             is_active = EXCLUDED.is_active",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid",
+        "Text",
+        "Text",
+        "Text",
+        "Text",
+        "Text",
+        "Text",
+        "Int4",
+        "Text",
+        "Int4",
+        "Text",
+        "Bool",
+        "Uuid"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "20dd73e6f73862849be322c4cf991bca06922000060567df1cf32c3b8bdcfb93"
+}

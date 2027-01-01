@@ -4588,6 +4588,267 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/facilities/{facility_id}/library/copies/{copy_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Changes a copy */
+        put: operations["updateLibraryCopy"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/facilities/{facility_id}/library/fines": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Fines */
+        get: operations["listLibraryFines"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/facilities/{facility_id}/library/fines/{fine_id}/pay": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Takes the money of a fine */
+        post: operations["payLibraryFine"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/facilities/{facility_id}/library/fines/{fine_id}/waive": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Lets a fine off */
+        post: operations["waiveLibraryFine"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/facilities/{facility_id}/library/loans": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Loans */
+        get: operations["listLibraryLoans"];
+        put?: never;
+        /** Lends a copy */
+        post: operations["createLibraryLoan"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/facilities/{facility_id}/library/loans/{loan_id}/extend": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Lets a member keep it longer */
+        post: operations["extendLibraryLoan"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/facilities/{facility_id}/library/loans/{loan_id}/return": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Takes a copy back */
+        post: operations["returnLibraryLoan"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/facilities/{facility_id}/library/members": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Members */
+        get: operations["listLibraryMembers"];
+        put?: never;
+        /** Adds a member */
+        post: operations["createLibraryMember"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/facilities/{facility_id}/library/members/{member_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Changes a member */
+        put: operations["updateLibraryMember"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/facilities/{facility_id}/library/settings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The rules of lending */
+        get: operations["getLibrarySetting"];
+        /** Changes the rules of lending */
+        put: operations["setLibrarySetting"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/facilities/{facility_id}/library/titles": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Titles, with how many copies are free */
+        get: operations["listLibraryTitles"];
+        put?: never;
+        /** Adds a title */
+        post: operations["createLibraryTitle"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/facilities/{facility_id}/library/titles/{title_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Changes a title */
+        put: operations["updateLibraryTitle"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/facilities/{facility_id}/library/titles/{title_id}/copies": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Copies of a title */
+        get: operations["listLibraryCopies"];
+        put?: never;
+        /** Adds a copy */
+        post: operations["createLibraryCopy"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/facilities/{facility_id}/library/titles/{title_id}/file": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Opens the file of an e-book */
+        get: operations["openLibraryFile"];
+        /** Keeps the file of an e-book */
+        put: operations["saveLibraryFile"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/facilities/{facility_id}/library/words": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Words used before */
+        get: operations["listLibraryWords"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/facilities/{facility_id}/notes/{note_id}/correct": {
         parameters: {
             query?: never;
@@ -13399,7 +13660,7 @@ export interface components {
             memo?: string | null;
         };
         /** @enum {string} */
-        JournalSource: "manual" | "invoice" | "invoice_void" | "reversal" | "deposit" | "receivable" | "receivable_payment" | "payable" | "payable_change" | "payable_payment" | "drug_sale" | "drug_sale_return" | "shop_sale" | "shop_sale_return" | "cash_entry" | "cash_entry_void" | "fee" | "fee_void" | "fee_payment" | "fee_payment_void" | "payroll" | "payroll_void" | "env_test" | "env_test_void";
+        JournalSource: "manual" | "invoice" | "invoice_void" | "reversal" | "deposit" | "receivable" | "receivable_payment" | "payable" | "payable_change" | "payable_payment" | "drug_sale" | "drug_sale_return" | "shop_sale" | "shop_sale_return" | "library_fine" | "cash_entry" | "cash_entry_void" | "fee" | "fee_void" | "fee_payment" | "fee_payment_void" | "payroll" | "payroll_void" | "env_test" | "env_test_void";
         /**
          * @description A returning patient identifies with their record number or NIK and
          *     their birth date; both must match.
@@ -13846,6 +14107,230 @@ export interface components {
             cabinet: string[];
             classification: string[];
             folder: string[];
+            room: string[];
+            shelf: string[];
+        };
+        /** @enum {string} */
+        LibraryCondition: "good" | "damaged" | "lost";
+        LibraryCopy: {
+            /** Format: date */
+            acquired_on?: string | null;
+            box_no?: string | null;
+            condition: components["schemas"]["LibraryCondition"];
+            /** Format: date */
+            due_on?: string | null;
+            /** Format: uuid */
+            id: string;
+            /** @description Who has it now. */
+            lent_to?: string | null;
+            /** @description The inventory number on the label. */
+            number: string;
+            price?: string | null;
+            room?: string | null;
+            shelf?: string | null;
+            source: components["schemas"]["LibrarySource"];
+            /** Format: uuid */
+            title_id: string;
+            title_name: string;
+        };
+        LibraryCopyInput: {
+            /** Format: date */
+            acquired_on?: string | null;
+            box_no?: string | null;
+            condition: components["schemas"]["LibraryCondition"];
+            /** @description The inventory number on the label. */
+            number: string;
+            price?: string | null;
+            room?: string | null;
+            shelf?: string | null;
+            source: components["schemas"]["LibrarySource"];
+        };
+        LibraryExtension: {
+            /** Format: date */
+            due_on: string;
+        };
+        LibraryFile: {
+            /** @description A PDF or a picture, in Base64. */
+            content: string;
+        };
+        LibraryFine: {
+            amount: string;
+            /** Format: date */
+            created_on: string;
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            loan_id: string;
+            member_code: string;
+            member_name: string;
+            method?: null | components["schemas"]["MoneyMethod"];
+            number: string;
+            /** Format: date-time */
+            paid_at?: string | null;
+            paid_by_name?: string | null;
+            reason: components["schemas"]["LibraryFineReason"];
+            title_name: string;
+            waive_reason?: string | null;
+            /** Format: date-time */
+            waived_at?: string | null;
+        };
+        LibraryFinePayment: {
+            method: components["schemas"]["MoneyMethod"];
+            reference?: string | null;
+        };
+        /** @enum {string} */
+        LibraryFineReason: "late" | "damaged" | "lost";
+        LibraryFineWaiver: {
+            reason: string;
+        };
+        /** @enum {string} */
+        LibraryKind: "book" | "journal" | "disc" | "video" | "research" | "ebook" | "other";
+        LibraryLoan: {
+            /** Format: uuid */
+            copy_id: string;
+            copy_number: string;
+            /** @description What the copy cost, to go by when it is lost. */
+            copy_price?: string | null;
+            /**
+             * Format: int64
+             * @description Until it came back, or until today.
+             */
+            days_late: number;
+            /** Format: date */
+            due_on: string;
+            /** Format: uuid */
+            id: string;
+            /** @description What being late costs so far. */
+            late_fine: string;
+            /** Format: date */
+            lent_on: string;
+            member_code: string;
+            /** Format: uuid */
+            member_id: string;
+            member_name: string;
+            return_condition?: null | components["schemas"]["LibraryCondition"];
+            /** Format: date */
+            returned_on?: string | null;
+            title_name: string;
+        };
+        LibraryLoanInput: {
+            /** @description The inventory number of the copy. */
+            copy_number: string;
+            /**
+             * Format: date
+             * @description Left out, the usual number of days.
+             */
+            due_on?: string | null;
+            /** Format: uuid */
+            member_id: string;
+        };
+        LibraryMember: {
+            address?: string | null;
+            code: string;
+            email?: string | null;
+            fines_due: string;
+            /** Format: uuid */
+            id: string;
+            /** @description Of the card the member showed. */
+            identity_no?: string | null;
+            /** Format: date */
+            joined_on: string;
+            kind: components["schemas"]["LibraryMemberKind"];
+            /**
+             * Format: int64
+             * @description What the member has at home.
+             */
+            loans: number;
+            name: string;
+            phone?: string | null;
+            /** Format: date */
+            valid_until?: string | null;
+        };
+        LibraryMemberInput: {
+            address?: string | null;
+            code: string;
+            email?: string | null;
+            /** @description Of the card the member showed. */
+            identity_no?: string | null;
+            /** Format: date */
+            joined_on: string;
+            kind: components["schemas"]["LibraryMemberKind"];
+            name: string;
+            phone?: string | null;
+            /** Format: date */
+            valid_until?: string | null;
+        };
+        /** @enum {string} */
+        LibraryMemberKind: "employee" | "patient" | "public";
+        LibraryReturn: {
+            /** @description What the member now owes for it. */
+            fines: components["schemas"]["LibraryFine"][];
+            loan: components["schemas"]["LibraryLoan"];
+        };
+        LibraryReturnInput: {
+            condition: components["schemas"]["LibraryCondition"];
+            /** @description For what was damaged or lost; being late is worked out. */
+            fine?: string | null;
+        };
+        LibrarySetting: {
+            /** @description For each day that something is late. */
+            daily_fine: string;
+            /** Format: int32 */
+            loan_days: number;
+            /**
+             * Format: int32
+             * @description What one member may have at home at once.
+             */
+            max_loans: number;
+        };
+        /** @enum {string} */
+        LibrarySource: "purchase" | "grant" | "donation" | "unknown";
+        LibraryTitle: {
+            author?: string | null;
+            /**
+             * Format: int64
+             * @description In good order and not lent.
+             */
+            available: number;
+            category?: string | null;
+            code: string;
+            /** Format: int64 */
+            copies: number;
+            has_file: boolean;
+            /** Format: uuid */
+            id: string;
+            is_active: boolean;
+            isbn?: string | null;
+            kind: components["schemas"]["LibraryKind"];
+            name: string;
+            note?: string | null;
+            /** Format: int32 */
+            pages?: number | null;
+            /** Format: int32 */
+            published_in?: number | null;
+            publisher?: string | null;
+        };
+        LibraryTitleInput: {
+            author?: string | null;
+            category?: string | null;
+            code: string;
+            is_active: boolean;
+            isbn?: string | null;
+            kind: components["schemas"]["LibraryKind"];
+            name: string;
+            note?: string | null;
+            /** Format: int32 */
+            pages?: number | null;
+            /** Format: int32 */
+            published_in?: number | null;
+            publisher?: string | null;
+        };
+        /** @description Words used before, offered while typing. */
+        LibraryWords: {
+            author: string[];
+            box_no: string[];
+            category: string[];
+            publisher: string[];
             room: string[];
             shelf: string[];
         };
@@ -15505,6 +15990,138 @@ export interface components {
                 status: components["schemas"]["LetterStatus"];
                 subject: string;
                 urgency: components["schemas"]["LetterUrgency"];
+            }[];
+        };
+        /** @description Wrapper for list responses, leaving room for a cursor later. */
+        List_LibraryCopy: {
+            items: {
+                /** Format: date */
+                acquired_on?: string | null;
+                box_no?: string | null;
+                condition: components["schemas"]["LibraryCondition"];
+                /** Format: date */
+                due_on?: string | null;
+                /** Format: uuid */
+                id: string;
+                /** @description Who has it now. */
+                lent_to?: string | null;
+                /** @description The inventory number on the label. */
+                number: string;
+                price?: string | null;
+                room?: string | null;
+                shelf?: string | null;
+                source: components["schemas"]["LibrarySource"];
+                /** Format: uuid */
+                title_id: string;
+                title_name: string;
+            }[];
+        };
+        /** @description Wrapper for list responses, leaving room for a cursor later. */
+        List_LibraryFine: {
+            items: {
+                amount: string;
+                /** Format: date */
+                created_on: string;
+                /** Format: uuid */
+                id: string;
+                /** Format: uuid */
+                loan_id: string;
+                member_code: string;
+                member_name: string;
+                method?: null | components["schemas"]["MoneyMethod"];
+                number: string;
+                /** Format: date-time */
+                paid_at?: string | null;
+                paid_by_name?: string | null;
+                reason: components["schemas"]["LibraryFineReason"];
+                title_name: string;
+                waive_reason?: string | null;
+                /** Format: date-time */
+                waived_at?: string | null;
+            }[];
+        };
+        /** @description Wrapper for list responses, leaving room for a cursor later. */
+        List_LibraryLoan: {
+            items: {
+                /** Format: uuid */
+                copy_id: string;
+                copy_number: string;
+                /** @description What the copy cost, to go by when it is lost. */
+                copy_price?: string | null;
+                /**
+                 * Format: int64
+                 * @description Until it came back, or until today.
+                 */
+                days_late: number;
+                /** Format: date */
+                due_on: string;
+                /** Format: uuid */
+                id: string;
+                /** @description What being late costs so far. */
+                late_fine: string;
+                /** Format: date */
+                lent_on: string;
+                member_code: string;
+                /** Format: uuid */
+                member_id: string;
+                member_name: string;
+                return_condition?: null | components["schemas"]["LibraryCondition"];
+                /** Format: date */
+                returned_on?: string | null;
+                title_name: string;
+            }[];
+        };
+        /** @description Wrapper for list responses, leaving room for a cursor later. */
+        List_LibraryMember: {
+            items: {
+                address?: string | null;
+                code: string;
+                email?: string | null;
+                fines_due: string;
+                /** Format: uuid */
+                id: string;
+                /** @description Of the card the member showed. */
+                identity_no?: string | null;
+                /** Format: date */
+                joined_on: string;
+                kind: components["schemas"]["LibraryMemberKind"];
+                /**
+                 * Format: int64
+                 * @description What the member has at home.
+                 */
+                loans: number;
+                name: string;
+                phone?: string | null;
+                /** Format: date */
+                valid_until?: string | null;
+            }[];
+        };
+        /** @description Wrapper for list responses, leaving room for a cursor later. */
+        List_LibraryTitle: {
+            items: {
+                author?: string | null;
+                /**
+                 * Format: int64
+                 * @description In good order and not lent.
+                 */
+                available: number;
+                category?: string | null;
+                code: string;
+                /** Format: int64 */
+                copies: number;
+                has_file: boolean;
+                /** Format: uuid */
+                id: string;
+                is_active: boolean;
+                isbn?: string | null;
+                kind: components["schemas"]["LibraryKind"];
+                name: string;
+                note?: string | null;
+                /** Format: int32 */
+                pages?: number | null;
+                /** Format: int32 */
+                published_in?: number | null;
+                publisher?: string | null;
             }[];
         };
         /** @description Wrapper for list responses, leaving room for a cursor later. */
@@ -34812,6 +35429,992 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["LetterWords"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    updateLibraryCopy: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                copy_id: string;
+                facility_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LibraryCopyInput"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LibraryCopy"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    listLibraryFines: {
+        parameters: {
+            query?: {
+                /** @description Neither paid nor let off, whenever it began. */
+                due?: boolean;
+                from?: string;
+                to?: string;
+            };
+            header?: never;
+            path: {
+                facility_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["List_LibraryFine"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    payLibraryFine: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                facility_id: string;
+                fine_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LibraryFinePayment"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LibraryFine"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    waiveLibraryFine: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                facility_id: string;
+                fine_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LibraryFineWaiver"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LibraryFine"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    listLibraryLoans: {
+        parameters: {
+            query?: {
+                from?: string;
+                member_id?: string;
+                /** @description Not back yet, whenever it was lent. */
+                open?: boolean;
+                to?: string;
+            };
+            header?: never;
+            path: {
+                facility_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["List_LibraryLoan"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    createLibraryLoan: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                facility_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LibraryLoanInput"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LibraryLoan"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    extendLibraryLoan: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                facility_id: string;
+                loan_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LibraryExtension"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LibraryLoan"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    returnLibraryLoan: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                facility_id: string;
+                loan_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LibraryReturnInput"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LibraryReturn"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    listLibraryMembers: {
+        parameters: {
+            query?: {
+                q?: string;
+            };
+            header?: never;
+            path: {
+                facility_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["List_LibraryMember"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    createLibraryMember: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                facility_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LibraryMemberInput"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LibraryMember"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    updateLibraryMember: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                facility_id: string;
+                member_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LibraryMemberInput"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LibraryMember"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    getLibrarySetting: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                facility_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LibrarySetting"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    setLibrarySetting: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                facility_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LibrarySetting"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LibrarySetting"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    listLibraryTitles: {
+        parameters: {
+            query?: {
+                kind?: components["schemas"]["LibraryKind"];
+                /** @description In name, author, code, ISBN, category or publisher. */
+                q?: string;
+            };
+            header?: never;
+            path: {
+                facility_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["List_LibraryTitle"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    createLibraryTitle: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                facility_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LibraryTitleInput"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LibraryTitle"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    updateLibraryTitle: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                facility_id: string;
+                title_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LibraryTitleInput"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LibraryTitle"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    listLibraryCopies: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                facility_id: string;
+                title_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["List_LibraryCopy"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    createLibraryCopy: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                facility_id: string;
+                title_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LibraryCopyInput"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LibraryCopy"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    openLibraryFile: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                facility_id: string;
+                title_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The file */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/octet-stream": unknown;
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    saveLibraryFile: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                facility_id: string;
+                title_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LibraryFile"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LibraryTitle"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    listLibraryWords: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                facility_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LibraryWords"];
                 };
             };
             403: {

@@ -116,6 +116,9 @@ pub mod codes {
     pub const ASSET_MANAGE: &str = "asset.asset.manage";
     pub const ASSET_WORK_REQUEST: &str = "asset.work.request";
     pub const ASSET_WORK_MANAGE: &str = "asset.work.manage";
+    pub const LIBRARY_READ: &str = "library.title.read";
+    /// Run the library: titles, members, loans and fines.
+    pub const LIBRARY_MANAGE: &str = "library.loan.manage";
     pub const SHOP_READ: &str = "shop.sale.read";
     pub const SHOP_SELL: &str = "shop.sale.manage";
     /// Set prices and members of the shop.
@@ -266,6 +269,8 @@ pub mod codes {
         ASSET_MANAGE,
         ASSET_WORK_REQUEST,
         ASSET_WORK_MANAGE,
+        LIBRARY_READ,
+        LIBRARY_MANAGE,
         SHOP_READ,
         SHOP_SELL,
         SHOP_PRICE,

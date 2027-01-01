@@ -295,6 +295,12 @@
 					perm: 'billing.statement.reconcile'
 				},
 				{
+					href: '/(app)/library',
+					label: t('nav.library'),
+					icon: 'icd10',
+					perm: 'library.title.read'
+				},
+				{
 					href: '/(app)/letters',
 					label: t('nav.letters'),
 					icon: 'letters',

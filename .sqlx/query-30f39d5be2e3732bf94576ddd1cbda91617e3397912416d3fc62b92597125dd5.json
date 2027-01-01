@@ -1,0 +1,21 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO library.loan (id, facility_id, copy_id, member_id, lent_on, due_on,\n                                   daily_fine, lent_by)\n         VALUES ($1, $2, $3, $4, $5, $6, $7, $8)\n         ON CONFLICT (copy_id) WHERE returned_on IS NULL DO NOTHING",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid",
+        "Uuid",
+        "Uuid",
+        "Date",
+        "Date",
+        "Numeric",
+        "Uuid"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "30f39d5be2e3732bf94576ddd1cbda91617e3397912416d3fc62b92597125dd5"
+}

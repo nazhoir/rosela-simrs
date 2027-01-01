@@ -3,7 +3,7 @@
 
 use crate::error::{ApiResult, ErrorBody};
 use crate::extract::{Auth, Meta};
-use axum::extract::{Path, Query, State};
+use axum::extract::{DefaultBodyLimit, Path, Query, State};
 use axum::routing::{get, post, put};
 use axum::{Json, Router};
 use http::StatusCode;
@@ -13,6 +13,7 @@ use rosela_app::dto::{
     ParkingCardInput, ParkingEntry, ParkingQuery, ParkingRate, ParkingRateInput, ParkingStay,
 };
 use rosela_app::usecase::office as uc;
+use rosela_domain::consultation::MAX_FILE_SIZE;
 use uuid::Uuid;
 
 pub fn routes() -> Router<App> {
@@ -32,7 +33,9 @@ pub fn routes() -> Router<App> {
         )
         .route(
             "/facilities/{facility_id}/letters/{letter_id}/scan",
-            get(open_scan).put(save_scan),
+            get(open_scan)
+                .put(save_scan)
+                .layer(DefaultBodyLimit::max(MAX_FILE_SIZE / 3 * 4 + 64 * 1024)),
         )
         .route(
             "/facilities/{facility_id}/parking/rates",
