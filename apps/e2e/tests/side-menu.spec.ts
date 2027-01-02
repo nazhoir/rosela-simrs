@@ -4,19 +4,27 @@
 // which sets the installation up.
 import { expect, test, type Page } from '@playwright/test';
 
-async function signIn(page: Page) {
+// One sign-in for the whole file: the API allows 50 per address in 15
+// minutes, and the other files use most of them.
+test.describe.configure({ mode: 'serial' });
+let page: Page;
+
+test.beforeAll(async ({ browser }) => {
+	page = await browser.newPage();
 	await page.goto('/login');
 	await page.getByLabel('Nama pengguna').fill('admin');
 	await page.getByLabel('Kata sandi').fill('kuda-baterai-staples-benar');
 	await page.getByRole('button', { name: 'Masuk', exact: true }).click();
 	await expect(page.getByRole('heading', { name: /Selamat datang/ })).toBeVisible();
-}
+});
 
-const menu = (page: Page) => page.getByRole('navigation', { name: 'Navigasi utama' });
+test.afterAll(() => page.close());
+
+const menu = () => page.getByRole('navigation', { name: 'Navigasi utama' });
 
 /** The side menu items that are drawn as the open page. */
-const marked = (page: Page) =>
-	menu(page)
+const marked = () =>
+	menu()
 		.getByRole('link')
 		.evaluateAll((links) =>
 			links
@@ -24,10 +32,9 @@ const marked = (page: Page) =>
 				.map((a) => a.textContent?.trim())
 		);
 
-test('only the open page is marked in the side menu', async ({ page }) => {
-	await signIn(page);
-	await expect.poll(() => marked(page)).toEqual(['Beranda']);
-	const home = menu(page).getByRole('link', { name: 'Beranda' });
+test('only the open page is marked in the side menu', async () => {
+	await expect.poll(marked).toEqual(['Beranda']);
+	const home = menu().getByRole('link', { name: 'Beranda' });
 	await expect(home).toHaveAttribute('aria-current', 'page');
 	await expect(home).toHaveCSS('background-color', 'rgb(246, 230, 234)');
 	await expect(home).toHaveCSS('color', 'rgb(92, 10, 36)');
@@ -36,28 +43,27 @@ test('only the open page is marked in the side menu', async ({ page }) => {
 	// The dark theme marks it too.
 	await page.getByRole('button', { name: 'Pakai tema gelap' }).click();
 	await expect(home).toHaveCSS('background-color', 'rgb(58, 22, 33)');
-	await expect.poll(() => marked(page)).toEqual(['Beranda']);
+	await expect.poll(marked).toEqual(['Beranda']);
 
-	await menu(page).getByRole('link', { name: 'Unit', exact: true }).click();
+	await menu().getByRole('link', { name: 'Unit', exact: true }).click();
 	await expect(page).toHaveURL(/\/units$/);
-	await expect.poll(() => marked(page)).toEqual(['Unit']);
+	await expect.poll(marked).toEqual(['Unit']);
+	await page.getByRole('button', { name: 'Pakai tema terang' }).click();
 });
 
-test('a page under a menu item marks that item', async ({ page }) => {
-	await signIn(page);
+test('a page under a menu item marks that item', async () => {
 	await page.goto('/quality/report');
-	await expect.poll(() => marked(page)).toEqual(['Mutu dan keselamatan']);
-	await expect(menu(page).getByRole('link', { name: 'Mutu dan keselamatan' })).toHaveAttribute(
+	await expect.poll(marked).toEqual(['Mutu dan keselamatan']);
+	await expect(menu().getByRole('link', { name: 'Mutu dan keselamatan' })).toHaveAttribute(
 		'aria-current',
 		'true'
 	);
 	// A menu item under another one: only the closest is marked.
 	await page.goto('/reports/pivot');
-	await expect.poll(() => marked(page)).toEqual(['Susun laporan']);
+	await expect.poll(marked).toEqual(['Susun laporan']);
 });
 
-test('a patient keeps the menu item they were opened from', async ({ page }) => {
-	await signIn(page);
+test('a patient keeps the menu item they were opened from', async () => {
 	await page.evaluate(async () => {
 		const me = await (await fetch('/api/v1/auth/me')).json();
 		const facility = me.facilities[0].facility.id;
@@ -71,30 +77,19 @@ test('a patient keeps the menu item they were opened from', async ({ page }) => 
 				sex: 'female'
 			})
 		});
-		if (!res.ok) throw new Error(await res.text());
+		// The patient is still there when the test is tried again.
+		if (!res.ok && res.status !== 409) throw new Error(await res.text());
 	});
-	await menu(page).getByRole('link', { name: 'Pendaftaran' }).click();
+	await menu().getByRole('link', { name: 'Pendaftaran' }).click();
 	await page.getByLabel('No. RM, NIK atau nama').fill('Ratih Contoh');
 	await page.getByRole('button', { name: 'Cari', exact: true }).click();
 	await page.getByRole('button', { name: /Ratih Contoh/ }).click();
 	await page.getByRole('link', { name: 'Buka data pasien' }).click();
 	await expect(page).toHaveURL(/\/patients\//);
-	await expect.poll(() => marked(page)).toEqual(['Pendaftaran']);
+	await expect.poll(marked).toEqual(['Pendaftaran']);
 });
 
-test('on a phone the menu is a drawer that closes when an item is chosen', async ({ page }) => {
-	await page.setViewportSize({ width: 390, height: 800 });
-	await signIn(page);
-	await expect(menu(page)).toBeHidden();
-	await page.getByRole('button', { name: 'Menu', exact: true }).click();
-	await expect.poll(() => marked(page)).toEqual(['Beranda']);
-	await menu(page).getByRole('link', { name: 'Unit', exact: true }).click();
-	await expect(page).toHaveURL(/\/units$/);
-	await expect(menu(page)).toBeHidden();
-});
-
-test('the chosen tab, checkbox and radio button are drawn as chosen', async ({ page }) => {
-	await signIn(page);
+test('the chosen tab, checkbox and radio button are drawn as chosen', async () => {
 	await expect(page.locator('header [data-slot="separator"]')).toHaveCSS('width', '1px');
 
 	await page.goto('/guide');
@@ -125,9 +120,20 @@ test('the chosen tab, checkbox and radio button are drawn as chosen', async ({ p
 	await expect(sex).toHaveCSS('background-color', 'rgb(163, 18, 63)');
 });
 
-test('tabs that wrap on a phone stay inside their list', async ({ page }) => {
+test('on a phone the menu is a drawer that closes when an item is chosen', async () => {
 	await page.setViewportSize({ width: 390, height: 800 });
-	await signIn(page);
+	await page.goto('/');
+	await expect(page.getByRole('heading', { name: /Selamat datang/ })).toBeVisible();
+	await expect(menu()).toBeHidden();
+	await page.getByRole('button', { name: 'Menu', exact: true }).click();
+	await expect.poll(marked).toEqual(['Beranda']);
+	await menu().getByRole('link', { name: 'Unit', exact: true }).click();
+	await expect(page).toHaveURL(/\/units$/);
+	await expect(menu()).toBeHidden();
+});
+
+test('tabs that wrap on a phone stay inside their list', async () => {
+	await page.setViewportSize({ width: 390, height: 800 });
 	await page.goto('/stock');
 	const list = page.getByRole('tablist', { name: 'Bagian gudang farmasi' });
 	const last = list.getByRole('tab').last();

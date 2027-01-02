@@ -117,7 +117,8 @@ test('a consent is signed on the screen and reads as a letter', async ({ page })
 	const visit = await visitOf(page, '3301010101010021', 'Wati Contoh', '1990-02-10');
 
 	await page.goto(`/forms/visit/${visit.id}/privacy_request`);
-	await page.getByLabel('Yang menyatakan').first().selectOption('pasien sendiri');
+	// By id: the signature pad's label holds the same words and may be drawn first.
+	await page.locator('#q-signer').selectOption('pasien sendiri');
 	await page.locator('#q-signer_name').fill('Wati Contoh');
 	await page.getByLabel('kamar tersendiri').check();
 	await page.locator('#signer-declarant').fill('Wati Contoh');
