@@ -8,6 +8,7 @@
 <script lang="ts">
 	import { resolve } from '$app/paths';
 	import { goto } from '$app/navigation';
+	import { page } from '$app/state';
 	import { t } from '@rosela/i18n';
 	import { Avatar, Button, Select, Separator, Sidebar } from '@rosela/ui';
 	import { onMount, untrack } from 'svelte';
@@ -21,6 +22,7 @@
 	import UpdateBanner from '#lib/components/update-banner.svelte';
 	import { desktop } from '#lib/desktop.js';
 	import { device } from '#lib/device.js';
+	import { menuItemOf } from '#lib/menu.js';
 	import { session } from '#lib/session.svelte.js';
 	import { appVersion } from '#lib/version.js';
 
@@ -488,6 +490,25 @@
 			}))
 			.filter((g) => g.items.length > 0)
 	);
+
+	// The menu has more routes than TypeScript checks a union of literals
+	// against resolve()'s overloads, so each route is typed as one of them.
+	const pathOf = (route: string) => resolve(route as '/(app)');
+	const home = resolve('/(app)');
+	const ownItem = $derived(
+		menuItemOf(
+			page.url.pathname,
+			visible.flatMap((g) => g.items.map((i) => pathOf(i.href))),
+			home
+		)
+	);
+	// A patient or an examination is under no menu item: it keeps the one it
+	// was opened from.
+	let openedFrom = $state<string>();
+	$effect(() => {
+		if (ownItem) openedFrom = ownItem === home ? undefined : ownItem;
+	});
+	const activeItem = $derived(ownItem ?? openedFrom);
 	const initials = $derived(
 		(session.me?.display_name ?? '')
 			.split(/\s+/)
@@ -523,7 +544,12 @@
 							<Sidebar.GroupContent>
 								<Sidebar.Menu>
 									{#each group.items as item (item.href)}
-										<MenuLink route={item.href} label={item.label} icon={item.icon} />
+										<MenuLink
+											route={item.href}
+											active={pathOf(item.href) === activeItem}
+											label={item.label}
+											icon={item.icon}
+										/>
 									{/each}
 								</Sidebar.Menu>
 							</Sidebar.GroupContent>
@@ -541,7 +567,7 @@
 				class="sticky top-0 z-20 flex min-h-16 flex-wrap items-center gap-x-3 gap-y-2 border-b bg-card/95 px-4 py-2.5 backdrop-blur supports-backdrop-filter:bg-card/80 lg:px-6 print:hidden"
 			>
 				<Sidebar.Trigger class="size-11 md:size-9" aria-label={t('nav.menu')} />
-				<Separator orientation="vertical" class="hidden h-6 md:block" />
+				<Separator orientation="vertical" class="hidden h-6 data-vertical:self-center md:block" />
 				<label class="flex min-w-0 items-center gap-2.5" title={t('facility.switch')}>
 					<Icon name="building" />
 					<span class="sr-only">{t('facility.switch')}</span>

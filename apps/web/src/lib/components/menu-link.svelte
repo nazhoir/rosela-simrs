@@ -7,8 +7,19 @@
 	import { Sidebar } from '@rosela/ui';
 	import Icon, { type IconName } from './icon.svelte';
 
-	/** `route` is a route of the app, such as '/(app)/queue'. */
-	let { route, label, icon }: { route: string; label: string; icon: IconName } = $props();
+	let {
+		route,
+		active,
+		label,
+		icon
+	}: {
+		/** A route of the app, such as '/(app)/queue'. */
+		route: string;
+		/** The open page is this item's or belongs to it. */
+		active: boolean;
+		label: string;
+		icon: IconName;
+	} = $props();
 	const sidebar = Sidebar.useSidebar();
 	// The menu has more routes than TypeScript checks a union of literals
 	// against resolve()'s overloads, so the route is typed as one of them.
@@ -16,12 +27,12 @@
 </script>
 
 <Sidebar.MenuItem>
-	<Sidebar.MenuButton isActive={current}>
+	<Sidebar.MenuButton isActive={active} class="data-active:font-semibold">
 		{#snippet child({ props })}
 			<a
 				href={resolve(route as '/(app)')}
 				{...props}
-				aria-current={current ? 'page' : undefined}
+				aria-current={current ? 'page' : active ? 'true' : undefined}
 				onclick={() => sidebar.isMobile && sidebar.setOpenMobile(false)}
 			>
 				<Icon name={icon} />

@@ -3,6 +3,8 @@
 @import '@rosela/tokens/theme.css';
 /* Enter and exit animations of the shadcn-svelte components. */
 @import 'tw-animate-css';
+/* Their state variants (data-open:, data-checked:, data-active:, ...). */
+@import './components/ui/variants.css';
 /* Fonts of the approved design: Inter for text, Plus Jakarta Sans for headings. */
 @import '@fontsource-variable/inter';
 @import '@fontsource-variable/plus-jakarta-sans';
