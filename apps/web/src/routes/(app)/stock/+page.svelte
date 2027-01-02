@@ -145,7 +145,10 @@
 		</p>
 	</div>
 	<Tabs.Root bind:value={() => tab, (v) => (tab = v as Tab)} onValueChange={() => (notice = null)}>
-		<Tabs.List aria-label="Bagian gudang farmasi" class="h-auto flex-wrap">
+		<Tabs.List
+			aria-label="Bagian gudang farmasi"
+			class="flex-wrap group-data-horizontal/tabs:h-auto"
+		>
 			{#each tabs as [key, label] (key)}
 				<Tabs.Trigger value={key} class="px-3">{label}</Tabs.Trigger>
 			{/each}

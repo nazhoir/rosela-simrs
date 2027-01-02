@@ -40,6 +40,13 @@ against the list below and run `bun run check`.
   tutup menu" for the sidebar trigger and rail, the mobile sidebar's title and description.
 - `Table.Cell` wraps long text (diagnoses, notes); the CLI's version does not.
 - The `Dialog` overlay is hidden when printing.
+- The state variants the components use (`data-active:`, `data-open:`, `data-checked:`,
+  `data-horizontal:`, ...) are in `packages/ui/src/components/ui/variants.css`, copied from
+  shadcn-svelte's own stylesheet. Tailwind has no such variants: without the file `data-active:`
+  also matches `data-active="false"`, and `data-checked:` never matches `data-state="checked"`.
+  When a new component brings a state that is not in the file, add it there.
+- `Tabs.List` has a fixed height when it is horizontal. Tabs that wrap need
+  `group-data-horizontal/tabs:h-auto`; a plain `h-auto` does not win over it.
 - `Sidebar.MenuButton` renders its merged props without `{@const}`, which Svelte 5.63 deprecates.
 - `@lucide/svelte` is held at 1.96: the 1.97.0 package on npm lacks the files its exports name.
 

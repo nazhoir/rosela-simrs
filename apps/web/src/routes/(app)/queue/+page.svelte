@@ -358,7 +358,7 @@
 
 	<div class="flex flex-wrap items-center justify-between gap-3">
 		<Tabs.Root bind:value={() => filter, (v) => (filter = v as typeof filter)}>
-			<Tabs.List aria-label="Saring status" class="h-auto flex-wrap">
+			<Tabs.List aria-label="Saring status" class="flex-wrap group-data-horizontal/tabs:h-auto">
 				{#each [['all', 'Semua'], ['waiting', 'Menunggu'], ['ready', 'Siap diperiksa'], ['called', 'Dipanggil'], ['finished', 'Selesai']] as [key, label] (key)}
 					<Tabs.Trigger value={key} class="gap-2 px-3">
 						{label}

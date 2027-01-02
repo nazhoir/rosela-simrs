@@ -42,7 +42,7 @@
 </div>
 
 <Tabs.Root bind:value={() => current, (v) => (current = v as GuideId)}>
-	<Tabs.List aria-label="Pilih panduan" class="h-auto flex-wrap">
+	<Tabs.List aria-label="Pilih panduan" class="flex-wrap group-data-horizontal/tabs:h-auto">
 		{#each guides as g (g.id)}
 			<Tabs.Trigger value={g.id} class="gap-2 px-3">
 				{g.label}
